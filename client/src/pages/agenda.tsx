@@ -184,21 +184,23 @@ function AppointmentCard({
           </DropdownMenu>
         </div>
         
-        <div className="flex items-center gap-3">
-          <Avatar className="h-8 w-8">
+        <div className="flex items-center gap-2 min-w-0">
+          <Avatar className="h-8 w-8 shrink-0">
             <AvatarFallback className="bg-cyan-100 text-cyan-700 text-xs font-bold">
               {appointment.patientName.charAt(0)}
             </AvatarFallback>
           </Avatar>
-          <div>
-            <h4 className="text-sm font-semibold text-slate-900 leading-tight">{appointment.patientName}</h4>
-            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-              {appointment.type === 'consultation' && "Consulta"}
-              {appointment.type === 'follow-up' && "Retorno"}
-              {appointment.type === 'exam' && "Exame"}
-              {appointment.type === 'emergency' && "Emergência"}
-              <span className="w-1 h-1 rounded-full bg-slate-300 mx-1" />
-              {appointment.doctor}
+          <div className="min-w-0 flex-1">
+            <h4 className="text-sm font-semibold text-slate-900 leading-tight truncate">{appointment.patientName}</h4>
+            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+              <span className="shrink-0">
+                {appointment.type === 'consultation' && "Consulta"}
+                {appointment.type === 'follow-up' && "Retorno"}
+                {appointment.type === 'exam' && "Exame"}
+                {appointment.type === 'emergency' && "Emergência"}
+              </span>
+              <span className="w-1 h-1 rounded-full bg-slate-300 shrink-0" />
+              <span className="truncate">{appointment.doctor}</span>
             </p>
           </div>
         </div>
@@ -737,8 +739,8 @@ export default function AgendaPage() {
     <AdminLayout>
       <div className="flex h-[calc(100vh-5rem)] flex-col md:flex-row bg-slate-50/50">
         
-        <div className="w-full md:w-80 bg-white border-r border-border flex flex-col h-full overflow-hidden">
-           <div className="p-6 space-y-6 overflow-y-auto">
+        <div className="hidden md:flex w-80 bg-white border-r border-border flex-col h-full overflow-hidden shrink-0">
+           <div className="p-4 space-y-4 overflow-y-auto flex-1">
               <Button 
                 onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
                 className="w-full bg-cyan-500 hover:bg-cyan-600 text-white shadow-lg shadow-cyan-500/20 rounded-full h-12 text-base font-semibold"
@@ -747,18 +749,18 @@ export default function AgendaPage() {
                 <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
               </Button>
 
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                  <div className="text-2xl font-bold text-slate-800">{todayCount}</div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wide">Hoje</div>
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                <div className="bg-slate-50 rounded-xl p-2 border border-slate-100 min-w-0">
+                  <div className="text-xl font-bold text-slate-800">{todayCount}</div>
+                  <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Hoje</div>
                 </div>
-                <div className="bg-green-50 rounded-xl p-3 border border-green-100">
-                  <div className="text-2xl font-bold text-green-600">{confirmedCount}</div>
-                  <div className="text-[10px] text-green-600 uppercase tracking-wide">Confirmados</div>
+                <div className="bg-green-50 rounded-xl p-2 border border-green-100 min-w-0">
+                  <div className="text-xl font-bold text-green-600">{confirmedCount}</div>
+                  <div className="text-[9px] text-green-600 uppercase tracking-wide truncate">Conf.</div>
                 </div>
-                <div className="bg-amber-50 rounded-xl p-3 border border-amber-100">
-                  <div className="text-2xl font-bold text-amber-600">{pendingCount}</div>
-                  <div className="text-[10px] text-amber-600 uppercase tracking-wide">Pendentes</div>
+                <div className="bg-amber-50 rounded-xl p-2 border border-amber-100 min-w-0">
+                  <div className="text-xl font-bold text-amber-600">{pendingCount}</div>
+                  <div className="text-[9px] text-amber-600 uppercase tracking-wide truncate">Pend.</div>
                 </div>
               </div>
               
@@ -801,78 +803,87 @@ export default function AgendaPage() {
         </div>
 
         <div className="flex-1 flex flex-col min-w-0 bg-white">
-           <div className="h-16 border-b border-border flex items-center justify-between px-6 bg-white sticky top-0 z-20">
-               <div className="flex items-center gap-4">
-                   <div className="flex items-center bg-slate-100 rounded-full p-1">
-                        <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className={cn("rounded-full px-4 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
-                            onClick={() => setView('day')}
-                        >
-                            Dia
-                        </Button>
-                        <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className={cn("rounded-full px-4 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
-                            onClick={() => setView('week')}
-                        >
-                            Semana
-                        </Button>
+           <div className="border-b border-border bg-white sticky top-0 z-20">
+               <div className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:h-16 md:px-6 md:py-0 md:gap-4">
+                   <div className="flex items-center justify-between gap-2 md:gap-4">
+                       <div className="flex items-center bg-slate-100 rounded-full p-1 shrink-0">
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('day')}
+                            >
+                                Dia
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('week')}
+                            >
+                                Semana
+                            </Button>
+                       </div>
+                       
+                       <div className="flex items-center gap-1 md:gap-2">
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className="h-8 w-8 rounded-full border-slate-200 shrink-0" 
+                             onClick={() => setDate(addDays(date, -1))}
+                             data-testid="button-prev-day"
+                           >
+                               <ChevronLeft className="h-4 w-4 text-slate-600" />
+                           </Button>
+                           <h2 className="font-bold text-slate-800 text-center capitalize text-[11px] md:text-[12px] min-w-0 truncate md:w-48">
+                               {format(date, "EEE, d 'de' MMM", { locale: ptBR })}
+                           </h2>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className="h-8 w-8 rounded-full border-slate-200 shrink-0" 
+                             onClick={() => setDate(addDays(date, 1))}
+                             data-testid="button-next-day"
+                           >
+                               <ChevronRight className="h-4 w-4 text-slate-600" />
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="sm" 
+                             className="h-8 rounded-full border-slate-200 text-xs shrink-0" 
+                             onClick={() => setDate(new Date())}
+                           >
+                               Hoje
+                           </Button>
+                       </div>
                    </div>
-                   
-                   <div className="flex items-center gap-2">
-                       <Button 
-                         variant="outline" 
-                         size="icon" 
-                         className="h-8 w-8 rounded-full border-slate-200" 
-                         onClick={() => setDate(addDays(date, -1))}
-                         data-testid="button-prev-day"
-                       >
-                           <ChevronLeft className="h-4 w-4 text-slate-600" />
-                       </Button>
-                       <h2 className="font-bold text-slate-800 w-56 text-center capitalize text-[12px]">
-                           {format(date, "EEEE, d 'de' MMMM", { locale: ptBR })}
-                       </h2>
-                       <Button 
-                         variant="outline" 
-                         size="icon" 
-                         className="h-8 w-8 rounded-full border-slate-200" 
-                         onClick={() => setDate(addDays(date, 1))}
-                         data-testid="button-next-day"
-                       >
-                           <ChevronRight className="h-4 w-4 text-slate-600" />
-                       </Button>
-                       <Button 
-                         variant="outline" 
-                         size="sm" 
-                         className="h-8 rounded-full border-slate-200 ml-2" 
-                         onClick={() => setDate(new Date())}
-                       >
-                           Hoje
-                       </Button>
-                   </div>
-               </div>
 
-               <div className="flex items-center gap-3">
-                   <div className="relative hidden md:block">
-                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                       <Input 
-                            placeholder="Buscar paciente..." 
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-9 w-64 h-9 bg-slate-50 border-slate-200 rounded-full focus-visible:ring-cyan-500" 
-                            data-testid="input-search"
-                       />
-                       {searchQuery && (
-                         <button 
-                           onClick={() => setSearchQuery('')}
-                           className="absolute right-3 top-1/2 -translate-y-1/2"
-                         >
-                           <X className="h-4 w-4 text-slate-400 hover:text-slate-600" />
-                         </button>
-                       )}
+                   <div className="flex items-center gap-3">
+                       <div className="relative flex-1 md:flex-none">
+                           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                           <Input 
+                                placeholder="Buscar paciente..." 
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="pl-9 w-full md:w-64 h-9 bg-slate-50 border-slate-200 rounded-full focus-visible:ring-cyan-500" 
+                                data-testid="input-search"
+                           />
+                           {searchQuery && (
+                             <button 
+                               onClick={() => setSearchQuery('')}
+                               className="absolute right-3 top-1/2 -translate-y-1/2"
+                             >
+                               <X className="h-4 w-4 text-slate-400 hover:text-slate-600" />
+                             </button>
+                           )}
+                       </div>
+                       <Button 
+                         onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
+                         className="md:hidden bg-cyan-500 hover:bg-cyan-600 text-white rounded-full h-9 w-9 p-0 shrink-0"
+                         data-testid="button-new-appointment-mobile"
+                       >
+                         <Plus className="h-5 w-5" />
+                       </Button>
                    </div>
                </div>
            </div>
