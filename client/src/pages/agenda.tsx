@@ -873,14 +873,14 @@ export default function AgendaPage() {
                  >
                    <SelectTrigger 
                      className={cn(
-                       "w-full h-10 rounded-lg bg-white",
+                       "w-full h-10 rounded-full bg-white",
                        selectedDoctor ? "border-cyan-300 ring-1 ring-cyan-100" : "border-slate-200"
                      )}
                      data-testid="sidebar-select-doctor-filter"
                    >
                      <SelectValue placeholder="Selecione um médico" />
                    </SelectTrigger>
-                   <SelectContent>
+                   <SelectContent className="rounded-2xl">
                      <SelectItem value="all">
                        <span className="flex items-center gap-2">
                          <div className="w-2.5 h-2.5 rounded-full bg-slate-300" />
@@ -1001,7 +1001,7 @@ export default function AgendaPage() {
                            <Users className="h-4 w-4 mr-1" />
                            <SelectValue placeholder="Médico" />
                          </SelectTrigger>
-                         <SelectContent>
+                         <SelectContent className="rounded-2xl">
                            <SelectItem value="all">
                              <span className="flex items-center gap-2">
                                <div className="w-2 h-2 rounded-full bg-slate-300" />
