@@ -1029,7 +1029,7 @@ export default function AgendaPage() {
                            <Button 
                              variant="outline" 
                              size="sm" 
-                             className="h-8 rounded-full border-slate-200 text-xs shrink-0" 
+                             className="h-8 w-16 rounded-full border-slate-200 text-xs shrink-0" 
                              onClick={() => setDate(new Date())}
                            >
                                Hoje
@@ -1037,7 +1037,7 @@ export default function AgendaPage() {
                            <Button 
                              variant="outline" 
                              size="sm" 
-                             className="h-8 rounded-full border-cyan-300 text-xs shrink-0 text-cyan-600 hover:bg-cyan-50" 
+                             className="h-8 w-16 rounded-full border-cyan-300 text-xs shrink-0 text-cyan-600 hover:bg-cyan-50" 
                              onClick={() => {
                                const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
                                setDate(new Date());
