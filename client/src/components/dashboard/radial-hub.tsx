@@ -143,7 +143,7 @@ export function RadialHub() {
                 <motion.div 
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    className="w-32 h-32 rounded-full bg-cyan-900/20 border border-cyan-500/30 flex items-center justify-center mb-6 relative"
+                    className="w-32 h-32 rounded-full bg-cyan-900/20 flex items-center justify-center mb-6 relative"
                 >
                     <div className="absolute inset-0 bg-cyan-400/10 blur-xl rounded-full animate-pulse" />
                     <Activity className="w-12 h-12 text-cyan-400" />
