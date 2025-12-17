@@ -133,41 +133,48 @@ export function RadialHub() {
 
         </div>
 
-        {/* Mobile Custom Layout */}
-        <div className="md:hidden w-full h-full overflow-y-auto px-6 py-8 flex flex-col gap-4 z-30">
-             <div className="text-center mb-4">
-                <h2 className="text-xl font-heading font-bold text-cyan-400 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]">Menu Principal</h2>
-                <div className="h-0.5 w-20 bg-cyan-500/50 mx-auto mt-2 shadow-[0_0_8px_cyan]" />
+        {/* Mobile Custom Layout - Fixed Footer Menu */}
+        <div className="md:hidden absolute inset-0 flex flex-col z-30 pointer-events-none">
+             {/* Center Content - Branding */}
+             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center pointer-events-auto">
+                <motion.div 
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="w-32 h-32 rounded-full bg-cyan-900/20 border border-cyan-500/30 flex items-center justify-center mb-6 relative"
+                >
+                    <div className="absolute inset-0 bg-cyan-400/10 blur-xl rounded-full animate-pulse" />
+                    <Activity className="w-12 h-12 text-cyan-400" />
+                </motion.div>
+                <h2 className="text-3xl font-heading font-bold text-white mb-2 tracking-tight">Vissmed</h2>
+                <p className="text-cyan-400/60 text-sm uppercase tracking-widest">Sistema de Gestão</p>
              </div>
 
-             <div className="grid grid-cols-2 gap-4 pb-20">
-                {hexModules.map((module) => (
-                    <motion.button
-                        key={module.id}
-                        onClick={() => handleNavigate(module.path)}
-                        className={cn(
-                            "relative h-32 rounded-xl border border-cyan-500/30 bg-cyan-950/40 backdrop-blur-md overflow-hidden group flex flex-col items-center justify-center gap-2",
-                            "active:scale-95 transition-all duration-200"
-                        )}
-                        whileTap={{ scale: 0.95 }}
-                    >
-                        {/* Background Grid */}
-                        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.05)_1px,transparent_1px)] bg-[size:10px_10px] opacity-50" />
-                        
-                        {/* Active Indicator Line */}
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyan-500/50 shadow-[0_0_10px_cyan]" />
-
-                        <div className="relative z-10 p-2 rounded-full bg-cyan-900/30 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-                            <module.icon className="w-8 h-8 text-cyan-300 drop-shadow-[0_0_5px_rgba(6,182,212,0.8)]" />
-                        </div>
-                        
-                        <span className="relative z-10 text-xs font-bold text-cyan-100 uppercase tracking-wider">{module.label}</span>
-                        
-                        {/* Corner Accents */}
-                        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-cyan-400/60 rounded-tr-sm" />
-                        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyan-400/60 rounded-br-sm" />
-                    </motion.button>
-                ))}
+             {/* Fixed Bottom Menu */}
+             <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4">
+                <div className="flex overflow-x-auto px-4 gap-4 no-scrollbar snap-x">
+                    {hexModules.map((module) => (
+                        <motion.button
+                            key={module.id}
+                            onClick={() => handleNavigate(module.path)}
+                            className={cn(
+                                "flex-shrink-0 w-20 flex flex-col items-center gap-2 snap-center group",
+                                "active:scale-95 transition-all duration-200"
+                            )}
+                            whileTap={{ scale: 0.9 }}
+                        >
+                            <div className={cn(
+                                "w-14 h-14 rounded-2xl flex items-center justify-center border transition-all duration-300",
+                                "bg-cyan-900/40 border-cyan-500/30",
+                                "group-active:bg-cyan-500/20 group-active:border-cyan-400 group-active:shadow-[0_0_15px_cyan]"
+                            )}>
+                                <module.icon className="w-6 h-6 text-cyan-400 group-active:text-white" />
+                            </div>
+                            <span className="text-[10px] font-bold text-cyan-200/70 uppercase tracking-wider truncate w-full text-center group-active:text-cyan-400">
+                                {module.label}
+                            </span>
+                        </motion.button>
+                    ))}
+                </div>
              </div>
         </div>
 
@@ -178,8 +185,8 @@ export function RadialHub() {
 
       </div>
 
-      {/* Side Decorative Elements based on image */}
-      <div className="absolute right-10 top-1/2 -translate-y-1/2 flex flex-col gap-6 z-20">
+      {/* Side Decorative Elements based on image - Desktop Only */}
+      <div className="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 flex-col gap-6 z-20">
          {[1,2,3,4].map((i) => (
              <div key={i} className="w-16 h-16 border border-cyan-500/30 backdrop-blur-sm bg-cyan-900/10 hexagon-shape flex items-center justify-center">
                  <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: `${i * 0.2}s`}} />
