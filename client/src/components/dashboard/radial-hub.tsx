@@ -135,8 +135,6 @@ export function RadialHub() {
 
         {/* Floating Connection Lines */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-40" style={{ transform: 'scale(1.5)' }}>
-             <path d="M400,200 L500,300" stroke="#00d9f9" strokeWidth="1" fill="none" className="animate-pulse" />
-             <path d="M500,300 L600,200" stroke="#00d9f9" strokeWidth="1" fill="none" className="animate-pulse delay-75" />
              <circle cx="500" cy="300" r="150" stroke="#00d9f9" strokeWidth="0.5" fill="none" strokeDasharray="5,5" className="animate-[spin_20s_linear_infinite]" />
         </svg>
 
