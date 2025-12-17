@@ -898,7 +898,6 @@ export default function AgendaPage() {
                    <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
                      <DialogHeader className="p-6 pb-4 shrink-0">
                        <DialogTitle>Selecionar Médico</DialogTitle>
-                       <DialogDescription>Escolha um médico para filtrar os agendamentos</DialogDescription>
                        <div className="relative mt-3">
                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                          <Input 
