@@ -225,12 +225,47 @@ function HexagonButton({ module, active, setActive, onClick, isCenter = false }:
                 </AnimatePresence>
             </svg>
 
-            {/* Rotating Glow Ring (Futuristic Effect) */}
+            {/* Cosmic Dust / Particle Effect */}
             {isActive && (
-                <div 
-                    className="absolute inset-[-10px] rounded-full border border-cyan-400/30 animate-[spin_4s_linear_infinite] pointer-events-none"
-                    style={{ borderStyle: "dashed" }}
-                />
+                <div className="absolute inset-[-40%] pointer-events-none z-0">
+                   {/* Nebular Glow */}
+                   <motion.div 
+                       initial={{ opacity: 0 }}
+                       animate={{ opacity: 0.6 }}
+                       className="absolute inset-0 bg-cyan-400/20 blur-2xl rounded-full"
+                   />
+                   
+                   {/* Floating Particles */}
+                   {[...Array(20)].map((_, i) => (
+                       <motion.div
+                           key={i}
+                           className="absolute bg-cyan-200 rounded-full shadow-[0_0_5px_cyan]"
+                           initial={{ 
+                               opacity: 0, 
+                               x: "50%", 
+                               y: "50%", 
+                               scale: 0 
+                           }}
+                           animate={{ 
+                               opacity: [0, 0.8, 0], 
+                               scale: [0, Math.random() * 2 + 0.5, 0],
+                               x: `${50 + (Math.random() * 100 - 50)}%`,
+                               y: `${50 + (Math.random() * 100 - 50)}%`,
+                           }}
+                           transition={{ 
+                               duration: Math.random() * 2 + 1.5, 
+                               repeat: Infinity, 
+                               ease: "easeInOut",
+                               delay: Math.random() * 2
+                           }}
+                           style={{
+                               width: Math.random() * 3 + 1 + "px",
+                               height: Math.random() * 3 + 1 + "px",
+                               left: 0, top: 0, right: 0, bottom: 0, margin: "auto"
+                           }}
+                       />
+                   ))}
+                </div>
             )}
 
             <div className="flex flex-col items-center z-10 p-4 relative">
