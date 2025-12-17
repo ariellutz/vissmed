@@ -862,47 +862,86 @@ export default function AgendaPage() {
                 appointmentCounts={appointmentCounts}
               />
 
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
                     <Users className="h-4 w-4 text-cyan-500" />
                     Filtrar por Médico
                  </h3>
-                 <Select 
-                   value={selectedDoctor || "all"} 
-                   onValueChange={(value) => setSelectedDoctor(value === "all" ? null : value)}
-                 >
-                   <SelectTrigger 
-                     className={cn(
-                       "w-full h-10 rounded-full bg-white",
-                       selectedDoctor ? "border-cyan-300 ring-1 ring-cyan-100" : "border-slate-200"
-                     )}
-                     data-testid="sidebar-select-doctor-filter"
-                   >
-                     <SelectValue placeholder="Selecione um médico" />
-                   </SelectTrigger>
-                   <SelectContent className="rounded-2xl">
-                     <SelectItem value="all">
+                 <Dialog>
+                   <DialogTrigger asChild>
+                     <button 
+                       className={cn(
+                         "w-full h-10 rounded-full bg-white border px-4 flex items-center justify-between text-sm transition-colors",
+                         selectedDoctor ? "border-cyan-300 ring-1 ring-cyan-100 text-slate-900" : "border-slate-200 text-slate-500 hover:border-slate-300"
+                       )}
+                       data-testid="sidebar-select-doctor-filter"
+                     >
                        <span className="flex items-center gap-2">
-                         <div className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-                         <span>Todos os médicos</span>
+                         {selectedDoctor ? (
+                           <>
+                             <div className={cn("w-2.5 h-2.5 rounded-full", DOCTORS.find(d => d.name === selectedDoctor)?.color || 'bg-slate-300')} />
+                             {selectedDoctor}
+                           </>
+                         ) : (
+                           <>
+                             <div className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+                             Selecione um médico
+                           </>
+                         )}
                        </span>
-                     </SelectItem>
-                     {DOCTORS.map((doc) => (
-                       <SelectItem key={doc.id} value={doc.name} data-testid={`sidebar-filter-doctor-${doc.id}`}>
-                         <span className="flex items-center gap-2">
-                           <div className={cn("w-2.5 h-2.5 rounded-full", doc.color)} />
-                           <span>{doc.name}</span>
-                           <span className="text-[10px] text-slate-400">({doc.specialty})</span>
-                         </span>
-                       </SelectItem>
-                     ))}
-                   </SelectContent>
-                 </Select>
+                       <ChevronRight className="h-4 w-4 text-slate-400" />
+                     </button>
+                   </DialogTrigger>
+                   <DialogContent className="sm:max-w-[400px] rounded-3xl">
+                     <DialogHeader>
+                       <DialogTitle>Selecionar Médico</DialogTitle>
+                       <DialogDescription>Escolha um médico para filtrar os agendamentos</DialogDescription>
+                     </DialogHeader>
+                     <div className="space-y-2 py-4">
+                       <button
+                         onClick={() => setSelectedDoctor(null)}
+                         className={cn(
+                           "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
+                           !selectedDoctor ? "bg-cyan-50 border-2 border-cyan-300" : "bg-slate-50 hover:bg-slate-100 border-2 border-transparent"
+                         )}
+                       >
+                         <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
+                           <Users className="h-5 w-5 text-slate-500" />
+                         </div>
+                         <div>
+                           <span className="font-medium text-slate-900 block">Todos os médicos</span>
+                           <span className="text-xs text-slate-400">Mostrar todos os agendamentos</span>
+                         </div>
+                         {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
+                       </button>
+                       {DOCTORS.map((doc) => (
+                         <button
+                           key={doc.id}
+                           onClick={() => setSelectedDoctor(doc.name)}
+                           className={cn(
+                             "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
+                             selectedDoctor === doc.name ? "bg-cyan-50 border-2 border-cyan-300" : "bg-slate-50 hover:bg-slate-100 border-2 border-transparent"
+                           )}
+                           data-testid={`modal-filter-doctor-${doc.id}`}
+                         >
+                           <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-bold", doc.color)}>
+                             {doc.name.split(' ').pop()?.charAt(0)}
+                           </div>
+                           <div>
+                             <span className="font-medium text-slate-900 block">{doc.name}</span>
+                             <span className="text-xs text-slate-400">{doc.specialty}</span>
+                           </div>
+                           {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
+                         </button>
+                       ))}
+                     </div>
+                   </DialogContent>
+                 </Dialog>
                  {selectedDoctor && (
                    <Button 
                      variant="ghost" 
                      size="sm" 
-                     className="w-full mt-2 h-8 text-xs text-slate-500 hover:text-cyan-600" 
+                     className="w-full mt-2 h-8 text-xs text-slate-500 hover:text-cyan-600 rounded-full" 
                      onClick={() => setSelectedDoctor(null)}
                    >
                      <X className="h-3 w-3 mr-1" />
