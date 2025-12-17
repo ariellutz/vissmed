@@ -719,9 +719,8 @@ export default function AgendaPage() {
     },
   });
 
-  const hours = Array.from({ length: 13 }, (_, i) => {
-    const hour = i + 7;
-    return `${hour.toString().padStart(2, '0')}:00`;
+  const hours = Array.from({ length: 24 }, (_, i) => {
+    return `${i.toString().padStart(2, '0')}:00`;
   });
 
   const filteredAppointments = React.useMemo(() => {
