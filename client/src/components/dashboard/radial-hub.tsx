@@ -110,7 +110,7 @@ export function RadialHub() {
         <div className="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] z-10 pointer-events-none" />
       </div>
 
-      <div className="relative z-20 flex flex-col items-center justify-center w-full h-full pt-16">
+      <div className="relative z-20 flex flex-col items-center justify-center w-full h-full pt-16 pb-24">
         
         {/* Desktop Hex Grid */}
         <div className="hidden md:flex relative flex-col items-center gap-2 scale-110 md:scale-125">
