@@ -225,9 +225,9 @@ function MobileMenuButton({ module, onClick }: any) {
             whileTap={{ scale: 0.9 }}
         >
             <div className="flex items-center justify-center transition-all duration-300 py-1">
-                <module.icon className="w-5 h-5 text-cyan-400 group-active:text-white" />
+                <module.icon className="w-5 h-5 text-white group-active:text-cyan-400" />
             </div>
-            <span className="text-[9px] font-bold text-cyan-200/70 uppercase tracking-wider truncate w-full text-center group-active:text-cyan-400">
+            <span className="text-[9px] font-bold text-white uppercase tracking-wider truncate w-full text-center group-active:text-cyan-400">
                 {module.label}
             </span>
         </motion.button>
