@@ -163,13 +163,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </div>
       </header>
 
-      {/* Mobile Search Icon - Outside header, below it on right */}
-      <div className="md:hidden absolute top-20 right-8 z-40 mt-4">
-        <Button variant="ghost" size="icon" className="rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-sm text-muted-foreground hover:bg-white/20">
-            <Search className="h-5 w-5" />
-        </Button>
-      </div>
-
       {/* Main Content Area */}
       <main className="flex-1 relative z-10 pt-20">
         <div className="w-full h-full animate-in fade-in duration-700">
