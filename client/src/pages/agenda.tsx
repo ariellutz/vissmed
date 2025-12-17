@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
-import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday } from "date-fns";
+import { format, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { 
   Calendar as CalendarIcon, 
@@ -11,19 +11,15 @@ import {
   Filter, 
   MoreHorizontal,
   Clock,
-  User,
   MapPin,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Phone,
-  Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { 
   Dialog, 
   DialogContent, 
@@ -33,74 +29,16 @@ import {
   DialogFooter 
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-
-// --- Types & Mock Data ---
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import type { Appointment } from "@shared/schema";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'arrived' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
-
-interface Appointment {
-  id: string;
-  patientName: string;
-  patientAvatar?: string;
-  time: string; // HH:mm
-  duration: number; // minutes
-  type: 'consultation' | 'exam' | 'follow-up' | 'emergency';
-  status: AppointmentStatus;
-  notes?: string;
-  doctor: string;
-}
-
-const MOCK_APPOINTMENTS: Appointment[] = [
-  {
-    id: '1',
-    patientName: "Ana Silva",
-    time: "09:00",
-    duration: 30,
-    type: 'consultation',
-    status: 'arrived',
-    doctor: "Dr. Admin",
-    notes: "Primeira consulta, queixa de dor de cabeça."
-  },
-  {
-    id: '2',
-    patientName: "Carlos Oliveira",
-    time: "09:30",
-    duration: 30,
-    type: 'follow-up',
-    status: 'confirmed',
-    doctor: "Dr. Admin"
-  },
-  {
-    id: '3',
-    patientName: "Mariana Costa",
-    time: "10:00",
-    duration: 60,
-    type: 'exam',
-    status: 'in-progress',
-    doctor: "Dr. Admin"
-  },
-  {
-    id: '4',
-    patientName: "Roberto Santos",
-    time: "11:00",
-    duration: 30,
-    type: 'consultation',
-    status: 'scheduled',
-    doctor: "Dr. Admin"
-  },
-  {
-    id: '5',
-    patientName: "Luciana Ferreira",
-    time: "14:00",
-    duration: 30,
-    type: 'consultation',
-    status: 'cancelled',
-    doctor: "Dr. Admin"
-  }
-];
+type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
 
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, bg: string, icon: any }> = {
   'scheduled': { label: 'Agendado', color: 'text-blue-500', bg: 'bg-blue-50', icon: CalendarIcon },
@@ -112,10 +50,19 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, b
   'no-show': { label: 'Não Compareceu', color: 'text-orange-500', bg: 'bg-orange-50', icon: AlertCircle },
 };
 
-// --- Components ---
+interface AppointmentFormData {
+  patientName: string;
+  date: string;
+  time: string;
+  duration: number;
+  type: AppointmentType;
+  status: AppointmentStatus;
+  doctor: string;
+  notes?: string;
+}
 
-function AppointmentCard({ appointment }: { appointment: Appointment }) {
-  const status = STATUS_CONFIG[appointment.status];
+function AppointmentCard({ appointment, onUpdate }: { appointment: Appointment, onUpdate: (id: string, data: Partial<Appointment>) => void }) {
+  const status = STATUS_CONFIG[appointment.status as AppointmentStatus];
   
   return (
     <motion.div 
@@ -124,9 +71,9 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
       className={cn(
         "group relative flex flex-col p-3 rounded-xl border border-l-4 transition-all hover:shadow-md bg-white mb-2 cursor-pointer",
         status.bg,
-        `border-l-${status.color.split('-')[1]}-500` // Dynamic border color matching status
+        `border-l-${status.color.split('-')[1]}-500`
       )}
-      style={{ borderLeftColor: `var(--${status.color.split('-')[1]}-500)` }} // Fallback/Helper if needed, but Tailwind classes usually safer if configured
+      style={{ borderLeftColor: `var(--${status.color.split('-')[1]}-500)` }}
     >
       <div className="flex justify-between items-start mb-2">
         <div className="flex items-center gap-2">
@@ -152,6 +99,7 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
             {appointment.type === 'consultation' && "Consulta"}
             {appointment.type === 'follow-up' && "Retorno"}
             {appointment.type === 'exam' && "Exame"}
+            {appointment.type === 'emergency' && "Emergência"}
             <span className="w-1 h-1 rounded-full bg-slate-300 mx-1" />
             {appointment.doctor}
           </p>
@@ -161,25 +109,22 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
   );
 }
 
-function TimeSlot({ time, appointments }: { time: string, appointments: Appointment[] }) {
+function TimeSlot({ time, appointments, onUpdate }: { time: string, appointments: Appointment[], onUpdate: (id: string, data: Partial<Appointment>) => void }) {
   return (
     <div className="flex group min-h-[100px]">
-      {/* Time Column */}
       <div className="w-16 flex-shrink-0 py-2 pr-4 text-right">
         <span className="text-xs font-medium text-slate-400 group-hover:text-cyan-600 transition-colors">
           {time}
         </span>
       </div>
       
-      {/* Appointments Column */}
       <div className="flex-1 border-t border-slate-100 py-1 pl-2 relative">
-        {/* Hover Line guide */}
         <div className="absolute top-0 left-0 right-0 h-px bg-cyan-100 opacity-0 group-hover:opacity-100 transition-opacity" />
         
         {appointments.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {appointments.map(apt => (
-              <AppointmentCard key={apt.id} appointment={apt} />
+              <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} />
             ))}
           </div>
         ) : (
@@ -194,33 +139,212 @@ function TimeSlot({ time, appointments }: { time: string, appointments: Appointm
   );
 }
 
+function NewAppointmentDialog({ date, onSuccess }: { date: Date, onSuccess: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [formData, setFormData] = useState<AppointmentFormData>({
+    patientName: '',
+    date: format(date, 'yyyy-MM-dd'),
+    time: '09:00',
+    duration: 30,
+    type: 'consultation',
+    status: 'scheduled',
+    doctor: 'Dr. Admin',
+    notes: '',
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: AppointmentFormData) => {
+      const response = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to create appointment');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      toast({ title: "Sucesso", description: "Agendamento criado com sucesso!" });
+      setOpen(false);
+      setFormData({
+        patientName: '',
+        date: format(date, 'yyyy-MM-dd'),
+        time: '09:00',
+        duration: 30,
+        type: 'consultation',
+        status: 'scheduled',
+        doctor: 'Dr. Admin',
+        notes: '',
+      });
+      onSuccess();
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao criar agendamento", variant: "destructive" });
+    }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    createMutation.mutate(formData);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="w-full bg-cyan-500 hover:bg-cyan-600 text-white shadow-lg shadow-cyan-500/20 rounded-full h-12 text-base font-semibold">
+          <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>Novo Agendamento</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="patientName">Nome do Paciente</Label>
+            <Input
+              id="patientName"
+              value={formData.patientName}
+              onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
+              required
+              data-testid="input-patient-name"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="date">Data</Label>
+              <Input
+                id="date"
+                type="date"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                required
+                data-testid="input-date"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="time">Horário</Label>
+              <Input
+                id="time"
+                type="time"
+                value={formData.time}
+                onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                required
+                data-testid="input-time"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="type">Tipo</Label>
+              <Select value={formData.type} onValueChange={(value: AppointmentType) => setFormData({ ...formData, type: value })}>
+                <SelectTrigger data-testid="select-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="consultation">Consulta</SelectItem>
+                  <SelectItem value="exam">Exame</SelectItem>
+                  <SelectItem value="follow-up">Retorno</SelectItem>
+                  <SelectItem value="emergency">Emergência</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="duration">Duração (min)</Label>
+              <Input
+                id="duration"
+                type="number"
+                value={formData.duration}
+                onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
+                required
+                data-testid="input-duration"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="notes">Observações</Label>
+            <Input
+              id="notes"
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              data-testid="input-notes"
+            />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-full">
+              Cancelar
+            </Button>
+            <Button type="submit" className="bg-cyan-500 hover:bg-cyan-600 rounded-full" disabled={createMutation.isPending} data-testid="button-save-appointment">
+              {createMutation.isPending ? 'Salvando...' : 'Salvar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function AgendaPage() {
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week' | 'month'>('day');
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
-  // Generate hours for the day view (07:00 to 19:00)
+  const formattedDate = format(date, 'yyyy-MM-dd');
+
+  const { data: appointments = [], isLoading } = useQuery<Appointment[]>({
+    queryKey: ['appointments', formattedDate],
+    queryFn: async () => {
+      const response = await fetch(`/api/appointments?date=${formattedDate}`);
+      if (!response.ok) throw new Error('Failed to fetch appointments');
+      return response.json();
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string, data: Partial<Appointment> }) => {
+      const response = await fetch(`/api/appointments/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to update appointment');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      toast({ title: "Sucesso", description: "Agendamento atualizado!" });
+    },
+  });
+
   const hours = Array.from({ length: 13 }, (_, i) => {
     const hour = i + 7;
     return `${hour.toString().padStart(2, '0')}:00`;
   });
 
   const getAppointmentsForHour = (hour: string) => {
-    return MOCK_APPOINTMENTS.filter(apt => apt.time.startsWith(hour.substring(0, 2)));
+    return appointments.filter(apt => apt.time.startsWith(hour.substring(0, 2)));
+  };
+
+  const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
+    updateMutation.mutate({ id, data });
   };
 
   return (
     <AdminLayout>
       <div className="flex h-[calc(100vh-5rem)] flex-col md:flex-row bg-slate-50/50">
         
-        {/* Sidebar - Mini Calendar & Filters */}
         <div className="w-full md:w-80 bg-white border-r border-border flex flex-col h-full overflow-hidden">
            <div className="p-6">
-              <Button className="w-full bg-cyan-500 hover:bg-cyan-600 text-white shadow-lg shadow-cyan-500/20 rounded-full h-12 text-base font-semibold mb-6">
-                 <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
-              </Button>
+              <NewAppointmentDialog date={date} onSuccess={() => {}} />
               
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-6">
-                {/* Simplified Mini Calendar Placeholder */}
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-6 mt-6">
                 <div className="flex items-center justify-between mb-4">
                     <span className="font-bold text-slate-700 capitalize">
                         {format(date, 'MMMM yyyy', { locale: ptBR })}
@@ -234,7 +358,6 @@ export default function AgendaPage() {
                     <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
                 </div>
                 <div className="grid grid-cols-7 gap-1 text-center text-sm">
-                    {/* Just visual numbers for mockup */}
                     {Array.from({ length: 30 }, (_, i) => i + 1).map(d => (
                         <div 
                             key={d} 
@@ -266,9 +389,7 @@ export default function AgendaPage() {
            </div>
         </div>
 
-        {/* Main Calendar Area */}
         <div className="flex-1 flex flex-col min-w-0 bg-white">
-           {/* Header */}
            <div className="h-16 border-b border-border flex items-center justify-between px-6 bg-white sticky top-0 z-20">
                <div className="flex items-center gap-4">
                    <div className="flex items-center bg-slate-100 rounded-full p-1">
@@ -317,25 +438,24 @@ export default function AgendaPage() {
                </div>
            </div>
 
-           {/* Calendar Grid - Scrollable */}
            <ScrollArea className="flex-1 bg-white">
                <div className="p-6 pb-20 max-w-5xl mx-auto">
-                   {/* Current Time Indicator Line (Visual only for mock) */}
-                   {isToday(date) && (
-                       <div className="absolute left-16 right-0 border-t-2 border-red-400 z-10 flex items-center pointer-events-none" style={{ top: '320px' }}>
-                           <div className="absolute -left-2 w-4 h-4 rounded-full bg-red-400 border-2 border-white shadow-sm" />
-                       </div>
+                   {isLoading ? (
+                     <div className="flex items-center justify-center h-64">
+                       <div className="text-slate-400">Carregando...</div>
+                     </div>
+                   ) : (
+                     <div className="space-y-0">
+                         {hours.map((hour) => (
+                             <TimeSlot 
+                                  key={hour} 
+                                  time={hour} 
+                                  appointments={getAppointmentsForHour(hour)} 
+                                  onUpdate={handleUpdateAppointment}
+                             />
+                         ))}
+                     </div>
                    )}
-
-                   <div className="space-y-0">
-                       {hours.map((hour) => (
-                           <TimeSlot 
-                                key={hour} 
-                                time={hour} 
-                                appointments={getAppointmentsForHour(hour)} 
-                           />
-                       ))}
-                   </div>
                </div>
            </ScrollArea>
         </div>
