@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { eq, and } from "drizzle-orm";
+import { eq, and, ilike } from "drizzle-orm";
 import { 
   type User, 
   type InsertUser, 
@@ -25,7 +25,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   
   // Appointment methods
-  getAppointments(date?: string, doctor?: string): Promise<Appointment[]>;
+  getAppointments(date?: string, doctor?: string, search?: string): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
@@ -50,7 +50,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Appointment methods
-  async getAppointments(date?: string, doctor?: string): Promise<Appointment[]> {
+  async getAppointments(date?: string, doctor?: string, search?: string): Promise<Appointment[]> {
     let query = db.select().from(appointments);
     
     const conditions = [];
@@ -59,6 +59,9 @@ export class DatabaseStorage implements IStorage {
     }
     if (doctor) {
       conditions.push(eq(appointments.doctor, doctor));
+    }
+    if (search) {
+      conditions.push(ilike(appointments.patientName, `%${search}%`));
     }
     
     if (conditions.length > 0) {
