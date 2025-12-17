@@ -36,10 +36,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         role: "admin",
         name: "Dr. Administrador",
       });
-      toast({
-        title: "Login realizado com sucesso",
-        description: "Bem-vindo ao Vissmed.",
-      });
       setLocation("/dashboard");
     } else {
       toast({
@@ -54,9 +50,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     setLocation("/auth");
-    toast({
-      description: "Você saiu do sistema.",
-    });
   };
 
   return (
