@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
-import { format, addDays, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday, getDay } from "date-fns";
+import { format, addDays, addMonths, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, getDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { 
   Calendar as CalendarIcon, 
@@ -636,6 +636,10 @@ export default function AgendaPage() {
   const { toast } = useToast();
 
   const formattedDate = format(date, 'yyyy-MM-dd');
+  
+  const weekStart = startOfWeek(date, { weekStartsOn: 0 });
+  const weekEnd = endOfWeek(date, { weekStartsOn: 0 });
+  const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const { data: appointments = [], isLoading, error } = useQuery<Appointment[]>({
     queryKey: ['appointments', formattedDate, selectedDoctor],
@@ -646,6 +650,21 @@ export default function AgendaPage() {
       if (!response.ok) throw new Error('Failed to fetch appointments');
       return response.json();
     },
+    enabled: view === 'day',
+  });
+
+  const { data: weekAppointments = [], isLoading: isLoadingWeek, error: errorWeek } = useQuery<Appointment[]>({
+    queryKey: ['appointments', 'week', format(weekStart, 'yyyy-MM-dd'), format(weekEnd, 'yyyy-MM-dd'), selectedDoctor],
+    queryFn: async () => {
+      const response = await fetch(`/api/appointments${selectedDoctor ? `?doctor=${encodeURIComponent(selectedDoctor)}` : ''}`);
+      if (!response.ok) throw new Error('Failed to fetch appointments');
+      const all: Appointment[] = await response.json();
+      return all.filter(apt => {
+        const aptDate = new Date(apt.date);
+        return aptDate >= weekStart && aptDate <= weekEnd;
+      });
+    },
+    enabled: view === 'week',
   });
 
   const { data: allAppointments = [] } = useQuery<Appointment[]>({
@@ -714,6 +733,18 @@ export default function AgendaPage() {
 
   const getAppointmentsForHour = (hour: string) => {
     return filteredAppointments.filter(apt => apt.time.startsWith(hour.substring(0, 2)));
+  };
+
+  const getWeekAppointmentsForDayAndHour = (dayDate: Date, hour: string) => {
+    const dayStr = format(dayDate, 'yyyy-MM-dd');
+    return weekAppointments.filter(apt => 
+      apt.date === dayStr && apt.time.startsWith(hour.substring(0, 2))
+    );
+  };
+
+  const getWeekAppointmentsForDay = (dayDate: Date) => {
+    const dayStr = format(dayDate, 'yyyy-MM-dd');
+    return weekAppointments.filter(apt => apt.date === dayStr);
   };
 
   const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
@@ -830,19 +861,22 @@ export default function AgendaPage() {
                              variant="outline" 
                              size="icon" 
                              className="h-8 w-8 rounded-full border-slate-200 shrink-0" 
-                             onClick={() => setDate(addDays(date, -1))}
+                             onClick={() => setDate(addDays(date, view === 'week' ? -7 : -1))}
                              data-testid="button-prev-day"
                            >
                                <ChevronLeft className="h-4 w-4 text-slate-600" />
                            </Button>
                            <h2 className="font-bold text-slate-800 text-center capitalize text-[11px] md:text-[12px] min-w-0 truncate md:w-48">
-                               {format(date, "EEE, d 'de' MMM", { locale: ptBR })}
+                               {view === 'week' 
+                                 ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
+                                 : format(date, "EEE, d 'de' MMM", { locale: ptBR })
+                               }
                            </h2>
                            <Button 
                              variant="outline" 
                              size="icon" 
                              className="h-8 w-8 rounded-full border-slate-200 shrink-0" 
-                             onClick={() => setDate(addDays(date, 1))}
+                             onClick={() => setDate(addDays(date, view === 'week' ? 7 : 1))}
                              data-testid="button-next-day"
                            >
                                <ChevronRight className="h-4 w-4 text-slate-600" />
@@ -889,31 +923,117 @@ export default function AgendaPage() {
            </div>
 
            <ScrollArea className="flex-1 bg-white">
-               <div className="p-6 pb-20 max-w-5xl mx-auto">
-                   {isLoading ? (
+               {view === 'day' ? (
+                 <div className="p-6 pb-20 max-w-5xl mx-auto">
+                     {isLoading ? (
+                       <div className="flex items-center justify-center h-64">
+                         <div className="text-slate-400">Carregando agendamentos...</div>
+                       </div>
+                     ) : error ? (
+                       <div className="flex items-center justify-center h-64">
+                         <div className="text-red-500">Erro ao carregar agendamentos. Tente novamente.</div>
+                       </div>
+                     ) : (
+                       <div className="space-y-0">
+                           {hours.map((hour) => (
+                               <TimeSlot 
+                                    key={hour} 
+                                    time={hour} 
+                                    appointments={getAppointmentsForHour(hour)} 
+                                    onUpdate={handleUpdateAppointment}
+                                    onDelete={handleDeleteAppointment}
+                                    onQuickAdd={handleQuickAdd}
+                                    date={formattedDate}
+                               />
+                           ))}
+                       </div>
+                     )}
+                 </div>
+               ) : (
+                 <div className="p-4 pb-20">
+                   {isLoadingWeek ? (
                      <div className="flex items-center justify-center h-64">
-                       <div className="text-slate-400">Carregando agendamentos...</div>
+                       <div className="text-slate-400">Carregando agendamentos da semana...</div>
                      </div>
-                   ) : error ? (
+                   ) : errorWeek ? (
                      <div className="flex items-center justify-center h-64">
                        <div className="text-red-500">Erro ao carregar agendamentos. Tente novamente.</div>
                      </div>
                    ) : (
-                     <div className="space-y-0">
-                         {hours.map((hour) => (
-                             <TimeSlot 
-                                  key={hour} 
-                                  time={hour} 
-                                  appointments={getAppointmentsForHour(hour)} 
-                                  onUpdate={handleUpdateAppointment}
-                                  onDelete={handleDeleteAppointment}
-                                  onQuickAdd={handleQuickAdd}
-                                  date={formattedDate}
-                             />
-                         ))}
+                     <div className="overflow-x-auto">
+                       <div className="min-w-[800px]">
+                         <div className="grid grid-cols-8 border-b border-slate-200 sticky top-0 bg-white z-10">
+                           <div className="p-2 text-xs font-medium text-slate-400 text-center">Hora</div>
+                           {weekDays.map((day) => (
+                             <div 
+                               key={day.toISOString()} 
+                               className={cn(
+                                 "p-2 text-center border-l border-slate-200",
+                                 isToday(day) && "bg-cyan-50"
+                               )}
+                             >
+                               <div className="text-[10px] text-slate-400 uppercase">
+                                 {format(day, 'EEE', { locale: ptBR })}
+                               </div>
+                               <div className={cn(
+                                 "text-sm font-bold",
+                                 isToday(day) ? "text-cyan-600" : "text-slate-700"
+                               )}>
+                                 {format(day, 'd')}
+                               </div>
+                               <div className="text-[10px] text-slate-400">
+                                 {getWeekAppointmentsForDay(day).length} ag.
+                               </div>
+                             </div>
+                           ))}
+                         </div>
+                         <div className="divide-y divide-slate-100">
+                           {hours.map((hour) => (
+                             <div key={hour} className="grid grid-cols-8 min-h-[70px]">
+                               <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100">
+                                 {hour}
+                               </div>
+                               {weekDays.map((day) => {
+                                 const dayAppts = getWeekAppointmentsForDayAndHour(day, hour);
+                                 return (
+                                   <div 
+                                     key={day.toISOString()} 
+                                     className={cn(
+                                       "p-1 border-l border-slate-100 min-h-[70px]",
+                                       isToday(day) && "bg-cyan-50/30"
+                                     )}
+                                   >
+                                     {dayAppts.map(apt => {
+                                       const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                                       return (
+                                         <div 
+                                           key={apt.id}
+                                           className={cn(
+                                             "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow",
+                                             status.bg,
+                                             status.borderColor
+                                           )}
+                                           onClick={() => {
+                                             setDate(day);
+                                             setView('day');
+                                           }}
+                                         >
+                                           <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
+                                           <div className="text-slate-500 truncate">{apt.time} - {apt.doctor.split(' ')[0]}</div>
+                                         </div>
+                                       );
+                                     })}
+                                   </div>
+                                 );
+                               })}
+                             </div>
+                           ))}
+                         </div>
+                       </div>
                      </div>
                    )}
-               </div>
+                 </div>
+               )}
            </ScrollArea>
         </div>
 
