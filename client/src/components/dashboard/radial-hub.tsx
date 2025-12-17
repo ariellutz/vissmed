@@ -178,7 +178,7 @@ export function RadialHub() {
 
 function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModules, onNavigate: (path: string) => void }) {
     const [page, setPage] = useState(0);
-    const itemsPerPage = 4;
+    const itemsPerPage = 3;
     const totalPages = Math.ceil(modules.length / itemsPerPage);
 
     const nextPage = () => {
