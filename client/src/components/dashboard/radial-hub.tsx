@@ -263,6 +263,12 @@ function HexagonButton({ module, active, setActive, onClick, isCenter = false }:
                 }}
             />
 
+            {/* Click Handler Overlay */}
+            <div className="absolute inset-0 z-50 cursor-pointer" onClick={(e) => {
+                e.stopPropagation();
+                onClick(module.path);
+            }} />
+
             {/* SVG Border Overlay (Not Clipped) */}
             <svg 
                 className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" 
