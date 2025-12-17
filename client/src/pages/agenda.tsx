@@ -862,34 +862,53 @@ export default function AgendaPage() {
                 appointmentCounts={appointmentCounts}
               />
 
-              <div className="space-y-3">
-                 <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-slate-900">Médicos</h3>
-                    {selectedDoctor && (
-                      <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => setSelectedDoctor(null)}>
-                        Limpar
-                      </Button>
-                    )}
-                 </div>
-                 <div className="space-y-1">
-                    {DOCTORS.map((doc) => (
-                        <button 
-                          key={doc.id} 
-                          onClick={() => setSelectedDoctor(selectedDoctor === doc.name ? null : doc.name)}
-                          className={cn(
-                            "w-full flex items-center gap-3 p-2 rounded-lg transition-colors text-left",
-                            selectedDoctor === doc.name ? "bg-cyan-50 border border-cyan-200" : "hover:bg-slate-50"
-                          )}
-                          data-testid={`filter-doctor-${doc.id}`}
-                        >
-                            <div className={cn("w-3 h-3 rounded-full", doc.color)} />
-                            <div>
-                              <span className={cn("text-sm block", selectedDoctor === doc.name ? "font-medium text-slate-900" : "text-slate-600")}>{doc.name}</span>
-                              <span className="text-[10px] text-slate-400">{doc.specialty}</span>
-                            </div>
-                        </button>
-                    ))}
-                 </div>
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                 <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <Users className="h-4 w-4 text-cyan-500" />
+                    Filtrar por Médico
+                 </h3>
+                 <Select 
+                   value={selectedDoctor || "all"} 
+                   onValueChange={(value) => setSelectedDoctor(value === "all" ? null : value)}
+                 >
+                   <SelectTrigger 
+                     className={cn(
+                       "w-full h-10 rounded-lg bg-white",
+                       selectedDoctor ? "border-cyan-300 ring-1 ring-cyan-100" : "border-slate-200"
+                     )}
+                     data-testid="sidebar-select-doctor-filter"
+                   >
+                     <SelectValue placeholder="Selecione um médico" />
+                   </SelectTrigger>
+                   <SelectContent>
+                     <SelectItem value="all">
+                       <span className="flex items-center gap-2">
+                         <div className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+                         <span>Todos os médicos</span>
+                       </span>
+                     </SelectItem>
+                     {DOCTORS.map((doc) => (
+                       <SelectItem key={doc.id} value={doc.name} data-testid={`sidebar-filter-doctor-${doc.id}`}>
+                         <span className="flex items-center gap-2">
+                           <div className={cn("w-2.5 h-2.5 rounded-full", doc.color)} />
+                           <span>{doc.name}</span>
+                           <span className="text-[10px] text-slate-400">({doc.specialty})</span>
+                         </span>
+                       </SelectItem>
+                     ))}
+                   </SelectContent>
+                 </Select>
+                 {selectedDoctor && (
+                   <Button 
+                     variant="ghost" 
+                     size="sm" 
+                     className="w-full mt-2 h-8 text-xs text-slate-500 hover:text-cyan-600" 
+                     onClick={() => setSelectedDoctor(null)}
+                   >
+                     <X className="h-3 w-3 mr-1" />
+                     Limpar filtro
+                   </Button>
+                 )}
               </div>
            </div>
         </div>
