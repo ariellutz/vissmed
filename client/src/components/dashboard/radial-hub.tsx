@@ -224,12 +224,8 @@ function MobileMenuButton({ module, onClick }: any) {
             )}
             whileTap={{ scale: 0.9 }}
         >
-            <div className={cn(
-                "w-12 h-12 rounded-xl flex items-center justify-center border transition-all duration-300",
-                "bg-cyan-900/40 border-cyan-500/30",
-                "group-active:bg-cyan-500/20 group-active:border-cyan-400 group-active:shadow-[0_0_15px_cyan]"
-            )}>
-                <module.icon className="w-5 h-5 text-cyan-400 group-active:text-white" />
+            <div className="w-12 h-12 flex items-center justify-center transition-all duration-300">
+                <module.icon className="w-8 h-8 text-cyan-400 group-active:text-white drop-shadow-[0_0_5px_rgba(34,211,238,0.5)]" />
             </div>
             <span className="text-[9px] font-bold text-cyan-200/70 uppercase tracking-wider truncate w-full text-center group-active:text-cyan-400">
                 {module.label}
