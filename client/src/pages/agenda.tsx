@@ -903,7 +903,7 @@ export default function AgendaPage() {
                          onClick={() => setSelectedDoctor(null)}
                          className={cn(
                            "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
-                           !selectedDoctor ? "bg-cyan-50 border-2 border-cyan-300" : "bg-slate-50 hover:bg-slate-100 border-2 border-transparent"
+                           !selectedDoctor ? "bg-cyan-50" : "bg-slate-50 hover:bg-slate-100"
                          )}
                        >
                          <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
@@ -921,7 +921,7 @@ export default function AgendaPage() {
                            onClick={() => setSelectedDoctor(doc.name)}
                            className={cn(
                              "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
-                             selectedDoctor === doc.name ? "bg-cyan-50 border-2 border-cyan-300" : "bg-slate-50 hover:bg-slate-100 border-2 border-transparent"
+                             selectedDoctor === doc.name ? "bg-cyan-50" : "bg-slate-50 hover:bg-slate-100"
                            )}
                            data-testid={`modal-filter-doctor-${doc.id}`}
                          >
