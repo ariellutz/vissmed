@@ -93,7 +93,7 @@ export function RadialHub() {
   const [, setLocation] = useLocation();
 
   const handleNavigate = (path: string) => {
-    console.log("Navigating to", path);
+    setLocation(path);
   };
 
   return (
