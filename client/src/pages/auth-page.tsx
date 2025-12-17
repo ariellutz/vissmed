@@ -20,9 +20,9 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen w-full flex bg-background">
       {/* Left Panel - Visual */}
-      <div className="hidden lg:flex w-1/2 bg-slate-900 relative overflow-hidden items-center justify-center">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/90 to-primary/40 mix-blend-multiply"></div>
+      <div className="hidden lg:flex w-1/2 bg-primary relative overflow-hidden items-center justify-center">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent"></div>
         
         <div className="relative z-10 text-white max-w-lg px-12">
             <div className="h-16 w-16 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center mb-8 border border-white/20">
