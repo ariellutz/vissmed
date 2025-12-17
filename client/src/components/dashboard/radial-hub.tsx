@@ -223,7 +223,7 @@ function MobileMenuButton({ module, onClick }: any) {
         <motion.button
             onClick={() => onClick(module.path)}
             className={cn(
-                "w-[70px] flex flex-col items-center gap-1 group",
+                "w-[70px] flex flex-col items-center gap-3 group",
                 "active:scale-95 transition-all duration-200"
             )}
             whileTap={{ scale: 0.9 }}
