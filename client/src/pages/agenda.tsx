@@ -64,6 +64,35 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, b
   'no-show': { label: 'Não Compareceu', color: 'text-orange-500', bg: 'bg-orange-50', borderColor: 'border-l-orange-500', icon: AlertCircle },
 };
 
+const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed', 'arrived', 'in-progress', 'completed'];
+
+function getStatusTransitions(currentStatus: AppointmentStatus): { forward: AppointmentStatus[], backward: AppointmentStatus[], special: AppointmentStatus[] } {
+  const currentIndex = STATUS_ORDER.indexOf(currentStatus);
+  
+  if (currentStatus === 'cancelled' || currentStatus === 'no-show') {
+    return { forward: [], backward: [], special: ['scheduled'] };
+  }
+  
+  const forward: AppointmentStatus[] = [];
+  const backward: AppointmentStatus[] = [];
+  const special: AppointmentStatus[] = [];
+  
+  if (currentIndex >= 0 && currentIndex < STATUS_ORDER.length - 1) {
+    forward.push(STATUS_ORDER[currentIndex + 1]);
+  }
+  
+  if (currentIndex > 0) {
+    backward.push(STATUS_ORDER[currentIndex - 1]);
+  }
+  
+  if (currentStatus !== 'completed') {
+    special.push('cancelled');
+    special.push('no-show');
+  }
+  
+  return { forward, backward, special };
+}
+
 const DOCTORS = [
   { id: 'dr-admin', name: 'Dr. Administrador', specialty: 'Clínico Geral', color: 'bg-cyan-500' },
   { id: 'dra-ana', name: 'Dra. Ana', specialty: 'Pediatra', color: 'bg-pink-500' },
@@ -108,20 +137,7 @@ function AppointmentCard({
     setEditOpen(false);
   };
 
-  const getNextStatus = (current: AppointmentStatus): AppointmentStatus | null => {
-    const flow: Record<AppointmentStatus, AppointmentStatus | null> = {
-      'scheduled': 'confirmed',
-      'confirmed': 'arrived',
-      'arrived': 'in-progress',
-      'in-progress': 'completed',
-      'completed': null,
-      'cancelled': null,
-      'no-show': null,
-    };
-    return flow[current];
-  };
-
-  const nextStatus = getNextStatus(appointment.status as AppointmentStatus);
+  const transitions = getStatusTransitions(appointment.status as AppointmentStatus);
   
   return (
     <>
@@ -147,30 +163,61 @@ function AppointmentCard({
                 <MoreHorizontal className="h-4 w-4 text-slate-400" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              {nextStatus && (
-                <DropdownMenuItem onClick={() => onUpdate(appointment.id, { status: nextStatus })} data-testid={`button-next-status-${appointment.id}`}>
-                  <PlayCircle className="h-4 w-4 mr-2" />
-                  {STATUS_CONFIG[nextStatus].label}
-                </DropdownMenuItem>
+            <DropdownMenuContent align="end" className="w-56">
+              {transitions.forward.length > 0 && (
+                <>
+                  <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-400 uppercase">Avançar</div>
+                  {transitions.forward.map(nextStatus => (
+                    <DropdownMenuItem 
+                      key={nextStatus}
+                      onClick={() => onUpdate(appointment.id, { status: nextStatus })} 
+                      className="text-green-600"
+                      data-testid={`button-status-${nextStatus}-${appointment.id}`}
+                    >
+                      <ChevronRight className="h-4 w-4 mr-2" />
+                      {STATUS_CONFIG[nextStatus].label}
+                    </DropdownMenuItem>
+                  ))}
+                </>
               )}
-              {appointment.status !== 'confirmed' && appointment.status !== 'cancelled' && (
-                <DropdownMenuItem onClick={() => onUpdate(appointment.id, { status: 'confirmed' })}>
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
-                  Confirmar
-                </DropdownMenuItem>
+              {transitions.backward.length > 0 && (
+                <>
+                  <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-400 uppercase">Voltar</div>
+                  {transitions.backward.map(prevStatus => (
+                    <DropdownMenuItem 
+                      key={prevStatus}
+                      onClick={() => onUpdate(appointment.id, { status: prevStatus })} 
+                      className="text-amber-600"
+                      data-testid={`button-status-${prevStatus}-${appointment.id}`}
+                    >
+                      <ChevronLeft className="h-4 w-4 mr-2" />
+                      {STATUS_CONFIG[prevStatus].label}
+                    </DropdownMenuItem>
+                  ))}
+                </>
+              )}
+              {transitions.special.length > 0 && (
+                <>
+                  <DropdownMenuSeparator />
+                  {transitions.special.map(specialStatus => (
+                    <DropdownMenuItem 
+                      key={specialStatus}
+                      onClick={() => onUpdate(appointment.id, { status: specialStatus })}
+                      className={specialStatus === 'cancelled' ? "text-red-500" : specialStatus === 'no-show' ? "text-orange-500" : "text-blue-500"}
+                      data-testid={`button-status-${specialStatus}-${appointment.id}`}
+                    >
+                      {specialStatus === 'cancelled' && <XCircle className="h-4 w-4 mr-2" />}
+                      {specialStatus === 'no-show' && <AlertCircle className="h-4 w-4 mr-2" />}
+                      {specialStatus === 'scheduled' && <CalendarIcon className="h-4 w-4 mr-2" />}
+                      {STATUS_CONFIG[specialStatus].label}
+                    </DropdownMenuItem>
+                  ))}
+                </>
               )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setEditOpen(true)} data-testid={`button-edit-${appointment.id}`}>
                 <Edit className="h-4 w-4 mr-2" />
                 Editar
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                onClick={() => onUpdate(appointment.id, { status: 'cancelled' })}
-                className="text-orange-600"
-              >
-                <XCircle className="h-4 w-4 mr-2" />
-                Cancelar
               </DropdownMenuItem>
               <DropdownMenuItem 
                 onClick={() => onDelete(appointment.id)}
