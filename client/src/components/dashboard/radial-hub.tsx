@@ -13,10 +13,13 @@ import {
   FileText,
   Microscope,
   Pill,
-  ClipboardList
+  ClipboardList,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
+import { useRef } from "react";
 
 // Hexagonal Grid Concept based on image
 const hexModules = [
@@ -133,7 +136,7 @@ export function RadialHub() {
 
         </div>
 
-        {/* Mobile Custom Layout - Fixed Footer Menu */}
+        {/* Mobile Custom Layout - Fixed Footer Menu with Carousel */}
         <div className="md:hidden absolute inset-0 flex flex-col z-30 pointer-events-none">
              {/* Center Content - Branding */}
              <div className="flex-1 flex flex-col items-center justify-center p-6 text-center pointer-events-auto">
@@ -149,27 +152,8 @@ export function RadialHub() {
                 <p className="text-cyan-400/60 text-sm uppercase tracking-widest">Sistema de Gestão</p>
              </div>
 
-             {/* Fixed Bottom Menu Grid - No Scroll */}
-             <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4 px-4">
-                <div className="grid grid-cols-4 gap-3 place-items-center">
-                    {/* First Row: 4 items */}
-                    {hexModules.slice(0, 4).map((module) => (
-                        <MobileMenuButton key={module.id} module={module} onClick={handleNavigate} />
-                    ))}
-                    
-                    {/* Second Row: 3 items (centered using col-span tricks or flex in grid) */}
-                    {/* To center the last 3 items in a 4-col grid is tricky. 
-                        Let's use a flex wrap container instead for perfect centering without scroll. 
-                    */}
-                </div>
-                
-                {/* Second Row Container for perfect centering */}
-                <div className="flex justify-center gap-3 mt-3">
-                     {hexModules.slice(4).map((module) => (
-                        <MobileMenuButton key={module.id} module={module} onClick={handleNavigate} />
-                    ))}
-                </div>
-             </div>
+             {/* Fixed Bottom Menu Carousel */}
+             <MobileMenuCarousel modules={hexModules} onNavigate={handleNavigate} />
         </div>
 
         {/* Floating Connection Lines */}
@@ -190,6 +174,51 @@ export function RadialHub() {
 
     </div>
   );
+}
+
+function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModules, onNavigate: (path: string) => void }) {
+    const scrollRef = useRef<HTMLDivElement>(null);
+
+    const scroll = (direction: "left" | "right") => {
+        if (scrollRef.current) {
+            const { current } = scrollRef;
+            const scrollAmount = 100; // Approximate width of one item + gap
+            if (direction === "left") {
+                current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+            } else {
+                current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+            }
+        }
+    };
+
+    return (
+        <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4 px-2 flex items-center gap-2">
+            <button 
+                onClick={() => scroll("left")}
+                className="p-2 rounded-full bg-cyan-900/40 border border-cyan-500/20 text-cyan-400 active:bg-cyan-500/20 transition-colors"
+            >
+                <ChevronLeft className="w-6 h-6" />
+            </button>
+
+            <div 
+                ref={scrollRef}
+                className="flex-1 flex overflow-x-auto gap-3 no-scrollbar snap-x scroll-smooth px-2"
+            >
+                {modules.map((module) => (
+                    <div key={module.id} className="snap-center">
+                        <MobileMenuButton module={module} onClick={onNavigate} />
+                    </div>
+                ))}
+            </div>
+
+            <button 
+                onClick={() => scroll("right")}
+                className="p-2 rounded-full bg-cyan-900/40 border border-cyan-500/20 text-cyan-400 active:bg-cyan-500/20 transition-colors"
+            >
+                <ChevronRight className="w-6 h-6" />
+            </button>
+        </div>
+    );
 }
 
 function MobileMenuButton({ module, onClick }: any) {
