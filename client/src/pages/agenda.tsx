@@ -34,6 +34,7 @@ import {
   DialogTrigger,
   DialogFooter,
   DialogDescription,
+  DialogClose,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -892,7 +893,7 @@ export default function AgendaPage() {
                        <ChevronRight className="h-4 w-4 text-slate-400" />
                      </button>
                    </DialogTrigger>
-                   <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh]">
+                   <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
                      <DialogHeader className="p-6 pb-4 border-b border-slate-100 shrink-0">
                        <DialogTitle>Selecionar Médico</DialogTitle>
                        <DialogDescription>Escolha um médico para filtrar os agendamentos</DialogDescription>
@@ -936,13 +937,14 @@ export default function AgendaPage() {
                        ))}
                      </div>
                      <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0">
-                       <Button 
-                         variant="outline" 
-                         className="w-full rounded-full" 
-                         onClick={() => setSelectedDoctor(null)}
-                       >
-                         Limpar Filtro
-                       </Button>
+                       <DialogClose asChild>
+                         <Button 
+                           variant="outline" 
+                           className="w-full rounded-full"
+                         >
+                           Fechar
+                         </Button>
+                       </DialogClose>
                      </DialogFooter>
                    </DialogContent>
                  </Dialog>
