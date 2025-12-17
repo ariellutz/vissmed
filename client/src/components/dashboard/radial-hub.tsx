@@ -184,7 +184,7 @@ function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModule
                 onClick={prevPage}
                 className="p-2 text-cyan-400 active:scale-95 transition-transform"
             >
-                <ChevronLeft className="w-8 h-8" />
+                <ChevronLeft className="w-6 h-6" />
             </button>
 
             <div className="flex-1 flex justify-center gap-3 px-2 overflow-hidden">
@@ -208,7 +208,7 @@ function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModule
                 onClick={nextPage}
                 className="p-2 text-cyan-400 active:scale-95 transition-transform"
             >
-                <ChevronRight className="w-8 h-8" />
+                <ChevronRight className="w-6 h-6" />
             </button>
         </div>
     );
