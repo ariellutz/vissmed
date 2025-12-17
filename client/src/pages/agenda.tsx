@@ -1051,8 +1051,10 @@ export default function AgendaPage() {
                              variant="outline" 
                              size="icon" 
                              className={cn(
-                               "h-8 w-8 rounded-full shrink-0",
-                               selectedDoctor ? "border-cyan-400 bg-cyan-50 text-cyan-600" : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                               "h-8 w-8 rounded-full shrink-0 relative",
+                               selectedDoctor 
+                                 ? "border-cyan-400 bg-cyan-50 text-cyan-600 ring-2 ring-cyan-200 ring-offset-1" 
+                                 : "border-cyan-300 text-cyan-600 hover:bg-cyan-50 shadow-[0_0_10px_rgba(0,217,249,0.4)] hover:shadow-[0_0_15px_rgba(0,217,249,0.6)] transition-shadow"
                              )}
                              onClick={() => setDoctorModalOpen(true)}
                              data-testid="button-doctor-filter"
