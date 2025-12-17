@@ -867,113 +867,99 @@ export default function AgendaPage() {
 
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                    <Users className="h-4 w-4 text-cyan-500" />
-                    Filtrar por Médico
+                    <XCircle className="h-4 w-4 text-red-500" />
+                    Cancelados
                  </h3>
-                 <Dialog open={doctorModalOpen} onOpenChange={setDoctorModalOpen}>
-                   <DialogTrigger asChild>
-                     <button 
-                       className={cn(
-                         "w-full h-10 rounded-full bg-white border px-4 flex items-center justify-between text-sm transition-colors",
-                         selectedDoctor ? "border-cyan-300 ring-1 ring-cyan-100 text-slate-900" : "border-slate-200 text-slate-500 hover:border-slate-300"
-                       )}
-                       data-testid="sidebar-select-doctor-filter"
-                     >
-                       <span className="flex items-center gap-2">
-                         {selectedDoctor ? (
-                           <>
-                             <div className={cn("w-2.5 h-2.5 rounded-full", DOCTORS.find(d => d.name === selectedDoctor)?.color || 'bg-slate-300')} />
-                             {selectedDoctor}
-                           </>
-                         ) : (
-                           <>
-                             <div className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-                             Selecione um médico
-                           </>
-                         )}
-                       </span>
-                       <ChevronRight className="h-4 w-4 text-slate-400" />
-                     </button>
-                   </DialogTrigger>
-                   <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
-                     <DialogHeader className="p-6 pb-4 shrink-0">
-                       <DialogTitle>Selecionar Médico</DialogTitle>
-                       <div className="relative mt-3">
-                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                         <Input 
-                           placeholder="Buscar médico..." 
-                           value={doctorSearchQuery}
-                           onChange={(e) => setDoctorSearchQuery(e.target.value)}
-                           className="pl-9 h-10 bg-slate-50 border-slate-200 rounded-full"
-                           data-testid="input-search-doctor-modal"
-                         />
-                       </div>
-                     </DialogHeader>
-                     <div className="flex-1 overflow-y-auto p-4 pt-2 divide-y divide-slate-200">
-                       <button
-                         onClick={() => { setSelectedDoctor(null); setDoctorModalOpen(false); }}
-                         className={cn(
-                           "w-full flex items-center gap-3 p-3 transition-colors text-left",
-                           !selectedDoctor ? "bg-cyan-50" : "hover:bg-slate-50"
-                         )}
+                 <div className="space-y-2 max-h-40 overflow-y-auto">
+                   {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
+                     <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
+                   ) : (
+                     appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').map(apt => (
+                       <div 
+                         key={apt.id} 
+                         className="bg-white rounded-xl p-2.5 border border-slate-100 flex items-center gap-2"
                        >
-                         <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
-                           <Users className="h-5 w-5 text-slate-500" />
+                         <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                           <XCircle className="h-4 w-4 text-red-500" />
                          </div>
-                         <div>
-                           <span className="font-medium text-slate-900 block">Todos os médicos</span>
-                           <span className="text-xs text-slate-400">Mostrar todos os agendamentos</span>
+                         <div className="min-w-0 flex-1">
+                           <div className="text-xs font-medium text-slate-800 truncate">{apt.patientName}</div>
+                           <div className="text-[10px] text-slate-400">{apt.time} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
                          </div>
-                         {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
-                       </button>
-                       {DOCTORS.filter(doc => 
-                         doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
-                         doc.specialty.toLowerCase().includes(doctorSearchQuery.toLowerCase())
-                       ).map((doc) => (
-                         <button
-                           key={doc.id}
-                           onClick={() => { setSelectedDoctor(doc.name); setDoctorModalOpen(false); }}
-                           className={cn(
-                             "w-full flex items-center gap-3 p-3 transition-colors text-left",
-                             selectedDoctor === doc.name ? "bg-cyan-50" : "hover:bg-slate-50"
-                           )}
-                           data-testid={`modal-filter-doctor-${doc.id}`}
-                         >
-                           <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-bold", doc.color)}>
-                             {doc.name.split(' ').pop()?.charAt(0)}
-                           </div>
-                           <div>
-                             <span className="font-medium text-slate-900 block">{doc.name}</span>
-                             <span className="text-xs text-slate-400">{doc.specialty}</span>
-                           </div>
-                           {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
-                         </button>
-                       ))}
-                     </div>
-                     <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0">
-                       <DialogClose asChild>
-                         <Button 
-                           variant="outline" 
-                           className="w-full rounded-full"
-                         >
-                           Fechar
-                         </Button>
-                       </DialogClose>
-                     </DialogFooter>
-                   </DialogContent>
-                 </Dialog>
-                 {selectedDoctor && (
-                   <Button 
-                     variant="ghost" 
-                     size="sm" 
-                     className="w-full mt-2 h-8 text-xs text-slate-500 hover:text-cyan-600 rounded-full" 
-                     onClick={() => setSelectedDoctor(null)}
-                   >
-                     <X className="h-3 w-3 mr-1" />
-                     Limpar filtro
-                   </Button>
-                 )}
+                       </div>
+                     ))
+                   )}
+                 </div>
               </div>
+              
+              <Dialog open={doctorModalOpen} onOpenChange={setDoctorModalOpen}>
+                <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
+                  <DialogHeader className="p-6 pb-4 shrink-0">
+                    <DialogTitle>Selecionar Médico</DialogTitle>
+                    <div className="relative mt-3">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Input 
+                        placeholder="Buscar médico..." 
+                        value={doctorSearchQuery}
+                        onChange={(e) => setDoctorSearchQuery(e.target.value)}
+                        className="pl-9 h-10 bg-slate-50 border-slate-200 rounded-full"
+                        data-testid="input-search-doctor-modal"
+                      />
+                    </div>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto p-4 pt-2 divide-y divide-slate-200">
+                    <button
+                      onClick={() => { setSelectedDoctor(null); setDoctorModalOpen(false); }}
+                      className={cn(
+                        "w-full flex items-center gap-3 p-3 transition-colors text-left",
+                        !selectedDoctor ? "bg-cyan-50" : "hover:bg-slate-50"
+                      )}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
+                        <Users className="h-5 w-5 text-slate-500" />
+                      </div>
+                      <div>
+                        <span className="font-medium text-slate-900 block">Todos os médicos</span>
+                        <span className="text-xs text-slate-400">Mostrar todos os agendamentos</span>
+                      </div>
+                      {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
+                    </button>
+                    {DOCTORS.filter(doc => 
+                      doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
+                      doc.specialty.toLowerCase().includes(doctorSearchQuery.toLowerCase())
+                    ).map((doc) => (
+                      <button
+                        key={doc.id}
+                        onClick={() => { setSelectedDoctor(doc.name); setDoctorModalOpen(false); }}
+                        className={cn(
+                          "w-full flex items-center gap-3 p-3 transition-colors text-left",
+                          selectedDoctor === doc.name ? "bg-cyan-50" : "hover:bg-slate-50"
+                        )}
+                        data-testid={`modal-filter-doctor-${doc.id}`}
+                      >
+                        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-bold", doc.color)}>
+                          {doc.name.split(' ').pop()?.charAt(0)}
+                        </div>
+                        <div>
+                          <span className="font-medium text-slate-900 block">{doc.name}</span>
+                          <span className="text-xs text-slate-400">{doc.specialty}</span>
+                        </div>
+                        {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
+                      </button>
+                    ))}
+                  </div>
+                  <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0">
+                    <DialogClose asChild>
+                      <Button 
+                        variant="outline" 
+                        className="w-full rounded-full"
+                      >
+                        Fechar
+                      </Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
            </div>
         </div>
 
