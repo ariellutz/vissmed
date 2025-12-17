@@ -149,30 +149,24 @@ export function RadialHub() {
                 <p className="text-cyan-400/60 text-sm uppercase tracking-widest">Sistema de Gestão</p>
              </div>
 
-             {/* Fixed Bottom Menu */}
-             <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4">
-                <div className="flex overflow-x-auto px-4 gap-4 no-scrollbar snap-x">
-                    {hexModules.map((module) => (
-                        <motion.button
-                            key={module.id}
-                            onClick={() => handleNavigate(module.path)}
-                            className={cn(
-                                "flex-shrink-0 w-20 flex flex-col items-center gap-2 snap-center group",
-                                "active:scale-95 transition-all duration-200"
-                            )}
-                            whileTap={{ scale: 0.9 }}
-                        >
-                            <div className={cn(
-                                "w-14 h-14 rounded-2xl flex items-center justify-center border transition-all duration-300",
-                                "bg-cyan-900/40 border-cyan-500/30",
-                                "group-active:bg-cyan-500/20 group-active:border-cyan-400 group-active:shadow-[0_0_15px_cyan]"
-                            )}>
-                                <module.icon className="w-6 h-6 text-cyan-400 group-active:text-white" />
-                            </div>
-                            <span className="text-[10px] font-bold text-cyan-200/70 uppercase tracking-wider truncate w-full text-center group-active:text-cyan-400">
-                                {module.label}
-                            </span>
-                        </motion.button>
+             {/* Fixed Bottom Menu Grid - No Scroll */}
+             <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4 px-4">
+                <div className="grid grid-cols-4 gap-3 place-items-center">
+                    {/* First Row: 4 items */}
+                    {hexModules.slice(0, 4).map((module) => (
+                        <MobileMenuButton key={module.id} module={module} onClick={handleNavigate} />
+                    ))}
+                    
+                    {/* Second Row: 3 items (centered using col-span tricks or flex in grid) */}
+                    {/* To center the last 3 items in a 4-col grid is tricky. 
+                        Let's use a flex wrap container instead for perfect centering without scroll. 
+                    */}
+                </div>
+                
+                {/* Second Row Container for perfect centering */}
+                <div className="flex justify-center gap-3 mt-3">
+                     {hexModules.slice(4).map((module) => (
+                        <MobileMenuButton key={module.id} module={module} onClick={handleNavigate} />
                     ))}
                 </div>
              </div>
@@ -196,6 +190,30 @@ export function RadialHub() {
 
     </div>
   );
+}
+
+function MobileMenuButton({ module, onClick }: any) {
+    return (
+        <motion.button
+            onClick={() => onClick(module.path)}
+            className={cn(
+                "w-[70px] flex flex-col items-center gap-1 group",
+                "active:scale-95 transition-all duration-200"
+            )}
+            whileTap={{ scale: 0.9 }}
+        >
+            <div className={cn(
+                "w-12 h-12 rounded-xl flex items-center justify-center border transition-all duration-300",
+                "bg-cyan-900/40 border-cyan-500/30",
+                "group-active:bg-cyan-500/20 group-active:border-cyan-400 group-active:shadow-[0_0_15px_cyan]"
+            )}>
+                <module.icon className="w-5 h-5 text-cyan-400 group-active:text-white" />
+            </div>
+            <span className="text-[9px] font-bold text-cyan-200/70 uppercase tracking-wider truncate w-full text-center group-active:text-cyan-400">
+                {module.label}
+            </span>
+        </motion.button>
+    )
 }
 
 function HexagonButton({ module, active, setActive, onClick, isCenter = false }: any) {
