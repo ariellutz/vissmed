@@ -870,19 +870,17 @@ export default function AgendaPage() {
                     <XCircle className="h-4 w-4 text-red-500" />
                     Cancelados - {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
                  </h3>
-                 <div className="space-y-2 max-h-40 overflow-y-auto">
+                 <div className="max-h-40 overflow-y-auto divide-y divide-slate-200">
                    {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
                      <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
                    ) : (
                      appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').map(apt => (
                        <div 
                          key={apt.id} 
-                         className="bg-white rounded-xl p-2.5 border border-slate-100 flex items-center gap-2"
+                         className="py-2"
                        >
-                         <div className="min-w-0 flex-1">
-                           <div className="text-xs font-medium text-slate-800 truncate">{apt.patientName}</div>
-                           <div className="text-[10px] text-slate-400">{apt.time} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
-                         </div>
+                         <div className="text-xs font-medium text-slate-800 truncate">{apt.patientName}</div>
+                         <div className="text-[10px] text-slate-400">{apt.time} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
                        </div>
                      ))
                    )}
