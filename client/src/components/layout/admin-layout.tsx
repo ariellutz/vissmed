@@ -46,7 +46,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between">
         {/* Logo Area */}
         <div className="flex items-center">
-             <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-6 md:h-8 w-auto object-contain" />
+             <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-5 md:h-6 w-auto object-contain" />
         </div>
 
         {/* Right Actions */}
