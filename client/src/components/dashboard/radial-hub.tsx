@@ -163,16 +163,7 @@ export function RadialHub() {
 
       </div>
 
-      {/* Side Decorative Elements based on image - Desktop Only */}
-      <div className="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 flex-col gap-6 z-20">
-         {[1,2,3,4].map((i) => (
-             <div key={i} className="w-16 h-16 border border-cyan-500/30 backdrop-blur-sm bg-cyan-900/10 hexagon-shape flex items-center justify-center">
-                 <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: `${i * 0.2}s`}} />
-             </div>
-         ))}
       </div>
-
-    </div>
   );
 }
 
