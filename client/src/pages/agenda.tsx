@@ -336,9 +336,9 @@ function AppointmentCard({
               />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full">Cancelar</Button>
-            <Button onClick={handleSaveEdit} className="bg-cyan-500 hover:bg-cyan-600 rounded-full">Salvar</Button>
+          <DialogFooter className="grid grid-cols-2 gap-3">
+            <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
+            <Button onClick={handleSaveEdit} className="bg-cyan-500 hover:bg-cyan-600 rounded-full w-full">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
