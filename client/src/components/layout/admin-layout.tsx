@@ -50,10 +50,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <div className="flex items-center gap-4">
             {location !== "/dashboard" && (
                 <Button 
-                    variant="ghost" 
+                    variant="secondary" 
                     size="icon" 
                     onClick={() => setLocation("/dashboard")}
-                    className="rounded-full hover:bg-white/50 text-muted-foreground mr-2"
+                    className="rounded-full bg-white/80 hover:bg-white text-cyan-700 shadow-sm mr-2 border border-cyan-100"
                 >
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
