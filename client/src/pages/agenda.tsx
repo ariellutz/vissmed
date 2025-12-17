@@ -868,7 +868,7 @@ export default function AgendaPage() {
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
                     <XCircle className="h-4 w-4 text-red-500" />
-                    Cancelados
+                    Cancelados - {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
                  </h3>
                  <div className="space-y-2 max-h-40 overflow-y-auto">
                    {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (

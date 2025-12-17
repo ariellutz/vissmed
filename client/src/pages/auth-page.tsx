@@ -25,9 +25,6 @@ export default function AuthPage() {
         <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent"></div>
         
         <div className="relative z-10 text-white max-w-lg px-12">
-            <div className="h-16 w-16 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center mb-8 border border-white/20">
-                <img src={logoUrl} alt="Logo" className="h-10 w-10 brightness-0 invert" />
-            </div>
             <h1 className="font-heading text-5xl font-bold mb-6 leading-tight">
                 Gestão médica <br/>
                 <span className="text-secondary">reimaginada.</span>
