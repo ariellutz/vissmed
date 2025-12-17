@@ -681,6 +681,7 @@ export default function AgendaPage() {
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
   const [scrollToHour, setScrollToHour] = useState<string | null>(null);
+  const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -894,11 +895,21 @@ export default function AgendaPage() {
                      </button>
                    </DialogTrigger>
                    <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
-                     <DialogHeader className="p-6 pb-4 border-b border-slate-100 shrink-0">
+                     <DialogHeader className="p-6 pb-4 shrink-0">
                        <DialogTitle>Selecionar Médico</DialogTitle>
                        <DialogDescription>Escolha um médico para filtrar os agendamentos</DialogDescription>
+                       <div className="relative mt-3">
+                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                         <Input 
+                           placeholder="Buscar médico..." 
+                           value={doctorSearchQuery}
+                           onChange={(e) => setDoctorSearchQuery(e.target.value)}
+                           className="pl-9 h-10 bg-slate-50 border-slate-200 rounded-full"
+                           data-testid="input-search-doctor-modal"
+                         />
+                       </div>
                      </DialogHeader>
-                     <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                     <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
                        <button
                          onClick={() => setSelectedDoctor(null)}
                          className={cn(
@@ -915,7 +926,10 @@ export default function AgendaPage() {
                          </div>
                          {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto" />}
                        </button>
-                       {DOCTORS.map((doc) => (
+                       {DOCTORS.filter(doc => 
+                         doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
+                         doc.specialty.toLowerCase().includes(doctorSearchQuery.toLowerCase())
+                       ).map((doc) => (
                          <button
                            key={doc.id}
                            onClick={() => setSelectedDoctor(doc.name)}
