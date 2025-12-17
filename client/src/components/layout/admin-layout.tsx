@@ -18,7 +18,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import logoUrl from "@assets/generated_images/minimalist_abstract_medical_logo_with_v_shape.png";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -39,14 +38,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Glass Header */}
       <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between">
         {/* Logo Area */}
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-white/40 flex items-center justify-center">
-            <img src={logoUrl} alt="Vissmed" className="h-6 w-6" />
-          </div>
-          <div className="hidden md:block">
-            <h1 className="font-heading font-bold text-xl text-foreground tracking-tight">Vissmed</h1>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Health Tech</p>
-          </div>
+        <div className="flex items-center">
+             <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-10 w-auto object-contain" />
         </div>
 
         {/* Right Actions */}
