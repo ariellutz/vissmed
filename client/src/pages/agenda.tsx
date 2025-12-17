@@ -832,7 +832,7 @@ export default function AgendaPage() {
                        >
                            <ChevronLeft className="h-4 w-4 text-slate-600" />
                        </Button>
-                       <h2 className="text-lg font-bold text-slate-800 w-56 text-center capitalize">
+                       <h2 className="font-bold text-slate-800 w-56 text-center capitalize text-[12px]">
                            {format(date, "EEEE, d 'de' MMMM", { locale: ptBR })}
                        </h2>
                        <Button 
