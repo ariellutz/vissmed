@@ -892,12 +892,12 @@ export default function AgendaPage() {
                        <ChevronRight className="h-4 w-4 text-slate-400" />
                      </button>
                    </DialogTrigger>
-                   <DialogContent className="sm:max-w-[400px] rounded-3xl">
-                     <DialogHeader>
+                   <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh]">
+                     <DialogHeader className="p-6 pb-4 border-b border-slate-100 shrink-0">
                        <DialogTitle>Selecionar Médico</DialogTitle>
                        <DialogDescription>Escolha um médico para filtrar os agendamentos</DialogDescription>
                      </DialogHeader>
-                     <div className="space-y-2 py-4">
+                     <div className="flex-1 overflow-y-auto p-4 space-y-2">
                        <button
                          onClick={() => setSelectedDoctor(null)}
                          className={cn(
@@ -935,6 +935,15 @@ export default function AgendaPage() {
                          </button>
                        ))}
                      </div>
+                     <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0">
+                       <Button 
+                         variant="outline" 
+                         className="w-full rounded-full" 
+                         onClick={() => setSelectedDoctor(null)}
+                       >
+                         Limpar Filtro
+                       </Button>
+                     </DialogFooter>
                    </DialogContent>
                  </Dialog>
                  {selectedDoctor && (
