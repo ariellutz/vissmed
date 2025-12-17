@@ -1051,38 +1051,6 @@ export default function AgendaPage() {
                    </div>
 
                    <div className="flex items-center gap-2">
-                       <Select 
-                         value={selectedDoctor || "all"} 
-                         onValueChange={(value) => setSelectedDoctor(value === "all" ? null : value)}
-                       >
-                         <SelectTrigger 
-                           className={cn(
-                             "h-9 rounded-full text-xs w-[140px] md:w-[180px] shrink-0",
-                             selectedDoctor ? "border-cyan-300 bg-cyan-50 text-cyan-700" : "border-slate-200 bg-slate-50"
-                           )}
-                           data-testid="select-doctor-filter"
-                         >
-                           <Users className="h-4 w-4 mr-1" />
-                           <SelectValue placeholder="Médico" />
-                         </SelectTrigger>
-                         <SelectContent className="rounded-2xl">
-                           <SelectItem value="all">
-                             <span className="flex items-center gap-2">
-                               <div className="w-2 h-2 rounded-full bg-slate-300" />
-                               Todos os médicos
-                             </span>
-                           </SelectItem>
-                           {DOCTORS.map((doc) => (
-                             <SelectItem key={doc.id} value={doc.name}>
-                               <span className="flex items-center gap-2">
-                                 <div className={cn("w-2 h-2 rounded-full", doc.color)} />
-                                 {doc.name}
-                               </span>
-                             </SelectItem>
-                           ))}
-                         </SelectContent>
-                       </Select>
-                       
                        <div className="relative flex-1 md:flex-none">
                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                            <Input 
