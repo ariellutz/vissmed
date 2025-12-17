@@ -58,7 +58,7 @@ export default function AuthPage() {
                   placeholder="admin"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="h-11 bg-white"
+                  className="h-11 bg-white rounded-full"
                   required
                 />
               </div>
@@ -73,7 +73,7 @@ export default function AuthPage() {
                   placeholder="admin"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 bg-white"
+                  className="h-11 bg-white rounded-full"
                   required
                 />
               </div>
@@ -81,7 +81,7 @@ export default function AuthPage() {
 
             <Button 
                 type="submit" 
-                className="w-full h-11 text-base font-medium shadow-lg shadow-primary/20 transition-all hover:shadow-primary/30" 
+                className="w-full h-11 text-base font-medium shadow-lg shadow-primary/20 transition-all hover:shadow-primary/30 rounded-full" 
                 disabled={isLoading}
             >
               {isLoading ? (
