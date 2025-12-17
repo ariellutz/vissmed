@@ -115,49 +115,44 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             </Avatar>
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="right" className="w-full sm:w-[350px] p-0 border-l border-white/10 bg-[#0a192f]/95 backdrop-blur-xl">
-                         <div className="flex flex-col h-full">
+                    <SheetContent side="right" className="w-[75%] sm:w-[400px] p-0 border-l border-border bg-white shadow-2xl">
+                         <div className="flex flex-col h-full text-foreground">
                              {/* Sheet Header Profile Section */}
-                             <div className="p-8 pb-10 bg-gradient-to-b from-cyan-950/50 to-transparent border-b border-cyan-500/10 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/20 blur-[60px] rounded-full" />
+                             <div className="p-8 pb-8 bg-slate-50 border-b border-border relative">
                                 <div className="relative z-10 flex flex-col items-center text-center">
-                                    <Avatar className="h-24 w-24 mb-4 ring-4 ring-cyan-500/20 shadow-[0_0_30px_rgba(6,182,212,0.3)]">
+                                    <Avatar className="h-20 w-20 mb-3 shadow-md ring-2 ring-white">
                                         <AvatarImage src="" />
-                                        <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-blue-600 text-3xl font-bold text-white">
+                                        <AvatarFallback className="bg-slate-200 text-slate-700 text-2xl font-bold">
                                             {user?.name?.charAt(0) || "A"}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <h2 className="text-2xl font-heading font-bold text-white mb-1">{user?.name}</h2>
-                                    <p className="text-cyan-400 font-medium text-sm tracking-wide uppercase bg-cyan-950/50 px-3 py-1 rounded-full border border-cyan-500/20">
+                                    <h2 className="text-xl font-bold text-slate-900 mb-0.5">{user?.name}</h2>
+                                    <p className="text-slate-500 font-medium text-xs tracking-wide uppercase">
                                         {user?.role === 'admin' ? 'Administrador' : 'Usuário'}
                                     </p>
                                 </div>
                              </div>
 
                              {/* Menu Items */}
-                             <div className="flex-1 px-6 py-8 flex flex-col gap-2">
-                                <Button variant="ghost" className="w-full justify-start h-14 text-lg font-medium text-cyan-100 hover:text-white hover:bg-cyan-500/10 rounded-xl transition-all group">
-                                    <div className="w-10 h-10 rounded-lg bg-cyan-900/30 flex items-center justify-center mr-4 group-hover:bg-cyan-500/20 transition-colors">
-                                        <UserIcon className="h-5 w-5 text-cyan-400" />
-                                    </div>
+                             <div className="flex-1 px-4 py-6 flex flex-col gap-1">
+                                <Button variant="ghost" className="w-full justify-start h-12 text-base font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                                    <UserIcon className="h-5 w-5 mr-3 text-slate-400" />
                                     Perfil
                                 </Button>
-                                <Button variant="ghost" className="w-full justify-start h-14 text-lg font-medium text-cyan-100 hover:text-white hover:bg-cyan-500/10 rounded-xl transition-all group">
-                                    <div className="w-10 h-10 rounded-lg bg-cyan-900/30 flex items-center justify-center mr-4 group-hover:bg-cyan-500/20 transition-colors">
-                                        <Settings className="h-5 w-5 text-cyan-400" />
-                                    </div>
+                                <Button variant="ghost" className="w-full justify-start h-12 text-base font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                                    <Settings className="h-5 w-5 mr-3 text-slate-400" />
                                     Configurações
                                 </Button>
                              </div>
 
                              {/* Logout Footer */}
-                             <div className="p-6 border-t border-white/10">
+                             <div className="p-6 border-t border-border bg-slate-50/50">
                                 <Button 
-                                    variant="destructive" 
-                                    className="w-full h-14 text-lg font-bold rounded-xl shadow-lg shadow-red-900/20"
+                                    variant="outline" 
+                                    className="w-full h-11 text-base font-semibold border-slate-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200"
                                     onClick={logout}
                                 >
-                                    <LogOut className="mr-3 h-5 w-5" />
+                                    <LogOut className="mr-2 h-4 w-4" />
                                     Sair do Sistema
                                 </Button>
                              </div>
