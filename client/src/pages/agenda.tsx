@@ -654,13 +654,13 @@ function NewAppointmentDialog({
             />
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-full">
+          <DialogFooter className="grid grid-cols-2 gap-3">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-full w-full">
               Cancelar
             </Button>
             <Button 
               type="submit" 
-              className="bg-cyan-500 hover:bg-cyan-600 rounded-full" 
+              className="bg-cyan-500 hover:bg-cyan-600 rounded-full w-full" 
               disabled={createMutation.isPending} 
               data-testid="button-save-appointment"
             >
