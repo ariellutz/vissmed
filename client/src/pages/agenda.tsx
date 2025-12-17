@@ -890,6 +890,25 @@ export default function AgendaPage() {
                            >
                                Hoje
                            </Button>
+                           <Button 
+                             variant="outline" 
+                             size="sm" 
+                             className="h-8 rounded-full border-cyan-300 text-xs shrink-0 text-cyan-600 hover:bg-cyan-50" 
+                             onClick={() => {
+                               setDate(new Date());
+                               setView('day');
+                               setTimeout(() => {
+                                 const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
+                                 const element = document.querySelector(`[data-testid="timeslot-${currentHour}"]`);
+                                 if (element) {
+                                   element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                 }
+                               }, 100);
+                             }}
+                             data-testid="button-now"
+                           >
+                               Agora
+                           </Button>
                        </div>
                    </div>
 
