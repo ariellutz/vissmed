@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   LogOut,
@@ -8,6 +8,7 @@ import {
   User as UserIcon,
   Bell,
   Search,
+  ArrowLeft,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -32,6 +33,7 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout } = useAuth();
   const isMobile = useIsMobile();
+  const [location, setLocation] = useLocation();
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
@@ -44,8 +46,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Glass Header */}
       <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between">
-        {/* Logo Area */}
-        <div className="flex items-center">
+        {/* Logo Area or Back Button */}
+        <div className="flex items-center gap-4">
+            {location !== "/dashboard" && (
+                <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => setLocation("/dashboard")}
+                    className="rounded-full hover:bg-white/50 text-muted-foreground mr-2"
+                >
+                    <ArrowLeft className="h-5 w-5" />
+                </Button>
+            )}
              <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-5 md:h-6 w-auto object-contain" />
         </div>
 
