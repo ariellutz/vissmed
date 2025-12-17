@@ -1,0 +1,85 @@
+# Vissmed - Medical Clinic Management Platform
+
+## Overview
+
+Vissmed is a medical clinic management platform built for Brazilian healthcare providers. It provides appointment scheduling, patient management, and administrative tools through a modern React-based dashboard interface. The application uses a full-stack TypeScript architecture with Express backend, React frontend, and PostgreSQL database.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight router)
+- **State Management**: TanStack React Query for server state
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS v4 with CSS variables for theming
+- **Animations**: Framer Motion for UI transitions
+- **Build Tool**: Vite with custom plugins for Replit integration
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Server**: Node.js with HTTP server supporting both API and static file serving
+- **API Design**: RESTful endpoints under `/api` prefix
+- **Validation**: Zod schemas for request validation (derived from Drizzle schema)
+
+### Data Storage
+- **Database**: PostgreSQL
+- **ORM**: Drizzle ORM with drizzle-zod for schema-to-validation integration
+- **Schema Location**: `shared/schema.ts` contains all database table definitions
+- **Migrations**: Managed via drizzle-kit with `db:push` command
+
+### Authentication
+- **Current State**: Mock authentication implemented in `use-auth.tsx`
+- **Session Storage**: connect-pg-simple available for PostgreSQL session storage
+- **Pattern**: Context-based auth provider with protected routes
+
+### Key Design Patterns
+- **Shared Types**: Schema definitions in `shared/` directory are used by both frontend and backend
+- **Path Aliases**: `@/` maps to client source, `@shared/` maps to shared code
+- **Component Structure**: UI primitives in `components/ui/`, feature components in `components/`
+- **Development vs Production**: Vite dev server with HMR in development, static build in production
+
+### Project Structure
+```
+├── client/           # React frontend
+│   ├── src/
+│   │   ├── components/  # UI and feature components
+│   │   ├── hooks/       # Custom React hooks
+│   │   ├── lib/         # Utilities and query client
+│   │   └── pages/       # Page components
+├── server/           # Express backend
+│   ├── routes.ts     # API route definitions
+│   ├── storage.ts    # Database access layer
+│   └── index.ts      # Server entry point
+├── shared/           # Shared code between client/server
+│   └── schema.ts     # Drizzle database schema
+└── migrations/       # Database migration files
+```
+
+## External Dependencies
+
+### Database
+- **PostgreSQL**: Primary database, connection via `DATABASE_URL` environment variable
+- **Drizzle ORM**: Type-safe database queries and schema management
+
+### UI Framework
+- **Radix UI**: Headless component primitives (dialog, dropdown, tabs, etc.)
+- **shadcn/ui**: Pre-styled component library using Radix primitives
+- **Lucide React**: Icon library
+
+### Build & Development
+- **Vite**: Frontend build tool with React plugin
+- **esbuild**: Server bundling for production
+- **TypeScript**: Full-stack type safety
+
+### Styling
+- **Tailwind CSS**: Utility-first CSS framework
+- **tailwindcss-animate**: Animation utilities
+- **class-variance-authority**: Component variant management
+
+### Data Fetching
+- **TanStack React Query**: Server state management and caching
+- **Native fetch**: HTTP client for API requests
