@@ -879,9 +879,6 @@ export default function AgendaPage() {
                          key={apt.id} 
                          className="bg-white rounded-xl p-2.5 border border-slate-100 flex items-center gap-2"
                        >
-                         <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                           <XCircle className="h-4 w-4 text-red-500" />
-                         </div>
                          <div className="min-w-0 flex-1">
                            <div className="text-xs font-medium text-slate-800 truncate">{apt.patientName}</div>
                            <div className="text-[10px] text-slate-400">{apt.time} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
