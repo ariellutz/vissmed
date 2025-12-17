@@ -909,12 +909,12 @@ export default function AgendaPage() {
                          />
                        </div>
                      </DialogHeader>
-                     <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
+                     <div className="flex-1 overflow-y-auto p-4 pt-2 divide-y divide-slate-200">
                        <button
                          onClick={() => { setSelectedDoctor(null); setDoctorModalOpen(false); }}
                          className={cn(
-                           "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
-                           !selectedDoctor ? "bg-cyan-50" : "bg-slate-50 hover:bg-slate-100"
+                           "w-full flex items-center gap-3 p-3 transition-colors text-left",
+                           !selectedDoctor ? "bg-cyan-50" : "hover:bg-slate-50"
                          )}
                        >
                          <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
@@ -934,8 +934,8 @@ export default function AgendaPage() {
                            key={doc.id}
                            onClick={() => { setSelectedDoctor(doc.name); setDoctorModalOpen(false); }}
                            className={cn(
-                             "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
-                             selectedDoctor === doc.name ? "bg-cyan-50" : "bg-slate-50 hover:bg-slate-100"
+                             "w-full flex items-center gap-3 p-3 transition-colors text-left",
+                             selectedDoctor === doc.name ? "bg-cyan-50" : "hover:bg-slate-50"
                            )}
                            data-testid={`modal-filter-doctor-${doc.id}`}
                          >
