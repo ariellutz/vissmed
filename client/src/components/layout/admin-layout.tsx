@@ -51,9 +51,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground relative h-12 w-12 md:h-10 md:w-10">
-                <Bell className="h-7 w-7 md:h-5 md:w-5" />
-                <span className="absolute top-3 right-3 md:top-2 md:right-2 h-3 w-3 md:h-2 md:w-2 bg-destructive rounded-full border-2 border-background" />
+            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground relative">
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-background" />
             </Button>
 
             <div className="h-8 w-px bg-border/50 mx-0.5" />
