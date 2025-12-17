@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="hidden md:flex rounded-full hover:bg-white/50 text-muted-foreground">
                 <Search className="h-5 w-5" />
             </Button>
@@ -52,7 +52,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-background" />
             </Button>
 
-            <div className="h-8 w-px bg-border/50 mx-1" />
+            <div className="h-8 w-px bg-border/50 mx-0.5" />
 
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
