@@ -156,10 +156,6 @@ export function RadialHub() {
              <MobileMenuCarousel modules={hexModules} onNavigate={handleNavigate} />
         </div>
 
-        {/* Floating Connection Lines */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-40" style={{ transform: 'scale(1.5)' }}>
-             <circle cx="500" cy="300" r="150" stroke="#00d9f9" strokeWidth="0.5" fill="none" strokeDasharray="5,5" className="animate-[spin_20s_linear_infinite]" />
-        </svg>
 
       </div>
 
