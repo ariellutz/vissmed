@@ -631,6 +631,8 @@ export default function AgendaPage() {
   const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
+  const [scrollToHour, setScrollToHour] = useState<string | null>(null);
+  const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -683,6 +685,16 @@ export default function AgendaPage() {
     });
     return counts;
   }, [allAppointments]);
+
+  React.useEffect(() => {
+    if (scrollToHour && view === 'day' && !isLoading && dayViewRef.current) {
+      const element = dayViewRef.current.querySelector(`[data-testid="timeslot-${scrollToHour}"]`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      setScrollToHour(null);
+    }
+  }, [scrollToHour, view, isLoading]);
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string, data: Partial<Appointment> }) => {
@@ -895,15 +907,10 @@ export default function AgendaPage() {
                              size="sm" 
                              className="h-8 rounded-full border-cyan-300 text-xs shrink-0 text-cyan-600 hover:bg-cyan-50" 
                              onClick={() => {
+                               const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
                                setDate(new Date());
                                setView('day');
-                               setTimeout(() => {
-                                 const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
-                                 const element = document.querySelector(`[data-testid="timeslot-${currentHour}"]`);
-                                 if (element) {
-                                   element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                 }
-                               }, 100);
+                               setScrollToHour(currentHour);
                              }}
                              data-testid="button-now"
                            >
@@ -944,7 +951,7 @@ export default function AgendaPage() {
 
            <ScrollArea className="flex-1 bg-white">
                {view === 'day' ? (
-                 <div className="p-6 pb-20 max-w-5xl mx-auto">
+                 <div ref={dayViewRef} className="p-6 pb-20 max-w-5xl mx-auto">
                      {isLoading ? (
                        <div className="flex items-center justify-center h-64">
                          <div className="text-slate-400">Carregando agendamentos...</div>
