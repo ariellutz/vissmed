@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Trash2,
   Edit,
+  Eye,
   UserCheck,
   PlayCircle,
   X,
@@ -217,9 +218,9 @@ function AppointmentCard({
                 </>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setEditOpen(true)} data-testid={`button-edit-${appointment.id}`}>
-                <Edit className="h-4 w-4 mr-2" />
-                Editar
+              <DropdownMenuItem onClick={() => setEditOpen(true)} data-testid={`button-view-${appointment.id}`}>
+                <Eye className="h-4 w-4 mr-2" />
+                Ver detalhes
               </DropdownMenuItem>
               <DropdownMenuItem 
                 onClick={() => onDelete(appointment.id)}
