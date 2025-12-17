@@ -1,20 +1,23 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useLocation, Link } from "wouter";
-import { cn } from "@/lib/utils";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
-  LayoutDashboard,
-  Calendar,
-  Users,
-  Settings,
   LogOut,
-  Menu,
-  X,
-  Stethoscope,
+  Settings,
+  User as UserIcon,
+  Bell,
+  Search,
 } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import logoUrl from "@assets/generated_images/minimalist_abstract_medical_logo_with_v_shape.png";
 
 interface AdminLayoutProps {
@@ -23,123 +26,82 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout } = useAuth();
-  const [location] = useLocation();
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-
-  const menuItems = [
-    // Only "Agenda" requested for now
-    { icon: Calendar, label: "Agenda", href: "/dashboard" },
-    // { icon: Users, label: "Pacientes", href: "/patients" },
-    // { icon: Settings, label: "Configurações", href: "/settings" },
-  ];
-
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-sidebar border-r border-sidebar-border">
-      <div className="p-6 flex items-center gap-3 border-b border-sidebar-border">
-        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center overflow-hidden">
-             <img src={logoUrl} alt="Vissmed Logo" className="h-full w-full object-cover" />
-        </div>
-        <div>
-            <h1 className="font-heading font-bold text-xl text-sidebar-foreground tracking-tight">
-            Vissmed
-            </h1>
-            <p className="text-xs text-muted-foreground font-medium">Gestão Inteligente</p>
-        </div>
-      </div>
-
-      <div className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
-        {menuItems.map((item) => {
-          const isActive = location === item.href;
-          return (
-            <Link key={item.href} href={item.href}>
-              <div
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-all duration-200 group cursor-pointer",
-                  isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                )}
-              >
-                <item.icon
-                  className={cn(
-                    "h-4 w-4 transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
-                  )}
-                />
-                {item.label}
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-
-      <div className="p-4 border-t border-sidebar-border">
-        <div className="flex items-center gap-3 mb-4 px-2">
-          <Avatar className="h-9 w-9 border border-border">
-            <AvatarImage src="" />
-            <AvatarFallback className="bg-primary/10 text-primary font-bold">
-              {user?.name?.charAt(0) || "A"}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-sidebar-foreground truncate">
-              {user?.name}
-            </p>
-            <p className="text-xs text-muted-foreground truncate">
-              {user?.role === "admin" ? "Administrador" : "Usuário"}
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="outline"
-          className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20 transition-colors"
-          onClick={logout}
-        >
-          <LogOut className="h-4 w-4" />
-          Sair
-        </Button>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="min-h-screen bg-background flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:block w-64 fixed inset-y-0 left-0 z-50">
-        <SidebarContent />
-      </aside>
+    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
+      {/* Background Ambient Layer */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+         <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent" />
+         <div className="absolute -top-[20%] -right-[10%] w-[50vw] h-[50vw] rounded-full bg-primary/5 blur-[120px]" />
+         <div className="absolute top-[40%] -left-[10%] w-[40vw] h-[40vw] rounded-full bg-secondary/5 blur-[100px]" />
+      </div>
 
-      {/* Mobile Sidebar */}
-      <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
-        <SheetContent side="left" className="p-0 w-72 border-r-0">
-          <SidebarContent />
-        </SheetContent>
-      </Sheet>
+      {/* Glass Header */}
+      <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between">
+        {/* Logo Area */}
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-white/40 flex items-center justify-center">
+            <img src={logoUrl} alt="Vissmed" className="h-6 w-6" />
+          </div>
+          <div className="hidden md:block">
+            <h1 className="font-heading font-bold text-xl text-foreground tracking-tight">Vissmed</h1>
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Health Tech</p>
+          </div>
+        </div>
 
-      {/* Main Content */}
-      <main className="flex-1 md:ml-64 flex flex-col min-h-screen transition-all duration-300 ease-in-out">
-        <header className="h-16 border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between px-4 md:px-6">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden -ml-2 text-muted-foreground"
-              onClick={() => setIsMobileOpen(true)}
-            >
-              <Menu className="h-5 w-5" />
+        {/* Right Actions */}
+        <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground">
+                <Search className="h-5 w-5" />
             </Button>
-            <h2 className="text-lg font-heading font-semibold text-foreground">
-              {menuItems.find((i) => i.href === location)?.label || "Dashboard"}
-            </h2>
-          </div>
-          
-          <div className="flex items-center gap-4">
-             {/* Header Actions (Notifications, etc) could go here */}
-          </div>
-        </header>
+            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground relative">
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-background" />
+            </Button>
 
-        <div className="flex-1 p-4 md:p-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {children}
+            <div className="h-8 w-px bg-border/50 mx-2" />
+
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
+                        <Avatar className="h-full w-full">
+                            <AvatarImage src="" />
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
+                                {user?.name?.charAt(0) || "A"}
+                            </AvatarFallback>
+                        </Avatar>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuLabel className="font-normal">
+                        <div className="flex flex-col space-y-1">
+                            <p className="text-sm font-medium leading-none">{user?.name}</p>
+                            <p className="text-xs leading-none text-muted-foreground">{user?.role === 'admin' ? 'Administrador' : 'Usuário'}</p>
+                        </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="cursor-pointer">
+                        <UserIcon className="mr-2 h-4 w-4" />
+                        <span>Perfil</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="cursor-pointer">
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Configurações</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={logout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Sair</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 relative z-10 pt-20">
+        <div className="w-full h-full animate-in fade-in duration-700">
+            {children}
         </div>
       </main>
     </div>
