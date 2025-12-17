@@ -312,8 +312,8 @@ function TimeSlot({
   date: string,
 }) {
   return (
-    <div className="flex group min-h-[80px]" data-testid={`timeslot-${time.replace(':', '')}`}>
-      <div className="w-16 flex-shrink-0 py-2 pr-4 text-right" data-testid={`time-label-${time.replace(':', '')}`}>
+    <div className="flex group min-h-[80px]" data-testid={`timeslot-${time}`}>
+      <div className="w-16 flex-shrink-0 py-2 pr-4 text-right" data-testid={`time-label-${time}`}>
         <span className="text-xs font-medium text-slate-400 group-hover:text-cyan-600 transition-colors">
           {time}
         </span>
@@ -991,8 +991,8 @@ export default function AgendaPage() {
                          </div>
                          <div className="divide-y divide-slate-100">
                            {hours.map((hour) => (
-                             <div key={hour} className="grid grid-cols-8 min-h-[70px]" data-testid={`week-timeslot-${hour.replace(':', '')}`}>
-                               <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour.replace(':', '')}`}>
+                             <div key={hour} className="grid grid-cols-8 min-h-[70px]" data-testid={`week-timeslot-${hour}`}>
+                               <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour}`}>
                                  {hour}
                                </div>
                                {weekDays.map((day) => {
