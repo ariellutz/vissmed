@@ -849,9 +849,9 @@ export default function AgendaPage() {
                   <div className="text-xl font-bold text-slate-800">{todayCount}</div>
                   <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Hoje</div>
                 </div>
-                <div className="bg-green-50 rounded-xl p-2 border border-green-100 min-w-0">
-                  <div className="text-xl font-bold text-green-600">{confirmedCount}</div>
-                  <div className="text-[9px] text-green-600 uppercase tracking-wide truncate">Conf.</div>
+                <div className="bg-slate-50 rounded-xl p-2 border border-slate-100 min-w-0">
+                  <div className="text-xl font-bold text-slate-800">{confirmedCount}</div>
+                  <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Conf.</div>
                 </div>
                 <div className="bg-amber-50 rounded-xl p-2 border border-amber-100 min-w-0">
                   <div className="text-xl font-bold text-amber-600">{pendingCount}</div>
