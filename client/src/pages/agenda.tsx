@@ -682,6 +682,7 @@ export default function AgendaPage() {
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
   const [scrollToHour, setScrollToHour] = useState<string | null>(null);
   const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
+  const [doctorModalOpen, setDoctorModalOpen] = useState(false);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -869,7 +870,7 @@ export default function AgendaPage() {
                     <Users className="h-4 w-4 text-cyan-500" />
                     Filtrar por Médico
                  </h3>
-                 <Dialog>
+                 <Dialog open={doctorModalOpen} onOpenChange={setDoctorModalOpen}>
                    <DialogTrigger asChild>
                      <button 
                        className={cn(
@@ -911,7 +912,7 @@ export default function AgendaPage() {
                      </DialogHeader>
                      <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
                        <button
-                         onClick={() => setSelectedDoctor(null)}
+                         onClick={() => { setSelectedDoctor(null); setDoctorModalOpen(false); }}
                          className={cn(
                            "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
                            !selectedDoctor ? "bg-cyan-50" : "bg-slate-50 hover:bg-slate-100"
@@ -932,7 +933,7 @@ export default function AgendaPage() {
                        ).map((doc) => (
                          <button
                            key={doc.id}
-                           onClick={() => setSelectedDoctor(doc.name)}
+                           onClick={() => { setSelectedDoctor(doc.name); setDoctorModalOpen(false); }}
                            className={cn(
                              "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left",
                              selectedDoctor === doc.name ? "bg-cyan-50" : "bg-slate-50 hover:bg-slate-100"
@@ -1046,6 +1047,18 @@ export default function AgendaPage() {
                              data-testid="button-now"
                            >
                                Agora
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className={cn(
+                               "h-8 w-8 rounded-full shrink-0",
+                               selectedDoctor ? "border-cyan-400 bg-cyan-50 text-cyan-600" : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setDoctorModalOpen(true)}
+                             data-testid="button-doctor-filter"
+                           >
+                             <UserCheck className="h-4 w-4" />
                            </Button>
                        </div>
                    </div>
