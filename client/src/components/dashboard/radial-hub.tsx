@@ -177,42 +177,48 @@ export function RadialHub() {
 }
 
 function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModules, onNavigate: (path: string) => void }) {
-    const scrollRef = useRef<HTMLDivElement>(null);
+    const [page, setPage] = useState(0);
+    const itemsPerPage = 4;
+    const totalPages = Math.ceil(modules.length / itemsPerPage);
 
-    const scroll = (direction: "left" | "right") => {
-        if (scrollRef.current) {
-            const { current } = scrollRef;
-            const scrollAmount = 100; // Approximate width of one item + gap
-            if (direction === "left") {
-                current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-            } else {
-                current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-            }
-        }
+    const nextPage = () => {
+        setPage((prev) => (prev + 1) % totalPages);
     };
+
+    const prevPage = () => {
+        setPage((prev) => (prev - 1 + totalPages) % totalPages);
+    };
+
+    const currentModules = modules.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
 
     return (
         <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4 px-2 flex items-center gap-2">
             <button 
-                onClick={() => scroll("left")}
+                onClick={prevPage}
                 className="p-2 rounded-full bg-cyan-900/40 border border-cyan-500/20 text-cyan-400 active:bg-cyan-500/20 transition-colors"
             >
                 <ChevronLeft className="w-6 h-6" />
             </button>
 
-            <div 
-                ref={scrollRef}
-                className="flex-1 flex overflow-x-auto gap-3 no-scrollbar snap-x scroll-smooth px-2"
-            >
-                {modules.map((module) => (
-                    <div key={module.id} className="snap-center">
-                        <MobileMenuButton module={module} onClick={onNavigate} />
-                    </div>
-                ))}
+            <div className="flex-1 flex justify-center gap-3 px-2 overflow-hidden">
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={page}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex gap-3"
+                    >
+                        {currentModules.map((module) => (
+                            <MobileMenuButton key={module.id} module={module} onClick={onNavigate} />
+                        ))}
+                    </motion.div>
+                </AnimatePresence>
             </div>
 
             <button 
-                onClick={() => scroll("right")}
+                onClick={nextPage}
                 className="p-2 rounded-full bg-cyan-900/40 border border-cyan-500/20 text-cyan-400 active:bg-cyan-500/20 transition-colors"
             >
                 <ChevronRight className="w-6 h-6" />
