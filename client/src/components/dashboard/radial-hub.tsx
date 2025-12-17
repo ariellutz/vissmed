@@ -107,10 +107,10 @@ export function RadialHub() {
         <div className="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] z-10 pointer-events-none" />
       </div>
 
-      <div className="relative z-20 flex flex-col items-center">
+      <div className="relative z-20 flex flex-col items-center w-full h-full">
         
-        {/* Hexagonal Grid Container */}
-        <div className="relative flex flex-col items-center gap-2 scale-110 md:scale-125">
+        {/* Desktop Hex Grid */}
+        <div className="hidden md:flex relative flex-col items-center gap-2 scale-110 md:scale-125">
              
              {/* Row 1 */}
              <div className="flex gap-4 mb-[-2rem]">
@@ -131,6 +131,44 @@ export function RadialHub() {
                 <HexagonButton module={hexModules[6]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
              </div>
 
+        </div>
+
+        {/* Mobile Custom Layout */}
+        <div className="md:hidden w-full h-full overflow-y-auto px-6 py-8 flex flex-col gap-4 z-30">
+             <div className="text-center mb-4">
+                <h2 className="text-xl font-heading font-bold text-cyan-400 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]">Menu Principal</h2>
+                <div className="h-0.5 w-20 bg-cyan-500/50 mx-auto mt-2 shadow-[0_0_8px_cyan]" />
+             </div>
+
+             <div className="grid grid-cols-2 gap-4 pb-20">
+                {hexModules.map((module) => (
+                    <motion.button
+                        key={module.id}
+                        onClick={() => handleNavigate(module.path)}
+                        className={cn(
+                            "relative h-32 rounded-xl border border-cyan-500/30 bg-cyan-950/40 backdrop-blur-md overflow-hidden group flex flex-col items-center justify-center gap-2",
+                            "active:scale-95 transition-all duration-200"
+                        )}
+                        whileTap={{ scale: 0.95 }}
+                    >
+                        {/* Background Grid */}
+                        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.05)_1px,transparent_1px)] bg-[size:10px_10px] opacity-50" />
+                        
+                        {/* Active Indicator Line */}
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyan-500/50 shadow-[0_0_10px_cyan]" />
+
+                        <div className="relative z-10 p-2 rounded-full bg-cyan-900/30 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+                            <module.icon className="w-8 h-8 text-cyan-300 drop-shadow-[0_0_5px_rgba(6,182,212,0.8)]" />
+                        </div>
+                        
+                        <span className="relative z-10 text-xs font-bold text-cyan-100 uppercase tracking-wider">{module.label}</span>
+                        
+                        {/* Corner Accents */}
+                        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-cyan-400/60 rounded-tr-sm" />
+                        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyan-400/60 rounded-br-sm" />
+                    </motion.button>
+                ))}
+             </div>
         </div>
 
         {/* Floating Connection Lines */}
