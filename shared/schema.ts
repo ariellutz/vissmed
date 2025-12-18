@@ -120,6 +120,7 @@ export const waitingList = pgTable("waiting_list", {
   doctorId: varchar("doctor_id").notNull(),
   doctorName: text("doctor_name").notNull(),
   specialty: text("specialty"),
+  acceptAnyDoctor: boolean("accept_any_doctor").notNull().default(false), // true = any doctor with same specialty, false = specific doctor only
   preferredDates: text("preferred_dates").array(), // Array of preferred dates
   preferredTimeStart: text("preferred_time_start"), // e.g., "08:00"
   preferredTimeEnd: text("preferred_time_end"), // e.g., "18:00"

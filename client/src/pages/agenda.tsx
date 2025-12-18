@@ -763,6 +763,7 @@ function NewAppointmentDialog({
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistContactPhone, setWaitlistContactPhone] = useState('');
+  const [waitlistAcceptAnyDoctor, setWaitlistAcceptAnyDoctor] = useState(false);
   const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState('');
   const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('');
   
@@ -890,6 +891,7 @@ function NewAppointmentDialog({
       doctorId: string;
       doctorName: string;
       specialty?: string;
+      acceptAnyDoctor?: boolean;
       preferredDates: string[];
       preferredTimeStart: string;
       preferredTimeEnd: string;
@@ -909,6 +911,7 @@ function NewAppointmentDialog({
       toast({ title: "Sucesso!", description: "Paciente adicionado à lista de espera!" });
       setWaitlistModalOpen(false);
       setWaitlistContactPhone('');
+      setWaitlistAcceptAnyDoctor(false);
     },
     onError: (error: Error) => {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
@@ -1273,13 +1276,55 @@ function NewAppointmentDialog({
                   </p>
                 </DialogHeader>
                 <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-                  <div className="p-3 bg-cyan-50 rounded-xl border border-cyan-200">
-                    <div className="flex items-start gap-3">
-                      <Stethoscope className="h-5 w-5 text-[#17a2b8] mt-0.5" />
-                      <div>
-                        <p className="font-medium text-slate-800">{selectedDoctor?.name}</p>
-                        <p className="text-sm text-slate-600">{formData.specialty}</p>
-                      </div>
+                  <div className="space-y-2">
+                    <Label>Preferência de Atendimento</Label>
+                    <div className="grid grid-cols-1 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setWaitlistAcceptAnyDoctor(false)}
+                        className={cn(
+                          "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                          !waitlistAcceptAnyDoctor 
+                            ? "border-[#17a2b8] bg-cyan-50" 
+                            : "border-slate-200 hover:border-slate-300"
+                        )}
+                      >
+                        <div className={cn(
+                          "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                          !waitlistAcceptAnyDoctor ? "border-[#17a2b8]" : "border-slate-300"
+                        )}>
+                          {!waitlistAcceptAnyDoctor && (
+                            <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-slate-800 text-sm">{selectedDoctor?.name}</p>
+                          <p className="text-xs text-slate-500">Somente este médico</p>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setWaitlistAcceptAnyDoctor(true)}
+                        className={cn(
+                          "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                          waitlistAcceptAnyDoctor 
+                            ? "border-[#17a2b8] bg-cyan-50" 
+                            : "border-slate-200 hover:border-slate-300"
+                        )}
+                      >
+                        <div className={cn(
+                          "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                          waitlistAcceptAnyDoctor ? "border-[#17a2b8]" : "border-slate-300"
+                        )}>
+                          {waitlistAcceptAnyDoctor && (
+                            <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-slate-800 text-sm">Qualquer {formData.specialty || 'especialista'}</p>
+                          <p className="text-xs text-slate-500">Aceito outro médico da mesma especialidade</p>
+                        </div>
+                      </button>
                     </div>
                   </div>
                   
@@ -1383,6 +1428,7 @@ function NewAppointmentDialog({
                         doctorId: selectedDoctor.id,
                         doctorName: selectedDoctor.name,
                         specialty: formData.specialty || undefined,
+                        acceptAnyDoctor: waitlistAcceptAnyDoctor,
                         preferredDates: [slotPickerDate],
                         preferredTimeStart: waitlistPreferredTimeStart,
                         preferredTimeEnd: waitlistPreferredTimeEnd,
@@ -1823,6 +1869,7 @@ export default function AgendaPage() {
     doctorId: string;
     doctorName: string;
     specialty?: string;
+    acceptAnyDoctor?: boolean;
     preferredDates?: string[];
     preferredTimeStart?: string;
     preferredTimeEnd?: string;
@@ -1990,8 +2037,8 @@ export default function AgendaPage() {
     const doctor = activeTeamMembers.find(m => m.id === entry.doctorId);
     if (!doctor) return null;
 
-    const doctorWorkStart = parseInt((doctor.workStart || '08:00').split(':')[0]);
-    const doctorWorkEnd = parseInt((doctor.workEnd || '18:00').split(':')[0]);
+    const doctorWorkStart = parseInt((doctor.workHoursStart || '08:00').split(':')[0]);
+    const doctorWorkEnd = parseInt((doctor.workHoursEnd || '18:00').split(':')[0]);
     
     const preferredStart = entry.preferredTimeStart || '08:00';
     const preferredEnd = entry.preferredTimeEnd || '18:00';
@@ -2750,10 +2797,13 @@ _Clínica Vissmed_`;
                             <span className="font-semibold text-slate-800 truncate">{entry.patientName}</span>
                           </div>
                           <div className="text-sm text-slate-500 space-y-1">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <Stethoscope className="h-3.5 w-3.5" />
                               <span>{entry.doctorName}</span>
                               {entry.specialty && <span className="text-slate-400">• {entry.specialty}</span>}
+                              {entry.acceptAnyDoctor && (
+                                <span className="text-xs bg-cyan-100 text-[#17a2b8] px-2 py-0.5 rounded-full">Aceita outros</span>
+                              )}
                             </div>
                             <div className="flex items-center gap-2">
                               <Phone className="h-3.5 w-3.5" />
