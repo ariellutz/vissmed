@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -293,6 +293,164 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting convenio:", error);
       res.status(500).json({ error: "Failed to delete convenio" });
+    }
+  });
+
+  // Doctor Availability Routes
+  
+  // GET /api/availability - Get available time slots for a doctor on a date
+  app.get("/api/availability", async (req, res) => {
+    try {
+      const { doctorId, date } = req.query;
+      if (!doctorId || !date) {
+        return res.status(400).json({ error: "doctorId and date are required" });
+      }
+      const availability = await storage.getDoctorAvailability(doctorId as string, date as string);
+      res.json(availability);
+    } catch (error) {
+      console.error("Error fetching availability:", error);
+      res.status(500).json({ error: "Failed to fetch availability" });
+    }
+  });
+
+  // Waiting List Routes
+  
+  // GET /api/waitlist - List waiting list entries
+  app.get("/api/waitlist", async (req, res) => {
+    try {
+      const { doctorId } = req.query;
+      const entries = await storage.getWaitingList(doctorId as string | undefined);
+      res.json(entries);
+    } catch (error) {
+      console.error("Error fetching waiting list:", error);
+      res.status(500).json({ error: "Failed to fetch waiting list" });
+    }
+  });
+
+  // GET /api/waitlist/:id - Get single waiting list entry
+  app.get("/api/waitlist/:id", async (req, res) => {
+    try {
+      const entry = await storage.getWaitingListEntry(req.params.id);
+      if (!entry) {
+        return res.status(404).json({ error: "Waiting list entry not found" });
+      }
+      res.json(entry);
+    } catch (error) {
+      console.error("Error fetching waiting list entry:", error);
+      res.status(500).json({ error: "Failed to fetch waiting list entry" });
+    }
+  });
+
+  // POST /api/waitlist - Add to waiting list
+  app.post("/api/waitlist", async (req, res) => {
+    try {
+      const validatedData = insertWaitingListSchema.parse(req.body);
+      const entry = await storage.createWaitingListEntry(validatedData);
+      res.status(201).json(entry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid waiting list data", details: error.errors });
+      }
+      console.error("Error creating waiting list entry:", error);
+      res.status(500).json({ error: "Failed to create waiting list entry" });
+    }
+  });
+
+  // PATCH /api/waitlist/:id - Update waiting list entry
+  app.patch("/api/waitlist/:id", async (req, res) => {
+    try {
+      const entry = await storage.updateWaitingListEntry(req.params.id, req.body);
+      if (!entry) {
+        return res.status(404).json({ error: "Waiting list entry not found" });
+      }
+      res.json(entry);
+    } catch (error) {
+      console.error("Error updating waiting list entry:", error);
+      res.status(500).json({ error: "Failed to update waiting list entry" });
+    }
+  });
+
+  // DELETE /api/waitlist/:id - Remove from waiting list
+  app.delete("/api/waitlist/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteWaitingListEntry(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Waiting list entry not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting waiting list entry:", error);
+      res.status(500).json({ error: "Failed to delete waiting list entry" });
+    }
+  });
+
+  // Waitlist Notification Routes
+  
+  // GET /api/waitlist/notifications - Get pending notifications
+  app.get("/api/waitlist/notifications", async (req, res) => {
+    try {
+      const notifications = await storage.getPendingNotifications();
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  // POST /api/waitlist/notifications/:id/confirm - Confirm a notification (slot taken)
+  app.post("/api/waitlist/notifications/:id/confirm", async (req, res) => {
+    try {
+      const notification = await storage.confirmNotification(req.params.id);
+      if (!notification) {
+        return res.status(404).json({ error: "Notification not found" });
+      }
+      // Mark the waiting list entry as scheduled
+      await storage.updateWaitingListEntry(notification.waitingListId, { status: 'scheduled' });
+      res.json(notification);
+    } catch (error) {
+      console.error("Error confirming notification:", error);
+      res.status(500).json({ error: "Failed to confirm notification" });
+    }
+  });
+
+  // POST /api/waitlist/notifications/:id/dismiss - Dismiss a notification
+  app.post("/api/waitlist/notifications/:id/dismiss", async (req, res) => {
+    try {
+      const notification = await storage.dismissNotification(req.params.id);
+      if (!notification) {
+        return res.status(404).json({ error: "Notification not found" });
+      }
+      res.json(notification);
+    } catch (error) {
+      console.error("Error dismissing notification:", error);
+      res.status(500).json({ error: "Failed to dismiss notification" });
+    }
+  });
+
+  // Trigger waitlist check when appointment is cancelled
+  app.post("/api/appointments/:id/cancel", async (req, res) => {
+    try {
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+      
+      // Get the doctor to find their ID
+      const teamMembers = await storage.getTeamMembers();
+      const doctor = teamMembers.find(m => m.name === appointment.doctor);
+      
+      // Update appointment to cancelled
+      const updated = await storage.updateAppointment(req.params.id, { status: 'cancelled' });
+      
+      // Check for waiting list entries that could take this slot
+      if (doctor) {
+        await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      console.error("Error cancelling appointment:", error);
+      res.status(500).json({ error: "Failed to cancel appointment" });
     }
   });
 
