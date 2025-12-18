@@ -888,12 +888,11 @@ function TeamMemberDialog({
                 <Button 
                   type="button" 
                   variant="outline" 
-                  className="mt-4 rounded-full h-11 gap-2 w-full"
+                  className="mt-4 rounded-full h-11 w-full"
                   onClick={handleSavePreset}
                   disabled={createPresetMutation.isPending}
                   data-testid="button-save-schedule"
                 >
-                  <Save className="h-4 w-4" />
                   {createPresetMutation.isPending ? 'Salvando...' : 'Salvar Horário'}
                 </Button>
 
