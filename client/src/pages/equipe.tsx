@@ -797,88 +797,10 @@ function TeamMemberDialog({
               </div>
 
               <div className="border-t border-slate-100 pt-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-[#17a2b8]" />
-                    Disponibilidade
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    {schedulePresets.length > 0 && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button type="button" variant="outline" size="sm" className="rounded-full h-8 gap-1.5 text-xs">
-                            <FolderOpen className="h-3.5 w-3.5" />
-                            Carregar
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56">
-                          {schedulePresets.map((preset) => (
-                            <DropdownMenuItem 
-                              key={preset.id} 
-                              className="flex items-center justify-between"
-                              onClick={() => handleApplyPreset(preset)}
-                            >
-                              <span>{preset.name}</span>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  deletePresetMutation.mutate(preset.id);
-                                }}
-                                className="text-slate-400 hover:text-red-500 ml-2"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </button>
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      size="sm" 
-                      className="rounded-full h-8 gap-1.5 text-xs"
-                      onClick={() => setSavePresetOpen(true)}
-                      data-testid="button-save-schedule"
-                    >
-                      <Save className="h-3.5 w-3.5" />
-                      Salvar
-                    </Button>
-                  </div>
-                </div>
-
-                {savePresetOpen && (
-                  <div className="bg-slate-50 rounded-xl p-3 mb-4 flex items-center gap-2">
-                    <Input
-                      type="text"
-                      placeholder="Nome do horário..."
-                      value={presetName}
-                      onChange={(e) => setPresetName(e.target.value)}
-                      className="h-9 rounded-full flex-1"
-                      data-testid="input-preset-name"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9"
-                      onClick={handleSavePreset}
-                      disabled={!presetName.trim() || createPresetMutation.isPending}
-                      data-testid="button-confirm-save-preset"
-                    >
-                      {createPresetMutation.isPending ? 'Salvando...' : 'Confirmar'}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="rounded-full h-9"
-                      onClick={() => { setSavePresetOpen(false); setPresetName(''); }}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
+                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                  Disponibilidade
+                </h3>
 
                 <div className="mb-4">
                   <Label className="text-slate-700 text-sm font-medium mb-2 block">
@@ -944,6 +866,85 @@ function TeamMemberDialog({
                     </div>
                   </div>
                 </div>
+
+                {savePresetOpen ? (
+                  <div className="mt-4 bg-slate-50 rounded-xl p-3 flex items-center gap-2">
+                    <Input
+                      type="text"
+                      placeholder="Nome do horário..."
+                      value={presetName}
+                      onChange={(e) => setPresetName(e.target.value)}
+                      className="h-10 rounded-full flex-1"
+                      data-testid="input-preset-name"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-10 px-4"
+                      onClick={handleSavePreset}
+                      disabled={!presetName.trim() || createPresetMutation.isPending}
+                      data-testid="button-confirm-save-preset"
+                    >
+                      {createPresetMutation.isPending ? 'Salvando...' : 'Confirmar'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full h-10 w-10 p-0"
+                      onClick={() => { setSavePresetOpen(false); setPresetName(''); }}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    {schedulePresets.length > 0 && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button type="button" variant="outline" className="rounded-full h-11 gap-2 w-full">
+                            <FolderOpen className="h-4 w-4" />
+                            Carregar Horário
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                          {schedulePresets.map((preset) => (
+                            <DropdownMenuItem 
+                              key={preset.id} 
+                              className="flex items-center justify-between"
+                              onClick={() => handleApplyPreset(preset)}
+                            >
+                              <span>{preset.name}</span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deletePresetMutation.mutate(preset.id);
+                                }}
+                                className="text-slate-400 hover:text-red-500 ml-2"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      className={cn(
+                        "rounded-full h-11 gap-2",
+                        schedulePresets.length === 0 && "col-span-2"
+                      )}
+                      onClick={() => setSavePresetOpen(true)}
+                      data-testid="button-save-schedule"
+                    >
+                      <Save className="h-4 w-4" />
+                      Salvar Horário
+                    </Button>
+                  </div>
+                )}
               </div>
 
               <div>
