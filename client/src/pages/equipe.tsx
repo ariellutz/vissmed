@@ -157,10 +157,6 @@ function TeamMemberCard({
       )}
       data-testid={`card-team-member-${member.id}`}
     >
-      <div 
-        className="h-2 w-full" 
-        style={{ backgroundColor: member.color || '#17a2b8' }} 
-      />
       
       <div className="p-5">
         <div className="flex items-start justify-between mb-4">
