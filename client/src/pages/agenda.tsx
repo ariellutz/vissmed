@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import type { Appointment, TeamMember } from "@shared/schema";
+import type { Appointment, TeamMember, Convenio } from "@shared/schema";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
@@ -144,6 +144,8 @@ interface AppointmentFormData {
   paymentStatus: PaymentStatusType;
   paymentMethod?: PaymentMethodType;
   paymentAmount?: string;
+  convenioId?: number;
+  convenioName?: string;
   notes?: string;
 }
 
@@ -737,9 +739,21 @@ function NewAppointmentDialog({
   });
 
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
+
+  const { data: convenios = [] } = useQuery<Convenio[]>({
+    queryKey: ['convenios'],
+    queryFn: async () => {
+      const response = await fetch('/api/convenios');
+      if (!response.ok) throw new Error('Failed to fetch convenios');
+      return response.json();
+    },
+  });
+
+  const activeConvenios = convenios.filter(c => c.isActive);
   
   const [specialtyModalOpen, setSpecialtyModalOpen] = useState(false);
   const [pendingDoctor, setPendingDoctor] = useState<TeamMember | null>(null);
+  const [convenioModalOpen, setConvenioModalOpen] = useState(false);
   
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
@@ -959,18 +973,83 @@ function NewAppointmentDialog({
               </DialogContent>
             </Dialog>
 
-            <div className="space-y-2">
-              <Label>Tipo de Convênio</Label>
-              <Select value={formData.paymentType} onValueChange={(value: PaymentType) => setFormData({ ...formData, paymentType: value })}>
-                <SelectTrigger data-testid="select-payment-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="particular">Particular</SelectItem>
-                  <SelectItem value="convenio">Convênio</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Tipo de Pagamento</Label>
+                <Select 
+                  value={formData.paymentType} 
+                  onValueChange={(value: PaymentType) => {
+                    if (value === 'convenio') {
+                      setConvenioModalOpen(true);
+                    } else {
+                      setFormData({ ...formData, paymentType: value, convenioId: undefined, convenioName: undefined });
+                    }
+                  }}
+                >
+                  <SelectTrigger data-testid="select-payment-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="particular">Particular</SelectItem>
+                    <SelectItem value="convenio">Convênio</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Convênio</Label>
+                <Input
+                  value={formData.convenioName || ''}
+                  readOnly
+                  className="bg-slate-50"
+                  placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
+                />
+              </div>
             </div>
+
+            <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
+              <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+                <DialogHeader className="p-6 pb-4 border-b">
+                  <DialogTitle>Selecionar Convênio</DialogTitle>
+                </DialogHeader>
+                <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
+                  {activeConvenios.length === 0 ? (
+                    <p className="text-sm text-slate-500 text-center py-4">Nenhum convênio cadastrado</p>
+                  ) : (
+                    activeConvenios.map((convenio) => (
+                      <button
+                        key={convenio.id}
+                        type="button"
+                        onClick={() => {
+                          setFormData({ 
+                            ...formData, 
+                            paymentType: 'convenio', 
+                            convenioId: convenio.id, 
+                            convenioName: convenio.name 
+                          });
+                          setConvenioModalOpen(false);
+                        }}
+                        className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
+                      >
+                        <span className="font-medium text-slate-800">{convenio.name}</span>
+                        {convenio.discountPercentage && (
+                          <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
+                        )}
+                      </button>
+                    ))
+                  )}
+                </div>
+                <DialogFooter className="p-4 pt-0">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    onClick={() => setConvenioModalOpen(false)}
+                    className="w-full rounded-full"
+                  >
+                    Cancelar
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             <div className="space-y-2">
               <Label htmlFor="notes">Observações</Label>
