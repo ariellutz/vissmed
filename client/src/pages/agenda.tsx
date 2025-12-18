@@ -22,6 +22,7 @@ import {
   PlayCircle,
   X,
   Users,
+  Stethoscope,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -1060,7 +1061,7 @@ export default function AgendaPage() {
                              onClick={() => setDoctorModalOpen(true)}
                              data-testid="button-doctor-filter"
                            >
-                             <UserCheck className="h-4 w-4" />
+                             <Stethoscope className="h-4 w-4" />
                            </Button>
                        </div>
                    </div>
@@ -1173,7 +1174,7 @@ export default function AgendaPage() {
                              )}
                              onClick={() => setDoctorModalOpen(true)}
                            >
-                             <UserCheck className="h-4 w-4" />
+                             <Stethoscope className="h-4 w-4" />
                            </Button>
                        </div>
                        <Button 
