@@ -24,6 +24,8 @@ import {
   Users,
   Stethoscope,
   Wallet,
+  Phone,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -1745,6 +1747,7 @@ export default function AgendaPage() {
   const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
   const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(false);
+  const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -1801,6 +1804,29 @@ export default function AgendaPage() {
   });
 
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
+
+  const { data: waitlistEntries = [] } = useQuery<{
+    id: string;
+    patientName: string;
+    contactPhone: string;
+    doctorId: string;
+    doctorName: string;
+    specialty?: string;
+    preferredDates?: string[];
+    preferredTimeStart?: string;
+    preferredTimeEnd?: string;
+    status: string;
+    createdAt: string;
+  }[]>({
+    queryKey: ['waitlist'],
+    queryFn: async () => {
+      const response = await fetch('/api/waitlist');
+      if (!response.ok) throw new Error('Failed to fetch waitlist');
+      return response.json();
+    },
+  });
+
+  const activeWaitlist = waitlistEntries.filter(e => e.status === 'waiting');
 
   const appointmentCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -2120,6 +2146,25 @@ export default function AgendaPage() {
                            >
                              <Stethoscope className="h-4 w-4" />
                            </Button>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className={cn(
+                               "h-8 w-8 rounded-full shrink-0 relative transition-all",
+                               activeWaitlist.length > 0 
+                                 ? "border-amber-400 bg-amber-50 text-amber-600" 
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setWaitlistModalOpen(true)}
+                             data-testid="button-waitlist"
+                           >
+                             <Users className="h-4 w-4" />
+                             {activeWaitlist.length > 0 && (
+                               <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                 {activeWaitlist.length}
+                               </span>
+                             )}
+                           </Button>
                        </div>
                    </div>
 
@@ -2232,6 +2277,25 @@ export default function AgendaPage() {
                              onClick={() => setDoctorModalOpen(true)}
                            >
                              <Stethoscope className="h-4 w-4" />
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className={cn(
+                               "h-8 w-8 rounded-full relative transition-all",
+                               activeWaitlist.length > 0 
+                                 ? "border-amber-400 bg-amber-50 text-amber-600" 
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setWaitlistModalOpen(true)}
+                             data-testid="button-waitlist-mobile"
+                           >
+                             <Users className="h-4 w-4" />
+                             {activeWaitlist.length > 0 && (
+                               <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                 {activeWaitlist.length}
+                               </span>
+                             )}
                            </Button>
                        </div>
                        <Button 
@@ -2397,6 +2461,87 @@ export default function AgendaPage() {
           open={newDialogOpen}
           onOpenChange={setNewDialogOpen}
         />
+
+        <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
+          <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0">
+            <DialogHeader className="px-6 py-4 border-b shrink-0">
+              <DialogTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-amber-500" />
+                Lista de Espera
+                {activeWaitlist.length > 0 && (
+                  <span className="text-sm font-normal text-slate-500">
+                    ({activeWaitlist.length} aguardando)
+                  </span>
+                )}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto p-6">
+              {activeWaitlist.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+                  <Users className="h-12 w-12 mb-4 opacity-50" />
+                  <p className="text-lg font-medium">Nenhum paciente na lista de espera</p>
+                  <p className="text-sm">Pacientes adicionados quando não há horários disponíveis aparecerão aqui.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {activeWaitlist.map((entry, index) => (
+                    <div 
+                      key={entry.id} 
+                      className="p-4 border border-slate-200 rounded-xl hover:border-amber-200 hover:bg-amber-50/30 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="w-6 h-6 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-xs font-bold">
+                              {index + 1}
+                            </span>
+                            <span className="font-semibold text-slate-800 truncate">{entry.patientName}</span>
+                          </div>
+                          <div className="text-sm text-slate-500 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Stethoscope className="h-3.5 w-3.5" />
+                              <span>{entry.doctorName}</span>
+                              {entry.specialty && <span className="text-slate-400">• {entry.specialty}</span>}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Phone className="h-3.5 w-3.5" />
+                              <span>{entry.contactPhone}</span>
+                            </div>
+                            {(entry.preferredTimeStart || entry.preferredTimeEnd) && (
+                              <div className="flex items-center gap-2">
+                                <Clock className="h-3.5 w-3.5" />
+                                <span>
+                                  Preferência: {entry.preferredTimeStart || '08:00'} - {entry.preferredTimeEnd || '18:00'}
+                                </span>
+                              </div>
+                            )}
+                            <div className="text-xs text-slate-400">
+                              Adicionado em {format(new Date(entry.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                            </div>
+                          </div>
+                        </div>
+                        <a
+                          href={`https://wa.me/55${entry.contactPhone.replace(/\D/g, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 w-9 h-9 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center transition-colors"
+                          data-testid={`button-whatsapp-waitlist-${entry.id}`}
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <DialogFooter className="px-6 py-4 border-t shrink-0">
+              <Button variant="outline" onClick={() => setWaitlistModalOpen(false)} className="rounded-full">
+                Fechar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
       </div>
     </AdminLayout>
