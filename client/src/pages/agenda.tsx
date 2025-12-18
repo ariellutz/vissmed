@@ -2556,7 +2556,7 @@ export default function AgendaPage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="w-6 h-6 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-xs font-bold">
+                            <span className="w-6 h-6 bg-[#17a2b8] text-white rounded-full flex items-center justify-center text-xs font-bold">
                               {index + 1}
                             </span>
                             <span className="font-semibold text-slate-800 truncate">{entry.patientName}</span>
