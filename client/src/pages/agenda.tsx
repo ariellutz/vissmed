@@ -978,8 +978,9 @@ export default function AgendaPage() {
 
         <div className="flex-1 flex flex-col min-w-0 bg-white">
            <div className="border-b border-border bg-white sticky top-0 z-20">
-               <div className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:h-16 md:px-6 md:py-0 md:gap-4">
-                   <div className="flex items-center justify-between gap-2 md:gap-4">
+               {/* Desktop Layout */}
+               <div className="hidden md:flex md:items-center md:justify-between md:h-16 md:px-6 md:py-0 md:gap-4">
+                   <div className="flex items-center gap-4">
                        <div className="flex items-center bg-slate-100 rounded-full p-1 shrink-0">
                             <Button 
                                 variant="ghost" 
@@ -999,7 +1000,7 @@ export default function AgendaPage() {
                             </Button>
                        </div>
                        
-                       <div className="flex items-center gap-1 md:gap-2">
+                       <div className="flex items-center gap-2">
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -1009,7 +1010,7 @@ export default function AgendaPage() {
                            >
                                <ChevronLeft className="h-4 w-4 text-slate-600" />
                            </Button>
-                           <h2 className="font-bold text-slate-800 text-center capitalize text-[11px] md:text-[12px] min-w-0 truncate md:w-48">
+                           <h2 className="font-bold text-slate-800 text-center capitalize text-[12px] w-48">
                                {view === 'week' 
                                  ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
                                  : format(date, "EEE, d 'de' MMM", { locale: ptBR })
@@ -1065,13 +1066,13 @@ export default function AgendaPage() {
                    </div>
 
                    <div className="flex items-center gap-2">
-                       <div className="relative flex-1 md:flex-none">
+                       <div className="relative">
                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                            <Input 
                                 placeholder="Buscar paciente..." 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="pl-9 w-full md:w-48 h-9 bg-slate-50 border-slate-200 rounded-full focus-visible:ring-cyan-500" 
+                                className="pl-9 w-48 h-9 bg-slate-50 border-slate-200 rounded-full focus-visible:ring-cyan-500" 
                                 data-testid="input-search"
                            />
                            {searchQuery && (
@@ -1083,20 +1084,133 @@ export default function AgendaPage() {
                              </button>
                            )}
                        </div>
+                   </div>
+               </div>
+
+               {/* Mobile Layout - Reorganized */}
+               <div className="md:hidden p-3 space-y-3">
+                   {/* Row 1: View toggle + Date navigation */}
+                   <div className="flex items-center justify-between">
+                       <div className="flex items-center bg-slate-100 rounded-full p-1">
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('day')}
+                            >
+                                Dia
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('week')}
+                            >
+                                Semana
+                            </Button>
+                       </div>
+                       
+                       <div className="flex items-center gap-1">
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className="h-8 w-8 rounded-full border-slate-200" 
+                             onClick={() => setDate(addDays(date, view === 'week' ? -7 : -1))}
+                           >
+                               <ChevronLeft className="h-4 w-4 text-slate-600" />
+                           </Button>
+                           <h2 className="font-bold text-slate-800 text-center capitalize text-xs px-2 min-w-[100px]">
+                               {view === 'week' 
+                                 ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
+                                 : format(date, "EEE, d 'de' MMM", { locale: ptBR })
+                               }
+                           </h2>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className="h-8 w-8 rounded-full border-slate-200" 
+                             onClick={() => setDate(addDays(date, view === 'week' ? 7 : 1))}
+                           >
+                               <ChevronRight className="h-4 w-4 text-slate-600" />
+                           </Button>
+                       </div>
+                   </div>
+
+                   {/* Row 2: Action buttons */}
+                   <div className="flex items-center justify-between gap-2">
+                       <div className="flex items-center gap-2">
+                           <Button 
+                             variant="outline" 
+                             size="sm" 
+                             className="h-8 px-3 rounded-full border-slate-200 text-xs" 
+                             onClick={() => setDate(new Date())}
+                           >
+                               Hoje
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="sm" 
+                             className="h-8 px-3 rounded-full border-slate-200 text-xs" 
+                             onClick={() => {
+                               const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
+                               setDate(new Date());
+                               setView('day');
+                               setScrollToHour(currentHour);
+                               setShowCurrentTimeLine(true);
+                             }}
+                             data-testid="button-now-mobile"
+                           >
+                               Agora
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className={cn(
+                               "h-8 w-8 rounded-full transition-all",
+                               selectedDoctor 
+                                 ? "border-cyan-400 bg-cyan-50 text-cyan-600 ring-2 ring-cyan-200 ring-offset-1 shadow-[0_0_12px_rgba(0,217,249,0.5)]" 
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setDoctorModalOpen(true)}
+                           >
+                             <UserCheck className="h-4 w-4" />
+                           </Button>
+                       </div>
                        <Button 
                          onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
-                         className="md:hidden bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 w-9 p-0 shrink-0"
+                         className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-8 px-4 text-xs"
                          data-testid="button-new-appointment-mobile"
                        >
-                         <Plus className="h-5 w-5" />
+                         <Plus className="h-4 w-4 mr-1" />
+                         Novo
                        </Button>
+                   </div>
+
+                   {/* Row 3: Search */}
+                   <div className="relative">
+                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                       <Input 
+                            placeholder="Buscar paciente..." 
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-9 w-full h-9 bg-slate-50 border-slate-200 rounded-full focus-visible:ring-cyan-500" 
+                            data-testid="input-search-mobile"
+                       />
+                       {searchQuery && (
+                         <button 
+                           onClick={() => setSearchQuery('')}
+                           className="absolute right-3 top-1/2 -translate-y-1/2"
+                         >
+                           <X className="h-4 w-4 text-slate-400 hover:text-slate-600" />
+                         </button>
+                       )}
                    </div>
                </div>
            </div>
 
-           <ScrollArea className="flex-1 bg-white">
+           <div className="flex-1 overflow-y-auto bg-white">
                {view === 'day' ? (
-                 <div ref={dayViewRef} className="p-6 pb-20 max-w-5xl mx-auto">
+                 <div ref={dayViewRef} className="p-4 md:p-6 pb-20 max-w-5xl mx-auto">
                      {isLoading ? (
                        <div className="flex items-center justify-center h-64">
                          <div className="text-slate-400">Carregando agendamentos...</div>
@@ -1215,7 +1329,7 @@ export default function AgendaPage() {
                    )}
                  </div>
                )}
-           </ScrollArea>
+           </div>
         </div>
 
         <NewAppointmentDialog 
