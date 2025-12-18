@@ -907,11 +907,17 @@ function NewAppointmentDialog({
                   value={formData.doctor} 
                   onValueChange={(value) => {
                     const doctor = activeTeamMembers.find(d => d.name === value);
+                    const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
                     if (doctor && doctor.specialties && doctor.specialties.length > 1) {
                       setPendingDoctor(doctor);
                       setSpecialtyModalOpen(true);
                     } else {
-                      setFormData({ ...formData, doctor: value, specialty: doctor?.specialties?.[0] || '' });
+                      setFormData({ 
+                        ...formData, 
+                        doctor: value, 
+                        specialty: doctor?.specialties?.[0] || '',
+                        paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                      });
                     }
                   }}
                 >
@@ -947,7 +953,13 @@ function NewAppointmentDialog({
                       key={specialty}
                       type="button"
                       onClick={() => {
-                        setFormData({ ...formData, doctor: pendingDoctor.name, specialty });
+                        const basePrice = pendingDoctor?.consultationPrice ? parseFloat(pendingDoctor.consultationPrice) : 0;
+                        setFormData({ 
+                          ...formData, 
+                          doctor: pendingDoctor.name, 
+                          specialty,
+                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                        });
                         setSpecialtyModalOpen(false);
                         setPendingDoctor(null);
                       }}
@@ -982,7 +994,15 @@ function NewAppointmentDialog({
                     if (value === 'convenio') {
                       setConvenioModalOpen(true);
                     } else {
-                      setFormData({ ...formData, paymentType: value, convenioId: undefined, convenioName: undefined });
+                      const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                      const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                      setFormData({ 
+                        ...formData, 
+                        paymentType: value, 
+                        convenioId: undefined, 
+                        convenioName: undefined,
+                        paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : formData.paymentAmount
+                      });
                     }
                   }}
                 >
@@ -1020,18 +1040,23 @@ function NewAppointmentDialog({
                         key={convenio.id}
                         type="button"
                         onClick={() => {
+                          const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                          const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                          const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
+                          const discountedPrice = basePrice * (1 - discountPct / 100);
                           setFormData({ 
                             ...formData, 
                             paymentType: 'convenio', 
-                            convenioId: convenio.id, 
-                            convenioName: convenio.name 
+                            convenioId: convenio.id as unknown as number, 
+                            convenioName: convenio.name,
+                            paymentAmount: discountedPrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount
                           });
                           setConvenioModalOpen(false);
                         }}
                         className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
                       >
                         <span className="font-medium text-slate-800">{convenio.name}</span>
-                        {convenio.discountPercentage && (
+                        {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
                           <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
                         )}
                       </button>
@@ -1050,6 +1075,20 @@ function NewAppointmentDialog({
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+
+            <div className="space-y-2">
+              <Label>Valor da Consulta (R$)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                <Input
+                  value={formData.paymentAmount || ''}
+                  onChange={(e) => setFormData({ ...formData, paymentAmount: formatCurrencyInput(e.target.value) })}
+                  className="pl-10"
+                  placeholder="0,00"
+                  data-testid="input-payment-amount"
+                />
+              </div>
+            </div>
 
             <div className="space-y-2">
               <Label htmlFor="notes">Observações</Label>
