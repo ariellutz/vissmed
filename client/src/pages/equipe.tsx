@@ -450,8 +450,7 @@ function TeamMemberDialog({
             <div className="space-y-5">
               {/* Photo Upload Section */}
               <div className="border-b border-slate-100 pb-5">
-                <Label className="text-slate-700 text-sm font-medium mb-3 block flex items-center gap-2">
-                  <ImageIcon className="h-4 w-4 text-[#17a2b8]" />
+                <Label className="text-slate-700 text-sm font-medium mb-3 block">
                   Foto de Perfil
                 </Label>
                 
