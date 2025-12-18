@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -80,6 +80,77 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting appointment:", error);
       res.status(500).json({ error: "Failed to delete appointment" });
+    }
+  });
+
+  // Team Member Routes
+  
+  // GET /api/team - List team members
+  app.get("/api/team", async (req, res) => {
+    try {
+      const { activeOnly } = req.query;
+      const members = await storage.getTeamMembers(activeOnly === 'true');
+      res.json(members);
+    } catch (error) {
+      console.error("Error fetching team members:", error);
+      res.status(500).json({ error: "Failed to fetch team members" });
+    }
+  });
+
+  // GET /api/team/:id - Get single team member
+  app.get("/api/team/:id", async (req, res) => {
+    try {
+      const member = await storage.getTeamMember(req.params.id);
+      if (!member) {
+        return res.status(404).json({ error: "Team member not found" });
+      }
+      res.json(member);
+    } catch (error) {
+      console.error("Error fetching team member:", error);
+      res.status(500).json({ error: "Failed to fetch team member" });
+    }
+  });
+
+  // POST /api/team - Create new team member
+  app.post("/api/team", async (req, res) => {
+    try {
+      const validatedData = insertTeamMemberSchema.parse(req.body);
+      const member = await storage.createTeamMember(validatedData);
+      res.status(201).json(member);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid team member data", details: error.errors });
+      }
+      console.error("Error creating team member:", error);
+      res.status(500).json({ error: "Failed to create team member" });
+    }
+  });
+
+  // PATCH /api/team/:id - Update team member
+  app.patch("/api/team/:id", async (req, res) => {
+    try {
+      const member = await storage.updateTeamMember(req.params.id, req.body);
+      if (!member) {
+        return res.status(404).json({ error: "Team member not found" });
+      }
+      res.json(member);
+    } catch (error) {
+      console.error("Error updating team member:", error);
+      res.status(500).json({ error: "Failed to update team member" });
+    }
+  });
+
+  // DELETE /api/team/:id - Delete team member
+  app.delete("/api/team/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteTeamMember(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Team member not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting team member:", error);
+      res.status(500).json({ error: "Failed to delete team member" });
     }
   });
 
