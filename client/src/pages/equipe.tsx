@@ -176,12 +176,6 @@ function TeamMemberCard({
                 <Stethoscope className="h-3 w-3" />
                 {member.specialties?.join(', ') || 'Sem especialidade'}
               </div>
-              {member.crm && (
-                <div className="flex items-center gap-1.5 text-slate-400 text-xs mt-0.5">
-                  <BadgeCheck className="h-3 w-3" />
-                  CRM: {member.crm}
-                </div>
-              )}
             </div>
           </div>
           
