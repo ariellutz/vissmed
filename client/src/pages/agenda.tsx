@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import type { Appointment } from "@shared/schema";
+import type { Appointment, TeamMember } from "@shared/schema";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
@@ -98,11 +98,6 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
   return { forward, backward, special };
 }
 
-const DOCTORS = [
-  { id: 'dr-admin', name: 'Dr. Administrador', specialty: 'Clínico Geral', color: 'bg-cyan-500' },
-  { id: 'dra-ana', name: 'Dra. Ana', specialty: 'Pediatra', color: 'bg-pink-500' },
-  { id: 'dr-carlos', name: 'Dr. Carlos', specialty: 'Cardiologista', color: 'bg-blue-500' },
-];
 
 type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid';
@@ -355,7 +350,7 @@ function AppointmentCard({
               <div className="space-y-2">
                 <Label>Especialidade</Label>
                 <Input
-                  value={editData.specialty || DOCTORS.find(d => d.name === editData.doctor)?.specialty || ''}
+                  value={editData.specialty || ''}
                   readOnly
                   className="bg-slate-50 cursor-not-allowed"
                 />
@@ -731,6 +726,18 @@ function NewAppointmentDialog({
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  const { data: teamMembers = [] } = useQuery<TeamMember[]>({
+    queryKey: ['team'],
+    queryFn: async () => {
+      const response = await fetch('/api/team');
+      if (!response.ok) throw new Error('Failed to fetch team');
+      return response.json();
+    },
+  });
+
+  const activeTeamMembers = teamMembers.filter(m => m.isActive);
+  
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
     date: format(date, 'yyyy-MM-dd'),
@@ -738,8 +745,8 @@ function NewAppointmentDialog({
     duration: 30,
     type: 'consultation',
     status: 'scheduled',
-    doctor: 'Dr. Administrador',
-    specialty: 'Clínico Geral',
+    doctor: '',
+    specialty: '',
     paymentType: 'particular',
     paymentStatus: 'pending',
     notes: '',
@@ -777,8 +784,8 @@ function NewAppointmentDialog({
         duration: 30,
         type: 'consultation',
         status: 'scheduled',
-        doctor: 'Dr. Administrador',
-        specialty: 'Clínico Geral',
+        doctor: '',
+        specialty: '',
         paymentType: 'particular',
         paymentStatus: 'pending',
         notes: '',
@@ -882,15 +889,15 @@ function NewAppointmentDialog({
                 <Select 
                   value={formData.doctor} 
                   onValueChange={(value) => {
-                    const doctor = DOCTORS.find(d => d.name === value);
-                    setFormData({ ...formData, doctor: value, specialty: doctor?.specialty || '' });
+                    const doctor = activeTeamMembers.find(d => d.name === value);
+                    setFormData({ ...formData, doctor: value, specialty: doctor?.specialties?.join(', ') || '' });
                   }}
                 >
                   <SelectTrigger data-testid="select-doctor">
                     <SelectValue placeholder="Selecione o especialista" />
                   </SelectTrigger>
                   <SelectContent>
-                    {DOCTORS.map((doc) => (
+                    {activeTeamMembers.map((doc) => (
                       <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -899,7 +906,7 @@ function NewAppointmentDialog({
               <div className="space-y-2">
                 <Label>Especialidade</Label>
                 <Input
-                  value={formData.specialty || DOCTORS.find(d => d.name === formData.doctor)?.specialty || ''}
+                  value={formData.specialty || activeTeamMembers.find(d => d.name === formData.doctor)?.specialties?.join(', ') || ''}
                   readOnly
                   className="bg-slate-50"
                 />
@@ -1007,6 +1014,17 @@ export default function AgendaPage() {
       return response.json();
     },
   });
+
+  const { data: teamMembers = [] } = useQuery<TeamMember[]>({
+    queryKey: ['team'],
+    queryFn: async () => {
+      const response = await fetch('/api/team');
+      if (!response.ok) throw new Error('Failed to fetch team');
+      return response.json();
+    },
+  });
+
+  const activeTeamMembers = teamMembers.filter(m => m.isActive);
 
   const appointmentCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -1198,9 +1216,9 @@ export default function AgendaPage() {
                       </div>
                       {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-[#17a2b8] ml-auto" />}
                     </button>
-                    {DOCTORS.filter(doc => 
+                    {activeTeamMembers.filter(doc => 
                       doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
-                      doc.specialty.toLowerCase().includes(doctorSearchQuery.toLowerCase())
+                      (doc.specialties?.join(', ') || '').toLowerCase().includes(doctorSearchQuery.toLowerCase())
                     ).map((doc) => (
                       <button
                         key={doc.id}
@@ -1211,12 +1229,15 @@ export default function AgendaPage() {
                         )}
                         data-testid={`modal-filter-doctor-${doc.id}`}
                       >
-                        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-bold", doc.color)}>
-                          {doc.name.split(' ').pop()?.charAt(0)}
+                        <div 
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                          style={{ backgroundColor: doc.color || '#17a2b8' }}
+                        >
+                          {doc.name.split(' ').slice(0, 2).map(n => n[0]).join('')}
                         </div>
                         <div>
                           <span className="font-medium text-slate-900 block">{doc.name}</span>
-                          <span className="text-xs text-slate-400">{doc.specialty}</span>
+                          <span className="text-xs text-slate-400">{doc.specialties?.join(', ') || 'Sem especialidade'}</span>
                         </div>
                         {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-[#17a2b8] ml-auto" />}
                       </button>
