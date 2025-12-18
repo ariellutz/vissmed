@@ -1194,9 +1194,10 @@ export default function EquipePage() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-[calc(100vh-5rem)] bg-slate-50/50">
+      <div className="flex flex-col h-[calc(100dvh-5rem)] bg-slate-50/50 overflow-hidden">
         <div className="border-b border-border bg-white sticky top-0 z-20">
-          <div className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:h-20 md:px-6">
+          {/* Desktop Header */}
+          <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
               <Stethoscope className="h-6 w-6 text-[#17a2b8]" />
               Equipe Médica
@@ -1224,79 +1225,108 @@ export default function EquipePage() {
               </Button>
             </div>
           </div>
+
+          {/* Mobile Header */}
+          <div className="md:hidden p-3 space-y-3">
+            <div className="flex items-center justify-between">
+              <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Stethoscope className="h-5 w-5 text-[#17a2b8]" />
+                Equipe Médica
+              </h1>
+              <Button
+                onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
+                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 px-4 text-sm"
+                data-testid="button-add-member-mobile"
+              >
+                <Plus className="h-4 w-4 mr-1" />
+                Novo
+              </Button>
+            </div>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Buscar profissional..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 w-full h-10 bg-slate-50 border-slate-200 rounded-full"
+                data-testid="input-search-team-mobile"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="p-4 md:p-6 border-b border-border bg-white">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
-              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
-                <Users className="h-4 w-4" />
-                <span className="text-xs font-medium">Total</span>
+        <div className="p-3 md:p-6 border-b border-border bg-white">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+                <Users className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <span className="text-[10px] md:text-xs font-medium">Total</span>
               </div>
-              <div className="text-3xl font-bold text-slate-900">{teamMembers.length}</div>
-              <div className="text-xs text-slate-500">profissionais</div>
+              <div className="text-2xl md:text-3xl font-bold text-slate-900">{teamMembers.length}</div>
+              <div className="text-[10px] md:text-xs text-slate-500">profissionais</div>
             </div>
             
-            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
-              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
-                <BadgeCheck className="h-4 w-4" />
-                <span className="text-xs font-medium">Ativos</span>
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+                <BadgeCheck className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <span className="text-[10px] md:text-xs font-medium">Ativos</span>
               </div>
-              <div className="text-3xl font-bold text-slate-900">{activeCount}</div>
-              <div className="text-xs text-slate-500">em atendimento</div>
+              <div className="text-2xl md:text-3xl font-bold text-slate-900">{activeCount}</div>
+              <div className="text-[10px] md:text-xs text-slate-500">em atendimento</div>
             </div>
             
-            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
-              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
-                <Stethoscope className="h-4 w-4" />
-                <span className="text-xs font-medium">Especialidades</span>
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+                <Stethoscope className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <span className="text-[10px] md:text-xs font-medium">Especialidades</span>
               </div>
-              <div className="text-3xl font-bold text-slate-900">
+              <div className="text-2xl md:text-3xl font-bold text-slate-900">
                 {new Set(teamMembers.flatMap(m => m.specialties || [])).size}
               </div>
-              <div className="text-xs text-slate-500">diferentes</div>
+              <div className="text-[10px] md:text-xs text-slate-500">diferentes</div>
             </div>
             
-            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
-              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
-                <TrendingUp className="h-4 w-4" />
-                <span className="text-xs font-medium">Receita/Consulta</span>
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+                <TrendingUp className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <span className="text-[10px] md:text-xs font-medium">Receita</span>
               </div>
-              <div className="text-3xl font-bold text-slate-900">
+              <div className="text-2xl md:text-3xl font-bold text-slate-900">
                 R$ {totalRevenue.toFixed(0)}
               </div>
-              <div className="text-xs text-slate-500">para clínica</div>
+              <div className="text-[10px] md:text-xs text-slate-500">para clínica</div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-4 md:px-6 py-3 bg-white border-b border-border">
-          <div className="text-sm text-slate-500">
+        <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 bg-white border-b border-border">
+          <div className="text-xs md:text-sm text-slate-500">
             {filteredMembers.length} {filteredMembers.length === 1 ? 'profissional' : 'profissionais'}
           </div>
-          <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <label className="flex items-center gap-2 text-xs md:text-sm cursor-pointer">
             <Switch
               checked={showInactive}
               onCheckedChange={setShowInactive}
               data-testid="switch-show-inactive"
+              className="scale-90 md:scale-100"
             />
             <span className="text-slate-600">Mostrar inativos</span>
           </label>
         </div>
 
-        <ScrollArea className="flex-1">
-          <div className="p-4 md:p-6">
+        <div className="flex-1 overflow-y-auto touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="p-3 md:p-6 pb-20">
             {isLoading ? (
               <div className="flex items-center justify-center h-64">
                 <div className="text-slate-400">Carregando equipe...</div>
               </div>
             ) : filteredMembers.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-64 text-center">
-                <Users className="h-16 w-16 text-slate-200 mb-4" />
-                <h3 className="text-lg font-semibold text-slate-700 mb-1">
+              <div className="flex flex-col items-center justify-center h-64 text-center px-4">
+                <Users className="h-12 w-12 md:h-16 md:w-16 text-slate-200 mb-4" />
+                <h3 className="text-base md:text-lg font-semibold text-slate-700 mb-1">
                   {searchQuery ? 'Nenhum resultado' : 'Nenhum profissional cadastrado'}
                 </h3>
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="text-xs md:text-sm text-slate-500 mb-4">
                   {searchQuery 
                     ? 'Tente buscar por outro nome ou especialidade'
                     : 'Comece adicionando os médicos e profissionais da clínica'
@@ -1305,7 +1335,7 @@ export default function EquipePage() {
                 {!searchQuery && (
                   <Button
                     onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
-                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full text-sm"
                     data-testid="button-add-first-member"
                   >
                     <Plus className="h-4 w-4 mr-2" />
@@ -1314,7 +1344,7 @@ export default function EquipePage() {
                 )}
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid gap-3 md:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <AnimatePresence>
                   {filteredMembers.map(member => (
                     <TeamMemberCard
@@ -1329,7 +1359,7 @@ export default function EquipePage() {
               </div>
             )}
           </div>
-        </ScrollArea>
+        </div>
       </div>
 
       <TeamMemberDialog
