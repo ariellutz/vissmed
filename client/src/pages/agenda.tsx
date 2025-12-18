@@ -800,7 +800,23 @@ function NewAppointmentDialog({
     enabled: !!selectedDoctor && slotPickerOpen,
   });
 
-  const availableSlots = availability.filter(slot => slot.available);
+  // Get current Brazil time
+  const getBrazilTime = () => {
+    const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+    return new Date(nowBrazil);
+  };
+  
+  const brazilNow = getBrazilTime();
+  const currentBrazilTime = format(brazilNow, 'HH:mm');
+  const todayBrazil = format(brazilNow, 'yyyy-MM-dd');
+  const isTodaySelected = slotPickerDate === todayBrazil;
+  
+  // Filter available slots - if today, only show future times
+  const availableSlots = availability.filter(slot => {
+    if (!slot.available) return false;
+    if (isTodaySelected && slot.time <= currentBrazilTime) return false;
+    return true;
+  });
   const unavailableSlots = availability.filter(slot => !slot.available);
 
   // Auto-select first available slot based on Brazil time (America/Sao_Paulo) when picker opens
