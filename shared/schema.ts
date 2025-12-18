@@ -66,3 +66,20 @@ export const insertTeamMemberSchema = createInsertSchema(teamMembers).omit({
 
 export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
 export type TeamMember = typeof teamMembers.$inferSelect;
+
+export const workSchedulePresets = pgTable("work_schedule_presets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  workDays: text("work_days").array(),
+  workHoursStart: text("work_hours_start").notNull().default('08:00'),
+  workHoursEnd: text("work_hours_end").notNull().default('18:00'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertWorkSchedulePresetSchema = createInsertSchema(workSchedulePresets).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertWorkSchedulePreset = z.infer<typeof insertWorkSchedulePresetSchema>;
+export type WorkSchedulePreset = typeof workSchedulePresets.$inferSelect;
