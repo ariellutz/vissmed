@@ -926,9 +926,6 @@ function NewAppointmentDialog({
               <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
                 <DialogHeader className="p-6 pb-4 border-b">
                   <DialogTitle>Selecionar Especialidade</DialogTitle>
-                  <DialogDescription>
-                    {pendingDoctor?.name} possui múltiplas especialidades. Selecione uma:
-                  </DialogDescription>
                 </DialogHeader>
                 <div className="p-4 space-y-2">
                   {pendingDoctor?.specialties?.map((specialty) => (
