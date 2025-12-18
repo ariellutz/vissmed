@@ -1076,17 +1076,40 @@ function NewAppointmentDialog({
               </DialogContent>
             </Dialog>
 
-            <div className="space-y-2">
-              <Label>Valor da Consulta (R$)</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
-                <Input
-                  value={formData.paymentAmount || ''}
-                  onChange={(e) => setFormData({ ...formData, paymentAmount: formatCurrencyInput(e.target.value) })}
-                  className="pl-10"
-                  placeholder="0,00"
-                  data-testid="input-payment-amount"
-                />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Valor Original (R$)</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                  <Input
+                    value={(() => {
+                      const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                      const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                      return basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : '';
+                    })()}
+                    readOnly
+                    className="pl-10 bg-slate-50"
+                    placeholder="0,00"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Valor Final (R$)</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                  <Input
+                    value={formData.paymentAmount || ''}
+                    onChange={(e) => setFormData({ ...formData, paymentAmount: formatCurrencyInput(e.target.value) })}
+                    className="pl-10"
+                    placeholder="0,00"
+                    data-testid="input-payment-amount"
+                  />
+                </div>
+                {formData.paymentType === 'convenio' && formData.convenioName && (
+                  <p className="text-xs text-green-600">
+                    Desconto {activeConvenios.find(c => c.name === formData.convenioName)?.discountPercentage || 0}% aplicado
+                  </p>
+                )}
               </div>
             </div>
 
