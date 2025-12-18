@@ -148,7 +148,6 @@ export function RadialHub() {
                     <div className="absolute inset-0 bg-cyan-400/10 blur-xl rounded-full animate-pulse" />
                     <Activity className="w-12 h-12 text-cyan-400" />
                 </motion.div>
-                <h2 className="text-3xl font-heading font-bold text-white mb-2 tracking-tight">Vissmed</h2>
                 <p className="text-cyan-400/60 text-sm uppercase tracking-widest">Sistema de Gestão</p>
              </div>
 
