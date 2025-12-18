@@ -844,7 +844,7 @@ export default function EquipePage() {
 
         <div className="p-4 md:p-6 border-b border-border bg-white">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
               <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <Users className="h-4 w-4" />
                 <span className="text-xs font-medium">Total</span>
@@ -853,7 +853,7 @@ export default function EquipePage() {
               <div className="text-xs text-slate-500">profissionais</div>
             </div>
             
-            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
               <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <BadgeCheck className="h-4 w-4" />
                 <span className="text-xs font-medium">Ativos</span>
@@ -862,7 +862,7 @@ export default function EquipePage() {
               <div className="text-xs text-slate-500">em atendimento</div>
             </div>
             
-            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
               <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <Stethoscope className="h-4 w-4" />
                 <span className="text-xs font-medium">Especialidades</span>
@@ -873,7 +873,7 @@ export default function EquipePage() {
               <div className="text-xs text-slate-500">diferentes</div>
             </div>
             
-            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+            <div className="rounded-2xl p-4 border border-[#17a2b8]/20">
               <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <TrendingUp className="h-4 w-4" />
                 <span className="text-xs font-medium">Receita/Consulta</span>
