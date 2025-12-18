@@ -1033,11 +1033,24 @@ function NewAppointmentDialog({
                 <button
                   type="button"
                   onClick={() => {
-                    // Use Brazil timezone
+                    // Use Brazil timezone and find first valid work day
                     const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
                     const brazilDate = new Date(nowBrazil);
-                    const today = format(brazilDate, 'yyyy-MM-dd');
-                    setSlotPickerDate(today);
+                    const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                    
+                    // Find first valid work day from today (or today if it's a work day)
+                    let targetDate = new Date(brazilDate);
+                    if (selectedDoctor?.workDays?.length) {
+                      for (let i = 0; i < 7; i++) {
+                        const dayName = dayMap[targetDate.getDay()];
+                        if (selectedDoctor.workDays.includes(dayName)) {
+                          break;
+                        }
+                        targetDate.setDate(targetDate.getDate() + 1);
+                      }
+                    }
+                    
+                    setSlotPickerDate(format(targetDate, 'yyyy-MM-dd'));
                     setSlotPickerOpen(true);
                   }}
                   className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors text-left"
@@ -1081,9 +1094,18 @@ function NewAppointmentDialog({
                         variant="outline"
                         size="icon"
                         onClick={() => {
-                          const currentDate = new Date(slotPickerDate + 'T12:00:00');
-                          currentDate.setDate(currentDate.getDate() - 1);
-                          setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                          if (!selectedDoctor?.workDays?.length) return;
+                          const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                          let currentDate = new Date(slotPickerDate + 'T12:00:00');
+                          // Find previous valid work day (max 7 days back)
+                          for (let i = 0; i < 7; i++) {
+                            currentDate.setDate(currentDate.getDate() - 1);
+                            const dayName = dayMap[currentDate.getDay()];
+                            if (selectedDoctor.workDays.includes(dayName)) {
+                              setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                              break;
+                            }
+                          }
                         }}
                         className="rounded-full h-10 w-10 shrink-0"
                       >
@@ -1091,15 +1113,27 @@ function NewAppointmentDialog({
                       </Button>
                       <div className="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium">
                         {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                        <span className="text-xs text-slate-500 ml-2">
+                          ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                        </span>
                       </div>
                       <Button
                         type="button"
                         variant="outline"
                         size="icon"
                         onClick={() => {
-                          const currentDate = new Date(slotPickerDate + 'T12:00:00');
-                          currentDate.setDate(currentDate.getDate() + 1);
-                          setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                          if (!selectedDoctor?.workDays?.length) return;
+                          const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                          let currentDate = new Date(slotPickerDate + 'T12:00:00');
+                          // Find next valid work day (max 7 days forward)
+                          for (let i = 0; i < 7; i++) {
+                            currentDate.setDate(currentDate.getDate() + 1);
+                            const dayName = dayMap[currentDate.getDay()];
+                            if (selectedDoctor.workDays.includes(dayName)) {
+                              setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                              break;
+                            }
+                          }
                         }}
                         className="rounded-full h-10 w-10 shrink-0"
                       >
