@@ -265,8 +265,8 @@ function TeamMemberCard({
             return (
               <span 
                 key={day}
-                className="px-2 py-0.5 rounded-full text-xs font-medium text-white"
-                style={{ backgroundColor: member.color || '#17a2b8' }}
+                className="text-xs font-medium"
+                style={{ color: member.color || '#17a2b8' }}
               >
                 {dayLabel}
               </span>
