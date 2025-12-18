@@ -323,7 +323,7 @@ function AppointmentCard({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Tipo de Pagamento</Label>
+                <Label>Tipo de Convênio</Label>
                 <Input
                   value={editData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
                   readOnly
@@ -712,7 +712,7 @@ function NewAppointmentDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Tipo de Pagamento</Label>
+              <Label>Tipo de Convênio</Label>
               <Select value={formData.paymentType} onValueChange={(value: PaymentType) => setFormData({ ...formData, paymentType: value })}>
                 <SelectTrigger data-testid="select-payment-type">
                   <SelectValue />
