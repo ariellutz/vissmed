@@ -423,20 +423,7 @@ export default function ConveniosPage() {
                         )}
                       </div>
 
-                      <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
-                        <span
-                          className={cn(
-                            "text-xs font-medium px-3 py-1 rounded-full",
-                            convenio.isActive
-                              ? "bg-green-100 text-green-600"
-                              : "bg-gray-100 text-gray-500"
-                          )}
-                          data-testid={`status-convenio-${convenio.id}`}
-                        >
-                          {convenio.isActive ? "Ativo" : "Inativo"}
-                        </span>
-                      </div>
-                    </motion.div>
+                      </motion.div>
                   ))}
                 </AnimatePresence>
               </div>
