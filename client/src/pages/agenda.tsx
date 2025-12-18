@@ -545,7 +545,7 @@ function AppointmentCard({
                     className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
                     disabled={!tempPaymentAmount || parseFloat(parseCurrencyToNumber(tempPaymentAmount)) <= 0}
                   >
-                    Confirmar Pagamento
+                    Confirmar
                   </Button>
                 </DialogFooter>
               </DialogContent>
