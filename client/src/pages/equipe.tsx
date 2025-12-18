@@ -172,8 +172,8 @@ function TeamMemberCard({
             </div>
             <div>
               <h3 className="font-bold text-slate-900 text-lg leading-tight">{member.name}</h3>
-              <div className="flex items-center gap-1.5 text-slate-500 text-sm">
-                <Stethoscope className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-1.5 text-slate-500 text-xs">
+                <Stethoscope className="h-3 w-3" />
                 {member.specialties?.join(', ') || 'Sem especialidade'}
               </div>
               {member.crm && (
