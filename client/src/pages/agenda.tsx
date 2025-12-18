@@ -1752,6 +1752,12 @@ export default function AgendaPage() {
   const [waitlistFilterSpecialty, setWaitlistFilterSpecialty] = useState<string>('all');
   const [deleteWaitlistConfirmId, setDeleteWaitlistConfirmId] = useState<string | null>(null);
   const [deleteWaitlistConfirmName, setDeleteWaitlistConfirmName] = useState<string>('');
+  const [availabilityModal, setAvailabilityModal] = useState<{
+    open: boolean;
+    entry: typeof waitlistEntries[0] | null;
+    availableSlot: { date: string; time: string } | null;
+    noAvailability: boolean;
+  }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -1926,6 +1932,99 @@ export default function AgendaPage() {
       toast({ title: "Erro", description: "Falha ao remover da lista de espera", variant: "destructive" });
     },
   });
+
+  const scheduleFromWaitlistMutation = useMutation({
+    mutationFn: async (data: { waitlistId: string; date: string; time: string; patientName: string; doctorId: string; doctorName: string; specialty?: string; contactPhone: string }) => {
+      const response = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patientName: data.patientName,
+          date: data.date,
+          time: data.time,
+          doctor: data.doctorName,
+          specialty: data.specialty || '',
+          status: 'scheduled',
+          phone: data.contactPhone,
+          notes: 'Agendado a partir da lista de espera',
+        }),
+      });
+      if (!response.ok) throw new Error('Failed to create appointment');
+      
+      await fetch(`/api/waitlist/${data.waitlistId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'scheduled' }),
+      });
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['waitlist'] });
+      setAvailabilityModal({ open: false, entry: null, availableSlot: null, noAvailability: false });
+      toast({ title: "Sucesso!", description: "Paciente agendado com sucesso!" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao agendar paciente", variant: "destructive" });
+    },
+  });
+
+  const checkAvailability = async (entry: typeof waitlistEntries[0]) => {
+    const doctor = activeTeamMembers.find(m => m.id === entry.doctorId);
+    if (!doctor) {
+      setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
+      return;
+    }
+
+    const preferredStart = entry.preferredTimeStart || '08:00';
+    const preferredEnd = entry.preferredTimeEnd || '18:00';
+    const startHour = parseInt(preferredStart.split(':')[0]);
+    const endHour = parseInt(preferredEnd.split(':')[0]);
+    
+    const workDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
+    const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+    
+    const response = await fetch(`/api/appointments?doctor=${encodeURIComponent(doctor.name)}`);
+    const existingAppts: Appointment[] = await response.json();
+    
+    const today = new Date();
+    for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
+      const checkDate = addDays(today, dayOffset);
+      const dayOfWeek = dayMapping[checkDate.getDay()];
+      
+      if (!workDays.includes(dayOfWeek)) continue;
+      
+      const dateStr = format(checkDate, 'yyyy-MM-dd');
+      const dayAppts = existingAppts.filter(a => a.date === dateStr);
+      
+      for (let hour = startHour; hour < endHour; hour++) {
+        const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+        
+        if (dayOffset === 0) {
+          const nowHour = today.getHours();
+          if (hour <= nowHour) continue;
+        }
+        
+        const hasConflict = dayAppts.some(a => {
+          const apptHour = parseInt(a.time.split(':')[0]);
+          return apptHour === hour;
+        });
+        
+        if (!hasConflict) {
+          setAvailabilityModal({ 
+            open: true, 
+            entry, 
+            availableSlot: { date: dateStr, time: timeStr },
+            noAvailability: false 
+          });
+          return;
+        }
+      }
+    }
+    
+    setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
+  };
 
   const hours = Array.from({ length: 24 }, (_, i) => {
     return `${i.toString().padStart(2, '0')}:00`;
@@ -2616,6 +2715,14 @@ export default function AgendaPage() {
                             </svg>
                           </a>
                           <button
+                            onClick={() => checkAvailability(entry)}
+                            className="w-9 h-9 hover:bg-green-100 text-slate-400 hover:text-green-600 rounded-full flex items-center justify-center transition-colors"
+                            data-testid={`button-check-availability-${entry.id}`}
+                            title="Verificar disponibilidade"
+                          >
+                            <PlayCircle className="h-4 w-4" />
+                          </button>
+                          <button
                             onClick={() => {
                               setDeleteWaitlistConfirmId(entry.id);
                               setDeleteWaitlistConfirmName(entry.patientName);
@@ -2676,6 +2783,101 @@ export default function AgendaPage() {
               >
                 Excluir
               </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={availabilityModal.open} onOpenChange={(open) => !open && setAvailabilityModal({ open: false, entry: null, availableSlot: null, noAvailability: false })}>
+          <DialogContent className="max-w-md p-0">
+            <DialogHeader className="px-6 py-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                {availabilityModal.availableSlot ? (
+                  <>
+                    <CheckCircle2 className="h-5 w-5 text-green-500" />
+                    <span className="text-green-700">Horário Disponível!</span>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle className="h-5 w-5 text-amber-500" />
+                    <span className="text-amber-700">Sem Disponibilidade</span>
+                  </>
+                )}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-6">
+              {availabilityModal.availableSlot && availabilityModal.entry ? (
+                <div className="space-y-4">
+                  <p className="text-slate-600">
+                    Encontramos um horário disponível para <strong>{availabilityModal.entry.patientName}</strong>:
+                  </p>
+                  <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <CalendarIcon className="h-6 w-6 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-green-800 text-lg">
+                          {format(new Date(availabilityModal.availableSlot.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })}
+                        </p>
+                        <p className="text-green-700 font-medium">
+                          {availabilityModal.availableSlot.time}Hrs
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-green-200 text-sm text-green-700">
+                      <p><strong>Médico:</strong> {availabilityModal.entry.doctorName}</p>
+                      {availabilityModal.entry.specialty && (
+                        <p><strong>Especialidade:</strong> {availabilityModal.entry.specialty}</p>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-500">
+                    Deseja agendar este paciente neste horário? Entre em contato com o paciente para confirmar antes de agendar.
+                  </p>
+                </div>
+              ) : (
+                <div className="text-center py-4">
+                  <AlertCircle className="h-12 w-12 text-amber-400 mx-auto mb-4" />
+                  <p className="text-slate-600">
+                    Não encontramos horários disponíveis nos próximos 30 dias dentro da preferência do paciente.
+                  </p>
+                  <p className="text-sm text-slate-400 mt-2">
+                    Tente ampliar a faixa de horário preferido ou verifique a agenda do médico.
+                  </p>
+                </div>
+              )}
+            </div>
+            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
+              <Button 
+                variant="outline" 
+                onClick={() => setAvailabilityModal({ open: false, entry: null, availableSlot: null, noAvailability: false })} 
+                className="rounded-full"
+              >
+                Fechar
+              </Button>
+              {availabilityModal.availableSlot && availabilityModal.entry && (
+                <Button 
+                  onClick={() => {
+                    if (availabilityModal.entry && availabilityModal.availableSlot) {
+                      scheduleFromWaitlistMutation.mutate({
+                        waitlistId: availabilityModal.entry.id,
+                        date: availabilityModal.availableSlot.date,
+                        time: availabilityModal.availableSlot.time,
+                        patientName: availabilityModal.entry.patientName,
+                        doctorId: availabilityModal.entry.doctorId,
+                        doctorName: availabilityModal.entry.doctorName,
+                        specialty: availabilityModal.entry.specialty,
+                        contactPhone: availabilityModal.entry.contactPhone,
+                      });
+                    }
+                  }}
+                  className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  disabled={scheduleFromWaitlistMutation.isPending}
+                  data-testid="button-confirm-schedule-waitlist"
+                >
+                  {scheduleFromWaitlistMutation.isPending ? 'Agendando...' : 'Confirmar Agendamento'}
+                </Button>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
