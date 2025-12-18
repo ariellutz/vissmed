@@ -751,27 +751,6 @@ function TeamMemberDialog({
                 </div>
               </div>
 
-              <div className="border-t border-slate-100 pt-5">
-                <Label className="text-slate-700 text-sm font-medium mb-2 block">
-                  Cor identificadora
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {COLORS.map(color => (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => setFormData(prev => ({ ...prev, color }))}
-                      className={cn(
-                        "w-9 h-9 rounded-full transition-all",
-                        formData.color === color && "ring-2 ring-offset-2 ring-slate-400 scale-110"
-                      )}
-                      style={{ backgroundColor: color }}
-                      data-testid={`color-${color}`}
-                    />
-                  ))}
-                </div>
-              </div>
-
               <div>
                 <Label htmlFor="notes" className="text-slate-700 text-sm font-medium mb-1.5 block">
                   Observações
