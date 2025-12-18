@@ -108,6 +108,23 @@ type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid';
 type PaymentMethodType = 'dinheiro' | 'debito' | 'credito';
 
+function formatCurrencyInput(value: string): string {
+  const numbers = value.replace(/\D/g, '');
+  if (!numbers) return '';
+  const cents = parseInt(numbers, 10);
+  const formatted = (cents / 100).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return formatted;
+}
+
+function parseCurrencyToNumber(formatted: string): string {
+  if (!formatted) return '';
+  const cleaned = formatted.replace(/\./g, '').replace(',', '.');
+  return cleaned;
+}
+
 const PAYMENT_STATUS_CONFIG: Record<PaymentStatusType, { label: string }> = {
   'pending': { label: 'Pendente' },
   'paid': { label: 'Pago' },
@@ -435,12 +452,11 @@ function AppointmentCard({
                   <div className="space-y-2">
                     <Label>Valor da Consulta (R$)</Label>
                     <Input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                      type="text"
+                      inputMode="numeric"
                       placeholder="0,00"
                       value={tempPaymentAmount}
-                      onChange={(e) => setTempPaymentAmount(e.target.value)}
+                      onChange={(e) => setTempPaymentAmount(formatCurrencyInput(e.target.value))}
                       className="text-lg font-semibold"
                     />
                   </div>
@@ -449,21 +465,20 @@ function AppointmentCard({
                       <div className="space-y-2">
                         <Label>Valor Recebido (R$)</Label>
                         <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
+                          type="text"
+                          inputMode="numeric"
                           placeholder="0,00"
                           value={tempReceivedAmount}
-                          onChange={(e) => setTempReceivedAmount(e.target.value)}
+                          onChange={(e) => setTempReceivedAmount(formatCurrencyInput(e.target.value))}
                           className="text-lg font-semibold"
                         />
                       </div>
-                      {tempReceivedAmount && parseFloat(tempReceivedAmount) > parseFloat(tempPaymentAmount || '0') && (
+                      {tempReceivedAmount && parseFloat(parseCurrencyToNumber(tempReceivedAmount)) > parseFloat(parseCurrencyToNumber(tempPaymentAmount) || '0') && (
                         <div className="space-y-2">
                           <Label>Troco (R$)</Label>
                           <Input
                             type="text"
-                            value={(parseFloat(tempReceivedAmount) - parseFloat(tempPaymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            value={(parseFloat(parseCurrencyToNumber(tempReceivedAmount)) - parseFloat(parseCurrencyToNumber(tempPaymentAmount) || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                             readOnly
                             className="text-lg font-semibold bg-slate-50"
                           />
@@ -515,19 +530,20 @@ function AppointmentCard({
                   </Button>
                   <Button 
                     onClick={() => {
-                      if (!tempPaymentAmount || parseFloat(tempPaymentAmount) <= 0) {
+                      const numericAmount = parseCurrencyToNumber(tempPaymentAmount);
+                      if (!numericAmount || parseFloat(numericAmount) <= 0) {
                         return;
                       }
                       setEditData({ 
                         ...editData, 
                         paymentStatus: 'paid', 
                         paymentMethod: tempPaymentMethod, 
-                        paymentAmount: tempPaymentAmount 
+                        paymentAmount: numericAmount 
                       });
                       setPaymentModalOpen(false);
                     }}
                     className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
-                    disabled={!tempPaymentAmount || parseFloat(tempPaymentAmount) <= 0}
+                    disabled={!tempPaymentAmount || parseFloat(parseCurrencyToNumber(tempPaymentAmount)) <= 0}
                   >
                     Confirmar Pagamento
                   </Button>
