@@ -850,7 +850,7 @@ export default function AgendaPage() {
 
   return (
     <AdminLayout>
-      <div className="flex h-[calc(100vh-5rem)] flex-col md:flex-row bg-slate-50/50">
+      <div className="flex h-[calc(100dvh-5rem)] flex-col md:flex-row bg-slate-50/50">
         
         <div className="hidden md:flex w-80 bg-white border-r border-border flex-col h-full overflow-hidden shrink-0">
            <div className="p-4 space-y-4 overflow-y-auto flex-1">
@@ -976,8 +976,8 @@ export default function AgendaPage() {
            </div>
         </div>
 
-        <div className="flex-1 flex flex-col min-w-0 bg-white">
-           <div className="border-b border-border bg-white sticky top-0 z-20">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-white overflow-hidden">
+           <div className="border-b border-border bg-white shrink-0 z-20">
                {/* Desktop Layout */}
                <div className="hidden md:flex md:items-center md:justify-between md:h-16 md:px-6 md:py-0 md:gap-4">
                    <div className="flex items-center gap-4">
@@ -1208,7 +1208,7 @@ export default function AgendaPage() {
                </div>
            </div>
 
-           <div className="flex-1 overflow-y-auto bg-white">
+           <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
                {view === 'day' ? (
                  <div ref={dayViewRef} className="p-4 md:p-6 pb-20 max-w-5xl mx-auto">
                      {isLoading ? (
