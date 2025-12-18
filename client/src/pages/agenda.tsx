@@ -766,8 +766,8 @@ function NewAppointmentDialog({
   
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
-    date: format(date, 'yyyy-MM-dd'),
-    time: defaultTime || '09:00',
+    date: '',
+    time: defaultTime || '',
     duration: 30,
     type: 'consultation',
     status: 'scheduled',
@@ -779,12 +779,13 @@ function NewAppointmentDialog({
   });
 
   React.useEffect(() => {
-    setFormData(prev => ({
-      ...prev,
-      date: format(date, 'yyyy-MM-dd'),
-      time: defaultTime || prev.time,
-    }));
-  }, [date, defaultTime]);
+    if (defaultTime) {
+      setFormData(prev => ({
+        ...prev,
+        time: defaultTime,
+      }));
+    }
+  }, [defaultTime]);
 
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
   
@@ -802,24 +803,28 @@ function NewAppointmentDialog({
   const availableSlots = availability.filter(slot => slot.available);
   const unavailableSlots = availability.filter(slot => !slot.available);
 
-  // Auto-select first available slot based on current local time when picker opens
+  // Auto-select first available slot based on Brazil time (America/Sao_Paulo) when picker opens
   React.useEffect(() => {
     if (slotPickerOpen && availableSlots.length > 0 && !isLoadingAvailability) {
-      const now = new Date();
-      const currentTime = format(now, 'HH:mm');
-      const isToday = slotPickerDate === format(now, 'yyyy-MM-dd');
+      // Get current time in Brazil timezone
+      const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+      const brazilDate = new Date(nowBrazil);
+      const currentTime = format(brazilDate, 'HH:mm');
+      const todayBrazil = format(brazilDate, 'yyyy-MM-dd');
+      const isToday = slotPickerDate === todayBrazil;
       
-      // Find first available slot (if today, must be after current time)
+      // Find first available slot (if today, must be after current Brazil time)
       const firstAvailable = availableSlots.find(slot => 
         !isToday || slot.time > currentTime
       );
       
       if (firstAvailable) {
         setFormData(prev => ({ ...prev, date: slotPickerDate, time: firstAvailable.time }));
-      } else if (availableSlots.length > 0) {
-        // If today and all slots are past, select first available anyway
+      } else if (availableSlots.length > 0 && !isToday) {
+        // If not today, select first available
         setFormData(prev => ({ ...prev, date: slotPickerDate, time: availableSlots[0].time }));
       }
+      // If today and all slots are past, don't auto-select anything
     }
   }, [slotPickerOpen, availableSlots.length, isLoadingAvailability, slotPickerDate]);
 
@@ -842,8 +847,8 @@ function NewAppointmentDialog({
       onOpenChange(false);
       setFormData({
         patientName: '',
-        date: format(date, 'yyyy-MM-dd'),
-        time: '09:00',
+        date: '',
+        time: '',
         duration: 30,
         type: 'consultation',
         status: 'scheduled',
@@ -1012,7 +1017,10 @@ function NewAppointmentDialog({
                 <button
                   type="button"
                   onClick={() => {
-                    const today = format(new Date(), 'yyyy-MM-dd');
+                    // Use Brazil timezone
+                    const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+                    const brazilDate = new Date(nowBrazil);
+                    const today = format(brazilDate, 'yyyy-MM-dd');
                     setSlotPickerDate(today);
                     setSlotPickerOpen(true);
                   }}
