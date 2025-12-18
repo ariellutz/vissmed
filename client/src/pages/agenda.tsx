@@ -269,12 +269,12 @@ function AppointmentCard({
       </motion.div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle>Editar Agendamento</DialogTitle>
             <DialogDescription>Altere os dados do agendamento</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="edit-patientName">Nome do Paciente</Label>
               <Input
@@ -388,7 +388,7 @@ function AppointmentCard({
               />
             </div>
           </div>
-          <DialogFooter className="grid grid-cols-2 gap-3">
+          <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
             <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
             <Button onClick={handleSaveEdit} className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full">Salvar</Button>
           </DialogFooter>
@@ -626,137 +626,139 @@ function NewAppointmentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <DialogTitle>Novo Agendamento</DialogTitle>
           <DialogDescription>Preencha os dados do novo agendamento</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="patientName">Nome do Paciente *</Label>
-            <Input
-              id="patientName"
-              value={formData.patientName}
-              onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
-              placeholder="Digite o nome do paciente"
-              required
-              data-testid="input-patient-name"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="date">Data *</Label>
+              <Label htmlFor="patientName">Nome do Paciente *</Label>
               <Input
-                id="date"
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                id="patientName"
+                value={formData.patientName}
+                onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
+                placeholder="Digite o nome do paciente"
                 required
-                data-testid="input-date"
+                data-testid="input-patient-name"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="time">Horário *</Label>
-              <Input
-                id="time"
-                type="time"
-                value={formData.time}
-                onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                required
-                data-testid="input-time"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="date">Data *</Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  required
+                  data-testid="input-date"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="time">Horário *</Label>
+                <Input
+                  id="time"
+                  type="time"
+                  value={formData.time}
+                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                  required
+                  data-testid="input-time"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Tipo de Atendimento</Label>
+                <Select value={formData.type} onValueChange={(value: AppointmentType) => setFormData({ ...formData, type: value })}>
+                  <SelectTrigger data-testid="select-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="consultation">Consulta</SelectItem>
+                    <SelectItem value="exam">Exame</SelectItem>
+                    <SelectItem value="follow-up">Retorno</SelectItem>
+                    <SelectItem value="emergency">Emergência</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Duração (minutos)</Label>
+                <Select value={formData.duration.toString()} onValueChange={(value) => setFormData({ ...formData, duration: parseInt(value) })}>
+                  <SelectTrigger data-testid="select-duration">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="15">15 min</SelectItem>
+                    <SelectItem value="30">30 min</SelectItem>
+                    <SelectItem value="45">45 min</SelectItem>
+                    <SelectItem value="60">1 hora</SelectItem>
+                    <SelectItem value="90">1h 30min</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Especialista</Label>
+                <Select 
+                  value={formData.doctor} 
+                  onValueChange={(value) => {
+                    const doctor = DOCTORS.find(d => d.name === value);
+                    setFormData({ ...formData, doctor: value, specialty: doctor?.specialty || '' });
+                  }}
+                >
+                  <SelectTrigger data-testid="select-doctor">
+                    <SelectValue placeholder="Selecione o especialista" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOCTORS.map((doc) => (
+                      <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Especialidade</Label>
+                <Input
+                  value={formData.specialty || DOCTORS.find(d => d.name === formData.doctor)?.specialty || ''}
+                  readOnly
+                  className="bg-slate-50"
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
-              <Label>Tipo de Atendimento</Label>
-              <Select value={formData.type} onValueChange={(value: AppointmentType) => setFormData({ ...formData, type: value })}>
-                <SelectTrigger data-testid="select-type">
+              <Label>Tipo de Pagamento</Label>
+              <Select value={formData.paymentType} onValueChange={(value: PaymentType) => setFormData({ ...formData, paymentType: value })}>
+                <SelectTrigger data-testid="select-payment-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="consultation">Consulta</SelectItem>
-                  <SelectItem value="exam">Exame</SelectItem>
-                  <SelectItem value="follow-up">Retorno</SelectItem>
-                  <SelectItem value="emergency">Emergência</SelectItem>
+                  <SelectItem value="particular">Particular</SelectItem>
+                  <SelectItem value="convenio">Convênio</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label>Duração (minutos)</Label>
-              <Select value={formData.duration.toString()} onValueChange={(value) => setFormData({ ...formData, duration: parseInt(value) })}>
-                <SelectTrigger data-testid="select-duration">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="15">15 min</SelectItem>
-                  <SelectItem value="30">30 min</SelectItem>
-                  <SelectItem value="45">45 min</SelectItem>
-                  <SelectItem value="60">1 hora</SelectItem>
-                  <SelectItem value="90">1h 30min</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Especialista</Label>
-              <Select 
-                value={formData.doctor} 
-                onValueChange={(value) => {
-                  const doctor = DOCTORS.find(d => d.name === value);
-                  setFormData({ ...formData, doctor: value, specialty: doctor?.specialty || '' });
-                }}
-              >
-                <SelectTrigger data-testid="select-doctor">
-                  <SelectValue placeholder="Selecione o especialista" />
-                </SelectTrigger>
-                <SelectContent>
-                  {DOCTORS.map((doc) => (
-                    <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Especialidade</Label>
-              <Input
-                value={formData.specialty || DOCTORS.find(d => d.name === formData.doctor)?.specialty || ''}
-                readOnly
-                className="bg-slate-50"
+              <Label htmlFor="notes">Observações</Label>
+              <Textarea
+                id="notes"
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                placeholder="Adicione observações sobre a consulta..."
+                rows={3}
+                data-testid="input-notes"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label>Tipo de Pagamento</Label>
-            <Select value={formData.paymentType} onValueChange={(value: PaymentType) => setFormData({ ...formData, paymentType: value })}>
-              <SelectTrigger data-testid="select-payment-type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="particular">Particular</SelectItem>
-                <SelectItem value="convenio">Convênio</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="notes">Observações</Label>
-            <Textarea
-              id="notes"
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              placeholder="Adicione observações sobre a consulta..."
-              rows={3}
-              data-testid="input-notes"
-            />
-          </div>
-
-          <DialogFooter className="grid grid-cols-2 gap-3">
+          <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-full w-full">
               Cancelar
             </Button>
