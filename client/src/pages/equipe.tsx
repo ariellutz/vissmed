@@ -166,7 +166,7 @@ function TeamMemberCard({
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <div 
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg overflow-hidden"
+              className="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg overflow-hidden"
               style={{ backgroundColor: member.color || '#17a2b8' }}>
               {member.avatar ? (
                 <img src={member.avatar} alt={member.name} className="w-full h-full object-cover" />
