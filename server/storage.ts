@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { eq, and, ilike, inArray, sql } from "drizzle-orm";
+import { eq, and, ilike, inArray, sql, asc, desc, ne } from "drizzle-orm";
 import { 
   type User, 
   type InsertUser, 
@@ -12,11 +12,17 @@ import {
   type InsertWorkSchedulePreset,
   type Convenio,
   type InsertConvenio,
+  type WaitingList,
+  type InsertWaitingList,
+  type WaitlistNotification,
+  type InsertWaitlistNotification,
   users,
   appointments,
   teamMembers,
   workSchedulePresets,
-  convenios
+  convenios,
+  waitingList,
+  waitlistNotifications
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -61,6 +67,25 @@ export interface IStorage {
   createConvenio(convenio: InsertConvenio): Promise<Convenio>;
   updateConvenio(id: string, convenio: Partial<InsertConvenio>): Promise<Convenio | undefined>;
   deleteConvenio(id: string): Promise<boolean>;
+
+  // Waiting List methods
+  getWaitingList(doctorId?: string): Promise<WaitingList[]>;
+  getWaitingListEntry(id: string): Promise<WaitingList | undefined>;
+  createWaitingListEntry(entry: InsertWaitingList): Promise<WaitingList>;
+  updateWaitingListEntry(id: string, entry: Partial<InsertWaitingList>): Promise<WaitingList | undefined>;
+  deleteWaitingListEntry(id: string): Promise<boolean>;
+
+  // Waitlist Notification methods  
+  getPendingNotifications(): Promise<WaitlistNotification[]>;
+  getNotification(id: string): Promise<WaitlistNotification | undefined>;
+  createNotification(notification: InsertWaitlistNotification): Promise<WaitlistNotification>;
+  updateNotification(id: string, notification: Partial<WaitlistNotification>): Promise<WaitlistNotification | undefined>;
+  dismissNotification(id: string): Promise<WaitlistNotification | undefined>;
+  confirmNotification(id: string): Promise<WaitlistNotification | undefined>;
+
+  // Availability methods
+  getDoctorAvailability(doctorId: string, date: string): Promise<{ time: string; available: boolean }[]>;
+  checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -247,6 +272,183 @@ export class DatabaseStorage implements IStorage {
   async deleteConvenio(id: string): Promise<boolean> {
     const result = await db.delete(convenios).where(eq(convenios.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Waiting List methods
+  async getWaitingList(doctorId?: string): Promise<WaitingList[]> {
+    if (doctorId) {
+      return await db
+        .select()
+        .from(waitingList)
+        .where(and(eq(waitingList.doctorId, doctorId), eq(waitingList.status, 'waiting')))
+        .orderBy(asc(waitingList.createdAt));
+    }
+    return await db
+      .select()
+      .from(waitingList)
+      .where(eq(waitingList.status, 'waiting'))
+      .orderBy(asc(waitingList.createdAt));
+  }
+
+  async getWaitingListEntry(id: string): Promise<WaitingList | undefined> {
+    const result = await db.select().from(waitingList).where(eq(waitingList.id, id));
+    return result[0];
+  }
+
+  async createWaitingListEntry(entry: InsertWaitingList): Promise<WaitingList> {
+    const result = await db.insert(waitingList).values(entry).returning();
+    return result[0];
+  }
+
+  async updateWaitingListEntry(id: string, updateData: Partial<InsertWaitingList>): Promise<WaitingList | undefined> {
+    const result = await db
+      .update(waitingList)
+      .set(updateData)
+      .where(eq(waitingList.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteWaitingListEntry(id: string): Promise<boolean> {
+    const result = await db.delete(waitingList).where(eq(waitingList.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Waitlist Notification methods
+  async getPendingNotifications(): Promise<WaitlistNotification[]> {
+    return await db
+      .select()
+      .from(waitlistNotifications)
+      .where(eq(waitlistNotifications.status, 'pending'))
+      .orderBy(asc(waitlistNotifications.createdAt));
+  }
+
+  async getNotification(id: string): Promise<WaitlistNotification | undefined> {
+    const result = await db.select().from(waitlistNotifications).where(eq(waitlistNotifications.id, id));
+    return result[0];
+  }
+
+  async createNotification(notification: InsertWaitlistNotification): Promise<WaitlistNotification> {
+    const result = await db.insert(waitlistNotifications).values(notification).returning();
+    return result[0];
+  }
+
+  async updateNotification(id: string, updateData: Partial<WaitlistNotification>): Promise<WaitlistNotification | undefined> {
+    const result = await db
+      .update(waitlistNotifications)
+      .set(updateData)
+      .where(eq(waitlistNotifications.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async dismissNotification(id: string): Promise<WaitlistNotification | undefined> {
+    const result = await db
+      .update(waitlistNotifications)
+      .set({ status: 'dismissed', resolvedAt: new Date() })
+      .where(eq(waitlistNotifications.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async confirmNotification(id: string): Promise<WaitlistNotification | undefined> {
+    const result = await db
+      .update(waitlistNotifications)
+      .set({ status: 'confirmed', resolvedAt: new Date() })
+      .where(eq(waitlistNotifications.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Availability methods
+  async getDoctorAvailability(doctorId: string, date: string): Promise<{ time: string; available: boolean }[]> {
+    const doctor = await this.getTeamMember(doctorId);
+    if (!doctor) return [];
+
+    const startHour = doctor.workHoursStart || '08:00';
+    const endHour = doctor.workHoursEnd || '18:00';
+    
+    const startMinutes = parseInt(startHour.split(':')[0]) * 60 + parseInt(startHour.split(':')[1]);
+    const endMinutes = parseInt(endHour.split(':')[0]) * 60 + parseInt(endHour.split(':')[1]);
+    
+    const dayAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.doctor, doctor.name),
+          eq(appointments.date, date),
+          ne(appointments.status, 'cancelled')
+        )
+      );
+    
+    const bookedTimes = new Set(dayAppointments.map(apt => apt.time));
+    const slots: { time: string; available: boolean }[] = [];
+    
+    for (let mins = startMinutes; mins < endMinutes; mins += 30) {
+      const hours = Math.floor(mins / 60);
+      const minutes = mins % 60;
+      const time = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+      slots.push({
+        time,
+        available: !bookedTimes.has(time)
+      });
+    }
+    
+    return slots;
+  }
+
+  async checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void> {
+    const doctor = await this.getTeamMember(doctorId);
+    if (!doctor) return;
+
+    const waitlistEntries = await db
+      .select()
+      .from(waitingList)
+      .where(
+        and(
+          eq(waitingList.doctorId, doctorId),
+          eq(waitingList.status, 'waiting')
+        )
+      )
+      .orderBy(asc(waitingList.createdAt));
+
+    for (const entry of waitlistEntries) {
+      const hasPreferredDate = !entry.preferredDates || entry.preferredDates.length === 0 || entry.preferredDates.includes(date);
+      const timeInt = parseInt(time.replace(':', ''));
+      const prefStartInt = entry.preferredTimeStart ? parseInt(entry.preferredTimeStart.replace(':', '')) : 0;
+      const prefEndInt = entry.preferredTimeEnd ? parseInt(entry.preferredTimeEnd.replace(':', '')) : 2359;
+      const hasPreferredTime = timeInt >= prefStartInt && timeInt <= prefEndInt;
+
+      if (hasPreferredDate && hasPreferredTime) {
+        const existingNotification = await db
+          .select()
+          .from(waitlistNotifications)
+          .where(
+            and(
+              eq(waitlistNotifications.waitingListId, entry.id),
+              eq(waitlistNotifications.availableDate, date),
+              eq(waitlistNotifications.availableTime, time),
+              eq(waitlistNotifications.status, 'pending')
+            )
+          );
+
+        if (existingNotification.length === 0) {
+          await this.createNotification({
+            waitingListId: entry.id,
+            patientName: entry.patientName,
+            contactPhone: entry.contactPhone,
+            doctorId: entry.doctorId,
+            doctorName: entry.doctorName,
+            specialty: entry.specialty || undefined,
+            availableDate: date,
+            availableTime: time,
+            status: 'pending'
+          });
+          break;
+        }
+      }
+    }
   }
 }
 
