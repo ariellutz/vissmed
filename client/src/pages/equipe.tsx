@@ -98,7 +98,7 @@ interface TeamMemberFormData {
   name: string;
   email: string;
   phone: string;
-  specialty: string;
+  specialties: string[];
   crm: string;
   consultationPrice: string;
   clinicPercentage: string;
@@ -115,7 +115,7 @@ const initialFormData: TeamMemberFormData = {
   name: "",
   email: "",
   phone: "",
-  specialty: "",
+  specialties: [],
   crm: "",
   consultationPrice: "150.00",
   clinicPercentage: "30",
@@ -176,7 +176,7 @@ function TeamMemberCard({
               <h3 className="font-bold text-slate-900 text-lg leading-tight">{member.name}</h3>
               <div className="flex items-center gap-1.5 text-slate-500 text-sm">
                 <Stethoscope className="h-3.5 w-3.5" />
-                {member.specialty}
+                {member.specialties?.join(', ') || 'Sem especialidade'}
               </div>
               {member.crm && (
                 <div className="flex items-center gap-1.5 text-slate-400 text-xs mt-0.5">
@@ -317,7 +317,7 @@ function TeamMemberDialog({
       name: m.name,
       email: m.email || "",
       phone: m.phone || "",
-      specialty: m.specialty,
+      specialties: m.specialties || [],
       crm: m.crm || "",
       consultationPrice: m.consultationPrice || "150.00",
       clinicPercentage: m.clinicPercentage || "30",
@@ -530,7 +530,7 @@ function TeamMemberDialog({
       name: formData.name,
       email: formData.email || null,
       phone: formData.phone || null,
-      specialty: formData.specialty,
+      specialties: formData.specialties,
       crm: formData.crm || null,
       consultationPrice: formData.consultationPrice,
       clinicPercentage: formData.clinicPercentage,
@@ -686,23 +686,35 @@ function TeamMemberDialog({
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="specialty" className="text-slate-700 text-sm font-medium mb-1.5 block">
-                    Especialidade *
+                <div className="col-span-2">
+                  <Label className="text-slate-700 text-sm font-medium mb-2 block">
+                    Especialidades *
                   </Label>
-                  <Select 
-                    value={formData.specialty} 
-                    onValueChange={(value) => setFormData(prev => ({ ...prev, specialty: value }))}
-                  >
-                    <SelectTrigger className="h-11 rounded-full border-slate-200" data-testid="select-specialty">
-                      <SelectValue placeholder="Selecione..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SPECIALTIES.map(spec => (
-                        <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="flex flex-wrap gap-2">
+                    {SPECIALTIES.map(spec => (
+                      <button
+                        key={spec}
+                        type="button"
+                        onClick={() => {
+                          setFormData(prev => ({
+                            ...prev,
+                            specialties: prev.specialties.includes(spec)
+                              ? prev.specialties.filter(s => s !== spec)
+                              : [...prev.specialties, spec]
+                          }));
+                        }}
+                        className={cn(
+                          "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+                          formData.specialties.includes(spec)
+                            ? "bg-[#17a2b8] text-white shadow-md"
+                            : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                        )}
+                        data-testid={`toggle-specialty-${spec}`}
+                      >
+                        {spec}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
@@ -967,7 +979,7 @@ function TeamMemberDialog({
             <Button 
               type="submit" 
               className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
-              disabled={isPending || !formData.name || !formData.specialty}
+              disabled={isPending || !formData.name || formData.specialties.length === 0}
               data-testid="button-save-member"
             >
               {isPending ? 'Salvando...' : (member ? 'Salvar Alterações' : 'Cadastrar')}
@@ -1126,7 +1138,7 @@ export default function EquipePage() {
 
   const filteredMembers = teamMembers.filter(member => {
     const matchesSearch = member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      member.specialty.toLowerCase().includes(searchQuery.toLowerCase());
+      (member.specialties || []).some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesActive = showInactive || member.isActive;
     return matchesSearch && matchesActive;
   });
@@ -1199,7 +1211,7 @@ export default function EquipePage() {
                 <span className="text-xs font-medium">Especialidades</span>
               </div>
               <div className="text-3xl font-bold text-slate-900">
-                {new Set(teamMembers.map(m => m.specialty)).size}
+                {new Set(teamMembers.flatMap(m => m.specialties || [])).size}
               </div>
               <div className="text-xs text-slate-500">diferentes</div>
             </div>
