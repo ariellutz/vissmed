@@ -1,0 +1,979 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "framer-motion";
+import AdminLayout from "@/components/layout/admin-layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import type { TeamMember, InsertTeamMember } from "@shared/schema";
+import { 
+  Plus, 
+  Search, 
+  Users, 
+  Stethoscope, 
+  DollarSign, 
+  Percent, 
+  Phone, 
+  Mail, 
+  Clock, 
+  Calendar,
+  Edit2, 
+  Trash2, 
+  MoreVertical,
+  UserCircle,
+  BadgeCheck,
+  TrendingUp,
+  Building2,
+  X,
+  Check,
+  AlertTriangle
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const SPECIALTIES = [
+  "Clínica Geral",
+  "Cardiologia",
+  "Dermatologia",
+  "Endocrinologia",
+  "Gastroenterologia",
+  "Ginecologia",
+  "Neurologia",
+  "Oftalmologia",
+  "Ortopedia",
+  "Otorrinolaringologia",
+  "Pediatria",
+  "Psiquiatria",
+  "Urologia",
+  "Pneumologia",
+  "Reumatologia",
+  "Geriatria",
+  "Nutrição",
+  "Fisioterapia",
+  "Psicologia",
+  "Fonoaudiologia",
+];
+
+const COLORS = [
+  "#17a2b8", // teal (primary)
+  "#2563eb", // blue
+  "#7c3aed", // violet
+  "#db2777", // pink
+  "#ea580c", // orange
+  "#16a34a", // green
+  "#dc2626", // red
+  "#0891b2", // cyan
+  "#4f46e5", // indigo
+  "#059669", // emerald
+];
+
+const WORK_DAYS = [
+  { value: 'mon', label: 'Seg' },
+  { value: 'tue', label: 'Ter' },
+  { value: 'wed', label: 'Qua' },
+  { value: 'thu', label: 'Qui' },
+  { value: 'fri', label: 'Sex' },
+  { value: 'sat', label: 'Sáb' },
+  { value: 'sun', label: 'Dom' },
+];
+
+interface TeamMemberFormData {
+  name: string;
+  email: string;
+  phone: string;
+  specialty: string;
+  crm: string;
+  consultationPrice: string;
+  clinicPercentage: string;
+  color: string;
+  isActive: boolean;
+  workDays: string[];
+  workHoursStart: string;
+  workHoursEnd: string;
+  notes: string;
+}
+
+const initialFormData: TeamMemberFormData = {
+  name: "",
+  email: "",
+  phone: "",
+  specialty: "",
+  crm: "",
+  consultationPrice: "150.00",
+  clinicPercentage: "30",
+  color: "#17a2b8",
+  isActive: true,
+  workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
+  workHoursStart: "08:00",
+  workHoursEnd: "18:00",
+  notes: "",
+};
+
+function TeamMemberCard({ 
+  member, 
+  onEdit, 
+  onDelete,
+  onToggleActive 
+}: { 
+  member: TeamMember; 
+  onEdit: () => void;
+  onDelete: () => void;
+  onToggleActive: () => void;
+}) {
+  const consultationPrice = parseFloat(member.consultationPrice || '0');
+  const clinicPercentage = parseFloat(member.clinicPercentage || '0');
+  const clinicRevenue = (consultationPrice * clinicPercentage) / 100;
+  const doctorRevenue = consultationPrice - clinicRevenue;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className={cn(
+        "bg-white rounded-2xl border border-slate-200 overflow-hidden transition-all hover:shadow-lg hover:border-slate-300",
+        !member.isActive && "opacity-60"
+      )}
+      data-testid={`card-team-member-${member.id}`}
+    >
+      <div 
+        className="h-2 w-full" 
+        style={{ backgroundColor: member.color || '#17a2b8' }} 
+      />
+      
+      <div className="p-5">
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div 
+              className="w-14 h-14 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg"
+              style={{ backgroundColor: member.color || '#17a2b8' }}
+            >
+              {member.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+            </div>
+            <div>
+              <h3 className="font-bold text-slate-900 text-lg leading-tight">{member.name}</h3>
+              <div className="flex items-center gap-1.5 text-slate-500 text-sm">
+                <Stethoscope className="h-3.5 w-3.5" />
+                {member.specialty}
+              </div>
+              {member.crm && (
+                <div className="flex items-center gap-1.5 text-slate-400 text-xs mt-0.5">
+                  <BadgeCheck className="h-3 w-3" />
+                  CRM: {member.crm}
+                </div>
+              )}
+            </div>
+          </div>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-600">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={onEdit} className="gap-2">
+                <Edit2 className="h-4 w-4" />
+                Editar
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={onToggleActive} className="gap-2">
+                {member.isActive ? (
+                  <>
+                    <X className="h-4 w-4" />
+                    Desativar
+                  </>
+                ) : (
+                  <>
+                    <Check className="h-4 w-4" />
+                    Ativar
+                  </>
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onDelete} className="gap-2 text-red-600 focus:text-red-600">
+                <Trash2 className="h-4 w-4" />
+                Excluir
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="bg-slate-50 rounded-xl p-3">
+            <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-1">
+              <DollarSign className="h-3.5 w-3.5" />
+              Consulta
+            </div>
+            <div className="text-lg font-bold text-slate-900">
+              R$ {consultationPrice.toFixed(2)}
+            </div>
+          </div>
+          <div className="bg-slate-50 rounded-xl p-3">
+            <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-1">
+              <Building2 className="h-3.5 w-3.5" />
+              Clínica
+            </div>
+            <div className="text-lg font-bold" style={{ color: member.color || '#17a2b8' }}>
+              {clinicPercentage}%
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl p-3 mb-4">
+          <div className="flex items-center justify-between text-sm">
+            <div>
+              <div className="text-slate-500 text-xs">Médico recebe</div>
+              <div className="font-bold text-slate-700">R$ {doctorRevenue.toFixed(2)}</div>
+            </div>
+            <div className="text-slate-300">|</div>
+            <div className="text-right">
+              <div className="text-slate-500 text-xs">Clínica recebe</div>
+              <div className="font-bold" style={{ color: member.color || '#17a2b8' }}>
+                R$ {clinicRevenue.toFixed(2)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-3">
+          {member.workDays?.map(day => {
+            const dayLabel = WORK_DAYS.find(d => d.value === day)?.label || day;
+            return (
+              <span 
+                key={day}
+                className="px-2 py-0.5 rounded-full text-xs font-medium text-white"
+                style={{ backgroundColor: member.color || '#17a2b8' }}
+              >
+                {dayLabel}
+              </span>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-4 text-xs text-slate-400">
+          {member.workHoursStart && member.workHoursEnd && (
+            <div className="flex items-center gap-1">
+              <Clock className="h-3 w-3" />
+              {member.workHoursStart} - {member.workHoursEnd}
+            </div>
+          )}
+          {member.phone && (
+            <div className="flex items-center gap-1">
+              <Phone className="h-3 w-3" />
+              {member.phone}
+            </div>
+          )}
+        </div>
+
+        {!member.isActive && (
+          <div className="mt-3 flex items-center gap-1.5 text-amber-600 text-xs bg-amber-50 rounded-lg px-2 py-1.5">
+            <AlertTriangle className="h-3.5 w-3.5" />
+            Profissional inativo
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+function TeamMemberDialog({
+  open,
+  onOpenChange,
+  member,
+  onSave,
+  isPending
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  member?: TeamMember;
+  onSave: (data: Partial<InsertTeamMember>) => void;
+  isPending: boolean;
+}) {
+  const getFormDataFromMember = (m?: TeamMember): TeamMemberFormData => {
+    if (!m) return initialFormData;
+    return {
+      name: m.name,
+      email: m.email || "",
+      phone: m.phone || "",
+      specialty: m.specialty,
+      crm: m.crm || "",
+      consultationPrice: m.consultationPrice || "150.00",
+      clinicPercentage: m.clinicPercentage || "30",
+      color: m.color || "#17a2b8",
+      isActive: m.isActive,
+      workDays: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'],
+      workHoursStart: m.workHoursStart || "08:00",
+      workHoursEnd: m.workHoursEnd || "18:00",
+      notes: m.notes || "",
+    };
+  };
+
+  const [formData, setFormData] = useState<TeamMemberFormData>(getFormDataFromMember(member));
+
+  React.useEffect(() => {
+    if (open) {
+      setFormData(getFormDataFromMember(member));
+    }
+  }, [open, member]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave({
+      name: formData.name,
+      email: formData.email || null,
+      phone: formData.phone || null,
+      specialty: formData.specialty,
+      crm: formData.crm || null,
+      consultationPrice: formData.consultationPrice,
+      clinicPercentage: formData.clinicPercentage,
+      color: formData.color,
+      isActive: formData.isActive,
+      workDays: formData.workDays,
+      workHoursStart: formData.workHoursStart,
+      workHoursEnd: formData.workHoursEnd,
+      notes: formData.notes || null,
+    });
+  };
+
+  const toggleWorkDay = (day: string) => {
+    setFormData(prev => ({
+      ...prev,
+      workDays: prev.workDays.includes(day)
+        ? prev.workDays.filter(d => d !== day)
+        : [...prev.workDays, day]
+    }));
+  };
+
+  const consultationPrice = parseFloat(formData.consultationPrice) || 0;
+  const clinicPercentage = parseFloat(formData.clinicPercentage) || 0;
+  const clinicRevenue = (consultationPrice * clinicPercentage) / 100;
+  const doctorRevenue = consultationPrice - clinicRevenue;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[600px] rounded-3xl p-0 flex flex-col max-h-[90vh] [&>button]:hidden">
+        <DialogHeader className="p-6 pb-4 shrink-0 border-b border-slate-100">
+          <DialogTitle className="flex items-center gap-2">
+            <UserCircle className="h-5 w-5 text-[#17a2b8]" />
+            {member ? 'Editar Profissional' : 'Novo Profissional'}
+          </DialogTitle>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+          <ScrollArea className="flex-1 px-6 py-4">
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2">
+                  <Label htmlFor="name" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                    Nome Completo *
+                  </Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Dr. João Silva"
+                    className="h-11 rounded-full border-slate-200"
+                    required
+                    data-testid="input-member-name"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="specialty" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                    Especialidade *
+                  </Label>
+                  <Select 
+                    value={formData.specialty} 
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, specialty: value }))}
+                  >
+                    <SelectTrigger className="h-11 rounded-full border-slate-200" data-testid="select-specialty">
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SPECIALTIES.map(spec => (
+                        <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="crm" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                    CRM/Registro
+                  </Label>
+                  <Input
+                    id="crm"
+                    value={formData.crm}
+                    onChange={(e) => setFormData(prev => ({ ...prev, crm: e.target.value }))}
+                    placeholder="12345-SP"
+                    className="h-11 rounded-full border-slate-200"
+                    data-testid="input-crm"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="email" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                    E-mail
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                    placeholder="email@exemplo.com"
+                    className="h-11 rounded-full border-slate-200"
+                    data-testid="input-email"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="phone" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                    Telefone
+                  </Label>
+                  <Input
+                    id="phone"
+                    value={formData.phone}
+                    onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                    placeholder="(11) 99999-9999"
+                    className="h-11 rounded-full border-slate-200"
+                    data-testid="input-phone"
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-5">
+                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-[#17a2b8]" />
+                  Configuração Financeira
+                </h3>
+                
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <Label htmlFor="price" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                      Valor da Consulta (R$) *
+                    </Label>
+                    <div className="relative">
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Input
+                        id="price"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.consultationPrice}
+                        onChange={(e) => setFormData(prev => ({ ...prev, consultationPrice: e.target.value }))}
+                        className="h-11 rounded-full border-slate-200 pl-9"
+                        required
+                        data-testid="input-price"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="percentage" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                      Porcentagem Clínica (%) *
+                    </Label>
+                    <div className="relative">
+                      <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Input
+                        id="percentage"
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        max="100"
+                        value={formData.clinicPercentage}
+                        onChange={(e) => setFormData(prev => ({ ...prev, clinicPercentage: e.target.value }))}
+                        className="h-11 rounded-full border-slate-200 pl-9"
+                        required
+                        data-testid="input-percentage"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-r from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4">
+                  <div className="text-xs text-slate-500 mb-2">Simulação por consulta:</div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-xs text-slate-500">Médico</div>
+                      <div className="text-xl font-bold text-slate-800">R$ {doctorRevenue.toFixed(2)}</div>
+                    </div>
+                    <div className="h-8 w-px bg-slate-200" />
+                    <div className="text-right">
+                      <div className="text-xs text-slate-500">Clínica</div>
+                      <div className="text-xl font-bold text-[#17a2b8]">R$ {clinicRevenue.toFixed(2)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-5">
+                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                  Disponibilidade
+                </h3>
+
+                <div className="mb-4">
+                  <Label className="text-slate-700 text-sm font-medium mb-2 block">
+                    Dias de atendimento
+                  </Label>
+                  <div className="flex flex-wrap gap-2">
+                    {WORK_DAYS.map(day => (
+                      <button
+                        key={day.value}
+                        type="button"
+                        onClick={() => toggleWorkDay(day.value)}
+                        className={cn(
+                          "px-4 py-2 rounded-full text-sm font-medium transition-all",
+                          formData.workDays.includes(day.value)
+                            ? "bg-[#17a2b8] text-white shadow-md"
+                            : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                        )}
+                        data-testid={`toggle-day-${day.value}`}
+                      >
+                        {day.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="start" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                      Horário início
+                    </Label>
+                    <Input
+                      id="start"
+                      type="time"
+                      value={formData.workHoursStart}
+                      onChange={(e) => setFormData(prev => ({ ...prev, workHoursStart: e.target.value }))}
+                      className="h-11 rounded-full border-slate-200"
+                      data-testid="input-hours-start"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="end" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                      Horário término
+                    </Label>
+                    <Input
+                      id="end"
+                      type="time"
+                      value={formData.workHoursEnd}
+                      onChange={(e) => setFormData(prev => ({ ...prev, workHoursEnd: e.target.value }))}
+                      className="h-11 rounded-full border-slate-200"
+                      data-testid="input-hours-end"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-5">
+                <Label className="text-slate-700 text-sm font-medium mb-2 block">
+                  Cor identificadora
+                </Label>
+                <div className="flex flex-wrap gap-2">
+                  {COLORS.map(color => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, color }))}
+                      className={cn(
+                        "w-9 h-9 rounded-full transition-all",
+                        formData.color === color && "ring-2 ring-offset-2 ring-slate-400 scale-110"
+                      )}
+                      style={{ backgroundColor: color }}
+                      data-testid={`color-${color}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="notes" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                  Observações
+                </Label>
+                <Textarea
+                  id="notes"
+                  value={formData.notes}
+                  onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Notas internas sobre o profissional..."
+                  className="rounded-2xl border-slate-200 min-h-[80px] resize-none"
+                  data-testid="input-notes"
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-slate-50 rounded-2xl p-4">
+                <div>
+                  <div className="font-medium text-slate-900">Profissional ativo</div>
+                  <div className="text-xs text-slate-500">Desative para ocultar na agenda</div>
+                </div>
+                <Switch
+                  checked={formData.isActive}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, isActive: checked }))}
+                  data-testid="switch-active"
+                />
+              </div>
+            </div>
+          </ScrollArea>
+
+          <DialogFooter className="p-4 border-t border-slate-100 shrink-0 grid grid-cols-2 gap-3">
+            <DialogClose asChild>
+              <Button type="button" variant="outline" className="rounded-full w-full">
+                Cancelar
+              </Button>
+            </DialogClose>
+            <Button 
+              type="submit" 
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+              disabled={isPending || !formData.name || !formData.specialty}
+              data-testid="button-save-member"
+            >
+              {isPending ? 'Salvando...' : (member ? 'Salvar Alterações' : 'Cadastrar')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DeleteConfirmDialog({
+  open,
+  onOpenChange,
+  onConfirm,
+  memberName,
+  isPending
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+  memberName: string;
+  isPending: boolean;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[400px] rounded-3xl [&>button]:hidden">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-red-600">
+            <AlertTriangle className="h-5 w-5" />
+            Confirmar Exclusão
+          </DialogTitle>
+        </DialogHeader>
+        <div className="py-4">
+          <p className="text-slate-600">
+            Tem certeza que deseja excluir <strong>{memberName}</strong>? 
+            Esta ação não pode ser desfeita.
+          </p>
+        </div>
+        <DialogFooter className="grid grid-cols-2 gap-3">
+          <DialogClose asChild>
+            <Button variant="outline" className="rounded-full w-full">Cancelar</Button>
+          </DialogClose>
+          <Button 
+            onClick={onConfirm}
+            className="bg-red-600 hover:bg-red-700 text-white rounded-full w-full"
+            disabled={isPending}
+            data-testid="button-confirm-delete"
+          >
+            {isPending ? 'Excluindo...' : 'Excluir'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function EquipePage() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showInactive, setShowInactive] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<TeamMember | undefined>();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingMember, setDeletingMember] = useState<TeamMember | undefined>();
+
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: teamMembers = [], isLoading } = useQuery<TeamMember[]>({
+    queryKey: ['/api/team'],
+    queryFn: async () => {
+      const res = await fetch('/api/team');
+      if (!res.ok) throw new Error('Failed to fetch team');
+      return res.json();
+    }
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: Partial<InsertTeamMember>) => {
+      const res = await fetch('/api/team', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to create team member');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/team'] });
+      setDialogOpen(false);
+      toast({ title: "Profissional cadastrado com sucesso!" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao cadastrar", description: "Tente novamente.", variant: "destructive" });
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertTeamMember> }) => {
+      const res = await fetch(`/api/team/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to update team member');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/team'] });
+      setDialogOpen(false);
+      setEditingMember(undefined);
+      toast({ title: "Profissional atualizado com sucesso!" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao atualizar", description: "Tente novamente.", variant: "destructive" });
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/team/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete team member');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/team'] });
+      setDeleteDialogOpen(false);
+      setDeletingMember(undefined);
+      toast({ title: "Profissional excluído com sucesso!" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao excluir", description: "Tente novamente.", variant: "destructive" });
+    }
+  });
+
+  const handleSave = (data: Partial<InsertTeamMember>) => {
+    if (editingMember) {
+      updateMutation.mutate({ id: editingMember.id, data });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  const handleEdit = (member: TeamMember) => {
+    setEditingMember(member);
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (member: TeamMember) => {
+    setDeletingMember(member);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleToggleActive = (member: TeamMember) => {
+    updateMutation.mutate({ id: member.id, data: { isActive: !member.isActive } });
+  };
+
+  const filteredMembers = teamMembers.filter(member => {
+    const matchesSearch = member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      member.specialty.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesActive = showInactive || member.isActive;
+    return matchesSearch && matchesActive;
+  });
+
+  const activeCount = teamMembers.filter(m => m.isActive).length;
+  const totalRevenue = teamMembers.reduce((sum, m) => {
+    if (!m.isActive) return sum;
+    const price = parseFloat(m.consultationPrice || '0');
+    const pct = parseFloat(m.clinicPercentage || '0');
+    return sum + (price * pct / 100);
+  }, 0);
+
+  return (
+    <AdminLayout>
+      <div className="flex flex-col h-[calc(100vh-5rem)] bg-slate-50/50">
+        <div className="border-b border-border bg-white sticky top-0 z-20">
+          <div className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:h-20 md:px-6">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <Users className="h-6 w-6 text-[#17a2b8]" />
+                Equipe Médica
+              </h1>
+              <p className="text-sm text-slate-500 mt-0.5">
+                Gerencie os profissionais da clínica
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Input
+                  placeholder="Buscar profissional..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 w-64 h-10 bg-slate-50 border-slate-200 rounded-full"
+                  data-testid="input-search-team"
+                />
+              </div>
+              
+              <Button
+                onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
+                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-10 px-5"
+                data-testid="button-add-member"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Novo Profissional
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 md:p-6 border-b border-border bg-white">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
+                <Users className="h-4 w-4" />
+                <span className="text-xs font-medium">Total</span>
+              </div>
+              <div className="text-3xl font-bold text-slate-900">{teamMembers.length}</div>
+              <div className="text-xs text-slate-500">profissionais</div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100/50 rounded-2xl p-4 border border-emerald-200/50">
+              <div className="flex items-center gap-2 text-emerald-600 mb-1">
+                <BadgeCheck className="h-4 w-4" />
+                <span className="text-xs font-medium">Ativos</span>
+              </div>
+              <div className="text-3xl font-bold text-slate-900">{activeCount}</div>
+              <div className="text-xs text-slate-500">em atendimento</div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-violet-50 to-violet-100/50 rounded-2xl p-4 border border-violet-200/50">
+              <div className="flex items-center gap-2 text-violet-600 mb-1">
+                <Stethoscope className="h-4 w-4" />
+                <span className="text-xs font-medium">Especialidades</span>
+              </div>
+              <div className="text-3xl font-bold text-slate-900">
+                {new Set(teamMembers.map(m => m.specialty)).size}
+              </div>
+              <div className="text-xs text-slate-500">diferentes</div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
+              <div className="flex items-center gap-2 text-amber-600 mb-1">
+                <TrendingUp className="h-4 w-4" />
+                <span className="text-xs font-medium">Receita/Consulta</span>
+              </div>
+              <div className="text-3xl font-bold text-slate-900">
+                R$ {totalRevenue.toFixed(0)}
+              </div>
+              <div className="text-xs text-slate-500">para clínica</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between px-4 md:px-6 py-3 bg-white border-b border-border">
+          <div className="text-sm text-slate-500">
+            {filteredMembers.length} {filteredMembers.length === 1 ? 'profissional' : 'profissionais'}
+          </div>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <Switch
+              checked={showInactive}
+              onCheckedChange={setShowInactive}
+              data-testid="switch-show-inactive"
+            />
+            <span className="text-slate-600">Mostrar inativos</span>
+          </label>
+        </div>
+
+        <ScrollArea className="flex-1">
+          <div className="p-4 md:p-6">
+            {isLoading ? (
+              <div className="flex items-center justify-center h-64">
+                <div className="text-slate-400">Carregando equipe...</div>
+              </div>
+            ) : filteredMembers.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-64 text-center">
+                <Users className="h-16 w-16 text-slate-200 mb-4" />
+                <h3 className="text-lg font-semibold text-slate-700 mb-1">
+                  {searchQuery ? 'Nenhum resultado' : 'Nenhum profissional cadastrado'}
+                </h3>
+                <p className="text-sm text-slate-500 mb-4">
+                  {searchQuery 
+                    ? 'Tente buscar por outro nome ou especialidade'
+                    : 'Comece adicionando os médicos e profissionais da clínica'
+                  }
+                </p>
+                {!searchQuery && (
+                  <Button
+                    onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
+                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                    data-testid="button-add-first-member"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Adicionar Profissional
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <AnimatePresence>
+                  {filteredMembers.map(member => (
+                    <TeamMemberCard
+                      key={member.id}
+                      member={member}
+                      onEdit={() => handleEdit(member)}
+                      onDelete={() => handleDelete(member)}
+                      onToggleActive={() => handleToggleActive(member)}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+      </div>
+
+      <TeamMemberDialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) setEditingMember(undefined);
+        }}
+        member={editingMember}
+        onSave={handleSave}
+        isPending={createMutation.isPending || updateMutation.isPending}
+      />
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open);
+          if (!open) setDeletingMember(undefined);
+        }}
+        onConfirm={() => deletingMember && deleteMutation.mutate(deletingMember.id)}
+        memberName={deletingMember?.name || ''}
+        isPending={deleteMutation.isPending}
+      />
+    </AdminLayout>
+  );
+}

@@ -21,6 +21,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 }
 
 import AgendaPage from "@/pages/agenda";
+import EquipePage from "@/pages/equipe";
 
 function Router() {
   const { user } = useAuth();
@@ -37,6 +38,10 @@ function Router() {
 
       <Route path="/dashboard/agenda">
         <ProtectedRoute component={AgendaPage} />
+      </Route>
+
+      <Route path="/dashboard/equipe">
+        <ProtectedRoute component={EquipePage} />
       </Route>
 
       <Route path="/">

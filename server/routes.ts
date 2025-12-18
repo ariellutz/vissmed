@@ -129,12 +129,17 @@ export async function registerRoutes(
   // PATCH /api/team/:id - Update team member
   app.patch("/api/team/:id", async (req, res) => {
     try {
-      const member = await storage.updateTeamMember(req.params.id, req.body);
+      const partialSchema = insertTeamMemberSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const member = await storage.updateTeamMember(req.params.id, validatedData);
       if (!member) {
         return res.status(404).json({ error: "Team member not found" });
       }
       res.json(member);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid team member data", details: error.errors });
+      }
       console.error("Error updating team member:", error);
       res.status(500).json({ error: "Failed to update team member" });
     }
