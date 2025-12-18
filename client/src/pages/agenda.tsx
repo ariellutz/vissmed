@@ -55,20 +55,20 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import type { Appointment } from "@shared/schema";
 
-type AppointmentStatus = 'scheduled' | 'confirmed' | 'arrived' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
+type AppointmentStatus = 'scheduled' | 'confirmed-paid' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
 
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, bg: string, borderColor: string, icon: any }> = {
   'scheduled': { label: 'Agendado', color: 'text-blue-600', bg: 'bg-blue-50', borderColor: 'border-l-blue-500', icon: CalendarIcon },
-  'confirmed': { label: 'Confirmado', color: 'text-green-600', bg: 'bg-green-50', borderColor: 'border-l-green-500', icon: CheckCircle2 },
-  'arrived': { label: 'Na Recepção', color: 'text-amber-600', bg: 'bg-amber-50', borderColor: 'border-l-amber-500', icon: MapPin },
+  'confirmed-paid': { label: 'Confirmado, Pago', color: 'text-green-600', bg: 'bg-green-50', borderColor: 'border-l-green-500', icon: CheckCircle2 },
+  'checkin': { label: 'Check-in', color: 'text-amber-600', bg: 'bg-amber-50', borderColor: 'border-l-amber-500', icon: MapPin },
   'in-progress': { label: 'Em Atendimento', color: 'text-purple-600', bg: 'bg-purple-50', borderColor: 'border-l-purple-500', icon: Clock },
   'completed': { label: 'Finalizado', color: 'text-slate-600', bg: 'bg-slate-100', borderColor: 'border-l-slate-400', icon: CheckCircle2 },
   'cancelled': { label: 'Cancelado', color: 'text-red-500', bg: 'bg-red-50', borderColor: 'border-l-red-500', icon: XCircle },
   'no-show': { label: 'Não Compareceu', color: 'text-orange-500', bg: 'bg-orange-50', borderColor: 'border-l-orange-500', icon: AlertCircle },
 };
 
-const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed', 'arrived', 'in-progress', 'completed'];
+const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed-paid', 'checkin', 'in-progress', 'completed'];
 
 function getStatusTransitions(currentStatus: AppointmentStatus): { forward: AppointmentStatus[], backward: AppointmentStatus[], special: AppointmentStatus[] } {
   const currentIndex = STATUS_ORDER.indexOf(currentStatus);
