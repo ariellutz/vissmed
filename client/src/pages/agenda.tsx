@@ -275,31 +275,29 @@ function AppointmentCard({
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-patientName">Nome do Paciente</Label>
+              <Label>Nome do Paciente</Label>
               <Input
-                id="edit-patientName"
                 value={editData.patientName}
-                onChange={(e) => setEditData({ ...editData, patientName: e.target.value })}
+                readOnly
+                className="bg-slate-50 cursor-not-allowed"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="edit-date">Data</Label>
+                <Label>Data</Label>
                 <Input
-                  id="edit-date"
-                  type="date"
                   value={editData.date}
-                  onChange={(e) => setEditData({ ...editData, date: e.target.value })}
+                  readOnly
+                  className="bg-slate-50 cursor-not-allowed"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-time">Horário</Label>
+                <Label>Horário</Label>
                 <Input
-                  id="edit-time"
-                  type="time"
                   value={editData.time}
-                  onChange={(e) => setEditData({ ...editData, time: e.target.value })}
+                  readOnly
+                  className="bg-slate-50 cursor-not-allowed"
                 />
               </div>
             </div>
@@ -307,29 +305,18 @@ function AppointmentCard({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Especialista</Label>
-                <Select 
-                  value={editData.doctor} 
-                  onValueChange={(value) => {
-                    const doctor = DOCTORS.find(d => d.name === value);
-                    setEditData({ ...editData, doctor: value, specialty: doctor?.specialty || '' });
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o especialista" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DOCTORS.map((doc) => (
-                      <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Input
+                  value={editData.doctor}
+                  readOnly
+                  className="bg-slate-50 cursor-not-allowed"
+                />
               </div>
               <div className="space-y-2">
                 <Label>Especialidade</Label>
                 <Input
                   value={editData.specialty || DOCTORS.find(d => d.name === editData.doctor)?.specialty || ''}
                   readOnly
-                  className="bg-slate-50"
+                  className="bg-slate-50 cursor-not-allowed"
                 />
               </div>
             </div>
@@ -337,29 +324,23 @@ function AppointmentCard({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Tipo de Pagamento</Label>
-                <Select value={editData.paymentType} onValueChange={(value: PaymentType) => setEditData({ ...editData, paymentType: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="particular">Particular</SelectItem>
-                    <SelectItem value="convenio">Convênio</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Input
+                  value={editData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
+                  readOnly
+                  className="bg-slate-50 cursor-not-allowed"
+                />
               </div>
               <div className="space-y-2">
                 <Label>Tipo de Atendimento</Label>
-                <Select value={editData.type} onValueChange={(value: AppointmentType) => setEditData({ ...editData, type: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="consultation">Consulta</SelectItem>
-                    <SelectItem value="exam">Exame</SelectItem>
-                    <SelectItem value="follow-up">Retorno</SelectItem>
-                    <SelectItem value="emergency">Emergência</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Input
+                  value={
+                    editData.type === 'consultation' ? 'Consulta' :
+                    editData.type === 'exam' ? 'Exame' :
+                    editData.type === 'follow-up' ? 'Retorno' : 'Emergência'
+                  }
+                  readOnly
+                  className="bg-slate-50 cursor-not-allowed"
+                />
               </div>
             </div>
 
