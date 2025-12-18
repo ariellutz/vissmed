@@ -353,6 +353,8 @@ function TimeSlot({
   onDelete,
   onQuickAdd,
   date,
+  showCurrentTimeLine,
+  currentMinuteOffset,
 }: { 
   time: string, 
   appointments: Appointment[], 
@@ -360,9 +362,11 @@ function TimeSlot({
   onDelete: (id: string) => void,
   onQuickAdd: (time: string) => void,
   date: string,
+  showCurrentTimeLine?: boolean,
+  currentMinuteOffset?: number,
 }) {
   return (
-    <div className="flex group min-h-[80px]" data-testid={`timeslot-${time}`}>
+    <div className="flex group min-h-[80px] relative" data-testid={`timeslot-${time}`}>
       <div className="w-16 flex-shrink-0 py-2 pr-4 text-right" data-testid={`time-label-${time}`}>
         <span className="text-xs font-medium text-slate-400 group-hover:text-cyan-600 transition-colors">
           {time}
@@ -371,6 +375,18 @@ function TimeSlot({
       
       <div className="flex-1 border-t border-slate-100 py-1 pl-2 relative">
         <div className="absolute top-0 left-0 right-0 h-px bg-cyan-100 opacity-0 group-hover:opacity-100 transition-opacity" />
+        
+        {showCurrentTimeLine && currentMinuteOffset !== undefined && (
+          <div 
+            className="absolute left-0 right-0 z-20 pointer-events-none"
+            style={{ top: `${(currentMinuteOffset / 60) * 100}%` }}
+          >
+            <div className="flex items-center">
+              <div className="w-3 h-3 rounded-full bg-red-500 -ml-1.5 shadow-md" />
+              <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
+            </div>
+          </div>
+        )}
         
         {appointments.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -684,6 +700,7 @@ export default function AgendaPage() {
   const [scrollToHour, setScrollToHour] = useState<string | null>(null);
   const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
+  const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(false);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -1024,6 +1041,7 @@ export default function AgendaPage() {
                                setDate(new Date());
                                setView('day');
                                setScrollToHour(currentHour);
+                               setShowCurrentTimeLine(true);
                              }}
                              data-testid="button-now"
                            >
@@ -1089,17 +1107,26 @@ export default function AgendaPage() {
                        </div>
                      ) : (
                        <div className="space-y-0">
-                           {hours.map((hour) => (
-                               <TimeSlot 
-                                    key={hour} 
-                                    time={hour} 
-                                    appointments={getAppointmentsForHour(hour)} 
-                                    onUpdate={handleUpdateAppointment}
-                                    onDelete={handleDeleteAppointment}
-                                    onQuickAdd={handleQuickAdd}
-                                    date={formattedDate}
-                               />
-                           ))}
+                           {hours.map((hour) => {
+                               const now = new Date();
+                               const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
+                               const isCurrentHour = showCurrentTimeLine && isToday(date) && hour === currentHourStr;
+                               const currentMinutes = now.getMinutes();
+                               
+                               return (
+                                 <TimeSlot 
+                                      key={hour} 
+                                      time={hour} 
+                                      appointments={getAppointmentsForHour(hour)} 
+                                      onUpdate={handleUpdateAppointment}
+                                      onDelete={handleDeleteAppointment}
+                                      onQuickAdd={handleQuickAdd}
+                                      date={formattedDate}
+                                      showCurrentTimeLine={isCurrentHour}
+                                      currentMinuteOffset={isCurrentHour ? currentMinutes : undefined}
+                                 />
+                               );
+                           })}
                        </div>
                      )}
                  </div>
