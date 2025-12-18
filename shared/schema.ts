@@ -110,3 +110,53 @@ export const insertConvenioSchema = createInsertSchema(convenios).omit({
 
 export type InsertConvenio = z.infer<typeof insertConvenioSchema>;
 export type Convenio = typeof convenios.$inferSelect;
+
+// Waiting List for patients who want appointments when no slots are available
+export const waitingList = pgTable("waiting_list", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patientName: text("patient_name").notNull(),
+  contactPhone: text("contact_phone").notNull(),
+  contactEmail: text("contact_email"),
+  doctorId: varchar("doctor_id").notNull(),
+  doctorName: text("doctor_name").notNull(),
+  specialty: text("specialty"),
+  preferredDates: text("preferred_dates").array(), // Array of preferred dates
+  preferredTimeStart: text("preferred_time_start"), // e.g., "08:00"
+  preferredTimeEnd: text("preferred_time_end"), // e.g., "18:00"
+  notes: text("notes"),
+  status: text("status").notNull().default('waiting'), // waiting, contacted, scheduled, cancelled
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertWaitingListSchema = createInsertSchema(waitingList).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertWaitingList = z.infer<typeof insertWaitingListSchema>;
+export type WaitingList = typeof waitingList.$inferSelect;
+
+// Notifications for waitlist when slots become available
+export const waitlistNotifications = pgTable("waitlist_notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  waitingListId: varchar("waiting_list_id").notNull(),
+  patientName: text("patient_name").notNull(),
+  contactPhone: text("contact_phone").notNull(),
+  doctorId: varchar("doctor_id").notNull(),
+  doctorName: text("doctor_name").notNull(),
+  specialty: text("specialty"),
+  availableDate: text("available_date").notNull(),
+  availableTime: text("available_time").notNull(),
+  status: text("status").notNull().default('pending'), // pending, confirmed, dismissed
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+});
+
+export const insertWaitlistNotificationSchema = createInsertSchema(waitlistNotifications).omit({
+  id: true,
+  createdAt: true,
+  resolvedAt: true,
+});
+
+export type InsertWaitlistNotification = z.infer<typeof insertWaitlistNotificationSchema>;
+export type WaitlistNotification = typeof waitlistNotifications.$inferSelect;
