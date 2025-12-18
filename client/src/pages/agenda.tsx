@@ -754,6 +754,9 @@ function NewAppointmentDialog({
   const [specialtyModalOpen, setSpecialtyModalOpen] = useState(false);
   const [pendingDoctor, setPendingDoctor] = useState<TeamMember | null>(null);
   const [convenioModalOpen, setConvenioModalOpen] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
+  const [tempReceivedAmount, setTempReceivedAmount] = useState('');
   
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
@@ -1112,6 +1115,153 @@ function NewAppointmentDialog({
                 )}
               </div>
             </div>
+
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-sm font-medium">Registrar Pagamento</Label>
+                  <p className="text-xs text-slate-500">Opcional - registre o pagamento agora</p>
+                </div>
+                {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
+                  <div className="flex items-center gap-2">
+                    <div className="text-right">
+                      <p className="text-xs text-green-600 font-medium">Pago</p>
+                      <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setFormData({ ...formData, paymentStatus: 'pending', paymentMethod: undefined })}
+                      className="rounded-full text-xs h-8"
+                    >
+                      Cancelar
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setTempPaymentMethod('dinheiro');
+                      setTempReceivedAmount('');
+                      setPaymentModalOpen(true);
+                    }}
+                    className="rounded-full text-xs h-8 border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                  >
+                    <Wallet className="h-3 w-3 mr-1" />
+                    Pagar Agora
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
+              <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
+                <DialogHeader className="p-6 pb-4 border-b">
+                  <DialogTitle>Registrar Pagamento</DialogTitle>
+                </DialogHeader>
+                <div className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label>Valor a Pagar</Label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
+                      <Input
+                        value={formData.paymentAmount || ''}
+                        readOnly
+                        className="pl-10 text-lg font-semibold bg-slate-50"
+                      />
+                    </div>
+                  </div>
+
+                  {tempPaymentMethod === 'dinheiro' && (
+                    <>
+                      <div className="space-y-2">
+                        <Label>Valor Recebido</Label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
+                          <Input
+                            value={tempReceivedAmount}
+                            onChange={(e) => setTempReceivedAmount(formatCurrencyInput(e.target.value))}
+                            className="pl-10 text-lg"
+                            placeholder="0,00"
+                          />
+                        </div>
+                      </div>
+                      {tempReceivedAmount && parseFloat(parseCurrencyToNumber(tempReceivedAmount)) >= parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) && (
+                        <div className="space-y-2">
+                          <Label>Troco (R$)</Label>
+                          <Input
+                            type="text"
+                            value={(parseFloat(parseCurrencyToNumber(tempReceivedAmount)) - parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0'))).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            readOnly
+                            className="text-lg font-semibold bg-slate-50"
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                  <div className="space-y-2">
+                    <Label>Forma de Pagamento</Label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {Object.entries(PAYMENT_METHOD_CONFIG).map(([key, config]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setTempPaymentMethod(key as PaymentMethodType);
+                            if (key !== 'dinheiro') {
+                              setTempReceivedAmount('');
+                            }
+                          }}
+                          className={cn(
+                            "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                            tempPaymentMethod === key 
+                              ? "border-[#17a2b8] bg-cyan-50 text-[#17a2b8]" 
+                              : "border-slate-200 hover:border-slate-300"
+                          )}
+                        >
+                          <div className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                            tempPaymentMethod === key ? "border-[#17a2b8]" : "border-slate-300"
+                          )}>
+                            {tempPaymentMethod === key && (
+                              <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                            )}
+                          </div>
+                          <span className="font-medium">{config.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    onClick={() => setPaymentModalOpen(false)} 
+                    className="rounded-full w-full"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button 
+                    type="button"
+                    onClick={() => {
+                      setFormData({ 
+                        ...formData, 
+                        paymentStatus: 'paid', 
+                        paymentMethod: tempPaymentMethod
+                      });
+                      setPaymentModalOpen(false);
+                    }}
+                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                  >
+                    Confirmar
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             <div className="space-y-2">
               <Label htmlFor="notes">Observações</Label>
