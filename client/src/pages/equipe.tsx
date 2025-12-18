@@ -590,7 +590,7 @@ function TeamMemberDialog({
                 
                 <div className="flex items-center gap-4">
                   {/* Avatar Preview or Camera */}
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center">
+                  <div className="relative w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center">
                     {showCamera ? (
                       <video
                         ref={videoRef}
