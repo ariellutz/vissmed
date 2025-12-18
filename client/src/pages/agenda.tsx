@@ -23,6 +23,7 @@ import {
   X,
   Users,
   Stethoscope,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -382,7 +383,10 @@ function AppointmentCard({
             </div>
 
             <div className="space-y-2">
-              <Label>Status de Pagamento</Label>
+              <Label className="flex items-center gap-2">
+                <Wallet className="h-4 w-4" />
+                Status de Pagamento
+              </Label>
               <Select 
                 value={editData.paymentStatus} 
                 onValueChange={(value: PaymentStatusType) => {
