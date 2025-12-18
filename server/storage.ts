@@ -10,10 +10,13 @@ import {
   type InsertTeamMember,
   type WorkSchedulePreset,
   type InsertWorkSchedulePreset,
+  type Convenio,
+  type InsertConvenio,
   users,
   appointments,
   teamMembers,
-  workSchedulePresets
+  workSchedulePresets,
+  convenios
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -51,6 +54,13 @@ export interface IStorage {
   createWorkSchedulePreset(preset: InsertWorkSchedulePreset): Promise<WorkSchedulePreset>;
   updateWorkSchedulePreset(id: string, preset: Partial<InsertWorkSchedulePreset>): Promise<WorkSchedulePreset | undefined>;
   deleteWorkSchedulePreset(id: string): Promise<boolean>;
+
+  // Convenio methods
+  getConvenios(activeOnly?: boolean): Promise<Convenio[]>;
+  getConvenio(id: string): Promise<Convenio | undefined>;
+  createConvenio(convenio: InsertConvenio): Promise<Convenio>;
+  updateConvenio(id: string, convenio: Partial<InsertConvenio>): Promise<Convenio | undefined>;
+  deleteConvenio(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -204,6 +214,38 @@ export class DatabaseStorage implements IStorage {
 
   async deleteWorkSchedulePreset(id: string): Promise<boolean> {
     const result = await db.delete(workSchedulePresets).where(eq(workSchedulePresets.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Convenio methods
+  async getConvenios(activeOnly?: boolean): Promise<Convenio[]> {
+    if (activeOnly) {
+      return await db.select().from(convenios).where(eq(convenios.isActive, true));
+    }
+    return await db.select().from(convenios);
+  }
+
+  async getConvenio(id: string): Promise<Convenio | undefined> {
+    const result = await db.select().from(convenios).where(eq(convenios.id, id));
+    return result[0];
+  }
+
+  async createConvenio(insertConvenio: InsertConvenio): Promise<Convenio> {
+    const result = await db.insert(convenios).values(insertConvenio).returning();
+    return result[0];
+  }
+
+  async updateConvenio(id: string, updateData: Partial<InsertConvenio>): Promise<Convenio | undefined> {
+    const result = await db
+      .update(convenios)
+      .set(updateData)
+      .where(eq(convenios.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteConvenio(id: string): Promise<boolean> {
+    const result = await db.delete(convenios).where(eq(convenios.id, id)).returning();
     return result.length > 0;
   }
 }

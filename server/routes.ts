@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -217,6 +217,82 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting schedule preset:", error);
       res.status(500).json({ error: "Failed to delete schedule preset" });
+    }
+  });
+
+  // Convenio Routes
+  
+  // GET /api/convenios - List convenios
+  app.get("/api/convenios", async (req, res) => {
+    try {
+      const { activeOnly } = req.query;
+      const conveniosList = await storage.getConvenios(activeOnly === 'true');
+      res.json(conveniosList);
+    } catch (error) {
+      console.error("Error fetching convenios:", error);
+      res.status(500).json({ error: "Failed to fetch convenios" });
+    }
+  });
+
+  // GET /api/convenios/:id - Get single convenio
+  app.get("/api/convenios/:id", async (req, res) => {
+    try {
+      const convenio = await storage.getConvenio(req.params.id);
+      if (!convenio) {
+        return res.status(404).json({ error: "Convenio not found" });
+      }
+      res.json(convenio);
+    } catch (error) {
+      console.error("Error fetching convenio:", error);
+      res.status(500).json({ error: "Failed to fetch convenio" });
+    }
+  });
+
+  // POST /api/convenios - Create new convenio
+  app.post("/api/convenios", async (req, res) => {
+    try {
+      const validatedData = insertConvenioSchema.parse(req.body);
+      const convenio = await storage.createConvenio(validatedData);
+      res.status(201).json(convenio);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid convenio data", details: error.errors });
+      }
+      console.error("Error creating convenio:", error);
+      res.status(500).json({ error: "Failed to create convenio" });
+    }
+  });
+
+  // PATCH /api/convenios/:id - Update convenio
+  app.patch("/api/convenios/:id", async (req, res) => {
+    try {
+      const partialSchema = insertConvenioSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const convenio = await storage.updateConvenio(req.params.id, validatedData);
+      if (!convenio) {
+        return res.status(404).json({ error: "Convenio not found" });
+      }
+      res.json(convenio);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid convenio data", details: error.errors });
+      }
+      console.error("Error updating convenio:", error);
+      res.status(500).json({ error: "Failed to update convenio" });
+    }
+  });
+
+  // DELETE /api/convenios/:id - Delete convenio
+  app.delete("/api/convenios/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteConvenio(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Convenio not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting convenio:", error);
+      res.status(500).json({ error: "Failed to delete convenio" });
     }
   });
 

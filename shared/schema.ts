@@ -88,3 +88,25 @@ export const insertWorkSchedulePresetSchema = createInsertSchema(workSchedulePre
 
 export type InsertWorkSchedulePreset = z.infer<typeof insertWorkSchedulePresetSchema>;
 export type WorkSchedulePreset = typeof workSchedulePresets.$inferSelect;
+
+export const convenios = pgTable("convenios", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  code: text("code"), // Internal code for the convenio
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
+  contactName: text("contact_name"),
+  contactPhone: text("contact_phone"),
+  contactEmail: text("contact_email"),
+  address: text("address"),
+  notes: text("notes"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertConvenioSchema = createInsertSchema(convenios).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertConvenio = z.infer<typeof insertConvenioSchema>;
+export type Convenio = typeof convenios.$inferSelect;

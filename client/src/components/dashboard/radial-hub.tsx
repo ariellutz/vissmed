@@ -78,10 +78,10 @@ const hexModules = [
     color: "blue"
   },
   {
-    id: "estoque",
-    label: "Estoque",
-    icon: Pill,
-    path: "/dashboard/estoque",
+    id: "convenios",
+    label: "Convênios",
+    icon: ShieldCheck,
+    path: "/dashboard/convenios",
     row: 3,
     col: 3,
     color: "cyan"
