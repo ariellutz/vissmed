@@ -858,8 +858,8 @@ export default function EquipePage() {
               <div className="text-xs text-slate-500">profissionais</div>
             </div>
             
-            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100/50 rounded-2xl p-4 border border-emerald-200/50">
-              <div className="flex items-center gap-2 text-emerald-600 mb-1">
+            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <BadgeCheck className="h-4 w-4" />
                 <span className="text-xs font-medium">Ativos</span>
               </div>
@@ -867,8 +867,8 @@ export default function EquipePage() {
               <div className="text-xs text-slate-500">em atendimento</div>
             </div>
             
-            <div className="bg-gradient-to-br from-violet-50 to-violet-100/50 rounded-2xl p-4 border border-violet-200/50">
-              <div className="flex items-center gap-2 text-violet-600 mb-1">
+            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <Stethoscope className="h-4 w-4" />
                 <span className="text-xs font-medium">Especialidades</span>
               </div>
@@ -878,8 +878,8 @@ export default function EquipePage() {
               <div className="text-xs text-slate-500">diferentes</div>
             </div>
             
-            <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
-              <div className="flex items-center gap-2 text-amber-600 mb-1">
+            <div className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20">
+              <div className="flex items-center gap-2 text-[#17a2b8] mb-1">
                 <TrendingUp className="h-4 w-4" />
                 <span className="text-xs font-medium">Receita/Consulta</span>
               </div>
