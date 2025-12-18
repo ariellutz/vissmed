@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { eq, and, ilike } from "drizzle-orm";
+import { eq, and, ilike, inArray, sql } from "drizzle-orm";
 import { 
   type User, 
   type InsertUser, 
@@ -36,6 +36,7 @@ export interface IStorage {
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
   deleteAppointment(id: string): Promise<boolean>;
+  markNoShowAppointments(minutesOverdue: number): Promise<number>;
 
   // Team member methods
   getTeamMembers(activeOnly?: boolean): Promise<TeamMember[]>;
@@ -113,6 +114,27 @@ export class DatabaseStorage implements IStorage {
   async deleteAppointment(id: string): Promise<boolean> {
     const result = await db.delete(appointments).where(eq(appointments.id, id)).returning();
     return result.length > 0;
+  }
+
+  async markNoShowAppointments(minutesOverdue: number): Promise<number> {
+    const now = new Date();
+    const cutoffTime = new Date(now.getTime() - minutesOverdue * 60 * 1000);
+    const cutoffDate = cutoffTime.toISOString().split('T')[0];
+    const cutoffHour = cutoffTime.getHours().toString().padStart(2, '0') + ':' + 
+                       cutoffTime.getMinutes().toString().padStart(2, '0');
+
+    const result = await db
+      .update(appointments)
+      .set({ status: 'no-show' })
+      .where(
+        and(
+          inArray(appointments.status, ['scheduled', 'confirmed']),
+          sql`(${appointments.date} < ${cutoffDate} OR (${appointments.date} = ${cutoffDate} AND ${appointments.time} <= ${cutoffHour}))`
+        )
+      )
+      .returning();
+    
+    return result.length;
   }
 
   // Team member methods

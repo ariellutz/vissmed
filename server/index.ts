@@ -2,6 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import cron from "node-cron";
+import { storage } from "./storage";
 
 const app = express();
 const httpServer = createServer(app);
@@ -93,6 +95,21 @@ app.use((req, res, next) => {
     },
     () => {
       log(`serving on port ${port}`);
+      
+      // Cron job to mark appointments as no-show after 40 minutes of delay
+      // Runs every 5 minutes
+      cron.schedule('*/5 * * * *', async () => {
+        try {
+          const updated = await storage.markNoShowAppointments(40);
+          if (updated > 0) {
+            log(`Auto-updated ${updated} appointment(s) to no-show status`, 'cron');
+          }
+        } catch (error) {
+          log(`Error updating no-show appointments: ${error}`, 'cron');
+        }
+      });
+      
+      log('No-show auto-update cron job scheduled (every 5 minutes)', 'cron');
     },
   );
 })();
