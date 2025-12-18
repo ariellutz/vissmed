@@ -2633,7 +2633,7 @@ export default function AgendaPage() {
               )}
             </div>
             <DialogFooter className="px-6 py-4 border-t shrink-0">
-              <Button variant="outline" onClick={() => setWaitlistModalOpen(false)} className="rounded-full">
+              <Button variant="outline" onClick={() => setWaitlistModalOpen(false)} className="rounded-full w-full">
                 Fechar
               </Button>
             </DialogFooter>
