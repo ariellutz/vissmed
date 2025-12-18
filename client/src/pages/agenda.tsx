@@ -1750,6 +1750,7 @@ export default function AgendaPage() {
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistFilterDoctor, setWaitlistFilterDoctor] = useState<string>('all');
   const [waitlistFilterSpecialty, setWaitlistFilterSpecialty] = useState<string>('all');
+  const [waitlistFilterDate, setWaitlistFilterDate] = useState<string>('all');
   const [deleteWaitlistConfirmId, setDeleteWaitlistConfirmId] = useState<string | null>(null);
   const [deleteWaitlistConfirmName, setDeleteWaitlistConfirmName] = useState<string>('');
   const [availabilityModal, setAvailabilityModal] = useState<{
@@ -1856,13 +1857,28 @@ export default function AgendaPage() {
     return Array.from(specs).sort();
   }, [activeWaitlist]);
 
+  const waitlistDates = React.useMemo(() => {
+    const dates = new Set<string>();
+    activeWaitlist.forEach(e => {
+      if (e.createdAt) {
+        const dateStr = format(new Date(e.createdAt), 'yyyy-MM-dd');
+        dates.add(dateStr);
+      }
+    });
+    return Array.from(dates).sort().reverse();
+  }, [activeWaitlist]);
+
   const filteredWaitlist = React.useMemo(() => {
     return activeWaitlist.filter(e => {
       if (waitlistFilterDoctor !== 'all' && e.doctorId !== waitlistFilterDoctor) return false;
       if (waitlistFilterSpecialty !== 'all' && e.specialty !== waitlistFilterSpecialty) return false;
+      if (waitlistFilterDate !== 'all') {
+        const entryDate = format(new Date(e.createdAt), 'yyyy-MM-dd');
+        if (entryDate !== waitlistFilterDate) return false;
+      }
       return true;
     });
-  }, [activeWaitlist, waitlistFilterDoctor, waitlistFilterSpecialty]);
+  }, [activeWaitlist, waitlistFilterDoctor, waitlistFilterSpecialty, waitlistFilterDate]);
 
   const appointmentCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -2659,9 +2675,9 @@ _Clínica Vissmed_`;
                   </span>
                 )}
               </DialogTitle>
-              <div className="flex gap-3">
+              <div className="flex gap-3 flex-wrap">
                 <Select value={waitlistFilterDoctor} onValueChange={setWaitlistFilterDoctor}>
-                  <SelectTrigger className="flex-1 rounded-full h-9 text-sm">
+                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-sm">
                     <Stethoscope className="h-4 w-4 mr-2 text-slate-400" />
                     <SelectValue placeholder="Especialista" />
                   </SelectTrigger>
@@ -2673,7 +2689,7 @@ _Clínica Vissmed_`;
                   </SelectContent>
                 </Select>
                 <Select value={waitlistFilterSpecialty} onValueChange={setWaitlistFilterSpecialty}>
-                  <SelectTrigger className="flex-1 rounded-full h-9 text-sm">
+                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-sm">
                     <Filter className="h-4 w-4 mr-2 text-slate-400" />
                     <SelectValue placeholder="Especialidade" />
                   </SelectTrigger>
@@ -2681,6 +2697,20 @@ _Clínica Vissmed_`;
                     <SelectItem value="all">Todas Especialidades</SelectItem>
                     {waitlistSpecialties.map(spec => (
                       <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={waitlistFilterDate} onValueChange={setWaitlistFilterDate}>
+                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-sm">
+                    <CalendarIcon className="h-4 w-4 mr-2 text-slate-400" />
+                    <SelectValue placeholder="Data" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas as Datas</SelectItem>
+                    {waitlistDates.map(dateStr => (
+                      <SelectItem key={dateStr} value={dateStr}>
+                        {format(new Date(dateStr + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
