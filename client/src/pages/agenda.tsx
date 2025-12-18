@@ -437,6 +437,32 @@ function AppointmentCard({
                       className="text-lg font-semibold"
                     />
                   </div>
+                  {tempPaymentMethod === 'dinheiro' && (
+                    <>
+                      <div className="space-y-2">
+                        <Label>Valor Recebido (R$)</Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="0,00"
+                          value={tempReceivedAmount}
+                          onChange={(e) => setTempReceivedAmount(e.target.value)}
+                          className="text-lg font-semibold"
+                        />
+                      </div>
+                      {tempReceivedAmount && parseFloat(tempReceivedAmount) > parseFloat(tempPaymentAmount || '0') && (
+                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-amber-700">Troco</span>
+                            <span className="text-lg font-bold text-amber-700">
+                              R$ {(parseFloat(tempReceivedAmount) - parseFloat(tempPaymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
                   <div className="space-y-2">
                     <Label>Forma de Pagamento</Label>
                     <div className="grid grid-cols-1 gap-2">
@@ -470,32 +496,6 @@ function AppointmentCard({
                       ))}
                     </div>
                   </div>
-                  {tempPaymentMethod === 'dinheiro' && (
-                    <>
-                      <div className="space-y-2">
-                        <Label>Valor Recebido (R$)</Label>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="0,00"
-                          value={tempReceivedAmount}
-                          onChange={(e) => setTempReceivedAmount(e.target.value)}
-                          className="text-lg font-semibold"
-                        />
-                      </div>
-                      {tempReceivedAmount && parseFloat(tempReceivedAmount) > parseFloat(tempPaymentAmount || '0') && (
-                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-amber-700">Troco</span>
-                            <span className="text-lg font-bold text-amber-700">
-                              R$ {(parseFloat(tempReceivedAmount) - parseFloat(tempPaymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
                 </div>
                 <DialogFooter className="grid grid-cols-2 gap-3">
                   <Button 
