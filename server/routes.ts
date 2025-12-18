@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertTeamMemberSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -156,6 +156,67 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting team member:", error);
       res.status(500).json({ error: "Failed to delete team member" });
+    }
+  });
+
+  // Work Schedule Preset Routes
+  
+  // GET /api/schedule-presets - List all presets
+  app.get("/api/schedule-presets", async (req, res) => {
+    try {
+      const presets = await storage.getWorkSchedulePresets();
+      res.json(presets);
+    } catch (error) {
+      console.error("Error fetching schedule presets:", error);
+      res.status(500).json({ error: "Failed to fetch schedule presets" });
+    }
+  });
+
+  // POST /api/schedule-presets - Create new preset
+  app.post("/api/schedule-presets", async (req, res) => {
+    try {
+      const validatedData = insertWorkSchedulePresetSchema.parse(req.body);
+      const preset = await storage.createWorkSchedulePreset(validatedData);
+      res.status(201).json(preset);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid preset data", details: error.errors });
+      }
+      console.error("Error creating schedule preset:", error);
+      res.status(500).json({ error: "Failed to create schedule preset" });
+    }
+  });
+
+  // PATCH /api/schedule-presets/:id - Update preset
+  app.patch("/api/schedule-presets/:id", async (req, res) => {
+    try {
+      const partialSchema = insertWorkSchedulePresetSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const preset = await storage.updateWorkSchedulePreset(req.params.id, validatedData);
+      if (!preset) {
+        return res.status(404).json({ error: "Preset not found" });
+      }
+      res.json(preset);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid preset data", details: error.errors });
+      }
+      console.error("Error updating schedule preset:", error);
+      res.status(500).json({ error: "Failed to update schedule preset" });
+    }
+  });
+
+  // DELETE /api/schedule-presets/:id - Delete preset
+  app.delete("/api/schedule-presets/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteWorkSchedulePreset(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Preset not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting schedule preset:", error);
+      res.status(500).json({ error: "Failed to delete schedule preset" });
     }
   });
 
