@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { TeamMember, InsertTeamMember } from "@shared/schema";
+import type { TeamMember, InsertTeamMember, WorkSchedulePreset } from "@shared/schema";
 import { 
   Plus, 
   Search, 
@@ -36,7 +36,9 @@ import {
   AlertTriangle,
   Camera,
   Upload,
-  ImageIcon
+  ImageIcon,
+  Save,
+  FolderOpen
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -331,9 +333,73 @@ function TeamMemberDialog({
 
   const [formData, setFormData] = useState<TeamMemberFormData>(getFormDataFromMember(member));
   const [showCamera, setShowCamera] = useState(false);
+  const [savePresetOpen, setSavePresetOpen] = useState(false);
+  const [presetName, setPresetName] = useState('');
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const streamRef = React.useRef<MediaStream | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data: schedulePresets = [] } = useQuery<WorkSchedulePreset[]>({
+    queryKey: ['/api/schedule-presets'],
+    queryFn: async () => {
+      const res = await fetch('/api/schedule-presets');
+      if (!res.ok) throw new Error('Failed to fetch presets');
+      return res.json();
+    }
+  });
+
+  const createPresetMutation = useMutation({
+    mutationFn: async (data: { name: string; workDays: string[]; workHoursStart: string; workHoursEnd: string }) => {
+      const res = await fetch('/api/schedule-presets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to create preset');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/schedule-presets'] });
+      setSavePresetOpen(false);
+      setPresetName('');
+      toast({ title: "Horário salvo com sucesso!" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao salvar", description: "Tente novamente.", variant: "destructive" });
+    }
+  });
+
+  const deletePresetMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/schedule-presets/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete preset');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/schedule-presets'] });
+      toast({ title: "Horário excluído!" });
+    }
+  });
+
+  const handleSavePreset = () => {
+    if (!presetName.trim()) return;
+    createPresetMutation.mutate({
+      name: presetName,
+      workDays: formData.workDays,
+      workHoursStart: formData.workHoursStart,
+      workHoursEnd: formData.workHoursEnd
+    });
+  };
+
+  const handleApplyPreset = (preset: WorkSchedulePreset) => {
+    setFormData(prev => ({
+      ...prev,
+      workDays: preset.workDays || [],
+      workHoursStart: preset.workHoursStart || '08:00',
+      workHoursEnd: preset.workHoursEnd || '18:00'
+    }));
+  };
 
   React.useEffect(() => {
     if (open) {
@@ -731,10 +797,88 @@ function TeamMemberDialog({
               </div>
 
               <div className="border-t border-slate-100 pt-5">
-                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#17a2b8]" />
-                  Disponibilidade
-                </h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                    Disponibilidade
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    {schedulePresets.length > 0 && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button type="button" variant="outline" size="sm" className="rounded-full h-8 gap-1.5 text-xs">
+                            <FolderOpen className="h-3.5 w-3.5" />
+                            Carregar
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                          {schedulePresets.map((preset) => (
+                            <DropdownMenuItem 
+                              key={preset.id} 
+                              className="flex items-center justify-between"
+                              onClick={() => handleApplyPreset(preset)}
+                            >
+                              <span>{preset.name}</span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deletePresetMutation.mutate(preset.id);
+                                }}
+                                className="text-slate-400 hover:text-red-500 ml-2"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-full h-8 gap-1.5 text-xs"
+                      onClick={() => setSavePresetOpen(true)}
+                      data-testid="button-save-schedule"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      Salvar
+                    </Button>
+                  </div>
+                </div>
+
+                {savePresetOpen && (
+                  <div className="bg-slate-50 rounded-xl p-3 mb-4 flex items-center gap-2">
+                    <Input
+                      type="text"
+                      placeholder="Nome do horário..."
+                      value={presetName}
+                      onChange={(e) => setPresetName(e.target.value)}
+                      className="h-9 rounded-full flex-1"
+                      data-testid="input-preset-name"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9"
+                      onClick={handleSavePreset}
+                      disabled={!presetName.trim() || createPresetMutation.isPending}
+                      data-testid="button-confirm-save-preset"
+                    >
+                      {createPresetMutation.isPending ? 'Salvando...' : 'Confirmar'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full h-9"
+                      onClick={() => { setSavePresetOpen(false); setPresetName(''); }}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
 
                 <div className="mb-4">
                   <Label className="text-slate-700 text-sm font-medium mb-2 block">
