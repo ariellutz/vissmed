@@ -287,7 +287,7 @@ function AppointmentCard({
               <div className="space-y-2">
                 <Label>Data</Label>
                 <Input
-                  value={editData.date}
+                  value={editData.date.split('-').reverse().join('/')}
                   readOnly
                   className="bg-slate-50 cursor-not-allowed"
                 />
@@ -295,7 +295,7 @@ function AppointmentCard({
               <div className="space-y-2">
                 <Label>Horário</Label>
                 <Input
-                  value={editData.time}
+                  value={`${editData.time}Hrs`}
                   readOnly
                   className="bg-slate-50 cursor-not-allowed"
                 />
