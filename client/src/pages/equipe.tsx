@@ -813,12 +813,10 @@ export default function EquipePage() {
       <div className="flex flex-col h-[calc(100vh-5rem)] bg-slate-50/50">
         <div className="border-b border-border bg-white sticky top-0 z-20">
           <div className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:h-20 md:px-6">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                <Users className="h-6 w-6 text-[#17a2b8]" />
-                Equipe Médica
-              </h1>
-            </div>
+            <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+              <Stethoscope className="h-6 w-6 text-[#17a2b8]" />
+              Equipe Médica
+            </h1>
 
             <div className="flex items-center gap-3">
               <div className="relative">
