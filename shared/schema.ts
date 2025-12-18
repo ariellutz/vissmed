@@ -29,6 +29,8 @@ export const appointments = pgTable("appointments", {
   status: text("status").notNull().default('scheduled'), // scheduled, confirmed, checkin, in-progress, completed, cancelled, no-show
   notes: text("notes"),
   doctor: text("doctor").notNull(),
+  specialty: text("specialty"), // specialty of the doctor for this appointment
+  paymentType: text("payment_type").default('particular'), // particular or convenio
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

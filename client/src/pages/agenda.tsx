@@ -103,6 +103,8 @@ const DOCTORS = [
   { id: 'dr-carlos', name: 'Dr. Carlos', specialty: 'Cardiologista', color: 'bg-blue-500' },
 ];
 
+type PaymentType = 'particular' | 'convenio';
+
 interface AppointmentFormData {
   patientName: string;
   date: string;
@@ -111,6 +113,8 @@ interface AppointmentFormData {
   type: AppointmentType;
   status: AppointmentStatus;
   doctor: string;
+  specialty?: string;
+  paymentType: PaymentType;
   notes?: string;
 }
 
@@ -133,6 +137,8 @@ function AppointmentCard({
     type: appointment.type as AppointmentType,
     status: appointment.status as AppointmentStatus,
     doctor: appointment.doctor,
+    specialty: appointment.specialty || '',
+    paymentType: (appointment.paymentType as PaymentType) || 'particular',
     notes: appointment.notes || '',
   });
 
@@ -301,7 +307,49 @@ function AppointmentCard({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Tipo</Label>
+                <Label>Especialista</Label>
+                <Select 
+                  value={editData.doctor} 
+                  onValueChange={(value) => {
+                    const doctor = DOCTORS.find(d => d.name === value);
+                    setEditData({ ...editData, doctor: value, specialty: doctor?.specialty || '' });
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o especialista" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOCTORS.map((doc) => (
+                      <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Especialidade</Label>
+                <Input
+                  value={editData.specialty || DOCTORS.find(d => d.name === editData.doctor)?.specialty || ''}
+                  readOnly
+                  className="bg-slate-50"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Tipo de Pagamento</Label>
+                <Select value={editData.paymentType} onValueChange={(value: PaymentType) => setEditData({ ...editData, paymentType: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="particular">Particular</SelectItem>
+                    <SelectItem value="convenio">Convênio</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Tipo de Atendimento</Label>
                 <Select value={editData.type} onValueChange={(value: AppointmentType) => setEditData({ ...editData, type: value })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -314,19 +362,20 @@ function AppointmentCard({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                      <SelectItem key={key} value={key}>{config.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Status</Label>
+              <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                    <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
@@ -517,6 +566,8 @@ function NewAppointmentDialog({
     type: 'consultation',
     status: 'scheduled',
     doctor: 'Dr. Administrador',
+    specialty: 'Clínico Geral',
+    paymentType: 'particular',
     notes: '',
   });
 
@@ -553,6 +604,8 @@ function NewAppointmentDialog({
         type: 'consultation',
         status: 'scheduled',
         doctor: 'Dr. Administrador',
+        specialty: 'Clínico Geral',
+        paymentType: 'particular',
         notes: '',
       });
       onSuccess();
@@ -648,16 +701,45 @@ function NewAppointmentDialog({
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Especialista</Label>
+              <Select 
+                value={formData.doctor} 
+                onValueChange={(value) => {
+                  const doctor = DOCTORS.find(d => d.name === value);
+                  setFormData({ ...formData, doctor: value, specialty: doctor?.specialty || '' });
+                }}
+              >
+                <SelectTrigger data-testid="select-doctor">
+                  <SelectValue placeholder="Selecione o especialista" />
+                </SelectTrigger>
+                <SelectContent>
+                  {DOCTORS.map((doc) => (
+                    <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Especialidade</Label>
+              <Input
+                value={formData.specialty || DOCTORS.find(d => d.name === formData.doctor)?.specialty || ''}
+                readOnly
+                className="bg-slate-50"
+              />
+            </div>
+          </div>
+
           <div className="space-y-2">
-            <Label>Médico</Label>
-            <Select value={formData.doctor} onValueChange={(value) => setFormData({ ...formData, doctor: value })}>
-              <SelectTrigger data-testid="select-doctor">
+            <Label>Tipo de Pagamento</Label>
+            <Select value={formData.paymentType} onValueChange={(value: PaymentType) => setFormData({ ...formData, paymentType: value })}>
+              <SelectTrigger data-testid="select-payment-type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {DOCTORS.map((doc) => (
-                  <SelectItem key={doc.id} value={doc.name}>{doc.name} - {doc.specialty}</SelectItem>
-                ))}
+                <SelectItem value="particular">Particular</SelectItem>
+                <SelectItem value="convenio">Convênio</SelectItem>
               </SelectContent>
             </Select>
           </div>
