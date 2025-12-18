@@ -401,6 +401,45 @@ function TeamMemberDialog({
     setFormData(prev => ({ ...prev, avatar: "" }));
   };
 
+  const formatTimeInput = (value: string): string => {
+    const digits = value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length === 0) return '';
+    if (digits.length <= 2) {
+      let hours = parseInt(digits, 10);
+      if (hours > 23) hours = 23;
+      return digits.length === 1 ? digits : hours.toString().padStart(2, '0');
+    }
+    let hours = parseInt(digits.slice(0, 2), 10);
+    let minutes = parseInt(digits.slice(2), 10);
+    if (hours > 23) hours = 23;
+    if (digits.length === 4 && minutes > 59) minutes = 59;
+    const formattedHours = hours.toString().padStart(2, '0');
+    const formattedMinutes = digits.length >= 3 ? (digits.length === 4 ? minutes.toString().padStart(2, '0') : digits.slice(2)) : '';
+    return `${formattedHours}:${formattedMinutes}`;
+  };
+
+  const handleTimeChange = (field: 'workHoursStart' | 'workHoursEnd', value: string) => {
+    const formatted = formatTimeInput(value);
+    setFormData(prev => ({ ...prev, [field]: formatted }));
+  };
+
+  const normalizeTimeOnBlur = (field: 'workHoursStart' | 'workHoursEnd') => {
+    const value = formData[field];
+    if (!value) return;
+    const digits = value.replace(/\D/g, '');
+    if (digits.length < 4) {
+      const padded = digits.padEnd(4, '0');
+      let hours = parseInt(padded.slice(0, 2), 10);
+      let minutes = parseInt(padded.slice(2, 4), 10);
+      if (hours > 23) hours = 23;
+      if (minutes > 59) minutes = 59;
+      setFormData(prev => ({ 
+        ...prev, 
+        [field]: `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}` 
+      }));
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSave({
@@ -729,13 +768,16 @@ function TeamMemberDialog({
                     <div className="relative">
                       <Input
                         id="start"
-                        type="time"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="08:00"
                         value={formData.workHoursStart}
-                        onChange={(e) => setFormData(prev => ({ ...prev, workHoursStart: e.target.value }))}
-                        className="h-11 rounded-full border-slate-200 pr-12"
+                        onChange={(e) => handleTimeChange('workHoursStart', e.target.value)}
+                        onBlur={() => normalizeTimeOnBlur('workHoursStart')}
+                        className="h-11 rounded-full border-slate-200 pr-14"
                         data-testid="input-hours-start"
                       />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">hrs</span>
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">Hrs</span>
                     </div>
                   </div>
                   <div>
@@ -745,13 +787,16 @@ function TeamMemberDialog({
                     <div className="relative">
                       <Input
                         id="end"
-                        type="time"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="18:00"
                         value={formData.workHoursEnd}
-                        onChange={(e) => setFormData(prev => ({ ...prev, workHoursEnd: e.target.value }))}
-                        className="h-11 rounded-full border-slate-200 pr-12"
+                        onChange={(e) => handleTimeChange('workHoursEnd', e.target.value)}
+                        onBlur={() => normalizeTimeOnBlur('workHoursEnd')}
+                        className="h-11 rounded-full border-slate-200 pr-14"
                         data-testid="input-hours-end"
                       />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">hrs</span>
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">Hrs</span>
                     </div>
                   </div>
                 </div>
