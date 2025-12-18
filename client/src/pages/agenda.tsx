@@ -2548,6 +2548,7 @@ export default function AgendaPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
+                  <p className="text-xs text-slate-500 italic mb-2">Ordenado por ordem de prioridade (primeiro a entrar, primeiro a ser atendido)</p>
                   {filteredWaitlist.map((entry, index) => (
                     <div 
                       key={entry.id} 
