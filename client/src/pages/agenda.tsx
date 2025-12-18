@@ -1974,10 +1974,20 @@ export default function AgendaPage() {
     const doctor = activeTeamMembers.find(m => m.id === entry.doctorId);
     if (!doctor) return null;
 
+    const doctorWorkStart = parseInt((doctor.workStart || '08:00').split(':')[0]);
+    const doctorWorkEnd = parseInt((doctor.workEnd || '18:00').split(':')[0]);
+    
     const preferredStart = entry.preferredTimeStart || '08:00';
     const preferredEnd = entry.preferredTimeEnd || '18:00';
-    const startHour = parseInt(preferredStart.split(':')[0]);
-    const endHour = parseInt(preferredEnd.split(':')[0]);
+    const patientStartHour = parseInt(preferredStart.split(':')[0]);
+    const patientEndHour = parseInt(preferredEnd.split(':')[0]);
+    
+    const startHour = Math.max(patientStartHour, doctorWorkStart);
+    const endHour = Math.min(patientEndHour, doctorWorkEnd);
+    
+    if (startHour >= endHour) {
+      return null;
+    }
     
     const workDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
     const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
