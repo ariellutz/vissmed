@@ -45,7 +45,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       </div>
 
       {/* Glass Header */}
-      <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between">
+      <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
         {/* Logo Area or Back Button */}
         <div className="flex items-center gap-4">
             {location !== "/dashboard" && (
