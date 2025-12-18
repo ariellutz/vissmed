@@ -105,10 +105,17 @@ const DOCTORS = [
 
 type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid';
+type PaymentMethodType = 'dinheiro' | 'debito' | 'credito';
 
 const PAYMENT_STATUS_CONFIG: Record<PaymentStatusType, { label: string }> = {
   'pending': { label: 'Pendente' },
   'paid': { label: 'Pago' },
+};
+
+const PAYMENT_METHOD_CONFIG: Record<PaymentMethodType, { label: string }> = {
+  'dinheiro': { label: 'Dinheiro' },
+  'debito': { label: 'Cartão de Débito' },
+  'credito': { label: 'Cartão de Crédito' },
 };
 
 interface AppointmentFormData {
@@ -122,6 +129,8 @@ interface AppointmentFormData {
   specialty?: string;
   paymentType: PaymentType;
   paymentStatus: PaymentStatusType;
+  paymentMethod?: PaymentMethodType;
+  paymentAmount?: string;
   notes?: string;
 }
 
@@ -147,8 +156,13 @@ function AppointmentCard({
     specialty: appointment.specialty || '',
     paymentType: (appointment.paymentType as PaymentType) || 'particular',
     paymentStatus: (appointment.paymentStatus as PaymentStatusType) || 'pending',
+    paymentMethod: appointment.paymentMethod as PaymentMethodType | undefined,
+    paymentAmount: appointment.paymentAmount || undefined,
     notes: appointment.notes || '',
   });
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
+  const [tempPaymentAmount, setTempPaymentAmount] = useState('');
 
   const handleSaveEdit = () => {
     onUpdate(appointment.id, editData);
@@ -368,7 +382,18 @@ function AppointmentCard({
 
             <div className="space-y-2">
               <Label>Status de Pagamento</Label>
-              <Select value={editData.paymentStatus} onValueChange={(value: PaymentStatusType) => setEditData({ ...editData, paymentStatus: value })}>
+              <Select 
+                value={editData.paymentStatus} 
+                onValueChange={(value: PaymentStatusType) => {
+                  if (value === 'paid' && editData.paymentStatus !== 'paid') {
+                    setTempPaymentMethod(editData.paymentMethod || 'dinheiro');
+                    setTempPaymentAmount(editData.paymentAmount || '');
+                    setPaymentModalOpen(true);
+                  } else if (value === 'pending') {
+                    setEditData({ ...editData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
+                  }
+                }}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -378,7 +403,97 @@ function AppointmentCard({
                   ))}
                 </SelectContent>
               </Select>
+              {editData.paymentStatus === 'paid' && editData.paymentMethod && editData.paymentAmount && (
+                <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <span className="text-sm font-medium text-green-700">Pagamento Registrado</span>
+                  </div>
+                  <div className="mt-1 text-sm text-green-600">
+                    <span className="font-medium">{PAYMENT_METHOD_CONFIG[editData.paymentMethod]?.label}</span>
+                    {' - '}
+                    <span className="font-bold">R$ {parseFloat(editData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                  </div>
+                </div>
+              )}
             </div>
+
+            <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
+              <DialogContent className="sm:max-w-[400px]">
+                <DialogHeader>
+                  <DialogTitle>Registrar Pagamento</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Valor da Consulta (R$)</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="0,00"
+                      value={tempPaymentAmount}
+                      onChange={(e) => setTempPaymentAmount(e.target.value)}
+                      className="text-lg font-semibold"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Forma de Pagamento</Label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {Object.entries(PAYMENT_METHOD_CONFIG).map(([key, config]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setTempPaymentMethod(key as PaymentMethodType)}
+                          className={cn(
+                            "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                            tempPaymentMethod === key 
+                              ? "border-[#17a2b8] bg-cyan-50 text-[#17a2b8]" 
+                              : "border-slate-200 hover:border-slate-300"
+                          )}
+                        >
+                          <div className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                            tempPaymentMethod === key ? "border-[#17a2b8]" : "border-slate-300"
+                          )}>
+                            {tempPaymentMethod === key && (
+                              <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                            )}
+                          </div>
+                          <span className="font-medium">{config.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter className="grid grid-cols-2 gap-3">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setPaymentModalOpen(false)} 
+                    className="rounded-full"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button 
+                    onClick={() => {
+                      if (!tempPaymentAmount || parseFloat(tempPaymentAmount) <= 0) {
+                        return;
+                      }
+                      setEditData({ 
+                        ...editData, 
+                        paymentStatus: 'paid', 
+                        paymentMethod: tempPaymentMethod, 
+                        paymentAmount: tempPaymentAmount 
+                      });
+                      setPaymentModalOpen(false);
+                    }}
+                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                    disabled={!tempPaymentAmount || parseFloat(tempPaymentAmount) <= 0}
+                  >
+                    Confirmar Pagamento
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             <div className="space-y-2">
               <Label htmlFor="edit-notes">Observações</Label>

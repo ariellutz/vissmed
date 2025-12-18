@@ -32,6 +32,8 @@ export const appointments = pgTable("appointments", {
   specialty: text("specialty"), // specialty of the doctor for this appointment
   paymentType: text("payment_type").default('particular'), // particular or convenio
   paymentStatus: text("payment_status").default('pending'), // pending, paid
+  paymentMethod: text("payment_method"), // dinheiro, debito, credito
+  paymentAmount: decimal("payment_amount", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
