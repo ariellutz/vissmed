@@ -1748,6 +1748,8 @@ export default function AgendaPage() {
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
   const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(false);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
+  const [waitlistFilterDoctor, setWaitlistFilterDoctor] = useState<string>('all');
+  const [waitlistFilterSpecialty, setWaitlistFilterSpecialty] = useState<string>('all');
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -1827,6 +1829,32 @@ export default function AgendaPage() {
   });
 
   const activeWaitlist = waitlistEntries.filter(e => e.status === 'waiting');
+
+  const waitlistDoctors = React.useMemo(() => {
+    const doctors = new Map<string, string>();
+    activeWaitlist.forEach(e => {
+      if (e.doctorId && e.doctorName) {
+        doctors.set(e.doctorId, e.doctorName);
+      }
+    });
+    return Array.from(doctors.entries()).map(([id, name]) => ({ id, name }));
+  }, [activeWaitlist]);
+
+  const waitlistSpecialties = React.useMemo(() => {
+    const specs = new Set<string>();
+    activeWaitlist.forEach(e => {
+      if (e.specialty) specs.add(e.specialty);
+    });
+    return Array.from(specs).sort();
+  }, [activeWaitlist]);
+
+  const filteredWaitlist = React.useMemo(() => {
+    return activeWaitlist.filter(e => {
+      if (waitlistFilterDoctor !== 'all' && e.doctorId !== waitlistFilterDoctor) return false;
+      if (waitlistFilterSpecialty !== 'all' && e.specialty !== waitlistFilterSpecialty) return false;
+      return true;
+    });
+  }, [activeWaitlist, waitlistFilterDoctor, waitlistFilterSpecialty]);
 
   const appointmentCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -2464,27 +2492,63 @@ export default function AgendaPage() {
 
         <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
           <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0">
-            <DialogHeader className="px-6 py-4 border-b shrink-0">
+            <DialogHeader className="px-6 py-4 border-b shrink-0 space-y-4">
               <DialogTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-amber-500" />
                 Lista de Espera
                 {activeWaitlist.length > 0 && (
                   <span className="text-sm font-normal text-slate-500">
-                    ({activeWaitlist.length} aguardando)
+                    ({filteredWaitlist.length}/{activeWaitlist.length} aguardando)
                   </span>
                 )}
               </DialogTitle>
+              <div className="flex gap-3">
+                <Select value={waitlistFilterDoctor} onValueChange={setWaitlistFilterDoctor}>
+                  <SelectTrigger className="flex-1 rounded-full h-9 text-sm">
+                    <Stethoscope className="h-4 w-4 mr-2 text-slate-400" />
+                    <SelectValue placeholder="Especialista" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os Especialistas</SelectItem>
+                    {waitlistDoctors.map(doc => (
+                      <SelectItem key={doc.id} value={doc.id}>{doc.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={waitlistFilterSpecialty} onValueChange={setWaitlistFilterSpecialty}>
+                  <SelectTrigger className="flex-1 rounded-full h-9 text-sm">
+                    <Filter className="h-4 w-4 mr-2 text-slate-400" />
+                    <SelectValue placeholder="Especialidade" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas Especialidades</SelectItem>
+                    {waitlistSpecialties.map(spec => (
+                      <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto p-6">
-              {activeWaitlist.length === 0 ? (
+              {filteredWaitlist.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-slate-400">
                   <Users className="h-12 w-12 mb-4 opacity-50" />
-                  <p className="text-lg font-medium">Nenhum paciente na lista de espera</p>
-                  <p className="text-sm">Pacientes adicionados quando não há horários disponíveis aparecerão aqui.</p>
+                  <p className="text-lg font-medium">
+                    {activeWaitlist.length === 0 
+                      ? "Nenhum paciente na lista de espera"
+                      : "Nenhum resultado encontrado"
+                    }
+                  </p>
+                  <p className="text-sm">
+                    {activeWaitlist.length === 0 
+                      ? "Pacientes adicionados quando não há horários disponíveis aparecerão aqui."
+                      : "Tente ajustar os filtros para ver mais resultados."
+                    }
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {activeWaitlist.map((entry, index) => (
+                  {filteredWaitlist.map((entry, index) => (
                     <div 
                       key={entry.id} 
                       className="p-4 border border-slate-200 rounded-xl hover:border-amber-200 hover:bg-amber-50/30 transition-colors"
