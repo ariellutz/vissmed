@@ -8,9 +8,12 @@ import {
   type InsertAppointment,
   type TeamMember,
   type InsertTeamMember,
+  type WorkSchedulePreset,
+  type InsertWorkSchedulePreset,
   users,
   appointments,
-  teamMembers
+  teamMembers,
+  workSchedulePresets
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -40,6 +43,13 @@ export interface IStorage {
   createTeamMember(member: InsertTeamMember): Promise<TeamMember>;
   updateTeamMember(id: string, member: Partial<InsertTeamMember>): Promise<TeamMember | undefined>;
   deleteTeamMember(id: string): Promise<boolean>;
+
+  // Work schedule preset methods
+  getWorkSchedulePresets(): Promise<WorkSchedulePreset[]>;
+  getWorkSchedulePreset(id: string): Promise<WorkSchedulePreset | undefined>;
+  createWorkSchedulePreset(preset: InsertWorkSchedulePreset): Promise<WorkSchedulePreset>;
+  updateWorkSchedulePreset(id: string, preset: Partial<InsertWorkSchedulePreset>): Promise<WorkSchedulePreset | undefined>;
+  deleteWorkSchedulePreset(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -134,6 +144,35 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTeamMember(id: string): Promise<boolean> {
     const result = await db.delete(teamMembers).where(eq(teamMembers.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Work schedule preset methods
+  async getWorkSchedulePresets(): Promise<WorkSchedulePreset[]> {
+    return await db.select().from(workSchedulePresets);
+  }
+
+  async getWorkSchedulePreset(id: string): Promise<WorkSchedulePreset | undefined> {
+    const result = await db.select().from(workSchedulePresets).where(eq(workSchedulePresets.id, id));
+    return result[0];
+  }
+
+  async createWorkSchedulePreset(insertPreset: InsertWorkSchedulePreset): Promise<WorkSchedulePreset> {
+    const result = await db.insert(workSchedulePresets).values(insertPreset).returning();
+    return result[0];
+  }
+
+  async updateWorkSchedulePreset(id: string, updateData: Partial<InsertWorkSchedulePreset>): Promise<WorkSchedulePreset | undefined> {
+    const result = await db
+      .update(workSchedulePresets)
+      .set(updateData)
+      .where(eq(workSchedulePresets.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteWorkSchedulePreset(id: string): Promise<boolean> {
+    const result = await db.delete(workSchedulePresets).where(eq(workSchedulePresets.id, id)).returning();
     return result.length > 0;
   }
 }
