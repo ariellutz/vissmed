@@ -246,11 +246,11 @@ export default function ConveniosPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-white border border-green-200 rounded-2xl p-6 shadow-sm"
+              className="bg-white border border-[#17a2b8]/20 rounded-2xl p-6 shadow-sm"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                  <Check className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
+                  <Check className="w-6 h-6 text-[#17a2b8]" />
                 </div>
                 <div>
                   <p className="text-gray-500 text-sm">Ativos</p>
@@ -265,11 +265,11 @@ export default function ConveniosPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm"
+              className="bg-white border border-[#17a2b8]/20 rounded-2xl p-6 shadow-sm"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                  <X className="w-6 h-6 text-gray-500" />
+                <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
+                  <X className="w-6 h-6 text-[#17a2b8]" />
                 </div>
                 <div>
                   <p className="text-gray-500 text-sm">Inativos</p>
