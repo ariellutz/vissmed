@@ -586,33 +586,35 @@ function TeamMemberDialog({
                 
                 <div className="flex items-center gap-4">
                   {/* Avatar Preview or Camera */}
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center">
-                    {showCamera ? (
-                      <video
-                        ref={videoRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className="w-full h-full object-cover"
-                      />
-                    ) : formData.avatar ? (
-                      <>
+                  <div className="flex items-center gap-2">
+                    <div className="w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center">
+                      {showCamera ? (
+                        <video
+                          ref={videoRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="w-full h-full object-cover"
+                        />
+                      ) : formData.avatar ? (
                         <img 
                           src={formData.avatar} 
                           alt="Preview" 
                           className="w-full h-full object-cover"
                         />
-                        <button
-                          type="button"
-                          onClick={removeAvatar}
-                          className="absolute top-1 right-1 w-6 h-6 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors"
-                          data-testid="button-remove-avatar"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </>
-                    ) : (
-                      <UserCircle className="h-12 w-12 text-slate-300" />
+                      ) : (
+                        <UserCircle className="h-12 w-12 text-slate-300" />
+                      )}
+                    </div>
+                    {formData.avatar && !showCamera && (
+                      <button
+                        type="button"
+                        onClick={removeAvatar}
+                        className="w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors"
+                        data-testid="button-remove-avatar"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
                     )}
                   </div>
                   
