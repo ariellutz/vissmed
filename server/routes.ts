@@ -58,10 +58,26 @@ export async function registerRoutes(
   // PATCH /api/appointments/:id - Update appointment
   app.patch("/api/appointments/:id", async (req, res) => {
     try {
+      // Get original appointment to check if status is changing to cancelled
+      const originalAppointment = await storage.getAppointment(req.params.id);
+      if (!originalAppointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+
       const appointment = await storage.updateAppointment(req.params.id, req.body);
       if (!appointment) {
         return res.status(404).json({ error: "Appointment not found" });
       }
+      
+      // If appointment was cancelled, check for waiting list entries
+      if (req.body.status === 'cancelled' && originalAppointment.status !== 'cancelled') {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointment.doctor);
+        if (doctor) {
+          await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+        }
+      }
+      
       res.json(appointment);
     } catch (error) {
       console.error("Error updating appointment:", error);
@@ -72,10 +88,26 @@ export async function registerRoutes(
   // DELETE /api/appointments/:id - Delete appointment
   app.delete("/api/appointments/:id", async (req, res) => {
     try {
+      // Get the appointment before deleting to trigger waitlist notifications
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+      
       const success = await storage.deleteAppointment(req.params.id);
       if (!success) {
         return res.status(404).json({ error: "Appointment not found" });
       }
+      
+      // Check for waiting list entries that could take this slot
+      if (appointment.status !== 'cancelled' && appointment.status !== 'completed') {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointment.doctor);
+        if (doctor) {
+          await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+        }
+      }
+      
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting appointment:", error);
