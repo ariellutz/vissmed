@@ -1081,6 +1081,7 @@ function DeleteConfirmDialog({
 export default function EquipePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showInactive, setShowInactive] = useState(false);
+  const [statsExpanded, setStatsExpanded] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<TeamMember | undefined>();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -1255,8 +1256,25 @@ export default function EquipePage() {
           </div>
         </div>
 
-        <div className="p-3 md:p-6 border-b border-border bg-white">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
+        {/* Stats Section - Desktop always visible, Mobile collapsible */}
+        <div className="border-b border-border bg-white">
+          {/* Mobile: Collapsible header */}
+          <button 
+            className="md:hidden flex items-center justify-between w-full px-3 py-2 text-left"
+            onClick={() => setStatsExpanded(!statsExpanded)}
+          >
+            <span className="text-xs font-medium text-slate-600">Estatísticas</span>
+            <ChevronDown className={cn(
+              "h-4 w-4 text-slate-400 transition-transform",
+              statsExpanded && "rotate-180"
+            )} />
+          </button>
+          
+          {/* Stats grid - always visible on desktop, toggle on mobile */}
+          <div className={cn(
+            "p-3 md:p-6 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4",
+            !statsExpanded && "hidden md:grid"
+          )}>
             <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
               <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
                 <Users className="h-3.5 w-3.5 md:h-4 md:w-4" />
