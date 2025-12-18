@@ -1025,7 +1025,7 @@ function NewAppointmentDialog({
                     </div>
                     <div>
                       <p className="font-medium text-slate-800">
-                        {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd 'de' MMMM, yyyy", { locale: ptBR }) : 'Selecione a data'}
+                        {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR }) : 'Selecione a data'}
                       </p>
                       <p className="text-sm text-slate-500">
                         {formData.time ? `${formData.time}Hrs` : 'Selecione o horário'}
@@ -1051,12 +1051,37 @@ function NewAppointmentDialog({
                 <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                   <div className="space-y-2">
                     <Label>Data</Label>
-                    <Input
-                      type="date"
-                      value={slotPickerDate}
-                      onChange={(e) => setSlotPickerDate(e.target.value)}
-                      className="rounded-xl"
-                    />
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          const currentDate = new Date(slotPickerDate + 'T12:00:00');
+                          currentDate.setDate(currentDate.getDate() - 1);
+                          setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                        }}
+                        className="rounded-full h-10 w-10 shrink-0"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <div className="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium">
+                        {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          const currentDate = new Date(slotPickerDate + 'T12:00:00');
+                          currentDate.setDate(currentDate.getDate() + 1);
+                          setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                        }}
+                        className="rounded-full h-10 w-10 shrink-0"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                   
                   {isLoadingAvailability ? (
@@ -1123,7 +1148,7 @@ function NewAppointmentDialog({
                                 )}
                                 data-testid={`slot-${slot.time}`}
                               >
-                                {slot.time}
+                                {slot.time}Hrs
                               </button>
                             ))}
                           </div>
@@ -1139,7 +1164,7 @@ function NewAppointmentDialog({
                                 key={slot.time}
                                 className="p-2 rounded-lg border border-slate-100 bg-slate-50 text-sm text-slate-400 text-center"
                               >
-                                {slot.time}
+                                {slot.time}Hrs
                               </div>
                             ))}
                           </div>
