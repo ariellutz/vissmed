@@ -26,7 +26,7 @@ export const appointments = pgTable("appointments", {
   time: text("time").notNull(), // HH:mm
   duration: integer("duration").notNull().default(30),
   type: text("type").notNull(), // consultation, exam, follow-up, emergency
-  status: text("status").notNull().default('scheduled'), // scheduled, confirmed-paid, checkin, in-progress, completed, cancelled, no-show
+  status: text("status").notNull().default('scheduled'), // scheduled, confirmed, paid, checkin, in-progress, completed, cancelled, no-show
   notes: text("notes"),
   doctor: text("doctor").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
