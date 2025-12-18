@@ -1750,6 +1750,8 @@ export default function AgendaPage() {
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistFilterDoctor, setWaitlistFilterDoctor] = useState<string>('all');
   const [waitlistFilterSpecialty, setWaitlistFilterSpecialty] = useState<string>('all');
+  const [deleteWaitlistConfirmId, setDeleteWaitlistConfirmId] = useState<string | null>(null);
+  const [deleteWaitlistConfirmName, setDeleteWaitlistConfirmName] = useState<string>('');
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -2614,7 +2616,10 @@ export default function AgendaPage() {
                             </svg>
                           </a>
                           <button
-                            onClick={() => deleteWaitlistMutation.mutate(entry.id)}
+                            onClick={() => {
+                              setDeleteWaitlistConfirmId(entry.id);
+                              setDeleteWaitlistConfirmName(entry.patientName);
+                            }}
                             className="w-9 h-9 hover:bg-red-100 text-slate-400 hover:text-red-500 rounded-full flex items-center justify-center transition-colors"
                             data-testid={`button-delete-waitlist-${entry.id}`}
                           >
@@ -2630,6 +2635,46 @@ export default function AgendaPage() {
             <DialogFooter className="px-6 py-4 border-t shrink-0">
               <Button variant="outline" onClick={() => setWaitlistModalOpen(false)} className="rounded-full">
                 Fechar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!deleteWaitlistConfirmId} onOpenChange={(open) => !open && setDeleteWaitlistConfirmId(null)}>
+          <DialogContent className="max-w-md p-0">
+            <DialogHeader className="px-6 py-4 border-b">
+              <DialogTitle className="flex items-center gap-2 text-red-600">
+                <Trash2 className="h-5 w-5" />
+                Confirmar Exclusão
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-6">
+              <p className="text-slate-600">
+                Tem certeza que deseja remover <strong>{deleteWaitlistConfirmName}</strong> da lista de espera?
+              </p>
+              <p className="text-sm text-slate-400 mt-2">
+                Esta ação não pode ser desfeita.
+              </p>
+            </div>
+            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
+              <Button 
+                variant="outline" 
+                onClick={() => setDeleteWaitlistConfirmId(null)} 
+                className="rounded-full"
+              >
+                Cancelar
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (deleteWaitlistConfirmId) {
+                    deleteWaitlistMutation.mutate(deleteWaitlistConfirmId);
+                    setDeleteWaitlistConfirmId(null);
+                  }
+                }}
+                className="bg-red-500 hover:bg-red-600 text-white rounded-full"
+                data-testid="button-confirm-delete-waitlist"
+              >
+                Excluir
               </Button>
             </DialogFooter>
           </DialogContent>
