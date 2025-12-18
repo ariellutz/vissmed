@@ -363,16 +363,16 @@ function TeamMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] rounded-3xl p-0 flex flex-col max-h-[90vh] overflow-hidden [&>button]:hidden">
-        <DialogHeader className="p-6 pb-4 shrink-0 border-b border-slate-100 bg-white sticky top-0 z-10">
-          <DialogTitle className="flex items-center gap-2">
-            <UserCircle className="h-5 w-5 text-[#17a2b8]" />
-            {member ? 'Editar Profissional' : 'Novo Profissional'}
-          </DialogTitle>
-        </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <ScrollArea className="flex-1 px-6 py-4">
+      <DialogContent className="sm:max-w-[600px] rounded-3xl p-0 flex flex-col max-h-[90vh] [&>button]:hidden">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="p-6 pb-4 shrink-0 border-b border-slate-100">
+            <DialogTitle className="flex items-center gap-2">
+              <UserCircle className="h-5 w-5 text-[#17a2b8]" />
+              {member ? 'Editar Profissional' : 'Novo Profissional'}
+            </DialogTitle>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto px-6 py-4">
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
@@ -625,9 +625,9 @@ function TeamMemberDialog({
                 />
               </div>
             </div>
-          </ScrollArea>
+          </div>
 
-          <DialogFooter className="p-4 border-t border-slate-100 shrink-0 grid grid-cols-2 gap-3 bg-white sticky bottom-0 z-10">
+          <div className="p-4 border-t border-slate-100 shrink-0 grid grid-cols-2 gap-3">
             <DialogClose asChild>
               <Button type="button" variant="outline" className="rounded-full w-full">
                 Cancelar
@@ -641,7 +641,7 @@ function TeamMemberDialog({
             >
               {isPending ? 'Salvando...' : (member ? 'Salvar Alterações' : 'Cadastrar')}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
