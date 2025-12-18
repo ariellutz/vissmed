@@ -2498,7 +2498,7 @@ export default function AgendaPage() {
                 Lista de Espera
                 {activeWaitlist.length > 0 && (
                   <span className="text-sm font-normal text-slate-500">
-                    ({filteredWaitlist.length}/{activeWaitlist.length} aguardando)
+                    ({activeWaitlist.length})
                   </span>
                 )}
               </DialogTitle>
