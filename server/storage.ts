@@ -117,11 +117,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async markNoShowAppointments(minutesOverdue: number): Promise<number> {
+    // Use Brazil timezone (UTC-3) for consistent date/time comparison
     const now = new Date();
-    const cutoffTime = new Date(now.getTime() - minutesOverdue * 60 * 1000);
-    const cutoffDate = cutoffTime.toISOString().split('T')[0];
-    const cutoffHour = cutoffTime.getHours().toString().padStart(2, '0') + ':' + 
-                       cutoffTime.getMinutes().toString().padStart(2, '0');
+    const brazilOffset = -3 * 60; // UTC-3 in minutes
+    const localNow = new Date(now.getTime() + (brazilOffset - now.getTimezoneOffset()) * 60 * 1000);
+    const cutoffTime = new Date(localNow.getTime() - minutesOverdue * 60 * 1000);
+    
+    const year = cutoffTime.getFullYear();
+    const month = String(cutoffTime.getMonth() + 1).padStart(2, '0');
+    const day = String(cutoffTime.getDate()).padStart(2, '0');
+    const hours = String(cutoffTime.getHours()).padStart(2, '0');
+    const minutes = String(cutoffTime.getMinutes()).padStart(2, '0');
+    
+    const cutoffDate = `${year}-${month}-${day}`;
+    const cutoffHour = `${hours}:${minutes}`;
 
     const result = await db
       .update(appointments)
