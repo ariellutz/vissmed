@@ -33,7 +33,10 @@ import {
   Building2,
   X,
   Check,
-  AlertTriangle
+  AlertTriangle,
+  Camera,
+  Upload,
+  ImageIcon
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -103,6 +106,7 @@ interface TeamMemberFormData {
   workHoursStart: string;
   workHoursEnd: string;
   notes: string;
+  avatar: string;
 }
 
 const initialFormData: TeamMemberFormData = {
@@ -119,6 +123,7 @@ const initialFormData: TeamMemberFormData = {
   workHoursStart: "08:00",
   workHoursEnd: "18:00",
   notes: "",
+  avatar: "",
 };
 
 function TeamMemberCard({ 
@@ -157,10 +162,13 @@ function TeamMemberCard({
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <div 
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg"
-              style={{ backgroundColor: member.color || '#17a2b8' }}
-            >
-              {member.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+              className="w-14 h-14 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg overflow-hidden"
+              style={{ backgroundColor: member.color || '#17a2b8' }}>
+              {member.avatar ? (
+                <img src={member.avatar} alt={member.name} className="w-full h-full object-cover" />
+              ) : (
+                member.name.split(' ').slice(0, 2).map(n => n[0]).join('')
+              )}
             </div>
             <div>
               <h3 className="font-bold text-slate-900 text-lg leading-tight">{member.name}</h3>
@@ -317,16 +325,81 @@ function TeamMemberDialog({
       workHoursStart: m.workHoursStart || "08:00",
       workHoursEnd: m.workHoursEnd || "18:00",
       notes: m.notes || "",
+      avatar: m.avatar || "",
     };
   };
 
   const [formData, setFormData] = useState<TeamMemberFormData>(getFormDataFromMember(member));
+  const [showCamera, setShowCamera] = useState(false);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const streamRef = React.useRef<MediaStream | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (open) {
       setFormData(getFormDataFromMember(member));
+      setShowCamera(false);
     }
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
+    };
   }, [open, member]);
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } 
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      setShowCamera(true);
+    } catch (err) {
+      console.error('Error accessing camera:', err);
+    }
+  };
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    setShowCamera(false);
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current) {
+      const canvas = document.createElement('canvas');
+      canvas.width = videoRef.current.videoWidth;
+      canvas.height = videoRef.current.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(videoRef.current, 0, 0);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        setFormData(prev => ({ ...prev, avatar: dataUrl }));
+        stopCamera();
+      }
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, avatar: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeAvatar = () => {
+    setFormData(prev => ({ ...prev, avatar: "" }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -344,6 +417,7 @@ function TeamMemberDialog({
       workHoursStart: formData.workHoursStart,
       workHoursEnd: formData.workHoursEnd,
       notes: formData.notes || null,
+      avatar: formData.avatar || null,
     });
   };
 
@@ -374,6 +448,106 @@ function TeamMemberDialog({
           
           <div className="flex-1 overflow-y-auto px-6 py-4">
             <div className="space-y-5">
+              {/* Photo Upload Section */}
+              <div className="border-b border-slate-100 pb-5">
+                <Label className="text-slate-700 text-sm font-medium mb-3 block flex items-center gap-2">
+                  <ImageIcon className="h-4 w-4 text-[#17a2b8]" />
+                  Foto de Perfil
+                </Label>
+                
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  data-testid="input-avatar-file"
+                />
+                
+                <div className="flex items-center gap-4">
+                  {/* Avatar Preview or Camera */}
+                  <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center">
+                    {showCamera ? (
+                      <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full h-full object-cover"
+                      />
+                    ) : formData.avatar ? (
+                      <>
+                        <img 
+                          src={formData.avatar} 
+                          alt="Preview" 
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={removeAvatar}
+                          className="absolute top-1 right-1 w-6 h-6 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors"
+                          data-testid="button-remove-avatar"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </>
+                    ) : (
+                      <UserCircle className="h-12 w-12 text-slate-300" />
+                    )}
+                  </div>
+                  
+                  {/* Action Buttons */}
+                  <div className="flex flex-col gap-2">
+                    {showCamera ? (
+                      <>
+                        <Button
+                          type="button"
+                          onClick={capturePhoto}
+                          className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 px-4 text-sm"
+                          data-testid="button-capture-photo"
+                        >
+                          <Check className="h-4 w-4 mr-1.5" />
+                          Capturar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={stopCamera}
+                          className="rounded-full h-9 px-4 text-sm"
+                          data-testid="button-cancel-camera"
+                        >
+                          <X className="h-4 w-4 mr-1.5" />
+                          Cancelar
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="rounded-full h-9 px-4 text-sm"
+                          data-testid="button-upload-photo"
+                        >
+                          <Upload className="h-4 w-4 mr-1.5" />
+                          Enviar Foto
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={startCamera}
+                          className="rounded-full h-9 px-4 text-sm"
+                          data-testid="button-open-camera"
+                        >
+                          <Camera className="h-4 w-4 mr-1.5" />
+                          Tirar Foto
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <Label htmlFor="name" className="text-slate-700 text-sm font-medium mb-1.5 block">
