@@ -1909,6 +1909,22 @@ export default function AgendaPage() {
     },
   });
 
+  const deleteWaitlistMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/waitlist/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) throw new Error('Failed to delete waitlist entry');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['waitlist'] });
+      toast({ title: "Sucesso!", description: "Paciente removido da lista de espera!" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao remover da lista de espera", variant: "destructive" });
+    },
+  });
+
   const hours = Array.from({ length: 24 }, (_, i) => {
     return `${i.toString().padStart(2, '0')}:00`;
   });
@@ -2585,15 +2601,24 @@ export default function AgendaPage() {
                             </div>
                           </div>
                         </div>
-                        <a
-                          href={`https://wa.me/55${entry.contactPhone.replace(/\D/g, '')}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="shrink-0 w-9 h-9 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center transition-colors"
-                          data-testid={`button-whatsapp-waitlist-${entry.id}`}
-                        >
-                          <MessageCircle className="h-4 w-4" />
-                        </a>
+                        <div className="flex flex-col gap-2 shrink-0">
+                          <a
+                            href={`https://wa.me/55${entry.contactPhone.replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-9 h-9 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center transition-colors"
+                            data-testid={`button-whatsapp-waitlist-${entry.id}`}
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                          </a>
+                          <button
+                            onClick={() => deleteWaitlistMutation.mutate(entry.id)}
+                            className="w-9 h-9 bg-red-100 hover:bg-red-500 text-red-500 hover:text-white rounded-full flex items-center justify-center transition-colors"
+                            data-testid={`button-delete-waitlist-${entry.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
