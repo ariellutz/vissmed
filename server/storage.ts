@@ -6,8 +6,11 @@ import {
   type InsertUser, 
   type Appointment, 
   type InsertAppointment,
+  type TeamMember,
+  type InsertTeamMember,
   users,
-  appointments 
+  appointments,
+  teamMembers
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -30,6 +33,13 @@ export interface IStorage {
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
   deleteAppointment(id: string): Promise<boolean>;
+
+  // Team member methods
+  getTeamMembers(activeOnly?: boolean): Promise<TeamMember[]>;
+  getTeamMember(id: string): Promise<TeamMember | undefined>;
+  createTeamMember(member: InsertTeamMember): Promise<TeamMember>;
+  updateTeamMember(id: string, member: Partial<InsertTeamMember>): Promise<TeamMember | undefined>;
+  deleteTeamMember(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -92,6 +102,38 @@ export class DatabaseStorage implements IStorage {
 
   async deleteAppointment(id: string): Promise<boolean> {
     const result = await db.delete(appointments).where(eq(appointments.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Team member methods
+  async getTeamMembers(activeOnly?: boolean): Promise<TeamMember[]> {
+    if (activeOnly) {
+      return await db.select().from(teamMembers).where(eq(teamMembers.isActive, true));
+    }
+    return await db.select().from(teamMembers);
+  }
+
+  async getTeamMember(id: string): Promise<TeamMember | undefined> {
+    const result = await db.select().from(teamMembers).where(eq(teamMembers.id, id));
+    return result[0];
+  }
+
+  async createTeamMember(insertMember: InsertTeamMember): Promise<TeamMember> {
+    const result = await db.insert(teamMembers).values(insertMember).returning();
+    return result[0];
+  }
+
+  async updateTeamMember(id: string, updateData: Partial<InsertTeamMember>): Promise<TeamMember | undefined> {
+    const result = await db
+      .update(teamMembers)
+      .set(updateData)
+      .where(eq(teamMembers.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteTeamMember(id: string): Promise<boolean> {
+    const result = await db.delete(teamMembers).where(eq(teamMembers.id, id)).returning();
     return result.length > 0;
   }
 }
