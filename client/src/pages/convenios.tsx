@@ -211,9 +211,6 @@ export default function ConveniosPage() {
                 <ShieldCheck className="w-8 h-8 text-[#17a2b8]" />
                 Convênios
               </h1>
-              <p className="text-gray-500 mt-1">
-                Gerencie os convênios e planos de saúde da clínica
-              </p>
             </div>
             
             <Button
