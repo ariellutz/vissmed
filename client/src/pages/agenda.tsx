@@ -2886,11 +2886,11 @@ _Clínica Vissmed_`;
                 </div>
               )}
             </div>
-            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
+            <DialogFooter className={cn("gap-3 px-6 py-4 border-t", availabilityModal.availableSlot ? "grid grid-cols-2" : "")}>
               <Button 
                 variant="outline" 
                 onClick={() => setAvailabilityModal({ open: false, entry: null, availableSlot: null, noAvailability: false })} 
-                className="rounded-full"
+                className={cn("rounded-full", !availabilityModal.availableSlot && "w-full")}
               >
                 Fechar
               </Button>
