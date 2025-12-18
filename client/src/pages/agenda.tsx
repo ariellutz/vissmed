@@ -452,13 +452,14 @@ function AppointmentCard({
                         />
                       </div>
                       {tempReceivedAmount && parseFloat(tempReceivedAmount) > parseFloat(tempPaymentAmount || '0') && (
-                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-amber-700">Troco</span>
-                            <span className="text-lg font-bold text-amber-700">
-                              R$ {(parseFloat(tempReceivedAmount) - parseFloat(tempPaymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                            </span>
-                          </div>
+                        <div className="space-y-2">
+                          <Label>Troco (R$)</Label>
+                          <Input
+                            type="text"
+                            value={(parseFloat(tempReceivedAmount) - parseFloat(tempPaymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            readOnly
+                            className="text-lg font-semibold bg-slate-50"
+                          />
                         </div>
                       )}
                     </>
