@@ -1306,21 +1306,49 @@ function NewAppointmentDialog({
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label className="text-xs text-slate-500">A partir de</Label>
-                        <Input
-                          type="time"
-                          value={waitlistPreferredTimeStart}
-                          onChange={(e) => setWaitlistPreferredTimeStart(e.target.value)}
-                          className="rounded-xl"
-                        />
+                        <div className="relative">
+                          <Input
+                            type="text"
+                            value={waitlistPreferredTimeStart ? `${waitlistPreferredTimeStart}Hrs` : ''}
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/[^0-9]/g, '');
+                              if (value.length <= 4) {
+                                const hours = value.slice(0, 2);
+                                const mins = value.slice(2, 4);
+                                if (value.length <= 2) {
+                                  setWaitlistPreferredTimeStart(value);
+                                } else {
+                                  setWaitlistPreferredTimeStart(`${hours}:${mins}`);
+                                }
+                              }
+                            }}
+                            placeholder="00:00Hrs"
+                            className="rounded-xl"
+                          />
+                        </div>
                       </div>
                       <div>
                         <Label className="text-xs text-slate-500">Até</Label>
-                        <Input
-                          type="time"
-                          value={waitlistPreferredTimeEnd}
-                          onChange={(e) => setWaitlistPreferredTimeEnd(e.target.value)}
-                          className="rounded-xl"
-                        />
+                        <div className="relative">
+                          <Input
+                            type="text"
+                            value={waitlistPreferredTimeEnd ? `${waitlistPreferredTimeEnd}Hrs` : ''}
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/[^0-9]/g, '');
+                              if (value.length <= 4) {
+                                const hours = value.slice(0, 2);
+                                const mins = value.slice(2, 4);
+                                if (value.length <= 2) {
+                                  setWaitlistPreferredTimeEnd(value);
+                                } else {
+                                  setWaitlistPreferredTimeEnd(`${hours}:${mins}`);
+                                }
+                              }
+                            }}
+                            placeholder="00:00Hrs"
+                            className="rounded-xl"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
