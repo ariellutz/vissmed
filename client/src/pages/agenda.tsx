@@ -738,6 +738,9 @@ function NewAppointmentDialog({
 
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
   
+  const [specialtyModalOpen, setSpecialtyModalOpen] = useState(false);
+  const [pendingDoctor, setPendingDoctor] = useState<TeamMember | null>(null);
+  
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
     date: format(date, 'yyyy-MM-dd'),
@@ -890,7 +893,12 @@ function NewAppointmentDialog({
                   value={formData.doctor} 
                   onValueChange={(value) => {
                     const doctor = activeTeamMembers.find(d => d.name === value);
-                    setFormData({ ...formData, doctor: value, specialty: doctor?.specialties?.join(', ') || '' });
+                    if (doctor && doctor.specialties && doctor.specialties.length > 1) {
+                      setPendingDoctor(doctor);
+                      setSpecialtyModalOpen(true);
+                    } else {
+                      setFormData({ ...formData, doctor: value, specialty: doctor?.specialties?.[0] || '' });
+                    }
                   }}
                 >
                   <SelectTrigger data-testid="select-doctor">
@@ -906,12 +914,53 @@ function NewAppointmentDialog({
               <div className="space-y-2">
                 <Label>Especialidade</Label>
                 <Input
-                  value={formData.specialty || activeTeamMembers.find(d => d.name === formData.doctor)?.specialties?.join(', ') || ''}
+                  value={formData.specialty || ''}
                   readOnly
                   className="bg-slate-50"
+                  placeholder="Selecione um especialista"
                 />
               </div>
             </div>
+
+            <Dialog open={specialtyModalOpen} onOpenChange={setSpecialtyModalOpen}>
+              <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+                <DialogHeader className="p-6 pb-4 border-b">
+                  <DialogTitle>Selecionar Especialidade</DialogTitle>
+                  <DialogDescription>
+                    {pendingDoctor?.name} possui múltiplas especialidades. Selecione uma:
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="p-4 space-y-2">
+                  {pendingDoctor?.specialties?.map((specialty) => (
+                    <button
+                      key={specialty}
+                      type="button"
+                      onClick={() => {
+                        setFormData({ ...formData, doctor: pendingDoctor.name, specialty });
+                        setSpecialtyModalOpen(false);
+                        setPendingDoctor(null);
+                      }}
+                      className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
+                    >
+                      <span className="font-medium text-slate-800">{specialty}</span>
+                    </button>
+                  ))}
+                </div>
+                <DialogFooter className="p-4 pt-0">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    onClick={() => {
+                      setSpecialtyModalOpen(false);
+                      setPendingDoctor(null);
+                    }}
+                    className="w-full rounded-full"
+                  >
+                    Cancelar
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             <div className="space-y-2">
               <Label>Tipo de Convênio</Label>
