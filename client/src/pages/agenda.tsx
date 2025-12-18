@@ -338,7 +338,7 @@ function AppointmentCard({
           </div>
           <DialogFooter className="grid grid-cols-2 gap-3">
             <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
-            <Button onClick={handleSaveEdit} className="bg-[#00d9f9] hover:bg-[#00c7e0] text-slate-900 rounded-full w-full">Salvar</Button>
+            <Button onClick={handleSaveEdit} className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -457,7 +457,7 @@ function MiniCalendar({
               onClick={() => onDateSelect(day)}
               className={cn(
                 "h-8 w-8 flex items-center justify-center rounded-full cursor-pointer transition-colors text-slate-600 relative",
-                isSelected && "bg-[#00d9f9] text-slate-900 hover:bg-[#00c7e0] shadow-md",
+                isSelected && "bg-[#17a2b8] text-white hover:bg-[#138496] shadow-md",
                 !isSelected && isTodayDate && "ring-2 ring-cyan-300",
                 !isSelected && "hover:bg-slate-100"
               )}
@@ -465,7 +465,7 @@ function MiniCalendar({
             >
               {format(day, 'd')}
               {count > 0 && !isSelected && (
-                <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#00d9f9]" />
+                <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#17a2b8]" />
               )}
             </button>
           );
@@ -661,7 +661,7 @@ function NewAppointmentDialog({
             </Button>
             <Button 
               type="submit" 
-              className="bg-[#00d9f9] hover:bg-[#00c7e0] text-slate-900 rounded-full w-full" 
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full" 
               disabled={createMutation.isPending} 
               data-testid="button-save-appointment"
             >
@@ -839,7 +839,7 @@ export default function AgendaPage() {
            <div className="p-4 space-y-4 overflow-y-auto flex-1">
               <Button 
                 onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
-                className="w-full bg-[#00d9f9] hover:bg-[#00c7e0] text-slate-900 shadow-lg shadow-[#00d9f9]/30 rounded-full h-12 text-base font-semibold"
+                className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white shadow-lg shadow-[#17a2b8]/30 rounded-full h-12 text-base font-semibold"
                 data-testid="button-new-appointment"
               >
                 <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
@@ -918,7 +918,7 @@ export default function AgendaPage() {
                         <span className="font-medium text-slate-900 block">Todos os médicos</span>
                         <span className="text-xs text-slate-400">Mostrar todos os agendamentos</span>
                       </div>
-                      {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-[#00d9f9] ml-auto" />}
+                      {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-[#17a2b8] ml-auto" />}
                     </button>
                     {DOCTORS.filter(doc => 
                       doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
@@ -940,7 +940,7 @@ export default function AgendaPage() {
                           <span className="font-medium text-slate-900 block">{doc.name}</span>
                           <span className="text-xs text-slate-400">{doc.specialty}</span>
                         </div>
-                        {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-[#00d9f9] ml-auto" />}
+                        {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-[#17a2b8] ml-auto" />}
                       </button>
                     ))}
                   </div>
@@ -1067,7 +1067,7 @@ export default function AgendaPage() {
                        </div>
                        <Button 
                          onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
-                         className="md:hidden bg-[#00d9f9] hover:bg-[#00c7e0] text-slate-900 rounded-full h-9 w-9 p-0 shrink-0"
+                         className="md:hidden bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 w-9 p-0 shrink-0"
                          data-testid="button-new-appointment-mobile"
                        >
                          <Plus className="h-5 w-5" />
