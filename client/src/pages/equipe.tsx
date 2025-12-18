@@ -818,9 +818,6 @@ export default function EquipePage() {
                 <Users className="h-6 w-6 text-[#17a2b8]" />
                 Equipe Médica
               </h1>
-              <p className="text-sm text-slate-500 mt-0.5">
-                Gerencie os profissionais da clínica
-              </p>
             </div>
 
             <div className="flex items-center gap-3">
