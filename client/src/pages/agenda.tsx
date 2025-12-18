@@ -1309,7 +1309,7 @@ function NewAppointmentDialog({
                         <div className="relative">
                           <Input
                             type="text"
-                            value={waitlistPreferredTimeStart ? `${waitlistPreferredTimeStart}Hrs` : ''}
+                            value={waitlistPreferredTimeStart || ''}
                             onChange={(e) => {
                               const value = e.target.value.replace(/[^0-9]/g, '');
                               if (value.length <= 4) {
@@ -1322,7 +1322,7 @@ function NewAppointmentDialog({
                                 }
                               }
                             }}
-                            placeholder="00:00Hrs"
+                            placeholder="00:00"
                             className="rounded-xl"
                           />
                         </div>
@@ -1332,7 +1332,7 @@ function NewAppointmentDialog({
                         <div className="relative">
                           <Input
                             type="text"
-                            value={waitlistPreferredTimeEnd ? `${waitlistPreferredTimeEnd}Hrs` : ''}
+                            value={waitlistPreferredTimeEnd || ''}
                             onChange={(e) => {
                               const value = e.target.value.replace(/[^0-9]/g, '');
                               if (value.length <= 4) {
@@ -1345,7 +1345,7 @@ function NewAppointmentDialog({
                                 }
                               }
                             }}
-                            placeholder="00:00Hrs"
+                            placeholder="00:00"
                             className="rounded-xl"
                           />
                         </div>
