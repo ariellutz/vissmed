@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import type { Appointment, TeamMember, Convenio } from "@shared/schema";
+import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification } from "@shared/schema";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
@@ -757,6 +757,12 @@ function NewAppointmentDialog({
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
+  const [slotPickerOpen, setSlotPickerOpen] = useState(false);
+  const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
+  const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
+  const [waitlistContactPhone, setWaitlistContactPhone] = useState('');
+  const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState('08:00');
+  const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('18:00');
   
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
@@ -779,6 +785,22 @@ function NewAppointmentDialog({
       time: defaultTime || prev.time,
     }));
   }, [date, defaultTime]);
+
+  const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
+  
+  const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
+    queryKey: ['availability', selectedDoctor?.id, slotPickerDate],
+    queryFn: async () => {
+      if (!selectedDoctor) return [];
+      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}`);
+      if (!response.ok) throw new Error('Failed to fetch availability');
+      return response.json();
+    },
+    enabled: !!selectedDoctor && slotPickerOpen,
+  });
+
+  const availableSlots = availability.filter(slot => slot.available);
+  const unavailableSlots = availability.filter(slot => !slot.available);
 
   const createMutation = useMutation({
     mutationFn: async (data: AppointmentFormData) => {
@@ -811,6 +833,38 @@ function NewAppointmentDialog({
         notes: '',
       });
       onSuccess();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Erro", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const waitlistMutation = useMutation({
+    mutationFn: async (data: {
+      patientName: string;
+      contactPhone: string;
+      doctorId: string;
+      doctorName: string;
+      specialty?: string;
+      preferredDates: string[];
+      preferredTimeStart: string;
+      preferredTimeEnd: string;
+    }) => {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, status: 'waiting' }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to add to waitlist');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Sucesso!", description: "Paciente adicionado à lista de espera!" });
+      setWaitlistModalOpen(false);
+      setWaitlistContactPhone('');
     },
     onError: (error: Error) => {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
@@ -931,30 +985,284 @@ function NewAppointmentDialog({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="date">Data *</Label>
-                <Input
-                  id="date"
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  required
-                  data-testid="input-date"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="time">Horário *</Label>
-                <Input
-                  id="time"
-                  type="time"
-                  value={formData.time}
-                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                  required
-                  data-testid="input-time"
-                />
-              </div>
+            <div className="space-y-2">
+              <Label>Data e Horário *</Label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!formData.doctor) {
+                    toast({ title: "Atenção", description: "Selecione um especialista primeiro", variant: "destructive" });
+                    return;
+                  }
+                  setSlotPickerDate(formData.date);
+                  setSlotPickerOpen(true);
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors text-left"
+                data-testid="button-open-slot-picker"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-[#17a2b8]/10">
+                    <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-slate-800">
+                      {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd 'de' MMMM, yyyy", { locale: ptBR }) : 'Selecione a data'}
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      {formData.time ? `${formData.time}Hrs` : 'Selecione o horário'}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-5 w-5 text-slate-400" />
+              </button>
             </div>
+
+            <Dialog open={slotPickerOpen} onOpenChange={setSlotPickerOpen}>
+              <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                  <DialogTitle className="flex items-center gap-2">
+                    <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+                    Selecionar Horário
+                  </DialogTitle>
+                  <p className="text-sm text-slate-500 mt-1">
+                    {selectedDoctor?.name} - {formData.specialty}
+                  </p>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                  <div className="space-y-2">
+                    <Label>Data</Label>
+                    <Input
+                      type="date"
+                      value={slotPickerDate}
+                      onChange={(e) => setSlotPickerDate(e.target.value)}
+                      className="rounded-xl"
+                    />
+                  </div>
+                  
+                  {isLoadingAvailability ? (
+                    <div className="flex items-center justify-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#17a2b8]"></div>
+                    </div>
+                  ) : availability.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Clock className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+                      <p className="text-slate-500">Nenhum horário disponível para esta data</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setSlotPickerOpen(false);
+                          setWaitlistModalOpen(true);
+                        }}
+                        className="mt-4 rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                      >
+                        <Users className="h-4 w-4 mr-2" />
+                        Entrar na Lista de Espera
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="space-y-2">
+                        <Label className="flex items-center justify-between">
+                          <span>Horários Disponíveis</span>
+                          <span className="text-xs text-green-600 font-normal">{availableSlots.length} disponíveis</span>
+                        </Label>
+                        {availableSlots.length === 0 ? (
+                          <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
+                            <AlertCircle className="h-8 w-8 text-amber-500 mx-auto mb-2" />
+                            <p className="text-sm text-amber-700 font-medium">Todos os horários estão ocupados</p>
+                            <p className="text-xs text-amber-600 mt-1">Entre na lista de espera para ser notificado</p>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => {
+                                setSlotPickerOpen(false);
+                                setWaitlistModalOpen(true);
+                              }}
+                              className="mt-3 rounded-full border-amber-500 text-amber-600 hover:bg-amber-50"
+                            >
+                              <Users className="h-4 w-4 mr-2" />
+                              Lista de Espera
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-4 gap-2">
+                            {availableSlots.map((slot) => (
+                              <button
+                                key={slot.time}
+                                type="button"
+                                onClick={() => {
+                                  setFormData({ ...formData, date: slotPickerDate, time: slot.time });
+                                  setSlotPickerOpen(false);
+                                }}
+                                className={cn(
+                                  "p-2 rounded-lg border-2 text-sm font-medium transition-all",
+                                  formData.date === slotPickerDate && formData.time === slot.time
+                                    ? "border-[#17a2b8] bg-[#17a2b8] text-white"
+                                    : "border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 text-slate-700"
+                                )}
+                                data-testid={`slot-${slot.time}`}
+                              >
+                                {slot.time}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      
+                      {unavailableSlots.length > 0 && (
+                        <div className="space-y-2">
+                          <Label className="text-slate-400 text-sm">Horários Ocupados</Label>
+                          <div className="grid grid-cols-4 gap-2">
+                            {unavailableSlots.map((slot) => (
+                              <div
+                                key={slot.time}
+                                className="p-2 rounded-lg border border-slate-100 bg-slate-50 text-sm text-slate-400 text-center"
+                              >
+                                {slot.time}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div className="pt-2 border-t">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setSlotPickerOpen(false);
+                            setWaitlistModalOpen(true);
+                          }}
+                          className="w-full text-slate-600 hover:text-[#17a2b8] hover:bg-[#17a2b8]/5"
+                        >
+                          <Users className="h-4 w-4 mr-2" />
+                          Prefere outro horário? Entre na lista de espera
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <DialogFooter className="px-6 py-4 border-t shrink-0">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    onClick={() => setSlotPickerOpen(false)}
+                    className="w-full rounded-full"
+                  >
+                    Fechar
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
+              <DialogContent className="sm:max-w-[450px] max-h-[85vh] flex flex-col p-0">
+                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                  <DialogTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-[#17a2b8]" />
+                    Lista de Espera
+                  </DialogTitle>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Você será notificado quando um horário estiver disponível
+                  </p>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                  <div className="p-3 bg-cyan-50 rounded-xl border border-cyan-200">
+                    <div className="flex items-start gap-3">
+                      <Stethoscope className="h-5 w-5 text-[#17a2b8] mt-0.5" />
+                      <div>
+                        <p className="font-medium text-slate-800">{selectedDoctor?.name}</p>
+                        <p className="text-sm text-slate-600">{formData.specialty}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Nome do Paciente *</Label>
+                    <Input
+                      value={formData.patientName}
+                      onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
+                      placeholder="Nome do paciente"
+                      className="rounded-xl"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Telefone para Contato (WhatsApp) *</Label>
+                    <Input
+                      value={waitlistContactPhone}
+                      onChange={(e) => setWaitlistContactPhone(e.target.value)}
+                      placeholder="(00) 00000-0000"
+                      className="rounded-xl"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Horário de Preferência</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label className="text-xs text-slate-500">A partir de</Label>
+                        <Input
+                          type="time"
+                          value={waitlistPreferredTimeStart}
+                          onChange={(e) => setWaitlistPreferredTimeStart(e.target.value)}
+                          className="rounded-xl"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500">Até</Label>
+                        <Input
+                          type="time"
+                          value={waitlistPreferredTimeEnd}
+                          onChange={(e) => setWaitlistPreferredTimeEnd(e.target.value)}
+                          className="rounded-xl"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    onClick={() => setWaitlistModalOpen(false)}
+                    className="rounded-full w-full"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button 
+                    type="button"
+                    onClick={() => {
+                      if (!formData.patientName.trim()) {
+                        toast({ title: "Erro", description: "Nome do paciente é obrigatório", variant: "destructive" });
+                        return;
+                      }
+                      if (!waitlistContactPhone.trim()) {
+                        toast({ title: "Erro", description: "Telefone é obrigatório", variant: "destructive" });
+                        return;
+                      }
+                      if (!selectedDoctor) return;
+                      
+                      waitlistMutation.mutate({
+                        patientName: formData.patientName,
+                        contactPhone: waitlistContactPhone,
+                        doctorId: selectedDoctor.id,
+                        doctorName: selectedDoctor.name,
+                        specialty: formData.specialty || undefined,
+                        preferredDates: [slotPickerDate],
+                        preferredTimeStart: waitlistPreferredTimeStart,
+                        preferredTimeEnd: waitlistPreferredTimeEnd,
+                      });
+                    }}
+                    disabled={waitlistMutation.isPending}
+                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                  >
+                    {waitlistMutation.isPending ? 'Salvando...' : 'Adicionar à Lista'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
