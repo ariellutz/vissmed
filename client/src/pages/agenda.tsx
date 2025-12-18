@@ -345,7 +345,7 @@ function AppointmentCard({
             </div>
 
             <div className="space-y-2">
-              <Label>Status</Label>
+              <Label>Status do Agendamento</Label>
               <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
                 <SelectTrigger>
                   <SelectValue />
