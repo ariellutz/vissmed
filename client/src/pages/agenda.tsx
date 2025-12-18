@@ -148,11 +148,13 @@ function AppointmentCard({
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
+        onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative flex flex-col p-3 rounded-xl border border-l-4 transition-all hover:shadow-md bg-white mb-2",
+          "group relative flex flex-col p-3 rounded-xl border border-l-4 transition-all hover:shadow-md bg-white mb-2 cursor-pointer",
           status.bg,
           status.borderColor
         )}
+        data-testid={`card-appointment-${appointment.id}`}
       >
         <div className="flex justify-between items-start mb-2">
           <div className="flex items-center gap-2">
@@ -162,7 +164,7 @@ function AppointmentCard({
             </Badge>
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
               <Button variant="ghost" size="icon" className="h-6 w-6" data-testid={`button-menu-${appointment.id}`}>
                 <MoreHorizontal className="h-4 w-4 text-slate-400" />
               </Button>
