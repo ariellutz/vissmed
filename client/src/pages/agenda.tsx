@@ -369,7 +369,10 @@ function AppointmentCard({
             </div>
 
             <div className="space-y-2">
-              <Label>Status do Agendamento</Label>
+              <Label className="flex items-center gap-2">
+                <CalendarIcon className="h-4 w-4" />
+                Status do Agendamento
+              </Label>
               <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
                 <SelectTrigger>
                   <SelectValue />
