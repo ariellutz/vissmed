@@ -761,8 +761,8 @@ function NewAppointmentDialog({
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistContactPhone, setWaitlistContactPhone] = useState('');
-  const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState('08:00');
-  const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('18:00');
+  const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState('');
+  const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('');
   
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
