@@ -802,6 +802,27 @@ function NewAppointmentDialog({
   const availableSlots = availability.filter(slot => slot.available);
   const unavailableSlots = availability.filter(slot => !slot.available);
 
+  // Auto-select first available slot based on current local time when picker opens
+  React.useEffect(() => {
+    if (slotPickerOpen && availableSlots.length > 0 && !isLoadingAvailability) {
+      const now = new Date();
+      const currentTime = format(now, 'HH:mm');
+      const isToday = slotPickerDate === format(now, 'yyyy-MM-dd');
+      
+      // Find first available slot (if today, must be after current time)
+      const firstAvailable = availableSlots.find(slot => 
+        !isToday || slot.time > currentTime
+      );
+      
+      if (firstAvailable) {
+        setFormData(prev => ({ ...prev, date: slotPickerDate, time: firstAvailable.time }));
+      } else if (availableSlots.length > 0) {
+        // If today and all slots are past, select first available anyway
+        setFormData(prev => ({ ...prev, date: slotPickerDate, time: availableSlots[0].time }));
+      }
+    }
+  }, [slotPickerOpen, availableSlots.length, isLoadingAvailability, slotPickerDate]);
+
   const createMutation = useMutation({
     mutationFn: async (data: AppointmentFormData) => {
       const response = await fetch('/api/appointments', {
@@ -985,37 +1006,36 @@ function NewAppointmentDialog({
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Data e Horário *</Label>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!formData.doctor) {
-                    toast({ title: "Atenção", description: "Selecione um especialista primeiro", variant: "destructive" });
-                    return;
-                  }
-                  setSlotPickerDate(formData.date);
-                  setSlotPickerOpen(true);
-                }}
-                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors text-left"
-                data-testid="button-open-slot-picker"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-[#17a2b8]/10">
-                    <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+            {formData.doctor && (
+              <div className="space-y-2">
+                <Label>Data e Horário *</Label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const today = format(new Date(), 'yyyy-MM-dd');
+                    setSlotPickerDate(today);
+                    setSlotPickerOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors text-left"
+                  data-testid="button-open-slot-picker"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-[#17a2b8]/10">
+                      <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-slate-800">
+                        {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd 'de' MMMM, yyyy", { locale: ptBR }) : 'Selecione a data'}
+                      </p>
+                      <p className="text-sm text-slate-500">
+                        {formData.time ? `${formData.time}Hrs` : 'Selecione o horário'}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-slate-800">
-                      {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd 'de' MMMM, yyyy", { locale: ptBR }) : 'Selecione a data'}
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      {formData.time ? `${formData.time}Hrs` : 'Selecione o horário'}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight className="h-5 w-5 text-slate-400" />
-              </button>
-            </div>
+                  <ChevronRight className="h-5 w-5 text-slate-400" />
+                </button>
+              </div>
+            )}
 
             <Dialog open={slotPickerOpen} onOpenChange={setSlotPickerOpen}>
               <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
