@@ -9,6 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { TeamMember, InsertTeamMember, WorkSchedulePreset } from "@shared/schema";
@@ -37,7 +39,8 @@ import {
   Upload,
   ImageIcon,
   Save,
-  FolderOpen
+  FolderOpen,
+  ChevronDown
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -686,34 +689,73 @@ function TeamMemberDialog({
                 </div>
 
                 <div className="col-span-2">
-                  <Label className="text-slate-700 text-sm font-medium mb-2 block">
+                  <Label className="text-slate-700 text-sm font-medium mb-1.5 block">
                     Especialidades *
                   </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {SPECIALTIES.map(spec => (
-                      <button
-                        key={spec}
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
                         type="button"
-                        onClick={() => {
-                          setFormData(prev => ({
-                            ...prev,
-                            specialties: prev.specialties.includes(spec)
-                              ? prev.specialties.filter(s => s !== spec)
-                              : [...prev.specialties, spec]
-                          }));
-                        }}
-                        className={cn(
-                          "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-                          formData.specialties.includes(spec)
-                            ? "bg-[#17a2b8] text-white shadow-md"
-                            : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                        )}
-                        data-testid={`toggle-specialty-${spec}`}
+                        className="w-full h-11 rounded-full border-slate-200 justify-between font-normal"
+                        data-testid="select-specialties"
                       >
-                        {spec}
-                      </button>
-                    ))}
-                  </div>
+                        {formData.specialties.length === 0 
+                          ? <span className="text-slate-400">Selecione as especialidades...</span>
+                          : <span className="truncate">{formData.specialties.length} selecionada(s)</span>
+                        }
+                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0" align="start">
+                      <div className="max-h-[300px] overflow-y-auto p-2">
+                        {SPECIALTIES.map(spec => (
+                          <div
+                            key={spec}
+                            className="flex items-center gap-2 px-2 py-2 hover:bg-slate-50 rounded-lg cursor-pointer"
+                            onClick={() => {
+                              setFormData(prev => ({
+                                ...prev,
+                                specialties: prev.specialties.includes(spec)
+                                  ? prev.specialties.filter(s => s !== spec)
+                                  : [...prev.specialties, spec]
+                              }));
+                            }}
+                            data-testid={`checkbox-specialty-${spec}`}
+                          >
+                            <Checkbox
+                              checked={formData.specialties.includes(spec)}
+                              className="data-[state=checked]:bg-[#17a2b8] data-[state=checked]:border-[#17a2b8]"
+                            />
+                            <span className="text-sm">{spec}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  {formData.specialties.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {formData.specialties.map(spec => (
+                        <span
+                          key={spec}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium"
+                        >
+                          {spec}
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({
+                              ...prev,
+                              specialties: prev.specialties.filter(s => s !== spec)
+                            }))}
+                            className="hover:bg-[#17a2b8]/20 rounded-full p-0.5"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>
