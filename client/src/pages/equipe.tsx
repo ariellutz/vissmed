@@ -621,7 +621,7 @@ function TeamMemberDialog({
                   </div>
                   
                   {/* Action Buttons */}
-                  <div className="flex flex-row gap-2">
+                  <div className="flex flex-row gap-2 ml-auto">
                     {showCamera ? (
                       <>
                         <Button
