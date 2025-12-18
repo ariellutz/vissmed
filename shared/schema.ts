@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -39,3 +39,30 @@ export const insertAppointmentSchema = createInsertSchema(appointments).omit({
 
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 export type Appointment = typeof appointments.$inferSelect;
+
+export const teamMembers = pgTable("team_members", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email"),
+  phone: text("phone"),
+  specialty: text("specialty").notNull(),
+  crm: text("crm"), // Medical license number
+  consultationPrice: decimal("consultation_price", { precision: 10, scale: 2 }).notNull().default('0'),
+  clinicPercentage: decimal("clinic_percentage", { precision: 5, scale: 2 }).notNull().default('30'),
+  color: text("color").notNull().default('#17a2b8'),
+  avatar: text("avatar"),
+  isActive: boolean("is_active").notNull().default(true),
+  workDays: text("work_days").array(), // Array of days: ['mon', 'tue', 'wed', 'thu', 'fri']
+  workHoursStart: text("work_hours_start").default('08:00'),
+  workHoursEnd: text("work_hours_end").default('18:00'),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertTeamMemberSchema = createInsertSchema(teamMembers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
+export type TeamMember = typeof teamMembers.$inferSelect;
