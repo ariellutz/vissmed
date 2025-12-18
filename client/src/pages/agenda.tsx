@@ -104,6 +104,12 @@ const DOCTORS = [
 ];
 
 type PaymentType = 'particular' | 'convenio';
+type PaymentStatusType = 'pending' | 'paid';
+
+const PAYMENT_STATUS_CONFIG: Record<PaymentStatusType, { label: string }> = {
+  'pending': { label: 'Pendente' },
+  'paid': { label: 'Pago' },
+};
 
 interface AppointmentFormData {
   patientName: string;
@@ -115,6 +121,7 @@ interface AppointmentFormData {
   doctor: string;
   specialty?: string;
   paymentType: PaymentType;
+  paymentStatus: PaymentStatusType;
   notes?: string;
 }
 
@@ -139,6 +146,7 @@ function AppointmentCard({
     doctor: appointment.doctor,
     specialty: appointment.specialty || '',
     paymentType: (appointment.paymentType as PaymentType) || 'particular',
+    paymentStatus: (appointment.paymentStatus as PaymentStatusType) || 'pending',
     notes: appointment.notes || '',
   });
 
@@ -359,6 +367,20 @@ function AppointmentCard({
             </div>
 
             <div className="space-y-2">
+              <Label>Status de Pagamento</Label>
+              <Select value={editData.paymentStatus} onValueChange={(value: PaymentStatusType) => setEditData({ ...editData, paymentStatus: value })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PAYMENT_STATUS_CONFIG).map(([key, config]) => (
+                    <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="edit-notes">Observações</Label>
               <Textarea
                 id="edit-notes"
@@ -548,6 +570,7 @@ function NewAppointmentDialog({
     doctor: 'Dr. Administrador',
     specialty: 'Clínico Geral',
     paymentType: 'particular',
+    paymentStatus: 'pending',
     notes: '',
   });
 
@@ -586,6 +609,7 @@ function NewAppointmentDialog({
         doctor: 'Dr. Administrador',
         specialty: 'Clínico Geral',
         paymentType: 'particular',
+        paymentStatus: 'pending',
         notes: '',
       });
       onSuccess();
