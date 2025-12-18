@@ -726,27 +726,33 @@ function TeamMemberDialog({
                     <Label htmlFor="start" className="text-slate-700 text-sm font-medium mb-1.5 block">
                       Horário início
                     </Label>
-                    <Input
-                      id="start"
-                      type="time"
-                      value={formData.workHoursStart}
-                      onChange={(e) => setFormData(prev => ({ ...prev, workHoursStart: e.target.value }))}
-                      className="h-11 rounded-full border-slate-200"
-                      data-testid="input-hours-start"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="start"
+                        type="time"
+                        value={formData.workHoursStart}
+                        onChange={(e) => setFormData(prev => ({ ...prev, workHoursStart: e.target.value }))}
+                        className="h-11 rounded-full border-slate-200 pr-12"
+                        data-testid="input-hours-start"
+                      />
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">hrs</span>
+                    </div>
                   </div>
                   <div>
                     <Label htmlFor="end" className="text-slate-700 text-sm font-medium mb-1.5 block">
                       Horário término
                     </Label>
-                    <Input
-                      id="end"
-                      type="time"
-                      value={formData.workHoursEnd}
-                      onChange={(e) => setFormData(prev => ({ ...prev, workHoursEnd: e.target.value }))}
-                      className="h-11 rounded-full border-slate-200"
-                      data-testid="input-hours-end"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="end"
+                        type="time"
+                        value={formData.workHoursEnd}
+                        onChange={(e) => setFormData(prev => ({ ...prev, workHoursEnd: e.target.value }))}
+                        className="h-11 rounded-full border-slate-200 pr-12"
+                        data-testid="input-hours-end"
+                      />
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">hrs</span>
+                    </div>
                   </div>
                 </div>
               </div>
