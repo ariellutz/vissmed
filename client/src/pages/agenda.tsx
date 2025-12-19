@@ -798,17 +798,6 @@ function NewAppointmentDialog({
 
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
   
-  const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
-    queryKey: ['availability', selectedDoctor?.id, slotPickerDate],
-    queryFn: async () => {
-      if (!selectedDoctor) return [];
-      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}`);
-      if (!response.ok) throw new Error('Failed to fetch availability');
-      return response.json();
-    },
-    enabled: !!selectedDoctor && slotPickerOpen,
-  });
-
   // Get current Brazil time
   const getBrazilTime = () => {
     const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
@@ -819,6 +808,30 @@ function NewAppointmentDialog({
   const currentBrazilTime = format(brazilNow, 'HH:mm');
   const todayBrazil = format(brazilNow, 'yyyy-MM-dd');
   const isTodaySelected = slotPickerDate === todayBrazil;
+  const isFormDateToday = formData.date === todayBrazil;
+
+  // Auto-check availability when doctor is selected (for initial time validation)
+  const { data: initialAvailability = [] } = useQuery<{ time: string; available: boolean }[]>({
+    queryKey: ['availability', selectedDoctor?.id, formData.date],
+    queryFn: async () => {
+      if (!selectedDoctor || !formData.date) return [];
+      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${formData.date}`);
+      if (!response.ok) throw new Error('Failed to fetch availability');
+      return response.json();
+    },
+    enabled: !!selectedDoctor && !!formData.date && open,
+  });
+  
+  const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
+    queryKey: ['availability', selectedDoctor?.id, slotPickerDate],
+    queryFn: async () => {
+      if (!selectedDoctor) return [];
+      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}`);
+      if (!response.ok) throw new Error('Failed to fetch availability');
+      return response.json();
+    },
+    enabled: !!selectedDoctor && slotPickerOpen,
+  });
   
   // Filter available slots - if today, only show future times
   const availableSlots = availability.filter(slot => {
@@ -827,6 +840,37 @@ function NewAppointmentDialog({
     return true;
   });
   const unavailableSlots = availability.filter(slot => !slot.available);
+
+  // Auto-select next available time when doctor is selected and defaultTime is not available
+  React.useEffect(() => {
+    if (selectedDoctor && formData.date && initialAvailability.length > 0 && formData.time) {
+      const requestedSlot = initialAvailability.find(s => s.time === formData.time);
+      
+      // If the requested time is not available for this doctor, find next available
+      if (requestedSlot && !requestedSlot.available) {
+        const validSlots = initialAvailability.filter(slot => {
+          if (!slot.available) return false;
+          if (isFormDateToday && slot.time <= currentBrazilTime) return false;
+          // Find slots after the requested time
+          return slot.time >= formData.time;
+        });
+        
+        if (validSlots.length > 0) {
+          setFormData(prev => ({ ...prev, time: validSlots[0].time }));
+        } else {
+          // If no slots after, get first available of the day
+          const anySlot = initialAvailability.find(slot => {
+            if (!slot.available) return false;
+            if (isFormDateToday && slot.time <= currentBrazilTime) return false;
+            return true;
+          });
+          if (anySlot) {
+            setFormData(prev => ({ ...prev, time: anySlot.time }));
+          }
+        }
+      }
+    }
+  }, [selectedDoctor?.id, initialAvailability.length, formData.date]);
 
   // Auto-select first available slot based on Brazil time (America/Sao_Paulo) when picker opens
   React.useEffect(() => {
