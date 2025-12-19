@@ -2605,7 +2605,6 @@ export default function AgendaPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
-      toast({ title: "Sucesso!", description: "Agendamento atualizado!" });
     },
     onError: () => {
       toast({ title: "Erro", description: "Falha ao atualizar agendamento", variant: "destructive" });
