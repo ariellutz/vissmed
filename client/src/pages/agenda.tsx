@@ -135,6 +135,8 @@ const PAYMENT_METHOD_CONFIG: Record<PaymentMethodType, { label: string }> = {
 
 interface AppointmentFormData {
   patientName: string;
+  patientPhone?: string;
+  patientAge?: string;
   date: string;
   time: string;
   duration: number;
@@ -698,6 +700,8 @@ function NewAppointmentDialog({
   
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
+    patientPhone: '',
+    patientAge: '',
     date: '',
     time: defaultTime || '',
     duration: 30,
@@ -795,6 +799,8 @@ function NewAppointmentDialog({
       onOpenChange(false);
       setFormData({
         patientName: '',
+        patientPhone: '',
+        patientAge: '',
         date: '',
         time: '',
         duration: 30,
@@ -959,6 +965,43 @@ function NewAppointmentDialog({
                 required
                 data-testid="input-patient-name"
               />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="patientPhone">WhatsApp</Label>
+                <Input
+                  id="patientPhone"
+                  value={formData.patientPhone || ''}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length <= 11) {
+                      if (value.length > 2) {
+                        value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+                      }
+                      if (value.length > 10) {
+                        value = value.slice(0, 10) + '-' + value.slice(10);
+                      }
+                    }
+                    setFormData({ ...formData, patientPhone: value });
+                  }}
+                  placeholder="(00) 00000-0000"
+                  data-testid="input-patient-phone"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="patientAge">Idade</Label>
+                <Input
+                  id="patientAge"
+                  type="number"
+                  min="0"
+                  max="150"
+                  value={formData.patientAge || ''}
+                  onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
+                  placeholder="Idade"
+                  data-testid="input-patient-age"
+                />
+              </div>
             </div>
 
             {formData.doctor && (
