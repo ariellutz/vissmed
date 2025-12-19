@@ -3666,18 +3666,8 @@ _Clínica Vissmed_`;
         <Dialog open={availabilityModal.open} onOpenChange={(open) => !open && setAvailabilityModal({ open: false, entry: null, availableSlot: null, noAvailability: false })}>
           <DialogContent className="max-w-md p-0">
             <DialogHeader className="px-6 py-4 border-b">
-              <DialogTitle className="flex items-center gap-2">
-                {availabilityModal.availableSlot ? (
-                  <>
-                    <CheckCircle2 className="h-5 w-5 text-green-500" />
-                    <span className="text-green-700">Horário Disponível!</span>
-                  </>
-                ) : (
-                  <>
-                    <AlertCircle className="h-5 w-5 text-amber-500" />
-                    <span className="text-amber-700">Sem Disponibilidade</span>
-                  </>
-                )}
+              <DialogTitle>
+                {availabilityModal.availableSlot ? 'Horário Disponível' : 'Sem Disponibilidade'}
               </DialogTitle>
             </DialogHeader>
             <div className="p-6">
