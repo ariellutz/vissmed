@@ -2978,7 +2978,6 @@ _Clínica Vissmed_`;
                                } else {
                                  const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
                                  setDate(new Date());
-                                 setView('day');
                                  setScrollToHour(currentHour);
                                  setShowCurrentTimeLine(true);
                                }
@@ -3120,7 +3119,6 @@ _Clínica Vissmed_`;
                                } else {
                                  const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
                                  setDate(new Date());
-                                 setView('day');
                                  setScrollToHour(currentHour);
                                  setShowCurrentTimeLine(true);
                                }
