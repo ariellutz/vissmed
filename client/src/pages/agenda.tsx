@@ -2516,14 +2516,22 @@ export default function AgendaPage() {
   }, [allAppointments]);
 
   React.useEffect(() => {
-    if (scrollToHour && view === 'day' && !isLoading && dayViewRef.current) {
-      const element = dayViewRef.current.querySelector(`[data-testid="timeslot-${scrollToHour}"]`);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (view === 'day' && !isLoading && dayViewRef.current) {
+      if (scrollToHour) {
+        const element = dayViewRef.current.querySelector(`[data-testid="timeslot-${scrollToHour}"]`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setScrollToHour(null);
+      } else if (showCurrentTimeLine) {
+        const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
+        const element = dayViewRef.current.querySelector(`[data-testid="timeslot-${currentHour}"]`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }
-      setScrollToHour(null);
     }
-  }, [scrollToHour, view, isLoading]);
+  }, [view, isLoading, scrollToHour, showCurrentTimeLine]);
 
   React.useEffect(() => {
     if (showCurrentTimeLine && view === 'week' && !isLoadingWeek && weekViewRef.current) {
