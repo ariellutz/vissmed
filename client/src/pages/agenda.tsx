@@ -1131,24 +1131,49 @@ function NewAppointmentDialog({
                       <p>Nenhuma consulta anterior encontrada</p>
                     </div>
                   ) : (
-                    <div className="space-y-3">
-                      {clientHistory.map((apt) => {
-                        const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                        return (
-                          <div key={apt.id} className={cn("p-3 rounded-xl border-l-4", aptStatus.bg, aptStatus.borderColor)}>
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="font-medium text-slate-800">
-                                {apt.date.split('-').reverse().join('/')} às {apt.time}Hrs
-                              </span>
-                              <Badge variant="secondary" className={cn("text-xs", aptStatus.bg, aptStatus.color)}>
-                                {aptStatus.label}
-                              </Badge>
+                    <div className="space-y-4">
+                      {/* Estatísticas de Comparecimento */}
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="bg-emerald-50 rounded-xl p-3 text-center border border-emerald-100">
+                          <p className="text-xl font-bold text-emerald-600">
+                            {clientHistory.filter(a => a.status === 'completed').length}
+                          </p>
+                          <p className="text-xs text-emerald-600">Realizadas</p>
+                        </div>
+                        <div className="bg-orange-50 rounded-xl p-3 text-center border border-orange-100">
+                          <p className="text-xl font-bold text-orange-500">
+                            {clientHistory.filter(a => a.status === 'no-show').length}
+                          </p>
+                          <p className="text-xs text-orange-500">Faltas</p>
+                        </div>
+                        <div className="bg-red-50 rounded-xl p-3 text-center border border-red-100">
+                          <p className="text-xl font-bold text-red-500">
+                            {clientHistory.filter(a => a.status === 'cancelled').length}
+                          </p>
+                          <p className="text-xs text-red-500">Canceladas</p>
+                        </div>
+                      </div>
+                      
+                      {/* Lista de Consultas */}
+                      <div className="space-y-3">
+                        {clientHistory.map((apt) => {
+                          const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                          return (
+                            <div key={apt.id} className={cn("p-3 rounded-xl border-l-4", aptStatus.bg, aptStatus.borderColor)}>
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="font-medium text-slate-800">
+                                  {apt.date.split('-').reverse().join('/')} às {apt.time}Hrs
+                                </span>
+                                <Badge variant="secondary" className={cn("text-xs", aptStatus.bg, aptStatus.color)}>
+                                  {aptStatus.label}
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-slate-600">{apt.doctor}</p>
+                              <p className="text-sm text-slate-500">{apt.specialty || apt.type}</p>
                             </div>
-                            <p className="text-sm text-slate-600">{apt.doctor}</p>
-                            <p className="text-sm text-slate-500">{apt.specialty || apt.type}</p>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
