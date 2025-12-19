@@ -906,6 +906,27 @@ function NewAppointmentDialog({
     }
   }, [slotPickerOpen, availableSlots.length, isLoadingAvailability, slotPickerDate]);
 
+  // Auto-fill phone when waitlist modal opens with a patient name
+  React.useEffect(() => {
+    if (waitlistModalOpen && formData.patientName && formData.patientName.length >= 2) {
+      // Search for client by name and auto-fill phone
+      fetch(`/api/clients?search=${encodeURIComponent(formData.patientName)}`)
+        .then(res => res.ok ? res.json() : [])
+        .then((clients: Client[]) => {
+          // Find exact match or first match
+          const exactMatch = clients.find(c => c.fullName.toLowerCase() === formData.patientName.toLowerCase());
+          const client = exactMatch || clients[0];
+          if (client) {
+            setWaitlistSelectedClient(client);
+            if (client.phone && !waitlistContactPhone) {
+              setWaitlistContactPhone(client.phone);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }, [waitlistModalOpen]);
+
   const createMutation = useMutation({
     mutationFn: async (data: AppointmentFormData & { clientId?: string }) => {
       let clientId = data.clientId;
