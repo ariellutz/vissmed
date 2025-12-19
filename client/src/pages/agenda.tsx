@@ -775,7 +775,7 @@ function NewAppointmentDialog({
     patientName: '',
     patientPhone: '',
     patientAge: '',
-    date: '',
+    date: format(date, 'yyyy-MM-dd'),
     time: defaultTime || '',
     duration: 30,
     type: 'consultation',
@@ -788,13 +788,14 @@ function NewAppointmentDialog({
   });
 
   React.useEffect(() => {
-    if (defaultTime) {
+    if (open) {
       setFormData(prev => ({
         ...prev,
-        time: defaultTime,
+        date: format(date, 'yyyy-MM-dd'),
+        time: defaultTime || prev.time,
       }));
     }
-  }, [defaultTime]);
+  }, [open, date, defaultTime]);
 
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
   
