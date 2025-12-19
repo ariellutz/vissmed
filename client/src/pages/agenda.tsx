@@ -2533,7 +2533,7 @@ _Clínica Vissmed_`;
                          className="py-2"
                        >
                          <div className="text-xs font-medium text-slate-800 truncate">{apt.patientName}</div>
-                         <div className="text-[10px] text-slate-400">{apt.time} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
+                         <div className="text-[10px] text-slate-400">{apt.time || 'Sem horário'} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
                        </div>
                      ))
                    )}
