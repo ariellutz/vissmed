@@ -1539,22 +1539,6 @@ function NewAppointmentDialog({
                         )}
                       </div>
                       
-                      {unavailableSlots.length > 0 && (
-                        <div className="space-y-2">
-                          <Label className="text-slate-400 text-sm">Horários Ocupados</Label>
-                          <div className="grid grid-cols-4 gap-2">
-                            {unavailableSlots.map((slot) => (
-                              <div
-                                key={slot.time}
-                                className="p-2 rounded-lg border border-slate-100 bg-slate-50 text-sm text-slate-400 text-center"
-                              >
-                                {slot.time}Hrs
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      
                       <div className="pt-2 border-t">
                         <Button
                           type="button"
