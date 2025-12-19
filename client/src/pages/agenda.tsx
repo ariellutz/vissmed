@@ -3322,7 +3322,7 @@ _Clínica Vissmed_`;
                                              onClick={() => setWeekEditAppointment(apt)}
                                            >
                                              <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
-                                             <div className="text-slate-500 truncate">{apt.time} - {apt.doctor.split(' ')[0]}</div>
+                                             <div className="text-slate-500 truncate">{apt.time}</div>
                                            </div>
                                          );
                                        })}
