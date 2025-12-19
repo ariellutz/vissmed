@@ -2572,12 +2572,17 @@ _Clínica Vissmed_`;
                         )}
                         data-testid={`modal-filter-doctor-${doc.id}`}
                       >
-                        <div 
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
-                          style={{ backgroundColor: doc.color || '#17a2b8' }}
-                        >
-                          {doc.name.split(' ').slice(0, 2).map(n => n[0]).join('')}
-                        </div>
+                        <Avatar className="w-10 h-10">
+                          {doc.avatar ? (
+                            <AvatarImage src={doc.avatar} alt={doc.name} />
+                          ) : null}
+                          <AvatarFallback 
+                            className="text-white font-bold"
+                            style={{ backgroundColor: doc.color || '#17a2b8' }}
+                          >
+                            {doc.name.split(' ').slice(0, 2).map(n => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
                         <div>
                           <span className="font-medium text-slate-900 block">{doc.name}</span>
                           <span className="text-xs text-slate-400">{doc.specialties?.join(', ') || 'Sem especialidade'}</span>
