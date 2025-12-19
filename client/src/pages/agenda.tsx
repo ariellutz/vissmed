@@ -2418,7 +2418,7 @@ export default function AgendaPage() {
   const [availabilityModal, setAvailabilityModal] = useState<{
     open: boolean;
     entry: typeof waitlistEntries[0] | null;
-    availableSlot: { date: string; time: string } | null;
+    availableSlot: { date: string; time: string; doctorId?: string; doctorName?: string } | null;
     noAvailability: boolean;
   }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
   const [entriesWithAvailability, setEntriesWithAvailability] = useState<Set<string>>(new Set());
@@ -2698,56 +2698,65 @@ export default function AgendaPage() {
     },
   });
 
-  const findAvailableSlot = async (entry: typeof waitlistEntries[0]): Promise<{ date: string; time: string } | null> => {
-    const doctor = activeTeamMembers.find(m => m.id === entry.doctorId);
-    if (!doctor) return null;
-
-    const doctorWorkStart = parseInt((doctor.workHoursStart || '08:00').split(':')[0]);
-    const doctorWorkEnd = parseInt((doctor.workHoursEnd || '18:00').split(':')[0]);
-    
+  const findAvailableSlot = async (entry: typeof waitlistEntries[0]): Promise<{ date: string; time: string; doctorId?: string; doctorName?: string } | null> => {
     const preferredStart = entry.preferredTimeStart || '08:00';
     const preferredEnd = entry.preferredTimeEnd || '18:00';
     const patientStartHour = parseInt(preferredStart.split(':')[0]);
     const patientEndHour = parseInt(preferredEnd.split(':')[0]);
     
-    const startHour = Math.max(patientStartHour, doctorWorkStart);
-    const endHour = Math.min(patientEndHour, doctorWorkEnd);
+    const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+    const today = new Date();
     
-    if (startHour >= endHour) {
-      return null;
+    let doctorsToCheck: typeof activeTeamMembers = [];
+    
+    if (entry.acceptAnyDoctor && entry.specialty) {
+      doctorsToCheck = activeTeamMembers.filter(m => m.specialties?.includes(entry.specialty!));
+    } else {
+      const doctor = activeTeamMembers.find(m => m.id === entry.doctorId);
+      if (doctor) doctorsToCheck = [doctor];
     }
     
-    const workDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
-    const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+    if (doctorsToCheck.length === 0) return null;
     
-    const response = await fetch(`/api/appointments?doctor=${encodeURIComponent(doctor.name)}`);
-    const existingAppts: Appointment[] = await response.json();
-    
-    const today = new Date();
-    for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
-      const checkDate = addDays(today, dayOffset);
-      const dayOfWeek = dayMapping[checkDate.getDay()];
+    for (const doctor of doctorsToCheck) {
+      const doctorWorkStart = parseInt((doctor.workHoursStart || '08:00').split(':')[0]);
+      const doctorWorkEnd = parseInt((doctor.workHoursEnd || '18:00').split(':')[0]);
       
-      if (!workDays.includes(dayOfWeek)) continue;
+      const startHour = Math.max(patientStartHour, doctorWorkStart);
+      const endHour = Math.min(patientEndHour, doctorWorkEnd);
       
-      const dateStr = format(checkDate, 'yyyy-MM-dd');
-      const dayAppts = existingAppts.filter(a => a.date === dateStr);
+      if (startHour >= endHour) continue;
       
-      for (let hour = startHour; hour < endHour; hour++) {
-        const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+      const workDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
+      
+      const response = await fetch(`/api/appointments?doctor=${encodeURIComponent(doctor.name)}`);
+      const existingAppts: Appointment[] = await response.json();
+      
+      for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
+        const checkDate = addDays(today, dayOffset);
+        const dayOfWeek = dayMapping[checkDate.getDay()];
         
-        if (dayOffset === 0) {
-          const nowHour = today.getHours();
-          if (hour <= nowHour) continue;
-        }
+        if (!workDays.includes(dayOfWeek)) continue;
         
-        const hasConflict = dayAppts.some(a => {
-          const apptHour = parseInt(a.time.split(':')[0]);
-          return apptHour === hour;
-        });
+        const dateStr = format(checkDate, 'yyyy-MM-dd');
+        const dayAppts = existingAppts.filter(a => a.date === dateStr);
         
-        if (!hasConflict) {
-          return { date: dateStr, time: timeStr };
+        for (let hour = startHour; hour < endHour; hour++) {
+          const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+          
+          if (dayOffset === 0) {
+            const nowHour = today.getHours();
+            if (hour <= nowHour) continue;
+          }
+          
+          const hasConflict = dayAppts.some(a => {
+            const apptHour = parseInt(a.time.split(':')[0]);
+            return apptHour === hour;
+          });
+          
+          if (!hasConflict) {
+            return { date: dateStr, time: timeStr, doctorId: doctor.id, doctorName: doctor.name };
+          }
         }
       }
     }
@@ -3730,9 +3739,12 @@ _Clínica Vissmed_`;
                       </div>
                     </div>
                     <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700">
-                      <p><strong>Médico:</strong> {availabilityModal.entry.doctorName}</p>
+                      <p><strong>Médico:</strong> {availabilityModal.availableSlot?.doctorName || availabilityModal.entry.doctorName}</p>
                       {availabilityModal.entry.specialty && (
                         <p><strong>Especialidade:</strong> {availabilityModal.entry.specialty}</p>
+                      )}
+                      {availabilityModal.entry.acceptAnyDoctor && availabilityModal.availableSlot?.doctorName && availabilityModal.availableSlot.doctorName !== availabilityModal.entry.doctorName && (
+                        <p className="text-xs text-slate-500 mt-1">(Aceita outros especialistas)</p>
                       )}
                     </div>
                   </div>
@@ -3781,8 +3793,8 @@ _Clínica Vissmed_`;
                           date: availabilityModal.availableSlot.date,
                           time: availabilityModal.availableSlot.time,
                           patientName: availabilityModal.entry.patientName,
-                          doctorId: availabilityModal.entry.doctorId,
-                          doctorName: availabilityModal.entry.doctorName,
+                          doctorId: availabilityModal.availableSlot.doctorId || availabilityModal.entry.doctorId,
+                          doctorName: availabilityModal.availableSlot.doctorName || availabilityModal.entry.doctorName,
                           specialty: availabilityModal.entry.specialty,
                           contactPhone: availabilityModal.entry.contactPhone,
                         });
