@@ -3482,7 +3482,6 @@ _Clínica Vissmed_`;
           <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 [&>button]:hidden">
             <DialogHeader className="px-6 py-4 border-b shrink-0 space-y-4">
               <DialogTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-amber-500" />
                 Lista de Espera
                 {activeWaitlist.length > 0 && (
                   <span className="text-sm font-normal text-slate-500">
