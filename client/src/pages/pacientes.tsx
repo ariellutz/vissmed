@@ -1066,11 +1066,6 @@ export default function Pacientes() {
               {/* Header */}
               <div className="shrink-0 bg-gradient-to-r from-[#17a2b8] to-[#138496] text-white p-6">
                 <div className="flex items-start gap-4">
-                  <Avatar className="h-20 w-20 border-4 border-white/30">
-                    <AvatarFallback className="bg-white/20 text-white text-2xl font-bold">
-                      {selectedClient.fullName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
                       <h2 className="text-2xl font-bold">{selectedClient.fullName}</h2>
