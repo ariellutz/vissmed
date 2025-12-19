@@ -238,7 +238,7 @@ function AppointmentCard({
           {status.label}
         </Badge>
         
-        <span className={cn("text-sm font-semibold truncate min-w-0", status.color)}>{appointment.patientName}</span>
+        <span className="text-sm font-semibold truncate min-w-0 text-slate-700">{appointment.patientName}</span>
         
         {appointment.patientAge && (
           <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
