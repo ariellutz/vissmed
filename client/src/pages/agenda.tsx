@@ -750,19 +750,7 @@ function NewAppointmentDialog({
   const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('');
   const [waitlistPreferredWeekdays, setWaitlistPreferredWeekdays] = useState<string[]>(['todos']);
   const [waitlistSelectedClient, setWaitlistSelectedClient] = useState<Client | null>(null);
-  const [waitlistClientSearch, setWaitlistClientSearch] = useState('');
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
-  
-  const { data: waitlistClientSuggestions = [] } = useQuery<Client[]>({
-    queryKey: ['clients', 'waitlist-search', waitlistClientSearch],
-    queryFn: async () => {
-      if (waitlistClientSearch.length < 2) return [];
-      const response = await fetch(`/api/clients?search=${encodeURIComponent(waitlistClientSearch)}`);
-      if (!response.ok) return [];
-      return response.json();
-    },
-    enabled: waitlistClientSearch.length >= 2 && waitlistModalOpen,
-  });
   
   const [clientSearchQuery, setClientSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -1025,7 +1013,6 @@ function NewAppointmentDialog({
       setWaitlistPreferredWeekdays(['todos']);
       setWaitlistPreferredTimeStart('');
       setWaitlistSelectedClient(null);
-      setWaitlistClientSearch('');
       setWaitlistPreferredTimeEnd('');
     },
     onError: (error: Error) => {
@@ -1670,14 +1657,14 @@ function NewAppointmentDialog({
                         onChange={(e) => {
                           const value = e.target.value;
                           setFormData({ ...formData, patientName: value });
-                          setWaitlistClientSearch(value);
+                          setClientSearchQuery(value);
                           setShowWaitlistClientSuggestions(true);
                           if (!value) {
                             setWaitlistSelectedClient(null);
                           }
                         }}
                         onFocus={() => {
-                          if (waitlistClientSearch.length >= 2) {
+                          if (clientSearchQuery.length >= 2) {
                             setShowWaitlistClientSuggestions(true);
                           }
                         }}
@@ -1687,9 +1674,9 @@ function NewAppointmentDialog({
                         placeholder="Digite o nome ou telefone do paciente"
                         className="rounded-xl"
                       />
-                      {showWaitlistClientSuggestions && waitlistClientSuggestions.length > 0 && (
+                      {showWaitlistClientSuggestions && clientSuggestions.length > 0 && (
                         <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                          {waitlistClientSuggestions.map((client) => (
+                          {clientSuggestions.map((client) => (
                             <button
                               key={client.id}
                               type="button"
@@ -1697,7 +1684,7 @@ function NewAppointmentDialog({
                                 setFormData({ ...formData, patientName: client.fullName });
                                 setWaitlistContactPhone(client.phone || '');
                                 setWaitlistSelectedClient(client);
-                                setWaitlistClientSearch(client.fullName);
+                                setClientSearchQuery(client.fullName);
                                 setShowWaitlistClientSuggestions(false);
                               }}
                               className="w-full p-3 text-left hover:bg-[#17a2b8]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
