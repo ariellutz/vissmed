@@ -239,23 +239,31 @@ function AppointmentCard({
         </span>
         
         {appointment.specialty && (
-          <span className="text-[10px] font-medium shrink-0 text-[#17a2b8]">
-            {appointment.specialty}
-          </span>
+          <>
+            <span className="text-[10px] text-slate-300 shrink-0">|</span>
+            <span className="text-[10px] font-medium shrink-0 text-[#17a2b8]">
+              {appointment.specialty}
+            </span>
+          </>
         )}
         
+        <span className="text-[10px] text-slate-300 shrink-0">|</span>
         <span className={cn("text-[10px] font-medium shrink-0", 
           appointment.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"
         )}>
           {appointment.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
         </span>
         
+        <span className="text-[10px] text-slate-300 shrink-0">|</span>
         <span className="text-xs text-slate-400 shrink-0">{appointment.duration || 30}min</span>
         
         {appointment.notes && (
-          <span className="text-xs text-slate-400 truncate max-w-[120px] italic" title={appointment.notes}>
-            "{appointment.notes}"
-          </span>
+          <>
+            <span className="text-[10px] text-slate-300 shrink-0">|</span>
+            <span className="text-xs text-slate-400 truncate max-w-[120px] italic" title={appointment.notes}>
+              "{appointment.notes}"
+            </span>
+          </>
         )}
         
         <div className="flex items-center gap-1.5 shrink-0 ml-auto">
