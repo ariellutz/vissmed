@@ -2,15 +2,78 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { Server as SocketIOServer } from "socket.io";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import cron from "node-cron";
 import { storage } from "./storage";
+import { Pool } from "pg";
 
 const app = express();
 const httpServer = createServer(app);
 
+const PgSession = connectPgSimple(session);
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const sessionMiddleware = session({
+  store: new PgSession({
+    pool,
+    tableName: 'user_sessions',
+    createTableIfMissing: true,
+  }),
+  secret: process.env.SESSION_SECRET || 'vissmed-secret-key-2024',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    sameSite: 'lax',
+  },
+});
+
+app.use(sessionMiddleware);
+
+export const io = new SocketIOServer(httpServer, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+  },
+});
+
+io.engine.use(sessionMiddleware);
+
+io.on("connection", (socket) => {
+  log(`Socket connected: ${socket.id}`, "socket.io");
+  
+  socket.on("disconnect", () => {
+    log(`Socket disconnected: ${socket.id}`, "socket.io");
+  });
+});
+
+export function emitUpdate(event: string, data?: any) {
+  io.emit(event, data);
+  log(`Emitted ${event}`, "socket.io");
+}
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
+  }
+}
+
+declare module "express-session" {
+  interface SessionData {
+    userId?: string;
+    user?: {
+      id: string;
+      username: string;
+      name: string;
+      role: string;
+    };
   }
 }
 
@@ -72,9 +135,6 @@ app.use((req, res, next) => {
     throw err;
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   } else {
@@ -82,10 +142,6 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
   httpServer.listen(
     {
@@ -96,13 +152,12 @@ app.use((req, res, next) => {
     () => {
       log(`serving on port ${port}`);
       
-      // Cron job to mark appointments as no-show after 40 minutes of delay
-      // Runs every 5 minutes
       cron.schedule('*/5 * * * *', async () => {
         try {
           const updated = await storage.markNoShowAppointments(40);
           if (updated > 0) {
             log(`Auto-updated ${updated} appointment(s) to no-show status`, 'cron');
+            emitUpdate('appointments:updated');
           }
         } catch (error) {
           log(`Error updating no-show appointments: ${error}`, 'cron');

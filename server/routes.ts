@@ -1,13 +1,77 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema } from "@shared/schema";
+import { emitUpdate } from "./index";
+import bcrypt from "bcryptjs";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Authentication Routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ error: "Usuário e senha são obrigatórios" });
+      }
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        return res.status(401).json({ error: "Usuário ou senha incorretos" });
+      }
+      const validPassword = await bcrypt.compare(password, user.password);
+      if (!validPassword) {
+        return res.status(401).json({ error: "Usuário ou senha incorretos" });
+      }
+      req.session.userId = user.id;
+      req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
+      res.json({ id: user.id, username: user.username, name: user.name, role: user.role });
+    } catch (error) {
+      console.error("Error during login:", error);
+      res.status(500).json({ error: "Erro ao fazer login" });
+    }
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    if (!req.session.user) {
+      return res.status(401).json({ error: "Não autenticado" });
+    }
+    res.json(req.session.user);
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Erro ao fazer logout" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  // POST /api/auth/register - Create initial admin user (only if no users exist)
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const users = await storage.getUsers();
+      if (users.length > 0) {
+        return res.status(403).json({ error: "Registro não permitido" });
+      }
+      const { username, password, name } = req.body;
+      if (!username || !password || !name) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await storage.createUser({ username, password: hashedPassword, name, role: 'admin' });
+      req.session.userId = user.id;
+      req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
+      res.status(201).json({ id: user.id, username: user.username, name: user.name, role: user.role });
+    } catch (error) {
+      console.error("Error during registration:", error);
+      res.status(500).json({ error: "Erro ao registrar" });
+    }
+  });
+
   // Appointment Routes
   
   // GET /api/appointments - List appointments with optional filters
@@ -45,6 +109,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertAppointmentSchema.parse(req.body);
       const appointment = await storage.createAppointment(validatedData);
+      emitUpdate('appointments:created');
       res.status(201).json(appointment);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -78,6 +143,7 @@ export async function registerRoutes(
         }
       }
       
+      emitUpdate('appointments:updated');
       res.json(appointment);
     } catch (error) {
       console.error("Error updating appointment:", error);
@@ -108,6 +174,7 @@ export async function registerRoutes(
         }
       }
       
+      emitUpdate('appointments:deleted');
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting appointment:", error);
@@ -148,6 +215,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertTeamMemberSchema.parse(req.body);
       const member = await storage.createTeamMember(validatedData);
+      emitUpdate('team:created');
       res.status(201).json(member);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -167,6 +235,7 @@ export async function registerRoutes(
       if (!member) {
         return res.status(404).json({ error: "Team member not found" });
       }
+      emitUpdate('team:updated');
       res.json(member);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -184,6 +253,7 @@ export async function registerRoutes(
       if (!success) {
         return res.status(404).json({ error: "Team member not found" });
       }
+      emitUpdate('team:deleted');
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting team member:", error);
@@ -209,6 +279,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertWorkSchedulePresetSchema.parse(req.body);
       const preset = await storage.createWorkSchedulePreset(validatedData);
+      emitUpdate('presets:created');
       res.status(201).json(preset);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -228,6 +299,7 @@ export async function registerRoutes(
       if (!preset) {
         return res.status(404).json({ error: "Preset not found" });
       }
+      emitUpdate('presets:updated');
       res.json(preset);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -245,6 +317,7 @@ export async function registerRoutes(
       if (!success) {
         return res.status(404).json({ error: "Preset not found" });
       }
+      emitUpdate('presets:deleted');
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting schedule preset:", error);
@@ -285,6 +358,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertConvenioSchema.parse(req.body);
       const convenio = await storage.createConvenio(validatedData);
+      emitUpdate('convenios:created');
       res.status(201).json(convenio);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -304,6 +378,7 @@ export async function registerRoutes(
       if (!convenio) {
         return res.status(404).json({ error: "Convenio not found" });
       }
+      emitUpdate('convenios:updated');
       res.json(convenio);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -321,6 +396,7 @@ export async function registerRoutes(
       if (!success) {
         return res.status(404).json({ error: "Convenio not found" });
       }
+      emitUpdate('convenios:deleted');
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting convenio:", error);
@@ -382,6 +458,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertWaitingListSchema.parse(req.body);
       const entry = await storage.createWaitingListEntry(validatedData);
+      emitUpdate('waitlist:created');
       res.status(201).json(entry);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -399,6 +476,7 @@ export async function registerRoutes(
       if (!entry) {
         return res.status(404).json({ error: "Waiting list entry not found" });
       }
+      emitUpdate('waitlist:updated');
       res.json(entry);
     } catch (error) {
       console.error("Error updating waiting list entry:", error);
@@ -413,6 +491,7 @@ export async function registerRoutes(
       if (!success) {
         return res.status(404).json({ error: "Waiting list entry not found" });
       }
+      emitUpdate('waitlist:deleted');
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting waiting list entry:", error);
@@ -442,6 +521,7 @@ export async function registerRoutes(
       }
       // Mark the waiting list entry as scheduled
       await storage.updateWaitingListEntry(notification.waitingListId, { status: 'scheduled' });
+      emitUpdate('notifications:updated');
       res.json(notification);
     } catch (error) {
       console.error("Error confirming notification:", error);
@@ -456,6 +536,7 @@ export async function registerRoutes(
       if (!notification) {
         return res.status(404).json({ error: "Notification not found" });
       }
+      emitUpdate('notifications:updated');
       res.json(notification);
     } catch (error) {
       console.error("Error dismissing notification:", error);
@@ -483,6 +564,7 @@ export async function registerRoutes(
         await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
       }
       
+      emitUpdate('appointments:updated');
       res.json(updated);
     } catch (error) {
       console.error("Error cancelling appointment:", error);
@@ -542,6 +624,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertClientSchema.parse(req.body);
       const client = await storage.createClient(validatedData);
+      emitUpdate('clients:created');
       res.status(201).json(client);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -561,6 +644,7 @@ export async function registerRoutes(
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
+      emitUpdate('clients:updated');
       res.json(client);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -600,6 +684,7 @@ export async function registerRoutes(
         clientId: req.params.clientId
       });
       const note = await storage.createPatientNote(validatedData);
+      emitUpdate('notes:created');
       res.status(201).json(note);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -619,6 +704,7 @@ export async function registerRoutes(
       if (!note) {
         return res.status(404).json({ error: "Patient note not found" });
       }
+      emitUpdate('notes:updated');
       res.json(note);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -636,6 +722,7 @@ export async function registerRoutes(
       if (!success) {
         return res.status(404).json({ error: "Patient note not found" });
       }
+      emitUpdate('notes:deleted');
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting patient note:", error);
