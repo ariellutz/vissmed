@@ -1121,7 +1121,7 @@ function NewAppointmentDialog({
                   }}
                 >
                   <SelectTrigger data-testid="select-specialty">
-                    <SelectValue placeholder="Selecione a especialidade" />
+                    <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
                     {uniqueSpecialties.map((spec) => (
@@ -1160,7 +1160,7 @@ function NewAppointmentDialog({
                     value=""
                     readOnly
                     className="bg-slate-50"
-                    placeholder={formData.specialty ? "Selecione o especialista" : "Selecione uma especialidade"}
+                    placeholder={formData.specialty ? "Selecione o especialista" : "Aguardando"}
                   />
                 )}
               </div>
