@@ -3686,21 +3686,21 @@ _Clínica Vissmed_`;
                   <p className="text-slate-600">
                     Encontramos um horário disponível para <strong>{availabilityModal.entry.patientName}</strong>:
                   </p>
-                  <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                  <div className="border border-slate-200 rounded-xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                        <CalendarIcon className="h-6 w-6 text-green-600" />
+                      <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center">
+                        <CalendarIcon className="h-6 w-6 text-slate-600" />
                       </div>
                       <div>
-                        <p className="font-bold text-green-800 text-lg">
+                        <p className="font-bold text-slate-800 text-lg">
                           {format(new Date(availabilityModal.availableSlot.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })}
                         </p>
-                        <p className="text-green-700 font-medium">
+                        <p className="text-slate-700 font-medium">
                           {availabilityModal.availableSlot.time}Hrs
                         </p>
                       </div>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-green-200 text-sm text-green-700">
+                    <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700">
                       <p><strong>Médico:</strong> {availabilityModal.entry.doctorName}</p>
                       {availabilityModal.entry.specialty && (
                         <p><strong>Especialidade:</strong> {availabilityModal.entry.specialty}</p>
