@@ -765,6 +765,7 @@ function NewAppointmentDialog({
   const [waitlistPreferredWeekdays, setWaitlistPreferredWeekdays] = useState<string[]>(['todos']);
   const [waitlistSelectedClient, setWaitlistSelectedClient] = useState<Client | null>(null);
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
+  const [waitlistSuccessModalOpen, setWaitlistSuccessModalOpen] = useState(false);
   
   const [clientSearchQuery, setClientSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -1041,12 +1042,12 @@ function NewAppointmentDialog({
       return response.json();
     },
     onSuccess: () => {
-      toast({ title: "Sucesso!", description: "Paciente adicionado à lista de espera!" });
       setWaitlistModalOpen(false);
       setWaitlistContactPhone('');
       setWaitlistAcceptAnyDoctor(false);
       setWaitlistPreferredWeekdays(['todos']);
       setWaitlistPreferredTimeStart('');
+      setWaitlistSuccessModalOpen(true);
       setWaitlistSelectedClient(null);
       setWaitlistPreferredTimeEnd('');
     },
@@ -1997,6 +1998,30 @@ function NewAppointmentDialog({
                     {waitlistMutation.isPending ? 'Salvando...' : 'Adicionar à Lista'}
                   </Button>
                 </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={waitlistSuccessModalOpen} onOpenChange={setWaitlistSuccessModalOpen}>
+              <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+                <div className="p-8 text-center">
+                  <div className="w-16 h-16 rounded-full bg-[#17a2b8]/10 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="h-8 w-8 text-[#17a2b8]" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-slate-800 mb-2">Sucesso!</h3>
+                  <p className="text-slate-600 mb-6">
+                    Paciente adicionado à lista de espera. Você será notificado quando um horário estiver disponível.
+                  </p>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setWaitlistSuccessModalOpen(false);
+                      onOpenChange(false);
+                    }}
+                    className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  >
+                    Sair
+                  </Button>
+                </div>
               </DialogContent>
             </Dialog>
 
