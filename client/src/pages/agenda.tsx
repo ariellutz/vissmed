@@ -599,14 +599,16 @@ function TimeSlot({
           {appointments.map(apt => (
             <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
           ))}
-          <div 
-            className="w-full rounded-full hover:bg-[#17a2b8]/5 transition-colors flex items-center justify-center cursor-pointer border border-dashed border-slate-200 hover:border-[#17a2b8] py-2 mt-1"
-            onClick={() => onQuickAdd(time)}
-          >
-            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#17a2b8]">
-              <Plus className="h-4 w-4 mr-1" /> Agendar
-            </Button>
-          </div>
+          {!isPastTime && (
+            <div 
+              className="w-full rounded-full hover:bg-[#17a2b8]/5 transition-colors flex items-center justify-center cursor-pointer border border-dashed border-slate-200 hover:border-[#17a2b8] py-2 mt-1"
+              onClick={() => onQuickAdd(time)}
+            >
+              <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#17a2b8]">
+                <Plus className="h-4 w-4 mr-1" /> Agendar
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>
