@@ -3356,6 +3356,12 @@ _Clínica Vissmed_`;
                                                      <span>{typeLabels[apt.type] || apt.type}</span>
                                                    </div>
                                                    <div className="flex items-center gap-2">
+                                                     <span className="text-slate-400">Pagamento:</span>
+                                                     <span className={apt.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"}>
+                                                       {apt.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
+                                                     </span>
+                                                   </div>
+                                                   <div className="flex items-center gap-2">
                                                      <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-medium", status.bg, status.color)}>
                                                        {status.label}
                                                      </span>
