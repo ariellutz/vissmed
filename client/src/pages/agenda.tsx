@@ -227,24 +227,24 @@ function AppointmentCard({
           <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
         )}
         
-        <Badge variant="secondary" className="text-[10px] h-5 px-2 font-medium shrink-0 bg-slate-100 text-slate-600">
+        <span className="text-[10px] font-medium shrink-0 text-slate-500">
           {appointment.type === 'consultation' && "Consulta"}
           {appointment.type === 'follow-up' && "Retorno"}
           {appointment.type === 'exam' && "Exame"}
           {appointment.type === 'emergency' && "Emergência"}
-        </Badge>
+        </span>
         
         {appointment.specialty && (
-          <Badge variant="secondary" className="text-[10px] h-5 px-2 font-medium shrink-0 bg-cyan-50 text-[#17a2b8]">
+          <span className="text-[10px] font-medium shrink-0 text-[#17a2b8]">
             {appointment.specialty}
-          </Badge>
+          </span>
         )}
         
-        <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium shrink-0", 
-          appointment.paymentType === 'convenio' ? "bg-purple-50 text-purple-600" : "bg-emerald-50 text-emerald-600"
+        <span className={cn("text-[10px] font-medium shrink-0", 
+          appointment.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"
         )}>
           {appointment.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
-        </Badge>
+        </span>
         
         <span className="text-xs text-slate-400 shrink-0">{appointment.duration || 30}min</span>
         
