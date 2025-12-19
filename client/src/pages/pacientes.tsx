@@ -1565,13 +1565,7 @@ export default function Pacientes() {
                                       {apt.doctor} - {apt.specialty || apt.type}
                                     </p>
                                   </div>
-                                  <span className={cn(
-                                    "text-sm font-medium",
-                                    apt.status === 'completed' ? "text-emerald-600" :
-                                    apt.status === 'cancelled' ? "text-red-600" :
-                                    apt.status === 'no-show' ? "text-amber-600" :
-                                    "text-blue-600"
-                                  )}>
+                                  <span className="text-xs text-slate-400">
                                     {apt.status === 'completed' ? 'Concluída' :
                                      apt.status === 'cancelled' ? 'Cancelada' :
                                      apt.status === 'no-show' ? 'Não Compareceu' :
