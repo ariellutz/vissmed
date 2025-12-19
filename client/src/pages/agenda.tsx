@@ -211,7 +211,7 @@ function AppointmentCard({
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative flex items-center gap-3 px-3 py-2 rounded-full border-l-4 transition-all hover:shadow-md bg-white cursor-pointer",
+          "group relative flex items-center gap-2 px-3 py-2 rounded-full border-l-4 transition-all hover:shadow-md bg-white cursor-pointer",
           status.bg,
           status.borderColor
         )}
@@ -221,16 +221,41 @@ function AppointmentCard({
           {status.label}
         </Badge>
         
-        <span className="text-sm font-semibold text-slate-900 truncate min-w-0 flex-1">{appointment.patientName}</span>
+        <span className="text-sm font-semibold text-slate-900 truncate min-w-0">{appointment.patientName}</span>
         
-        <span className="text-xs text-slate-500 shrink-0 hidden sm:block">
+        {appointment.patientAge && (
+          <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
+        )}
+        
+        <span className="text-slate-300 shrink-0">|</span>
+        
+        <span className="text-xs text-slate-500 shrink-0">
           {appointment.type === 'consultation' && "Consulta"}
           {appointment.type === 'follow-up' && "Retorno"}
           {appointment.type === 'exam' && "Exame"}
           {appointment.type === 'emergency' && "Emergência"}
         </span>
         
-        <div className="flex items-center gap-1.5 shrink-0 hidden md:flex">
+        <span className="text-slate-300 shrink-0">|</span>
+        
+        <Badge variant="outline" className={cn("text-[10px] h-5 px-2 shrink-0", 
+          appointment.paymentType === 'convenio' ? "border-purple-300 text-purple-600 bg-purple-50" : "border-emerald-300 text-emerald-600 bg-emerald-50"
+        )}>
+          {appointment.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
+        </Badge>
+        
+        <span className="text-xs text-slate-400 shrink-0">{appointment.duration || 30}min</span>
+        
+        {appointment.notes && (
+          <>
+            <span className="text-slate-300 shrink-0">|</span>
+            <span className="text-xs text-slate-400 truncate max-w-[120px]" title={appointment.notes}>
+              {appointment.notes}
+            </span>
+          </>
+        )}
+        
+        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           <Avatar className="h-5 w-5 shrink-0">
             {doctor?.avatar ? (
               <AvatarImage src={doctor.avatar} alt={appointment.doctor} />
