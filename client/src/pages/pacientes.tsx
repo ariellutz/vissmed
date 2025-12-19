@@ -1638,6 +1638,17 @@ export default function Pacientes() {
                   </div>
                 )}
               </ScrollArea>
+
+              {/* Fixed Footer */}
+              <div className="shrink-0 border-t bg-white p-4">
+                <Button 
+                  onClick={() => setDetailOpen(false)}
+                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full h-12 text-base font-medium"
+                >
+                  <X className="h-5 w-5 mr-2" />
+                  Fechar
+                </Button>
+              </div>
             </>
           )}
         </DialogContent>
