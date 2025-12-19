@@ -220,8 +220,8 @@ function AppointmentCard({
         
         <div className="flex items-center gap-1.5 shrink-0 hidden md:flex">
           <Avatar className="h-5 w-5 shrink-0">
-            {doctor?.avatarUrl ? (
-              <AvatarImage src={doctor.avatarUrl} alt={appointment.doctor} />
+            {doctor?.avatar ? (
+              <AvatarImage src={doctor.avatar} alt={appointment.doctor} />
             ) : null}
             <AvatarFallback className="bg-slate-100 text-slate-600 text-[9px] font-bold">
               {appointment.doctor.charAt(0)}
