@@ -28,7 +28,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
@@ -154,12 +154,15 @@ interface AppointmentFormData {
 function AppointmentCard({ 
   appointment, 
   onUpdate, 
-  onDelete 
+  onDelete,
+  teamMembers = [],
 }: { 
   appointment: Appointment, 
   onUpdate: (id: string, data: Partial<Appointment>) => void,
-  onDelete: (id: string) => void
+  onDelete: (id: string) => void,
+  teamMembers?: TeamMember[],
 }) {
+  const doctor = teamMembers.find(m => m.name === appointment.doctor);
   const status = STATUS_CONFIG[appointment.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
   const [editOpen, setEditOpen] = useState(false);
   const [editData, setEditData] = useState<AppointmentFormData>({
@@ -206,14 +209,7 @@ function AppointmentCard({
           {status.label}
         </Badge>
         
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Avatar className="h-6 w-6 shrink-0">
-            <AvatarFallback className="bg-cyan-100 text-cyan-700 text-[10px] font-bold">
-              {appointment.patientName.charAt(0)}
-            </AvatarFallback>
-          </Avatar>
-          <span className="text-sm font-semibold text-slate-900 truncate">{appointment.patientName}</span>
-        </div>
+        <span className="text-sm font-semibold text-slate-900 truncate min-w-0 flex-1">{appointment.patientName}</span>
         
         <span className="text-xs text-slate-500 shrink-0 hidden sm:block">
           {appointment.type === 'consultation' && "Consulta"}
@@ -222,7 +218,17 @@ function AppointmentCard({
           {appointment.type === 'emergency' && "Emergência"}
         </span>
         
-        <span className="text-xs text-slate-600 font-medium shrink-0 hidden md:block truncate max-w-[120px]">{appointment.doctor}</span>
+        <div className="flex items-center gap-1.5 shrink-0 hidden md:flex">
+          <Avatar className="h-5 w-5 shrink-0">
+            {doctor?.avatarUrl ? (
+              <AvatarImage src={doctor.avatarUrl} alt={appointment.doctor} />
+            ) : null}
+            <AvatarFallback className="bg-slate-100 text-slate-600 text-[9px] font-bold">
+              {appointment.doctor.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+          <span className="text-xs text-slate-600 font-medium truncate max-w-[100px]">{appointment.doctor}</span>
+        </div>
       </motion.div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -496,6 +502,7 @@ function TimeSlot({
   date,
   showCurrentTimeLine,
   currentMinuteOffset,
+  teamMembers = [],
 }: { 
   time: string, 
   appointments: Appointment[], 
@@ -505,6 +512,7 @@ function TimeSlot({
   date: string,
   showCurrentTimeLine?: boolean,
   currentMinuteOffset?: number,
+  teamMembers?: TeamMember[],
 }) {
   return (
     <div className="flex group min-h-[80px] relative" data-testid={`timeslot-${time}`}>
@@ -532,7 +540,7 @@ function TimeSlot({
         {appointments.length > 0 ? (
           <div className="flex flex-col gap-1">
             {appointments.map(apt => (
-              <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} />
+              <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
             ))}
           </div>
         ) : (
@@ -2525,6 +2533,7 @@ _Clínica Vissmed_`;
                                       date={formattedDate}
                                       showCurrentTimeLine={isCurrentHour}
                                       currentMinuteOffset={isCurrentHour ? currentMinutes : undefined}
+                                      teamMembers={teamMembers}
                                  />
                                );
                            })}
