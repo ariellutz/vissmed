@@ -2421,6 +2421,7 @@ export default function AgendaPage() {
     availableSlot: { date: string; time: string } | null;
     noAvailability: boolean;
   }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
+  const [entriesWithAvailability, setEntriesWithAvailability] = useState<Set<string>>(new Set());
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const [weekEditData, setWeekEditData] = useState<AppointmentFormData | null>(null);
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
@@ -2756,8 +2757,14 @@ export default function AgendaPage() {
   const checkAvailability = async (entry: typeof waitlistEntries[0]) => {
     const slot = await findAvailableSlot(entry);
     if (slot) {
+      setEntriesWithAvailability(prev => new Set(prev).add(entry.id));
       setAvailabilityModal({ open: true, entry, availableSlot: slot, noAvailability: false });
     } else {
+      setEntriesWithAvailability(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(entry.id);
+        return newSet;
+      });
       setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
     }
   };
@@ -3590,6 +3597,14 @@ _Clínica Vissmed_`;
                           </div>
                         </div>
                         <div className="flex gap-2 shrink-0">
+                          {entriesWithAvailability.has(entry.id) && (
+                            <div 
+                              className="w-9 h-9 text-green-500 rounded-full flex items-center justify-center"
+                              title="Horário disponível encontrado"
+                            >
+                              <CheckCircle2 className="h-4 w-4" />
+                            </div>
+                          )}
                           <button
                             onClick={() => checkAvailability(entry)}
                             className="w-9 h-9 hover:bg-green-100 text-slate-400 hover:text-green-600 rounded-full flex items-center justify-center transition-colors"
