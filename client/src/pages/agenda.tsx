@@ -1169,9 +1169,9 @@ function NewAppointmentDialog({
             <Dialog open={doctorPickerOpen} onOpenChange={setDoctorPickerOpen}>
               <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
                 <DialogHeader className="p-6 pb-4 border-b">
-                  <DialogTitle>Selecionar Especialista</DialogTitle>
+                  <DialogTitle>Especialidade</DialogTitle>
                   <p className="text-sm text-slate-500 mt-1">
-                    Especialidade: {formData.specialty}
+                    {formData.specialty}
                   </p>
                 </DialogHeader>
                 <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
