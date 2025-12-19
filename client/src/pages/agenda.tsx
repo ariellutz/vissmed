@@ -287,64 +287,64 @@ function AppointmentCard({
             <DialogTitle>Editar Agendamento</DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <div className="space-y-2">
-              <Label>Nome do Paciente</Label>
+            <div className="space-y-2 opacity-60">
+              <Label className="text-slate-400">Nome do Paciente</Label>
               <Input
                 value={editData.patientName}
                 readOnly
-                className="bg-slate-50 cursor-not-allowed"
+                className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 opacity-60">
               <div className="space-y-2">
-                <Label>Data</Label>
+                <Label className="text-slate-400">Data</Label>
                 <Input
                   value={editData.date.split('-').reverse().join('/')}
                   readOnly
-                  className="bg-slate-50 cursor-not-allowed"
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
               </div>
               <div className="space-y-2">
-                <Label>Horário</Label>
+                <Label className="text-slate-400">Horário</Label>
                 <Input
                   value={`${editData.time}Hrs`}
                   readOnly
-                  className="bg-slate-50 cursor-not-allowed"
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 opacity-60">
               <div className="space-y-2">
-                <Label>Especialista</Label>
+                <Label className="text-slate-400">Especialista</Label>
                 <Input
                   value={editData.doctor}
                   readOnly
-                  className="bg-slate-50 cursor-not-allowed"
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
               </div>
               <div className="space-y-2">
-                <Label>Especialidade</Label>
+                <Label className="text-slate-400">Especialidade</Label>
                 <Input
                   value={editData.specialty || ''}
                   readOnly
-                  className="bg-slate-50 cursor-not-allowed"
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 opacity-60">
               <div className="space-y-2">
-                <Label>Tipo de Convênio</Label>
+                <Label className="text-slate-400">Tipo de Convênio</Label>
                 <Input
                   value={editData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
                   readOnly
-                  className="bg-slate-50 cursor-not-allowed"
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
               </div>
               <div className="space-y-2">
-                <Label>Tipo de Atendimento</Label>
+                <Label className="text-slate-400">Tipo de Atendimento</Label>
                 <Input
                   value={
                     editData.type === 'consultation' ? 'Consulta' :
@@ -352,7 +352,7 @@ function AppointmentCard({
                     editData.type === 'follow-up' ? 'Retorno' : 'Emergência'
                   }
                   readOnly
-                  className="bg-slate-50 cursor-not-allowed"
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
               </div>
             </div>
@@ -363,7 +363,7 @@ function AppointmentCard({
                 Status do Agendamento
               </Label>
               <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
-                <SelectTrigger>
+                <SelectTrigger className="rounded-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -3732,64 +3732,64 @@ _Clínica Vissmed_`;
             </DialogHeader>
             {weekEditAppointment && weekEditData && (
               <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-                <div className="space-y-2">
-                  <Label>Nome do Paciente</Label>
+                <div className="space-y-2 opacity-60">
+                  <Label className="text-slate-400">Nome do Paciente</Label>
                   <Input
                     value={weekEditData.patientName}
                     readOnly
-                    className="bg-slate-50 cursor-not-allowed rounded-full"
+                    className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
-                    <Label>Data</Label>
+                    <Label className="text-slate-400">Data</Label>
                     <Input
                       value={weekEditData.date.split('-').reverse().join('/')}
                       readOnly
-                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Horário</Label>
+                    <Label className="text-slate-400">Horário</Label>
                     <Input
                       value={`${weekEditData.time}Hrs`}
                       readOnly
-                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
-                    <Label>Especialista</Label>
+                    <Label className="text-slate-400">Especialista</Label>
                     <Input
                       value={weekEditData.doctor}
                       readOnly
-                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Especialidade</Label>
+                    <Label className="text-slate-400">Especialidade</Label>
                     <Input
                       value={weekEditData.specialty || ''}
                       readOnly
-                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
-                    <Label>Tipo de Convênio</Label>
+                    <Label className="text-slate-400">Tipo de Convênio</Label>
                     <Input
                       value={weekEditData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
                       readOnly
-                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Tipo de Atendimento</Label>
+                    <Label className="text-slate-400">Tipo de Atendimento</Label>
                     <Input
                       value={
                         weekEditData.type === 'consultation' ? 'Consulta' :
@@ -3797,7 +3797,7 @@ _Clínica Vissmed_`;
                         weekEditData.type === 'follow-up' ? 'Retorno' : 'Emergência'
                       }
                       readOnly
-                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
                   </div>
                 </div>
