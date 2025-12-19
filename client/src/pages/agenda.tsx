@@ -2518,6 +2518,7 @@ export default function AgendaPage() {
     specialty?: string;
     acceptAnyDoctor?: boolean;
     preferredDates?: string[];
+    preferredWeekdays?: string[];
     preferredTimeStart?: string;
     preferredTimeEnd?: string;
     status: string;
@@ -3613,7 +3614,26 @@ _Clínica Vissmed_`;
                               <div className="flex items-center gap-2">
                                 <Clock className="h-3.5 w-3.5" />
                                 <span>
-                                  Preferência: {entry.preferredTimeStart || '08:00'} - {entry.preferredTimeEnd || '18:00'}
+                                  Horário: {entry.preferredTimeStart || '08:00'} - {entry.preferredTimeEnd || '18:00'}
+                                </span>
+                              </div>
+                            )}
+                            {entry.preferredWeekdays && entry.preferredWeekdays.length > 0 && (
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <CalendarIcon className="h-3.5 w-3.5" />
+                                <span>
+                                  Dias: {entry.preferredWeekdays.map(d => {
+                                    const dayLabels: Record<string, string> = {
+                                      'segunda': 'Seg',
+                                      'terca': 'Ter',
+                                      'quarta': 'Qua',
+                                      'quinta': 'Qui',
+                                      'sexta': 'Sex',
+                                      'sabado': 'Sáb',
+                                      'domingo': 'Dom'
+                                    };
+                                    return dayLabels[d] || d;
+                                  }).join(', ')}
                                 </span>
                               </div>
                             )}
