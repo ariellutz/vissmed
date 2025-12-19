@@ -2408,6 +2408,8 @@ export default function AgendaPage() {
   });
   const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
+  const [statusFilterModalOpen, setStatusFilterModalOpen] = useState(false);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(true);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistFilterDoctor, setWaitlistFilterDoctor] = useState<string>('all');
@@ -2841,11 +2843,25 @@ _Clínica Vissmed_`;
   });
 
   const filteredAppointments = React.useMemo(() => {
-    if (!searchQuery) return appointments;
-    return appointments.filter(apt => 
-      apt.patientName.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [appointments, searchQuery]);
+    let filtered = appointments;
+    
+    if (searchQuery) {
+      filtered = filtered.filter(apt => 
+        apt.patientName.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    if (selectedStatuses.length > 0) {
+      filtered = filtered.filter(apt => selectedStatuses.includes(apt.status));
+    }
+    
+    return filtered;
+  }, [appointments, searchQuery, selectedStatuses]);
+
+  const filteredWeekAppointments = React.useMemo(() => {
+    if (selectedStatuses.length === 0) return weekAppointments;
+    return weekAppointments.filter(apt => selectedStatuses.includes(apt.status));
+  }, [weekAppointments, selectedStatuses]);
 
   const getAppointmentsForHour = (hour: string) => {
     return filteredAppointments
@@ -2855,14 +2871,14 @@ _Clínica Vissmed_`;
 
   const getWeekAppointmentsForDayAndHour = (dayDate: Date, hour: string) => {
     const dayStr = format(dayDate, 'yyyy-MM-dd');
-    return weekAppointments
+    return filteredWeekAppointments
       .filter(apt => apt.date === dayStr && apt.time.startsWith(hour.substring(0, 2)))
       .sort((a, b) => a.time.localeCompare(b.time));
   };
 
   const getWeekAppointmentsForDay = (dayDate: Date) => {
     const dayStr = format(dayDate, 'yyyy-MM-dd');
-    return weekAppointments.filter(apt => apt.date === dayStr);
+    return filteredWeekAppointments.filter(apt => apt.date === dayStr);
   };
 
   const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
@@ -3020,6 +3036,66 @@ _Clínica Vissmed_`;
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
+
+              <Dialog open={statusFilterModalOpen} onOpenChange={setStatusFilterModalOpen}>
+                <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
+                  <DialogHeader className="p-6 pb-4 shrink-0">
+                    <DialogTitle>Filtrar por Status</DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1">Selecione os status que deseja visualizar</p>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
+                    {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                      <button
+                        key={key}
+                        onClick={() => {
+                          setSelectedStatuses(prev => 
+                            prev.includes(key) 
+                              ? prev.filter(s => s !== key) 
+                              : [...prev, key]
+                          );
+                        }}
+                        className={cn(
+                          "w-full flex items-center gap-3 p-3 rounded-xl border transition-colors text-left",
+                          selectedStatuses.includes(key) 
+                            ? "border-purple-300 bg-purple-50" 
+                            : "border-slate-200 hover:bg-slate-50"
+                        )}
+                        data-testid={`status-filter-${key}`}
+                      >
+                        <div className={cn(
+                          "w-3 h-3 rounded-full",
+                          key === 'scheduled' && "bg-blue-500",
+                          key === 'confirmed' && "bg-purple-500",
+                          key === 'checkin' && "bg-green-500",
+                          key === 'in-progress' && "bg-purple-500",
+                          key === 'completed' && "bg-slate-400",
+                          key === 'cancelled' && "bg-red-500",
+                          key === 'no-show' && "bg-orange-500"
+                        )} />
+                        <span className="font-medium text-slate-700">{config.label}</span>
+                        {selectedStatuses.includes(key) && (
+                          <CheckCircle2 className="h-5 w-5 text-purple-500 ml-auto" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0 grid grid-cols-2 gap-3">
+                    <Button 
+                      variant="outline" 
+                      className="rounded-full"
+                      onClick={() => setSelectedStatuses([])}
+                    >
+                      Limpar
+                    </Button>
+                    <Button 
+                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                      onClick={() => setStatusFilterModalOpen(false)}
+                    >
+                      Aplicar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
            </div>
         </div>
 
@@ -3116,6 +3192,25 @@ _Clínica Vissmed_`;
                              data-testid="button-doctor-filter"
                            >
                              <Stethoscope className="h-4 w-4" />
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className={cn(
+                               "h-8 w-8 rounded-full shrink-0 relative transition-all",
+                               selectedStatuses.length > 0 
+                                 ? "border-purple-400 bg-purple-50 text-purple-600 ring-2 ring-purple-200 ring-offset-1 shadow-[0_0_12px_rgba(139,92,246,0.5)]" 
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setStatusFilterModalOpen(true)}
+                             data-testid="button-status-filter"
+                           >
+                             <Filter className="h-4 w-4" />
+                             {selectedStatuses.length > 0 && (
+                               <span className="absolute -top-1 -right-1 w-4 h-4 bg-purple-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                 {selectedStatuses.length}
+                               </span>
+                             )}
                            </Button>
                            <Button 
                              variant="outline" 
@@ -3256,6 +3351,25 @@ _Clínica Vissmed_`;
                              onClick={() => setDoctorModalOpen(true)}
                            >
                              <Stethoscope className="h-4 w-4" />
+                           </Button>
+                           <Button 
+                             variant="outline" 
+                             size="icon" 
+                             className={cn(
+                               "h-8 w-8 rounded-full relative transition-all",
+                               selectedStatuses.length > 0 
+                                 ? "border-purple-400 bg-purple-50 text-purple-600 ring-2 ring-purple-200 ring-offset-1" 
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setStatusFilterModalOpen(true)}
+                             data-testid="button-status-filter-mobile"
+                           >
+                             <Filter className="h-4 w-4" />
+                             {selectedStatuses.length > 0 && (
+                               <span className="absolute -top-1 -right-1 w-4 h-4 bg-purple-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                 {selectedStatuses.length}
+                               </span>
+                             )}
                            </Button>
                            <Button 
                              variant="outline" 
