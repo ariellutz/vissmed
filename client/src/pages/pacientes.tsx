@@ -1565,11 +1565,12 @@ export default function Pacientes() {
                                       {apt.doctor} - {apt.specialty || apt.type}
                                     </p>
                                   </div>
-                                  <Badge className={cn(
-                                    apt.status === 'completed' ? "bg-emerald-100 text-emerald-700" :
-                                    apt.status === 'cancelled' ? "bg-red-100 text-red-700" :
-                                    apt.status === 'no-show' ? "bg-amber-100 text-amber-700" :
-                                    "bg-blue-100 text-blue-700"
+                                  <span className={cn(
+                                    "text-sm font-medium",
+                                    apt.status === 'completed' ? "text-emerald-600" :
+                                    apt.status === 'cancelled' ? "text-red-600" :
+                                    apt.status === 'no-show' ? "text-amber-600" :
+                                    "text-blue-600"
                                   )}>
                                     {apt.status === 'completed' ? 'Concluída' :
                                      apt.status === 'cancelled' ? 'Cancelada' :
@@ -1577,7 +1578,7 @@ export default function Pacientes() {
                                      apt.status === 'scheduled' ? 'Agendada' :
                                      apt.status === 'confirmed' ? 'Confirmada' :
                                      apt.status}
-                                  </Badge>
+                                  </span>
                                 </div>
                                 {apt.notes && (
                                   <p className="text-sm text-slate-500 mt-2 pt-2 border-t border-slate-100">
