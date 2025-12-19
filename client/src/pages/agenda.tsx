@@ -598,7 +598,7 @@ function TimeSlot({
                 onClick={() => onQuickAdd(time)}
               >
                 <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#17a2b8]">
-                  <Plus className="h-4 w-4 mr-1" /> Agendar às {time}
+                  <Plus className="h-4 w-4 mr-1" /> Agendar
                 </Button>
               </div>
             )}
