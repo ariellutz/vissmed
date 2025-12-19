@@ -1356,61 +1356,84 @@ export default function Pacientes() {
                               Dados Pessoais
                             </h3>
                             <div className="space-y-2 text-sm">
-                              {selectedClient.birthDate && (
-                                <div className="flex justify-between">
-                                  <span className="text-slate-500">Nascimento</span>
-                                  <span className="font-medium">{formatBrazilianDate(selectedClient.birthDate)}</span>
-                                </div>
-                              )}
-                              {selectedClient.gender && (
-                                <div className="flex justify-between">
-                                  <span className="text-slate-500">Sexo</span>
-                                  <span className="font-medium">{GENDERS.find(g => g.value === selectedClient.gender)?.label}</span>
-                                </div>
-                              )}
-                              {selectedClient.cpf && (
-                                <div className="flex justify-between">
-                                  <span className="text-slate-500">CPF</span>
-                                  <span className="font-medium">{selectedClient.cpf}</span>
-                                </div>
-                              )}
-                              {selectedClient.rg && (
-                                <div className="flex justify-between">
-                                  <span className="text-slate-500">RG</span>
-                                  <span className="font-medium">{selectedClient.rg}</span>
-                                </div>
-                              )}
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Nome</span>
+                                <span className="font-medium">{selectedClient.fullName}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Telefone</span>
+                                <span className="font-medium">{selectedClient.phone ? formatPhone(selectedClient.phone) : '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Email</span>
+                                <span className="font-medium">{selectedClient.email || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Nascimento</span>
+                                <span className="font-medium">
+                                  {selectedClient.birthDate ? `${formatBrazilianDate(selectedClient.birthDate)} (${calculateAge(selectedClient.birthDate)} anos)` : '-'}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Sexo</span>
+                                <span className="font-medium">{GENDERS.find(g => g.value === selectedClient.gender)?.label || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">CPF</span>
+                                <span className="font-medium">{selectedClient.cpf || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">RG</span>
+                                <span className="font-medium">{selectedClient.rg || '-'}</span>
+                              </div>
                             </div>
                           </div>
 
                           {/* Address Card */}
-                          {(selectedClient.address || selectedClient.city) && (
-                            <div className="bg-slate-50 rounded-2xl p-4">
-                              <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                                <MapPin className="h-4 w-4 text-[#17a2b8]" />
-                                Endereço
-                              </h3>
-                              <p className="text-sm text-slate-600">
-                                {selectedClient.address}
-                                {selectedClient.city && <><br />{selectedClient.city}{selectedClient.state && ` - ${selectedClient.state}`}</>}
-                                {selectedClient.zipCode && <><br />CEP: {selectedClient.zipCode}</>}
-                              </p>
+                          <div className="bg-slate-50 rounded-2xl p-4">
+                            <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                              <MapPin className="h-4 w-4 text-[#17a2b8]" />
+                              Endereço
+                            </h3>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Endereço</span>
+                                <span className="font-medium">{selectedClient.address || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Cidade/Estado</span>
+                                <span className="font-medium">
+                                  {selectedClient.city || selectedClient.state 
+                                    ? `${selectedClient.city || ''}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`
+                                    : '-'}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">CEP</span>
+                                <span className="font-medium">{selectedClient.zipCode || '-'}</span>
+                              </div>
                             </div>
-                          )}
+                          </div>
 
                           {/* Emergency Contact */}
-                          {selectedClient.emergencyContactName && (
-                            <div className="bg-red-50 rounded-2xl p-4 border border-red-100">
-                              <h3 className="text-sm font-semibold text-red-700 mb-3 flex items-center gap-2">
-                                <AlertTriangle className="h-4 w-4" />
-                                Contato de Emergência
-                              </h3>
-                              <p className="text-sm font-medium text-slate-800">{selectedClient.emergencyContactName}</p>
-                              {selectedClient.emergencyContactPhone && (
-                                <p className="text-sm text-slate-600">{formatPhone(selectedClient.emergencyContactPhone)}</p>
-                              )}
+                          <div className="bg-red-50 rounded-2xl p-4 border border-red-100">
+                            <h3 className="text-sm font-semibold text-red-700 mb-3 flex items-center gap-2">
+                              <AlertTriangle className="h-4 w-4" />
+                              Contato de Emergência
+                            </h3>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Nome</span>
+                                <span className="font-medium">{selectedClient.emergencyContactName || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Telefone</span>
+                                <span className="font-medium">
+                                  {selectedClient.emergencyContactPhone ? formatPhone(selectedClient.emergencyContactPhone) : '-'}
+                                </span>
+                              </div>
                             </div>
-                          )}
+                          </div>
                         </div>
 
                         {/* Right Column */}
@@ -1422,85 +1445,83 @@ export default function Pacientes() {
                               Informações Médicas
                             </h3>
                             <div className="space-y-3">
-                              {selectedClient.bloodType && (
-                                <div className="flex items-center gap-2">
-                                  <DropletIcon className="h-4 w-4 text-red-500" />
-                                  <span className="text-sm">Tipo sanguíneo: <strong>{selectedClient.bloodType}</strong></span>
-                                </div>
-                              )}
-                              {selectedClient.allergies && selectedClient.allergies.length > 0 && (
-                                <div>
-                                  <p className="text-xs text-slate-500 mb-1">Alergias</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {selectedClient.allergies.map((a, i) => (
+                              <div className="flex items-center gap-2">
+                                <DropletIcon className="h-4 w-4 text-red-500" />
+                                <span className="text-sm">Tipo sanguíneo: <strong>{selectedClient.bloodType || '-'}</strong></span>
+                              </div>
+                              <div>
+                                <p className="text-xs text-slate-500 mb-1">Alergias</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {selectedClient.allergies && selectedClient.allergies.length > 0 ? (
+                                    selectedClient.allergies.map((a, i) => (
                                       <Badge key={i} variant="outline" className="bg-white text-red-600 border-red-200 text-xs">
                                         {a}
                                       </Badge>
-                                    ))}
-                                  </div>
+                                    ))
+                                  ) : (
+                                    <span className="text-sm text-slate-400">Nenhuma registrada</span>
+                                  )}
                                 </div>
-                              )}
-                              {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 && (
-                                <div>
-                                  <p className="text-xs text-slate-500 mb-1">Condições Crônicas</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {selectedClient.chronicConditions.map((c, i) => (
+                              </div>
+                              <div>
+                                <p className="text-xs text-slate-500 mb-1">Condições Crônicas</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 ? (
+                                    selectedClient.chronicConditions.map((c, i) => (
                                       <Badge key={i} variant="outline" className="bg-white text-amber-600 border-amber-200 text-xs">
                                         {c}
                                       </Badge>
-                                    ))}
-                                  </div>
+                                    ))
+                                  ) : (
+                                    <span className="text-sm text-slate-400">Nenhuma registrada</span>
+                                  )}
                                 </div>
-                              )}
-                              {selectedClient.medications && selectedClient.medications.length > 0 && (
-                                <div>
-                                  <p className="text-xs text-slate-500 mb-1">Medicamentos em Uso</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {selectedClient.medications.map((m, i) => (
+                              </div>
+                              <div>
+                                <p className="text-xs text-slate-500 mb-1">Medicamentos em Uso</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {selectedClient.medications && selectedClient.medications.length > 0 ? (
+                                    selectedClient.medications.map((m, i) => (
                                       <Badge key={i} variant="outline" className="bg-white text-purple-600 border-purple-200 text-xs">
                                         <Pill className="h-3 w-3 mr-1" />
                                         {m}
                                       </Badge>
-                                    ))}
-                                  </div>
+                                    ))
+                                  ) : (
+                                    <span className="text-sm text-slate-400">Nenhum registrado</span>
+                                  )}
                                 </div>
-                              )}
+                              </div>
                             </div>
                           </div>
 
                           {/* Convenio Card */}
-                          {(getConvenio(selectedClient.convenioId) || getPreferredDoctor(selectedClient.preferredDoctorId)) && (
-                            <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
-                              <h3 className="text-sm font-semibold text-purple-700 mb-3 flex items-center gap-2">
-                                <CreditCard className="h-4 w-4" />
-                                Convênio e Preferências
-                              </h3>
-                              {getConvenio(selectedClient.convenioId) && (
-                                <div className="mb-2">
-                                  <p className="text-sm font-medium">{getConvenio(selectedClient.convenioId)?.name}</p>
-                                  {selectedClient.convenioNumber && (
-                                    <p className="text-xs text-slate-500">Carteirinha: {selectedClient.convenioNumber}</p>
-                                  )}
-                                </div>
-                              )}
-                              {getPreferredDoctor(selectedClient.preferredDoctorId) && (
-                                <div className="flex items-center gap-2 mt-2 pt-2 border-t border-purple-100">
-                                  <Stethoscope className="h-4 w-4 text-purple-500" />
-                                  <span className="text-sm">
-                                    Médico preferido: <strong>{getPreferredDoctor(selectedClient.preferredDoctorId)?.name}</strong>
-                                  </span>
-                                </div>
-                              )}
+                          <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
+                            <h3 className="text-sm font-semibold text-purple-700 mb-3 flex items-center gap-2">
+                              <CreditCard className="h-4 w-4" />
+                              Convênio e Preferências
+                            </h3>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Convênio</span>
+                                <span className="font-medium">{getConvenio(selectedClient.convenioId)?.name || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Carteirinha</span>
+                                <span className="font-medium">{selectedClient.convenioNumber || '-'}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Médico Preferido</span>
+                                <span className="font-medium">{getPreferredDoctor(selectedClient.preferredDoctorId)?.name || '-'}</span>
+                              </div>
                             </div>
-                          )}
+                          </div>
 
                           {/* Notes */}
-                          {selectedClient.notes && (
-                            <div className="bg-slate-50 rounded-2xl p-4">
-                              <h3 className="text-sm font-semibold text-slate-700 mb-2">Observações</h3>
-                              <p className="text-sm text-slate-600 whitespace-pre-wrap">{selectedClient.notes}</p>
-                            </div>
-                          )}
+                          <div className="bg-slate-50 rounded-2xl p-4">
+                            <h3 className="text-sm font-semibold text-slate-700 mb-2">Observações</h3>
+                            <p className="text-sm text-slate-600 whitespace-pre-wrap">{selectedClient.notes || 'Nenhuma observação registrada.'}</p>
+                          </div>
                         </div>
                       </div>
                     )}
