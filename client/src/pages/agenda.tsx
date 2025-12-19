@@ -357,49 +357,65 @@ function AppointmentCard({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
+              <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && "text-slate-400")}>
                 <CalendarIcon className="h-4 w-4" />
                 Status do Agendamento
               </Label>
-              <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
-                <SelectTrigger className="rounded-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                    <SelectItem key={key} value={key}>{config.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {editData.paymentStatus === 'paid' ? (
+                <Input
+                  value={STATUS_CONFIG[editData.status]?.label || ''}
+                  readOnly
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
+                />
+              ) : (
+                <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
+                  <SelectTrigger className="rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                      <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2">
+            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
+              <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && "text-slate-400")}>
                 <Wallet className="h-4 w-4" />
                 Status de Pagamento
               </Label>
-              <Select 
-                value={editData.paymentStatus} 
-                onValueChange={(value: PaymentStatusType) => {
-                  if (value === 'paid' && editData.paymentStatus !== 'paid') {
-                    setTempPaymentMethod(editData.paymentMethod || 'dinheiro');
-                    setTempPaymentAmount(editData.paymentAmount || '');
-                    setPaymentModalOpen(true);
-                  } else if (value === 'pending') {
-                    setEditData({ ...editData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
-                  }
-                }}
-              >
-                <SelectTrigger className="rounded-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(PAYMENT_STATUS_CONFIG).map(([key, config]) => (
-                    <SelectItem key={key} value={key}>{config.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {editData.paymentStatus === 'paid' ? (
+                <Input
+                  value={PAYMENT_STATUS_CONFIG[editData.paymentStatus]?.label || ''}
+                  readOnly
+                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
+                />
+              ) : (
+                <Select 
+                  value={editData.paymentStatus} 
+                  onValueChange={(value: PaymentStatusType) => {
+                    if (value === 'paid' && editData.paymentStatus !== 'paid') {
+                      setTempPaymentMethod(editData.paymentMethod || 'dinheiro');
+                      setTempPaymentAmount(editData.paymentAmount || '');
+                      setPaymentModalOpen(true);
+                    } else if (value === 'pending') {
+                      setEditData({ ...editData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
+                    }
+                  }}
+                >
+                  <SelectTrigger className="rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(PAYMENT_STATUS_CONFIG).map(([key, config]) => (
+                      <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               {editData.paymentStatus === 'paid' && editData.paymentMethod && editData.paymentAmount && (
                 <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
                   <CheckCircle2 className="h-3 w-3" />
@@ -520,20 +536,28 @@ function AppointmentCard({
               </DialogContent>
             </Dialog>
 
-            <div className="space-y-2">
-              <Label htmlFor="edit-notes">Observações</Label>
+            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
+              <Label htmlFor="edit-notes" className={editData.paymentStatus === 'paid' ? "text-slate-400" : ""}>Observações</Label>
               <Textarea
                 id="edit-notes"
                 value={editData.notes}
                 onChange={(e) => setEditData({ ...editData, notes: e.target.value })}
                 rows={3}
+                readOnly={editData.paymentStatus === 'paid'}
+                className={editData.paymentStatus === 'paid' ? "bg-slate-100 cursor-not-allowed text-slate-500 border-slate-200" : ""}
               />
             </div>
           </div>
-          <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
-            <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
-            <Button onClick={handleSaveEdit} className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full">Salvar</Button>
-          </DialogFooter>
+          {editData.paymentStatus === 'paid' ? (
+            <DialogFooter className="px-6 py-4 border-t shrink-0">
+              <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Fechar</Button>
+            </DialogFooter>
+          ) : (
+            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+              <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
+              <Button onClick={handleSaveEdit} className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full">Salvar</Button>
+            </DialogFooter>
+          )}
         </DialogContent>
       </Dialog>
     </>
@@ -3799,48 +3823,64 @@ _Clínica Vissmed_`;
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && "opacity-60")}>
+                  <Label className={cn("flex items-center gap-2", weekEditData.paymentStatus === 'paid' && "text-slate-400")}>
                     <CalendarIcon className="h-4 w-4" />
                     Status do Agendamento
                   </Label>
-                  <Select value={weekEditData.status} onValueChange={(value: AppointmentStatus) => setWeekEditData({ ...weekEditData, status: value })}>
-                    <SelectTrigger className="rounded-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                        <SelectItem key={key} value={key}>{config.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {weekEditData.paymentStatus === 'paid' ? (
+                    <Input
+                      value={STATUS_CONFIG[weekEditData.status]?.label || ''}
+                      readOnly
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
+                    />
+                  ) : (
+                    <Select value={weekEditData.status} onValueChange={(value: AppointmentStatus) => setWeekEditData({ ...weekEditData, status: value })}>
+                      <SelectTrigger className="rounded-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                          <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && "opacity-60")}>
+                  <Label className={cn("flex items-center gap-2", weekEditData.paymentStatus === 'paid' && "text-slate-400")}>
                     <Wallet className="h-4 w-4" />
                     Status de Pagamento
                   </Label>
-                  <Select 
-                    value={weekEditData.paymentStatus} 
-                    onValueChange={(value: PaymentStatusType) => {
-                      if (value === 'paid' && weekEditData.paymentStatus !== 'paid') {
-                        setWeekTempPaymentMethod(weekEditData.paymentMethod || 'dinheiro');
-                        setWeekTempPaymentAmount(weekEditData.paymentAmount || '');
-                        setWeekPaymentModalOpen(true);
-                      } else if (value === 'pending') {
-                        setWeekEditData({ ...weekEditData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
-                      }
-                    }}
-                  >
-                    <SelectTrigger className="rounded-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">Pendente</SelectItem>
-                      <SelectItem value="paid">Pago</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  {weekEditData.paymentStatus === 'paid' ? (
+                    <Input
+                      value={PAYMENT_STATUS_CONFIG[weekEditData.paymentStatus]?.label || ''}
+                      readOnly
+                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
+                    />
+                  ) : (
+                    <Select 
+                      value={weekEditData.paymentStatus} 
+                      onValueChange={(value: PaymentStatusType) => {
+                        if (value === 'paid' && weekEditData.paymentStatus !== 'paid') {
+                          setWeekTempPaymentMethod(weekEditData.paymentMethod || 'dinheiro');
+                          setWeekTempPaymentAmount(weekEditData.paymentAmount || '');
+                          setWeekPaymentModalOpen(true);
+                        } else if (value === 'pending') {
+                          setWeekEditData({ ...weekEditData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="rounded-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pendente</SelectItem>
+                        <SelectItem value="paid">Pago</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
 
                 {weekEditData.paymentStatus === 'paid' && weekEditData.paymentMethod && weekEditData.paymentAmount && (
@@ -3854,43 +3894,56 @@ _Clínica Vissmed_`;
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <Label>Observações</Label>
+                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && "opacity-60")}>
+                  <Label className={weekEditData.paymentStatus === 'paid' ? "text-slate-400" : ""}>Observações</Label>
                   <Textarea
                     value={weekEditData.notes}
                     onChange={(e) => setWeekEditData({ ...weekEditData, notes: e.target.value })}
                     placeholder="Observações sobre o agendamento..."
-                    className="min-h-[80px] rounded-xl"
+                    className={cn("min-h-[80px] rounded-xl", weekEditData.paymentStatus === 'paid' && "bg-slate-100 cursor-not-allowed text-slate-500 border-slate-200")}
+                    readOnly={weekEditData.paymentStatus === 'paid'}
                   />
                 </div>
               </div>
             )}
-            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
-              <Button 
-                variant="outline" 
-                onClick={() => setWeekEditAppointment(null)} 
-                className="rounded-full"
-              >
-                Cancelar
-              </Button>
-              <Button 
-                onClick={() => {
-                  if (weekEditAppointment && weekEditData) {
-                    handleUpdateAppointment(weekEditAppointment.id, {
-                      status: weekEditData.status,
-                      paymentStatus: weekEditData.paymentStatus,
-                      paymentMethod: weekEditData.paymentMethod,
-                      paymentAmount: weekEditData.paymentAmount,
-                      notes: weekEditData.notes,
-                    });
-                    setWeekEditAppointment(null);
-                  }
-                }}
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-              >
-                Salvar
-              </Button>
-            </DialogFooter>
+            {weekEditData?.paymentStatus === 'paid' ? (
+              <DialogFooter className="px-6 py-4 border-t shrink-0">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setWeekEditAppointment(null)} 
+                  className="rounded-full w-full"
+                >
+                  Fechar
+                </Button>
+              </DialogFooter>
+            ) : (
+              <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setWeekEditAppointment(null)} 
+                  className="rounded-full"
+                >
+                  Cancelar
+                </Button>
+                <Button 
+                  onClick={() => {
+                    if (weekEditAppointment && weekEditData) {
+                      handleUpdateAppointment(weekEditAppointment.id, {
+                        status: weekEditData.status,
+                        paymentStatus: weekEditData.paymentStatus,
+                        paymentMethod: weekEditData.paymentMethod,
+                        paymentAmount: weekEditData.paymentAmount,
+                        notes: weekEditData.notes,
+                      });
+                      setWeekEditAppointment(null);
+                    }
+                  }}
+                  className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                >
+                  Salvar
+                </Button>
+              </DialogFooter>
+            )}
           </DialogContent>
         </Dialog>
 
