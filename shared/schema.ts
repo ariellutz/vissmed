@@ -126,6 +126,7 @@ export const waitingList = pgTable("waiting_list", {
   specialty: text("specialty"),
   acceptAnyDoctor: boolean("accept_any_doctor").notNull().default(false), // true = any doctor with same specialty, false = specific doctor only
   preferredDates: text("preferred_dates").array(), // Array of preferred dates
+  preferredWeekdays: text("preferred_weekdays").array(), // Array of preferred weekdays: segunda, terca, quarta, quinta, sexta, sabado, domingo
   preferredTimeStart: text("preferred_time_start"), // e.g., "08:00"
   preferredTimeEnd: text("preferred_time_end"), // e.g., "18:00"
   notes: text("notes"),

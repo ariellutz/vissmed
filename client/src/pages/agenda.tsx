@@ -748,6 +748,7 @@ function NewAppointmentDialog({
   const [waitlistAcceptAnyDoctor, setWaitlistAcceptAnyDoctor] = useState(false);
   const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState('');
   const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('');
+  const [waitlistPreferredWeekdays, setWaitlistPreferredWeekdays] = useState<string[]>(['todos']);
   
   const [clientSearchQuery, setClientSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -987,6 +988,7 @@ function NewAppointmentDialog({
       specialty?: string;
       acceptAnyDoctor?: boolean;
       preferredDates: string[];
+      preferredWeekdays?: string[];
       preferredTimeStart: string;
       preferredTimeEnd: string;
     }) => {
@@ -1006,6 +1008,9 @@ function NewAppointmentDialog({
       setWaitlistModalOpen(false);
       setWaitlistContactPhone('');
       setWaitlistAcceptAnyDoctor(false);
+      setWaitlistPreferredWeekdays(['todos']);
+      setWaitlistPreferredTimeStart('');
+      setWaitlistPreferredTimeEnd('');
     },
     onError: (error: Error) => {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
@@ -1654,6 +1659,49 @@ function NewAppointmentDialog({
                   </div>
                   
                   <div className="space-y-2">
+                    <Label>Dias da Semana</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { key: 'todos', label: 'Todos' },
+                        { key: 'segunda', label: 'Seg' },
+                        { key: 'terca', label: 'Ter' },
+                        { key: 'quarta', label: 'Qua' },
+                        { key: 'quinta', label: 'Qui' },
+                        { key: 'sexta', label: 'Sex' },
+                        { key: 'sabado', label: 'Sáb' },
+                        { key: 'domingo', label: 'Dom' },
+                      ].map((day) => (
+                        <button
+                          key={day.key}
+                          type="button"
+                          onClick={() => {
+                            if (day.key === 'todos') {
+                              setWaitlistPreferredWeekdays(['todos']);
+                            } else {
+                              const newDays = waitlistPreferredWeekdays.filter(d => d !== 'todos');
+                              if (newDays.includes(day.key)) {
+                                const filtered = newDays.filter(d => d !== day.key);
+                                setWaitlistPreferredWeekdays(filtered.length > 0 ? filtered : ['todos']);
+                              } else {
+                                setWaitlistPreferredWeekdays([...newDays, day.key]);
+                              }
+                            }
+                          }}
+                          className={cn(
+                            "px-3 py-1.5 rounded-full text-sm font-medium transition-all border-2",
+                            (day.key === 'todos' && waitlistPreferredWeekdays.includes('todos')) ||
+                            (day.key !== 'todos' && waitlistPreferredWeekdays.includes(day.key))
+                              ? "border-[#17a2b8] bg-[#17a2b8] text-white"
+                              : "border-slate-200 text-slate-600 hover:border-[#17a2b8] hover:text-[#17a2b8]"
+                          )}
+                        >
+                          {day.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
                     <Label>Horário de Preferência</Label>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1735,6 +1783,7 @@ function NewAppointmentDialog({
                         specialty: formData.specialty || undefined,
                         acceptAnyDoctor: waitlistAcceptAnyDoctor,
                         preferredDates: [slotPickerDate],
+                        preferredWeekdays: waitlistPreferredWeekdays.includes('todos') ? undefined : waitlistPreferredWeekdays,
                         preferredTimeStart: waitlistPreferredTimeStart,
                         preferredTimeEnd: waitlistPreferredTimeEnd,
                       });
