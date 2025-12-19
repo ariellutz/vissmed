@@ -2873,7 +2873,7 @@ _Clínica Vissmed_`;
 
            <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
                {view === 'day' ? (
-                 <div ref={dayViewRef} className="p-4 md:p-6 pb-20 max-w-5xl mx-auto">
+                 <div ref={dayViewRef} className="p-4 md:p-6 pb-20">
                      {isLoading ? (
                        <div className="flex items-center justify-center h-64">
                          <div className="text-slate-400">Carregando agendamentos...</div>
