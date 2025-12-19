@@ -1631,11 +1631,11 @@ function NewAppointmentDialog({
                                 setFormData({ ...formData, date: slotPickerDate, time: nowTime });
                                 setSlotPickerOpen(false);
                               }}
-                              className="w-full p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 transition-all flex items-center justify-center gap-2 mb-3"
+                              className="w-full p-3 rounded-xl border-2 border-[#17a2b8] bg-[#17a2b8]/10 hover:bg-[#17a2b8]/20 transition-all flex items-center justify-center gap-2 mb-3"
                             >
-                              <PlayCircle className="h-5 w-5 text-emerald-600" />
-                              <span className="font-semibold text-emerald-700">Agora</span>
-                              <span className="text-sm text-emerald-600">({nowTime}Hrs)</span>
+                              <PlayCircle className="h-5 w-5 text-[#17a2b8]" />
+                              <span className="font-semibold text-[#17a2b8]">Agora</span>
+                              <span className="text-sm text-[#138496]">({nowTime}Hrs)</span>
                             </button>
                           );
                         })()}
