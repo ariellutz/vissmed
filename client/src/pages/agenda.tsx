@@ -244,11 +244,16 @@ function AppointmentCard({
           <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
         )}
         
-        <span className="text-[10px] font-medium shrink-0 text-slate-500">
+        <span className={cn("text-[10px] font-medium shrink-0", appointment.type === 'emergency' ? "text-red-500 flex items-center gap-1" : "text-slate-500")}>
           {appointment.type === 'consultation' && "Consulta"}
           {appointment.type === 'follow-up' && "Retorno"}
           {appointment.type === 'exam' && "Exame"}
-          {appointment.type === 'emergency' && "Emergência"}
+          {appointment.type === 'emergency' && (
+            <>
+              <AlertCircle className="h-3.5 w-3.5 text-red-500" />
+              Emergência
+            </>
+          )}
         </span>
         
         {appointment.specialty && (
