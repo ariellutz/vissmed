@@ -2385,8 +2385,36 @@ export default function AgendaPage() {
     noAvailability: boolean;
   }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
+  const [weekEditData, setWeekEditData] = useState<AppointmentFormData | null>(null);
+  const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
+  const [weekTempPaymentMethod, setWeekTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
+  const [weekTempPaymentAmount, setWeekTempPaymentAmount] = useState('');
+  const [weekTempReceivedAmount, setWeekTempReceivedAmount] = useState('');
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   const weekViewRef = React.useRef<HTMLDivElement>(null);
+  
+  React.useEffect(() => {
+    if (weekEditAppointment) {
+      setWeekEditData({
+        patientName: weekEditAppointment.patientName,
+        patientPhone: weekEditAppointment.patientPhone || '',
+        date: weekEditAppointment.date,
+        time: weekEditAppointment.time,
+        duration: weekEditAppointment.duration,
+        type: weekEditAppointment.type as AppointmentType,
+        status: weekEditAppointment.status as AppointmentStatus,
+        doctor: weekEditAppointment.doctor,
+        specialty: weekEditAppointment.specialty || '',
+        paymentType: (weekEditAppointment.paymentType as PaymentType) || 'particular',
+        paymentStatus: (weekEditAppointment.paymentStatus as PaymentStatusType) || 'pending',
+        paymentMethod: weekEditAppointment.paymentMethod as PaymentMethodType | undefined,
+        paymentAmount: weekEditAppointment.paymentAmount || undefined,
+        notes: weekEditAppointment.notes || '',
+      });
+    } else {
+      setWeekEditData(null);
+    }
+  }, [weekEditAppointment]);
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -3697,96 +3725,260 @@ _Clínica Vissmed_`;
           </DialogContent>
         </Dialog>
 
-        <Dialog open={!!weekEditAppointment} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
-          <DialogContent className="max-w-md p-0">
-            <DialogHeader className="px-6 py-4 border-b">
-              <DialogTitle className="flex items-center gap-2">
-                <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
-                Alterar Status
-              </DialogTitle>
+        <Dialog open={!!weekEditAppointment && !!weekEditData} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
+          <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+              <DialogTitle>Editar Agendamento</DialogTitle>
             </DialogHeader>
-            {weekEditAppointment && (
-              <div className="p-6 space-y-4">
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <p className="font-semibold text-slate-800">{weekEditAppointment.patientName}</p>
-                  <p className="text-sm text-slate-500">
-                    {format(new Date(weekEditAppointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })} as {weekEditAppointment.time}
-                  </p>
-                  <p className="text-sm text-slate-500">{weekEditAppointment.doctor}</p>
-                </div>
-                
+            {weekEditAppointment && weekEditData && (
+              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                 <div className="space-y-2">
-                  <Label>Status</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {STATUS_ORDER.map((statusKey) => {
-                      const statusConfig = STATUS_CONFIG[statusKey];
-                      const isActive = weekEditAppointment.status === statusKey;
-                      return (
-                        <button
-                          key={statusKey}
-                          onClick={() => {
-                            handleUpdateAppointment(weekEditAppointment.id, { status: statusKey });
-                            setWeekEditAppointment(null);
-                          }}
-                          className={cn(
-                            "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left",
-                            isActive 
-                              ? `${statusConfig.bg} ${statusConfig.borderColor.replace('border-l-', 'border-')} ring-2 ring-offset-1`
-                              : "border-slate-200 hover:border-slate-300 bg-white"
-                          )}
-                        >
-                          <statusConfig.icon className={cn("h-4 w-4", statusConfig.color)} />
-                          <span className={cn("text-sm font-medium", isActive ? statusConfig.color : "text-slate-700")}>
-                            {statusConfig.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                    <button
-                      onClick={() => {
-                        handleUpdateAppointment(weekEditAppointment.id, { status: 'cancelled' });
-                        setWeekEditAppointment(null);
-                      }}
-                      className={cn(
-                        "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left",
-                        weekEditAppointment.status === 'cancelled'
-                          ? "bg-red-50 border-red-500 ring-2 ring-red-200 ring-offset-1"
-                          : "border-slate-200 hover:border-red-300 bg-white"
-                      )}
-                    >
-                      <XCircle className={cn("h-4 w-4", weekEditAppointment.status === 'cancelled' ? "text-red-500" : "text-slate-400")} />
-                      <span className={cn("text-sm font-medium", weekEditAppointment.status === 'cancelled' ? "text-red-500" : "text-slate-700")}>
-                        Cancelado
-                      </span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        handleUpdateAppointment(weekEditAppointment.id, { status: 'no-show' });
-                        setWeekEditAppointment(null);
-                      }}
-                      className={cn(
-                        "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left",
-                        weekEditAppointment.status === 'no-show'
-                          ? "bg-orange-50 border-orange-500 ring-2 ring-orange-200 ring-offset-1"
-                          : "border-slate-200 hover:border-orange-300 bg-white"
-                      )}
-                    >
-                      <AlertCircle className={cn("h-4 w-4", weekEditAppointment.status === 'no-show' ? "text-orange-500" : "text-slate-400")} />
-                      <span className={cn("text-sm font-medium", weekEditAppointment.status === 'no-show' ? "text-orange-500" : "text-slate-700")}>
-                        Nao Compareceu
-                      </span>
-                    </button>
+                  <Label>Nome do Paciente</Label>
+                  <Input
+                    value={weekEditData.patientName}
+                    readOnly
+                    className="bg-slate-50 cursor-not-allowed rounded-full"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Data</Label>
+                    <Input
+                      value={weekEditData.date.split('-').reverse().join('/')}
+                      readOnly
+                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                    />
                   </div>
+                  <div className="space-y-2">
+                    <Label>Horário</Label>
+                    <Input
+                      value={`${weekEditData.time}Hrs`}
+                      readOnly
+                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Especialista</Label>
+                    <Input
+                      value={weekEditData.doctor}
+                      readOnly
+                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Especialidade</Label>
+                    <Input
+                      value={weekEditData.specialty || ''}
+                      readOnly
+                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Tipo de Convênio</Label>
+                    <Input
+                      value={weekEditData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
+                      readOnly
+                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Tipo de Atendimento</Label>
+                    <Input
+                      value={
+                        weekEditData.type === 'consultation' ? 'Consulta' :
+                        weekEditData.type === 'exam' ? 'Exame' :
+                        weekEditData.type === 'follow-up' ? 'Retorno' : 'Emergência'
+                      }
+                      readOnly
+                      className="bg-slate-50 cursor-not-allowed rounded-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    Status do Agendamento
+                  </Label>
+                  <Select value={weekEditData.status} onValueChange={(value: AppointmentStatus) => setWeekEditData({ ...weekEditData, status: value })}>
+                    <SelectTrigger className="rounded-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                        <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Wallet className="h-4 w-4" />
+                    Status de Pagamento
+                  </Label>
+                  <Select 
+                    value={weekEditData.paymentStatus} 
+                    onValueChange={(value: PaymentStatusType) => {
+                      if (value === 'paid' && weekEditData.paymentStatus !== 'paid') {
+                        setWeekTempPaymentMethod(weekEditData.paymentMethod || 'dinheiro');
+                        setWeekTempPaymentAmount(weekEditData.paymentAmount || '');
+                        setWeekPaymentModalOpen(true);
+                      } else if (value === 'pending') {
+                        setWeekEditData({ ...weekEditData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="rounded-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pendente</SelectItem>
+                      <SelectItem value="paid">Pago</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {weekEditData.paymentStatus === 'paid' && weekEditData.paymentMethod && weekEditData.paymentAmount && (
+                  <div className="bg-green-50 border border-green-200 rounded-xl p-3">
+                    <div className="flex items-center gap-2 text-green-700">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span className="text-sm font-medium">Pagamento Registrado</span>
+                    </div>
+                    <div className="mt-2 text-sm text-green-600 flex items-center gap-2">
+                      <span className="font-medium">{PAYMENT_METHOD_CONFIG[weekEditData.paymentMethod]?.label}</span>
+                      <span>•</span>
+                      <span className="font-bold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label>Observações</Label>
+                  <Textarea
+                    value={weekEditData.notes}
+                    onChange={(e) => setWeekEditData({ ...weekEditData, notes: e.target.value })}
+                    placeholder="Observações sobre o agendamento..."
+                    className="min-h-[80px] rounded-xl"
+                  />
                 </div>
               </div>
             )}
-            <DialogFooter className="px-6 py-4 border-t">
+            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
               <Button 
                 variant="outline" 
                 onClick={() => setWeekEditAppointment(null)} 
-                className="rounded-full w-full"
+                className="rounded-full"
               >
-                Fechar
+                Cancelar
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (weekEditAppointment && weekEditData) {
+                    handleUpdateAppointment(weekEditAppointment.id, {
+                      status: weekEditData.status,
+                      paymentStatus: weekEditData.paymentStatus,
+                      paymentMethod: weekEditData.paymentMethod,
+                      paymentAmount: weekEditData.paymentAmount,
+                      notes: weekEditData.notes,
+                    });
+                    setWeekEditAppointment(null);
+                  }
+                }}
+                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              >
+                Salvar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={weekPaymentModalOpen} onOpenChange={setWeekPaymentModalOpen}>
+          <DialogContent className="sm:max-w-[400px] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                <Wallet className="h-5 w-5 text-green-600" />
+                Registrar Pagamento
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-6 space-y-4">
+              <div className="space-y-2">
+                <Label>Forma de Pagamento</Label>
+                <Select value={weekTempPaymentMethod} onValueChange={(v: PaymentMethodType) => setWeekTempPaymentMethod(v)}>
+                  <SelectTrigger className="rounded-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                    <SelectItem value="debito">Cartão de Débito</SelectItem>
+                    <SelectItem value="credito">Cartão de Crédito</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Valor (R$)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={weekTempPaymentAmount}
+                  onChange={(e) => setWeekTempPaymentAmount(e.target.value)}
+                  placeholder="0,00"
+                  className="rounded-full"
+                />
+              </div>
+              {weekTempPaymentMethod === 'dinheiro' && (
+                <div className="space-y-2">
+                  <Label>Valor Recebido (R$)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={weekTempReceivedAmount}
+                    onChange={(e) => setWeekTempReceivedAmount(e.target.value)}
+                    placeholder="0,00"
+                    className="rounded-full"
+                  />
+                  {weekTempReceivedAmount && weekTempPaymentAmount && parseFloat(weekTempReceivedAmount) > parseFloat(weekTempPaymentAmount) && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
+                      <div className="flex items-center gap-2 text-amber-700">
+                        <Wallet className="h-4 w-4" />
+                        <span className="text-sm font-medium">
+                          Troco: R$ {(parseFloat(weekTempReceivedAmount) - parseFloat(weekTempPaymentAmount)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
+              <Button variant="outline" onClick={() => setWeekPaymentModalOpen(false)} className="rounded-full">
+                Cancelar
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (weekEditData) {
+                    setWeekEditData({ 
+                      ...weekEditData, 
+                      paymentStatus: 'paid',
+                      paymentMethod: weekTempPaymentMethod,
+                      paymentAmount: weekTempPaymentAmount,
+                    });
+                  }
+                  setWeekPaymentModalOpen(false);
+                }}
+                className="bg-green-600 hover:bg-green-700 text-white rounded-full"
+                disabled={!weekTempPaymentAmount || parseFloat(weekTempPaymentAmount) <= 0}
+              >
+                Confirmar
               </Button>
             </DialogFooter>
           </DialogContent>
