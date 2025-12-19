@@ -551,10 +551,20 @@ function TimeSlot({
   currentMinuteOffset?: number,
   teamMembers?: TeamMember[],
 }) {
+  const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+  const brazilDate = new Date(nowBrazil);
+  const currentTime = format(brazilDate, 'HH:mm');
+  const todayBrazil = format(brazilDate, 'yyyy-MM-dd');
+  const isToday = date === todayBrazil;
+  const isPastTime = isToday && time <= currentTime;
+
   return (
     <div className="flex group min-h-[80px] relative" data-testid={`timeslot-${time}`}>
       <div className="w-16 flex-shrink-0 py-2 pr-4 text-right" data-testid={`time-label-${time}`}>
-        <span className="text-xs font-medium text-slate-400 group-hover:text-cyan-600 transition-colors">
+        <span className={cn(
+          "text-xs font-medium transition-colors",
+          isPastTime ? "text-slate-300" : "text-slate-400 group-hover:text-cyan-600"
+        )}>
           {time}
         </span>
       </div>
@@ -579,6 +589,10 @@ function TimeSlot({
             {appointments.map(apt => (
               <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
             ))}
+          </div>
+        ) : isPastTime ? (
+          <div className="h-full min-h-[60px] w-full flex items-center justify-center">
+            <span className="text-xs text-slate-300">Horário indisponível</span>
           </div>
         ) : (
            <div 
