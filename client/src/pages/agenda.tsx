@@ -2383,6 +2383,7 @@ export default function AgendaPage() {
     availableSlot: { date: string; time: string } | null;
     noAvailability: boolean;
   }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
+  const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
@@ -3283,10 +3284,7 @@ _Clínica Vissmed_`;
                                              status.bg,
                                              status.borderColor
                                            )}
-                                           onClick={() => {
-                                             setDate(day);
-                                             setView('day');
-                                           }}
+                                           onClick={() => setWeekEditAppointment(apt)}
                                          >
                                            <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
                                            <div className="text-slate-500 truncate">{apt.time} - {apt.doctor.split(' ')[0]}</div>
@@ -3602,6 +3600,101 @@ _Clínica Vissmed_`;
                   {scheduleFromWaitlistMutation.isPending ? 'Agendando...' : 'Confirmar Agendamento'}
                 </Button>
               )}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!weekEditAppointment} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
+          <DialogContent className="max-w-md p-0">
+            <DialogHeader className="px-6 py-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+                Alterar Status
+              </DialogTitle>
+            </DialogHeader>
+            {weekEditAppointment && (
+              <div className="p-6 space-y-4">
+                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                  <p className="font-semibold text-slate-800">{weekEditAppointment.patientName}</p>
+                  <p className="text-sm text-slate-500">
+                    {format(new Date(weekEditAppointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })} as {weekEditAppointment.time}
+                  </p>
+                  <p className="text-sm text-slate-500">{weekEditAppointment.doctor}</p>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Status</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {STATUS_ORDER.map((statusKey) => {
+                      const statusConfig = STATUS_CONFIG[statusKey];
+                      const isActive = weekEditAppointment.status === statusKey;
+                      return (
+                        <button
+                          key={statusKey}
+                          onClick={() => {
+                            handleUpdateAppointment(weekEditAppointment.id, { status: statusKey });
+                            setWeekEditAppointment(null);
+                          }}
+                          className={cn(
+                            "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left",
+                            isActive 
+                              ? `${statusConfig.bg} ${statusConfig.borderColor.replace('border-l-', 'border-')} ring-2 ring-offset-1`
+                              : "border-slate-200 hover:border-slate-300 bg-white"
+                          )}
+                        >
+                          <statusConfig.icon className={cn("h-4 w-4", statusConfig.color)} />
+                          <span className={cn("text-sm font-medium", isActive ? statusConfig.color : "text-slate-700")}>
+                            {statusConfig.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      onClick={() => {
+                        handleUpdateAppointment(weekEditAppointment.id, { status: 'cancelled' });
+                        setWeekEditAppointment(null);
+                      }}
+                      className={cn(
+                        "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left",
+                        weekEditAppointment.status === 'cancelled'
+                          ? "bg-red-50 border-red-500 ring-2 ring-red-200 ring-offset-1"
+                          : "border-slate-200 hover:border-red-300 bg-white"
+                      )}
+                    >
+                      <XCircle className={cn("h-4 w-4", weekEditAppointment.status === 'cancelled' ? "text-red-500" : "text-slate-400")} />
+                      <span className={cn("text-sm font-medium", weekEditAppointment.status === 'cancelled' ? "text-red-500" : "text-slate-700")}>
+                        Cancelado
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        handleUpdateAppointment(weekEditAppointment.id, { status: 'no-show' });
+                        setWeekEditAppointment(null);
+                      }}
+                      className={cn(
+                        "flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left",
+                        weekEditAppointment.status === 'no-show'
+                          ? "bg-orange-50 border-orange-500 ring-2 ring-orange-200 ring-offset-1"
+                          : "border-slate-200 hover:border-orange-300 bg-white"
+                      )}
+                    >
+                      <AlertCircle className={cn("h-4 w-4", weekEditAppointment.status === 'no-show' ? "text-orange-500" : "text-slate-400")} />
+                      <span className={cn("text-sm font-medium", weekEditAppointment.status === 'no-show' ? "text-orange-500" : "text-slate-700")}>
+                        Nao Compareceu
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            <DialogFooter className="px-6 py-4 border-t">
+              <Button 
+                variant="outline" 
+                onClick={() => setWeekEditAppointment(null)} 
+                className="rounded-full w-full"
+              >
+                Fechar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
