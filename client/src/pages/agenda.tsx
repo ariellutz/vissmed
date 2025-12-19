@@ -583,27 +583,19 @@ function TimeSlot({
           </div>
         )}
         
-        {isPastTime && appointments.length === 0 ? (
-          <div className="h-full min-h-[60px] w-full flex items-center justify-center">
-            <span className="text-xs text-slate-300">Horário indisponível</span>
+        <div className="flex flex-col gap-1">
+          {appointments.map(apt => (
+            <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
+          ))}
+          <div 
+            className="w-full rounded-lg hover:bg-[#17a2b8]/5 transition-colors flex items-center justify-center cursor-pointer border border-dashed border-slate-200 hover:border-[#17a2b8] py-2 mt-1"
+            onClick={() => onQuickAdd(time)}
+          >
+            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#17a2b8]">
+              <Plus className="h-4 w-4 mr-1" /> Agendar
+            </Button>
           </div>
-        ) : (
-          <div className="flex flex-col gap-1">
-            {appointments.map(apt => (
-              <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
-            ))}
-            {!isPastTime && (
-              <div 
-                className="w-full rounded-lg hover:bg-[#17a2b8]/5 transition-colors flex items-center justify-center cursor-pointer border border-dashed border-slate-200 hover:border-[#17a2b8] py-2 mt-1"
-                onClick={() => onQuickAdd(time)}
-              >
-                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#17a2b8]">
-                  <Plus className="h-4 w-4 mr-1" /> Agendar
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
