@@ -213,12 +213,23 @@ function AppointmentCard({
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative flex items-center gap-2 px-3 py-2 rounded-full border-l-4 transition-all hover:shadow-md bg-white cursor-pointer",
+          "group relative flex items-center gap-2 px-3 py-2 rounded-full border-l-4 transition-all hover:shadow-md bg-white cursor-pointer overflow-visible",
           status.bg,
-          status.borderColor
+          status.borderColor,
+          appointment.status === 'in-progress' && "cosmic-glow-effect"
         )}
         data-testid={`card-appointment-${appointment.id}`}
       >
+        {appointment.status === 'in-progress' && (
+          <div className="cosmic-dust-container">
+            <div className="cosmic-particle cosmic-particle-1" />
+            <div className="cosmic-particle cosmic-particle-2" />
+            <div className="cosmic-particle cosmic-particle-3" />
+            <div className="cosmic-particle cosmic-particle-4" />
+            <div className="cosmic-particle cosmic-particle-5" />
+            <div className="cosmic-particle cosmic-particle-6" />
+          </div>
+        )}
         <span className="text-xs font-bold text-slate-600 shrink-0 min-w-[40px]">
           {appointment.time}
         </span>
