@@ -3083,15 +3083,15 @@ _Clínica Vissmed_`;
                     <Button 
                       variant="outline" 
                       className="rounded-full"
-                      onClick={() => setSelectedStatuses([])}
+                      onClick={() => setStatusFilterModalOpen(false)}
                     >
-                      Limpar
+                      Fechar
                     </Button>
                     <Button 
                       className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-                      onClick={() => setStatusFilterModalOpen(false)}
+                      onClick={() => { setSelectedStatuses([]); setStatusFilterModalOpen(false); }}
                     >
-                      Aplicar
+                      Limpar Filtros
                     </Button>
                   </DialogFooter>
                 </DialogContent>
