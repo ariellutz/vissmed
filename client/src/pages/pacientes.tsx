@@ -168,9 +168,9 @@ export default function Pacientes() {
   });
 
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
-    queryKey: ["/api/team-members"],
+    queryKey: ["/api/team"],
     queryFn: async () => {
-      const res = await fetch("/api/team-members");
+      const res = await fetch("/api/team");
       if (!res.ok) throw new Error("Failed to fetch team");
       return res.json();
     },
