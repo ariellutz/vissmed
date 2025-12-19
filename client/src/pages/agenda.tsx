@@ -1099,7 +1099,7 @@ function NewAppointmentDialog({
                           </p>
                         </div>
                         <Badge variant="secondary" className="shrink-0 bg-amber-100 text-amber-700">
-                          Retorno
+                          Já é Cliente
                         </Badge>
                       </button>
                     ))}
