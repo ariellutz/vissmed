@@ -1587,6 +1587,59 @@ function NewAppointmentDialog({
                           <span>Horários Disponíveis</span>
                           <span className="text-xs text-green-600 font-normal">{availableSlots.length} disponíveis</span>
                         </Label>
+                        
+                        {/* Botão "Agora" - apenas se for hoje e houver disponibilidade */}
+                        {(() => {
+                          if (!isTodaySelected) return null;
+                          
+                          // Calcular horário atual + 10 minutos de carência
+                          const nowBrazil = getBrazilTime();
+                          nowBrazil.setMinutes(nowBrazil.getMinutes() + 10);
+                          const nowHour = nowBrazil.getHours();
+                          const nowMin = nowBrazil.getMinutes();
+                          const nowTime = `${String(nowHour).padStart(2, '0')}:${String(nowMin).padStart(2, '0')}`;
+                          
+                          // Calcular quando o atendimento terminaria
+                          const endTime = new Date(nowBrazil);
+                          endTime.setMinutes(endTime.getMinutes() + formData.duration);
+                          const endTimeStr = `${String(endTime.getHours()).padStart(2, '0')}:${String(endTime.getMinutes()).padStart(2, '0')}`;
+                          
+                          // Verificar se há conflito com agendamentos existentes
+                          // Um slot está ocupado se: slotTime < endTimeStr AND slotTime + duration > nowTime
+                          const hasConflict = unavailableSlots.some(slot => {
+                            // Se o slot ocupado começa antes do nosso término E termina depois do nosso início
+                            const slotEnd = new Date();
+                            const [slotH, slotM] = slot.time.split(':').map(Number);
+                            slotEnd.setHours(slotH, slotM + formData.duration, 0, 0);
+                            const slotEndStr = `${String(slotEnd.getHours()).padStart(2, '0')}:${String(slotEnd.getMinutes()).padStart(2, '0')}`;
+                            
+                            // Conflito: nosso início < fim do slot ocupado E nosso fim > início do slot ocupado
+                            return nowTime < slotEndStr && endTimeStr > slot.time;
+                          });
+                          
+                          // Verificar se está dentro do horário de trabalho do médico
+                          const workStart = selectedDoctor?.workHoursStart || '08:00';
+                          const workEnd = selectedDoctor?.workHoursEnd || '18:00';
+                          const isWithinWorkHours = nowTime >= workStart && endTimeStr <= workEnd;
+                          
+                          if (hasConflict || !isWithinWorkHours) return null;
+                          
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData({ ...formData, date: slotPickerDate, time: nowTime });
+                                setSlotPickerOpen(false);
+                              }}
+                              className="w-full p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 transition-all flex items-center justify-center gap-2 mb-3"
+                            >
+                              <PlayCircle className="h-5 w-5 text-emerald-600" />
+                              <span className="font-semibold text-emerald-700">Agora</span>
+                              <span className="text-sm text-emerald-600">({nowTime}Hrs)</span>
+                            </button>
+                          );
+                        })()}
+                        
                         {availableSlots.length === 0 ? (
                           <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
                             <AlertCircle className="h-8 w-8 text-amber-500 mx-auto mb-2" />
