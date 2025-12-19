@@ -54,6 +54,7 @@ export const teamMembers = pgTable("team_members", {
   email: text("email"),
   phone: text("phone"),
   specialties: text("specialties").array(),
+  specialtyDurations: text("specialty_durations"), // JSON: { "Cardiologia": 45, "Dermatologia": 30 }
   crm: text("crm"), // Medical license number
   consultationPrice: decimal("consultation_price", { precision: 10, scale: 2 }).notNull().default('0'),
   clinicPercentage: decimal("clinic_percentage", { precision: 5, scale: 2 }).notNull().default('30'),
