@@ -171,16 +171,78 @@ export const clients = pgTable("clients", {
   fullName: text("full_name").notNull(),
   phone: text("phone"),
   phoneDigits: text("phone_digits"), // Normalized phone for search (digits only)
-  age: integer("age"),
   email: text("email"),
+  
+  // Demographics
+  birthDate: text("birth_date"), // YYYY-MM-DD
+  gender: text("gender"), // male, female, other
+  cpf: text("cpf"), // Brazilian ID document
+  rg: text("rg"), // Brazilian secondary ID
+  
+  // Address
+  address: text("address"),
+  city: text("city"),
+  state: text("state"),
+  zipCode: text("zip_code"),
+  
+  // Medical info
+  bloodType: text("blood_type"), // A+, A-, B+, B-, AB+, AB-, O+, O-
+  allergies: text("allergies").array(),
+  chronicConditions: text("chronic_conditions").array(),
+  medications: text("medications").array(),
+  
+  // Emergency contact
+  emergencyContactName: text("emergency_contact_name"),
+  emergencyContactPhone: text("emergency_contact_phone"),
+  
+  // Preferences
+  preferredDoctorId: varchar("preferred_doctor_id"),
+  convenioId: varchar("convenio_id"),
+  convenioNumber: text("convenio_number"),
+  
+  // Status
+  status: text("status").notNull().default('active'), // active, inactive, blocked
+  tags: text("tags").array(), // VIP, attention, new, etc
   notes: text("notes"),
+  avatar: text("avatar"),
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at"),
 });
 
 export const insertClientSchema = createInsertSchema(clients).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export type InsertClient = z.infer<typeof insertClientSchema>;
 export type Client = typeof clients.$inferSelect;
+
+// Clinical notes for patients
+export const patientNotes = pgTable("patient_notes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull(),
+  appointmentId: varchar("appointment_id"), // Optional link to appointment
+  doctorId: varchar("doctor_id"),
+  doctorName: text("doctor_name"),
+  
+  type: text("type").notNull().default('general'), // general, diagnosis, prescription, exam-result, follow-up
+  title: text("title"),
+  content: text("content").notNull(),
+  
+  isPrivate: boolean("is_private").notNull().default(false), // Only visible to the doctor who created it
+  isPinned: boolean("is_pinned").notNull().default(false),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at"),
+});
+
+export const insertPatientNoteSchema = createInsertSchema(patientNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPatientNote = z.infer<typeof insertPatientNoteSchema>;
+export type PatientNote = typeof patientNotes.$inferSelect;

@@ -18,6 +18,8 @@ import {
   type InsertWaitlistNotification,
   type Client,
   type InsertClient,
+  type PatientNote,
+  type InsertPatientNote,
   users,
   appointments,
   teamMembers,
@@ -25,7 +27,8 @@ import {
   convenios,
   waitingList,
   waitlistNotifications,
-  clients
+  clients,
+  patientNotes
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -98,6 +101,12 @@ export interface IStorage {
   createClient(client: InsertClient): Promise<Client>;
   updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
   getClientHistory(clientId: string): Promise<Appointment[]>;
+
+  // Patient Notes methods
+  getPatientNotes(clientId: string): Promise<PatientNote[]>;
+  createPatientNote(note: InsertPatientNote): Promise<PatientNote>;
+  updatePatientNote(id: string, note: Partial<InsertPatientNote>): Promise<PatientNote | undefined>;
+  deletePatientNote(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -543,6 +552,34 @@ export class DatabaseStorage implements IStorage {
       .from(appointments)
       .where(eq(appointments.clientId, clientId))
       .orderBy(desc(appointments.date), desc(appointments.time));
+  }
+
+  // Patient Notes methods
+  async getPatientNotes(clientId: string): Promise<PatientNote[]> {
+    return await db
+      .select()
+      .from(patientNotes)
+      .where(eq(patientNotes.clientId, clientId))
+      .orderBy(desc(patientNotes.createdAt));
+  }
+
+  async createPatientNote(insertNote: InsertPatientNote): Promise<PatientNote> {
+    const result = await db.insert(patientNotes).values(insertNote).returning();
+    return result[0];
+  }
+
+  async updatePatientNote(id: string, updateData: Partial<InsertPatientNote>): Promise<PatientNote | undefined> {
+    const result = await db
+      .update(patientNotes)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(patientNotes.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deletePatientNote(id: string): Promise<boolean> {
+    const result = await db.delete(patientNotes).where(eq(patientNotes.id, id)).returning();
+    return result.length > 0;
   }
 }
 

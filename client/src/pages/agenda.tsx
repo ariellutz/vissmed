@@ -1067,11 +1067,13 @@ function NewAppointmentDialog({
                         key={client.id}
                         type="button"
                         onClick={() => {
+                          const clientAge = client.birthDate ? 
+                            Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
                           setFormData({
                             ...formData,
                             patientName: client.fullName,
                             patientPhone: client.phone || '',
-                            patientAge: client.age?.toString() || '',
+                            patientAge: clientAge?.toString() || '',
                           });
                           setSelectedClient(client);
                           setClientSearchQuery(client.fullName);
@@ -1089,7 +1091,10 @@ function NewAppointmentDialog({
                           <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
                           <p className="text-sm text-slate-500">
                             {client.phone && <span>{client.phone}</span>}
-                            {client.age && <span> - {client.age} anos</span>}
+                            {client.birthDate && (() => {
+                              const age = Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+                              return <span> - {age} anos</span>;
+                            })()}
                           </p>
                         </div>
                         <Badge variant="secondary" className="shrink-0 bg-amber-100 text-amber-700">
