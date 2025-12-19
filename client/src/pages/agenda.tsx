@@ -2385,6 +2385,7 @@ export default function AgendaPage() {
   }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
+  const weekViewRef = React.useRef<HTMLDivElement>(null);
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -2523,6 +2524,16 @@ export default function AgendaPage() {
       setScrollToHour(null);
     }
   }, [scrollToHour, view, isLoading]);
+
+  React.useEffect(() => {
+    if (showCurrentTimeLine && view === 'week' && !isLoadingWeek && weekViewRef.current) {
+      const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
+      const element = weekViewRef.current.querySelector(`[data-testid="week-timeslot-${currentHour}"]`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, [view, isLoadingWeek, showCurrentTimeLine]);
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string, data: Partial<Appointment> }) => {
@@ -3258,7 +3269,7 @@ _Clínica Vissmed_`;
                              </div>
                            ))}
                          </div>
-                         <div className="divide-y divide-slate-100 overflow-y-auto flex-1">
+                         <div ref={weekViewRef} className="divide-y divide-slate-100 overflow-y-auto flex-1">
                            {hours.map((hour) => (
                              <div key={hour} className="grid grid-cols-8 min-h-[70px]" data-testid={`week-timeslot-${hour}`}>
                                <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour}`}>
