@@ -3569,7 +3569,7 @@ _Clínica Vissmed_`;
                               <span>{entry.doctorName}</span>
                               {entry.specialty && <span className="text-slate-400">• {entry.specialty}</span>}
                               {entry.acceptAnyDoctor && (
-                                <span className="text-xs bg-cyan-100 text-[#17a2b8] px-2 py-0.5 rounded-full">Aceita outros</span>
+                                <span className="text-xs text-[#17a2b8]">Aceita outros</span>
                               )}
                             </div>
                             <div className="flex items-center gap-2">
