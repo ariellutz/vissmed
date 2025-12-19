@@ -1718,10 +1718,12 @@ export default function AgendaPage() {
   const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
-  const [scrollToHour, setScrollToHour] = useState<string | null>(null);
+  const [scrollToHour, setScrollToHour] = useState<string | null>(() => {
+    return new Date().getHours().toString().padStart(2, '0') + ':00';
+  });
   const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
-  const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(false);
+  const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(true);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistFilterDoctor, setWaitlistFilterDoctor] = useState<string>('all');
   const [waitlistFilterSpecialty, setWaitlistFilterSpecialty] = useState<string>('all');
