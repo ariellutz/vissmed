@@ -1012,6 +1012,14 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: "Nome do paciente é obrigatório", variant: "destructive" });
       return;
     }
+    if (!formData.doctor) {
+      toast({ title: "Erro", description: "Selecione um especialista", variant: "destructive" });
+      return;
+    }
+    if (!formData.date || !formData.time) {
+      toast({ title: "Erro", description: "Data e horário são obrigatórios", variant: "destructive" });
+      return;
+    }
     createMutation.mutate({
       ...formData,
       clientId: selectedClient?.id,
