@@ -3054,12 +3054,7 @@ _Clínica Vissmed_`;
                               : [...prev, key]
                           );
                         }}
-                        className={cn(
-                          "w-full flex items-center gap-3 p-3 rounded-full border transition-colors text-left",
-                          selectedStatuses.includes(key) 
-                            ? "border-purple-300 bg-purple-50" 
-                            : "border-slate-200 hover:bg-slate-50"
-                        )}
+                        className="w-full flex items-center gap-3 p-3 rounded-full border transition-colors text-left border-slate-200 hover:bg-slate-50 text-[12px]"
                         data-testid={`status-filter-${key}`}
                       >
                         <div className={cn(
