@@ -236,6 +236,13 @@ function AppointmentCard({
           {appointment.type === 'emergency' && "Emergência"}
         </span>
         
+        {appointment.specialty && (
+          <>
+            <span className="text-slate-300 shrink-0">|</span>
+            <span className="text-xs text-[#17a2b8] font-medium shrink-0">{appointment.specialty}</span>
+          </>
+        )}
+        
         <span className="text-slate-300 shrink-0">|</span>
         
         <span className={cn("text-[10px] font-medium shrink-0", 
