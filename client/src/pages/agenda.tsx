@@ -2706,7 +2706,15 @@ export default function AgendaPage() {
     const patientEndHour = parseInt(preferredEnd.split(':')[0]);
     
     const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+    const weekdayToDayCode: Record<string, string> = {
+      'segunda': 'mon', 'terca': 'tue', 'quarta': 'wed', 
+      'quinta': 'thu', 'sexta': 'fri', 'sabado': 'sat', 'domingo': 'sun'
+    };
     const today = new Date();
+    
+    const patientPreferredDays = entry.preferredWeekdays && entry.preferredWeekdays.length > 0
+      ? entry.preferredWeekdays.map(d => weekdayToDayCode[d]).filter(Boolean)
+      : null;
     
     let doctorsToCheck: typeof activeTeamMembers = [];
     
@@ -2728,7 +2736,7 @@ export default function AgendaPage() {
       
       if (startHour >= endHour) continue;
       
-      const workDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
+      const doctorWorkDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
       
       const response = await fetch(`/api/appointments?doctor=${encodeURIComponent(doctor.name)}`);
       const existingAppts: Appointment[] = await response.json();
@@ -2737,7 +2745,9 @@ export default function AgendaPage() {
         const checkDate = addDays(today, dayOffset);
         const dayOfWeek = dayMapping[checkDate.getDay()];
         
-        if (!workDays.includes(dayOfWeek)) continue;
+        if (!doctorWorkDays.includes(dayOfWeek)) continue;
+        
+        if (patientPreferredDays && !patientPreferredDays.includes(dayOfWeek)) continue;
         
         const dateStr = format(checkDate, 'yyyy-MM-dd');
         const dayAppts = existingAppts.filter(a => a.date === dateStr);
