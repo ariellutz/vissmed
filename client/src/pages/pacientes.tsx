@@ -1533,9 +1533,9 @@ export default function Pacientes() {
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-semibold text-slate-800">Histórico de Consultas</h3>
-                      <Badge className="bg-[#17a2b8]/10 text-[#17a2b8]">
+                      <span className="text-base font-medium text-[#17a2b8]">
                         {clientAppointments.length} consulta{clientAppointments.length !== 1 ? 's' : ''}
-                      </Badge>
+                      </span>
                     </div>
                     
                     {clientAppointments.length === 0 ? (
