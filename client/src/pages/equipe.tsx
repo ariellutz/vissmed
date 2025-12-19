@@ -101,6 +101,7 @@ interface TeamMemberFormData {
   email: string;
   phone: string;
   specialties: string[];
+  specialtyDurations: Record<string, number>;
   crm: string;
   consultationPrice: string;
   clinicPercentage: string;
@@ -118,6 +119,7 @@ const initialFormData: TeamMemberFormData = {
   email: "",
   phone: "",
   specialties: [],
+  specialtyDurations: {},
   crm: "",
   consultationPrice: "150.00",
   clinicPercentage: "30",
@@ -319,11 +321,20 @@ function TeamMemberDialog({
 }) {
   const getFormDataFromMember = (m?: TeamMember): TeamMemberFormData => {
     if (!m) return initialFormData;
+    let durations: Record<string, number> = {};
+    try {
+      if (m.specialtyDurations) {
+        durations = JSON.parse(m.specialtyDurations);
+      }
+    } catch (e) {
+      durations = {};
+    }
     return {
       name: m.name,
       email: m.email || "",
       phone: m.phone || "",
       specialties: m.specialties || [],
+      specialtyDurations: durations,
       crm: m.crm || "",
       consultationPrice: m.consultationPrice || "150.00",
       clinicPercentage: m.clinicPercentage || "30",
@@ -339,6 +350,9 @@ function TeamMemberDialog({
 
   const [formData, setFormData] = useState<TeamMemberFormData>(getFormDataFromMember(member));
   const [showCamera, setShowCamera] = useState(false);
+  const [durationModalOpen, setDurationModalOpen] = useState(false);
+  const [selectedSpecialtyForDuration, setSelectedSpecialtyForDuration] = useState<string>("");
+  const [tempDuration, setTempDuration] = useState<number>(30);
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const streamRef = React.useRef<MediaStream | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -537,6 +551,7 @@ function TeamMemberDialog({
       email: formData.email || null,
       phone: formData.phone || null,
       specialties: formData.specialties,
+      specialtyDurations: JSON.stringify(formData.specialtyDurations),
       crm: formData.crm || null,
       consultationPrice: formData.consultationPrice,
       clinicPercentage: formData.clinicPercentage,
@@ -548,6 +563,57 @@ function TeamMemberDialog({
       notes: formData.notes || null,
       avatar: formData.avatar || null,
     });
+  };
+
+  const handleSpecialtyClick = (spec: string) => {
+    if (formData.specialties.includes(spec)) {
+      setFormData(prev => ({
+        ...prev,
+        specialties: prev.specialties.filter(s => s !== spec),
+        specialtyDurations: Object.fromEntries(
+          Object.entries(prev.specialtyDurations).filter(([key]) => key !== spec)
+        )
+      }));
+    } else {
+      setSelectedSpecialtyForDuration(spec);
+      setTempDuration(30);
+      setDurationModalOpen(true);
+    }
+  };
+
+  const handleSaveDuration = () => {
+    if (selectedSpecialtyForDuration) {
+      setFormData(prev => ({
+        ...prev,
+        specialties: [...prev.specialties, selectedSpecialtyForDuration],
+        specialtyDurations: {
+          ...prev.specialtyDurations,
+          [selectedSpecialtyForDuration]: tempDuration
+        }
+      }));
+      setDurationModalOpen(false);
+      setSelectedSpecialtyForDuration("");
+    }
+  };
+
+  const handleEditDuration = (spec: string) => {
+    setSelectedSpecialtyForDuration(spec);
+    setTempDuration(formData.specialtyDurations[spec] || 30);
+    setDurationModalOpen(true);
+  };
+
+  const handleUpdateDuration = () => {
+    if (selectedSpecialtyForDuration && formData.specialties.includes(selectedSpecialtyForDuration)) {
+      setFormData(prev => ({
+        ...prev,
+        specialtyDurations: {
+          ...prev.specialtyDurations,
+          [selectedSpecialtyForDuration]: tempDuration
+        }
+      }));
+    }
+    setDurationModalOpen(false);
+    setSelectedSpecialtyForDuration("");
   };
 
   const toggleWorkDay = (day: string) => {
@@ -720,14 +786,7 @@ function TeamMemberDialog({
                           <div
                             key={spec}
                             className="flex items-center gap-2 px-2 py-2 hover:bg-slate-50 rounded-lg cursor-pointer"
-                            onClick={() => {
-                              setFormData(prev => ({
-                                ...prev,
-                                specialties: prev.specialties.includes(spec)
-                                  ? prev.specialties.filter(s => s !== spec)
-                                  : [...prev.specialties, spec]
-                              }));
-                            }}
+                            onClick={() => handleSpecialtyClick(spec)}
                             data-testid={`checkbox-specialty-${spec}`}
                           >
                             <Checkbox
@@ -745,16 +804,27 @@ function TeamMemberDialog({
                       {formData.specialties.map(spec => (
                         <span
                           key={spec}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium cursor-pointer hover:bg-[#17a2b8]/20 transition-colors"
+                          onClick={() => handleEditDuration(spec)}
+                          data-testid={`tag-specialty-${spec}`}
                         >
                           {spec}
+                          <span className="text-[#17a2b8]/70 ml-0.5">
+                            ({formData.specialtyDurations[spec] || 30} min)
+                          </span>
                           <button
                             type="button"
-                            onClick={() => setFormData(prev => ({
-                              ...prev,
-                              specialties: prev.specialties.filter(s => s !== spec)
-                            }))}
-                            className="hover:bg-[#17a2b8]/20 rounded-full p-0.5"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFormData(prev => ({
+                                ...prev,
+                                specialties: prev.specialties.filter(s => s !== spec),
+                                specialtyDurations: Object.fromEntries(
+                                  Object.entries(prev.specialtyDurations).filter(([key]) => key !== spec)
+                                )
+                              }));
+                            }}
+                            className="hover:bg-[#17a2b8]/30 rounded-full p-0.5 ml-1"
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -1033,6 +1103,89 @@ function TeamMemberDialog({
             </Button>
           </div>
         </form>
+
+        <Dialog open={durationModalOpen} onOpenChange={setDurationModalOpen}>
+          <DialogContent className="sm:max-w-[400px] rounded-3xl [&>button]:hidden">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-[#17a2b8]">
+                <Clock className="h-5 w-5" />
+                Tempo de Atendimento
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4 space-y-4">
+              <p className="text-slate-600 text-sm">
+                Defina o tempo esperado de atendimento para <strong>{selectedSpecialtyForDuration}</strong>:
+              </p>
+              <div className="flex items-center justify-center gap-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-10 w-10 rounded-full p-0"
+                  onClick={() => setTempDuration(prev => Math.max(5, prev - 5))}
+                >
+                  -
+                </Button>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    value={tempDuration}
+                    onChange={(e) => setTempDuration(Math.max(5, Math.min(240, parseInt(e.target.value) || 5)))}
+                    className="w-20 h-12 text-center text-2xl font-bold rounded-full border-slate-200"
+                    min="5"
+                    max="240"
+                    data-testid="input-specialty-duration"
+                  />
+                  <span className="text-slate-500 font-medium">min</span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-10 w-10 rounded-full p-0"
+                  onClick={() => setTempDuration(prev => Math.min(240, prev + 5))}
+                >
+                  +
+                </Button>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                {[15, 20, 30, 45, 60, 90].map(time => (
+                  <Button
+                    key={time}
+                    type="button"
+                    variant={tempDuration === time ? "default" : "outline"}
+                    className={cn(
+                      "rounded-full px-4 h-9",
+                      tempDuration === time && "bg-[#17a2b8] hover:bg-[#138496]"
+                    )}
+                    onClick={() => setTempDuration(time)}
+                  >
+                    {time} min
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <DialogFooter className="grid grid-cols-2 gap-3">
+              <Button 
+                type="button"
+                variant="outline" 
+                className="rounded-full w-full"
+                onClick={() => {
+                  setDurationModalOpen(false);
+                  setSelectedSpecialtyForDuration("");
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button 
+                type="button"
+                onClick={formData.specialties.includes(selectedSpecialtyForDuration) ? handleUpdateDuration : handleSaveDuration}
+                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                data-testid="button-save-duration"
+              >
+                Salvar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </DialogContent>
     </Dialog>
   );
