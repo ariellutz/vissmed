@@ -2769,6 +2769,22 @@ export default function AgendaPage() {
     }
   };
 
+  React.useEffect(() => {
+    if (waitlistModalOpen && activeWaitlist.length > 0 && activeTeamMembers.length > 0) {
+      const checkAllAvailability = async () => {
+        const availableIds = new Set<string>();
+        for (const entry of activeWaitlist) {
+          const slot = await findAvailableSlot(entry);
+          if (slot) {
+            availableIds.add(entry.id);
+          }
+        }
+        setEntriesWithAvailability(availableIds);
+      };
+      checkAllAvailability();
+    }
+  }, [waitlistModalOpen, activeWaitlist.length, activeTeamMembers.length]);
+
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {
     const slot = await findAvailableSlot(entry);
     if (!slot) {
