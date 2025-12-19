@@ -1135,6 +1135,9 @@ function NewAppointmentDialog({
                 {formData.doctor ? (
                   <div className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50">
                     <Avatar className="h-8 w-8">
+                      {selectedDoctor?.avatar && (
+                        <AvatarImage src={selectedDoctor.avatar} alt={formData.doctor} />
+                      )}
                       <AvatarFallback className="bg-[#17a2b8] text-white text-sm">
                         {formData.doctor.charAt(0).toUpperCase()}
                       </AvatarFallback>
@@ -1202,6 +1205,9 @@ function NewAppointmentDialog({
                         )}
                       >
                         <Avatar className="h-10 w-10">
+                          {doctor.avatar && (
+                            <AvatarImage src={doctor.avatar} alt={doctor.name} />
+                          )}
                           <AvatarFallback className="bg-[#17a2b8] text-white">
                             {doctor.name.charAt(0).toUpperCase()}
                           </AvatarFallback>
