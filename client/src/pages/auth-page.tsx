@@ -19,11 +19,10 @@ export default function AuthPage() {
 
   const checkFirstUser = async () => {
     try {
-      const response = await fetch("/api/auth/me");
-      if (response.status === 401) {
-        const usersCheck = await fetch("/api/team");
-        const team = await usersCheck.json();
-        setIsFirstUser(team.length === 0);
+      const response = await fetch("/api/auth/check-users");
+      if (response.ok) {
+        const data = await response.json();
+        setIsFirstUser(!data.hasUsers);
       }
     } catch (error) {
       console.error("Error checking users:", error);

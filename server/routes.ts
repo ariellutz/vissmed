@@ -41,6 +41,15 @@ export async function registerRoutes(
     res.json(req.session.user);
   });
 
+  app.get("/api/auth/check-users", async (req, res) => {
+    try {
+      const users = await storage.getUsers();
+      res.json({ hasUsers: users.length > 0 });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao verificar usuarios" });
+    }
+  });
+
   app.post("/api/auth/logout", (req, res) => {
     req.session.destroy((err) => {
       if (err) {
