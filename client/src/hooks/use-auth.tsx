@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
@@ -14,46 +14,119 @@ type AuthContextType = {
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+  register: (username: string, password: string, name: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(false); // Mock loading
+  const [isLoading, setIsLoading] = useState(true);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  const login = async (username: string, password: string) => {
-    setIsLoading(true);
-    // Mock API delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  useEffect(() => {
+    checkAuth();
+  }, []);
 
-    if (username === "admin" && password === "admin") {
-      setUser({
-        id: "1",
-        username: "admin",
-        role: "admin",
-        name: "Dr. Administrador",
+  const checkAuth = async () => {
+    try {
+      const response = await fetch("/api/auth/me", {
+        credentials: "include",
       });
-      setLocation("/dashboard");
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Erro de autenticação",
-        description: "Usuário ou senha incorretos.",
-      });
+      if (response.ok) {
+        const userData = await response.json();
+        setUser(userData);
+      }
+    } catch (error) {
+      console.error("Auth check failed:", error);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
-  const logout = () => {
-    setUser(null);
-    setLocation("/auth");
+  const login = async (username: string, password: string) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        setUser(userData);
+        setLocation("/dashboard");
+      } else {
+        const error = await response.json();
+        toast({
+          variant: "destructive",
+          title: "Erro de autenticacao",
+          description: error.error || "Usuario ou senha incorretos.",
+        });
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Erro ao conectar com o servidor.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const register = async (username: string, password: string, name: string) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password, name }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        setUser(userData);
+        setLocation("/dashboard");
+      } else {
+        const error = await response.json();
+        toast({
+          variant: "destructive",
+          title: "Erro ao registrar",
+          description: error.error || "Nao foi possivel criar a conta.",
+        });
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Erro ao conectar com o servidor.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setUser(null);
+      setLocation("/auth");
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   );

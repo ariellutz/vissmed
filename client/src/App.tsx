@@ -7,17 +7,27 @@ import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import AdminDashboard from "@/pages/admin-dashboard";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { useRealtime } from "@/hooks/use-realtime";
+
+function RealtimeProvider({ children }: { children: React.ReactNode }) {
+  useRealtime();
+  return <>{children}</>;
+}
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
 
-  if (isLoading) return null; // Or a loading spinner
+  if (isLoading) return null;
 
   if (!user) {
     return <Redirect to="/auth" />;
   }
 
-  return <Component />;
+  return (
+    <RealtimeProvider>
+      <Component />
+    </RealtimeProvider>
+  );
 }
 
 import AgendaPage from "@/pages/agenda";
