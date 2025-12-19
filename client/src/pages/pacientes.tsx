@@ -1060,7 +1060,7 @@ export default function Pacientes() {
 
       {/* Patient Detail Panel */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-4xl h-[95vh] overflow-hidden flex flex-col p-0">
+        <DialogContent className="max-w-4xl h-[95vh] overflow-hidden flex flex-col p-0" hideCloseButton>
           {selectedClient && (
             <>
               {/* Header */}
