@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -483,6 +483,87 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error cancelling appointment:", error);
       res.status(500).json({ error: "Failed to cancel appointment" });
+    }
+  });
+
+  // Client Routes
+  
+  // GET /api/clients - Search clients by name or phone
+  app.get("/api/clients", async (req, res) => {
+    try {
+      const { search } = req.query;
+      if (search && typeof search === 'string') {
+        const clients = await storage.searchClients(search);
+        return res.json(clients);
+      }
+      const clients = await storage.getClients();
+      res.json(clients);
+    } catch (error) {
+      console.error("Error fetching clients:", error);
+      res.status(500).json({ error: "Failed to fetch clients" });
+    }
+  });
+
+  // GET /api/clients/:id - Get single client
+  app.get("/api/clients/:id", async (req, res) => {
+    try {
+      const client = await storage.getClient(req.params.id);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      res.json(client);
+    } catch (error) {
+      console.error("Error fetching client:", error);
+      res.status(500).json({ error: "Failed to fetch client" });
+    }
+  });
+
+  // GET /api/clients/:id/history - Get client appointment history
+  app.get("/api/clients/:id/history", async (req, res) => {
+    try {
+      const client = await storage.getClient(req.params.id);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      const history = await storage.getClientHistory(req.params.id);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching client history:", error);
+      res.status(500).json({ error: "Failed to fetch client history" });
+    }
+  });
+
+  // POST /api/clients - Create new client
+  app.post("/api/clients", async (req, res) => {
+    try {
+      const validatedData = insertClientSchema.parse(req.body);
+      const client = await storage.createClient(validatedData);
+      res.status(201).json(client);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid client data", details: error.errors });
+      }
+      console.error("Error creating client:", error);
+      res.status(500).json({ error: "Failed to create client" });
+    }
+  });
+
+  // PATCH /api/clients/:id - Update client
+  app.patch("/api/clients/:id", async (req, res) => {
+    try {
+      const partialSchema = insertClientSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const client = await storage.updateClient(req.params.id, validatedData);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      res.json(client);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid client data", details: error.errors });
+      }
+      console.error("Error updating client:", error);
+      res.status(500).json({ error: "Failed to update client" });
     }
   });
 

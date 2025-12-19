@@ -16,13 +16,16 @@ import {
   type InsertWaitingList,
   type WaitlistNotification,
   type InsertWaitlistNotification,
+  type Client,
+  type InsertClient,
   users,
   appointments,
   teamMembers,
   workSchedulePresets,
   convenios,
   waitingList,
-  waitlistNotifications
+  waitlistNotifications,
+  clients
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -86,6 +89,15 @@ export interface IStorage {
   // Availability methods
   getDoctorAvailability(doctorId: string, date: string): Promise<{ time: string; available: boolean }[]>;
   checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void>;
+
+  // Client methods
+  getClients(): Promise<Client[]>;
+  getClient(id: string): Promise<Client | undefined>;
+  searchClients(query: string): Promise<Client[]>;
+  findClientByNameOrPhone(name: string, phone?: string): Promise<Client | undefined>;
+  createClient(client: InsertClient): Promise<Client>;
+  updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
+  getClientHistory(clientId: string): Promise<Appointment[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -449,6 +461,88 @@ export class DatabaseStorage implements IStorage {
         }
       }
     }
+  }
+
+  // Client methods
+  async getClients(): Promise<Client[]> {
+    return await db.select().from(clients).orderBy(asc(clients.fullName));
+  }
+
+  async getClient(id: string): Promise<Client | undefined> {
+    const result = await db.select().from(clients).where(eq(clients.id, id));
+    return result[0];
+  }
+
+  async searchClients(query: string): Promise<Client[]> {
+    if (!query || query.length < 2) return [];
+    
+    const normalizedQuery = query.replace(/\D/g, '');
+    const isPhoneSearch = normalizedQuery.length >= 4;
+    
+    if (isPhoneSearch) {
+      return await db
+        .select()
+        .from(clients)
+        .where(ilike(clients.phoneDigits, `%${normalizedQuery}%`))
+        .orderBy(asc(clients.fullName))
+        .limit(10);
+    }
+    
+    return await db
+      .select()
+      .from(clients)
+      .where(ilike(clients.fullName, `%${query}%`))
+      .orderBy(asc(clients.fullName))
+      .limit(10);
+  }
+
+  async findClientByNameOrPhone(name: string, phone?: string): Promise<Client | undefined> {
+    if (phone) {
+      const normalizedPhone = phone.replace(/\D/g, '');
+      if (normalizedPhone.length >= 8) {
+        const result = await db
+          .select()
+          .from(clients)
+          .where(eq(clients.phoneDigits, normalizedPhone));
+        if (result[0]) return result[0];
+      }
+    }
+    
+    const result = await db
+      .select()
+      .from(clients)
+      .where(ilike(clients.fullName, name));
+    return result[0];
+  }
+
+  async createClient(insertClient: InsertClient): Promise<Client> {
+    const phoneDigits = insertClient.phone ? insertClient.phone.replace(/\D/g, '') : null;
+    const result = await db.insert(clients).values({
+      ...insertClient,
+      phoneDigits
+    }).returning();
+    return result[0];
+  }
+
+  async updateClient(id: string, updateData: Partial<InsertClient>): Promise<Client | undefined> {
+    const dataToUpdate: Partial<InsertClient & { phoneDigits?: string | null }> = { ...updateData };
+    if (updateData.phone !== undefined) {
+      dataToUpdate.phoneDigits = updateData.phone ? updateData.phone.replace(/\D/g, '') : null;
+    }
+    const result = await db
+      .update(clients)
+      .set(dataToUpdate)
+      .where(eq(clients.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async getClientHistory(clientId: string): Promise<Appointment[]> {
+    return await db
+      .select()
+      .from(appointments)
+      .where(eq(appointments.clientId, clientId))
+      .orderBy(desc(appointments.date), desc(appointments.time));
   }
 }
 

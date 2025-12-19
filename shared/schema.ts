@@ -20,7 +20,10 @@ export type User = typeof users.$inferSelect;
 
 export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id"), // Reference to clients table
   patientName: text("patient_name").notNull(),
+  patientPhone: text("patient_phone"),
+  patientAge: integer("patient_age"),
   patientAvatar: text("patient_avatar"),
   date: text("date").notNull(), // YYYY-MM-DD
   time: text("time").notNull(), // HH:mm
@@ -161,3 +164,23 @@ export const insertWaitlistNotificationSchema = createInsertSchema(waitlistNotif
 
 export type InsertWaitlistNotification = z.infer<typeof insertWaitlistNotificationSchema>;
 export type WaitlistNotification = typeof waitlistNotifications.$inferSelect;
+
+// Clients/Patients registry for tracking returning patients
+export const clients = pgTable("clients", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fullName: text("full_name").notNull(),
+  phone: text("phone"),
+  phoneDigits: text("phone_digits"), // Normalized phone for search (digits only)
+  age: integer("age"),
+  email: text("email"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertClientSchema = createInsertSchema(clients).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertClient = z.infer<typeof insertClientSchema>;
+export type Client = typeof clients.$inferSelect;
