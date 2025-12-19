@@ -1666,7 +1666,7 @@ function NewAppointmentDialog({
                     <Label className="flex items-center gap-2">
                       Nome do Paciente *
                       {waitlistSelectedClient && (
-                        <Badge variant="secondary" className="text-xs bg-[#17a2b8]/10 text-[#17a2b8] border-0">
+                        <Badge variant="secondary" className="text-xs bg-transparent text-[#17a2b8] border-0">
                           <Users className="h-3 w-3 mr-1" />
                           Cliente Cadastrado
                         </Badge>
