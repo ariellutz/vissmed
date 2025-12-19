@@ -2524,7 +2524,10 @@ _Clínica Vissmed_`;
                    {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
                      <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
                    ) : (
-                     appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').map(apt => (
+                     appointments
+                       .filter(apt => apt.status === 'cancelled' || apt.status === 'no-show')
+                       .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+                       .map(apt => (
                        <div 
                          key={apt.id} 
                          className="py-2"
