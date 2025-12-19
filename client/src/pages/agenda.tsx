@@ -3270,43 +3270,62 @@ _Clínica Vissmed_`;
                            ))}
                          </div>
                          <div ref={weekViewRef} className="divide-y divide-slate-100 overflow-y-auto flex-1">
-                           {hours.map((hour) => (
-                             <div key={hour} className="grid grid-cols-8 min-h-[70px]" data-testid={`week-timeslot-${hour}`}>
-                               <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour}`}>
-                                 {hour}
-                               </div>
-                               {weekDays.map((day) => {
-                                 const dayAppts = getWeekAppointmentsForDayAndHour(day, hour);
-                                 return (
-                                   <div 
-                                     key={day.toISOString()} 
-                                     className={cn(
-                                       "p-1 border-l border-slate-100 min-h-[70px]",
-                                       isToday(day) && "bg-cyan-50/30"
-                                     )}
-                                   >
-                                     {dayAppts.map(apt => {
-                                       const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                                       return (
+                           {hours.map((hour) => {
+                             const now = new Date();
+                             const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
+                             const isCurrentHour = showCurrentTimeLine && hour === currentHourStr;
+                             const currentMinutes = now.getMinutes();
+                             
+                             return (
+                               <div key={hour} className="grid grid-cols-8 min-h-[70px] relative" data-testid={`week-timeslot-${hour}`}>
+                                 <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour}`}>
+                                   {hour}
+                                 </div>
+                                 {weekDays.map((day) => {
+                                   const dayAppts = getWeekAppointmentsForDayAndHour(day, hour);
+                                   const isTodayColumn = isToday(day);
+                                   return (
+                                     <div 
+                                       key={day.toISOString()} 
+                                       className={cn(
+                                         "p-1 border-l border-slate-100 min-h-[70px] relative",
+                                         isTodayColumn && "bg-cyan-50/30"
+                                       )}
+                                     >
+                                       {isCurrentHour && isTodayColumn && (
                                          <div 
-                                           key={apt.id}
-                                           className={cn(
-                                             "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow",
-                                             status.bg,
-                                             status.borderColor
-                                           )}
-                                           onClick={() => setWeekEditAppointment(apt)}
+                                           className="absolute left-0 right-0 z-20 pointer-events-none"
+                                           style={{ top: `${(currentMinutes / 60) * 100}%` }}
                                          >
-                                           <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
-                                           <div className="text-slate-500 truncate">{apt.time} - {apt.doctor.split(' ')[0]}</div>
+                                           <div className="flex items-center">
+                                             <div className="w-2 h-2 rounded-full bg-red-500 -ml-1 shadow-md" />
+                                             <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
+                                           </div>
                                          </div>
-                                       );
-                                     })}
-                                   </div>
-                                 );
-                               })}
-                             </div>
-                           ))}
+                                       )}
+                                       {dayAppts.map(apt => {
+                                         const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                                         return (
+                                           <div 
+                                             key={apt.id}
+                                             className={cn(
+                                               "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow",
+                                               status.bg,
+                                               status.borderColor
+                                             )}
+                                             onClick={() => setWeekEditAppointment(apt)}
+                                           >
+                                             <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
+                                             <div className="text-slate-500 truncate">{apt.time} - {apt.doctor.split(' ')[0]}</div>
+                                           </div>
+                                         );
+                                       })}
+                                     </div>
+                                   );
+                                 })}
+                               </div>
+                             );
+                           })}
                          </div>
                        </div>
                      </div>
