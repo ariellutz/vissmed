@@ -391,7 +391,7 @@ function AppointmentCard({
                   }
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger className="rounded-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
