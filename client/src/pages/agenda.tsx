@@ -2671,6 +2671,7 @@ export default function AgendaPage() {
           time: data.time,
           doctor: data.doctorName,
           specialty: data.specialty || '',
+          type: 'consultation',
           status: 'scheduled',
           phone: data.contactPhone,
           notes: 'Agendado a partir da lista de espera',
