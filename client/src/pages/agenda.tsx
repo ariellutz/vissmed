@@ -1131,7 +1131,7 @@ function NewAppointmentDialog({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Dr.</Label>
+                <Label>Doutor (a)</Label>
                 {formData.doctor ? (
                   <div className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50">
                     <Avatar className="h-8 w-8">
