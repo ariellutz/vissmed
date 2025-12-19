@@ -3394,7 +3394,12 @@ _Clínica Vissmed_`;
                                                    )}
                                                    onClick={() => setWeekEditAppointment(apt)}
                                                  >
-                                                   <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
+                                                   <div className="flex items-center gap-1">
+                                                     {apt.type === 'emergency' && (
+                                                       <AlertCircle className="h-3 w-3 text-red-500 shrink-0" />
+                                                     )}
+                                                     <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
+                                                   </div>
                                                    <div className="text-slate-500 truncate">{apt.time}</div>
                                                  </div>
                                                </TooltipTrigger>
@@ -3417,7 +3422,10 @@ _Clínica Vissmed_`;
                                                    )}
                                                    <div className="flex items-center gap-2">
                                                      <span className="text-slate-400">Tipo:</span>
-                                                     <span>{typeLabels[apt.type] || apt.type}</span>
+                                                     <span className={cn("flex items-center gap-1", apt.type === 'emergency' && "text-red-500")}>
+                                                       {apt.type === 'emergency' && <AlertCircle className="h-3 w-3" />}
+                                                       {typeLabels[apt.type] || apt.type}
+                                                     </span>
                                                    </div>
                                                    <div className="flex items-center gap-2">
                                                      <span className="text-slate-400">Pagamento:</span>
