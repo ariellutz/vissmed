@@ -1177,7 +1177,29 @@ export default function Pacientes() {
                               <Input
                                 type="date"
                                 value={formData.birthDate}
-                                onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
+                                onChange={(e) => {
+                                  setFormData({ ...formData, birthDate: e.target.value });
+                                }}
+                                className="rounded-full"
+                              />
+                            </div>
+                            <div>
+                              <Label>Idade</Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                max="150"
+                                value={formData.birthDate ? calculateAge(formData.birthDate) || '' : ''}
+                                onChange={(e) => {
+                                  const age = parseInt(e.target.value);
+                                  if (!isNaN(age) && age >= 0 && age <= 150) {
+                                    const birthYear = new Date().getFullYear() - age;
+                                    setFormData({ ...formData, birthDate: `${birthYear}-01-01` });
+                                  } else if (e.target.value === '') {
+                                    setFormData({ ...formData, birthDate: '' });
+                                  }
+                                }}
+                                placeholder="Idade"
                                 className="rounded-full"
                               />
                             </div>
