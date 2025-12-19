@@ -192,120 +192,112 @@ function AppointmentCard({
   return (
     <>
       <motion.div 
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative flex flex-col p-3 rounded-xl border border-l-4 transition-all hover:shadow-md bg-white mb-2 cursor-pointer",
+          "group relative flex items-center gap-3 px-3 py-2 rounded-full border-l-4 transition-all hover:shadow-md bg-white cursor-pointer",
           status.bg,
           status.borderColor
         )}
         data-testid={`card-appointment-${appointment.id}`}
       >
-        <div className="flex justify-between items-start mb-2">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold text-slate-700">{appointment.time}</span>
-            <Badge variant="secondary" className={cn("text-[10px] h-5 px-1.5 font-normal", status.bg, status.color)}>
-              {status.label}
-            </Badge>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <Button variant="ghost" size="icon" className="h-6 w-6" data-testid={`button-menu-${appointment.id}`}>
-                <MoreHorizontal className="h-4 w-4 text-slate-400" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              {transitions.forward.length > 0 && (
-                <>
-                  <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-400 uppercase">Avançar</div>
-                  {transitions.forward.map(nextStatus => (
-                    <DropdownMenuItem 
-                      key={nextStatus}
-                      onClick={() => onUpdate(appointment.id, { status: nextStatus })} 
-                      className="text-green-600"
-                      data-testid={`button-status-${nextStatus}-${appointment.id}`}
-                    >
-                      <ChevronRight className="h-4 w-4 mr-2" />
-                      {STATUS_CONFIG[nextStatus].label}
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              )}
-              {transitions.backward.length > 0 && (
-                <>
-                  <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-400 uppercase">Voltar</div>
-                  {transitions.backward.map(prevStatus => (
-                    <DropdownMenuItem 
-                      key={prevStatus}
-                      onClick={() => onUpdate(appointment.id, { status: prevStatus })} 
-                      className="text-amber-600"
-                      data-testid={`button-status-${prevStatus}-${appointment.id}`}
-                    >
-                      <ChevronLeft className="h-4 w-4 mr-2" />
-                      {STATUS_CONFIG[prevStatus].label}
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              )}
-              {transitions.special.length > 0 && (
-                <>
-                  <DropdownMenuSeparator />
-                  {transitions.special.map(specialStatus => (
-                    <DropdownMenuItem 
-                      key={specialStatus}
-                      onClick={() => onUpdate(appointment.id, { status: specialStatus })}
-                      className={specialStatus === 'cancelled' ? "text-red-500" : specialStatus === 'no-show' ? "text-orange-500" : "text-blue-500"}
-                      data-testid={`button-status-${specialStatus}-${appointment.id}`}
-                    >
-                      {specialStatus === 'cancelled' && <XCircle className="h-4 w-4 mr-2" />}
-                      {specialStatus === 'no-show' && <AlertCircle className="h-4 w-4 mr-2" />}
-                      {specialStatus === 'scheduled' && <CalendarIcon className="h-4 w-4 mr-2" />}
-                      {STATUS_CONFIG[specialStatus].label}
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setEditOpen(true)} data-testid={`button-view-${appointment.id}`}>
-                <Eye className="h-4 w-4 mr-2" />
-                Ver detalhes
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                onClick={() => onDelete(appointment.id)}
-                className="text-red-600"
-                data-testid={`button-delete-${appointment.id}`}
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Excluir
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <span className="font-mono text-xs font-bold text-slate-700 shrink-0 w-12">{appointment.time}Hrs</span>
         
-        <div className="flex items-center gap-2 min-w-0">
-          <Avatar className="h-8 w-8 shrink-0">
-            <AvatarFallback className="bg-cyan-100 text-cyan-700 text-xs font-bold">
+        <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium shrink-0", status.bg, status.color)}>
+          {status.label}
+        </Badge>
+        
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <Avatar className="h-6 w-6 shrink-0">
+            <AvatarFallback className="bg-cyan-100 text-cyan-700 text-[10px] font-bold">
               {appointment.patientName.charAt(0)}
             </AvatarFallback>
           </Avatar>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-sm font-semibold text-slate-900 leading-tight truncate">{appointment.patientName}</h4>
-            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
-              <span className="shrink-0">
-                {appointment.type === 'consultation' && "Consulta"}
-                {appointment.type === 'follow-up' && "Retorno"}
-                {appointment.type === 'exam' && "Exame"}
-                {appointment.type === 'emergency' && "Emergência"}
-              </span>
-              <span className="w-1 h-1 rounded-full bg-slate-300 shrink-0" />
-              <span className="truncate">{appointment.doctor}</span>
-            </p>
-          </div>
+          <span className="text-sm font-semibold text-slate-900 truncate">{appointment.patientName}</span>
         </div>
-        {appointment.notes && (
-          <p className="text-xs text-slate-400 mt-2 line-clamp-1">{appointment.notes}</p>
-        )}
+        
+        <span className="text-xs text-slate-500 shrink-0 hidden sm:block">
+          {appointment.type === 'consultation' && "Consulta"}
+          {appointment.type === 'follow-up' && "Retorno"}
+          {appointment.type === 'exam' && "Exame"}
+          {appointment.type === 'emergency' && "Emergência"}
+        </span>
+        
+        <span className="text-xs text-slate-600 font-medium shrink-0 hidden md:block truncate max-w-[120px]">{appointment.doctor}</span>
+        
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+            <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" data-testid={`button-menu-${appointment.id}`}>
+              <MoreHorizontal className="h-4 w-4 text-slate-400" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {transitions.forward.length > 0 && (
+              <>
+                <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-400 uppercase">Avançar</div>
+                {transitions.forward.map(nextStatus => (
+                  <DropdownMenuItem 
+                    key={nextStatus}
+                    onClick={() => onUpdate(appointment.id, { status: nextStatus })} 
+                    className="text-green-600"
+                    data-testid={`button-status-${nextStatus}-${appointment.id}`}
+                  >
+                    <ChevronRight className="h-4 w-4 mr-2" />
+                    {STATUS_CONFIG[nextStatus].label}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+            {transitions.backward.length > 0 && (
+              <>
+                <div className="px-2 py-1.5 text-[10px] font-semibold text-slate-400 uppercase">Voltar</div>
+                {transitions.backward.map(prevStatus => (
+                  <DropdownMenuItem 
+                    key={prevStatus}
+                    onClick={() => onUpdate(appointment.id, { status: prevStatus })} 
+                    className="text-amber-600"
+                    data-testid={`button-status-${prevStatus}-${appointment.id}`}
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-2" />
+                    {STATUS_CONFIG[prevStatus].label}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+            {transitions.special.length > 0 && (
+              <>
+                <DropdownMenuSeparator />
+                {transitions.special.map(specialStatus => (
+                  <DropdownMenuItem 
+                    key={specialStatus}
+                    onClick={() => onUpdate(appointment.id, { status: specialStatus })}
+                    className={specialStatus === 'cancelled' ? "text-red-500" : specialStatus === 'no-show' ? "text-orange-500" : "text-blue-500"}
+                    data-testid={`button-status-${specialStatus}-${appointment.id}`}
+                  >
+                    {specialStatus === 'cancelled' && <XCircle className="h-4 w-4 mr-2" />}
+                    {specialStatus === 'no-show' && <AlertCircle className="h-4 w-4 mr-2" />}
+                    {specialStatus === 'scheduled' && <CalendarIcon className="h-4 w-4 mr-2" />}
+                    {STATUS_CONFIG[specialStatus].label}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setEditOpen(true)} data-testid={`button-view-${appointment.id}`}>
+              <Eye className="h-4 w-4 mr-2" />
+              Ver detalhes
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => onDelete(appointment.id)}
+              className="text-red-600"
+              data-testid={`button-delete-${appointment.id}`}
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Excluir
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </motion.div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -613,7 +605,7 @@ function TimeSlot({
         )}
         
         {appointments.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+          <div className="flex flex-col gap-1">
             {appointments.map(apt => (
               <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} />
             ))}
