@@ -1098,7 +1098,7 @@ function NewAppointmentDialog({
                             })()}
                           </p>
                         </div>
-                        <Badge variant="secondary" className="shrink-0 bg-amber-100 text-amber-700">
+                        <Badge variant="outline" className="shrink-0 border-[#17a2b8] text-[#17a2b8] bg-transparent">
                           Já é Cliente
                         </Badge>
                       </button>
