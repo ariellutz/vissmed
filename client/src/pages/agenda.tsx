@@ -227,39 +227,31 @@ function AppointmentCard({
           <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
         )}
         
-        <span className="text-slate-300 shrink-0">|</span>
-        
-        <span className="text-xs text-slate-500 shrink-0">
+        <Badge variant="secondary" className="text-[10px] h-5 px-2 font-medium shrink-0 bg-slate-100 text-slate-600">
           {appointment.type === 'consultation' && "Consulta"}
           {appointment.type === 'follow-up' && "Retorno"}
           {appointment.type === 'exam' && "Exame"}
           {appointment.type === 'emergency' && "Emergência"}
-        </span>
+        </Badge>
         
         {appointment.specialty && (
-          <>
-            <span className="text-slate-300 shrink-0">|</span>
-            <span className="text-xs text-[#17a2b8] font-medium shrink-0">{appointment.specialty}</span>
-          </>
+          <Badge variant="secondary" className="text-[10px] h-5 px-2 font-medium shrink-0 bg-cyan-50 text-[#17a2b8]">
+            {appointment.specialty}
+          </Badge>
         )}
         
-        <span className="text-slate-300 shrink-0">|</span>
-        
-        <span className={cn("text-[10px] font-medium shrink-0", 
-          appointment.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"
+        <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium shrink-0", 
+          appointment.paymentType === 'convenio' ? "bg-purple-50 text-purple-600" : "bg-emerald-50 text-emerald-600"
         )}>
           {appointment.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
-        </span>
+        </Badge>
         
         <span className="text-xs text-slate-400 shrink-0">{appointment.duration || 30}min</span>
         
         {appointment.notes && (
-          <>
-            <span className="text-slate-300 shrink-0">|</span>
-            <span className="text-xs text-slate-400 truncate max-w-[120px]" title={appointment.notes}>
-              {appointment.notes}
-            </span>
-          </>
+          <span className="text-xs text-slate-400 truncate max-w-[120px] italic" title={appointment.notes}>
+            "{appointment.notes}"
+          </span>
         )}
         
         <div className="flex items-center gap-1.5 shrink-0 ml-auto">
