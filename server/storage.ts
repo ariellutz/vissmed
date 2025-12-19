@@ -90,7 +90,7 @@ export interface IStorage {
   confirmNotification(id: string): Promise<WaitlistNotification | undefined>;
 
   // Availability methods
-  getDoctorAvailability(doctorId: string, date: string): Promise<{ time: string; available: boolean }[]>;
+  getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
   checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void>;
 
   // Client methods
@@ -382,7 +382,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Availability methods
-  async getDoctorAvailability(doctorId: string, date: string): Promise<{ time: string; available: boolean }[]> {
+  async getDoctorAvailability(doctorId: string, date: string, duration: number = 30): Promise<{ time: string; available: boolean }[]> {
     const doctor = await this.getTeamMember(doctorId);
     if (!doctor) return [];
 
@@ -403,16 +403,31 @@ export class DatabaseStorage implements IStorage {
         )
       );
     
-    const bookedTimes = new Set(dayAppointments.map(apt => apt.time));
-    const slots: { time: string; available: boolean }[] = [];
+    // Build a map of booked time ranges (start time -> end time in minutes)
+    const bookedRanges: { start: number; end: number }[] = dayAppointments.map(apt => {
+      const [h, m] = apt.time.split(':').map(Number);
+      const start = h * 60 + m;
+      const aptDuration = apt.duration || 30;
+      return { start, end: start + aptDuration };
+    });
     
-    for (let mins = startMinutes; mins < endMinutes; mins += 30) {
+    const slots: { time: string; available: boolean }[] = [];
+    const slotDuration = Math.max(5, Math.min(480, duration || 30));
+    
+    for (let mins = startMinutes; mins + slotDuration <= endMinutes; mins += slotDuration) {
       const hours = Math.floor(mins / 60);
       const minutes = mins % 60;
       const time = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+      
+      // Check if this slot overlaps with any booked appointment
+      const slotEnd = mins + slotDuration;
+      const isOverlapping = bookedRanges.some(range => 
+        (mins < range.end && slotEnd > range.start)
+      );
+      
       slots.push({
         time,
-        available: !bookedTimes.has(time)
+        available: !isOverlapping
       });
     }
     

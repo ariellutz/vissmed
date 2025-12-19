@@ -333,11 +333,15 @@ export async function registerRoutes(
   // GET /api/availability - Get available time slots for a doctor on a date
   app.get("/api/availability", async (req, res) => {
     try {
-      const { doctorId, date } = req.query;
+      const { doctorId, date, duration } = req.query;
       if (!doctorId || !date) {
         return res.status(400).json({ error: "doctorId and date are required" });
       }
-      const availability = await storage.getDoctorAvailability(doctorId as string, date as string);
+      let durationMinutes = duration ? parseInt(duration as string) : 30;
+      if (isNaN(durationMinutes) || durationMinutes < 5 || durationMinutes > 480) {
+        durationMinutes = 30;
+      }
+      const availability = await storage.getDoctorAvailability(doctorId as string, date as string, durationMinutes);
       res.json(availability);
     } catch (error) {
       console.error("Error fetching availability:", error);

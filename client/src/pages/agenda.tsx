@@ -818,10 +818,10 @@ function NewAppointmentDialog({
 
   // Auto-check availability when doctor is selected (for initial time validation)
   const { data: initialAvailability = [] } = useQuery<{ time: string; available: boolean }[]>({
-    queryKey: ['availability', selectedDoctor?.id, formData.date],
+    queryKey: ['availability', selectedDoctor?.id, formData.date, formData.duration],
     queryFn: async () => {
       if (!selectedDoctor || !formData.date) return [];
-      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${formData.date}`);
+      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${formData.date}&duration=${formData.duration}`);
       if (!response.ok) throw new Error('Failed to fetch availability');
       return response.json();
     },
@@ -829,10 +829,10 @@ function NewAppointmentDialog({
   });
   
   const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
-    queryKey: ['availability', selectedDoctor?.id, slotPickerDate],
+    queryKey: ['availability', selectedDoctor?.id, slotPickerDate, formData.duration],
     queryFn: async () => {
       if (!selectedDoctor) return [];
-      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}`);
+      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}&duration=${formData.duration}`);
       if (!response.ok) throw new Error('Failed to fetch availability');
       return response.json();
     },
