@@ -238,11 +238,11 @@ function AppointmentCard({
         
         <span className="text-slate-300 shrink-0">|</span>
         
-        <Badge variant="outline" className={cn("text-[10px] h-5 px-2 shrink-0", 
-          appointment.paymentType === 'convenio' ? "border-purple-300 text-purple-600 bg-purple-50" : "border-emerald-300 text-emerald-600 bg-emerald-50"
+        <span className={cn("text-[10px] font-medium shrink-0", 
+          appointment.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"
         )}>
           {appointment.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
-        </Badge>
+        </span>
         
         <span className="text-xs text-slate-400 shrink-0">{appointment.duration || 30}min</span>
         
