@@ -3220,7 +3220,7 @@ _Clínica Vissmed_`;
                      )}
                  </div>
                ) : (
-                 <div className="p-4 pb-20 h-[calc(100vh-200px)] flex flex-col">
+                 <div className="p-4 pb-0 h-[calc(100vh-140px)] flex flex-col">
                    {isLoadingWeek ? (
                      <div className="flex items-center justify-center h-64">
                        <div className="text-slate-400">Carregando agendamentos da semana...</div>
