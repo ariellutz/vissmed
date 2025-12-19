@@ -3334,7 +3334,7 @@ _Clínica Vissmed_`;
                                                    <div className="text-slate-500 truncate">{apt.time}</div>
                                                  </div>
                                                </TooltipTrigger>
-                                               <TooltipContent side="right" className="max-w-xs p-3 space-y-2">
+                                               <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
                                                  <div className="font-semibold text-sm">{apt.patientName}</div>
                                                  <div className="text-xs space-y-1 text-slate-600">
                                                    <div className="flex items-center gap-2">
