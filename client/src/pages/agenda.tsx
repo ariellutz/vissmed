@@ -837,6 +837,7 @@ function NewAppointmentDialog({
         ...data,
         clientId,
         patientAge: data.patientAge ? parseInt(data.patientAge) : null,
+        paymentAmount: data.paymentAmount ? parseCurrencyToNumber(data.paymentAmount) : null,
       };
       
       const response = await fetch('/api/appointments', {
@@ -846,7 +847,7 @@ function NewAppointmentDialog({
       });
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create appointment');
+        throw new Error(errorData.error || 'Erro ao criar agendamento');
       }
       return response.json();
     },

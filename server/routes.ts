@@ -22,7 +22,7 @@ export async function registerRoutes(
       res.json(appointments);
     } catch (error) {
       console.error("Error fetching appointments:", error);
-      res.status(500).json({ error: "Failed to fetch appointments" });
+      res.status(500).json({ error: "Erro ao buscar agendamentos" });
     }
   });
 
@@ -31,12 +31,12 @@ export async function registerRoutes(
     try {
       const appointment = await storage.getAppointment(req.params.id);
       if (!appointment) {
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       res.json(appointment);
     } catch (error) {
       console.error("Error fetching appointment:", error);
-      res.status(500).json({ error: "Failed to fetch appointment" });
+      res.status(500).json({ error: "Erro ao buscar agendamento" });
     }
   });
 
@@ -48,10 +48,10 @@ export async function registerRoutes(
       res.status(201).json(appointment);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: "Invalid appointment data", details: error.errors });
+        return res.status(400).json({ error: "Dados de agendamento inválidos", details: error.errors });
       }
       console.error("Error creating appointment:", error);
-      res.status(500).json({ error: "Failed to create appointment" });
+      res.status(500).json({ error: "Erro ao criar agendamento" });
     }
   });
 
@@ -61,12 +61,12 @@ export async function registerRoutes(
       // Get original appointment to check if status is changing to cancelled
       const originalAppointment = await storage.getAppointment(req.params.id);
       if (!originalAppointment) {
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json({ error: "Agendamento não encontrado" });
       }
 
       const appointment = await storage.updateAppointment(req.params.id, req.body);
       if (!appointment) {
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
       // If appointment was cancelled, check for waiting list entries
@@ -81,7 +81,7 @@ export async function registerRoutes(
       res.json(appointment);
     } catch (error) {
       console.error("Error updating appointment:", error);
-      res.status(500).json({ error: "Failed to update appointment" });
+      res.status(500).json({ error: "Erro ao atualizar agendamento" });
     }
   });
 
@@ -91,12 +91,12 @@ export async function registerRoutes(
       // Get the appointment before deleting to trigger waitlist notifications
       const appointment = await storage.getAppointment(req.params.id);
       if (!appointment) {
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
       const success = await storage.deleteAppointment(req.params.id);
       if (!success) {
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
       // Check for waiting list entries that could take this slot
@@ -111,7 +111,7 @@ export async function registerRoutes(
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting appointment:", error);
-      res.status(500).json({ error: "Failed to delete appointment" });
+      res.status(500).json({ error: "Erro ao excluir agendamento" });
     }
   });
 
@@ -464,7 +464,7 @@ export async function registerRoutes(
     try {
       const appointment = await storage.getAppointment(req.params.id);
       if (!appointment) {
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
       // Get the doctor to find their ID
