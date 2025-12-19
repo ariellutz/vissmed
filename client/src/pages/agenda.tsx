@@ -401,16 +401,13 @@ function AppointmentCard({
                 </SelectContent>
               </Select>
               {editData.paymentStatus === 'paid' && editData.paymentMethod && editData.paymentAmount && (
-                <div className="mt-2">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-sm font-medium text-green-700">Pagamento Registrado</span>
-                  </div>
-                  <div className="mt-1 text-sm text-green-600">
-                    <span className="font-medium">{PAYMENT_METHOD_CONFIG[editData.paymentMethod]?.label}</span>
-                    {' - '}
-                    <span className="font-bold">R$ {parseFloat(editData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                  </div>
+                <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
+                  <CheckCircle2 className="h-3 w-3" />
+                  <span className="font-medium">Pago</span>
+                  <span className="text-green-400">|</span>
+                  <span>{PAYMENT_METHOD_CONFIG[editData.paymentMethod]?.label}</span>
+                  <span className="text-green-400">|</span>
+                  <span className="font-semibold">R$ {parseFloat(editData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                 </div>
               )}
             </div>
@@ -3847,16 +3844,13 @@ _Clínica Vissmed_`;
                 </div>
 
                 {weekEditData.paymentStatus === 'paid' && weekEditData.paymentMethod && weekEditData.paymentAmount && (
-                  <div className="bg-green-50 border border-green-200 rounded-xl p-3">
-                    <div className="flex items-center gap-2 text-green-700">
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span className="text-sm font-medium">Pagamento Registrado</span>
-                    </div>
-                    <div className="mt-2 text-sm text-green-600 flex items-center gap-2">
-                      <span className="font-medium">{PAYMENT_METHOD_CONFIG[weekEditData.paymentMethod]?.label}</span>
-                      <span>•</span>
-                      <span className="font-bold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                    </div>
+                  <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
+                    <CheckCircle2 className="h-3 w-3" />
+                    <span className="font-medium">Pago</span>
+                    <span className="text-green-400">|</span>
+                    <span>{PAYMENT_METHOD_CONFIG[weekEditData.paymentMethod]?.label}</span>
+                    <span className="text-green-400">|</span>
+                    <span className="font-semibold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                   </div>
                 )}
 
