@@ -2572,9 +2572,9 @@ _Clínica Vissmed_`;
                         )}
                         data-testid={`modal-filter-doctor-${doc.id}`}
                       >
-                        <Avatar className="w-10 h-10">
+                        <Avatar className="w-10 h-10 shrink-0">
                           {doc.avatar ? (
-                            <AvatarImage src={doc.avatar} alt={doc.name} />
+                            <AvatarImage src={doc.avatar} alt={doc.name} className="object-cover" />
                           ) : null}
                           <AvatarFallback 
                             className="text-white font-bold"
