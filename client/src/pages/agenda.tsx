@@ -3055,7 +3055,7 @@ _Clínica Vissmed_`;
                           );
                         }}
                         className={cn(
-                          "w-full flex items-center gap-3 p-3 rounded-xl border transition-colors text-left",
+                          "w-full flex items-center gap-3 p-3 rounded-full border transition-colors text-left",
                           selectedStatuses.includes(key) 
                             ? "border-purple-300 bg-purple-50" 
                             : "border-slate-200 hover:bg-slate-50"
