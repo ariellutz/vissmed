@@ -584,25 +584,26 @@ function TimeSlot({
           </div>
         )}
         
-        {appointments.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            {appointments.map(apt => (
-              <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
-            ))}
-          </div>
-        ) : isPastTime ? (
+        {isPastTime && appointments.length === 0 ? (
           <div className="h-full min-h-[60px] w-full flex items-center justify-center">
             <span className="text-xs text-slate-300">Horário indisponível</span>
           </div>
         ) : (
-           <div 
-             className="h-full min-h-[60px] w-full rounded-lg hover:bg-slate-50/50 transition-colors flex items-center justify-center opacity-0 hover:opacity-100 cursor-pointer border-2 border-dashed border-transparent hover:border-slate-200"
-             onClick={() => onQuickAdd(time)}
-           >
-              <Button variant="ghost" size="sm" className="text-slate-400 hover:text-cyan-600">
-                <Plus className="h-4 w-4 mr-1" /> Agendar às {time}
-              </Button>
-           </div>
+          <div className="flex flex-col gap-1">
+            {appointments.map(apt => (
+              <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
+            ))}
+            {!isPastTime && (
+              <div 
+                className="w-full rounded-lg hover:bg-slate-50/50 transition-colors flex items-center justify-center opacity-0 hover:opacity-100 cursor-pointer border-2 border-dashed border-transparent hover:border-slate-200 py-2"
+                onClick={() => onQuickAdd(time)}
+              >
+                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-cyan-600">
+                  <Plus className="h-4 w-4 mr-1" /> Agendar às {time}
+                </Button>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>
