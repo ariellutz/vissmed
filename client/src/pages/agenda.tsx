@@ -3220,7 +3220,7 @@ _Clínica Vissmed_`;
                      )}
                  </div>
                ) : (
-                 <div className="p-4 pb-20">
+                 <div className="p-4 pb-20 h-[calc(100vh-200px)] flex flex-col">
                    {isLoadingWeek ? (
                      <div className="flex items-center justify-center h-64">
                        <div className="text-slate-400">Carregando agendamentos da semana...</div>
@@ -3230,9 +3230,9 @@ _Clínica Vissmed_`;
                        <div className="text-red-500">Erro ao carregar agendamentos. Tente novamente.</div>
                      </div>
                    ) : (
-                     <div className="overflow-x-auto">
-                       <div className="min-w-[800px]">
-                         <div className="grid grid-cols-8 border-b border-slate-200 sticky top-0 bg-white z-10">
+                     <div className="overflow-x-auto flex-1 flex flex-col">
+                       <div className="min-w-[800px] flex flex-col h-full">
+                         <div className="grid grid-cols-8 border-b border-slate-200 bg-white z-10 shrink-0">
                            <div className="p-2 text-xs font-medium text-slate-400 text-center">Hora</div>
                            {weekDays.map((day) => (
                              <div 
@@ -3257,7 +3257,7 @@ _Clínica Vissmed_`;
                              </div>
                            ))}
                          </div>
-                         <div className="divide-y divide-slate-100">
+                         <div className="divide-y divide-slate-100 overflow-y-auto flex-1">
                            {hours.map((hour) => (
                              <div key={hour} className="grid grid-cols-8 min-h-[70px]" data-testid={`week-timeslot-${hour}`}>
                                <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour}`}>
