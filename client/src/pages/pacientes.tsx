@@ -1371,7 +1371,13 @@ export default function Pacientes() {
                               <div className="flex justify-between">
                                 <span className="text-slate-500">Nascimento</span>
                                 <span className="font-medium">
-                                  {selectedClient.birthDate ? `${formatBrazilianDate(selectedClient.birthDate)} (${calculateAge(selectedClient.birthDate)} anos)` : '-'}
+                                  {selectedClient.birthDate ? formatBrazilianDate(selectedClient.birthDate) : '-'}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Idade</span>
+                                <span className="font-medium">
+                                  {selectedClient.birthDate ? `${calculateAge(selectedClient.birthDate)} anos` : '-'}
                                 </span>
                               </div>
                               <div className="flex justify-between">
