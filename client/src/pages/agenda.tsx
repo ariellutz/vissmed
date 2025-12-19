@@ -2661,13 +2661,22 @@ _Clínica Vissmed_`;
                            <Button 
                              variant="outline" 
                              size="sm" 
-                             className="h-8 w-16 rounded-full border-slate-200 text-xs shrink-0" 
+                             className={cn(
+                               "h-8 w-16 rounded-full text-xs shrink-0 transition-all",
+                               showCurrentTimeLine 
+                                 ? "border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200 ring-offset-1" 
+                                 : "border-slate-200"
+                             )}
                              onClick={() => {
-                               const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
-                               setDate(new Date());
-                               setView('day');
-                               setScrollToHour(currentHour);
-                               setShowCurrentTimeLine(true);
+                               if (showCurrentTimeLine) {
+                                 setShowCurrentTimeLine(false);
+                               } else {
+                                 const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
+                                 setDate(new Date());
+                                 setView('day');
+                                 setScrollToHour(currentHour);
+                                 setShowCurrentTimeLine(true);
+                               }
                              }}
                              data-testid="button-now"
                            >
@@ -2794,13 +2803,22 @@ _Clínica Vissmed_`;
                            <Button 
                              variant="outline" 
                              size="sm" 
-                             className="h-8 px-3 rounded-full border-slate-200 text-xs" 
+                             className={cn(
+                               "h-8 px-3 rounded-full text-xs transition-all",
+                               showCurrentTimeLine 
+                                 ? "border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200 ring-offset-1" 
+                                 : "border-slate-200"
+                             )}
                              onClick={() => {
-                               const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
-                               setDate(new Date());
-                               setView('day');
-                               setScrollToHour(currentHour);
-                               setShowCurrentTimeLine(true);
+                               if (showCurrentTimeLine) {
+                                 setShowCurrentTimeLine(false);
+                               } else {
+                                 const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
+                                 setDate(new Date());
+                                 setView('day');
+                                 setScrollToHour(currentHour);
+                                 setShowCurrentTimeLine(true);
+                               }
                              }}
                              data-testid="button-now-mobile"
                            >
