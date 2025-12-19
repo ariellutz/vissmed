@@ -202,8 +202,6 @@ function AppointmentCard({
         )}
         data-testid={`card-appointment-${appointment.id}`}
       >
-        <span className="font-mono text-xs font-bold text-slate-700 shrink-0 w-12">{appointment.time}Hrs</span>
-        
         <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium shrink-0", status.bg, status.color)}>
           {status.label}
         </Badge>
