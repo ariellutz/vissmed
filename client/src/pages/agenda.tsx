@@ -56,7 +56,9 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification } from "@shared/schema";
+import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { History } from "lucide-react";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
@@ -192,7 +194,11 @@ function AppointmentCard({
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
 
   const handleSaveEdit = () => {
-    onUpdate(appointment.id, editData);
+    const updateData = {
+      ...editData,
+      patientAge: editData.patientAge ? parseInt(editData.patientAge) : null,
+    };
+    onUpdate(appointment.id, updateData as Partial<Appointment>);
     setEditOpen(false);
   };
 
@@ -698,6 +704,33 @@ function NewAppointmentDialog({
   const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState('');
   const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState('');
   
+  const [clientSearchQuery, setClientSearchQuery] = useState('');
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [showClientSuggestions, setShowClientSuggestions] = useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  
+  const { data: clientSuggestions = [] } = useQuery<Client[]>({
+    queryKey: ['clients', 'search', clientSearchQuery],
+    queryFn: async () => {
+      if (clientSearchQuery.length < 2) return [];
+      const response = await fetch(`/api/clients?search=${encodeURIComponent(clientSearchQuery)}`);
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: clientSearchQuery.length >= 2,
+  });
+  
+  const { data: clientHistory = [] } = useQuery<Appointment[]>({
+    queryKey: ['clients', selectedClient?.id, 'history'],
+    queryFn: async () => {
+      if (!selectedClient?.id) return [];
+      const response = await fetch(`/api/clients/${selectedClient.id}/history`);
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: !!selectedClient?.id && historyModalOpen,
+  });
+  
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
     patientPhone: '',
@@ -781,11 +814,35 @@ function NewAppointmentDialog({
   }, [slotPickerOpen, availableSlots.length, isLoadingAvailability, slotPickerDate]);
 
   const createMutation = useMutation({
-    mutationFn: async (data: AppointmentFormData) => {
+    mutationFn: async (data: AppointmentFormData & { clientId?: string }) => {
+      let clientId = data.clientId;
+      
+      if (!clientId && data.patientName) {
+        const clientResponse = await fetch('/api/clients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: data.patientName,
+            phone: data.patientPhone || null,
+            age: data.patientAge ? parseInt(data.patientAge) : null,
+          }),
+        });
+        if (clientResponse.ok) {
+          const client = await clientResponse.json();
+          clientId = client.id;
+        }
+      }
+      
+      const appointmentData = {
+        ...data,
+        clientId,
+        patientAge: data.patientAge ? parseInt(data.patientAge) : null,
+      };
+      
       const response = await fetch('/api/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(appointmentData),
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -795,6 +852,7 @@ function NewAppointmentDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
       toast({ title: "Sucesso!", description: "Agendamento criado com sucesso!" });
       onOpenChange(false);
       setFormData({
@@ -812,6 +870,8 @@ function NewAppointmentDialog({
         paymentStatus: 'pending',
         notes: '',
       });
+      setSelectedClient(null);
+      setClientSearchQuery('');
       onSuccess();
     },
     onError: (error: Error) => {
@@ -859,7 +919,10 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: "Nome do paciente é obrigatório", variant: "destructive" });
       return;
     }
-    createMutation.mutate(formData);
+    createMutation.mutate({
+      ...formData,
+      clientId: selectedClient?.id,
+    });
   };
 
   return (
@@ -956,16 +1019,145 @@ function NewAppointmentDialog({
             </Dialog>
 
             <div className="space-y-2">
-              <Label htmlFor="patientName">Nome do Paciente *</Label>
-              <Input
-                id="patientName"
-                value={formData.patientName}
-                onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
-                placeholder="Digite o nome do paciente"
-                required
-                data-testid="input-patient-name"
-              />
+              <Label htmlFor="patientName" className="flex items-center justify-between">
+                <span>Nome do Paciente *</span>
+                {selectedClient && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setHistoryModalOpen(true)}
+                    className="h-6 px-2 text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10"
+                    data-testid="button-view-history"
+                  >
+                    <History className="h-4 w-4 mr-1" />
+                    Histórico
+                  </Button>
+                )}
+              </Label>
+              <div className="relative">
+                <Input
+                  id="patientName"
+                  value={formData.patientName}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData({ ...formData, patientName: value });
+                    setClientSearchQuery(value);
+                    setShowClientSuggestions(true);
+                    if (!value) {
+                      setSelectedClient(null);
+                    }
+                  }}
+                  onFocus={() => {
+                    if (clientSearchQuery.length >= 2) {
+                      setShowClientSuggestions(true);
+                    }
+                  }}
+                  onBlur={() => {
+                    setTimeout(() => setShowClientSuggestions(false), 200);
+                  }}
+                  placeholder="Digite o nome ou telefone do paciente"
+                  required
+                  data-testid="input-patient-name"
+                />
+                {showClientSuggestions && clientSuggestions.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
+                    {clientSuggestions.map((client) => (
+                      <button
+                        key={client.id}
+                        type="button"
+                        onClick={() => {
+                          setFormData({
+                            ...formData,
+                            patientName: client.fullName,
+                            patientPhone: client.phone || '',
+                            patientAge: client.age?.toString() || '',
+                          });
+                          setSelectedClient(client);
+                          setClientSearchQuery(client.fullName);
+                          setShowClientSuggestions(false);
+                        }}
+                        className="w-full p-3 text-left hover:bg-[#17a2b8]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                        data-testid={`client-suggestion-${client.id}`}
+                      >
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback className="bg-[#17a2b8] text-white text-sm">
+                            {client.fullName.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
+                          <p className="text-sm text-slate-500">
+                            {client.phone && <span>{client.phone}</span>}
+                            {client.age && <span> - {client.age} anos</span>}
+                          </p>
+                        </div>
+                        <Badge variant="secondary" className="shrink-0 bg-amber-100 text-amber-700">
+                          Retorno
+                        </Badge>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {selectedClient && (
+                <p className="text-xs text-[#17a2b8]">
+                  Paciente já cadastrado - dados preenchidos automaticamente
+                </p>
+              )}
             </div>
+            
+            <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
+              <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                  <DialogTitle className="flex items-center gap-2">
+                    <History className="h-5 w-5 text-[#17a2b8]" />
+                    Histórico de Consultas
+                  </DialogTitle>
+                  <p className="text-sm text-slate-500 mt-1">
+                    {selectedClient?.fullName}
+                  </p>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto px-6 py-4">
+                  {clientHistory.length === 0 ? (
+                    <div className="text-center py-8 text-slate-500">
+                      <History className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                      <p>Nenhuma consulta anterior encontrada</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {clientHistory.map((apt) => {
+                        const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                        return (
+                          <div key={apt.id} className={cn("p-3 rounded-xl border-l-4", aptStatus.bg, aptStatus.borderColor)}>
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="font-medium text-slate-800">
+                                {apt.date.split('-').reverse().join('/')} às {apt.time}Hrs
+                              </span>
+                              <Badge variant="secondary" className={cn("text-xs", aptStatus.bg, aptStatus.color)}>
+                                {aptStatus.label}
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-slate-600">{apt.doctor}</p>
+                            <p className="text-sm text-slate-500">{apt.specialty || apt.type}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                <DialogFooter className="p-4 border-t">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setHistoryModalOpen(false)}
+                    className="w-full rounded-full"
+                  >
+                    Fechar
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
