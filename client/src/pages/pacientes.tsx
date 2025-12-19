@@ -722,7 +722,7 @@ export default function Pacientes() {
 
       {/* Create Patient Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0">
+        <DialogContent className="max-w-2xl h-[90vh] overflow-hidden flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <UserCircle className="h-5 w-5 text-[#17a2b8]" />
@@ -778,6 +778,27 @@ export default function Pacientes() {
                       onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
                       className="rounded-full"
                       data-testid="input-birthdate"
+                    />
+                  </div>
+                  <div>
+                    <Label>Idade</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="150"
+                      value={formData.birthDate ? calculateAge(formData.birthDate) || '' : ''}
+                      onChange={(e) => {
+                        const age = parseInt(e.target.value);
+                        if (!isNaN(age) && age >= 0 && age <= 150) {
+                          const birthYear = new Date().getFullYear() - age;
+                          setFormData({ ...formData, birthDate: `${birthYear}-01-01` });
+                        } else if (e.target.value === '') {
+                          setFormData({ ...formData, birthDate: '' });
+                        }
+                      }}
+                      placeholder="Idade"
+                      className="rounded-full"
+                      data-testid="input-age"
                     />
                   </div>
                   <div>
@@ -1039,7 +1060,7 @@ export default function Pacientes() {
 
       {/* Patient Detail Panel */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden flex flex-col p-0">
+        <DialogContent className="max-w-4xl h-[95vh] overflow-hidden flex flex-col p-0">
           {selectedClient && (
             <>
               {/* Header */}
@@ -1135,7 +1156,7 @@ export default function Pacientes() {
                 </Tabs>
               </div>
 
-              <ScrollArea className="flex-1">
+              <ScrollArea className="flex-1 overflow-y-auto">
                 {activeTab === "dados" && (
                   <div className="p-6 space-y-6">
                     {editMode ? (
