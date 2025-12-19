@@ -1052,10 +1052,19 @@ function NewAppointmentDialog({
                       setPendingDoctor(doctor);
                       setSpecialtyModalOpen(true);
                     } else {
+                      const specialty = doctor?.specialties?.[0] || '';
+                      let duration = 30;
+                      if (doctor?.specialtyDurations && specialty) {
+                        try {
+                          const durations = JSON.parse(doctor.specialtyDurations);
+                          if (durations[specialty]) duration = durations[specialty];
+                        } catch (e) {}
+                      }
                       setFormData({ 
                         ...formData, 
                         doctor: value, 
-                        specialty: doctor?.specialties?.[0] || '',
+                        specialty,
+                        duration,
                         paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
                       });
                     }
@@ -1088,26 +1097,37 @@ function NewAppointmentDialog({
                   <DialogTitle>Selecionar Especialidade</DialogTitle>
                 </DialogHeader>
                 <div className="p-4 space-y-2">
-                  {pendingDoctor?.specialties?.map((specialty) => (
-                    <button
-                      key={specialty}
-                      type="button"
-                      onClick={() => {
-                        const basePrice = pendingDoctor?.consultationPrice ? parseFloat(pendingDoctor.consultationPrice) : 0;
-                        setFormData({ 
-                          ...formData, 
-                          doctor: pendingDoctor.name, 
-                          specialty,
-                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
-                        });
-                        setSpecialtyModalOpen(false);
-                        setPendingDoctor(null);
-                      }}
-                      className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
-                    >
-                      <span className="font-medium text-slate-800">{specialty}</span>
-                    </button>
-                  ))}
+                  {pendingDoctor?.specialties?.map((specialty) => {
+                    let durationForSpec = 30;
+                    if (pendingDoctor?.specialtyDurations) {
+                      try {
+                        const durations = JSON.parse(pendingDoctor.specialtyDurations);
+                        if (durations[specialty]) durationForSpec = durations[specialty];
+                      } catch (e) {}
+                    }
+                    return (
+                      <button
+                        key={specialty}
+                        type="button"
+                        onClick={() => {
+                          const basePrice = pendingDoctor?.consultationPrice ? parseFloat(pendingDoctor.consultationPrice) : 0;
+                          setFormData({ 
+                            ...formData, 
+                            doctor: pendingDoctor.name, 
+                            specialty,
+                            duration: durationForSpec,
+                            paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                          });
+                          setSpecialtyModalOpen(false);
+                          setPendingDoctor(null);
+                        }}
+                        className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
+                      >
+                        <span className="font-medium text-slate-800">{specialty}</span>
+                        <span className="text-xs text-slate-500 ml-2">({durationForSpec} min)</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <DialogFooter className="p-4 pt-0">
                   <Button 
@@ -1761,18 +1781,12 @@ function NewAppointmentDialog({
               </div>
               <div className="space-y-2">
                 <Label>Duração (minutos)</Label>
-                <Select value={formData.duration.toString()} onValueChange={(value) => setFormData({ ...formData, duration: parseInt(value) })}>
-                  <SelectTrigger data-testid="select-duration">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="15">15 min</SelectItem>
-                    <SelectItem value="30">30 min</SelectItem>
-                    <SelectItem value="45">45 min</SelectItem>
-                    <SelectItem value="60">1 hora</SelectItem>
-                    <SelectItem value="90">1h 30min</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Input
+                  value={`${formData.duration} min`}
+                  readOnly
+                  className="bg-slate-50"
+                  data-testid="input-duration"
+                />
               </div>
             </div>
 
