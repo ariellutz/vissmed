@@ -162,7 +162,11 @@ function AppointmentCard({
   onDelete: (id: string) => void,
   teamMembers?: TeamMember[],
 }) {
-  const doctor = teamMembers.find(m => m.name === appointment.doctor);
+  const doctor = teamMembers.find(m => 
+    m.name === appointment.doctor || 
+    m.name.toLowerCase().includes(appointment.doctor.toLowerCase()) ||
+    appointment.doctor.toLowerCase().includes(m.name.toLowerCase())
+  );
   const status = STATUS_CONFIG[appointment.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
   const [editOpen, setEditOpen] = useState(false);
   const [editData, setEditData] = useState<AppointmentFormData>({
