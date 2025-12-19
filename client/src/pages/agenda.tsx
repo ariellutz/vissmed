@@ -59,6 +59,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { History } from "lucide-react";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
@@ -3311,19 +3312,69 @@ _Clínica Vissmed_`;
                                        )}
                                        {dayAppts.map(apt => {
                                          const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                                         const typeLabels: Record<string, string> = {
+                                           consultation: 'Consulta',
+                                           exam: 'Exame',
+                                           'follow-up': 'Retorno',
+                                           emergency: 'Urgência'
+                                         };
                                          return (
-                                           <div 
-                                             key={apt.id}
-                                             className={cn(
-                                               "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow",
-                                               status.bg,
-                                               status.borderColor
-                                             )}
-                                             onClick={() => setWeekEditAppointment(apt)}
-                                           >
-                                             <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
-                                             <div className="text-slate-500 truncate">{apt.time}</div>
-                                           </div>
+                                           <TooltipProvider key={apt.id}>
+                                             <Tooltip delayDuration={200}>
+                                               <TooltipTrigger asChild>
+                                                 <div 
+                                                   className={cn(
+                                                     "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow",
+                                                     status.bg,
+                                                     status.borderColor
+                                                   )}
+                                                   onClick={() => setWeekEditAppointment(apt)}
+                                                 >
+                                                   <div className="font-semibold text-slate-800 truncate">{apt.patientName}</div>
+                                                   <div className="text-slate-500 truncate">{apt.time}</div>
+                                                 </div>
+                                               </TooltipTrigger>
+                                               <TooltipContent side="right" className="max-w-xs p-3 space-y-2">
+                                                 <div className="font-semibold text-sm">{apt.patientName}</div>
+                                                 <div className="text-xs space-y-1 text-slate-600">
+                                                   <div className="flex items-center gap-2">
+                                                     <Clock className="h-3 w-3" />
+                                                     <span>{apt.time} - {apt.duration}min</span>
+                                                   </div>
+                                                   <div className="flex items-center gap-2">
+                                                     <Stethoscope className="h-3 w-3" />
+                                                     <span>{apt.doctor}</span>
+                                                   </div>
+                                                   {apt.specialty && (
+                                                     <div className="flex items-center gap-2">
+                                                       <span className="text-slate-400">Especialidade:</span>
+                                                       <span>{apt.specialty}</span>
+                                                     </div>
+                                                   )}
+                                                   <div className="flex items-center gap-2">
+                                                     <span className="text-slate-400">Tipo:</span>
+                                                     <span>{typeLabels[apt.type] || apt.type}</span>
+                                                   </div>
+                                                   <div className="flex items-center gap-2">
+                                                     <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-medium", status.bg, status.color)}>
+                                                       {status.label}
+                                                     </span>
+                                                   </div>
+                                                   {apt.patientPhone && (
+                                                     <div className="flex items-center gap-2">
+                                                       <Phone className="h-3 w-3" />
+                                                       <span>{apt.patientPhone}</span>
+                                                     </div>
+                                                   )}
+                                                   {apt.notes && (
+                                                     <div className="pt-1 border-t border-slate-200 mt-1">
+                                                       <span className="text-slate-400">Obs:</span> {apt.notes}
+                                                     </div>
+                                                   )}
+                                                 </div>
+                                               </TooltipContent>
+                                             </Tooltip>
+                                           </TooltipProvider>
                                          );
                                        })}
                                      </div>
