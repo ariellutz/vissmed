@@ -902,13 +902,21 @@ function NewAppointmentDialog({
       let clientId = data.clientId;
       
       if (!clientId && data.patientName) {
+        // Calculate birthDate from age (approximate - uses January 1st of birth year)
+        let birthDate: string | null = null;
+        if (data.patientAge) {
+          const age = parseInt(data.patientAge);
+          const birthYear = new Date().getFullYear() - age;
+          birthDate = `${birthYear}-01-01`;
+        }
+        
         const clientResponse = await fetch('/api/clients', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             fullName: data.patientName,
             phone: data.patientPhone || null,
-            age: data.patientAge ? parseInt(data.patientAge) : null,
+            birthDate: birthDate,
           }),
         });
         if (clientResponse.ok) {
