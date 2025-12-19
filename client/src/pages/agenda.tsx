@@ -26,6 +26,7 @@ import {
   Wallet,
   Phone,
   MessageCircle,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -735,6 +736,19 @@ function NewAppointmentDialog({
 
   const activeConvenios = convenios.filter(c => c.isActive);
   
+  // Get unique specialties from all active team members
+  const uniqueSpecialties = React.useMemo(() => {
+    const specialties = new Set<string>();
+    activeTeamMembers.forEach(member => {
+      member.specialties?.forEach(spec => {
+        if (spec) specialties.add(spec);
+      });
+    });
+    return Array.from(specialties).sort();
+  }, [activeTeamMembers]);
+  
+  const [doctorPickerOpen, setDoctorPickerOpen] = useState(false);
+  const [candidateDoctors, setCandidateDoctors] = useState<TeamMember[]>([]);
   const [specialtyModalOpen, setSpecialtyModalOpen] = useState(false);
   const [pendingDoctor, setPendingDoctor] = useState<TeamMember | null>(null);
   const [convenioModalOpen, setConvenioModalOpen] = useState(false);
@@ -1071,89 +1085,134 @@ function NewAppointmentDialog({
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Especialista *</Label>
+                <Label>Especialidade *</Label>
                 <Select 
-                  value={formData.doctor} 
+                  value={formData.specialty} 
                   onValueChange={(value) => {
-                    const doctor = activeTeamMembers.find(d => d.name === value);
-                    const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                    if (doctor && doctor.specialties && doctor.specialties.length > 1) {
-                      setPendingDoctor(doctor);
-                      setSpecialtyModalOpen(true);
-                    } else {
-                      const specialty = doctor?.specialties?.[0] || '';
+                    // Find doctors that have this specialty
+                    const doctors = activeTeamMembers.filter(m => m.specialties?.includes(value));
+                    
+                    if (doctors.length === 0) {
+                      setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
+                    } else if (doctors.length === 1) {
+                      // Auto-select if only one doctor
+                      const doctor = doctors[0];
+                      const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
                       let duration = 30;
-                      if (doctor?.specialtyDurations && specialty) {
+                      if (doctor?.specialtyDurations) {
                         try {
                           const durations = JSON.parse(doctor.specialtyDurations);
-                          if (durations[specialty]) duration = durations[specialty];
+                          if (durations[value]) duration = durations[value];
                         } catch (e) {}
                       }
                       setFormData({ 
                         ...formData, 
-                        doctor: value, 
-                        specialty,
+                        specialty: value,
+                        doctor: doctor.name, 
                         duration,
                         paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
                       });
+                    } else {
+                      // Multiple doctors - open modal to choose
+                      setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
+                      setCandidateDoctors(doctors);
+                      setDoctorPickerOpen(true);
                     }
                   }}
                 >
-                  <SelectTrigger data-testid="select-doctor">
-                    <SelectValue placeholder="Selecione o especialista" />
+                  <SelectTrigger data-testid="select-specialty">
+                    <SelectValue placeholder="Selecione a especialidade" />
                   </SelectTrigger>
                   <SelectContent>
-                    {activeTeamMembers.map((doc) => (
-                      <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
+                    {uniqueSpecialties.map((spec) => (
+                      <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Especialidade</Label>
-                <Input
-                  value={formData.specialty || ''}
-                  readOnly
-                  className="bg-slate-50"
-                  placeholder="Selecione um especialista"
-                />
+                <Label>Especialista</Label>
+                {formData.doctor ? (
+                  <div className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-[#17a2b8] text-white text-sm">
+                        {formData.doctor.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="flex-1 text-sm font-medium truncate">{formData.doctor}</span>
+                    {candidateDoctors.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDoctorPickerOpen(true)}
+                        className="h-7 px-2 text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                      >
+                        Trocar
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <Input
+                    value=""
+                    readOnly
+                    className="bg-slate-50"
+                    placeholder={formData.specialty ? "Selecione o especialista" : "Selecione uma especialidade"}
+                  />
+                )}
               </div>
             </div>
 
-            <Dialog open={specialtyModalOpen} onOpenChange={setSpecialtyModalOpen}>
-              <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+            <Dialog open={doctorPickerOpen} onOpenChange={setDoctorPickerOpen}>
+              <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
                 <DialogHeader className="p-6 pb-4 border-b">
-                  <DialogTitle>Selecionar Especialidade</DialogTitle>
+                  <DialogTitle>Selecionar Especialista</DialogTitle>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Especialidade: {formData.specialty}
+                  </p>
                 </DialogHeader>
-                <div className="p-4 space-y-2">
-                  {pendingDoctor?.specialties?.map((specialty) => {
+                <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
+                  {candidateDoctors.map((doctor) => {
                     let durationForSpec = 30;
-                    if (pendingDoctor?.specialtyDurations) {
+                    if (doctor?.specialtyDurations && formData.specialty) {
                       try {
-                        const durations = JSON.parse(pendingDoctor.specialtyDurations);
-                        if (durations[specialty]) durationForSpec = durations[specialty];
+                        const durations = JSON.parse(doctor.specialtyDurations);
+                        if (durations[formData.specialty]) durationForSpec = durations[formData.specialty];
                       } catch (e) {}
                     }
                     return (
                       <button
-                        key={specialty}
+                        key={doctor.id}
                         type="button"
                         onClick={() => {
-                          const basePrice = pendingDoctor?.consultationPrice ? parseFloat(pendingDoctor.consultationPrice) : 0;
+                          const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
                           setFormData({ 
                             ...formData, 
-                            doctor: pendingDoctor.name, 
-                            specialty,
+                            doctor: doctor.name, 
                             duration: durationForSpec,
                             paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
                           });
-                          setSpecialtyModalOpen(false);
-                          setPendingDoctor(null);
+                          setDoctorPickerOpen(false);
                         }}
-                        className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
+                        className={cn(
+                          "w-full p-3 text-left rounded-xl border-2 transition-colors flex items-center gap-3",
+                          formData.doctor === doctor.name 
+                            ? "border-[#17a2b8] bg-[#17a2b8]/5" 
+                            : "border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5"
+                        )}
                       >
-                        <span className="font-medium text-slate-800">{specialty}</span>
-                        <span className="text-xs text-slate-500 ml-2">({durationForSpec} min)</span>
+                        <Avatar className="h-10 w-10">
+                          <AvatarFallback className="bg-[#17a2b8] text-white">
+                            {doctor.name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-slate-800">{doctor.name}</p>
+                          <p className="text-xs text-slate-500">Consulta: {durationForSpec} min</p>
+                        </div>
+                        {formData.doctor === doctor.name && (
+                          <Check className="h-5 w-5 text-[#17a2b8]" />
+                        )}
                       </button>
                     );
                   })}
@@ -1162,10 +1221,7 @@ function NewAppointmentDialog({
                   <Button 
                     type="button"
                     variant="outline" 
-                    onClick={() => {
-                      setSpecialtyModalOpen(false);
-                      setPendingDoctor(null);
-                    }}
+                    onClick={() => setDoctorPickerOpen(false)}
                     className="w-full rounded-full"
                   >
                     Cancelar
