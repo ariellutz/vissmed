@@ -3562,12 +3562,23 @@ _Clínica Vissmed_`;
                                                <TooltipTrigger asChild>
                                                  <div 
                                                    className={cn(
-                                                     "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow",
+                                                     "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow relative overflow-visible",
                                                      status.bg,
-                                                     status.borderColor
+                                                     status.borderColor,
+                                                     apt.status === 'in-progress' && "cosmic-glow-effect"
                                                    )}
                                                    onClick={() => setWeekEditAppointment(apt)}
                                                  >
+                                                   {apt.status === 'in-progress' && (
+                                                     <div className="cosmic-dust-container">
+                                                       <div className="cosmic-particle cosmic-particle-1" />
+                                                       <div className="cosmic-particle cosmic-particle-2" />
+                                                       <div className="cosmic-particle cosmic-particle-3" />
+                                                       <div className="cosmic-particle cosmic-particle-4" />
+                                                       <div className="cosmic-particle cosmic-particle-5" />
+                                                       <div className="cosmic-particle cosmic-particle-6" />
+                                                     </div>
+                                                   )}
                                                    <div className="flex items-center gap-1">
                                                      {apt.type === 'emergency' && (
                                                        <AlertCircle className="h-3 w-3 text-red-500 shrink-0" />
