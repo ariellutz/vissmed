@@ -2398,7 +2398,7 @@ function NewAppointmentDialog({
 
 export default function AgendaPage() {
   const [date, setDate] = useState<Date>(new Date());
-  const [view, setView] = useState<'day' | 'week'>('day');
+  const [view, setView] = useState<'day' | 'week'>('week');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -3103,18 +3103,18 @@ _Clínica Vissmed_`;
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
-                                onClick={() => setView('day')}
-                            >
-                                Dia
-                            </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="sm" 
                                 className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
                                 onClick={() => setView('week')}
                             >
                                 Semana
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('day')}
+                            >
+                                Dia
                             </Button>
                        </div>
                        
@@ -3259,18 +3259,18 @@ _Clínica Vissmed_`;
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
-                                onClick={() => setView('day')}
-                            >
-                                Dia
-                            </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="sm" 
                                 className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
                                 onClick={() => setView('week')}
                             >
                                 Semana
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('day')}
+                            >
+                                Dia
                             </Button>
                        </div>
                        
