@@ -2461,12 +2461,12 @@ export default function AgendaPage() {
 
   const formattedDate = format(date, 'yyyy-MM-dd');
   
-  // Create 7-day rolling view starting from today
-  // Column 1 = today, Column 2 = tomorrow, Column 3 = day after tomorrow, etc.
-  const today = new Date();
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  const weekStart = weekDays[0];
-  const weekEnd = weekDays[6];
+  // Standard week view: Sunday to Saturday in fixed columns
+  // Monday always in the same column, Tuesday always in the same column, etc.
+  // Today is just highlighted, columns don't rotate
+  const weekStart = startOfWeek(date, { weekStartsOn: 0 });
+  const weekEnd = endOfWeek(date, { weekStartsOn: 0 });
+  const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const { data: appointments = [], isLoading, error } = useQuery<Appointment[]>({
     queryKey: ['appointments', formattedDate, selectedDoctor],
