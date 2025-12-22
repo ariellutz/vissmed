@@ -2400,7 +2400,7 @@ export default function AgendaPage() {
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week'>('week');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
+  const [selectedDoctors, setSelectedDoctors] = useState<string[]>([]);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
   const [scrollToHour, setScrollToHour] = useState<string | null>(() => {
@@ -2471,13 +2471,17 @@ export default function AgendaPage() {
   const weekEnd = weekDays[6];
 
   const { data: appointments = [], isLoading, error } = useQuery<Appointment[]>({
-    queryKey: ['appointments', formattedDate, selectedDoctor],
+    queryKey: ['appointments', formattedDate, selectedDoctors],
     queryFn: async () => {
       const params = new URLSearchParams({ date: formattedDate });
-      if (selectedDoctor) params.append('doctor', selectedDoctor);
       const response = await fetch(`/api/appointments?${params.toString()}`);
       if (!response.ok) throw new Error('Failed to fetch appointments');
-      return response.json();
+      const all: Appointment[] = await response.json();
+      // Filter by selected doctors if any
+      if (selectedDoctors.length > 0) {
+        return all.filter(apt => selectedDoctors.includes(apt.doctor));
+      }
+      return all;
     },
     enabled: view === 'day',
   });
@@ -2486,15 +2490,18 @@ export default function AgendaPage() {
   const weekEndStr = format(weekEnd, 'yyyy-MM-dd');
   
   const { data: weekAppointments = [], isLoading: isLoadingWeek, error: errorWeek } = useQuery<Appointment[]>({
-    queryKey: ['appointments', 'week', weekStartStr, weekEndStr, selectedDoctor],
+    queryKey: ['appointments', 'week', weekStartStr, weekEndStr, selectedDoctors],
     queryFn: async () => {
-      const response = await fetch(`/api/appointments${selectedDoctor ? `?doctor=${encodeURIComponent(selectedDoctor)}` : ''}`);
+      const response = await fetch(`/api/appointments`);
       if (!response.ok) throw new Error('Failed to fetch appointments');
       const all: Appointment[] = await response.json();
       // Filter appointments within the 7-day rolling window
-      return all.filter(apt => {
-        return apt.date >= weekStartStr && apt.date <= weekEndStr;
-      });
+      let filtered = all.filter(apt => apt.date >= weekStartStr && apt.date <= weekEndStr);
+      // Filter by selected doctors if any
+      if (selectedDoctors.length > 0) {
+        filtered = filtered.filter(apt => selectedDoctors.includes(apt.doctor));
+      }
+      return filtered;
     },
     enabled: view === 'week',
   });
@@ -2981,7 +2988,8 @@ _Clínica Vissmed_`;
               <Dialog open={doctorModalOpen} onOpenChange={setDoctorModalOpen}>
                 <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
                   <DialogHeader className="p-6 pb-4 shrink-0">
-                    <DialogTitle>Selecionar Médico</DialogTitle>
+                    <DialogTitle>Filtrar por Médico</DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1">Selecione os médicos que deseja visualizar</p>
                     <div className="relative mt-3">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                       <Input 
@@ -2993,64 +3001,56 @@ _Clínica Vissmed_`;
                       />
                     </div>
                   </DialogHeader>
-                  <div className="flex-1 overflow-y-auto p-4 pt-2 divide-y divide-slate-200">
-                    <button
-                      onClick={() => { setSelectedDoctor(null); setDoctorModalOpen(false); }}
-                      className={cn(
-                        "w-full flex items-center gap-3 p-3 transition-colors text-left",
-                        !selectedDoctor ? "bg-cyan-50" : "hover:bg-slate-50"
-                      )}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
-                        <Users className="h-5 w-5 text-slate-500" />
-                      </div>
-                      <div>
-                        <span className="font-medium text-slate-900 block">Todos os médicos</span>
-                        <span className="text-xs text-slate-400">Mostrar todos os agendamentos</span>
-                      </div>
-                      {!selectedDoctor && <CheckCircle2 className="h-5 w-5 text-[#17a2b8] ml-auto" />}
-                    </button>
+                  <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
                     {activeTeamMembers.filter(doc => 
                       doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
                       (doc.specialties?.join(', ') || '').toLowerCase().includes(doctorSearchQuery.toLowerCase())
                     ).map((doc) => (
                       <button
                         key={doc.id}
-                        onClick={() => { setSelectedDoctor(doc.name); setDoctorModalOpen(false); }}
-                        className={cn(
-                          "w-full flex items-center gap-3 p-3 transition-colors text-left",
-                          selectedDoctor === doc.name ? "bg-cyan-50" : "hover:bg-slate-50"
-                        )}
+                        onClick={() => {
+                          setSelectedDoctors(prev => 
+                            prev.includes(doc.name) 
+                              ? prev.filter(d => d !== doc.name) 
+                              : [...prev, doc.name]
+                          );
+                        }}
+                        className="w-full flex items-center gap-3 p-3 rounded-full border transition-colors text-left border-slate-200 hover:bg-slate-50"
                         data-testid={`modal-filter-doctor-${doc.id}`}
                       >
-                        <Avatar className="w-10 h-10 shrink-0">
+                        <Avatar className="w-8 h-8 shrink-0">
                           {doc.avatar ? (
                             <AvatarImage src={doc.avatar} alt={doc.name} className="object-cover" />
                           ) : null}
                           <AvatarFallback 
-                            className="text-white font-bold"
+                            className="text-white font-bold text-xs"
                             style={{ backgroundColor: doc.color || '#17a2b8' }}
                           >
                             {doc.name.split(' ').slice(0, 2).map(n => n[0]).join('')}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <span className="font-medium text-slate-900 block">{doc.name}</span>
-                          <span className="text-xs text-slate-400">{doc.specialties?.join(', ') || 'Sem especialidade'}</span>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium text-slate-900 block text-sm truncate">{doc.name}</span>
+                          <span className="text-xs text-slate-400 truncate block">{doc.specialties?.join(', ') || 'Sem especialidade'}</span>
                         </div>
-                        {selectedDoctor === doc.name && <CheckCircle2 className="h-5 w-5 text-[#17a2b8] ml-auto" />}
+                        {selectedDoctors.includes(doc.name) && <CheckCircle2 className="h-5 w-5 text-cyan-500 ml-auto shrink-0" />}
                       </button>
                     ))}
                   </div>
-                  <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0">
-                    <DialogClose asChild>
-                      <Button 
-                        variant="outline" 
-                        className="w-full rounded-full"
-                      >
-                        Fechar
-                      </Button>
-                    </DialogClose>
+                  <DialogFooter className="p-4 pt-3 border-t border-slate-100 shrink-0 grid grid-cols-2 gap-3">
+                    <Button 
+                      variant="outline" 
+                      className="rounded-full"
+                      onClick={() => setDoctorModalOpen(false)}
+                    >
+                      Fechar
+                    </Button>
+                    <Button 
+                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                      onClick={() => { setSelectedDoctors([]); setDoctorModalOpen(false); }}
+                    >
+                      Limpar Filtros
+                    </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -3197,7 +3197,7 @@ _Clínica Vissmed_`;
                              size="icon" 
                              className={cn(
                                "h-8 w-8 rounded-full shrink-0 relative transition-all",
-                               selectedDoctor 
+                               selectedDoctors.length > 0 
                                  ? "border-cyan-400 bg-cyan-50 text-cyan-600 ring-2 ring-cyan-200 ring-offset-1 shadow-[0_0_12px_rgba(0,217,249,0.5)]" 
                                  : "border-slate-200 text-slate-600 hover:bg-slate-50"
                              )}
@@ -3205,6 +3205,11 @@ _Clínica Vissmed_`;
                              data-testid="button-doctor-filter"
                            >
                              <Stethoscope className="h-4 w-4" />
+                             {selectedDoctors.length > 0 && (
+                               <span className="absolute -top-1 -right-1 w-4 h-4 bg-cyan-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                 {selectedDoctors.length}
+                               </span>
+                             )}
                            </Button>
                            <Button 
                              variant="outline" 
@@ -3356,14 +3361,20 @@ _Clínica Vissmed_`;
                              variant="outline" 
                              size="icon" 
                              className={cn(
-                               "h-8 w-8 rounded-full transition-all",
-                               selectedDoctor 
+                               "h-8 w-8 rounded-full relative transition-all",
+                               selectedDoctors.length > 0 
                                  ? "border-cyan-400 bg-cyan-50 text-cyan-600 ring-2 ring-cyan-200 ring-offset-1 shadow-[0_0_12px_rgba(0,217,249,0.5)]" 
                                  : "border-slate-200 text-slate-600 hover:bg-slate-50"
                              )}
                              onClick={() => setDoctorModalOpen(true)}
+                             data-testid="button-doctor-filter-mobile"
                            >
                              <Stethoscope className="h-4 w-4" />
+                             {selectedDoctors.length > 0 && (
+                               <span className="absolute -top-1 -right-1 w-4 h-4 bg-cyan-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                 {selectedDoctors.length}
+                               </span>
+                             )}
                            </Button>
                            <Button 
                              variant="outline" 
