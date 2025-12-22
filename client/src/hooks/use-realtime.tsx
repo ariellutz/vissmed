@@ -50,7 +50,7 @@ export function useRealtime() {
     Object.entries(eventMappings).forEach(([event, queryKeys]) => {
       handlers[event] = () => {
         queryKeys.forEach((key) => {
-          queryClient.invalidateQueries({ queryKey: [key] });
+          queryClient.invalidateQueries({ queryKey: [key], exact: false });
         });
       };
       socket.on(event, handlers[event]);
