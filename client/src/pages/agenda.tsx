@@ -2461,9 +2461,12 @@ export default function AgendaPage() {
 
   const formattedDate = format(date, 'yyyy-MM-dd');
   
-  const weekStart = startOfWeek(date, { weekStartsOn: 0 });
-  const weekEnd = endOfWeek(date, { weekStartsOn: 0 });
-  const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
+  // Create 7-day view with today always in the second column (index 1)
+  // [yesterday, today, today+1, today+2, today+3, today+4, today+5]
+  const today = new Date();
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(today, i - 1));
+  const weekStart = weekDays[0];
+  const weekEnd = weekDays[6];
 
   const { data: appointments = [], isLoading, error } = useQuery<Appointment[]>({
     queryKey: ['appointments', formattedDate, selectedDoctor],
