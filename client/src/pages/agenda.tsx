@@ -2461,35 +2461,10 @@ export default function AgendaPage() {
 
   const formattedDate = format(date, 'yyyy-MM-dd');
   
-  // Create 7-day week view with today always in the second column (index 1)
-  // The week rotates so that today is always at position 1
+  // Create 7-day rolling view starting from today
+  // Column 1 = today, Column 2 = tomorrow, Column 3 = day after tomorrow, etc.
   const today = new Date();
-  const todayDayOfWeek = today.getDay(); // 0=Sunday, 1=Monday, ..., 6=Saturday
-  
-  // Generate the standard week starting from Sunday
-  const standardWeekStart = startOfWeek(today, { weekStartsOn: 0 });
-  const standardWeekDays = eachDayOfInterval({ 
-    start: standardWeekStart, 
-    end: endOfWeek(today, { weekStartsOn: 0 }) 
-  });
-  
-  // Rotate the array so today is always at index 1 (second column)
-  // To put today at index 1, we need to shift (todayDayOfWeek - 1) positions
-  // If today is Sunday (0), we shift -1, which means Saturday goes first
-  // If today is Monday (1), no shift needed (Monday is already at index 1)
-  // If today is Tuesday (2), we shift 1, so Monday goes to index 0, Tuesday to index 1
-  const shiftAmount = todayDayOfWeek - 1;
-  const weekDays = [...standardWeekDays];
-  if (shiftAmount > 0) {
-    // Move first 'shiftAmount' days to the end
-    const shifted = weekDays.splice(0, shiftAmount);
-    weekDays.push(...shifted);
-  } else if (shiftAmount < 0) {
-    // Move last '-shiftAmount' days to the beginning
-    const shifted = weekDays.splice(shiftAmount);
-    weekDays.unshift(...shifted);
-  }
-  
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(today, i));
   const weekStart = weekDays[0];
   const weekEnd = weekDays[6];
 
