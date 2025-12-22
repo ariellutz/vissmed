@@ -2500,6 +2500,16 @@ export default function AgendaPage() {
     },
   });
 
+  const todayFormatted = format(new Date(), 'yyyy-MM-dd');
+  const { data: todayAppointments = [] } = useQuery<Appointment[]>({
+    queryKey: ['appointments', 'today', todayFormatted],
+    queryFn: async () => {
+      const response = await fetch(`/api/appointments?date=${todayFormatted}`);
+      if (!response.ok) throw new Error('Failed to fetch today appointments');
+      return response.json();
+    },
+  });
+
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
     queryKey: ['team'],
     queryFn: async () => {
@@ -2896,9 +2906,9 @@ _Clínica Vissmed_`;
     setNewDialogOpen(true);
   };
 
-  const todayCount = appointments.length;
-  const confirmedCount = appointments.filter(a => a.status === 'confirmed' || a.status === 'arrived').length;
-  const completedCount = appointments.filter(a => a.status === 'completed').length;
+  const todayCount = todayAppointments.length;
+  const confirmedCount = todayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin').length;
+  const completedCount = todayAppointments.filter(a => a.status === 'completed').length;
 
   return (
     <AdminLayout>
