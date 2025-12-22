@@ -2461,12 +2461,14 @@ export default function AgendaPage() {
 
   const formattedDate = format(date, 'yyyy-MM-dd');
   
-  // Standard week view: Sunday to Saturday in fixed columns
-  // Monday always in the same column, Tuesday always in the same column, etc.
-  // Today is just highlighted, columns don't rotate
-  const weekStart = startOfWeek(date, { weekStartsOn: 0 });
-  const weekEnd = endOfWeek(date, { weekStartsOn: 0 });
-  const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
+  // Rolling 7-day view: First column is always TODAY
+  // Days rotate so today is always first, tomorrow second, etc.
+  // Appointments follow the rotation - Monday appointments appear in the Monday column
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const weekStart = weekDays[0];
+  const weekEnd = weekDays[6];
 
   const { data: appointments = [], isLoading, error } = useQuery<Appointment[]>({
     queryKey: ['appointments', formattedDate, selectedDoctor],
@@ -2480,15 +2482,18 @@ export default function AgendaPage() {
     enabled: view === 'day',
   });
 
+  const weekStartStr = format(weekStart, 'yyyy-MM-dd');
+  const weekEndStr = format(weekEnd, 'yyyy-MM-dd');
+  
   const { data: weekAppointments = [], isLoading: isLoadingWeek, error: errorWeek } = useQuery<Appointment[]>({
-    queryKey: ['appointments', 'week', format(weekStart, 'yyyy-MM-dd'), format(weekEnd, 'yyyy-MM-dd'), selectedDoctor],
+    queryKey: ['appointments', 'week', weekStartStr, weekEndStr, selectedDoctor],
     queryFn: async () => {
       const response = await fetch(`/api/appointments${selectedDoctor ? `?doctor=${encodeURIComponent(selectedDoctor)}` : ''}`);
       if (!response.ok) throw new Error('Failed to fetch appointments');
       const all: Appointment[] = await response.json();
+      // Filter appointments within the 7-day rolling window
       return all.filter(apt => {
-        const aptDate = new Date(apt.date);
-        return aptDate >= weekStart && aptDate <= weekEnd;
+        return apt.date >= weekStartStr && apt.date <= weekEndStr;
       });
     },
     enabled: view === 'week',
