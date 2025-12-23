@@ -1569,10 +1569,12 @@ function AttendanceTab({
       } else if (temp > 38) {
         results.temperature = { status: 'attention', label: 'Febre', description: `${temp}°C`, score: 50 };
         results.summary.push('Febre moderada');
-      } else if (temp > 37.2) {
+      } else if (temp > 37.5) {
         results.temperature = { status: 'attention', label: 'Febrícula', description: `${temp}°C`, score: 75 };
-      } else if (temp >= 36.1) {
-        results.temperature = { status: 'normal', label: 'Normal', description: `${temp}°C (36.1-37.2)`, score: 100 };
+      } else if (temp >= 36.0) {
+        results.temperature = { status: 'normal', label: 'Normal', description: `${temp}°C (36.0-37.5)`, score: 100 };
+      } else if (temp >= 35.5) {
+        results.temperature = { status: 'normal', label: 'Limítrofe Baixa', description: `${temp}°C - Levemente abaixo`, score: 90 };
       } else {
         results.temperature = { status: 'attention', label: 'Abaixo do Normal', description: `${temp}°C`, score: 70 };
       }
@@ -1627,6 +1629,8 @@ function AttendanceTab({
             results.bmi = { status: 'critical', label: 'Magreza Grau III', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 30 };
           } else if (bmi < 18.5) {
             results.bmi = { status: 'attention', label: 'Abaixo do Peso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else if (bmi >= 24 && bmi < 25) {
+            results.bmi = { status: 'normal', label: 'Normal – Limítrofe', description: `IMC: ${bmi.toFixed(1)} kg/m² (próximo ao sobrepeso)`, score: 90 };
           } else if (bmi < 25) {
             results.bmi = { status: 'normal', label: 'Peso Normal', description: `IMC: ${bmi.toFixed(1)} kg/m² (18.5-24.9)`, score: 100 };
           } else if (bmi < 30) {
@@ -1831,7 +1835,7 @@ function AttendanceTab({
 
                 <div className="mb-4">
                   <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                    <span>Índice de Saúde</span>
+                    <span>Score Geral <span className="text-[10px] opacity-70">(indicador interno)</span></span>
                     <span className="font-medium">{analyzeVitalSigns.overallScore}%</span>
                   </div>
                   <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
