@@ -377,10 +377,10 @@ function HistoryTab({
   });
 
   const { data: notes = [] } = useQuery<PatientNote[]>({
-    queryKey: ["/api/patient-notes", clientId],
+    queryKey: ["/api/clients", clientId, "notes"],
     queryFn: async () => {
       if (!clientId) return [];
-      const res = await fetch(`/api/patient-notes/${clientId}`);
+      const res = await fetch(`/api/clients/${clientId}/notes`);
       if (!res.ok) return [];
       return res.json();
     },
@@ -389,16 +389,16 @@ function HistoryTab({
 
   const createNoteMutation = useMutation({
     mutationFn: async (data: { clientId: string; type: string; title: string; content: string }) => {
-      const res = await fetch("/api/patient-notes", {
+      const res = await fetch(`/api/clients/${data.clientId}/notes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ type: data.type, title: data.title, content: data.content }),
       });
       if (!res.ok) throw new Error("Failed to create note");
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/patient-notes", clientId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/clients", clientId, "notes"] });
       setNoteModalOpen(false);
       setNewNote({ type: 'general', title: '', content: '' });
       toast({ title: "Sucesso!", description: "Anotação criada com sucesso!" });
