@@ -40,6 +40,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -860,6 +861,20 @@ function HistoryTab({
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [newNote, setNewNote] = useState({ type: 'general', title: '', content: '' });
   const [showAllAppointments, setShowAllAppointments] = useState(false);
+  const [selectedHistoryAppointment, setSelectedHistoryAppointment] = useState<Appointment | null>(null);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+
+  const { data: selectedAttendanceRecord } = useQuery<AttendanceRecord>({
+    queryKey: ["/api/attendance-records", selectedHistoryAppointment?.id],
+    queryFn: async () => {
+      if (!selectedHistoryAppointment) return null;
+      const res = await fetch(`/api/attendance-records/${selectedHistoryAppointment.id}`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+    enabled: !!selectedHistoryAppointment && historyModalOpen,
+  });
 
   const { data: patientAppointments = [] } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments", "client", clientId],
@@ -957,7 +972,15 @@ function HistoryTab({
                     .map((apt) => {
                     const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
                     return (
-                      <div key={apt.id} className="p-3 rounded-xl bg-slate-50">
+                      <div 
+                        key={apt.id} 
+                        className="p-3 rounded-xl bg-slate-50 cursor-pointer hover:bg-slate-100 transition-colors"
+                        onClick={() => {
+                          setSelectedHistoryAppointment(apt);
+                          setHistoryModalOpen(true);
+                        }}
+                        data-testid={`history-item-${apt.id}`}
+                      >
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-sm font-medium text-slate-700">
                             {formatBrazilianDate(apt.date)} às {apt.time}
@@ -1094,6 +1117,163 @@ function HistoryTab({
               data-testid="btn-save-note"
             >
               Salvar Anotação
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
+        <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-5 w-5 text-[#17a2b8]" />
+              Detalhes do Atendimento
+            </DialogTitle>
+            <DialogDescription>
+              {selectedHistoryAppointment && (
+                <span>
+                  {formatBrazilianDate(selectedHistoryAppointment.date)} às {selectedHistoryAppointment.time} - {selectedHistoryAppointment.doctor}
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedHistoryAppointment && (
+            <div className="space-y-4 py-4">
+              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                <div>
+                  <p className="text-sm font-medium text-slate-700">{selectedHistoryAppointment.doctor}</p>
+                  <p className="text-xs text-slate-500">{selectedHistoryAppointment.specialty}</p>
+                </div>
+                <span className={cn(
+                  "text-xs font-medium",
+                  STATUS_CONFIG[selectedHistoryAppointment.status as AppointmentStatus]?.color || "text-slate-500"
+                )}>
+                  {STATUS_CONFIG[selectedHistoryAppointment.status as AppointmentStatus]?.label || selectedHistoryAppointment.status}
+                </span>
+              </div>
+
+              {selectedAttendanceRecord ? (
+                <div className="space-y-4">
+                  {(selectedAttendanceRecord.bloodPressure || selectedAttendanceRecord.heartRate || selectedAttendanceRecord.temperature || selectedAttendanceRecord.weight || selectedAttendanceRecord.height || selectedAttendanceRecord.oxygenSaturation) && (
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <Activity className="h-4 w-4" />
+                        Sinais Vitais
+                      </h4>
+                      <div className="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl text-sm">
+                        {selectedAttendanceRecord.bloodPressure && (
+                          <div>
+                            <span className="text-slate-500 text-xs">PA:</span>
+                            <p className="font-medium">{selectedAttendanceRecord.bloodPressure}</p>
+                          </div>
+                        )}
+                        {selectedAttendanceRecord.heartRate && (
+                          <div>
+                            <span className="text-slate-500 text-xs">FC:</span>
+                            <p className="font-medium">{selectedAttendanceRecord.heartRate} bpm</p>
+                          </div>
+                        )}
+                        {selectedAttendanceRecord.temperature && (
+                          <div>
+                            <span className="text-slate-500 text-xs">Temp:</span>
+                            <p className="font-medium">{selectedAttendanceRecord.temperature}°C</p>
+                          </div>
+                        )}
+                        {selectedAttendanceRecord.weight && (
+                          <div>
+                            <span className="text-slate-500 text-xs">Peso:</span>
+                            <p className="font-medium">{selectedAttendanceRecord.weight} kg</p>
+                          </div>
+                        )}
+                        {selectedAttendanceRecord.height && (
+                          <div>
+                            <span className="text-slate-500 text-xs">Altura:</span>
+                            <p className="font-medium">{selectedAttendanceRecord.height} cm</p>
+                          </div>
+                        )}
+                        {selectedAttendanceRecord.oxygenSaturation && (
+                          <div>
+                            <span className="text-slate-500 text-xs">SpO2:</span>
+                            <p className="font-medium">{selectedAttendanceRecord.oxygenSaturation}%</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.mainComplaint && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Queixa Principal</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl">{selectedAttendanceRecord.mainComplaint}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.historyPresentIllness && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">História da Doença Atual</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.historyPresentIllness}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.physicalExamination && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Exame Físico</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.physicalExamination}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.diagnosis && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Diagnóstico</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.diagnosis}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.treatmentPlan && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Plano de Tratamento</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.treatmentPlan}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.prescriptions && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Prescrições</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.prescriptions}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.examRequests && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Exames Solicitados</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.examRequests}</p>
+                    </div>
+                  )}
+
+                  {selectedAttendanceRecord.observations && (
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-slate-700">Observações</h4>
+                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.observations}</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-slate-400">
+                  <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                  <p className="text-sm">Nenhum registro de atendimento encontrado</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={() => setHistoryModalOpen(false)}
+              className="flex-1 rounded-full"
+            >
+              Fechar
             </Button>
           </DialogFooter>
         </DialogContent>
