@@ -2371,16 +2371,16 @@ export default function ProntuarioPage() {
                 </TabsTrigger>
               </TabsList>
 
-              <div className="flex-1 overflow-y-auto px-6 py-4">
-                <TabsContent value="dados" className="m-0">
+              <div className="flex-1 flex flex-col overflow-hidden">
+                <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden px-6 pt-4">
                   <PatientDataTab client={selectedClient || null} />
                 </TabsContent>
-                <TabsContent value="historico" className="m-0">
+                <TabsContent value="historico" className="m-0 h-full overflow-y-auto px-6 py-4">
                   <HistoryTab
                     clientId={selectedAppointment?.clientId || null}
                   />
                 </TabsContent>
-                <TabsContent value="atendimento" className="m-0">
+                <TabsContent value="atendimento" className="m-0 h-full overflow-y-auto px-6 py-4">
                   {selectedAppointment && (
                     <AttendanceTab
                       appointment={selectedAppointment}
@@ -2393,7 +2393,7 @@ export default function ProntuarioPage() {
                     />
                   )}
                 </TabsContent>
-                <TabsContent value="documentos" className="m-0">
+                <TabsContent value="documentos" className="m-0 h-full overflow-y-auto px-6 py-4">
                   <DocumentsTab clientId={selectedAppointment?.clientId || null} />
                 </TabsContent>
               </div>
