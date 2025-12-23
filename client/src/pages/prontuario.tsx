@@ -1211,7 +1211,6 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
 }
 
 export default function ProntuarioPage() {
-  useRealtime();
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();

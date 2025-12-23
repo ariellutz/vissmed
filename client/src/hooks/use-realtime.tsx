@@ -49,6 +49,7 @@ export function useRealtime() {
 
     Object.entries(eventMappings).forEach(([event, queryKeys]) => {
       handlers[event] = () => {
+        console.log(`[Realtime] Event received: ${event}, invalidating:`, queryKeys);
         queryKeys.forEach((key) => {
           queryClient.invalidateQueries({ queryKey: [key], exact: false });
         });

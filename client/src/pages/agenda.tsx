@@ -2402,7 +2402,6 @@ function NewAppointmentDialog({
 }
 
 export default function AgendaPage() {
-  useRealtime();
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week'>('week');
   const [searchQuery, setSearchQuery] = useState('');
