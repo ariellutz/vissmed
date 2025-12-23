@@ -225,9 +225,9 @@ function PatientDataTab({ client }: { client: Client | null }) {
   const [editModalOpen, setEditModalOpen] = useState(false);
   
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
-    queryKey: ["/api/team-members"],
+    queryKey: ["/api/team"],
     queryFn: async () => {
-      const res = await fetch("/api/team-members");
+      const res = await fetch("/api/team");
       if (!res.ok) return [];
       return res.json();
     },
