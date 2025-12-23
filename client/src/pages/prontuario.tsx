@@ -363,6 +363,7 @@ function HistoryTab({
   const queryClient = useQueryClient();
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [newNote, setNewNote] = useState({ type: 'general', title: '', content: '' });
+  const [showAllAppointments, setShowAllAppointments] = useState(false);
 
   const { data: patientAppointments = [] } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments", "client", clientId],
@@ -451,27 +452,41 @@ function HistoryTab({
           {patientAppointments.length === 0 ? (
             <p className="text-sm text-slate-400 italic">Nenhuma consulta anterior</p>
           ) : (
-            <div className="space-y-2">
-              {patientAppointments
-                .sort((a, b) => new Date(b.date + ' ' + b.time).getTime() - new Date(a.date + ' ' + a.time).getTime())
-                .map((apt) => {
-                const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                return (
-                  <div key={apt.id} className="p-3 rounded-xl bg-slate-50">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-slate-700">
-                        {formatBrazilianDate(apt.date)} às {apt.time}
-                      </span>
-                      <span className={cn("text-xs font-medium", status.color)}>{status.label}</span>
+            <>
+              <div className="space-y-2">
+                {patientAppointments
+                  .sort((a, b) => new Date(b.date + ' ' + b.time).getTime() - new Date(a.date + ' ' + a.time).getTime())
+                  .slice(0, showAllAppointments ? undefined : 10)
+                  .map((apt) => {
+                  const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                  return (
+                    <div key={apt.id} className="p-3 rounded-xl bg-slate-50">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm font-medium text-slate-700">
+                          {formatBrazilianDate(apt.date)} às {apt.time}
+                        </span>
+                        <span className={cn("text-xs font-medium", status.color)}>{status.label}</span>
+                      </div>
+                      <p className="text-xs text-slate-600">{apt.doctor} - {apt.specialty}</p>
+                      {apt.notes && (
+                        <p className="text-xs text-slate-400 mt-1 italic">{apt.notes}</p>
+                      )}
                     </div>
-                    <p className="text-xs text-slate-600">{apt.doctor} - {apt.specialty}</p>
-                    {apt.notes && (
-                      <p className="text-xs text-slate-400 mt-1 italic">{apt.notes}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+              {patientAppointments.length > 10 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAllAppointments(!showAllAppointments)}
+                  className="w-full mt-2 text-[#17a2b8] hover:text-[#138496] hover:bg-slate-50 rounded-full"
+                  data-testid="btn-toggle-appointments"
+                >
+                  {showAllAppointments ? "Ver menos" : `Ver mais (${patientAppointments.length - 10} restantes)`}
+                </Button>
+              )}
+            </>
           )}
         </div>
 
