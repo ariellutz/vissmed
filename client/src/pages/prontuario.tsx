@@ -362,8 +362,8 @@ function PatientDataTab({ client }: { client: Client | null }) {
   return (
     <>
     <div className="flex flex-col h-full overflow-hidden">
-    <ScrollArea className="flex-1">
-      <div className="space-y-6 p-1 pb-4">
+    <ScrollArea className="flex-1 min-h-0">
+      <div className="space-y-6 px-6 pt-4 pb-4">
         <div className="flex items-center gap-4 pb-4 border-b">
           <Avatar className="h-16 w-16">
             <AvatarFallback className="bg-slate-100 text-slate-600 text-xl font-bold">
@@ -483,7 +483,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       </div>
     </ScrollArea>
     
-    <div className="shrink-0 bg-white py-3 border-t">
+    <div className="shrink-0 bg-white py-3 px-6 border-t">
       <div className="flex items-center justify-between">
         <span className="text-xs text-slate-400">
           {client.updatedAt ? (
@@ -2372,7 +2372,7 @@ export default function ProntuarioPage() {
               </TabsList>
 
               <div className="flex-1 flex flex-col overflow-hidden">
-                <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden px-6 pt-4">
+                <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden">
                   <PatientDataTab client={selectedClient || null} />
                 </TabsContent>
                 <TabsContent value="historico" className="m-0 h-full overflow-y-auto px-6 py-4">
