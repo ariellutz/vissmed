@@ -1765,7 +1765,7 @@ export default function Pacientes() {
                                   <div>
                                     <div className="flex items-center gap-2 mb-1">
                                       <h4 className="font-medium text-slate-800">{note.title || noteType.label}</h4>
-                                      <Badge variant="outline" className="text-xs">{noteType.label}</Badge>
+                                      <span className="text-xs text-slate-500">{noteType.label}</span>
                                     </div>
                                     <p className="text-sm text-slate-600 whitespace-pre-wrap">{note.content}</p>
                                     <p className="text-xs text-slate-400 mt-2">
