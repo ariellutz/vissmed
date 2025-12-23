@@ -3162,7 +3162,7 @@ export default function ProntuarioPage() {
   return (
     <AdminLayout>
       <div className="flex flex-col min-h-[calc(100vh-80px)]">
-      <div className="p-4 md:p-6 max-w-5xl mx-auto flex-1 w-full pb-20">
+      <div className="p-4 md:p-6 max-w-5xl mx-auto flex-1 w-full pb-[96px]">
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-baseline gap-3">

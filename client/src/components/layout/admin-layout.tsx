@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [location, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
+    <div className="min-h-screen bg-background relative overflow-x-hidden flex flex-col">
       {/* Background Ambient Layer */}
       <div className="fixed inset-0 pointer-events-none z-0">
          <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent" />
@@ -192,7 +192,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Main Content Area */}
       <main className="flex-1 relative z-10 pt-20">
-        <div className="w-full h-full animate-in fade-in duration-700">
+        <div className="w-full min-h-full animate-in fade-in duration-700">
             {children}
         </div>
       </main>
