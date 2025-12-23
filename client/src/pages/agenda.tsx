@@ -1392,23 +1392,23 @@ function NewAppointmentDialog({
                     <div className="space-y-4">
                       {/* Estatísticas de Comparecimento */}
                       <div className="grid grid-cols-3 gap-2">
-                        <div className="bg-emerald-50 rounded-xl p-3 text-center border border-emerald-100">
-                          <p className="text-xl font-bold text-emerald-600">
+                        <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                          <p className="text-xl font-bold text-slate-700">
                             {clientHistory.filter(a => a.status === 'completed').length}
                           </p>
-                          <p className="text-xs text-emerald-600">Realizadas</p>
+                          <p className="text-xs text-slate-500">Realizadas</p>
                         </div>
-                        <div className="bg-orange-50 rounded-xl p-3 text-center border border-orange-100">
-                          <p className="text-xl font-bold text-orange-500">
+                        <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                          <p className="text-xl font-bold text-slate-700">
                             {clientHistory.filter(a => a.status === 'no-show').length}
                           </p>
-                          <p className="text-xs text-orange-500">Faltas</p>
+                          <p className="text-xs text-slate-500">Faltas</p>
                         </div>
-                        <div className="bg-red-50 rounded-xl p-3 text-center border border-red-100">
-                          <p className="text-xl font-bold text-red-500">
+                        <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                          <p className="text-xl font-bold text-slate-700">
                             {clientHistory.filter(a => a.status === 'cancelled').length}
                           </p>
-                          <p className="text-xs text-red-500">Canceladas</p>
+                          <p className="text-xs text-slate-500">Canceladas</p>
                         </div>
                       </div>
                       
