@@ -515,7 +515,7 @@ function HistoryTab({
                 return (
                   <div key={note.id} className="p-3 rounded-xl bg-slate-50">
                     <div className="flex items-center gap-2 mb-2">
-                      <Badge className={cn("text-[10px]", noteType.color)}>{noteType.label}</Badge>
+                      <span className={cn("text-[10px] font-medium", noteType.color)}>{noteType.label}</span>
                       <span className="text-xs text-slate-400">
                         {formatDateTime(note.createdAt?.toString() || "")}
                       </span>
