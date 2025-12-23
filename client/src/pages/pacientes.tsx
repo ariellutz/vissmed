@@ -1442,21 +1442,16 @@ export default function Pacientes() {
                                 {TAG_OPTIONS.map(tag => (
                                   <label
                                     key={tag}
-                                    className={cn(
-                                      "flex items-center gap-2 px-3 py-1.5 rounded-full border cursor-pointer transition-all",
-                                      formData.tags.includes(tag) 
-                                        ? "bg-[#17a2b8] border-[#17a2b8] text-white" 
-                                        : "border-slate-200 hover:border-[#17a2b8]/50"
-                                    )}
+                                    className="flex items-center gap-2 px-2 py-1 cursor-pointer"
                                     onClick={() => toggleTag(tag)}
                                   >
                                     <input
                                       type="checkbox"
                                       checked={formData.tags.includes(tag)}
                                       onChange={() => {}}
-                                      className="h-3.5 w-3.5 rounded border-slate-300 text-[#17a2b8] focus:ring-[#17a2b8]"
+                                      className="h-4 w-4 rounded-full border-slate-300 text-[#17a2b8] focus:ring-[#17a2b8]"
                                     />
-                                    <span className="text-xs font-medium">{tag}</span>
+                                    <span className="text-sm text-slate-700">{tag}</span>
                                   </label>
                                 ))}
                               </div>
