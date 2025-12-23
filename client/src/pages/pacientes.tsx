@@ -144,6 +144,7 @@ export default function Pacientes() {
   const [formData, setFormData] = useState<ClientFormData>(initialFormData);
   const [activeTab, setActiveTab] = useState("dados");
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
+  const [notesFilterPeriod, setNotesFilterPeriod] = useState<'all' | '7d' | '30d' | '90d'>('all');
   const [newNoteType, setNewNoteType] = useState("general");
   const [newNoteTitle, setNewNoteTitle] = useState("");
   const [newNoteContent, setNewNoteContent] = useState("");
@@ -1728,20 +1729,58 @@ export default function Pacientes() {
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-semibold text-slate-800">Notas Clínicas</h3>
-                      <Button 
-                        onClick={() => setNoteDialogOpen(true)}
-                        className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full gap-2"
-                        size="sm"
-                      >
-                        <Plus className="h-4 w-4" />
-                        Nova Nota
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              className="rounded-full text-slate-500 hover:text-[#17a2b8]"
+                            >
+                              <Filter className="h-4 w-4" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-48 p-2" align="end">
+                            <div className="space-y-1">
+                              <Button variant="ghost" className="w-full justify-start rounded-full text-sm h-8" onClick={() => setNotesFilterPeriod('all')}>
+                                Todas
+                              </Button>
+                              <Button variant="ghost" className="w-full justify-start rounded-full text-sm h-8" onClick={() => setNotesFilterPeriod('7d')}>
+                                Últimos 7 dias
+                              </Button>
+                              <Button variant="ghost" className="w-full justify-start rounded-full text-sm h-8" onClick={() => setNotesFilterPeriod('30d')}>
+                                Últimos 30 dias
+                              </Button>
+                              <Button variant="ghost" className="w-full justify-start rounded-full text-sm h-8" onClick={() => setNotesFilterPeriod('90d')}>
+                                Últimos 90 dias
+                              </Button>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        <Button 
+                          onClick={() => setNoteDialogOpen(true)}
+                          className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full gap-2"
+                          size="sm"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Nova Nota
+                        </Button>
+                      </div>
                     </div>
 
-                    {patientNotes.length === 0 ? (
+                    {(() => {
+                      const filteredNotes = patientNotes.filter(note => {
+                        if (notesFilterPeriod === 'all') return true;
+                        const noteDate = new Date(note.createdAt);
+                        const now = new Date();
+                        const days = notesFilterPeriod === '7d' ? 7 : notesFilterPeriod === '30d' ? 30 : 90;
+                        const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+                        return noteDate >= cutoff;
+                      });
+                      return filteredNotes.length === 0 ? (
                       <div className="text-center py-12">
                         <FileText className="h-12 w-12 mx-auto text-slate-300 mb-3" />
-                        <p className="text-slate-500">Nenhuma nota clínica registrada</p>
+                        <p className="text-slate-500">{patientNotes.length === 0 ? 'Nenhuma nota clínica registrada' : 'Nenhuma nota no período selecionado'}</p>
                         <Button 
                           onClick={() => setNoteDialogOpen(true)}
                           variant="outline"
@@ -1752,7 +1791,7 @@ export default function Pacientes() {
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {patientNotes.map((note) => {
+                        {filteredNotes.map((note) => {
                           const noteType = NOTE_TYPES.find(t => t.value === note.type) || NOTE_TYPES[0];
                           const NoteIcon = noteType.icon;
                           return (
@@ -1787,7 +1826,8 @@ export default function Pacientes() {
                           );
                         })}
                       </div>
-                    )}
+                    );
+                    })()}
                   </div>
                 )}
               </ScrollArea>
