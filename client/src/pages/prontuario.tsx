@@ -1804,12 +1804,7 @@ export default function ProntuarioPage() {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent className="sm:max-w-[700px] max-h-[90vh] flex flex-col p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-              <DialogTitle className="flex items-center gap-3">
-                <Avatar className="h-10 w-10">
-                  <AvatarFallback className="bg-slate-100 text-slate-600 font-bold">
-                    {selectedAppointment?.patientName.charAt(0)}
-                  </AvatarFallback>
-                </Avatar>
+              <DialogTitle>
                 <div className="flex items-baseline gap-2">
                   <span>{selectedAppointment?.patientName}</span>
                   <span className="text-xs font-normal text-slate-500">
