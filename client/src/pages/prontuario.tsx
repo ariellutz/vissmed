@@ -3460,13 +3460,12 @@ export default function ProntuarioPage() {
 
             {activeTab === 'atendimento' && selectedAppointment && (
               <div className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
-                <div className="flex items-center justify-end">
-                  <div className="flex items-center gap-2">
+                <div className="flex gap-3">
                     {selectedAppointment.status !== 'in-progress' && selectedAppointment.status !== 'completed' && (
                       <Button
                         onClick={handleStartAttendance}
                         disabled={createRecordMutation.isPending}
-                        className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                        className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
                         data-testid="btn-start-attendance"
                       >
                         <PlayCircle className="h-4 w-4 mr-2" />
@@ -3480,7 +3479,7 @@ export default function ProntuarioPage() {
                           onClick={handleSaveProgress}
                           disabled={saveButtonState !== 'idle'}
                           className={cn(
-                            "rounded-full border-slate-200 relative overflow-hidden min-w-[140px]",
+                            "flex-1 rounded-full border-slate-200 relative overflow-hidden",
                             saveButtonState === 'saved' ? "text-white border-emerald-500" : "text-slate-600 hover:bg-slate-50"
                           )}
                           data-testid="btn-save-progress"
@@ -3507,7 +3506,7 @@ export default function ProntuarioPage() {
                         <Button
                           onClick={handleFinishAttendance}
                           disabled={updateRecordMutation.isPending}
-                          className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
+                          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
                           data-testid="btn-finish-attendance"
                         >
                           <CheckCircle2 className="h-4 w-4 mr-2" />
@@ -3515,7 +3514,6 @@ export default function ProntuarioPage() {
                         </Button>
                       </>
                     )}
-                  </div>
                 </div>
               </div>
             )}
