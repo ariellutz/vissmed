@@ -1787,6 +1787,9 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
                       <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
                       <span className="text-[10px] font-medium text-slate-500">{docType.label}</span>
                     </div>
+                    {doc.description && (
+                      <p className="text-xs text-slate-600 mb-0.5">{doc.description}</p>
+                    )}
                     <p className="text-xs text-slate-400">
                       {doc.documentDate && formatBrazilianDate(doc.documentDate)}
                       {doc.doctorName && ` • Dr(a). ${doc.doctorName}`}
