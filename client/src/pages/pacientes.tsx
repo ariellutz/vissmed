@@ -640,9 +640,9 @@ export default function Pacientes() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <h3 className="font-semibold text-slate-800 truncate">{client.fullName}</h3>
-                            <Badge className={cn("text-xs", statusInfo?.color)}>
+                            <span className={cn("text-xs", statusInfo?.color)}>
                               {statusInfo?.label}
-                            </Badge>
+                            </span>
                             {client.tags?.map(tag => (
                               <Badge key={tag} variant="outline" className="text-xs border-[#17a2b8]/30 text-[#17a2b8]">
                                 {tag}
