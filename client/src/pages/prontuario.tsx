@@ -483,7 +483,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       </div>
     </ScrollArea>
     
-    <div className="sticky bottom-0 bg-white py-4 border-t mt-auto -mx-4 px-4">
+    <div className="sticky bottom-0 bg-white py-4 border-t mt-auto -mx-4 px-4 -mb-4">
       <div className="flex items-center justify-between">
         <span className="text-xs text-slate-400">
           {client.updatedAt ? (
