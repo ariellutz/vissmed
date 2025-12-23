@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -1443,13 +1444,11 @@ export default function Pacientes() {
                                   <label
                                     key={tag}
                                     className="flex items-center gap-2 px-2 py-1 cursor-pointer"
-                                    onClick={() => toggleTag(tag)}
                                   >
-                                    <input
-                                      type="checkbox"
+                                    <Checkbox
                                       checked={formData.tags.includes(tag)}
-                                      onChange={() => {}}
-                                      className="h-4 w-4 rounded-full border-slate-300 text-[#17a2b8] focus:ring-[#17a2b8]"
+                                      onCheckedChange={() => toggleTag(tag)}
+                                      className="h-4 w-4 rounded-full border-slate-300 data-[state=checked]:bg-[#17a2b8] data-[state=checked]:border-[#17a2b8]"
                                     />
                                     <span className="text-sm text-slate-700">{tag}</span>
                                   </label>
