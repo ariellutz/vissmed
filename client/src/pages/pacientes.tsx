@@ -482,11 +482,11 @@ export default function Pacientes() {
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-gradient-to-br from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20"
+              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
             >
               <div className="flex items-center gap-3">
-                <div className="bg-[#17a2b8] rounded-full p-2">
-                  <Users className="h-5 w-5 text-white" />
+                <div className="bg-slate-200 rounded-full p-2">
+                  <Users className="h-5 w-5 text-slate-600" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-800">{kpis.total}</p>
@@ -499,11 +499,11 @@ export default function Pacientes() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-gradient-to-br from-emerald-50 to-emerald-50/50 rounded-2xl p-4 border border-emerald-200"
+              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
             >
               <div className="flex items-center gap-3">
-                <div className="bg-emerald-500 rounded-full p-2">
-                  <UserCheck className="h-5 w-5 text-white" />
+                <div className="bg-slate-200 rounded-full p-2">
+                  <UserCheck className="h-5 w-5 text-slate-600" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-800">{kpis.active}</p>
@@ -516,11 +516,11 @@ export default function Pacientes() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-2xl p-4 border border-blue-200"
+              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
             >
               <div className="flex items-center gap-3">
-                <div className="bg-blue-500 rounded-full p-2">
-                  <TrendingUp className="h-5 w-5 text-white" />
+                <div className="bg-slate-200 rounded-full p-2">
+                  <TrendingUp className="h-5 w-5 text-slate-600" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-800">{kpis.newThisMonth}</p>
@@ -533,11 +533,11 @@ export default function Pacientes() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-gradient-to-br from-purple-50 to-purple-50/50 rounded-2xl p-4 border border-purple-200"
+              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
             >
               <div className="flex items-center gap-3">
-                <div className="bg-purple-500 rounded-full p-2">
-                  <CreditCard className="h-5 w-5 text-white" />
+                <div className="bg-slate-200 rounded-full p-2">
+                  <CreditCard className="h-5 w-5 text-slate-600" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-800">{kpis.withConvenio}</p>
