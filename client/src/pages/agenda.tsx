@@ -232,8 +232,9 @@ function AppointmentCard({
             <div className="cosmic-particle cosmic-particle-6" />
           </div>
         )}
-        <span className="text-xs font-bold text-slate-600 shrink-0 min-w-[40px]">
+        <span className="text-xs font-bold text-slate-600 shrink-0 min-w-[40px] flex items-center gap-1">
           {appointment.time}
+          <DollarSign className={cn("h-3 w-3", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
         </span>
         
         <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium shrink-0", status.bg, status.color)}>
