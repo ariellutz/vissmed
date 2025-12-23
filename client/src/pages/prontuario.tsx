@@ -1746,23 +1746,12 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
   }
 
   return (
-    <ScrollArea className="h-[500px]">
-      <div className="space-y-4 p-1">
-        <div className="flex items-center justify-between">
-          <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-            <FileText className="h-4 w-4" />
-            Documentos ({documents.length})
-          </h4>
-          <Button
-            size="sm"
-            onClick={() => setUploadDialogOpen(true)}
-            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-            data-testid="btn-upload-document"
-          >
-            <Upload className="h-4 w-4 mr-1" />
-            Enviar
-          </Button>
-        </div>
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
+        <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-4">
+          <FileText className="h-4 w-4" />
+          Documentos ({documents.length})
+        </h4>
 
         {documents.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-slate-400">
@@ -1830,6 +1819,17 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
             })}
           </div>
         )}
+      </div>
+
+      <div className="shrink-0 bg-white py-3 px-6 border-t">
+        <Button
+          onClick={() => setUploadDialogOpen(true)}
+          className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+          data-testid="btn-upload-document"
+        >
+          <Upload className="h-4 w-4 mr-2" />
+          Enviar Documento
+        </Button>
       </div>
 
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
@@ -1929,7 +1929,7 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </ScrollArea>
+    </div>
   );
 }
 
