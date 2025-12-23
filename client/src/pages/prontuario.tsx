@@ -521,7 +521,21 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 <Label>Telefone</Label>
                 <Input
                   value={editForm.phone}
-                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 11) value = value.slice(0, 11);
+                    if (value.length > 10) {
+                      value = '(' + value.slice(0, 2) + ') ' + value.slice(2, 7) + '-' + value.slice(7);
+                    } else if (value.length > 6) {
+                      value = '(' + value.slice(0, 2) + ') ' + value.slice(2, 6) + '-' + value.slice(6);
+                    } else if (value.length > 2) {
+                      value = '(' + value.slice(0, 2) + ') ' + value.slice(2);
+                    } else if (value.length > 0) {
+                      value = '(' + value;
+                    }
+                    setEditForm({ ...editForm, phone: value });
+                  }}
+                  placeholder="(00) 00000-0000"
                   className="rounded-full"
                   data-testid="input-edit-phone"
                 />
@@ -721,7 +735,21 @@ function PatientDataTab({ client }: { client: Client | null }) {
                   <Label>Telefone</Label>
                   <Input
                     value={editForm.emergencyContactPhone}
-                    onChange={(e) => setEditForm({ ...editForm, emergencyContactPhone: e.target.value })}
+                    onChange={(e) => {
+                      let value = e.target.value.replace(/\D/g, '');
+                      if (value.length > 11) value = value.slice(0, 11);
+                      if (value.length > 10) {
+                        value = '(' + value.slice(0, 2) + ') ' + value.slice(2, 7) + '-' + value.slice(7);
+                      } else if (value.length > 6) {
+                        value = '(' + value.slice(0, 2) + ') ' + value.slice(2, 6) + '-' + value.slice(6);
+                      } else if (value.length > 2) {
+                        value = '(' + value.slice(0, 2) + ') ' + value.slice(2);
+                      } else if (value.length > 0) {
+                        value = '(' + value;
+                      }
+                      setEditForm({ ...editForm, emergencyContactPhone: value });
+                    }}
+                    placeholder="(00) 00000-0000"
                     className="rounded-full"
                     data-testid="input-edit-emergency-phone"
                   />
