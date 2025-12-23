@@ -309,9 +309,9 @@ function PatientDataTab({ client }: { client: Client | null }) {
       medications: (client.medications || []).join(', '),
       emergencyContactName: client.emergencyContactName || '',
       emergencyContactPhone: client.emergencyContactPhone || '',
-      insuranceProvider: client.insuranceProvider || '',
-      insuranceNumber: client.insuranceNumber || '',
-      preferredDoctor: client.preferredDoctor || '',
+      insuranceProvider: client.convenioId || '',
+      insuranceNumber: client.convenioNumber || '',
+      preferredDoctor: client.preferredDoctorId || '',
       notes: client.notes || '',
     });
     setEditModalOpen(true);
@@ -341,9 +341,9 @@ function PatientDataTab({ client }: { client: Client | null }) {
       medications: editForm.medications ? editForm.medications.split(',').map(s => s.trim()).filter(Boolean) : null,
       emergencyContactName: editForm.emergencyContactName || null,
       emergencyContactPhone: editForm.emergencyContactPhone || null,
-      insuranceProvider: editForm.insuranceProvider || null,
-      insuranceNumber: editForm.insuranceNumber || null,
-      preferredDoctor: editForm.preferredDoctor || null,
+      convenioId: editForm.insuranceProvider || null,
+      convenioNumber: editForm.insuranceNumber || null,
+      preferredDoctorId: editForm.preferredDoctor || null,
       notes: editForm.notes || null,
     });
   };
@@ -539,7 +539,19 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 <Label>CPF</Label>
                 <Input
                   value={editForm.cpf}
-                  onChange={(e) => setEditForm({ ...editForm, cpf: e.target.value })}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 11) value = value.slice(0, 11);
+                    if (value.length > 9) {
+                      value = value.slice(0, 3) + '.' + value.slice(3, 6) + '.' + value.slice(6, 9) + '-' + value.slice(9);
+                    } else if (value.length > 6) {
+                      value = value.slice(0, 3) + '.' + value.slice(3, 6) + '.' + value.slice(6);
+                    } else if (value.length > 3) {
+                      value = value.slice(0, 3) + '.' + value.slice(3);
+                    }
+                    setEditForm({ ...editForm, cpf: value });
+                  }}
+                  placeholder="000.000.000-00"
                   className="rounded-full"
                   data-testid="input-edit-cpf"
                 />
@@ -548,7 +560,19 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 <Label>RG</Label>
                 <Input
                   value={editForm.rg}
-                  onChange={(e) => setEditForm({ ...editForm, rg: e.target.value })}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 9) value = value.slice(0, 9);
+                    if (value.length > 8) {
+                      value = value.slice(0, 2) + '.' + value.slice(2, 5) + '.' + value.slice(5, 8) + '-' + value.slice(8);
+                    } else if (value.length > 5) {
+                      value = value.slice(0, 2) + '.' + value.slice(2, 5) + '.' + value.slice(5);
+                    } else if (value.length > 2) {
+                      value = value.slice(0, 2) + '.' + value.slice(2);
+                    }
+                    setEditForm({ ...editForm, rg: value });
+                  }}
+                  placeholder="00.000.000-0"
                   className="rounded-full"
                   data-testid="input-edit-rg"
                 />
@@ -2067,7 +2091,7 @@ export default function ProntuarioPage() {
                   <SelectContent>
                     <SelectItem value="all">Todos os médicos</SelectItem>
                     {teamMembers
-                      .filter(member => member.role === 'doctor' || member.specialty)
+                      .filter(member => member.crm || (member.specialties && member.specialties.length > 0))
                       .map((member) => (
                         <SelectItem key={member.id} value={member.name}>
                           {member.name}
