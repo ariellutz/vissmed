@@ -1713,17 +1713,6 @@ function AttendanceTab({
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
       setReturnModalOpen(false);
       onFormDataChange({ ...formData, returnDate: returnDate });
-      toast({
-        title: "Retorno agendado",
-        description: `Retorno agendado para ${format(parseISO(returnDate), "dd/MM/yyyy")} às ${returnTime}`,
-      });
-    },
-    onError: () => {
-      toast({
-        variant: "destructive",
-        title: "Erro",
-        description: "Não foi possível agendar o retorno.",
-      });
     },
   });
   
@@ -2644,17 +2633,6 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
       setNewDocType("exam");
       setNewDocDescription("");
       setSelectedFile(null);
-      toast({
-        title: "Documento enviado",
-        description: "O documento foi enviado com sucesso.",
-      });
-    },
-    onError: () => {
-      toast({
-        variant: "destructive",
-        title: "Erro",
-        description: "Erro ao enviar documento.",
-      });
     },
   });
 
@@ -2667,10 +2645,6 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", clientId] });
-      toast({
-        title: "Documento excluído",
-        description: "O documento foi excluído com sucesso.",
-      });
     },
   });
 
@@ -3107,10 +3081,6 @@ export default function ProntuarioPage() {
       ...getRecordData(),
       status: 'in-progress',
       startTime: new Date().toISOString(),
-    });
-    toast({
-      title: "Atendimento iniciado",
-      description: "O atendimento foi iniciado com sucesso.",
     });
   };
 
