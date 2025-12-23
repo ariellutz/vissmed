@@ -909,23 +909,23 @@ function AttendanceTab({
               )}
             </div>
           </div>
-          <DialogFooter>
+          <div className="flex gap-3 pt-4 border-t mt-4">
             <Button
               variant="outline"
               onClick={() => setReturnModalOpen(false)}
-              className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleScheduleReturn}
               disabled={!returnDate || !returnTime || createReturnMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
               data-testid="btn-confirm-return"
             >
               Agendar Retorno
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </>
