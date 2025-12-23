@@ -1518,7 +1518,7 @@ export default function ProntuarioPage() {
           <div className="space-y-6">
             {groupedAppointments['in-progress'].length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-amber-600 mb-2 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   Em Atendimento ({groupedAppointments['in-progress'].length})
                 </h3>
