@@ -1671,6 +1671,7 @@ function AttendanceTab({
   formData,
   onAttendanceIdChange,
   teamMembers,
+  onApplyAISuggestions,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1679,6 +1680,7 @@ function AttendanceTab({
   formData: AttendanceFormData;
   onAttendanceIdChange: (id: string | null) => void;
   teamMembers: TeamMember[];
+  onApplyAISuggestions?: (data: Partial<AttendanceFormData>) => Promise<void>;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -1888,18 +1890,40 @@ function AttendanceTab({
     }
   };
 
-  const handleApplyToForm = () => {
+  const [isApplyingSuggestions, setIsApplyingSuggestions] = useState(false);
+  
+  const handleApplyToForm = async () => {
     if (!aiResults) return;
-    onFormDataChange({
-      ...formData,
+    
+    const newData: Partial<AttendanceFormData> = {
       mainComplaint: aiResults.mainComplaint || formData.mainComplaint,
       diagnosis: aiResults.suggestedDiagnosis || formData.diagnosis,
       treatmentPlan: aiResults.suggestedTreatment || formData.treatmentPlan,
-    });
-    setRecordingModalOpen(false);
-    setTranscriptionText('');
-    setAiResults(null);
-    toast({ title: "Aplicado", description: "Os dados foram aplicados ao prontuário." });
+    };
+    
+    if (onApplyAISuggestions) {
+      setIsApplyingSuggestions(true);
+      try {
+        await onApplyAISuggestions(newData);
+        setRecordingModalOpen(false);
+        setTranscriptionText('');
+        setAiResults(null);
+        toast({ title: "Aplicado e Salvo", description: "Os dados da IA foram aplicados e salvos no prontuário." });
+      } catch (error) {
+        toast({ variant: "destructive", title: "Erro", description: "Falha ao salvar os dados no prontuário." });
+      } finally {
+        setIsApplyingSuggestions(false);
+      }
+    } else {
+      onFormDataChange({
+        ...formData,
+        ...newData,
+      });
+      setRecordingModalOpen(false);
+      setTranscriptionText('');
+      setAiResults(null);
+      toast({ title: "Aplicado", description: "Os dados foram aplicados ao prontuário." });
+    }
   };
 
   const { data: existingRecord, isLoading: loadingRecord } = useQuery<AttendanceRecord>({
@@ -2950,10 +2974,11 @@ function AttendanceTab({
               {aiResults && (
                 <Button
                   onClick={handleApplyToForm}
+                  disabled={isApplyingSuggestions}
                   className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
                   data-testid="btn-aplicar-prontuario"
                 >
-                  Aplicar ao Prontuário
+                  {isApplyingSuggestions ? 'Salvando...' : 'Aplicar ao Prontuário'}
                 </Button>
               )}
             </div>
@@ -3819,6 +3844,53 @@ export default function ProntuarioPage() {
                       formData={attendanceFormData}
                       onAttendanceIdChange={setAttendanceId}
                       teamMembers={teamMembers}
+                      onApplyAISuggestions={async (aiData) => {
+                        const newFormData = { ...attendanceFormData, ...aiData };
+                        setAttendanceFormData(newFormData);
+                        
+                        return new Promise<void>((resolve, reject) => {
+                          const recordData = {
+                            appointmentId: selectedAppointment.id,
+                            clientId: selectedAppointment.clientId,
+                            doctorId: user?.id,
+                            doctorName: user?.name,
+                            bloodPressure: newFormData.bloodPressure || null,
+                            heartRate: newFormData.heartRate ? parseInt(newFormData.heartRate) : null,
+                            temperature: newFormData.temperature || null,
+                            weight: newFormData.weight || null,
+                            height: newFormData.height || null,
+                            oxygenSaturation: newFormData.oxygenSaturation ? parseInt(newFormData.oxygenSaturation) : null,
+                            mainComplaint: newFormData.mainComplaint || null,
+                            historyPresentIllness: newFormData.historyPresentIllness || null,
+                            physicalExamination: newFormData.physicalExamination || null,
+                            diagnosis: newFormData.diagnosis || null,
+                            treatmentPlan: newFormData.treatmentPlan || null,
+                            prescriptions: newFormData.prescriptions || null,
+                            examRequests: newFormData.examRequests || null,
+                            returnDate: newFormData.returnDate || null,
+                            observations: newFormData.observations || null,
+                          };
+                          
+                          if (attendanceId) {
+                            updateRecordMutation.mutate({
+                              id: attendanceId,
+                              data: recordData,
+                            }, { 
+                              onSuccess: () => resolve(), 
+                              onError: (error) => reject(error) 
+                            });
+                          } else {
+                            createRecordMutation.mutate({
+                              ...recordData,
+                              status: 'in-progress',
+                              startTime: new Date().toISOString(),
+                            }, { 
+                              onSuccess: () => resolve(), 
+                              onError: (error) => reject(error) 
+                            });
+                          }
+                        });
+                      }}
                     />
                   )}
                 </TabsContent>
