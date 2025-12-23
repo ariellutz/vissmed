@@ -150,22 +150,28 @@ app.use((req, res, next) => {
       host: "0.0.0.0",
       reusePort: true,
     },
-    () => {
+    async () => {
       log(`serving on port ${port}`);
       
-      cron.schedule('*/5 * * * *', async () => {
+      const runNoShowCheck = async () => {
         try {
           const updated = await storage.markNoShowAppointments(40);
           if (updated > 0) {
             log(`Auto-updated ${updated} appointment(s) to no-show status`, 'cron');
             emitUpdate('appointments:updated');
+          } else {
+            log(`No-show check completed (0 appointments updated)`, 'cron');
           }
         } catch (error) {
           log(`Error updating no-show appointments: ${error}`, 'cron');
         }
-      });
+      };
       
-      log('No-show auto-update cron job scheduled (every 5 minutes)', 'cron');
+      await runNoShowCheck();
+      
+      cron.schedule('*/5 * * * *', runNoShowCheck);
+      
+      log('No-show auto-update cron job scheduled (runs immediately + every 5 minutes)', 'cron');
     },
   );
 })();
