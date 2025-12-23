@@ -1520,7 +1520,7 @@ export default function ProntuarioPage() {
               <div>
                 <h3 className="text-sm font-semibold text-amber-600 mb-2 flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  Em Atendimento
+                  Em Atendimento ({groupedAppointments['in-progress'].length})
                 </h3>
                 <div className="space-y-2">
                   {groupedAppointments['in-progress'].map(apt => (
@@ -1539,7 +1539,7 @@ export default function ProntuarioPage() {
               <div>
                 <h3 className="text-sm font-semibold text-green-600 mb-2 flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  Aguardando Atendimento (Check-in)
+                  Aguardando Atendimento ({groupedAppointments['checkin'].length})
                 </h3>
                 <div className="space-y-2">
                   {groupedAppointments['checkin'].map(apt => (
@@ -1558,7 +1558,7 @@ export default function ProntuarioPage() {
               <div>
                 <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4" />
-                  Confirmados
+                  Confirmados ({groupedAppointments['confirmed'].length})
                 </h3>
                 <div className="space-y-2">
                   {groupedAppointments['confirmed'].map(apt => (
@@ -1577,7 +1577,7 @@ export default function ProntuarioPage() {
               <div>
                 <h3 className="text-sm font-semibold text-blue-600 mb-2 flex items-center gap-2">
                   <CalendarIcon className="h-4 w-4" />
-                  Agendados
+                  Agendados ({groupedAppointments['scheduled'].length})
                 </h3>
                 <div className="space-y-2">
                   {groupedAppointments['scheduled'].map(apt => (
@@ -1596,7 +1596,7 @@ export default function ProntuarioPage() {
               <div>
                 <h3 className="text-sm font-semibold text-slate-500 mb-2 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4" />
-                  Finalizados
+                  Finalizados ({groupedAppointments['completed'].length})
                 </h3>
                 <div className="space-y-2">
                   {groupedAppointments['completed'].map(apt => (
