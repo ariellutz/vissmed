@@ -223,6 +223,27 @@ function PatientDataTab({ client }: { client: Client | null }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [editModalOpen, setEditModalOpen] = useState(false);
+  
+  const { data: teamMembers = [] } = useQuery<TeamMember[]>({
+    queryKey: ["/api/team-members"],
+    queryFn: async () => {
+      const res = await fetch("/api/team-members");
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+  
+  const { data: convenios = [] } = useQuery<any[]>({
+    queryKey: ["/api/convenios"],
+    queryFn: async () => {
+      const res = await fetch("/api/convenios");
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+  
+  const doctors = teamMembers.filter(m => m.role === 'doctor' && m.isActive);
+  
   const [editForm, setEditForm] = useState({
     fullName: '',
     phone: '',
@@ -678,12 +699,17 @@ function PatientDataTab({ client }: { client: Client | null }) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Convênio</Label>
-                  <Input
-                    value={editForm.insuranceProvider}
-                    onChange={(e) => setEditForm({ ...editForm, insuranceProvider: e.target.value })}
-                    className="rounded-full"
-                    data-testid="input-edit-insurance"
-                  />
+                  <Select value={editForm.insuranceProvider} onValueChange={(v) => setEditForm({ ...editForm, insuranceProvider: v })}>
+                    <SelectTrigger className="rounded-full">
+                      <SelectValue placeholder="Selecione o convênio" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Nenhum</SelectItem>
+                      {convenios.map((conv) => (
+                        <SelectItem key={conv.id} value={conv.name}>{conv.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label>Carteirinha</Label>
@@ -696,12 +722,17 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 </div>
                 <div className="space-y-2 col-span-2">
                   <Label>Médico Preferido</Label>
-                  <Input
-                    value={editForm.preferredDoctor}
-                    onChange={(e) => setEditForm({ ...editForm, preferredDoctor: e.target.value })}
-                    className="rounded-full"
-                    data-testid="input-edit-preferred-doctor"
-                  />
+                  <Select value={editForm.preferredDoctor} onValueChange={(v) => setEditForm({ ...editForm, preferredDoctor: v })}>
+                    <SelectTrigger className="rounded-full">
+                      <SelectValue placeholder="Selecione o médico" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Nenhum</SelectItem>
+                      {doctors.map((doc) => (
+                        <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2 col-span-2">
                   <Label>Observações</Label>
