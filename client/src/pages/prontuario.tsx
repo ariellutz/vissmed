@@ -1,0 +1,1513 @@
+import React, { useState, useMemo } from "react";
+import AdminLayout from "@/components/layout/admin-layout";
+import { format, parseISO, isToday } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import {
+  Calendar as CalendarIcon,
+  Clock,
+  User,
+  Phone,
+  Mail,
+  MapPin,
+  FileText,
+  Activity,
+  Heart,
+  Thermometer,
+  Scale,
+  Ruler,
+  Droplets,
+  Stethoscope,
+  Pill,
+  ClipboardList,
+  Upload,
+  Trash2,
+  Download,
+  ChevronRight,
+  PlayCircle,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  Plus,
+  Eye,
+  History,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { useRealtime } from "@/hooks/use-realtime";
+import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember } from "@shared/schema";
+
+type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
+
+const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, icon: any }> = {
+  'scheduled': { label: 'Agendado', color: 'text-blue-600', icon: CalendarIcon },
+  'confirmed': { label: 'Confirmado', color: 'text-purple-600', icon: CheckCircle2 },
+  'checkin': { label: 'Check-in', color: 'text-green-600', icon: MapPin },
+  'in-progress': { label: 'Em Atendimento', color: 'text-amber-600', icon: Clock },
+  'completed': { label: 'Atendimento Finalizado', color: 'text-slate-500', icon: CheckCircle2 },
+  'cancelled': { label: 'Cancelado', color: 'text-red-500', icon: X },
+  'no-show': { label: 'Não Compareceu', color: 'text-orange-500', icon: AlertCircle },
+};
+
+const NOTE_TYPES: Record<string, { label: string, color: string }> = {
+  'general': { label: 'Geral', color: 'bg-slate-100 text-slate-700' },
+  'diagnosis': { label: 'Diagnóstico', color: 'bg-blue-100 text-blue-700' },
+  'prescription': { label: 'Prescrição', color: 'bg-purple-100 text-purple-700' },
+  'exam-result': { label: 'Resultado de Exame', color: 'bg-amber-100 text-amber-700' },
+  'follow-up': { label: 'Acompanhamento', color: 'bg-rose-100 text-rose-700' },
+};
+
+const DOCUMENT_TYPES: Record<string, { label: string, color: string }> = {
+  'exam': { label: 'Exame', color: 'bg-blue-100 text-blue-700' },
+  'prescription': { label: 'Receita', color: 'bg-purple-100 text-purple-700' },
+  'report': { label: 'Laudo', color: 'bg-amber-100 text-amber-700' },
+  'certificate': { label: 'Atestado', color: 'bg-green-100 text-green-700' },
+  'other': { label: 'Outro', color: 'bg-slate-100 text-slate-700' },
+};
+
+function formatBrazilianDate(dateStr: string): string {
+  if (!dateStr) return "";
+  try {
+    const date = parseISO(dateStr);
+    return format(date, "dd/MM/yyyy", { locale: ptBR });
+  } catch {
+    return dateStr;
+  }
+}
+
+function formatDateTime(dateStr: string): string {
+  if (!dateStr) return "";
+  try {
+    const date = new Date(dateStr);
+    return format(date, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
+  } catch {
+    return dateStr;
+  }
+}
+
+function calculateAge(birthDate: string): number | null {
+  if (!birthDate) return null;
+  try {
+    const birth = parseISO(birthDate);
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  } catch {
+    return null;
+  }
+}
+
+interface AttendanceFormData {
+  bloodPressure: string;
+  heartRate: string;
+  temperature: string;
+  weight: string;
+  height: string;
+  oxygenSaturation: string;
+  mainComplaint: string;
+  historyPresentIllness: string;
+  physicalExamination: string;
+  diagnosis: string;
+  treatmentPlan: string;
+  prescriptions: string;
+  examRequests: string;
+  returnDate: string;
+  observations: string;
+}
+
+const initialAttendanceForm: AttendanceFormData = {
+  bloodPressure: "",
+  heartRate: "",
+  temperature: "",
+  weight: "",
+  height: "",
+  oxygenSaturation: "",
+  mainComplaint: "",
+  historyPresentIllness: "",
+  physicalExamination: "",
+  diagnosis: "",
+  treatmentPlan: "",
+  prescriptions: "",
+  examRequests: "",
+  returnDate: "",
+  observations: "",
+};
+
+function AppointmentCard({
+  appointment,
+  teamMembers,
+  onClick,
+}: {
+  appointment: Appointment;
+  teamMembers: TeamMember[];
+  onClick: () => void;
+}) {
+  const status = STATUS_CONFIG[appointment.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+  const StatusIcon = status.icon;
+  const doctor = teamMembers.find(m => m.name === appointment.doctor);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+      onClick={onClick}
+      className={cn(
+        "group relative flex items-center gap-3 p-4 rounded-2xl border transition-all hover:shadow-lg bg-white cursor-pointer",
+        appointment.status === 'in-progress' && "ring-2 ring-amber-400 shadow-amber-100"
+      )}
+      data-testid={`card-appointment-${appointment.id}`}
+    >
+      <Avatar className="h-12 w-12 shrink-0">
+        {appointment.patientAvatar ? (
+          <AvatarImage src={appointment.patientAvatar} alt={appointment.patientName} />
+        ) : null}
+        <AvatarFallback className="bg-slate-100 text-slate-600 font-bold">
+          {appointment.patientName.charAt(0)}
+        </AvatarFallback>
+      </Avatar>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="font-semibold text-slate-800 truncate">{appointment.patientName}</span>
+          {appointment.patientAge && (
+            <span className="text-xs text-slate-400">{appointment.patientAge} anos</span>
+          )}
+        </div>
+        <div className="flex items-center gap-3 text-sm">
+          <span className="font-medium text-slate-600">{appointment.time}</span>
+          <span className="text-slate-300">|</span>
+          <span className={cn("font-medium flex items-center gap-1", status.color)}>
+            <StatusIcon className="h-3.5 w-3.5" />
+            {status.label}
+          </span>
+          {appointment.specialty && (
+            <>
+              <span className="text-slate-300">|</span>
+              <span className="text-xs text-[#17a2b8] font-medium">{appointment.specialty}</span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-slate-500 transition-colors" />
+    </motion.div>
+  );
+}
+
+function PatientDataTab({ client }: { client: Client | null }) {
+  if (!client) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+        <User className="h-12 w-12 mb-3 opacity-50" />
+        <p>Paciente não encontrado no cadastro</p>
+      </div>
+    );
+  }
+
+  const age = calculateAge(client.birthDate || "");
+
+  return (
+    <ScrollArea className="h-[500px]">
+      <div className="space-y-6 p-1">
+        <div className="flex items-center gap-4 pb-4 border-b">
+          <Avatar className="h-16 w-16">
+            <AvatarFallback className="bg-slate-100 text-slate-600 text-xl font-bold">
+              {client.fullName.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h3 className="text-lg font-bold text-slate-800">{client.fullName}</h3>
+            {age && <p className="text-sm text-slate-500">{age} anos</p>}
+            {client.status && (
+              <span className={cn(
+                "text-xs font-medium",
+                client.status === 'active' ? 'text-emerald-600' :
+                client.status === 'inactive' ? 'text-slate-500' : 'text-red-600'
+              )}>
+                {client.status === 'active' ? 'Ativo' :
+                 client.status === 'inactive' ? 'Inativo' : 'Bloqueado'}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Dados Pessoais
+            </h4>
+            <div className="space-y-2 text-sm">
+              {client.phone && (
+                <div className="flex items-center gap-2 text-slate-600">
+                  <Phone className="h-4 w-4 text-slate-400" />
+                  {client.phone}
+                </div>
+              )}
+              {client.email && (
+                <div className="flex items-center gap-2 text-slate-600">
+                  <Mail className="h-4 w-4 text-slate-400" />
+                  {client.email}
+                </div>
+              )}
+              {client.birthDate && (
+                <div className="flex items-center gap-2 text-slate-600">
+                  <CalendarIcon className="h-4 w-4 text-slate-400" />
+                  {formatBrazilianDate(client.birthDate)}
+                </div>
+              )}
+              {client.cpf && (
+                <div className="text-slate-600">
+                  <span className="text-slate-400">CPF:</span> {client.cpf}
+                </div>
+              )}
+              {client.rg && (
+                <div className="text-slate-600">
+                  <span className="text-slate-400">RG:</span> {client.rg}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <MapPin className="h-4 w-4" />
+              Endereço
+            </h4>
+            <div className="space-y-1 text-sm text-slate-600">
+              {client.address && <p>{client.address}</p>}
+              {(client.city || client.state) && (
+                <p>{[client.city, client.state].filter(Boolean).join(' - ')}</p>
+              )}
+              {client.zipCode && <p>CEP: {client.zipCode}</p>}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-3 pt-4 border-t">
+          <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+            <Heart className="h-4 w-4" />
+            Informações Médicas
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            {client.bloodType && (
+              <div className="text-slate-600">
+                <span className="text-slate-400">Tipo Sanguíneo:</span> {client.bloodType}
+              </div>
+            )}
+            {client.allergies && client.allergies.length > 0 && (
+              <div className="text-slate-600">
+                <span className="text-slate-400">Alergias:</span> {client.allergies.join(', ')}
+              </div>
+            )}
+            {client.chronicConditions && client.chronicConditions.length > 0 && (
+              <div className="text-slate-600 col-span-2">
+                <span className="text-slate-400">Condições Crônicas:</span> {client.chronicConditions.join(', ')}
+              </div>
+            )}
+            {client.medications && client.medications.length > 0 && (
+              <div className="text-slate-600 col-span-2">
+                <span className="text-slate-400">Medicamentos:</span> {client.medications.join(', ')}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {(client.emergencyContactName || client.emergencyContactPhone) && (
+          <div className="space-y-3 pt-4 border-t">
+            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4" />
+              Contato de Emergência
+            </h4>
+            <div className="text-sm text-slate-600">
+              {client.emergencyContactName && <p>{client.emergencyContactName}</p>}
+              {client.emergencyContactPhone && <p>{client.emergencyContactPhone}</p>}
+            </div>
+          </div>
+        )}
+      </div>
+    </ScrollArea>
+  );
+}
+
+function HistoryTab({ 
+  clientId, 
+  appointments 
+}: { 
+  clientId: string | null;
+  appointments: Appointment[];
+}) {
+  const { data: notes = [] } = useQuery<PatientNote[]>({
+    queryKey: ["/api/clients", clientId, "notes"],
+    queryFn: async () => {
+      if (!clientId) return [];
+      const res = await fetch(`/api/clients/${clientId}/notes`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!clientId,
+  });
+
+  const patientAppointments = appointments.filter(a => a.clientId === clientId);
+
+  if (!clientId) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+        <History className="h-12 w-12 mb-3 opacity-50" />
+        <p>Paciente não vinculado</p>
+      </div>
+    );
+  }
+
+  return (
+    <ScrollArea className="h-[500px]">
+      <div className="space-y-6 p-1">
+        <div>
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <CalendarIcon className="h-4 w-4" />
+            Consultas Anteriores ({patientAppointments.length})
+          </h4>
+          {patientAppointments.length === 0 ? (
+            <p className="text-sm text-slate-400 italic">Nenhuma consulta anterior</p>
+          ) : (
+            <div className="space-y-2">
+              {patientAppointments.slice(0, 10).map((apt) => {
+                const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                return (
+                  <div key={apt.id} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-slate-700">
+                          {formatBrazilianDate(apt.date)} às {apt.time}
+                        </span>
+                        <span className={cn("text-xs", status.color)}>{status.label}</span>
+                      </div>
+                      <p className="text-xs text-slate-500">{apt.specialty || apt.type}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="pt-4 border-t">
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Anotações Clínicas ({notes.length})
+          </h4>
+          {notes.length === 0 ? (
+            <p className="text-sm text-slate-400 italic">Nenhuma anotação</p>
+          ) : (
+            <div className="space-y-2">
+              {notes.map((note) => {
+                const noteType = NOTE_TYPES[note.type] || NOTE_TYPES['general'];
+                return (
+                  <div key={note.id} className="p-3 rounded-xl bg-slate-50">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Badge className={cn("text-[10px]", noteType.color)}>{noteType.label}</Badge>
+                      <span className="text-xs text-slate-400">
+                        {formatDateTime(note.createdAt?.toString() || "")}
+                      </span>
+                    </div>
+                    {note.title && (
+                      <p className="text-sm font-medium text-slate-700 mb-1">{note.title}</p>
+                    )}
+                    <p className="text-sm text-slate-600">{note.content}</p>
+                    {note.doctorName && (
+                      <p className="text-xs text-slate-400 mt-2">Dr(a). {note.doctorName}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </ScrollArea>
+  );
+}
+
+function AttendanceTab({
+  appointment,
+  client,
+  onStatusChange,
+}: {
+  appointment: Appointment;
+  client: Client | null;
+  onStatusChange: (status: AppointmentStatus) => void;
+}) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [formData, setFormData] = useState<AttendanceFormData>(initialAttendanceForm);
+  const [attendanceId, setAttendanceId] = useState<string | null>(null);
+
+  const { data: existingRecord, isLoading: loadingRecord } = useQuery<AttendanceRecord>({
+    queryKey: ["/api/attendance-records", appointment.id],
+    queryFn: async () => {
+      const res = await fetch(`/api/attendance-records/${appointment.id}`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+    retry: false,
+  });
+
+  React.useEffect(() => {
+    if (existingRecord) {
+      setAttendanceId(existingRecord.id);
+      setFormData({
+        bloodPressure: existingRecord.bloodPressure || "",
+        heartRate: existingRecord.heartRate?.toString() || "",
+        temperature: existingRecord.temperature?.toString() || "",
+        weight: existingRecord.weight?.toString() || "",
+        height: existingRecord.height?.toString() || "",
+        oxygenSaturation: existingRecord.oxygenSaturation?.toString() || "",
+        mainComplaint: existingRecord.mainComplaint || "",
+        historyPresentIllness: existingRecord.historyPresentIllness || "",
+        physicalExamination: existingRecord.physicalExamination || "",
+        diagnosis: existingRecord.diagnosis || "",
+        treatmentPlan: existingRecord.treatmentPlan || "",
+        prescriptions: existingRecord.prescriptions || "",
+        examRequests: existingRecord.examRequests || "",
+        returnDate: existingRecord.returnDate || "",
+        observations: existingRecord.observations || "",
+      });
+    }
+  }, [existingRecord]);
+
+  const createRecordMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch("/api/attendance-records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create");
+      return res.json();
+    },
+    onSuccess: (record) => {
+      setAttendanceId(record.id);
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records", appointment.id] });
+    },
+  });
+
+  const updateRecordMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      const res = await fetch(`/api/attendance-records/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records", appointment.id] });
+    },
+  });
+
+  const handleStartAttendance = async () => {
+    onStatusChange('in-progress');
+    
+    if (!attendanceId && !existingRecord) {
+      const recordData = {
+        appointmentId: appointment.id,
+        clientId: appointment.clientId || "",
+        doctorId: user?.id || "",
+        doctorName: user?.name || "",
+        startedAt: new Date().toISOString(),
+      };
+      createRecordMutation.mutate(recordData);
+    }
+    
+    toast({
+      title: "Atendimento iniciado",
+      description: "O atendimento foi iniciado com sucesso.",
+    });
+  };
+
+  const handleFinishAttendance = async () => {
+    const recordData = {
+      bloodPressure: formData.bloodPressure || null,
+      heartRate: formData.heartRate ? parseInt(formData.heartRate) : null,
+      temperature: formData.temperature || null,
+      weight: formData.weight || null,
+      height: formData.height || null,
+      oxygenSaturation: formData.oxygenSaturation ? parseInt(formData.oxygenSaturation) : null,
+      mainComplaint: formData.mainComplaint || null,
+      historyPresentIllness: formData.historyPresentIllness || null,
+      physicalExamination: formData.physicalExamination || null,
+      diagnosis: formData.diagnosis || null,
+      treatmentPlan: formData.treatmentPlan || null,
+      prescriptions: formData.prescriptions || null,
+      examRequests: formData.examRequests || null,
+      returnDate: formData.returnDate || null,
+      observations: formData.observations || null,
+      finishedAt: new Date().toISOString(),
+    };
+
+    if (attendanceId || existingRecord?.id) {
+      updateRecordMutation.mutate({ id: attendanceId || existingRecord!.id, data: recordData });
+    }
+
+    onStatusChange('completed');
+    toast({
+      title: "Atendimento finalizado",
+      description: "O atendimento foi finalizado com sucesso.",
+    });
+  };
+
+  const handleSaveProgress = async () => {
+    const recordData = {
+      bloodPressure: formData.bloodPressure || null,
+      heartRate: formData.heartRate ? parseInt(formData.heartRate) : null,
+      temperature: formData.temperature || null,
+      weight: formData.weight || null,
+      height: formData.height || null,
+      oxygenSaturation: formData.oxygenSaturation ? parseInt(formData.oxygenSaturation) : null,
+      mainComplaint: formData.mainComplaint || null,
+      historyPresentIllness: formData.historyPresentIllness || null,
+      physicalExamination: formData.physicalExamination || null,
+      diagnosis: formData.diagnosis || null,
+      treatmentPlan: formData.treatmentPlan || null,
+      prescriptions: formData.prescriptions || null,
+      examRequests: formData.examRequests || null,
+      returnDate: formData.returnDate || null,
+      observations: formData.observations || null,
+    };
+
+    if (attendanceId || existingRecord?.id) {
+      updateRecordMutation.mutate({ id: attendanceId || existingRecord!.id, data: recordData });
+      toast({
+        title: "Progresso salvo",
+        description: "Os dados do atendimento foram salvos.",
+      });
+    }
+  };
+
+  const isInProgress = appointment.status === 'in-progress';
+  const isCompleted = appointment.status === 'completed';
+
+  return (
+    <ScrollArea className="h-[500px]">
+      <div className="space-y-6 p-1">
+        <div className="flex items-center justify-between pb-4 border-b">
+          <div className="flex items-center gap-3">
+            {isCompleted ? (
+              <Badge className="bg-emerald-100 text-emerald-700">Finalizado</Badge>
+            ) : isInProgress ? (
+              <Badge className="bg-amber-100 text-amber-700">Em Atendimento</Badge>
+            ) : (
+              <Badge className="bg-slate-100 text-slate-700">Aguardando</Badge>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {!isInProgress && !isCompleted && (
+              <Button
+                onClick={handleStartAttendance}
+                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                data-testid="btn-start-attendance"
+              >
+                <PlayCircle className="h-4 w-4 mr-2" />
+                Iniciar Atendimento
+              </Button>
+            )}
+            {isInProgress && (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={handleSaveProgress}
+                  className="rounded-full"
+                  data-testid="btn-save-progress"
+                >
+                  Salvar Progresso
+                </Button>
+                <Button
+                  onClick={handleFinishAttendance}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full"
+                  data-testid="btn-finish-attendance"
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  Finalizar Atendimento
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <Activity className="h-4 w-4" />
+            Sinais Vitais
+          </h4>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs flex items-center gap-1">
+                <Heart className="h-3 w-3 text-red-400" />
+                Pressão Arterial
+              </Label>
+              <Input
+                placeholder="120/80"
+                value={formData.bloodPressure}
+                onChange={(e) => setFormData({ ...formData, bloodPressure: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-blood-pressure"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs flex items-center gap-1">
+                <Activity className="h-3 w-3 text-red-400" />
+                FC (bpm)
+              </Label>
+              <Input
+                type="number"
+                placeholder="72"
+                value={formData.heartRate}
+                onChange={(e) => setFormData({ ...formData, heartRate: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-heart-rate"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs flex items-center gap-1">
+                <Thermometer className="h-3 w-3 text-orange-400" />
+                Temp. (°C)
+              </Label>
+              <Input
+                type="number"
+                step="0.1"
+                placeholder="36.5"
+                value={formData.temperature}
+                onChange={(e) => setFormData({ ...formData, temperature: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-temperature"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs flex items-center gap-1">
+                <Scale className="h-3 w-3 text-blue-400" />
+                Peso (kg)
+              </Label>
+              <Input
+                type="number"
+                step="0.1"
+                placeholder="70.0"
+                value={formData.weight}
+                onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-weight"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs flex items-center gap-1">
+                <Ruler className="h-3 w-3 text-green-400" />
+                Altura (cm)
+              </Label>
+              <Input
+                type="number"
+                placeholder="170"
+                value={formData.height}
+                onChange={(e) => setFormData({ ...formData, height: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-height"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs flex items-center gap-1">
+                <Droplets className="h-3 w-3 text-cyan-400" />
+                SpO2 (%)
+              </Label>
+              <Input
+                type="number"
+                placeholder="98"
+                value={formData.oxygenSaturation}
+                onChange={(e) => setFormData({ ...formData, oxygenSaturation: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-oxygen"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t">
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <ClipboardList className="h-4 w-4" />
+            Anamnese
+          </h4>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Queixa Principal</Label>
+              <Textarea
+                placeholder="Descreva a queixa principal do paciente..."
+                value={formData.mainComplaint}
+                onChange={(e) => setFormData({ ...formData, mainComplaint: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[80px] rounded-xl"
+                data-testid="input-main-complaint"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">História da Doença Atual</Label>
+              <Textarea
+                placeholder="Descreva a história da doença atual..."
+                value={formData.historyPresentIllness}
+                onChange={(e) => setFormData({ ...formData, historyPresentIllness: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[80px] rounded-xl"
+                data-testid="input-history"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Exame Físico</Label>
+              <Textarea
+                placeholder="Descreva os achados do exame físico..."
+                value={formData.physicalExamination}
+                onChange={(e) => setFormData({ ...formData, physicalExamination: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[80px] rounded-xl"
+                data-testid="input-physical-exam"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t">
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <Stethoscope className="h-4 w-4" />
+            Diagnóstico e Conduta
+          </h4>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Diagnóstico</Label>
+              <Textarea
+                placeholder="Hipótese diagnóstica..."
+                value={formData.diagnosis}
+                onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[60px] rounded-xl"
+                data-testid="input-diagnosis"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Plano de Tratamento</Label>
+              <Textarea
+                placeholder="Descreva o plano de tratamento..."
+                value={formData.treatmentPlan}
+                onChange={(e) => setFormData({ ...formData, treatmentPlan: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[60px] rounded-xl"
+                data-testid="input-treatment"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t">
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <Pill className="h-4 w-4" />
+            Prescrições e Exames
+          </h4>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Prescrições</Label>
+              <Textarea
+                placeholder="Medicamentos prescritos..."
+                value={formData.prescriptions}
+                onChange={(e) => setFormData({ ...formData, prescriptions: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[60px] rounded-xl"
+                data-testid="input-prescriptions"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Solicitação de Exames</Label>
+              <Textarea
+                placeholder="Exames solicitados..."
+                value={formData.examRequests}
+                onChange={(e) => setFormData({ ...formData, examRequests: e.target.value })}
+                disabled={isCompleted}
+                className="min-h-[60px] rounded-xl"
+                data-testid="input-exam-requests"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t">
+          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <CalendarIcon className="h-4 w-4" />
+            Retorno e Observações
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Data de Retorno</Label>
+              <Input
+                type="date"
+                value={formData.returnDate}
+                onChange={(e) => setFormData({ ...formData, returnDate: e.target.value })}
+                disabled={isCompleted}
+                className="rounded-full h-9"
+                data-testid="input-return-date"
+              />
+            </div>
+          </div>
+          <div className="space-y-1 mt-3">
+            <Label className="text-xs">Observações</Label>
+            <Textarea
+              placeholder="Observações gerais..."
+              value={formData.observations}
+              onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
+              disabled={isCompleted}
+              className="min-h-[60px] rounded-xl"
+              data-testid="input-observations"
+            />
+          </div>
+        </div>
+      </div>
+    </ScrollArea>
+  );
+}
+
+function DocumentsTab({ clientId }: { clientId: string | null }) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [newDocName, setNewDocName] = useState("");
+  const [newDocType, setNewDocType] = useState("exam");
+  const [newDocDescription, setNewDocDescription] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const { data: documents = [] } = useQuery<MedicalDocument[]>({
+    queryKey: ["/api/medical-documents", clientId],
+    queryFn: async () => {
+      if (!clientId) return [];
+      const res = await fetch(`/api/medical-documents/${clientId}`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!clientId,
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch("/api/medical-documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to upload");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", clientId] });
+      setUploadDialogOpen(false);
+      setNewDocName("");
+      setNewDocType("exam");
+      setNewDocDescription("");
+      setSelectedFile(null);
+      toast({
+        title: "Documento enviado",
+        description: "O documento foi enviado com sucesso.",
+      });
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Erro ao enviar documento.",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/medical-documents/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", clientId] });
+      toast({
+        title: "Documento excluído",
+        description: "O documento foi excluído com sucesso.",
+      });
+    },
+  });
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      if (!newDocName) {
+        setNewDocName(file.name.replace(/\.[^/.]+$/, ""));
+      }
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!selectedFile || !newDocName || !clientId) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(",")[1];
+      uploadMutation.mutate({
+        clientId,
+        name: newDocName,
+        type: newDocType,
+        description: newDocDescription,
+        fileName: selectedFile.name,
+        fileSize: selectedFile.size,
+        mimeType: selectedFile.type,
+        fileData: base64,
+        doctorId: user?.id,
+        doctorName: user?.name,
+        documentDate: format(new Date(), "yyyy-MM-dd"),
+      });
+    };
+    reader.readAsDataURL(selectedFile);
+  };
+
+  if (!clientId) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+        <FileText className="h-12 w-12 mb-3 opacity-50" />
+        <p>Paciente não vinculado</p>
+      </div>
+    );
+  }
+
+  return (
+    <ScrollArea className="h-[500px]">
+      <div className="space-y-4 p-1">
+        <div className="flex items-center justify-between">
+          <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Documentos ({documents.length})
+          </h4>
+          <Button
+            size="sm"
+            onClick={() => setUploadDialogOpen(true)}
+            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            data-testid="btn-upload-document"
+          >
+            <Upload className="h-4 w-4 mr-1" />
+            Enviar
+          </Button>
+        </div>
+
+        {documents.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-slate-400">
+            <FileText className="h-10 w-10 mb-2 opacity-50" />
+            <p className="text-sm">Nenhum documento</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {documents.map((doc) => {
+              const docType = DOCUMENT_TYPES[doc.type] || DOCUMENT_TYPES['other'];
+              return (
+                <div
+                  key={doc.id}
+                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
+                  data-testid={`document-${doc.id}`}
+                >
+                  <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border">
+                    <FileText className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
+                      <Badge className={cn("text-[10px]", docType.color)}>{docType.label}</Badge>
+                    </div>
+                    <p className="text-xs text-slate-400">
+                      {doc.documentDate && formatBrazilianDate(doc.documentDate)}
+                      {doc.doctorName && ` • Dr(a). ${doc.doctorName}`}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {doc.fileData && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 rounded-full"
+                        onClick={() => {
+                          const link = document.createElement("a");
+                          link.href = `data:${doc.mimeType};base64,${doc.fileData}`;
+                          link.download = doc.fileName;
+                          link.click();
+                        }}
+                        data-testid={`btn-download-${doc.id}`}
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    )}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 rounded-full text-red-500 hover:text-red-600 hover:bg-red-50"
+                      onClick={() => deleteMutation.mutate(doc.id)}
+                      data-testid={`btn-delete-${doc.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Enviar Documento</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Arquivo</Label>
+              <Input
+                type="file"
+                onChange={handleFileSelect}
+                className="rounded-full"
+                data-testid="input-file"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Nome do Documento</Label>
+              <Input
+                value={newDocName}
+                onChange={(e) => setNewDocName(e.target.value)}
+                placeholder="Nome do documento"
+                className="rounded-full"
+                data-testid="input-doc-name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Tipo</Label>
+              <select
+                value={newDocType}
+                onChange={(e) => setNewDocType(e.target.value)}
+                className="w-full h-10 px-3 rounded-full border bg-background text-sm"
+                data-testid="select-doc-type"
+              >
+                {Object.entries(DOCUMENT_TYPES).map(([key, { label }]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>Descrição (opcional)</Label>
+              <Textarea
+                value={newDocDescription}
+                onChange={(e) => setNewDocDescription(e.target.value)}
+                placeholder="Descrição do documento..."
+                className="rounded-xl"
+                data-testid="input-doc-description"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setUploadDialogOpen(false)}
+              className="rounded-full"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleUpload}
+              disabled={!selectedFile || !newDocName || uploadMutation.isPending}
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              data-testid="btn-confirm-upload"
+            >
+              Enviar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </ScrollArea>
+  );
+}
+
+export default function ProntuarioPage() {
+  useRealtime();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("dados");
+
+  const dateStr = format(selectedDate, "yyyy-MM-dd");
+
+  const { data: appointments = [], isLoading: loadingAppointments } = useQuery<Appointment[]>({
+    queryKey: ["/api/appointments", dateStr],
+    queryFn: async () => {
+      const res = await fetch(`/api/appointments?date=${dateStr}`);
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
+  const { data: teamMembers = [] } = useQuery<TeamMember[]>({
+    queryKey: ["/api/team"],
+    queryFn: async () => {
+      const res = await fetch("/api/team");
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+
+  const { data: selectedClient } = useQuery<Client>({
+    queryKey: ["/api/clients", selectedAppointment?.clientId],
+    queryFn: async () => {
+      if (!selectedAppointment?.clientId) return null;
+      const res = await fetch(`/api/clients/${selectedAppointment.clientId}`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!selectedAppointment?.clientId,
+  });
+
+  const updateAppointmentMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Appointment> }) => {
+      const res = await fetch(`/api/appointments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+    },
+  });
+
+  const doctorAppointments = useMemo(() => {
+    if (!user?.name) return [];
+    return appointments.filter(apt => 
+      apt.doctor.toLowerCase().includes(user.name.toLowerCase()) ||
+      user.name.toLowerCase().includes(apt.doctor.toLowerCase())
+    );
+  }, [appointments, user?.name]);
+
+  const handleOpenAppointment = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setActiveTab("dados");
+    setDialogOpen(true);
+  };
+
+  const handleStatusChange = (status: AppointmentStatus) => {
+    if (!selectedAppointment) return;
+    updateAppointmentMutation.mutate({
+      id: selectedAppointment.id,
+      data: { status },
+    });
+    setSelectedAppointment({ ...selectedAppointment, status });
+  };
+
+  const groupedAppointments = useMemo(() => {
+    const groups: Record<string, Appointment[]> = {
+      'in-progress': [],
+      'checkin': [],
+      'confirmed': [],
+      'scheduled': [],
+      'completed': [],
+      'other': [],
+    };
+    
+    doctorAppointments.forEach(apt => {
+      if (groups[apt.status]) {
+        groups[apt.status].push(apt);
+      } else {
+        groups['other'].push(apt);
+      }
+    });
+
+    Object.keys(groups).forEach(key => {
+      groups[key].sort((a, b) => a.time.localeCompare(b.time));
+    });
+
+    return groups;
+  }, [doctorAppointments]);
+
+  return (
+    <AdminLayout>
+      <div className="p-4 md:p-6 max-w-5xl mx-auto">
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-800">Prontuário</h1>
+              <p className="text-sm text-slate-500">
+                Atendimentos de {format(selectedDate, "dd 'de' MMMM", { locale: ptBR })}
+              </p>
+            </div>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="rounded-full gap-2"
+                  data-testid="btn-date-picker"
+                >
+                  <CalendarIcon className="h-4 w-4" />
+                  {format(selectedDate, "dd/MM/yyyy")}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => date && setSelectedDate(date)}
+                  locale={ptBR}
+                  data-testid="calendar-picker"
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div className="flex items-center gap-4 text-sm text-slate-500">
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              Em Atendimento ({groupedAppointments['in-progress'].length})
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-green-400" />
+              Check-in ({groupedAppointments['checkin'].length})
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-purple-400" />
+              Confirmados ({groupedAppointments['confirmed'].length})
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-slate-300" />
+              Finalizados ({groupedAppointments['completed'].length})
+            </span>
+          </div>
+        </div>
+
+        {loadingAppointments ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin h-8 w-8 border-4 border-[#17a2b8] border-t-transparent rounded-full" />
+          </div>
+        ) : doctorAppointments.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+            <CalendarIcon className="h-16 w-16 mb-4 opacity-50" />
+            <p className="text-lg font-medium">Nenhum atendimento para hoje</p>
+            <p className="text-sm">Selecione outra data ou aguarde novos agendamentos</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {groupedAppointments['in-progress'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-amber-600 mb-2 flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  Em Atendimento
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['in-progress'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {groupedAppointments['checkin'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-green-600 mb-2 flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Aguardando Atendimento (Check-in)
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['checkin'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {groupedAppointments['confirmed'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Confirmados
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['confirmed'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {groupedAppointments['scheduled'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-blue-600 mb-2 flex items-center gap-2">
+                  <CalendarIcon className="h-4 w-4" />
+                  Agendados
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['scheduled'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {groupedAppointments['completed'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-slate-500 mb-2 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Finalizados
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['completed'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="sm:max-w-[700px] max-h-[90vh] flex flex-col p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+              <DialogTitle className="flex items-center gap-3">
+                <Avatar className="h-10 w-10">
+                  <AvatarFallback className="bg-slate-100 text-slate-600 font-bold">
+                    {selectedAppointment?.patientName.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <span className="block">{selectedAppointment?.patientName}</span>
+                  <span className="text-sm font-normal text-slate-500">
+                    {selectedAppointment && formatBrazilianDate(selectedAppointment.date)} às {selectedAppointment?.time}
+                  </span>
+                </div>
+              </DialogTitle>
+            </DialogHeader>
+
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
+              <TabsList className="px-6 py-2 border-b shrink-0 justify-start bg-transparent gap-4">
+                <TabsTrigger
+                  value="dados"
+                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                  data-testid="tab-dados"
+                >
+                  Dados
+                </TabsTrigger>
+                <TabsTrigger
+                  value="historico"
+                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                  data-testid="tab-historico"
+                >
+                  Histórico
+                </TabsTrigger>
+                <TabsTrigger
+                  value="atendimento"
+                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                  data-testid="tab-atendimento"
+                >
+                  Atendimento
+                </TabsTrigger>
+                <TabsTrigger
+                  value="documentos"
+                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                  data-testid="tab-documentos"
+                >
+                  Documentos
+                </TabsTrigger>
+              </TabsList>
+
+              <div className="flex-1 overflow-hidden px-6 py-4">
+                <TabsContent value="dados" className="m-0 h-full">
+                  <PatientDataTab client={selectedClient || null} />
+                </TabsContent>
+                <TabsContent value="historico" className="m-0 h-full">
+                  <HistoryTab
+                    clientId={selectedAppointment?.clientId || null}
+                    appointments={appointments}
+                  />
+                </TabsContent>
+                <TabsContent value="atendimento" className="m-0 h-full">
+                  {selectedAppointment && (
+                    <AttendanceTab
+                      appointment={selectedAppointment}
+                      client={selectedClient || null}
+                      onStatusChange={handleStatusChange}
+                    />
+                  )}
+                </TabsContent>
+                <TabsContent value="documentos" className="m-0 h-full">
+                  <DocumentsTab clientId={selectedAppointment?.clientId || null} />
+                </TabsContent>
+              </div>
+            </Tabs>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </AdminLayout>
+  );
+}
