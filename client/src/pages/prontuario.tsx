@@ -3460,19 +3460,7 @@ export default function ProntuarioPage() {
 
             {activeTab === 'atendimento' && selectedAppointment && (
               <div className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    {(() => {
-                      const status = STATUS_CONFIG[selectedAppointment.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                      const StatusIcon = status.icon;
-                      return (
-                        <span className={cn("flex items-center gap-1 text-sm font-medium", status.color)}>
-                          <StatusIcon className="h-3 w-3" />
-                          {status.label}
-                        </span>
-                      );
-                    })()}
-                  </div>
+                <div className="flex items-center justify-end">
                   <div className="flex items-center gap-2">
                     {selectedAppointment.status !== 'in-progress' && selectedAppointment.status !== 'completed' && (
                       <Button
