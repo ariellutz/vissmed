@@ -3216,7 +3216,7 @@ export default function ProntuarioPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-sm text-slate-500">
+          <div className="flex items-center gap-4 text-sm text-slate-500 pb-4 border-b-2 border-slate-200">
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
               Em Atendimento ({groupedAppointments['in-progress'].length})
