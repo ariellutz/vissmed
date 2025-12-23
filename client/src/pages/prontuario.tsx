@@ -32,6 +32,7 @@ import {
   History,
   Pencil,
   XCircle,
+  UserX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -3530,6 +3531,29 @@ export default function ProntuarioPage() {
             )}
           </DialogContent>
         </Dialog>
+      </div>
+
+      {/* Fixed Footer with Status Counters */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-50">
+        <div className="max-w-5xl mx-auto px-4 md:px-6 py-3">
+          <div className="flex items-center justify-center gap-8">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-slate-400" />
+              <span className="text-sm text-slate-600">Finalizados</span>
+              <span className="font-bold text-slate-700">{groupedAppointments['completed'].length}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <XCircle className="h-4 w-4 text-red-400" />
+              <span className="text-sm text-slate-600">Cancelados</span>
+              <span className="font-bold text-slate-700">{groupedAppointments['cancelled'].length}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <UserX className="h-4 w-4 text-amber-500" />
+              <span className="text-sm text-slate-600">Não Compareceu</span>
+              <span className="font-bold text-slate-700">{groupedAppointments['no-show'].length}</span>
+            </div>
+          </div>
+        </div>
       </div>
     </AdminLayout>
   );
