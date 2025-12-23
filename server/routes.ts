@@ -816,8 +816,27 @@ export async function registerRoutes(
     }
   });
 
-  // PUT /api/attendance-records/:id - Update attendance record
+  // PUT/PATCH /api/attendance-records/:id - Update attendance record
   app.put("/api/attendance-records/:id", async (req, res) => {
+    try {
+      const partialSchema = insertAttendanceRecordSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
+      if (!record) {
+        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+      }
+      emitUpdate('attendance:updated');
+      res.json(record);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de atendimento inválidos", details: error.errors });
+      }
+      console.error("Error updating attendance record:", error);
+      res.status(500).json({ error: "Erro ao atualizar registro de atendimento" });
+    }
+  });
+
+  app.patch("/api/attendance-records/:id", async (req, res) => {
     try {
       const partialSchema = insertAttendanceRecordSchema.partial();
       const validatedData = partialSchema.parse(req.body);
