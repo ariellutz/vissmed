@@ -145,6 +145,8 @@ export default function Pacientes() {
   const [activeTab, setActiveTab] = useState("dados");
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
   const [notesFilterPeriod, setNotesFilterPeriod] = useState<'all' | '7d' | '30d' | '90d'>('all');
+  const [deleteNoteDialogOpen, setDeleteNoteDialogOpen] = useState(false);
+  const [noteToDelete, setNoteToDelete] = useState<PatientNote | null>(null);
   const [newNoteType, setNewNoteType] = useState("general");
   const [newNoteTitle, setNewNoteTitle] = useState("");
   const [newNoteContent, setNewNoteContent] = useState("");
@@ -1817,7 +1819,10 @@ export default function Pacientes() {
                                   variant="ghost" 
                                   size="icon" 
                                   className="rounded-full text-slate-400 hover:text-red-500"
-                                  onClick={() => deleteNoteMutation.mutate(note.id)}
+                                  onClick={() => {
+                                    setNoteToDelete(note);
+                                    setDeleteNoteDialogOpen(true);
+                                  }}
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Button>
@@ -1917,7 +1922,7 @@ export default function Pacientes() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+      {/* Delete Patient Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
@@ -1936,6 +1941,39 @@ export default function Pacientes() {
             <Button 
               onClick={() => clientToDelete && deleteClientMutation.mutate(clientToDelete.id)}
               disabled={deleteClientMutation.isPending}
+              className="bg-red-600 hover:bg-red-700 text-white rounded-full"
+            >
+              Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Note Confirmation Dialog */}
+      <Dialog open={deleteNoteDialogOpen} onOpenChange={setDeleteNoteDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Excluir Nota Clínica
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-slate-600 py-4">
+            Tem certeza que deseja excluir esta nota clínica? Esta ação não pode ser desfeita.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteNoteDialogOpen(false)} className="rounded-full">
+              Cancelar
+            </Button>
+            <Button 
+              onClick={() => {
+                if (noteToDelete) {
+                  deleteNoteMutation.mutate(noteToDelete.id);
+                  setDeleteNoteDialogOpen(false);
+                  setNoteToDelete(null);
+                }
+              }}
+              disabled={deleteNoteMutation.isPending}
               className="bg-red-600 hover:bg-red-700 text-white rounded-full"
             >
               Excluir
