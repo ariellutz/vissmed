@@ -1070,11 +1070,16 @@ export default function Pacientes() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
                       <h2 className="text-2xl font-bold">{selectedClient.fullName}</h2>
-                      {selectedClient.tags?.map(tag => (
-                        <Badge key={tag} className="bg-white/20 text-white border-0">
-                          {tag}
-                        </Badge>
-                      ))}
+                      {selectedClient.tags && selectedClient.tags.length > 0 && (
+                        <>
+                          <span className="text-white/50">|</span>
+                          {selectedClient.tags.map((tag, i) => (
+                            <span key={tag} className="text-white/80 text-sm">
+                              {tag}{i < selectedClient.tags!.length - 1 && <span className="ml-2 text-white/50">•</span>}
+                            </span>
+                          ))}
+                        </>
+                      )}
                     </div>
                     <div className="flex items-center gap-4 text-white/80 text-sm">
                       {selectedClient.phone && (
