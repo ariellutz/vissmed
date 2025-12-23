@@ -190,7 +190,7 @@ function AppointmentCard({
       animate={{ opacity: 1, y: 0 }}
       onClick={onClick}
       className={cn(
-        "group relative flex items-center gap-3 p-4 rounded-2xl border transition-all hover:shadow-lg bg-white cursor-pointer",
+        "group relative flex items-center gap-3 p-4 rounded-2xl transition-all hover:bg-slate-50 cursor-pointer",
         appointment.status === 'in-progress' && "ring-2 ring-[#17a2b8] shadow-[#17a2b8]/20"
       )}
       data-testid={`card-appointment-${appointment.id}`}
