@@ -1514,17 +1514,22 @@ function AttendanceTab({
 
         const { systolicMin, systolicMax, diastolicMin, diastolicMax } = currentRanges.bp;
         
-        // Critical thresholds (adult-specific for hypertensive crisis)
+        // Critical thresholds (adult-specific)
         if (ageGroup === 'adult' && (systolic >= 180 || diastolic >= 120)) {
           results.bloodPressure = { status: 'critical', label: 'Crise Hipertensiva', description: `${systolic}/${diastolic} mmHg - Requer atenção imediata`, score: 0 };
           results.summary.push('Pressão arterial em nível de crise hipertensiva');
+        } else if (ageGroup === 'adult' && (systolic >= 140 || diastolic >= 90)) {
+          results.bloodPressure = { status: 'critical', label: 'Hipertensão Estágio 2', description: `${systolic}/${diastolic} mmHg (muito elevada)`, score: 20 };
+          results.summary.push('Pressão arterial muito elevada');
         } else if (systolic > systolicMax * 1.2 || diastolic > diastolicMax * 1.2) {
-          results.bloodPressure = { status: 'critical', label: 'PA Muito Elevada', description: `${systolic}/${diastolic} mmHg`, score: 20 };
+          results.bloodPressure = { status: 'critical', label: 'Hipertensão Estágio 2', description: `${systolic}/${diastolic} mmHg (muito elevada)`, score: 20 };
           results.summary.push('Pressão arterial muito elevada para a idade');
+        } else if (ageGroup === 'adult' && (systolic >= 130 || diastolic >= 80)) {
+          results.bloodPressure = { status: 'attention', label: 'Hipertensão Estágio 1', description: `${systolic}/${diastolic} mmHg`, score: 50 };
         } else if (systolic > systolicMax || diastolic > diastolicMax) {
           results.bloodPressure = { status: 'attention', label: 'PA Elevada', description: `${systolic}/${diastolic} mmHg (ref: ${systolicMin}-${systolicMax}/${diastolicMin}-${diastolicMax})`, score: 60 };
         } else if (systolic < systolicMin || diastolic < diastolicMin) {
-          results.bloodPressure = { status: 'attention', label: 'PA Baixa', description: `${systolic}/${diastolic} mmHg`, score: 60 };
+          results.bloodPressure = { status: 'attention', label: 'Hipotensão', description: `${systolic}/${diastolic} mmHg`, score: 60 };
           results.summary.push('Pressão arterial abaixo do esperado para a idade');
         } else {
           results.bloodPressure = { status: 'normal', label: 'Normal', description: `${systolic}/${diastolic} mmHg`, score: 100 };
@@ -1546,8 +1551,10 @@ function AttendanceTab({
         results.summary.push(hr < criticalLow ? 'Bradicardia severa para a idade' : 'Taquicardia severa para a idade');
       } else if (hr < min) {
         results.heartRate = { status: 'attention', label: 'Bradicardia', description: `${hr} bpm (ref: ${min}-${max})`, score: 70 };
+        results.summary.push('Bradicardia persistente');
       } else if (hr > max) {
         results.heartRate = { status: 'attention', label: 'Taquicardia', description: `${hr} bpm (ref: ${min}-${max})`, score: 70 };
+        results.summary.push('Taquicardia persistente');
       } else {
         results.heartRate = { status: 'normal', label: 'Normal', description: `${hr} bpm (ref: ${min}-${max})`, score: 100 };
       }
@@ -1563,14 +1570,17 @@ function AttendanceTab({
       if (temp < 35) {
         results.temperature = { status: 'critical', label: 'Hipotermia', description: `${temp}°C - Avaliação urgente`, score: 0 };
         results.summary.push('Hipotermia identificada');
-      } else if (temp > 39) {
-        results.temperature = { status: 'critical', label: 'Febre Alta', description: `${temp}°C`, score: 20 };
-        results.summary.push('Febre alta');
-      } else if (temp > 38) {
-        results.temperature = { status: 'attention', label: 'Febre', description: `${temp}°C`, score: 50 };
+      } else if (temp >= 39) {
+        results.temperature = { status: 'critical', label: `Febre Muito Alta (${temp}°C)`, description: 'Risco elevado', score: 10 };
+        results.summary.push('Febre muito alta - risco elevado');
+      } else if (temp >= 38.5) {
+        results.temperature = { status: 'critical', label: `Febre Alta (${temp}°C)`, description: 'Sugestivo de processo infeccioso', score: 25 };
+        results.summary.push('Febre alta sugestiva de processo infeccioso');
+      } else if (temp >= 38) {
+        results.temperature = { status: 'attention', label: `Febre (${temp}°C)`, description: 'Febre moderada', score: 50 };
         results.summary.push('Febre moderada');
       } else if (temp > 37.5) {
-        results.temperature = { status: 'attention', label: 'Febrícula', description: `${temp}°C`, score: 75 };
+        results.temperature = { status: 'attention', label: 'Febrícula', description: `${temp}°C - Estado febril leve`, score: 75 };
       } else if (temp >= 36.0) {
         results.temperature = { status: 'normal', label: 'Normal', description: `${temp}°C (36.0-37.5)`, score: 100 };
       } else if (temp >= 35.5) {
@@ -1588,10 +1598,13 @@ function AttendanceTab({
       results.hasData = true;
 
       if (spo2 < 90) {
-        results.oxygenSaturation = { status: 'critical', label: 'Hipóxia Severa', description: `${spo2}% - Requer oxigenioterapia`, score: 0 };
+        results.oxygenSaturation = { status: 'critical', label: 'Hipóxia Severa', description: `${spo2}% - Requer oxigenioterapia imediata`, score: 0 };
         results.summary.push('Hipóxia severa - saturação crítica');
+      } else if (spo2 < 92) {
+        results.oxygenSaturation = { status: 'critical', label: 'Hipoxemia Moderada', description: `${spo2}% - Avaliar oxigenioterapia`, score: 30 };
+        results.summary.push('Hipoxemia moderada - avaliar oxigenioterapia');
       } else if (spo2 < 95) {
-        results.oxygenSaturation = { status: 'attention', label: 'Saturação Baixa', description: `${spo2}%`, score: 60 };
+        results.oxygenSaturation = { status: 'attention', label: 'Hipoxemia Leve', description: `${spo2}% - Saturação abaixo do ideal`, score: 60 };
         results.summary.push('Saturação de oxigênio abaixo do ideal');
       } else {
         results.oxygenSaturation = { status: 'normal', label: 'Normal', description: `${spo2}% (≥95%)`, score: 100 };
@@ -1826,7 +1839,7 @@ function AttendanceTab({
                     analyzeVitalSigns.overallStatus === 'good' && "bg-[#17a2b8]/10 text-[#17a2b8]",
                     analyzeVitalSigns.overallStatus === 'excellent' && "bg-emerald-100 text-emerald-700",
                   )}>
-                    {analyzeVitalSigns.overallStatus === 'critical' && 'Atenção Imediata'}
+                    {analyzeVitalSigns.overallStatus === 'critical' && 'Atenção Imediata / Risco Elevado'}
                     {analyzeVitalSigns.overallStatus === 'attention' && 'Requer Avaliação'}
                     {analyzeVitalSigns.overallStatus === 'good' && 'Bom Estado'}
                     {analyzeVitalSigns.overallStatus === 'excellent' && 'Excelente'}
@@ -1889,7 +1902,7 @@ function AttendanceTab({
                     <div className={cn("p-2 rounded-lg text-xs col-span-2", getStatusColor(analyzeVitalSigns.bmi.status))}>
                       <div className="flex items-center gap-1 font-medium">
                         <Scale className="h-3 w-3" />
-                        {analyzeVitalSigns.bmi.label}
+                        Estado Nutricional: {analyzeVitalSigns.bmi.label}
                       </div>
                       <p className="text-[10px] opacity-80 mt-0.5">{analyzeVitalSigns.bmi.description}</p>
                     </div>
