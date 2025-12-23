@@ -2339,7 +2339,7 @@ export default function ProntuarioPage() {
               </DialogTitle>
             </DialogHeader>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden min-h-0">
               <TabsList className="px-6 py-2 border-b shrink-0 justify-start bg-transparent gap-4">
                 <TabsTrigger
                   value="dados"
@@ -2371,8 +2371,8 @@ export default function ProntuarioPage() {
                 </TabsTrigger>
               </TabsList>
 
-              <div className="flex-1 flex flex-col overflow-hidden">
-                <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden">
+              <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+                <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden min-h-0">
                   <PatientDataTab client={selectedClient || null} />
                 </TabsContent>
                 <TabsContent value="historico" className="m-0 h-full overflow-y-auto px-6 py-4">
