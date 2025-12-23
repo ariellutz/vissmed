@@ -190,8 +190,8 @@ function AppointmentCard({
       animate={{ opacity: 1, y: 0 }}
       onClick={onClick}
       className={cn(
-        "group relative flex items-center gap-3 p-4 transition-all hover:bg-slate-50 cursor-pointer border-b border-slate-100 last:border-b-0",
-        appointment.status === 'in-progress' && "bg-[#17a2b8]/5 border-l-4 border-l-[#17a2b8] rounded-r-xl"
+        "group relative flex items-center gap-3 p-4 rounded-2xl border transition-all hover:shadow-lg bg-white cursor-pointer",
+        appointment.status === 'in-progress' && "ring-2 ring-[#17a2b8] shadow-[#17a2b8]/20"
       )}
       data-testid={`card-appointment-${appointment.id}`}
     >
@@ -3247,147 +3247,139 @@ export default function ProntuarioPage() {
             <p className="text-sm">Selecione outra data ou aguarde novos agendamentos</p>
           </div>
         ) : (
-          <div className="flex flex-col">
-            {/* Fixed In-Progress Section */}
-            <div className="sticky top-0 z-10 bg-white pb-4">
-              <div className="bg-[#17a2b8]/10 rounded-xl p-3 border border-[#17a2b8]/20">
-                <h3 className="text-sm font-semibold text-[#17a2b8] mb-2 flex items-center gap-2">
+          <div className="space-y-6">
+            {groupedAppointments['in-progress'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   Em Atendimento ({groupedAppointments['in-progress'].length})
                 </h3>
-                {groupedAppointments['in-progress'].length > 0 ? (
-                  <div>
-                    {groupedAppointments['in-progress'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-slate-400 italic py-2">Nenhum paciente em atendimento</p>
-                )}
+                <div className="space-y-2">
+                  {groupedAppointments['in-progress'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Scrollable List */}
-            <div className="space-y-4">
-              {groupedAppointments['checkin'].length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-green-600 mb-2 flex items-center gap-2 px-2">
-                    <MapPin className="h-4 w-4" />
-                    Aguardando Atendimento ({groupedAppointments['checkin'].length})
-                  </h3>
-                  <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-                    {groupedAppointments['checkin'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
+            {groupedAppointments['checkin'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-green-600 mb-2 flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Aguardando Atendimento ({groupedAppointments['checkin'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['checkin'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {groupedAppointments['confirmed'].length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2 px-2">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Confirmados ({groupedAppointments['confirmed'].length})
-                  </h3>
-                  <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-                    {groupedAppointments['confirmed'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
+            {groupedAppointments['confirmed'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Confirmados ({groupedAppointments['confirmed'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['confirmed'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {groupedAppointments['scheduled'].length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-blue-600 mb-2 flex items-center gap-2 px-2">
-                    <CalendarIcon className="h-4 w-4" />
-                    Agendados ({groupedAppointments['scheduled'].length})
-                  </h3>
-                  <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-                    {groupedAppointments['scheduled'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
+            {groupedAppointments['scheduled'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-blue-600 mb-2 flex items-center gap-2">
+                  <CalendarIcon className="h-4 w-4" />
+                  Agendados ({groupedAppointments['scheduled'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['scheduled'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {groupedAppointments['completed'].length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-500 mb-2 flex items-center gap-2 px-2">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Finalizados ({groupedAppointments['completed'].length})
-                  </h3>
-                  <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-                    {groupedAppointments['completed'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
+            {groupedAppointments['completed'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-slate-500 mb-2 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Finalizados ({groupedAppointments['completed'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['completed'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {groupedAppointments['no-show'].length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-[#525f73] mb-2 flex items-center gap-2 px-2">
-                    <XCircle className="h-4 w-4" />
-                    Não Compareceu ({groupedAppointments['no-show'].length})
-                  </h3>
-                  <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-                    {groupedAppointments['no-show'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
+            {groupedAppointments['no-show'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-[#525f73] mb-2 flex items-center gap-2">
+                  <XCircle className="h-4 w-4" />
+                  Não Compareceu ({groupedAppointments['no-show'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['no-show'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {groupedAppointments['cancelled'].length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-red-500 mb-2 flex items-center gap-2 px-2">
-                    <XCircle className="h-4 w-4" />
-                    Cancelados ({groupedAppointments['cancelled'].length})
-                  </h3>
-                  <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
-                    {groupedAppointments['cancelled'].map(apt => (
-                      <AppointmentCard
-                        key={apt.id}
-                        appointment={apt}
-                        teamMembers={teamMembers}
-                        onClick={() => handleOpenAppointment(apt)}
-                      />
-                    ))}
-                  </div>
+            {groupedAppointments['cancelled'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-red-500 mb-2 flex items-center gap-2">
+                  <XCircle className="h-4 w-4" />
+                  Cancelados ({groupedAppointments['cancelled'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['cancelled'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
 
