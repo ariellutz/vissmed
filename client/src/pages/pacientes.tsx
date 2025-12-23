@@ -35,9 +35,9 @@ const GENDERS = [
   { value: "other", label: "Outro" },
 ];
 const STATUS_OPTIONS = [
-  { value: "active", label: "Ativo", color: "bg-emerald-100 text-emerald-700" },
-  { value: "inactive", label: "Inativo", color: "bg-slate-100 text-slate-600" },
-  { value: "blocked", label: "Bloqueado", color: "bg-red-100 text-red-700" },
+  { value: "active", label: "Ativo", color: "text-emerald-600" },
+  { value: "inactive", label: "Inativo", color: "text-slate-500" },
+  { value: "blocked", label: "Bloqueado", color: "text-red-600" },
 ];
 const TAG_OPTIONS = ["VIP", "Atenção", "Novo", "Idoso", "Gestante", "Pediátrico"];
 const NOTE_TYPES = [
