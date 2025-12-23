@@ -3162,7 +3162,7 @@ export default function ProntuarioPage() {
   return (
     <AdminLayout>
       <div className="flex flex-col min-h-[calc(100vh-80px)]">
-      <div className="p-4 md:p-6 max-w-5xl mx-auto flex-1 w-full">
+      <div className="p-4 md:p-6 max-w-5xl mx-auto flex-1 w-full pb-20">
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-baseline gap-3">
@@ -3534,8 +3534,8 @@ export default function ProntuarioPage() {
         </Dialog>
       </div>
 
-      {/* Footer with Status Counters */}
-      <div className="bg-white border-t border-slate-200 shadow-lg shrink-0">
+      {/* Fixed Footer with Status Counters */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-50">
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-3">
           <div className="flex items-center justify-center gap-8">
             <div className="flex items-center gap-2">
