@@ -1621,9 +1621,9 @@ export default function ProntuarioPage() {
                     {selectedAppointment?.patientName.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
-                <div>
-                  <span className="block">{selectedAppointment?.patientName}</span>
-                  <span className="text-sm font-normal text-slate-500">
+                <div className="flex items-baseline gap-2">
+                  <span>{selectedAppointment?.patientName}</span>
+                  <span className="text-xs font-normal text-slate-500">
                     {selectedAppointment && formatBrazilianDate(selectedAppointment.date)} às {selectedAppointment?.time}
                   </span>
                 </div>
