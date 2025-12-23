@@ -361,10 +361,10 @@ function HistoryTab({
   appointments: Appointment[];
 }) {
   const { data: notes = [] } = useQuery<PatientNote[]>({
-    queryKey: ["/api/clients", clientId, "notes"],
+    queryKey: ["/api/patient-notes", clientId],
     queryFn: async () => {
       if (!clientId) return [];
-      const res = await fetch(`/api/clients/${clientId}/notes`);
+      const res = await fetch(`/api/patient-notes/${clientId}`);
       if (!res.ok) return [];
       return res.json();
     },
@@ -643,14 +643,14 @@ function AttendanceTab({
                 <Button
                   variant="outline"
                   onClick={handleSaveProgress}
-                  className="rounded-full"
+                  className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
                   data-testid="btn-save-progress"
                 >
                   Salvar Progresso
                 </Button>
                 <Button
                   onClick={handleFinishAttendance}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full"
+                  className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
                   data-testid="btn-finish-attendance"
                 >
                   <CheckCircle2 className="h-4 w-4 mr-2" />
@@ -1144,7 +1144,7 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
             <Button
               variant="outline"
               onClick={() => setUploadDialogOpen(false)}
-              className="rounded-full"
+              className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
             >
               Cancelar
             </Button>
@@ -1283,7 +1283,7 @@ export default function ProntuarioPage() {
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="rounded-full gap-2"
+                  className="rounded-full gap-2 border-slate-200 text-slate-600 hover:bg-slate-50"
                   data-testid="btn-date-picker"
                 >
                   <CalendarIcon className="h-4 w-4" />
