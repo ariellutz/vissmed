@@ -429,9 +429,9 @@ function HistoryTab({
 
   return (
     <>
-      <div className="space-y-6">
-        <div>
-          <div className="flex items-center justify-between pb-3 border-b mb-3">
+      <div className="flex flex-col h-full">
+        <div className="flex-1 overflow-y-auto space-y-4 pb-4">
+          <div className="flex items-center justify-between pb-3 border-b">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <CalendarIcon className="h-4 w-4" />
               Consultas Anteriores ({patientAppointments.length})
@@ -490,7 +490,7 @@ function HistoryTab({
           )}
         </div>
 
-        <div className="pt-4 border-t">
+        <div className="sticky bottom-0 bg-white pt-4 border-t mt-auto">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <FileText className="h-4 w-4" />
@@ -509,7 +509,7 @@ function HistoryTab({
           {notes.length === 0 ? (
             <p className="text-sm text-slate-400 italic">Nenhuma anotação</p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-[200px] overflow-y-auto">
               {notes.map((note) => {
                 const noteType = NOTE_TYPES[note.type] || NOTE_TYPES['general'];
                 return (
