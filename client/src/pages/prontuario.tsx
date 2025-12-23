@@ -230,6 +230,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
     cpf: '',
     rg: '',
     birthDate: '',
+    gender: '',
     address: '',
     city: '',
     state: '',
@@ -240,6 +241,10 @@ function PatientDataTab({ client }: { client: Client | null }) {
     medications: '',
     emergencyContactName: '',
     emergencyContactPhone: '',
+    insuranceProvider: '',
+    insuranceNumber: '',
+    preferredDoctor: '',
+    notes: '',
   });
 
   const updateClientMutation = useMutation({
@@ -271,6 +276,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       cpf: client.cpf || '',
       rg: client.rg || '',
       birthDate: client.birthDate ? client.birthDate.split('-').reverse().join('/') : '',
+      gender: client.gender || '',
       address: client.address || '',
       city: client.city || '',
       state: client.state || '',
@@ -281,6 +287,10 @@ function PatientDataTab({ client }: { client: Client | null }) {
       medications: (client.medications || []).join(', '),
       emergencyContactName: client.emergencyContactName || '',
       emergencyContactPhone: client.emergencyContactPhone || '',
+      insuranceProvider: client.insuranceProvider || '',
+      insuranceNumber: client.insuranceNumber || '',
+      preferredDoctor: client.preferredDoctor || '',
+      notes: client.notes || '',
     });
     setEditModalOpen(true);
   };
@@ -298,6 +308,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       cpf: editForm.cpf || null,
       rg: editForm.rg || null,
       birthDate: birthDate || null,
+      gender: editForm.gender || null,
       address: editForm.address || null,
       city: editForm.city || null,
       state: editForm.state || null,
@@ -308,6 +319,10 @@ function PatientDataTab({ client }: { client: Client | null }) {
       medications: editForm.medications ? editForm.medications.split(',').map(s => s.trim()).filter(Boolean) : null,
       emergencyContactName: editForm.emergencyContactName || null,
       emergencyContactPhone: editForm.emergencyContactPhone || null,
+      insuranceProvider: editForm.insuranceProvider || null,
+      insuranceNumber: editForm.insuranceNumber || null,
+      preferredDoctor: editForm.preferredDoctor || null,
+      notes: editForm.notes || null,
     });
   };
 
@@ -536,6 +551,19 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 />
               </div>
               <div className="space-y-2">
+                <Label>Sexo</Label>
+                <Select value={editForm.gender} onValueChange={(v) => setEditForm({ ...editForm, gender: v })}>
+                  <SelectTrigger className="rounded-full">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="male">Masculino</SelectItem>
+                    <SelectItem value="female">Feminino</SelectItem>
+                    <SelectItem value="other">Outro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
                 <Label>Tipo Sanguíneo</Label>
                 <Input
                   value={editForm.bloodType}
@@ -640,6 +668,48 @@ function PatientDataTab({ client }: { client: Client | null }) {
                     onChange={(e) => setEditForm({ ...editForm, emergencyContactPhone: e.target.value })}
                     className="rounded-full"
                     data-testid="input-edit-emergency-phone"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <div className="pt-4 border-t">
+              <h4 className="text-sm font-semibold text-slate-700 mb-3">Convênio e Preferências</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Convênio</Label>
+                  <Input
+                    value={editForm.insuranceProvider}
+                    onChange={(e) => setEditForm({ ...editForm, insuranceProvider: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-insurance"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Carteirinha</Label>
+                  <Input
+                    value={editForm.insuranceNumber}
+                    onChange={(e) => setEditForm({ ...editForm, insuranceNumber: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-insurance-number"
+                  />
+                </div>
+                <div className="space-y-2 col-span-2">
+                  <Label>Médico Preferido</Label>
+                  <Input
+                    value={editForm.preferredDoctor}
+                    onChange={(e) => setEditForm({ ...editForm, preferredDoctor: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-preferred-doctor"
+                  />
+                </div>
+                <div className="space-y-2 col-span-2">
+                  <Label>Observações</Label>
+                  <Textarea
+                    value={editForm.notes}
+                    onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                    className="min-h-[80px] rounded-xl"
+                    data-testid="input-edit-notes"
                   />
                 </div>
               </div>
