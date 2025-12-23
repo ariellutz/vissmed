@@ -23,10 +23,6 @@ Preferred communication style: Simple, everyday language.
 - **File Input**: Use custom button with Portuguese text instead of native input
   - Button text: "Escolher Arquivo"
   - Empty state: "Nenhum arquivo selecionado"
-- **Medical Field Auto-formatting**: Brazilian number format with comma as decimal separator
-  - Blood Pressure: XXX/XX (auto-adds / after 3 digits)
-  - Temperature: XX,X (max 2 digits before comma, 1 after)
-  - Weight: XXX,X (max 3 digits before comma, 1 after)
 
 ## System Architecture
 

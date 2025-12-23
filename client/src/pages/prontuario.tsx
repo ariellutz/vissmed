@@ -1255,18 +1255,7 @@ function AttendanceTab({
                 <Input
                   placeholder="120/80"
                   value={formData.bloodPressure}
-                  onChange={(e) => {
-                    let value = e.target.value.replace(/[^\d/]/g, '');
-                    const parts = value.split('/');
-                    if (parts[0] && parts[0].length > 3) parts[0] = parts[0].slice(0, 3);
-                    if (parts[1] && parts[1].length > 3) parts[1] = parts[1].slice(0, 3);
-                    if (parts.length === 1 && parts[0].length === 3 && !value.includes('/')) {
-                      value = parts[0] + '/';
-                    } else {
-                      value = parts.slice(0, 2).join('/');
-                    }
-                    onFormDataChange({ ...formData, bloodPressure: value });
-                  }}
+                  onChange={(e) => onFormDataChange({ ...formData, bloodPressure: e.target.value })}
                   disabled={isCompleted}
                   className="rounded-full h-9"
                   data-testid="input-blood-pressure"
@@ -1293,17 +1282,11 @@ function AttendanceTab({
                   Temp. (°C)
                 </Label>
                 <Input
-                  placeholder="36,5"
+                  type="number"
+                  step="0.1"
+                  placeholder="36.5"
                   value={formData.temperature}
-                  onChange={(e) => {
-                    let value = e.target.value.replace(/[^\d,]/g, '');
-                    const parts = value.split(',');
-                    if (parts.length > 2) value = parts[0] + ',' + parts[1];
-                    if (parts[0] && parts[0].length > 2) parts[0] = parts[0].slice(0, 2);
-                    if (parts[1] && parts[1].length > 1) parts[1] = parts[1].slice(0, 1);
-                    value = parts.slice(0, 2).join(',');
-                    onFormDataChange({ ...formData, temperature: value });
-                  }}
+                  onChange={(e) => onFormDataChange({ ...formData, temperature: e.target.value })}
                   disabled={isCompleted}
                   className="rounded-full h-9"
                   data-testid="input-temperature"
@@ -1315,17 +1298,11 @@ function AttendanceTab({
                   Peso (kg)
                 </Label>
                 <Input
-                  placeholder="70,5"
+                  type="number"
+                  step="0.1"
+                  placeholder="70.0"
                   value={formData.weight}
-                  onChange={(e) => {
-                    let value = e.target.value.replace(/[^\d,]/g, '');
-                    const parts = value.split(',');
-                    if (parts.length > 2) value = parts[0] + ',' + parts[1];
-                    if (parts[0] && parts[0].length > 3) parts[0] = parts[0].slice(0, 3);
-                    if (parts[1] && parts[1].length > 1) parts[1] = parts[1].slice(0, 1);
-                    value = parts.slice(0, 2).join(',');
-                    onFormDataChange({ ...formData, weight: value });
-                  }}
+                  onChange={(e) => onFormDataChange({ ...formData, weight: e.target.value })}
                   disabled={isCompleted}
                   className="rounded-full h-9"
                   data-testid="input-weight"
