@@ -361,8 +361,8 @@ function PatientDataTab({ client }: { client: Client | null }) {
 
   return (
     <>
-    <div className="flex flex-col h-full overflow-hidden">
-    <ScrollArea className="flex-1 min-h-0">
+    <div className="flex flex-col h-full min-h-0">
+    <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="space-y-6 px-6 pt-4 pb-4">
         <div className="flex items-center gap-4 pb-4 border-b">
           <Avatar className="h-16 w-16">
@@ -481,7 +481,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
           </div>
         )}
       </div>
-    </ScrollArea>
+    </div>
     
     <div className="shrink-0 bg-white py-3 px-6 border-t">
       <div className="flex items-center justify-between">
