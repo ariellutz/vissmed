@@ -432,19 +432,22 @@ function HistoryTab({
             <p className="text-sm text-slate-400 italic">Nenhuma consulta anterior</p>
           ) : (
             <div className="space-y-2">
-              {patientAppointments.slice(0, 10).map((apt) => {
+              {patientAppointments
+                .sort((a, b) => new Date(b.date + ' ' + b.time).getTime() - new Date(a.date + ' ' + a.time).getTime())
+                .map((apt) => {
                 const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
                 return (
-                  <div key={apt.id} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-slate-700">
-                          {formatBrazilianDate(apt.date)} às {apt.time}
-                        </span>
-                        <span className={cn("text-xs", status.color)}>{status.label}</span>
-                      </div>
-                      <p className="text-xs text-slate-500">{apt.specialty || apt.type}</p>
+                  <div key={apt.id} className="p-3 rounded-xl bg-slate-50">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-slate-700">
+                        {formatBrazilianDate(apt.date)} às {apt.time}
+                      </span>
+                      <span className={cn("text-xs font-medium", status.color)}>{status.label}</span>
                     </div>
+                    <p className="text-xs text-slate-600">{apt.doctor} - {apt.specialty}</p>
+                    {apt.notes && (
+                      <p className="text-xs text-slate-400 mt-1 italic">{apt.notes}</p>
+                    )}
                   </div>
                 );
               })}
