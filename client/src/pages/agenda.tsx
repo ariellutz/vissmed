@@ -1413,7 +1413,7 @@ function NewAppointmentDialog({
                       </div>
                       
                       {/* Lista de Consultas */}
-                      <div className="divide-y divide-slate-100">
+                      <div className="divide-y divide-slate-300">
                         {clientHistory.map((apt) => {
                           const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
                           return (
