@@ -2901,7 +2901,7 @@ export default function ProntuarioPage() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("dados");
+  const [activeTab, setActiveTab] = useState("atendimento");
   const [selectedDoctor, setSelectedDoctor] = useState<string>("all");
   const [attendanceFormData, setAttendanceFormData] = useState<AttendanceFormData>(initialAttendanceForm);
   const [attendanceId, setAttendanceId] = useState<string | null>(null);
@@ -3038,7 +3038,7 @@ export default function ProntuarioPage() {
 
   const handleOpenAppointment = (appointment: Appointment) => {
     setSelectedAppointment(appointment);
-    setActiveTab("dados");
+    setActiveTab("atendimento");
     setAttendanceFormData(initialAttendanceForm);
     setAttendanceId(null);
     setDialogOpen(true);
