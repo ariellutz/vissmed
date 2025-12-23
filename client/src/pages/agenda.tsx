@@ -374,12 +374,12 @@ function AppointmentCard({
               </div>
             </div>
 
-            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
-              <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && "text-slate-400")}>
+            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' && "opacity-60")}>
+              <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' && "text-slate-400")}>
                 <CalendarIcon className="h-4 w-4" />
                 Status do Agendamento
               </Label>
-              {editData.paymentStatus === 'paid' ? (
+              {editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' ? (
                 <Input
                   value={STATUS_CONFIG[editData.status]?.label || ''}
                   readOnly
@@ -565,7 +565,7 @@ function AppointmentCard({
               />
             </div>
           </div>
-          {editData.paymentStatus === 'paid' ? (
+          {editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' ? (
             <DialogFooter className="px-6 py-4 border-t shrink-0">
               <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Fechar</Button>
             </DialogFooter>
@@ -4094,12 +4094,12 @@ _Clínica Vissmed_`;
                   </div>
                 </div>
 
-                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && "opacity-60")}>
-                  <Label className={cn("flex items-center gap-2", weekEditData.paymentStatus === 'paid' && "text-slate-400")}>
+                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && weekEditData.paymentType !== 'courtesy' && "opacity-60")}>
+                  <Label className={cn("flex items-center gap-2", weekEditData.paymentStatus === 'paid' && weekEditData.paymentType !== 'courtesy' && "text-slate-400")}>
                     <CalendarIcon className="h-4 w-4" />
                     Status do Agendamento
                   </Label>
-                  {weekEditData.paymentStatus === 'paid' ? (
+                  {weekEditData.paymentStatus === 'paid' && weekEditData.paymentType !== 'courtesy' ? (
                     <Input
                       value={STATUS_CONFIG[weekEditData.status]?.label || ''}
                       readOnly
@@ -4177,7 +4177,7 @@ _Clínica Vissmed_`;
                 </div>
               </div>
             )}
-            {weekEditData?.paymentStatus === 'paid' ? (
+            {weekEditData?.paymentStatus === 'paid' && weekEditData?.paymentType !== 'courtesy' ? (
               <DialogFooter className="px-6 py-4 border-t shrink-0">
                 <Button 
                   variant="outline" 
