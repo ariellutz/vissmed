@@ -3161,11 +3161,6 @@ export default function ProntuarioPage() {
         startTime: new Date().toISOString(),
       });
     }
-    
-    toast({
-      title: "Atendimento finalizado",
-      description: "O atendimento foi finalizado com sucesso.",
-    });
   };
 
   const groupedAppointments = useMemo(() => {
