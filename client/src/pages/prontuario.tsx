@@ -428,8 +428,7 @@ function HistoryTab({
 
   return (
     <>
-    <ScrollArea className="h-[500px]">
-      <div className="space-y-6 p-1">
+      <div className="space-y-6">
         <div>
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
@@ -520,8 +519,6 @@ function HistoryTab({
           )}
         </div>
       </div>
-
-    </ScrollArea>
 
     <Dialog open={noteModalOpen} onOpenChange={setNoteModalOpen}>
       <DialogContent className="sm:max-w-[500px]">
