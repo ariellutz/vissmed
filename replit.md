@@ -8,6 +8,22 @@ Vissmed is a medical clinic management platform built for Brazilian healthcare p
 
 Preferred communication style: Simple, everyday language.
 
+### Design Preferences
+- **Primary Brand Color**: #17a2b8 (teal), hover: #138496
+- **Buttons**: All buttons use `rounded-full` styling
+- **Status Badges**: Text-only without backgrounds or borders
+- **Dates**: Brazilian format (dd/MM/yyyy) with ptBR locale
+- **Modal Footers**: Buttons must fill the entire footer width using `flex-1` class
+  - Pattern: `<DialogFooter className="flex gap-3 sm:flex-row">` with `flex-1` on each button
+  - Same pattern for AlertDialogFooter
+- **Tab Layout**: Scrollable content with fixed footer using flex layout:
+  - Container: `flex flex-col h-full min-h-0`
+  - Content area: `flex-1 min-h-0 overflow-y-auto`
+  - Footer: `shrink-0 bg-white py-3 px-6 border-t`
+- **File Input**: Use custom button with Portuguese text instead of native input
+  - Button text: "Escolher Arquivo"
+  - Empty state: "Nenhum arquivo selecionado"
+
 ## System Architecture
 
 ### Frontend Architecture

@@ -1895,18 +1895,18 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="flex gap-3 sm:flex-row">
             <Button
               variant="outline"
               onClick={() => setUploadDialogOpen(false)}
-              className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleUpload}
               disabled={!selectedFile || !newDocName || uploadMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
               data-testid="btn-confirm-upload"
             >
               Enviar
@@ -1923,8 +1923,8 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
               Tem certeza que deseja excluir o documento "{documentToDelete?.name}"? Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50">
+          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+            <AlertDialogCancel className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50">
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
@@ -1935,7 +1935,7 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
                   setDocumentToDelete(null);
                 }
               }}
-              className="bg-red-500 hover:bg-red-600 text-white rounded-full"
+              className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-full"
               data-testid="btn-confirm-delete"
             >
               Excluir
