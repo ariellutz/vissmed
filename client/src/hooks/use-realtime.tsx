@@ -22,9 +22,9 @@ export function useRealtime() {
     socketRef.current = socket;
 
     const eventMappings: Record<string, string[]> = {
-      "appointments:created": ["/api/appointments"],
-      "appointments:updated": ["/api/appointments"],
-      "appointments:deleted": ["/api/appointments"],
+      "appointments:created": ["/api/appointments", "appointments"],
+      "appointments:updated": ["/api/appointments", "appointments"],
+      "appointments:deleted": ["/api/appointments", "appointments"],
       "team:created": ["/api/team"],
       "team:updated": ["/api/team"],
       "team:deleted": ["/api/team"],
