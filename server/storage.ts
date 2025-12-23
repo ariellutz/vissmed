@@ -53,7 +53,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   
   // Appointment methods
-  getAppointments(date?: string, doctor?: string, search?: string): Promise<Appointment[]>;
+  getAppointments(date?: string, doctor?: string, search?: string, clientId?: string): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
@@ -148,7 +148,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Appointment methods
-  async getAppointments(date?: string, doctor?: string, search?: string): Promise<Appointment[]> {
+  async getAppointments(date?: string, doctor?: string, search?: string, clientId?: string): Promise<Appointment[]> {
     let query = db.select().from(appointments);
     
     const conditions = [];
@@ -160,6 +160,9 @@ export class DatabaseStorage implements IStorage {
     }
     if (search) {
       conditions.push(ilike(appointments.patientName, `%${search}%`));
+    }
+    if (clientId) {
+      conditions.push(eq(appointments.clientId, clientId));
     }
     
     if (conditions.length > 0) {

@@ -355,16 +355,25 @@ function PatientDataTab({ client }: { client: Client | null }) {
 }
 
 function HistoryTab({ 
-  clientId, 
-  appointments 
+  clientId
 }: { 
   clientId: string | null;
-  appointments: Appointment[];
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [newNote, setNewNote] = useState({ type: 'general', title: '', content: '' });
+
+  const { data: patientAppointments = [] } = useQuery<Appointment[]>({
+    queryKey: ["/api/appointments", "client", clientId],
+    queryFn: async () => {
+      if (!clientId) return [];
+      const res = await fetch(`/api/appointments?clientId=${clientId}`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!clientId,
+  });
 
   const { data: notes = [] } = useQuery<PatientNote[]>({
     queryKey: ["/api/patient-notes", clientId],
@@ -407,8 +416,6 @@ function HistoryTab({
       content: newNote.content,
     });
   };
-
-  const patientAppointments = appointments.filter(a => a.clientId === clientId);
 
   if (!clientId) {
     return (
@@ -1785,7 +1792,6 @@ export default function ProntuarioPage() {
                 <TabsContent value="historico" className="m-0">
                   <HistoryTab
                     clientId={selectedAppointment?.clientId || null}
-                    appointments={appointments}
                   />
                 </TabsContent>
                 <TabsContent value="atendimento" className="m-0">
