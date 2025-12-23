@@ -430,7 +430,7 @@ function HistoryTab({
     <>
       <div className="space-y-6">
         <div>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between pb-3 border-b mb-3">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <CalendarIcon className="h-4 w-4" />
               Consultas Anteriores ({patientAppointments.length})
