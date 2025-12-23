@@ -852,9 +852,11 @@ function PatientDataTab({ client }: { client: Client | null }) {
 }
 
 function HistoryTab({ 
-  clientId
+  clientId,
+  client
 }: { 
   clientId: string | null;
+  client: Client | null;
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -927,6 +929,263 @@ function HistoryTab({
       title: newNote.title,
       content: newNote.content,
     });
+  };
+
+  // Calculate patient age from birthDate for history vital signs analysis
+  const historyPatientAge = useMemo(() => {
+    if (!client?.birthDate) return null;
+    const birth = new Date(client.birthDate);
+    const today = new Date();
+    let years = today.getFullYear() - birth.getFullYear();
+    let months = today.getMonth() - birth.getMonth();
+    if (months < 0 || (months === 0 && today.getDate() < birth.getDate())) {
+      years--;
+      months += 12;
+    }
+    if (today.getDate() < birth.getDate()) months--;
+    return { years, months, totalMonths: years * 12 + months };
+  }, [client?.birthDate]);
+
+  const getHistoryAgeGroup = (age: { years: number; months: number; totalMonths: number } | null) => {
+    if (!age) return 'adult';
+    if (age.years < 1) return 'infant';
+    if (age.years < 4) return 'toddler';
+    if (age.years < 6) return 'preschool';
+    if (age.years < 13) return 'school';
+    if (age.years < 18) return 'adolescent';
+    return 'adult';
+  };
+
+  const historyAgeGroup = getHistoryAgeGroup(historyPatientAge);
+
+  const historyVitalRanges = {
+    infant: { hr: { min: 100, max: 180, criticalLow: 80, criticalHigh: 200 }, bp: { systolicMin: 72, systolicMax: 104, diastolicMin: 37, diastolicMax: 56 }, label: 'Bebê (0-12 meses)' },
+    toddler: { hr: { min: 98, max: 140, criticalLow: 70, criticalHigh: 160 }, bp: { systolicMin: 86, systolicMax: 106, diastolicMin: 42, diastolicMax: 63 }, label: 'Criança (1-3 anos)' },
+    preschool: { hr: { min: 80, max: 120, criticalLow: 60, criticalHigh: 140 }, bp: { systolicMin: 89, systolicMax: 112, diastolicMin: 46, diastolicMax: 72 }, label: 'Pré-escolar (4-5 anos)' },
+    school: { hr: { min: 75, max: 118, criticalLow: 55, criticalHigh: 130 }, bp: { systolicMin: 97, systolicMax: 120, diastolicMin: 57, diastolicMax: 80 }, label: 'Escolar (6-12 anos)' },
+    adolescent: { hr: { min: 60, max: 100, criticalLow: 45, criticalHigh: 120 }, bp: { systolicMin: 110, systolicMax: 131, diastolicMin: 64, diastolicMax: 83 }, label: 'Adolescente (13-17 anos)' },
+    adult: { hr: { min: 60, max: 100, criticalLow: 40, criticalHigh: 150 }, bp: { systolicMin: 90, systolicMax: 120, diastolicMin: 60, diastolicMax: 80 }, label: 'Adulto (18+ anos)' }
+  };
+
+  const historyCurrentRanges = historyVitalRanges[historyAgeGroup as keyof typeof historyVitalRanges];
+
+  const historyVitalSignsAnalysis = useMemo(() => {
+    if (!selectedAttendanceRecord) return null;
+
+    type Status = 'normal' | 'attention' | 'critical' | 'missing';
+    type Assessment = { status: Status; label: string; description: string; score: number };
+
+    const results: {
+      bloodPressure: Assessment;
+      heartRate: Assessment;
+      temperature: Assessment;
+      oxygenSaturation: Assessment;
+      bmi: Assessment | null;
+      overallScore: number;
+      overallStatus: 'excellent' | 'good' | 'attention' | 'critical';
+      summary: string[];
+      hasData: boolean;
+      ageGroupLabel: string;
+    } = {
+      bloodPressure: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      heartRate: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      temperature: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      oxygenSaturation: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      bmi: null,
+      overallScore: 0,
+      overallStatus: 'good',
+      summary: [],
+      hasData: false,
+      ageGroupLabel: historyCurrentRanges.label,
+    };
+
+    let totalWeight = 0;
+    let weightedScore = 0;
+
+    // Blood Pressure Analysis
+    if (selectedAttendanceRecord.bloodPressure) {
+      const bpMatch = selectedAttendanceRecord.bloodPressure.match(/(\d+)\s*[\/x]\s*(\d+)/);
+      if (bpMatch) {
+        const systolic = parseInt(bpMatch[1]);
+        const diastolic = parseInt(bpMatch[2]);
+        results.hasData = true;
+        const { systolicMin, systolicMax, diastolicMin, diastolicMax } = historyCurrentRanges.bp;
+
+        if (historyAgeGroup === 'adult' && (systolic >= 180 || diastolic >= 120)) {
+          results.bloodPressure = { status: 'critical', label: 'Crise Hipertensiva', description: `${systolic}/${diastolic} mmHg - Requer atenção imediata`, score: 0 };
+          results.summary.push('Pressão arterial em nível de crise hipertensiva');
+        } else if (historyAgeGroup === 'adult' && (systolic >= 140 || diastolic >= 90)) {
+          results.bloodPressure = { status: 'critical', label: 'Hipertensão Estágio 2', description: `${systolic}/${diastolic} mmHg (muito elevada)`, score: 20 };
+          results.summary.push('Pressão arterial muito elevada');
+        } else if (systolic > systolicMax * 1.2 || diastolic > diastolicMax * 1.2) {
+          results.bloodPressure = { status: 'critical', label: 'Hipertensão Estágio 2', description: `${systolic}/${diastolic} mmHg (muito elevada)`, score: 20 };
+          results.summary.push('Pressão arterial muito elevada para a idade');
+        } else if (historyAgeGroup === 'adult' && (systolic >= 130 || diastolic >= 80)) {
+          results.bloodPressure = { status: 'attention', label: 'Hipertensão Estágio 1', description: `${systolic}/${diastolic} mmHg`, score: 50 };
+        } else if (systolic > systolicMax || diastolic > diastolicMax) {
+          results.bloodPressure = { status: 'attention', label: 'PA Elevada', description: `${systolic}/${diastolic} mmHg`, score: 60 };
+        } else if (systolic < systolicMin || diastolic < diastolicMin) {
+          results.bloodPressure = { status: 'attention', label: 'Hipotensão', description: `${systolic}/${diastolic} mmHg`, score: 60 };
+          results.summary.push('Pressão arterial abaixo do esperado para a idade');
+        } else {
+          results.bloodPressure = { status: 'normal', label: 'Normal', description: `${systolic}/${diastolic} mmHg`, score: 100 };
+        }
+        weightedScore += results.bloodPressure.score * 1.5;
+        totalWeight += 1.5;
+      }
+    }
+
+    // Heart Rate Analysis
+    if (selectedAttendanceRecord.heartRate) {
+      const hr = parseInt(selectedAttendanceRecord.heartRate.toString());
+      results.hasData = true;
+      const { min, max, criticalLow, criticalHigh } = historyCurrentRanges.hr;
+
+      if (hr < criticalLow || hr > criticalHigh) {
+        results.heartRate = { status: 'critical', label: hr < criticalLow ? 'Bradicardia Severa' : 'Taquicardia Severa', description: `${hr} bpm - Avaliação urgente`, score: 0 };
+        results.summary.push(hr < criticalLow ? 'Bradicardia severa para a idade' : 'Taquicardia severa para a idade');
+      } else if (hr < min) {
+        results.heartRate = { status: 'attention', label: 'Bradicardia', description: `${hr} bpm (ref: ${min}-${max})`, score: 70 };
+        results.summary.push('Bradicardia persistente');
+      } else if (hr > max) {
+        results.heartRate = { status: 'attention', label: 'Taquicardia', description: `${hr} bpm (ref: ${min}-${max})`, score: 70 };
+        results.summary.push('Taquicardia persistente');
+      } else {
+        results.heartRate = { status: 'normal', label: 'Normal', description: `${hr} bpm (ref: ${min}-${max})`, score: 100 };
+      }
+      weightedScore += results.heartRate.score * 1.0;
+      totalWeight += 1.0;
+    }
+
+    // Temperature Analysis
+    if (selectedAttendanceRecord.temperature) {
+      const temp = parseFloat(selectedAttendanceRecord.temperature.toString());
+      results.hasData = true;
+
+      if (temp < 35) {
+        results.temperature = { status: 'critical', label: 'Hipotermia', description: `${temp}°C - Avaliação urgente`, score: 0 };
+        results.summary.push('Hipotermia identificada');
+      } else if (temp >= 39) {
+        results.temperature = { status: 'critical', label: `Febre Muito Alta (${temp}°C)`, description: 'Risco elevado', score: 10 };
+        results.summary.push('Febre muito alta - risco elevado');
+      } else if (temp >= 38.5) {
+        results.temperature = { status: 'critical', label: `Febre Alta (${temp}°C)`, description: 'Sugestivo de processo infeccioso', score: 25 };
+        results.summary.push('Febre alta sugestiva de processo infeccioso');
+      } else if (temp >= 38) {
+        results.temperature = { status: 'attention', label: `Febre (${temp}°C)`, description: 'Febre moderada', score: 50 };
+        results.summary.push('Febre moderada');
+      } else if (temp > 37.5) {
+        results.temperature = { status: 'attention', label: 'Febrícula', description: `${temp}°C - Estado febril leve`, score: 75 };
+      } else if (temp >= 36.0) {
+        results.temperature = { status: 'normal', label: 'Normal', description: `${temp}°C (36.0-37.5)`, score: 100 };
+      } else if (temp >= 35.5) {
+        results.temperature = { status: 'normal', label: 'Limítrofe Baixa', description: `${temp}°C - Levemente abaixo`, score: 90 };
+      } else {
+        results.temperature = { status: 'attention', label: 'Abaixo do Normal', description: `${temp}°C`, score: 70 };
+      }
+      weightedScore += results.temperature.score * 1.2;
+      totalWeight += 1.2;
+    }
+
+    // Oxygen Saturation Analysis
+    if (selectedAttendanceRecord.oxygenSaturation) {
+      const spo2 = parseInt(selectedAttendanceRecord.oxygenSaturation.toString());
+      results.hasData = true;
+
+      if (spo2 < 90) {
+        results.oxygenSaturation = { status: 'critical', label: 'Hipóxia Severa', description: `${spo2}% - Requer oxigenioterapia imediata`, score: 0 };
+        results.summary.push('Hipóxia severa - saturação crítica');
+      } else if (spo2 < 92) {
+        results.oxygenSaturation = { status: 'critical', label: 'Hipoxemia Moderada', description: `${spo2}% - Avaliar oxigenioterapia`, score: 30 };
+        results.summary.push('Hipoxemia moderada - avaliar oxigenioterapia');
+      } else if (spo2 < 95) {
+        results.oxygenSaturation = { status: 'attention', label: 'Hipoxemia Leve', description: `${spo2}% - Saturação abaixo do ideal`, score: 60 };
+        results.summary.push('Saturação de oxigênio abaixo do ideal');
+      } else {
+        results.oxygenSaturation = { status: 'normal', label: 'Normal', description: `${spo2}% (≥95%)`, score: 100 };
+      }
+      weightedScore += results.oxygenSaturation.score * 1.3;
+      totalWeight += 1.3;
+    }
+
+    // BMI Calculation
+    if (selectedAttendanceRecord.weight && selectedAttendanceRecord.height) {
+      const weight = parseFloat(selectedAttendanceRecord.weight.toString());
+      const height = parseFloat(selectedAttendanceRecord.height.toString()) / 100;
+      if (height > 0) {
+        const bmi = weight / (height * height);
+        results.hasData = true;
+
+        if (historyAgeGroup !== 'adult') {
+          if (bmi < 14) {
+            results.bmi = { status: 'attention', label: 'Baixo Peso', description: `IMC: ${bmi.toFixed(1)} kg/m² (pediátrico)`, score: 60 };
+          } else if (bmi <= 24) {
+            results.bmi = { status: 'normal', label: 'Peso Adequado', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 100 };
+          } else if (bmi <= 28) {
+            results.bmi = { status: 'attention', label: 'Sobrepeso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else {
+            results.bmi = { status: 'attention', label: 'Obesidade', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 50 };
+          }
+        } else {
+          if (bmi < 16) {
+            results.bmi = { status: 'critical', label: 'Magreza Grau III', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 30 };
+          } else if (bmi < 18.5) {
+            results.bmi = { status: 'attention', label: 'Abaixo do Peso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else if (bmi >= 24 && bmi < 25) {
+            results.bmi = { status: 'normal', label: 'Normal – Limítrofe', description: `IMC: ${bmi.toFixed(1)} kg/m² (próximo ao sobrepeso)`, score: 90 };
+          } else if (bmi < 25) {
+            results.bmi = { status: 'normal', label: 'Peso Normal', description: `IMC: ${bmi.toFixed(1)} kg/m² (18.5-24.9)`, score: 100 };
+          } else if (bmi < 30) {
+            results.bmi = { status: 'attention', label: 'Sobrepeso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else if (bmi < 35) {
+            results.bmi = { status: 'attention', label: 'Obesidade Grau I', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 55 };
+          } else if (bmi < 40) {
+            results.bmi = { status: 'attention', label: 'Obesidade Grau II', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 40 };
+          } else {
+            results.bmi = { status: 'critical', label: 'Obesidade Mórbida', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 25 };
+          }
+        }
+        weightedScore += results.bmi.score * 0.8;
+        totalWeight += 0.8;
+      }
+    }
+
+    // Calculate Overall Score
+    if (totalWeight > 0) {
+      results.overallScore = Math.round(weightedScore / totalWeight);
+      const hasCritical = [results.bloodPressure, results.heartRate, results.temperature, results.oxygenSaturation, results.bmi]
+        .some(r => r?.status === 'critical');
+      const hasAttention = [results.bloodPressure, results.heartRate, results.temperature, results.oxygenSaturation, results.bmi]
+        .some(r => r?.status === 'attention');
+
+      if (hasCritical) {
+        results.overallStatus = 'critical';
+      } else if (results.overallScore >= 90 && !hasAttention) {
+        results.overallStatus = 'excellent';
+      } else if (results.overallScore >= 70) {
+        results.overallStatus = 'good';
+      } else {
+        results.overallStatus = 'attention';
+      }
+    }
+
+    return results;
+  }, [selectedAttendanceRecord, historyCurrentRanges, historyAgeGroup]);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'normal': return 'text-emerald-600 bg-emerald-50';
+      case 'attention': return 'text-amber-600 bg-amber-50';
+      case 'critical': return 'text-red-600 bg-red-50';
+      default: return 'text-slate-400 bg-slate-50';
+    }
+  };
+
+  const getHealthBarColor = (score: number, status: string) => {
+    if (status === 'critical') return 'bg-gradient-to-r from-red-500 to-red-600';
+    if (score >= 90) return 'bg-gradient-to-r from-emerald-400 to-emerald-500';
+    if (score >= 70) return 'bg-gradient-to-r from-[#17a2b8] to-[#138496]';
+    return 'bg-gradient-to-r from-amber-400 to-amber-500';
   };
 
   if (!clientId) {
@@ -1123,8 +1382,8 @@ function HistoryTab({
       </Dialog>
 
       <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
-        <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col">
+          <DialogHeader className="shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <History className="h-5 w-5 text-[#17a2b8]" />
               Detalhes do Atendimento
@@ -1138,136 +1397,252 @@ function HistoryTab({
             </DialogDescription>
           </DialogHeader>
           
-          {selectedHistoryAppointment && (
-            <div className="space-y-4 py-4">
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                <div>
-                  <p className="text-sm font-medium text-slate-700">{selectedHistoryAppointment.doctor}</p>
-                  <p className="text-xs text-slate-500">{selectedHistoryAppointment.specialty}</p>
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            {selectedHistoryAppointment && (
+              <div className="space-y-4 py-4">
+                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                  <div>
+                    <p className="text-sm font-medium text-slate-700">{selectedHistoryAppointment.doctor}</p>
+                    <p className="text-xs text-slate-500">{selectedHistoryAppointment.specialty}</p>
+                  </div>
+                  <span className={cn(
+                    "text-xs font-medium",
+                    STATUS_CONFIG[selectedHistoryAppointment.status as AppointmentStatus]?.color || "text-slate-500"
+                  )}>
+                    {STATUS_CONFIG[selectedHistoryAppointment.status as AppointmentStatus]?.label || selectedHistoryAppointment.status}
+                  </span>
                 </div>
-                <span className={cn(
-                  "text-xs font-medium",
-                  STATUS_CONFIG[selectedHistoryAppointment.status as AppointmentStatus]?.color || "text-slate-500"
-                )}>
-                  {STATUS_CONFIG[selectedHistoryAppointment.status as AppointmentStatus]?.label || selectedHistoryAppointment.status}
-                </span>
-              </div>
 
-              {selectedAttendanceRecord ? (
-                <div className="space-y-4">
-                  {(selectedAttendanceRecord.bloodPressure || selectedAttendanceRecord.heartRate || selectedAttendanceRecord.temperature || selectedAttendanceRecord.weight || selectedAttendanceRecord.height || selectedAttendanceRecord.oxygenSaturation) && (
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                        <Activity className="h-4 w-4" />
-                        Sinais Vitais
-                      </h4>
-                      <div className="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl text-sm">
-                        {selectedAttendanceRecord.bloodPressure && (
-                          <div>
-                            <span className="text-slate-500 text-xs">PA:</span>
-                            <p className="font-medium">{selectedAttendanceRecord.bloodPressure}</p>
-                          </div>
-                        )}
-                        {selectedAttendanceRecord.heartRate && (
-                          <div>
-                            <span className="text-slate-500 text-xs">FC:</span>
-                            <p className="font-medium">{selectedAttendanceRecord.heartRate} bpm</p>
-                          </div>
-                        )}
-                        {selectedAttendanceRecord.temperature && (
-                          <div>
-                            <span className="text-slate-500 text-xs">Temp:</span>
-                            <p className="font-medium">{selectedAttendanceRecord.temperature}°C</p>
-                          </div>
-                        )}
-                        {selectedAttendanceRecord.weight && (
-                          <div>
-                            <span className="text-slate-500 text-xs">Peso:</span>
-                            <p className="font-medium">{selectedAttendanceRecord.weight} kg</p>
-                          </div>
-                        )}
-                        {selectedAttendanceRecord.height && (
-                          <div>
-                            <span className="text-slate-500 text-xs">Altura:</span>
-                            <p className="font-medium">{selectedAttendanceRecord.height} cm</p>
-                          </div>
-                        )}
-                        {selectedAttendanceRecord.oxygenSaturation && (
-                          <div>
-                            <span className="text-slate-500 text-xs">SpO2:</span>
-                            <p className="font-medium">{selectedAttendanceRecord.oxygenSaturation}%</p>
-                          </div>
-                        )}
+                {selectedAttendanceRecord ? (
+                  <div className="space-y-4">
+                    {(selectedAttendanceRecord.bloodPressure || selectedAttendanceRecord.heartRate || selectedAttendanceRecord.temperature || selectedAttendanceRecord.weight || selectedAttendanceRecord.height || selectedAttendanceRecord.oxygenSaturation) && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                          <Activity className="h-4 w-4" />
+                          Sinais Vitais
+                        </h4>
+                        <div className="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl text-sm">
+                          {selectedAttendanceRecord.bloodPressure && (
+                            <div>
+                              <span className="text-slate-500 text-xs">PA:</span>
+                              <p className="font-medium">{selectedAttendanceRecord.bloodPressure}</p>
+                            </div>
+                          )}
+                          {selectedAttendanceRecord.heartRate && (
+                            <div>
+                              <span className="text-slate-500 text-xs">FC:</span>
+                              <p className="font-medium">{selectedAttendanceRecord.heartRate} bpm</p>
+                            </div>
+                          )}
+                          {selectedAttendanceRecord.temperature && (
+                            <div>
+                              <span className="text-slate-500 text-xs">Temp:</span>
+                              <p className="font-medium">{selectedAttendanceRecord.temperature}°C</p>
+                            </div>
+                          )}
+                          {selectedAttendanceRecord.weight && (
+                            <div>
+                              <span className="text-slate-500 text-xs">Peso:</span>
+                              <p className="font-medium">{selectedAttendanceRecord.weight} kg</p>
+                            </div>
+                          )}
+                          {selectedAttendanceRecord.height && (
+                            <div>
+                              <span className="text-slate-500 text-xs">Altura:</span>
+                              <p className="font-medium">{selectedAttendanceRecord.height} cm</p>
+                            </div>
+                          )}
+                          {selectedAttendanceRecord.oxygenSaturation && (
+                            <div>
+                              <span className="text-slate-500 text-xs">SpO2:</span>
+                              <p className="font-medium">{selectedAttendanceRecord.oxygenSaturation}%</p>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {selectedAttendanceRecord.mainComplaint && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Queixa Principal</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl">{selectedAttendanceRecord.mainComplaint}</p>
-                    </div>
-                  )}
+                    {historyVitalSignsAnalysis && historyVitalSignsAnalysis.hasData && (
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <h5 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                              <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                              Avaliação dos Sinais Vitais
+                            </h5>
+                            <p className="text-[10px] text-slate-500 mt-0.5 ml-6">
+                              Parâmetros: {historyVitalSignsAnalysis.ageGroupLabel}
+                            </p>
+                          </div>
+                          <span className={cn(
+                            "text-xs font-medium px-2 py-1 rounded-full",
+                            historyVitalSignsAnalysis.overallStatus === 'critical' && "bg-red-100 text-red-700",
+                            historyVitalSignsAnalysis.overallStatus === 'attention' && "bg-amber-100 text-amber-700",
+                            historyVitalSignsAnalysis.overallStatus === 'good' && "bg-[#17a2b8]/10 text-[#17a2b8]",
+                            historyVitalSignsAnalysis.overallStatus === 'excellent' && "bg-emerald-100 text-emerald-700",
+                          )}>
+                            {historyVitalSignsAnalysis.overallStatus === 'critical' && 'Atenção Imediata / Risco Elevado'}
+                            {historyVitalSignsAnalysis.overallStatus === 'attention' && 'Requer Avaliação'}
+                            {historyVitalSignsAnalysis.overallStatus === 'good' && 'Bom Estado'}
+                            {historyVitalSignsAnalysis.overallStatus === 'excellent' && 'Excelente'}
+                          </span>
+                        </div>
 
-                  {selectedAttendanceRecord.historyPresentIllness && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">História da Doença Atual</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.historyPresentIllness}</p>
-                    </div>
-                  )}
+                        <div className="mb-4">
+                          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>Score Geral <span className="text-[10px] opacity-70">(indicador interno)</span></span>
+                            <span className="font-medium">{historyVitalSignsAnalysis.overallScore}%</span>
+                          </div>
+                          <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div
+                              className={cn("h-full rounded-full transition-all", getHealthBarColor(historyVitalSignsAnalysis.overallScore, historyVitalSignsAnalysis.overallStatus))}
+                              style={{ width: `${historyVitalSignsAnalysis.overallScore}%` }}
+                            />
+                          </div>
+                        </div>
 
-                  {selectedAttendanceRecord.physicalExamination && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Exame Físico</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.physicalExamination}</p>
-                    </div>
-                  )}
+                        <div className="grid grid-cols-2 gap-2 mb-3">
+                          {historyVitalSignsAnalysis.bloodPressure.status !== 'missing' && (
+                            <div className={cn("p-2 rounded-lg text-xs", getStatusColor(historyVitalSignsAnalysis.bloodPressure.status))}>
+                              <div className="flex items-center gap-1 font-medium">
+                                <Heart className="h-3 w-3" />
+                                PA: {historyVitalSignsAnalysis.bloodPressure.label}
+                              </div>
+                              <p className="text-[10px] opacity-80 mt-0.5">{historyVitalSignsAnalysis.bloodPressure.description}</p>
+                            </div>
+                          )}
+                          {historyVitalSignsAnalysis.heartRate.status !== 'missing' && (
+                            <div className={cn("p-2 rounded-lg text-xs", getStatusColor(historyVitalSignsAnalysis.heartRate.status))}>
+                              <div className="flex items-center gap-1 font-medium">
+                                <Activity className="h-3 w-3" />
+                                FC: {historyVitalSignsAnalysis.heartRate.label}
+                              </div>
+                              <p className="text-[10px] opacity-80 mt-0.5">{historyVitalSignsAnalysis.heartRate.description}</p>
+                            </div>
+                          )}
+                          {historyVitalSignsAnalysis.temperature.status !== 'missing' && (
+                            <div className={cn("p-2 rounded-lg text-xs", getStatusColor(historyVitalSignsAnalysis.temperature.status))}>
+                              <div className="flex items-center gap-1 font-medium">
+                                <Thermometer className="h-3 w-3" />
+                                Temp: {historyVitalSignsAnalysis.temperature.label}
+                              </div>
+                              <p className="text-[10px] opacity-80 mt-0.5">{historyVitalSignsAnalysis.temperature.description}</p>
+                            </div>
+                          )}
+                          {historyVitalSignsAnalysis.oxygenSaturation.status !== 'missing' && (
+                            <div className={cn("p-2 rounded-lg text-xs", getStatusColor(historyVitalSignsAnalysis.oxygenSaturation.status))}>
+                              <div className="flex items-center gap-1 font-medium">
+                                <Droplets className="h-3 w-3" />
+                                SpO2: {historyVitalSignsAnalysis.oxygenSaturation.label}
+                              </div>
+                              <p className="text-[10px] opacity-80 mt-0.5">{historyVitalSignsAnalysis.oxygenSaturation.description}</p>
+                            </div>
+                          )}
+                          {historyVitalSignsAnalysis.bmi && (
+                            <div className={cn("p-2 rounded-lg text-xs col-span-2", getStatusColor(historyVitalSignsAnalysis.bmi.status))}>
+                              <div className="flex items-center gap-1 font-medium">
+                                <Scale className="h-3 w-3" />
+                                Estado Nutricional: {historyVitalSignsAnalysis.bmi.label}
+                              </div>
+                              <p className="text-[10px] opacity-80 mt-0.5">{historyVitalSignsAnalysis.bmi.description}</p>
+                            </div>
+                          )}
+                        </div>
 
-                  {selectedAttendanceRecord.diagnosis && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Diagnóstico</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.diagnosis}</p>
-                    </div>
-                  )}
+                        {historyVitalSignsAnalysis.summary.length > 0 && (
+                          <div className={cn(
+                            "p-2 rounded-lg text-xs mb-3",
+                            historyVitalSignsAnalysis.overallStatus === 'critical' ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"
+                          )}>
+                            <div className="flex items-start gap-1">
+                              <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" />
+                              <div>
+                                <p className="font-medium">Pontos de Atenção:</p>
+                                <ul className="mt-1 space-y-0.5">
+                                  {historyVitalSignsAnalysis.summary.slice(0, 3).map((item, idx) => (
+                                    <li key={idx}>• {item}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                        )}
 
-                  {selectedAttendanceRecord.treatmentPlan && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Plano de Tratamento</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.treatmentPlan}</p>
-                    </div>
-                  )}
+                        <div className="p-2 rounded-lg bg-slate-100 text-[10px] text-slate-500 italic">
+                          <AlertCircle className="h-3 w-3 inline-block mr-1" />
+                          Ferramenta de apoio clínico com parâmetros ajustados por faixa etária (PALS). 
+                          Não substitui o julgamento médico profissional ou protocolos de emergência.
+                        </div>
+                      </div>
+                    )}
 
-                  {selectedAttendanceRecord.prescriptions && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Prescrições</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.prescriptions}</p>
-                    </div>
-                  )}
+                    {selectedAttendanceRecord.mainComplaint && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Queixa Principal</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl">{selectedAttendanceRecord.mainComplaint}</p>
+                      </div>
+                    )}
 
-                  {selectedAttendanceRecord.examRequests && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Exames Solicitados</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.examRequests}</p>
-                    </div>
-                  )}
+                    {selectedAttendanceRecord.historyPresentIllness && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">História da Doença Atual</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.historyPresentIllness}</p>
+                      </div>
+                    )}
 
-                  {selectedAttendanceRecord.observations && (
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-slate-700">Observações</h4>
-                      <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.observations}</p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-slate-400">
-                  <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">Nenhum registro de atendimento encontrado</p>
-                </div>
-              )}
-            </div>
-          )}
+                    {selectedAttendanceRecord.physicalExamination && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Exame Físico</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.physicalExamination}</p>
+                      </div>
+                    )}
 
-          <DialogFooter className="flex gap-3 sm:flex-row">
+                    {selectedAttendanceRecord.diagnosis && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Diagnóstico</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.diagnosis}</p>
+                      </div>
+                    )}
+
+                    {selectedAttendanceRecord.treatmentPlan && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Plano de Tratamento</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.treatmentPlan}</p>
+                      </div>
+                    )}
+
+                    {selectedAttendanceRecord.prescriptions && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Prescrições</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.prescriptions}</p>
+                      </div>
+                    )}
+
+                    {selectedAttendanceRecord.examRequests && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Exames Solicitados</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.examRequests}</p>
+                      </div>
+                    )}
+
+                    {selectedAttendanceRecord.observations && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700">Observações</h4>
+                        <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.observations}</p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-slate-400">
+                    <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                    <p className="text-sm">Nenhum registro de atendimento encontrado</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="shrink-0 flex gap-3 sm:flex-row border-t pt-4">
             <Button
               variant="outline"
               onClick={() => setHistoryModalOpen(false)}
@@ -3094,6 +3469,7 @@ export default function ProntuarioPage() {
                 <TabsContent value="historico" className="m-0 h-full flex flex-col overflow-hidden min-h-0">
                   <HistoryTab
                     clientId={selectedAppointment?.clientId || null}
+                    client={selectedClient || null}
                   />
                 </TabsContent>
                 <TabsContent value="atendimento" className="m-0 h-full overflow-y-auto px-6 py-4">
