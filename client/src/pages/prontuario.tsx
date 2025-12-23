@@ -1728,6 +1728,9 @@ function AttendanceTab({
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach(track => track.stop());
+        
+        const currentDuration = recordingDuration;
+        processAudioWithAI(blob, currentDuration);
       };
       
       mediaRecorder.start();
@@ -1742,7 +1745,7 @@ function AttendanceTab({
     }
   };
   
-  const stopRecording = () => {
+  const stopRecording = async () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
     }
@@ -1751,6 +1754,38 @@ function AttendanceTab({
       timerIntervalRef.current = null;
     }
     setIsRecording(false);
+  };
+  
+  const processAudioWithAI = async (blob: Blob, duration: number) => {
+    setIsProcessingAI(true);
+    try {
+      const formData = new FormData();
+      formData.append('audio', blob, 'recording.webm');
+      if (appointment.clientId) {
+        formData.append('clientId', appointment.clientId);
+      }
+      formData.append('appointmentId', appointment.id);
+      formData.append('duration', duration.toString());
+      
+      const response = await fetch('/api/consultation-recordings/transcribe-audio', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Falha ao processar áudio');
+      }
+      
+      const result: ConsultationRecording = await response.json();
+      setTranscriptionText(result.transcription || '');
+      setAiResults(result);
+      toast({ title: "Sucesso", description: "Transcrição e análise concluídas!" });
+    } catch (error) {
+      console.error('Error processing audio:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao processar o áudio." });
+    } finally {
+      setIsProcessingAI(false);
+    }
   };
   
   const resetRecording = () => {
@@ -2794,7 +2829,7 @@ function AttendanceTab({
                     </div>
                   )}
                   
-                  {!isRecording && audioUrl && (
+                  {!isRecording && audioUrl && !isProcessingAI && (
                     <div className="space-y-3">
                       <audio 
                         controls 
@@ -2806,61 +2841,49 @@ function AttendanceTab({
                         <span className="text-sm text-slate-500">
                           Duração: {formatDuration(recordingDuration)}
                         </span>
-                        <Button
-                          onClick={resetRecording}
-                          variant="outline"
-                          size="sm"
-                          className="rounded-full"
-                          data-testid="btn-record-again"
-                        >
-                          <Mic className="h-4 w-4 mr-2" />
-                          Gravar Novamente
-                        </Button>
+                        {!aiResults && (
+                          <Button
+                            onClick={() => {
+                              resetRecording();
+                              setTranscriptionText('');
+                              setAiResults(null);
+                            }}
+                            variant="outline"
+                            size="sm"
+                            className="rounded-full"
+                            data-testid="btn-record-again"
+                          >
+                            <Mic className="h-4 w-4 mr-2" />
+                            Gravar Novamente
+                          </Button>
+                        )}
                       </div>
                     </div>
                   )}
+                  
+                  {isProcessingAI && (
+                    <div className="flex flex-col items-center justify-center py-8 space-y-4">
+                      <Loader2 className="h-8 w-8 text-[#17a2b8] animate-spin" />
+                      <span className="text-sm font-medium text-slate-600">
+                        Transcrevendo e analisando com IA...
+                      </span>
+                      <span className="text-xs text-slate-400">
+                        Isso pode levar alguns segundos
+                      </span>
+                    </div>
+                  )}
                 </div>
-                
-                {audioUrl && (
-                  <p className="text-xs text-slate-500 bg-amber-50 border border-amber-200 rounded-lg p-2">
-                    Após gravar, digite a transcrição do áudio no campo abaixo para processamento com IA.
-                  </p>
-                )}
               </div>
               
-              <div className="border-t pt-4">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Transcrição da Consulta</Label>
-                  <Textarea
-                    placeholder="Digite ou cole a transcrição da consulta médica aqui..."
-                    value={transcriptionText}
-                    onChange={(e) => setTranscriptionText(e.target.value)}
-                    disabled={isProcessingAI}
-                    className="min-h-[150px] rounded-xl"
-                    data-testid="textarea-transcription"
-                  />
+              {transcriptionText && !isProcessingAI && (
+                <div className="border-t pt-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Transcrição da Consulta</Label>
+                    <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 max-h-[200px] overflow-y-auto">
+                      {transcriptionText}
+                    </div>
+                  </div>
                 </div>
-              </div>
-
-              {!aiResults && (
-                <Button
-                  onClick={handleProcessWithAI}
-                  disabled={isProcessingAI || !transcriptionText.trim()}
-                  className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-                  data-testid="btn-processar-ia"
-                >
-                  {isProcessingAI ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Processando...
-                    </>
-                  ) : (
-                    <>
-                      <Brain className="h-4 w-4 mr-2" />
-                      Processar com IA
-                    </>
-                  )}
-                </Button>
               )}
 
               {aiResults && (

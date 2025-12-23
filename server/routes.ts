@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
+import multer from "multer";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -858,6 +859,9 @@ export async function registerRoutes(
 
   // Consultation Recording Routes
   
+  // Configure multer for audio file uploads
+  const audioUpload = multer({ storage: multer.memoryStorage() });
+  
   // POST /api/consultation-recordings - Create a new recording
   app.post("/api/consultation-recordings", async (req, res) => {
     try {
@@ -871,6 +875,104 @@ export async function registerRoutes(
       }
       console.error("Error creating consultation recording:", error);
       res.status(500).json({ error: "Erro ao criar gravação de consulta" });
+    }
+  });
+
+  // POST /api/consultation-recordings/transcribe-audio - Upload audio, transcribe, and analyze with AI
+  app.post("/api/consultation-recordings/transcribe-audio", audioUpload.single('audio'), async (req, res) => {
+    try {
+      const audioFile = req.file;
+      if (!audioFile) {
+        return res.status(400).json({ error: "Arquivo de áudio é obrigatório" });
+      }
+
+      const { clientId, appointmentId, duration } = req.body;
+
+      const audioBase64 = audioFile.buffer.toString('base64');
+      const mimeType = audioFile.mimetype || 'audio/webm';
+
+      const recording = await storage.createConsultationRecording({
+        clientId: clientId || null,
+        appointmentId: appointmentId || null,
+        audioUrl: `data:${mimeType};base64,${audioBase64}`,
+        audioDuration: duration ? parseInt(duration) : null,
+        status: 'processing',
+      });
+
+      const transcriptionResponse = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{
+          role: "user",
+          parts: [
+            { inlineData: { mimeType, data: audioBase64 } },
+            { text: "Transcreva este áudio de consulta médica em português brasileiro. Retorne apenas a transcrição sem comentários adicionais." }
+          ]
+        }]
+      });
+
+      const transcriptionText = transcriptionResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      
+      if (!transcriptionText.trim()) {
+        await storage.updateConsultationRecording(recording.id, { status: 'error' });
+        return res.status(500).json({ error: "Não foi possível transcrever o áudio" });
+      }
+
+      const analysisPrompt = `Você é um assistente médico especializado em análise de consultas. Analise a seguinte transcrição de uma consulta médica e forneça uma análise estruturada.
+
+Transcrição da consulta:
+${transcriptionText}
+
+Por favor, forneça sua análise no seguinte formato JSON:
+{
+  "ai_summary": "Um resumo conciso da consulta em 2-3 parágrafos",
+  "main_complaint": "A queixa principal do paciente",
+  "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
+  "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
+  "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados"
+}
+
+Responda APENAS com o JSON, sem texto adicional.`;
+
+      const analysisResponse = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: analysisPrompt }] }],
+      });
+
+      const analysisText = analysisResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      
+      let analysisData;
+      try {
+        const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          analysisData = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error("No JSON found in response");
+        }
+      } catch (parseError) {
+        console.error("Error parsing AI response:", parseError);
+        const updatedRecording = await storage.updateConsultationRecording(recording.id, {
+          transcription: transcriptionText,
+          status: 'completed',
+        });
+        emitUpdate('recordings:updated');
+        return res.json(updatedRecording);
+      }
+
+      const updatedRecording = await storage.updateConsultationRecording(recording.id, {
+        transcription: transcriptionText,
+        aiSummary: analysisData.ai_summary || null,
+        mainComplaint: analysisData.main_complaint || null,
+        symptoms: analysisData.symptoms || null,
+        suggestedDiagnosis: analysisData.suggested_diagnosis || null,
+        suggestedTreatment: analysisData.suggested_treatment || null,
+        status: 'completed',
+      });
+
+      emitUpdate('recordings:updated');
+      res.status(201).json(updatedRecording);
+    } catch (error) {
+      console.error("Error processing audio transcription:", error);
+      res.status(500).json({ error: "Erro ao processar transcrição de áudio" });
     }
   });
 
