@@ -1408,6 +1408,196 @@ function AttendanceTab({
   const isInProgress = appointment.status === 'in-progress';
   const isCompleted = appointment.status === 'completed';
 
+  // Vital Signs Assessment based on clinical reference ranges
+  const analyzeVitalSigns = useMemo(() => {
+    type Status = 'normal' | 'attention' | 'critical' | 'missing';
+    type Assessment = { status: Status; label: string; description: string; score: number };
+    
+    const results: {
+      bloodPressure: Assessment;
+      heartRate: Assessment;
+      temperature: Assessment;
+      oxygenSaturation: Assessment;
+      bmi: Assessment | null;
+      overallScore: number;
+      overallStatus: 'excellent' | 'good' | 'attention' | 'critical';
+      summary: string[];
+      hasData: boolean;
+    } = {
+      bloodPressure: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      heartRate: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      temperature: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      oxygenSaturation: { status: 'missing', label: 'Não informado', description: '', score: 0 },
+      bmi: null,
+      overallScore: 0,
+      overallStatus: 'good',
+      summary: [],
+      hasData: false,
+    };
+
+    let totalWeight = 0;
+    let weightedScore = 0;
+
+    // Blood Pressure Analysis (Weight: 1.5)
+    if (formData.bloodPressure) {
+      const bpMatch = formData.bloodPressure.match(/(\d+)\s*[\/x]\s*(\d+)/);
+      if (bpMatch) {
+        const systolic = parseInt(bpMatch[1]);
+        const diastolic = parseInt(bpMatch[2]);
+        results.hasData = true;
+
+        if (systolic >= 180 || diastolic >= 120) {
+          results.bloodPressure = { status: 'critical', label: 'Crise Hipertensiva', description: `${systolic}/${diastolic} mmHg - Requer atenção imediata`, score: 0 };
+          results.summary.push('Pressão arterial em nível de crise hipertensiva');
+        } else if (systolic >= 140 || diastolic >= 90) {
+          results.bloodPressure = { status: 'attention', label: 'Hipertensão Estágio 2', description: `${systolic}/${diastolic} mmHg`, score: 40 };
+          results.summary.push('Hipertensão estágio 2 identificada');
+        } else if (systolic >= 130 || diastolic >= 80) {
+          results.bloodPressure = { status: 'attention', label: 'Hipertensão Estágio 1', description: `${systolic}/${diastolic} mmHg`, score: 60 };
+        } else if (systolic >= 120 && diastolic < 80) {
+          results.bloodPressure = { status: 'attention', label: 'Elevada', description: `${systolic}/${diastolic} mmHg`, score: 80 };
+        } else if (systolic >= 90 && diastolic >= 60) {
+          results.bloodPressure = { status: 'normal', label: 'Normal', description: `${systolic}/${diastolic} mmHg`, score: 100 };
+        } else {
+          results.bloodPressure = { status: 'attention', label: 'Hipotensão', description: `${systolic}/${diastolic} mmHg`, score: 60 };
+          results.summary.push('Pressão arterial baixa identificada');
+        }
+        weightedScore += results.bloodPressure.score * 1.5;
+        totalWeight += 1.5;
+      }
+    }
+
+    // Heart Rate Analysis (Weight: 1.0)
+    if (formData.heartRate) {
+      const hr = parseInt(formData.heartRate);
+      results.hasData = true;
+
+      if (hr < 40 || hr > 150) {
+        results.heartRate = { status: 'critical', label: hr < 40 ? 'Bradicardia Severa' : 'Taquicardia Severa', description: `${hr} bpm - Avaliação urgente`, score: 0 };
+        results.summary.push(hr < 40 ? 'Bradicardia severa' : 'Taquicardia severa');
+      } else if (hr < 60) {
+        results.heartRate = { status: 'attention', label: 'Bradicardia', description: `${hr} bpm`, score: 70 };
+      } else if (hr > 100) {
+        results.heartRate = { status: 'attention', label: 'Taquicardia', description: `${hr} bpm`, score: 70 };
+      } else {
+        results.heartRate = { status: 'normal', label: 'Normal', description: `${hr} bpm (60-100)`, score: 100 };
+      }
+      weightedScore += results.heartRate.score * 1.0;
+      totalWeight += 1.0;
+    }
+
+    // Temperature Analysis (Weight: 1.2)
+    if (formData.temperature) {
+      const temp = parseFloat(formData.temperature);
+      results.hasData = true;
+
+      if (temp < 35) {
+        results.temperature = { status: 'critical', label: 'Hipotermia', description: `${temp}°C - Avaliação urgente`, score: 0 };
+        results.summary.push('Hipotermia identificada');
+      } else if (temp > 39) {
+        results.temperature = { status: 'critical', label: 'Febre Alta', description: `${temp}°C`, score: 20 };
+        results.summary.push('Febre alta');
+      } else if (temp > 38) {
+        results.temperature = { status: 'attention', label: 'Febre', description: `${temp}°C`, score: 50 };
+        results.summary.push('Febre moderada');
+      } else if (temp > 37.2) {
+        results.temperature = { status: 'attention', label: 'Febrícula', description: `${temp}°C`, score: 75 };
+      } else if (temp >= 36.1) {
+        results.temperature = { status: 'normal', label: 'Normal', description: `${temp}°C (36.1-37.2)`, score: 100 };
+      } else {
+        results.temperature = { status: 'attention', label: 'Abaixo do Normal', description: `${temp}°C`, score: 70 };
+      }
+      weightedScore += results.temperature.score * 1.2;
+      totalWeight += 1.2;
+    }
+
+    // Oxygen Saturation Analysis (Weight: 1.3)
+    if (formData.oxygenSaturation) {
+      const spo2 = parseInt(formData.oxygenSaturation);
+      results.hasData = true;
+
+      if (spo2 < 90) {
+        results.oxygenSaturation = { status: 'critical', label: 'Hipóxia Severa', description: `${spo2}% - Requer oxigenioterapia`, score: 0 };
+        results.summary.push('Hipóxia severa - saturação crítica');
+      } else if (spo2 < 95) {
+        results.oxygenSaturation = { status: 'attention', label: 'Saturação Baixa', description: `${spo2}%`, score: 60 };
+        results.summary.push('Saturação de oxigênio abaixo do ideal');
+      } else {
+        results.oxygenSaturation = { status: 'normal', label: 'Normal', description: `${spo2}% (≥95%)`, score: 100 };
+      }
+      weightedScore += results.oxygenSaturation.score * 1.3;
+      totalWeight += 1.3;
+    }
+
+    // BMI Calculation
+    if (formData.weight && formData.height) {
+      const weight = parseFloat(formData.weight);
+      const height = parseFloat(formData.height) / 100;
+      if (height > 0) {
+        const bmi = weight / (height * height);
+        results.hasData = true;
+
+        if (bmi < 16) {
+          results.bmi = { status: 'critical', label: 'Magreza Grau III', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 30 };
+        } else if (bmi < 18.5) {
+          results.bmi = { status: 'attention', label: 'Abaixo do Peso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+        } else if (bmi < 25) {
+          results.bmi = { status: 'normal', label: 'Peso Normal', description: `IMC: ${bmi.toFixed(1)} kg/m² (18.5-24.9)`, score: 100 };
+        } else if (bmi < 30) {
+          results.bmi = { status: 'attention', label: 'Sobrepeso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+        } else if (bmi < 35) {
+          results.bmi = { status: 'attention', label: 'Obesidade Grau I', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 55 };
+        } else if (bmi < 40) {
+          results.bmi = { status: 'attention', label: 'Obesidade Grau II', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 40 };
+        } else {
+          results.bmi = { status: 'critical', label: 'Obesidade Mórbida', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 25 };
+        }
+        weightedScore += results.bmi.score * 0.8;
+        totalWeight += 0.8;
+      }
+    }
+
+    // Calculate Overall Score
+    if (totalWeight > 0) {
+      results.overallScore = Math.round(weightedScore / totalWeight);
+      
+      // Check for any critical conditions
+      const hasCritical = [results.bloodPressure, results.heartRate, results.temperature, results.oxygenSaturation, results.bmi]
+        .some(r => r?.status === 'critical');
+      const hasAttention = [results.bloodPressure, results.heartRate, results.temperature, results.oxygenSaturation, results.bmi]
+        .some(r => r?.status === 'attention');
+
+      if (hasCritical) {
+        results.overallStatus = 'critical';
+      } else if (results.overallScore >= 90 && !hasAttention) {
+        results.overallStatus = 'excellent';
+      } else if (results.overallScore >= 70) {
+        results.overallStatus = 'good';
+      } else {
+        results.overallStatus = 'attention';
+      }
+    }
+
+    return results;
+  }, [formData.bloodPressure, formData.heartRate, formData.temperature, formData.oxygenSaturation, formData.weight, formData.height]);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'normal': return 'text-emerald-600 bg-emerald-50';
+      case 'attention': return 'text-amber-600 bg-amber-50';
+      case 'critical': return 'text-red-600 bg-red-50';
+      default: return 'text-slate-400 bg-slate-50';
+    }
+  };
+
+  const getHealthBarColor = (score: number, status: string) => {
+    if (status === 'critical') return 'bg-gradient-to-r from-red-500 to-red-600';
+    if (score >= 90) return 'bg-gradient-to-r from-emerald-400 to-emerald-500';
+    if (score >= 70) return 'bg-gradient-to-r from-[#17a2b8] to-teal-500';
+    if (score >= 50) return 'bg-gradient-to-r from-amber-400 to-amber-500';
+    return 'bg-gradient-to-r from-orange-500 to-red-500';
+  };
+
   return (
     <>
       <div className="space-y-6 pb-4">
@@ -1519,6 +1709,123 @@ function AttendanceTab({
                 />
               </div>
             </div>
+
+            {analyzeVitalSigns.hasData && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-100"
+                data-testid="vital-signs-analysis"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h5 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                    <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                    Avaliação dos Sinais Vitais
+                  </h5>
+                  <span className={cn(
+                    "text-xs font-medium px-2 py-1 rounded-full",
+                    analyzeVitalSigns.overallStatus === 'critical' && "bg-red-100 text-red-700",
+                    analyzeVitalSigns.overallStatus === 'attention' && "bg-amber-100 text-amber-700",
+                    analyzeVitalSigns.overallStatus === 'good' && "bg-[#17a2b8]/10 text-[#17a2b8]",
+                    analyzeVitalSigns.overallStatus === 'excellent' && "bg-emerald-100 text-emerald-700",
+                  )}>
+                    {analyzeVitalSigns.overallStatus === 'critical' && 'Atenção Imediata'}
+                    {analyzeVitalSigns.overallStatus === 'attention' && 'Requer Avaliação'}
+                    {analyzeVitalSigns.overallStatus === 'good' && 'Bom Estado'}
+                    {analyzeVitalSigns.overallStatus === 'excellent' && 'Excelente'}
+                  </span>
+                </div>
+
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                    <span>Índice de Saúde</span>
+                    <span className="font-medium">{analyzeVitalSigns.overallScore}%</span>
+                  </div>
+                  <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
+                    <motion.div
+                      className={cn("h-full rounded-full", getHealthBarColor(analyzeVitalSigns.overallScore, analyzeVitalSigns.overallStatus))}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${analyzeVitalSigns.overallScore}%` }}
+                      transition={{ duration: 0.8, ease: "easeOut" }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  {analyzeVitalSigns.bloodPressure.status !== 'missing' && (
+                    <div className={cn("p-2 rounded-lg text-xs", getStatusColor(analyzeVitalSigns.bloodPressure.status))}>
+                      <div className="flex items-center gap-1 font-medium">
+                        <Heart className="h-3 w-3" />
+                        PA: {analyzeVitalSigns.bloodPressure.label}
+                      </div>
+                      <p className="text-[10px] opacity-80 mt-0.5">{analyzeVitalSigns.bloodPressure.description}</p>
+                    </div>
+                  )}
+                  {analyzeVitalSigns.heartRate.status !== 'missing' && (
+                    <div className={cn("p-2 rounded-lg text-xs", getStatusColor(analyzeVitalSigns.heartRate.status))}>
+                      <div className="flex items-center gap-1 font-medium">
+                        <Activity className="h-3 w-3" />
+                        FC: {analyzeVitalSigns.heartRate.label}
+                      </div>
+                      <p className="text-[10px] opacity-80 mt-0.5">{analyzeVitalSigns.heartRate.description}</p>
+                    </div>
+                  )}
+                  {analyzeVitalSigns.temperature.status !== 'missing' && (
+                    <div className={cn("p-2 rounded-lg text-xs", getStatusColor(analyzeVitalSigns.temperature.status))}>
+                      <div className="flex items-center gap-1 font-medium">
+                        <Thermometer className="h-3 w-3" />
+                        Temp: {analyzeVitalSigns.temperature.label}
+                      </div>
+                      <p className="text-[10px] opacity-80 mt-0.5">{analyzeVitalSigns.temperature.description}</p>
+                    </div>
+                  )}
+                  {analyzeVitalSigns.oxygenSaturation.status !== 'missing' && (
+                    <div className={cn("p-2 rounded-lg text-xs", getStatusColor(analyzeVitalSigns.oxygenSaturation.status))}>
+                      <div className="flex items-center gap-1 font-medium">
+                        <Droplets className="h-3 w-3" />
+                        SpO2: {analyzeVitalSigns.oxygenSaturation.label}
+                      </div>
+                      <p className="text-[10px] opacity-80 mt-0.5">{analyzeVitalSigns.oxygenSaturation.description}</p>
+                    </div>
+                  )}
+                  {analyzeVitalSigns.bmi && (
+                    <div className={cn("p-2 rounded-lg text-xs col-span-2", getStatusColor(analyzeVitalSigns.bmi.status))}>
+                      <div className="flex items-center gap-1 font-medium">
+                        <Scale className="h-3 w-3" />
+                        {analyzeVitalSigns.bmi.label}
+                      </div>
+                      <p className="text-[10px] opacity-80 mt-0.5">{analyzeVitalSigns.bmi.description}</p>
+                    </div>
+                  )}
+                </div>
+
+                {analyzeVitalSigns.summary.length > 0 && (
+                  <div className={cn(
+                    "p-2 rounded-lg text-xs mb-3",
+                    analyzeVitalSigns.overallStatus === 'critical' ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"
+                  )}>
+                    <div className="flex items-start gap-1">
+                      <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="font-medium">Pontos de Atenção:</p>
+                        <ul className="mt-1 space-y-0.5">
+                          {analyzeVitalSigns.summary.slice(0, 3).map((item, idx) => (
+                            <li key={idx}>• {item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-2 rounded-lg bg-slate-100 text-[10px] text-slate-500 italic">
+                  <AlertCircle className="h-3 w-3 inline-block mr-1" />
+                  Ferramenta de apoio clínico baseada em parâmetros para adultos saudáveis. 
+                  Não substitui o julgamento médico profissional ou protocolos de emergência.
+                </div>
+              </motion.div>
+            )}
           </div>
 
           <div className="pt-4 border-t">
