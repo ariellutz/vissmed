@@ -30,6 +30,7 @@ import {
   Plus,
   Eye,
   History,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -219,6 +220,97 @@ function AppointmentCard({
 }
 
 function PatientDataTab({ client }: { client: Client | null }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    fullName: '',
+    phone: '',
+    email: '',
+    cpf: '',
+    rg: '',
+    birthDate: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    bloodType: '',
+    allergies: '',
+    chronicConditions: '',
+    medications: '',
+    emergencyContactName: '',
+    emergencyContactPhone: '',
+  });
+
+  const updateClientMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch(`/api/clients/${client?.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+      setEditModalOpen(false);
+      toast({ title: "Paciente atualizado", description: "Os dados foram salvos com sucesso." });
+    },
+    onError: () => {
+      toast({ variant: "destructive", title: "Erro", description: "Não foi possível atualizar os dados." });
+    },
+  });
+
+  const handleOpenEdit = () => {
+    if (!client) return;
+    setEditForm({
+      fullName: client.fullName || '',
+      phone: client.phone || '',
+      email: client.email || '',
+      cpf: client.cpf || '',
+      rg: client.rg || '',
+      birthDate: client.birthDate ? client.birthDate.split('-').reverse().join('/') : '',
+      address: client.address || '',
+      city: client.city || '',
+      state: client.state || '',
+      zipCode: client.zipCode || '',
+      bloodType: client.bloodType || '',
+      allergies: (client.allergies || []).join(', '),
+      chronicConditions: (client.chronicConditions || []).join(', '),
+      medications: (client.medications || []).join(', '),
+      emergencyContactName: client.emergencyContactName || '',
+      emergencyContactPhone: client.emergencyContactPhone || '',
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleSaveEdit = () => {
+    const birthDateParts = editForm.birthDate.split('/');
+    const birthDate = birthDateParts.length === 3 
+      ? `${birthDateParts[2]}-${birthDateParts[1]}-${birthDateParts[0]}`
+      : editForm.birthDate;
+    
+    updateClientMutation.mutate({
+      fullName: editForm.fullName,
+      phone: editForm.phone,
+      email: editForm.email || null,
+      cpf: editForm.cpf || null,
+      rg: editForm.rg || null,
+      birthDate: birthDate || null,
+      address: editForm.address || null,
+      city: editForm.city || null,
+      state: editForm.state || null,
+      zipCode: editForm.zipCode || null,
+      bloodType: editForm.bloodType || null,
+      allergies: editForm.allergies ? editForm.allergies.split(',').map(s => s.trim()).filter(Boolean) : null,
+      chronicConditions: editForm.chronicConditions ? editForm.chronicConditions.split(',').map(s => s.trim()).filter(Boolean) : null,
+      medications: editForm.medications ? editForm.medications.split(',').map(s => s.trim()).filter(Boolean) : null,
+      emergencyContactName: editForm.emergencyContactName || null,
+      emergencyContactPhone: editForm.emergencyContactPhone || null,
+    });
+  };
+
   if (!client) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-slate-400">
@@ -231,7 +323,9 @@ function PatientDataTab({ client }: { client: Client | null }) {
   const age = calculateAge(client.birthDate || "");
 
   return (
-    <ScrollArea className="h-[500px]">
+    <>
+    <div className="flex flex-col h-full">
+    <ScrollArea className="h-[450px] flex-1">
       <div className="space-y-6 p-1">
         <div className="flex items-center gap-4 pb-4 border-b">
           <Avatar className="h-16 w-16">
@@ -351,6 +445,227 @@ function PatientDataTab({ client }: { client: Client | null }) {
         )}
       </div>
     </ScrollArea>
+    
+    <div className="sticky bottom-0 bg-white pt-4 border-t mt-auto">
+      <div className="flex items-center justify-end">
+        <Button
+          onClick={handleOpenEdit}
+          className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+          data-testid="btn-edit-patient"
+        >
+          <Pencil className="h-4 w-4 mr-2" />
+          Editar Dados
+        </Button>
+      </div>
+    </div>
+    </div>
+
+    <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+      <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+          <DialogTitle className="flex items-center gap-2">
+            <User className="h-5 w-5 text-[#17a2b8]" />
+            Editar Dados do Paciente
+          </DialogTitle>
+        </DialogHeader>
+        <ScrollArea className="flex-1 px-6 py-4">
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2 col-span-2">
+                <Label>Nome Completo</Label>
+                <Input
+                  value={editForm.fullName}
+                  onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                  className="rounded-full"
+                  data-testid="input-edit-fullname"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Telefone</Label>
+                <Input
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="rounded-full"
+                  data-testid="input-edit-phone"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Email</Label>
+                <Input
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="rounded-full"
+                  data-testid="input-edit-email"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>CPF</Label>
+                <Input
+                  value={editForm.cpf}
+                  onChange={(e) => setEditForm({ ...editForm, cpf: e.target.value })}
+                  className="rounded-full"
+                  data-testid="input-edit-cpf"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>RG</Label>
+                <Input
+                  value={editForm.rg}
+                  onChange={(e) => setEditForm({ ...editForm, rg: e.target.value })}
+                  className="rounded-full"
+                  data-testid="input-edit-rg"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Data de Nascimento (dd/mm/aaaa)</Label>
+                <Input
+                  value={editForm.birthDate}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 8) value = value.slice(0, 8);
+                    if (value.length >= 5) {
+                      value = value.slice(0, 2) + '/' + value.slice(2, 4) + '/' + value.slice(4);
+                    } else if (value.length >= 3) {
+                      value = value.slice(0, 2) + '/' + value.slice(2);
+                    }
+                    setEditForm({ ...editForm, birthDate: value });
+                  }}
+                  placeholder="dd/mm/aaaa"
+                  className="rounded-full"
+                  data-testid="input-edit-birthdate"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Tipo Sanguíneo</Label>
+                <Input
+                  value={editForm.bloodType}
+                  onChange={(e) => setEditForm({ ...editForm, bloodType: e.target.value })}
+                  className="rounded-full"
+                  data-testid="input-edit-bloodtype"
+                />
+              </div>
+            </div>
+            
+            <div className="pt-4 border-t">
+              <h4 className="text-sm font-semibold text-slate-700 mb-3">Endereço</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2 col-span-2">
+                  <Label>Endereço</Label>
+                  <Input
+                    value={editForm.address}
+                    onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-address"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Cidade</Label>
+                  <Input
+                    value={editForm.city}
+                    onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-city"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Estado</Label>
+                  <Input
+                    value={editForm.state}
+                    onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-state"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>CEP</Label>
+                  <Input
+                    value={editForm.zipCode}
+                    onChange={(e) => setEditForm({ ...editForm, zipCode: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-zipcode"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <div className="pt-4 border-t">
+              <h4 className="text-sm font-semibold text-slate-700 mb-3">Informações Médicas</h4>
+              <div className="grid grid-cols-1 gap-4">
+                <div className="space-y-2">
+                  <Label>Alergias (separadas por vírgula)</Label>
+                  <Input
+                    value={editForm.allergies}
+                    onChange={(e) => setEditForm({ ...editForm, allergies: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-allergies"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Condições Crônicas (separadas por vírgula)</Label>
+                  <Input
+                    value={editForm.chronicConditions}
+                    onChange={(e) => setEditForm({ ...editForm, chronicConditions: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-conditions"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Medicamentos (separados por vírgula)</Label>
+                  <Input
+                    value={editForm.medications}
+                    onChange={(e) => setEditForm({ ...editForm, medications: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-medications"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <div className="pt-4 border-t">
+              <h4 className="text-sm font-semibold text-slate-700 mb-3">Contato de Emergência</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Nome</Label>
+                  <Input
+                    value={editForm.emergencyContactName}
+                    onChange={(e) => setEditForm({ ...editForm, emergencyContactName: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-emergency-name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Telefone</Label>
+                  <Input
+                    value={editForm.emergencyContactPhone}
+                    onChange={(e) => setEditForm({ ...editForm, emergencyContactPhone: e.target.value })}
+                    className="rounded-full"
+                    data-testid="input-edit-emergency-phone"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </ScrollArea>
+        <DialogFooter className="px-6 py-4 border-t shrink-0">
+          <Button
+            variant="outline"
+            onClick={() => setEditModalOpen(false)}
+            className="rounded-full"
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleSaveEdit}
+            disabled={!editForm.fullName.trim() || updateClientMutation.isPending}
+            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            data-testid="btn-save-patient"
+          >
+            Salvar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
