@@ -44,6 +44,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -1628,6 +1638,8 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [documentToDelete, setDocumentToDelete] = useState<MedicalDocument | null>(null);
   const [newDocName, setNewDocName] = useState("");
   const [newDocType, setNewDocType] = useState("exam");
   const [newDocDescription, setNewDocDescription] = useState("");
@@ -1801,7 +1813,10 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 rounded-full text-red-500 hover:text-red-600 hover:bg-red-50"
-                      onClick={() => deleteMutation.mutate(doc.id)}
+                      onClick={() => {
+                        setDocumentToDelete(doc);
+                        setDeleteDialogOpen(true);
+                      }}
                       data-testid={`btn-delete-${doc.id}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -1882,6 +1897,35 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir Documento</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir o documento "{documentToDelete?.name}"? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50">
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (documentToDelete) {
+                  deleteMutation.mutate(documentToDelete.id);
+                  setDeleteDialogOpen(false);
+                  setDocumentToDelete(null);
+                }
+              }}
+              className="bg-red-500 hover:bg-red-600 text-white rounded-full"
+              data-testid="btn-confirm-delete"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ScrollArea>
   );
 }
