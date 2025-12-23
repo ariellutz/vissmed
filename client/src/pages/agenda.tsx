@@ -1133,6 +1133,7 @@ function NewAppointmentDialog({
                     
                     if (doctors.length === 0) {
                       setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
+                      setCandidateDoctors([]);
                     } else if (doctors.length === 1) {
                       // Auto-select if only one doctor
                       const doctor = doctors[0];
@@ -1151,6 +1152,7 @@ function NewAppointmentDialog({
                         duration,
                         paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
                       });
+                      setCandidateDoctors(doctors);
                     } else {
                       // Multiple doctors - open modal to choose
                       setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
