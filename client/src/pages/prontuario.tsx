@@ -70,11 +70,11 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, i
 };
 
 const NOTE_TYPES: Record<string, { label: string, color: string }> = {
-  'general': { label: 'Geral', color: 'bg-slate-100 text-slate-700' },
-  'diagnosis': { label: 'Diagnóstico', color: 'bg-blue-100 text-blue-700' },
-  'prescription': { label: 'Prescrição', color: 'bg-purple-100 text-purple-700' },
-  'exam-result': { label: 'Resultado de Exame', color: 'bg-amber-100 text-amber-700' },
-  'follow-up': { label: 'Acompanhamento', color: 'bg-rose-100 text-rose-700' },
+  'general': { label: 'Geral', color: 'text-slate-600' },
+  'diagnosis': { label: 'Diagnóstico', color: 'text-blue-600' },
+  'prescription': { label: 'Prescrição', color: 'text-purple-600' },
+  'exam-result': { label: 'Resultado de Exame', color: 'text-amber-600' },
+  'follow-up': { label: 'Acompanhamento', color: 'text-rose-600' },
 };
 
 const DOCUMENT_TYPES: Record<string, { label: string, color: string }> = {
