@@ -2143,11 +2143,20 @@ export default function ProntuarioPage() {
   };
 
   const handleSaveProgress = () => {
-    if (!attendanceId) return;
-    updateRecordMutation.mutate({
-      id: attendanceId,
-      data: getRecordData(),
-    });
+    if (!selectedAppointment) return;
+    
+    if (attendanceId) {
+      updateRecordMutation.mutate({
+        id: attendanceId,
+        data: getRecordData(),
+      });
+    } else {
+      createRecordMutation.mutate({
+        ...getRecordData(),
+        status: 'in-progress',
+        startTime: new Date().toISOString(),
+      });
+    }
     toast({
       title: "Progresso salvo",
       description: "O progresso do atendimento foi salvo.",
@@ -2157,16 +2166,25 @@ export default function ProntuarioPage() {
   const handleFinishAttendance = () => {
     if (!selectedAppointment) return;
     handleStatusChange('completed');
+    
+    const recordData = {
+      ...getRecordData(),
+      status: 'completed',
+      endTime: new Date().toISOString(),
+    };
+    
     if (attendanceId) {
       updateRecordMutation.mutate({
         id: attendanceId,
-        data: {
-          ...getRecordData(),
-          status: 'completed',
-          endTime: new Date().toISOString(),
-        },
+        data: recordData,
+      });
+    } else {
+      createRecordMutation.mutate({
+        ...recordData,
+        startTime: new Date().toISOString(),
       });
     }
+    
     toast({
       title: "Atendimento finalizado",
       description: "O atendimento foi finalizado com sucesso.",
@@ -2527,7 +2545,7 @@ export default function ProntuarioPage() {
                         <Button
                           variant="outline"
                           onClick={handleSaveProgress}
-                          disabled={updateRecordMutation.isPending || !attendanceId}
+                          disabled={updateRecordMutation.isPending || createRecordMutation.isPending}
                           className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
                           data-testid="btn-save-progress"
                         >
