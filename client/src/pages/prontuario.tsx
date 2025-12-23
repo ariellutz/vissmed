@@ -48,6 +48,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -1173,6 +1174,7 @@ export default function ProntuarioPage() {
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("dados");
+  const [selectedDoctor, setSelectedDoctor] = useState<string>("all");
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -1220,13 +1222,23 @@ export default function ProntuarioPage() {
     },
   });
 
+  const isAdminOrMaster = user?.role === 'admin' || user?.role === 'master';
+
   const doctorAppointments = useMemo(() => {
     if (!user?.name) return [];
+    
+    if (isAdminOrMaster) {
+      if (selectedDoctor === 'all') {
+        return appointments;
+      }
+      return appointments.filter(apt => apt.doctor === selectedDoctor);
+    }
+    
     return appointments.filter(apt => 
       apt.doctor.toLowerCase().includes(user.name.toLowerCase()) ||
       user.name.toLowerCase().includes(apt.doctor.toLowerCase())
     );
-  }, [appointments, user?.name]);
+  }, [appointments, user?.name, user?.role, isAdminOrMaster, selectedDoctor]);
 
   const handleOpenAppointment = (appointment: Appointment) => {
     setSelectedAppointment(appointment);
@@ -1279,27 +1291,49 @@ export default function ProntuarioPage() {
                 Atendimentos de {format(selectedDate, "dd 'de' MMMM", { locale: ptBR })}
               </p>
             </div>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="rounded-full gap-2 border-slate-200 text-slate-600 hover:bg-slate-50"
-                  data-testid="btn-date-picker"
-                >
-                  <CalendarIcon className="h-4 w-4" />
-                  {format(selectedDate, "dd/MM/yyyy")}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={(date) => date && setSelectedDate(date)}
-                  locale={ptBR}
-                  data-testid="calendar-picker"
-                />
-              </PopoverContent>
-            </Popover>
+            <div className="flex items-center gap-2">
+              {isAdminOrMaster && (
+                <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
+                  <SelectTrigger 
+                    className="rounded-full w-[180px] border-slate-200 text-slate-600"
+                    data-testid="select-doctor-filter"
+                  >
+                    <SelectValue placeholder="Todos os médicos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os médicos</SelectItem>
+                    {teamMembers
+                      .filter(member => member.role === 'doctor' || member.specialty)
+                      .map((member) => (
+                        <SelectItem key={member.id} value={member.name}>
+                          {member.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="rounded-full gap-2 border-slate-200 text-slate-600 hover:bg-slate-50"
+                    data-testid="btn-date-picker"
+                  >
+                    <CalendarIcon className="h-4 w-4" />
+                    {format(selectedDate, "dd/MM/yyyy")}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => date && setSelectedDate(date)}
+                    locale={ptBR}
+                    data-testid="calendar-picker"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
 
           <div className="flex items-center gap-4 text-sm text-slate-500">
