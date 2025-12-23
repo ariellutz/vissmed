@@ -2403,6 +2403,7 @@ export default function AgendaPage() {
   const [selectedDoctors, setSelectedDoctors] = useState<string[]>([]);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
+  const [quickAddDate, setQuickAddDate] = useState<Date | undefined>();
   const [scrollToHour, setScrollToHour] = useState<string | null>(() => {
     return new Date().getHours().toString().padStart(2, '0') + ':00';
   });
@@ -3544,10 +3545,21 @@ _Clínica Vissmed_`;
                                      <div 
                                        key={day.toISOString()} 
                                        className={cn(
-                                         "p-1 border-l border-slate-100 min-h-[70px] relative",
+                                         "p-1 border-l border-slate-100 min-h-[70px] relative group/cell",
                                          isTodayColumn && "bg-cyan-50/30"
                                        )}
                                      >
+                                       <button
+                                         onClick={() => {
+                                           setQuickAddDate(day);
+                                           setQuickAddTime(hour);
+                                           setNewDialogOpen(true);
+                                         }}
+                                         className="absolute top-1 right-1 w-5 h-5 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity z-10 shadow-sm"
+                                         data-testid={`button-quick-add-week-${format(day, 'yyyy-MM-dd')}-${hour}`}
+                                       >
+                                         <Plus className="h-3 w-3" />
+                                       </button>
                                        {isCurrentHour && isTodayColumn && (
                                          <div 
                                            className="absolute left-0 right-0 z-20 pointer-events-none"
@@ -3667,11 +3679,17 @@ _Clínica Vissmed_`;
         </div>
 
         <NewAppointmentDialog 
-          date={date} 
+          date={quickAddDate || date} 
           defaultTime={quickAddTime}
           onSuccess={() => {}}
           open={newDialogOpen}
-          onOpenChange={setNewDialogOpen}
+          onOpenChange={(open) => {
+            setNewDialogOpen(open);
+            if (!open) {
+              setQuickAddDate(undefined);
+              setQuickAddTime(undefined);
+            }
+          }}
         />
 
         <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
