@@ -1413,21 +1413,23 @@ function NewAppointmentDialog({
                       </div>
                       
                       {/* Lista de Consultas */}
-                      <div className="space-y-3">
+                      <div className="divide-y divide-slate-100">
                         {clientHistory.map((apt) => {
                           const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
                           return (
-                            <div key={apt.id} className={cn("p-3 rounded-xl border-l-4", aptStatus.bg, aptStatus.borderColor)}>
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="font-medium text-slate-800">
-                                  {apt.date.split('-').reverse().join('/')} às {apt.time}Hrs
-                                </span>
-                                <Badge variant="secondary" className={cn("text-xs", aptStatus.bg, aptStatus.color)}>
+                            <div key={apt.id} className="py-2 first:pt-0">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <div className={cn("w-1.5 h-1.5 rounded-full", aptStatus.borderColor?.replace('border-l-', 'bg-'))} />
+                                  <span className="text-xs text-slate-600">
+                                    {apt.date.split('-').reverse().join('/')} - {apt.time}
+                                  </span>
+                                </div>
+                                <span className={cn("text-[10px]", aptStatus.color)}>
                                   {aptStatus.label}
-                                </Badge>
+                                </span>
                               </div>
-                              <p className="text-sm text-slate-600">{apt.doctor}</p>
-                              <p className="text-sm text-slate-500">{apt.specialty || apt.type}</p>
+                              <p className="text-xs text-slate-500 ml-3.5">{apt.doctor} • {apt.specialty || apt.type}</p>
                             </div>
                           );
                         })}
