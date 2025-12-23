@@ -2963,13 +2963,13 @@ _Clínica Vissmed_`;
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
                     <XCircle className="h-4 w-4 text-red-500" />
-                    Cancelados - {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
+                    Cancelados - {todayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
                  </h3>
                  <div className="max-h-40 overflow-y-auto divide-y divide-slate-200">
-                   {appointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
+                   {todayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
                      <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
                    ) : (
-                     appointments
+                     todayAppointments
                        .filter(apt => apt.status === 'cancelled' || apt.status === 'no-show')
                        .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
                        .map(apt => (
