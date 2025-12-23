@@ -177,7 +177,7 @@ function AppointmentCard({
       onClick={onClick}
       className={cn(
         "group relative flex items-center gap-3 p-4 rounded-2xl border transition-all hover:shadow-lg bg-white cursor-pointer",
-        appointment.status === 'in-progress' && "ring-2 ring-amber-400 shadow-amber-100"
+        appointment.status === 'in-progress' && "ring-2 ring-[#17a2b8] shadow-[#17a2b8]/20"
       )}
       data-testid={`card-appointment-${appointment.id}`}
     >
@@ -584,7 +584,7 @@ function AttendanceTab({
         {isCompleted ? (
           <span className="text-sm font-medium text-emerald-600">Finalizado</span>
         ) : isInProgress ? (
-          <span className="text-sm font-medium text-amber-600">Em Atendimento</span>
+          <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
         ) : (
           <span className="text-sm font-medium text-slate-500">Aguardando</span>
         )}
