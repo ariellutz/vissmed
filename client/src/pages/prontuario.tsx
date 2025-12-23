@@ -442,7 +442,7 @@ function HistoryTab({
                 </span>
               )}
               {patientAppointments.filter(a => a.status === 'no-show').length > 0 && (
-                <span className="text-orange-500">
+                <span className="text-[#525f73]">
                   Não Compareceu: {patientAppointments.filter(a => a.status === 'no-show').length}
                 </span>
               )}
@@ -519,69 +519,68 @@ function HistoryTab({
           )}
         </div>
       </div>
-
-    <Dialog open={noteModalOpen} onOpenChange={setNoteModalOpen}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-[#17a2b8]" />
-            Nova Anotação Clínica
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <Label>Tipo de Anotação</Label>
-            <Select value={newNote.type} onValueChange={(v) => setNewNote({ ...newNote, type: v })}>
-              <SelectTrigger className="rounded-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(NOTE_TYPES).map(([key, { label }]) => (
-                  <SelectItem key={key} value={key}>{label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <Dialog open={noteModalOpen} onOpenChange={setNoteModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#17a2b8]" />
+              Nova Anotação Clínica
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Tipo de Anotação</Label>
+              <Select value={newNote.type} onValueChange={(v) => setNewNote({ ...newNote, type: v })}>
+                <SelectTrigger className="rounded-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(NOTE_TYPES).map(([key, { label }]) => (
+                    <SelectItem key={key} value={key}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Título (opcional)</Label>
+              <Input
+                placeholder="Título da anotação..."
+                value={newNote.title}
+                onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+                className="rounded-full"
+                data-testid="input-note-title"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Conteúdo</Label>
+              <Textarea
+                placeholder="Escreva a anotação clínica..."
+                value={newNote.content}
+                onChange={(e) => setNewNote({ ...newNote, content: e.target.value })}
+                className="min-h-[120px] rounded-xl"
+                data-testid="input-note-content"
+              />
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label>Título (opcional)</Label>
-            <Input
-              placeholder="Título da anotação..."
-              value={newNote.title}
-              onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setNoteModalOpen(false)}
               className="rounded-full"
-              data-testid="input-note-title"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Conteúdo</Label>
-            <Textarea
-              placeholder="Escreva a anotação clínica..."
-              value={newNote.content}
-              onChange={(e) => setNewNote({ ...newNote, content: e.target.value })}
-              className="min-h-[120px] rounded-xl"
-              data-testid="input-note-content"
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => setNoteModalOpen(false)}
-            className="rounded-full"
-          >
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleCreateNote}
-            disabled={!newNote.content.trim() || createNoteMutation.isPending}
-            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-            data-testid="btn-save-note"
-          >
-            Salvar Anotação
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleCreateNote}
+              disabled={!newNote.content.trim() || createNoteMutation.isPending}
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              data-testid="btn-save-note"
+            >
+              Salvar Anotação
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -713,268 +712,267 @@ function AttendanceTab({
 
   return (
     <>
-    <div className="space-y-6 pb-4">
-      <div className="flex items-center gap-3 pb-4 border-b">
-        {isCompleted ? (
-          <span className="text-sm font-medium text-emerald-600">Finalizado</span>
-        ) : isInProgress ? (
-          <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
-        ) : (
-          <span className="text-sm font-medium text-slate-500">Aguardando</span>
-        )}
-      </div>
-
-      <div>
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <Activity className="h-4 w-4" />
-            Sinais Vitais
-          </h4>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs flex items-center gap-1">
-                <Heart className="h-3 w-3 text-red-400" />
-                Pressão Arterial
-              </Label>
-              <Input
-                placeholder="120/80"
-                value={formData.bloodPressure}
-                onChange={(e) => onFormDataChange({ ...formData, bloodPressure: e.target.value })}
-                disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-blood-pressure"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs flex items-center gap-1">
-                <Activity className="h-3 w-3 text-red-400" />
-                FC (bpm)
-              </Label>
-              <Input
-                type="number"
-                placeholder="72"
-                value={formData.heartRate}
-                onChange={(e) => onFormDataChange({ ...formData, heartRate: e.target.value })}
-                disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-heart-rate"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs flex items-center gap-1">
-                <Thermometer className="h-3 w-3 text-orange-400" />
-                Temp. (°C)
-              </Label>
-              <Input
-                type="number"
-                step="0.1"
-                placeholder="36.5"
-                value={formData.temperature}
-                onChange={(e) => onFormDataChange({ ...formData, temperature: e.target.value })}
-                disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-temperature"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs flex items-center gap-1">
-                <Scale className="h-3 w-3 text-blue-400" />
-                Peso (kg)
-              </Label>
-              <Input
-                type="number"
-                step="0.1"
-                placeholder="70.0"
-                value={formData.weight}
-                onChange={(e) => onFormDataChange({ ...formData, weight: e.target.value })}
-                disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-weight"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs flex items-center gap-1">
-                <Ruler className="h-3 w-3 text-green-400" />
-                Altura (cm)
-              </Label>
-              <Input
-                type="number"
-                placeholder="170"
-                value={formData.height}
-                onChange={(e) => onFormDataChange({ ...formData, height: e.target.value })}
-                disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-height"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs flex items-center gap-1">
-                <Droplets className="h-3 w-3 text-cyan-400" />
-                SpO2 (%)
-              </Label>
-              <Input
-                type="number"
-                placeholder="98"
-                value={formData.oxygenSaturation}
-                onChange={(e) => onFormDataChange({ ...formData, oxygenSaturation: e.target.value })}
-                disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-oxygen"
-              />
-            </div>
-          </div>
+      <div className="space-y-6 pb-4">
+        <div className="flex items-center gap-3 pb-4 border-b">
+          {isCompleted ? (
+            <span className="text-sm font-medium text-emerald-600">Finalizado</span>
+          ) : isInProgress ? (
+            <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
+          ) : (
+            <span className="text-sm font-medium text-slate-500">Aguardando</span>
+          )}
         </div>
 
-        <div className="pt-4 border-t">
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <ClipboardList className="h-4 w-4" />
-            Anamnese
-          </h4>
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Queixa Principal</Label>
-              <Textarea
-                placeholder="Descreva a queixa principal do paciente..."
-                value={formData.mainComplaint}
-                onChange={(e) => onFormDataChange({ ...formData, mainComplaint: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[80px] rounded-xl"
-                data-testid="input-main-complaint"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">História da Doença Atual</Label>
-              <Textarea
-                placeholder="Descreva a história da doença atual..."
-                value={formData.historyPresentIllness}
-                onChange={(e) => onFormDataChange({ ...formData, historyPresentIllness: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[80px] rounded-xl"
-                data-testid="input-history"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Exame Físico</Label>
-              <Textarea
-                placeholder="Descreva os achados do exame físico..."
-                value={formData.physicalExamination}
-                onChange={(e) => onFormDataChange({ ...formData, physicalExamination: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[80px] rounded-xl"
-                data-testid="input-physical-exam"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-4 border-t">
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <Stethoscope className="h-4 w-4" />
-            Diagnóstico e Conduta
-          </h4>
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Diagnóstico</Label>
-              <Textarea
-                placeholder="Hipótese diagnóstica..."
-                value={formData.diagnosis}
-                onChange={(e) => onFormDataChange({ ...formData, diagnosis: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[60px] rounded-xl"
-                data-testid="input-diagnosis"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Plano de Tratamento</Label>
-              <Textarea
-                placeholder="Descreva o plano de tratamento..."
-                value={formData.treatmentPlan}
-                onChange={(e) => onFormDataChange({ ...formData, treatmentPlan: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[60px] rounded-xl"
-                data-testid="input-treatment"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-4 border-t">
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <Pill className="h-4 w-4" />
-            Prescrições e Exames
-          </h4>
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Prescrições</Label>
-              <Textarea
-                placeholder="Medicamentos prescritos..."
-                value={formData.prescriptions}
-                onChange={(e) => onFormDataChange({ ...formData, prescriptions: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[60px] rounded-xl"
-                data-testid="input-prescriptions"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Solicitação de Exames</Label>
-              <Textarea
-                placeholder="Exames solicitados..."
-                value={formData.examRequests}
-                onChange={(e) => onFormDataChange({ ...formData, examRequests: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[60px] rounded-xl"
-                data-testid="input-exam-requests"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-4 border-t">
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <CalendarIcon className="h-4 w-4" />
-            Retorno e Observações
-          </h4>
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Agendar Retorno</Label>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setReturnModalOpen(true)}
+        <div>
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Activity className="h-4 w-4" />
+              Sinais Vitais
+            </h4>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs flex items-center gap-1">
+                  <Heart className="h-3 w-3 text-red-400" />
+                  Pressão Arterial
+                </Label>
+                <Input
+                  placeholder="120/80"
+                  value={formData.bloodPressure}
+                  onChange={(e) => onFormDataChange({ ...formData, bloodPressure: e.target.value })}
                   disabled={isCompleted}
-                  className="flex-1 justify-start rounded-full h-9 border-slate-200 text-slate-600 hover:bg-slate-50"
-                  data-testid="btn-open-return-modal"
-                >
-                  <CalendarIcon className="h-4 w-4 mr-2" />
-                  {formData.returnDate ? format(parseISO(formData.returnDate), "dd/MM/yyyy") : "Selecionar data e horário"}
-                </Button>
-                {formData.returnDate && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onFormDataChange({ ...formData, returnDate: '' })}
-                    className="h-9 w-9 rounded-full text-slate-400 hover:text-slate-600"
-                    data-testid="btn-clear-return"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
+                  className="rounded-full h-9"
+                  data-testid="input-blood-pressure"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs flex items-center gap-1">
+                  <Activity className="h-3 w-3 text-red-400" />
+                  FC (bpm)
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="72"
+                  value={formData.heartRate}
+                  onChange={(e) => onFormDataChange({ ...formData, heartRate: e.target.value })}
+                  disabled={isCompleted}
+                  className="rounded-full h-9"
+                  data-testid="input-heart-rate"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs flex items-center gap-1">
+                  <Thermometer className="h-3 w-3 text-orange-400" />
+                  Temp. (°C)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  placeholder="36.5"
+                  value={formData.temperature}
+                  onChange={(e) => onFormDataChange({ ...formData, temperature: e.target.value })}
+                  disabled={isCompleted}
+                  className="rounded-full h-9"
+                  data-testid="input-temperature"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs flex items-center gap-1">
+                  <Scale className="h-3 w-3 text-blue-400" />
+                  Peso (kg)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  placeholder="70.0"
+                  value={formData.weight}
+                  onChange={(e) => onFormDataChange({ ...formData, weight: e.target.value })}
+                  disabled={isCompleted}
+                  className="rounded-full h-9"
+                  data-testid="input-weight"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs flex items-center gap-1">
+                  <Ruler className="h-3 w-3 text-green-400" />
+                  Altura (cm)
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="170"
+                  value={formData.height}
+                  onChange={(e) => onFormDataChange({ ...formData, height: e.target.value })}
+                  disabled={isCompleted}
+                  className="rounded-full h-9"
+                  data-testid="input-height"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs flex items-center gap-1">
+                  <Droplets className="h-3 w-3 text-cyan-400" />
+                  SpO2 (%)
+                </Label>
+                <Input
+                  type="number"
+                  placeholder="98"
+                  value={formData.oxygenSaturation}
+                  onChange={(e) => onFormDataChange({ ...formData, oxygenSaturation: e.target.value })}
+                  disabled={isCompleted}
+                  className="rounded-full h-9"
+                  data-testid="input-oxygen"
+                />
               </div>
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Observações</Label>
-              <Textarea
-                placeholder="Observações gerais..."
-                value={formData.observations}
-                onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
-                disabled={isCompleted}
-                className="min-h-[60px] rounded-xl"
-                data-testid="input-observations"
-              />
+          </div>
+
+          <div className="pt-4 border-t">
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <ClipboardList className="h-4 w-4" />
+              Anamnese
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Queixa Principal</Label>
+                <Textarea
+                  placeholder="Descreva a queixa principal do paciente..."
+                  value={formData.mainComplaint}
+                  onChange={(e) => onFormDataChange({ ...formData, mainComplaint: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[80px] rounded-xl"
+                  data-testid="input-main-complaint"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">História da Doença Atual</Label>
+                <Textarea
+                  placeholder="Descreva a história da doença atual..."
+                  value={formData.historyPresentIllness}
+                  onChange={(e) => onFormDataChange({ ...formData, historyPresentIllness: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[80px] rounded-xl"
+                  data-testid="input-history"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Exame Físico</Label>
+                <Textarea
+                  placeholder="Descreva os achados do exame físico..."
+                  value={formData.physicalExamination}
+                  onChange={(e) => onFormDataChange({ ...formData, physicalExamination: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[80px] rounded-xl"
+                  data-testid="input-physical-exam"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t">
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Stethoscope className="h-4 w-4" />
+              Diagnóstico e Conduta
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Diagnóstico</Label>
+                <Textarea
+                  placeholder="Hipótese diagnóstica..."
+                  value={formData.diagnosis}
+                  onChange={(e) => onFormDataChange({ ...formData, diagnosis: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[60px] rounded-xl"
+                  data-testid="input-diagnosis"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Plano de Tratamento</Label>
+                <Textarea
+                  placeholder="Descreva o plano de tratamento..."
+                  value={formData.treatmentPlan}
+                  onChange={(e) => onFormDataChange({ ...formData, treatmentPlan: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[60px] rounded-xl"
+                  data-testid="input-treatment"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t">
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Pill className="h-4 w-4" />
+              Prescrições e Exames
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Prescrições</Label>
+                <Textarea
+                  placeholder="Medicamentos prescritos..."
+                  value={formData.prescriptions}
+                  onChange={(e) => onFormDataChange({ ...formData, prescriptions: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[60px] rounded-xl"
+                  data-testid="input-prescriptions"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Solicitação de Exames</Label>
+                <Textarea
+                  placeholder="Exames solicitados..."
+                  value={formData.examRequests}
+                  onChange={(e) => onFormDataChange({ ...formData, examRequests: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[60px] rounded-xl"
+                  data-testid="input-exam-requests"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t">
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <CalendarIcon className="h-4 w-4" />
+              Retorno e Observações
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Agendar Retorno</Label>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setReturnModalOpen(true)}
+                    disabled={isCompleted}
+                    className="flex-1 justify-start rounded-full h-9 border-slate-200 text-slate-600 hover:bg-slate-50"
+                    data-testid="btn-open-return-modal"
+                  >
+                    <CalendarIcon className="h-4 w-4 mr-2" />
+                    {formData.returnDate ? format(parseISO(formData.returnDate), "dd/MM/yyyy") : "Selecionar data e horário"}
+                  </Button>
+                  {formData.returnDate && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onFormDataChange({ ...formData, returnDate: '' })}
+                      className="h-9 w-9 rounded-full text-slate-400 hover:text-slate-600"
+                      data-testid="btn-clear-return"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Observações</Label>
+                <Textarea
+                  placeholder="Observações gerais..."
+                  value={formData.observations}
+                  onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
+                  disabled={isCompleted}
+                  className="min-h-[60px] rounded-xl"
+                  data-testid="input-observations"
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      
       <Dialog open={returnModalOpen} onOpenChange={setReturnModalOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
