@@ -863,17 +863,33 @@ function AttendanceTab({
             
             <div className="space-y-2">
               <Label>Data do Retorno</Label>
-              <Input
-                type="date"
-                value={returnDate}
-                onChange={(e) => {
-                  setReturnDate(e.target.value);
-                  setReturnTime('');
-                }}
-                min={format(addDays(new Date(), 1), 'yyyy-MM-dd')}
-                className="rounded-full"
-                data-testid="input-return-date"
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start text-left font-normal rounded-full"
+                    data-testid="input-return-date"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {returnDate ? format(parseISO(returnDate), "dd/MM/yyyy") : "Selecione a data"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={returnDate ? parseISO(returnDate) : undefined}
+                    onSelect={(date) => {
+                      if (date) {
+                        setReturnDate(format(date, 'yyyy-MM-dd'));
+                        setReturnTime('');
+                      }
+                    }}
+                    disabled={(date) => date < addDays(new Date(), 1)}
+                    locale={ptBR}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
             
             <div className="space-y-2">
