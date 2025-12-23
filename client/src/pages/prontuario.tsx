@@ -2157,10 +2157,6 @@ export default function ProntuarioPage() {
         startTime: new Date().toISOString(),
       });
     }
-    toast({
-      title: "Progresso salvo",
-      description: "O progresso do atendimento foi salvo.",
-    });
   };
 
   const handleFinishAttendance = () => {
