@@ -915,111 +915,112 @@ function HistoryTab({
 
   return (
     <>
-      <div className="flex flex-col h-full">
-        <div className="flex-1 overflow-y-auto space-y-4 pb-4">
-          <div className="flex items-center justify-between pb-3 border-b">
-            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-              <CalendarIcon className="h-4 w-4" />
-              Consultas Anteriores ({patientAppointments.length})
-            </h4>
-            <div className="flex items-center gap-3 text-xs">
-              {patientAppointments.filter(a => a.status === 'cancelled').length > 0 && (
-                <span className="text-red-500">
-                  Canceladas: {patientAppointments.filter(a => a.status === 'cancelled').length}
-                </span>
-              )}
-              {patientAppointments.filter(a => a.status === 'no-show').length > 0 && (
-                <span className="text-[#525f73]">
-                  Não Compareceu: {patientAppointments.filter(a => a.status === 'no-show').length}
-                </span>
-              )}
-            </div>
-          </div>
-          {patientAppointments.length === 0 ? (
-            <p className="text-sm text-slate-400 italic">Nenhuma consulta anterior</p>
-          ) : (
-            <>
-              <div className="space-y-2">
-                {patientAppointments
-                  .sort((a, b) => new Date(b.date + ' ' + b.time).getTime() - new Date(a.date + ' ' + a.time).getTime())
-                  .slice(0, showAllAppointments ? undefined : 10)
-                  .map((apt) => {
-                  const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                  return (
-                    <div key={apt.id} className="p-3 rounded-xl bg-slate-50">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium text-slate-700">
-                          {formatBrazilianDate(apt.date)} às {apt.time}
-                        </span>
-                        <span className={cn("text-xs font-medium", status.color)}>{status.label}</span>
-                      </div>
-                      <p className="text-xs text-slate-600">{apt.doctor} - {apt.specialty}</p>
-                      {apt.notes && (
-                        <p className="text-xs text-slate-400 mt-1 italic">{apt.notes}</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {patientAppointments.length > 10 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowAllAppointments(!showAllAppointments)}
-                  className="w-full mt-2 text-[#17a2b8] hover:text-[#138496] hover:bg-slate-50 rounded-full"
-                  data-testid="btn-toggle-appointments"
-                >
-                  {showAllAppointments ? "Ver menos" : `Ver mais (${patientAppointments.length - 10} restantes)`}
-                </Button>
-              )}
-            </>
-          )}
-
-          {notes.length > 0 && (
-            <div className="pt-4 border-t mt-4">
-              <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-3">
-                <FileText className="h-4 w-4" />
-                Anotações Recentes
+      <div className="flex flex-col h-full min-h-0">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b">
+              <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <CalendarIcon className="h-4 w-4" />
+                Consultas Anteriores ({patientAppointments.length})
               </h4>
-              <div className="space-y-2">
-                {notes.map((note) => {
-                  const noteType = NOTE_TYPES[note.type] || NOTE_TYPES['general'];
-                  return (
-                    <div key={note.id} className="p-3 rounded-xl bg-slate-50">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className={cn("text-[10px] font-medium", noteType.color)}>{noteType.label}</span>
-                        <span className="text-xs text-slate-400">
-                          {formatDateTime(note.createdAt?.toString() || "")}
-                        </span>
-                      </div>
-                      {note.title && (
-                        <p className="text-sm font-medium text-slate-700 mb-1">{note.title}</p>
-                      )}
-                      <p className="text-sm text-slate-600">{note.content}</p>
-                      {note.doctorName && (
-                        <p className="text-xs text-slate-400 mt-2">Dr(a). {note.doctorName}</p>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="flex items-center gap-3 text-xs">
+                {patientAppointments.filter(a => a.status === 'cancelled').length > 0 && (
+                  <span className="text-red-500">
+                    Canceladas: {patientAppointments.filter(a => a.status === 'cancelled').length}
+                  </span>
+                )}
+                {patientAppointments.filter(a => a.status === 'no-show').length > 0 && (
+                  <span className="text-[#525f73]">
+                    Não Compareceu: {patientAppointments.filter(a => a.status === 'no-show').length}
+                  </span>
+                )}
               </div>
             </div>
-          )}
+            {patientAppointments.length === 0 ? (
+              <p className="text-sm text-slate-400 italic">Nenhuma consulta anterior</p>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  {patientAppointments
+                    .sort((a, b) => new Date(b.date + ' ' + b.time).getTime() - new Date(a.date + ' ' + a.time).getTime())
+                    .slice(0, showAllAppointments ? undefined : 10)
+                    .map((apt) => {
+                    const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                    return (
+                      <div key={apt.id} className="p-3 rounded-xl bg-slate-50">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm font-medium text-slate-700">
+                            {formatBrazilianDate(apt.date)} às {apt.time}
+                          </span>
+                          <span className={cn("text-xs font-medium", status.color)}>{status.label}</span>
+                        </div>
+                        <p className="text-xs text-slate-600">{apt.doctor} - {apt.specialty}</p>
+                        {apt.notes && (
+                          <p className="text-xs text-slate-400 mt-1 italic">{apt.notes}</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {patientAppointments.length > 10 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAllAppointments(!showAllAppointments)}
+                    className="w-full mt-2 text-[#17a2b8] hover:text-[#138496] hover:bg-slate-50 rounded-full"
+                    data-testid="btn-toggle-appointments"
+                  >
+                    {showAllAppointments ? "Ver menos" : `Ver mais (${patientAppointments.length - 10} restantes)`}
+                  </Button>
+                )}
+              </>
+            )}
+
+            {notes.length > 0 && (
+              <div className="pt-4 border-t mt-4">
+                <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-3">
+                  <FileText className="h-4 w-4" />
+                  Anotações Recentes
+                </h4>
+                <div className="space-y-2">
+                  {notes.map((note) => {
+                    const noteType = NOTE_TYPES[note.type] || NOTE_TYPES['general'];
+                    return (
+                      <div key={note.id} className="p-3 rounded-xl bg-slate-50">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className={cn("text-[10px] font-medium", noteType.color)}>{noteType.label}</span>
+                          <span className="text-xs text-slate-400">
+                            {formatDateTime(note.createdAt?.toString() || "")}
+                          </span>
+                        </div>
+                        {note.title && (
+                          <p className="text-sm font-medium text-slate-700 mb-1">{note.title}</p>
+                        )}
+                        <p className="text-sm text-slate-600">{note.content}</p>
+                        {note.doctorName && (
+                          <p className="text-xs text-slate-400 mt-2">Dr(a). {note.doctorName}</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="sticky bottom-0 bg-white pt-4 border-t mt-auto">
+        <div className="shrink-0 bg-white py-3 px-6 border-t">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <FileText className="h-4 w-4" />
               Anotações Clínicas ({notes.length})
             </h4>
             <Button
-              size="sm"
               onClick={() => setNoteModalOpen(true)}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-7 text-xs"
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
               data-testid="btn-add-note"
             >
-              <Plus className="h-3 w-3 mr-1" />
+              <Plus className="h-4 w-4 mr-2" />
               Nova Anotação
             </Button>
           </div>
@@ -2375,7 +2376,7 @@ export default function ProntuarioPage() {
                 <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden min-h-0">
                   <PatientDataTab client={selectedClient || null} />
                 </TabsContent>
-                <TabsContent value="historico" className="m-0 h-full overflow-y-auto px-6 py-4">
+                <TabsContent value="historico" className="m-0 h-full flex flex-col overflow-hidden min-h-0">
                   <HistoryTab
                     clientId={selectedAppointment?.clientId || null}
                   />
