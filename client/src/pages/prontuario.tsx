@@ -242,7 +242,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
     },
   });
   
-  const doctors = teamMembers.filter(m => m.role === 'doctor' && m.isActive);
+  const doctors = teamMembers.filter(m => m.isActive && (m.crm || (m.specialties && m.specialties.length > 0)));
   
   const [editForm, setEditForm] = useState({
     fullName: '',
