@@ -31,6 +31,7 @@ import {
   Eye,
   History,
   Pencil,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -2014,7 +2015,8 @@ export default function ProntuarioPage() {
       'confirmed': [],
       'scheduled': [],
       'completed': [],
-      'other': [],
+      'no-show': [],
+      'cancelled': [],
     };
     
     doctorAppointments.forEach(apt => {
@@ -2204,6 +2206,44 @@ export default function ProntuarioPage() {
                 </h3>
                 <div className="space-y-2">
                   {groupedAppointments['completed'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {groupedAppointments['no-show'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-[#525f73] mb-2 flex items-center gap-2">
+                  <XCircle className="h-4 w-4" />
+                  Não Compareceu ({groupedAppointments['no-show'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['no-show'].map(apt => (
+                    <AppointmentCard
+                      key={apt.id}
+                      appointment={apt}
+                      teamMembers={teamMembers}
+                      onClick={() => handleOpenAppointment(apt)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {groupedAppointments['cancelled'].length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-red-500 mb-2 flex items-center gap-2">
+                  <XCircle className="h-4 w-4" />
+                  Cancelados ({groupedAppointments['cancelled'].length})
+                </h3>
+                <div className="space-y-2">
+                  {groupedAppointments['cancelled'].map(apt => (
                     <AppointmentCard
                       key={apt.id}
                       appointment={apt}
