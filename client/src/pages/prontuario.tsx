@@ -33,6 +33,7 @@ import {
   Pencil,
   XCircle,
   UserX,
+  DollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -224,6 +225,10 @@ function AppointmentCard({
               <span className="text-xs text-[#17a2b8] font-medium">{appointment.specialty}</span>
             </>
           )}
+          <DollarSign className={cn(
+            "h-4 w-4 ml-1",
+            appointment.paymentStatus === 'paid' ? "text-emerald-500" : "text-red-500"
+          )} />
         </div>
       </div>
 
