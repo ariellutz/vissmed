@@ -699,12 +699,12 @@ function PatientDataTab({ client }: { client: Client | null }) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Convênio</Label>
-                  <Select value={editForm.insuranceProvider} onValueChange={(v) => setEditForm({ ...editForm, insuranceProvider: v })}>
+                  <Select value={editForm.insuranceProvider || "_none"} onValueChange={(v) => setEditForm({ ...editForm, insuranceProvider: v === "_none" ? "" : v })}>
                     <SelectTrigger className="rounded-full">
                       <SelectValue placeholder="Selecione o convênio" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhum</SelectItem>
+                      <SelectItem value="_none">Nenhum</SelectItem>
                       {convenios.map((conv) => (
                         <SelectItem key={conv.id} value={conv.name}>{conv.name}</SelectItem>
                       ))}
@@ -722,12 +722,12 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 </div>
                 <div className="space-y-2 col-span-2">
                   <Label>Médico Preferido</Label>
-                  <Select value={editForm.preferredDoctor} onValueChange={(v) => setEditForm({ ...editForm, preferredDoctor: v })}>
+                  <Select value={editForm.preferredDoctor || "_none"} onValueChange={(v) => setEditForm({ ...editForm, preferredDoctor: v === "_none" ? "" : v })}>
                     <SelectTrigger className="rounded-full">
                       <SelectValue placeholder="Selecione o médico" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhum</SelectItem>
+                      <SelectItem value="_none">Nenhum</SelectItem>
                       {doctors.map((doc) => (
                         <SelectItem key={doc.id} value={doc.name}>{doc.name}</SelectItem>
                       ))}
