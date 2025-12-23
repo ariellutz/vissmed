@@ -1408,6 +1408,70 @@ function AttendanceTab({
   const isInProgress = appointment.status === 'in-progress';
   const isCompleted = appointment.status === 'completed';
 
+  // Calculate patient age from birthDate
+  const patientAge = useMemo(() => {
+    if (!client?.birthDate) return null;
+    const birth = new Date(client.birthDate);
+    const today = new Date();
+    let years = today.getFullYear() - birth.getFullYear();
+    let months = today.getMonth() - birth.getMonth();
+    if (months < 0 || (months === 0 && today.getDate() < birth.getDate())) {
+      years--;
+      months += 12;
+    }
+    if (today.getDate() < birth.getDate()) months--;
+    return { years, months, totalMonths: years * 12 + months };
+  }, [client?.birthDate]);
+
+  // Get age group for pediatric vital signs reference
+  const getAgeGroup = (age: { years: number; months: number; totalMonths: number } | null) => {
+    if (!age) return 'adult';
+    if (age.years < 1) return 'infant';
+    if (age.years < 4) return 'toddler';
+    if (age.years < 6) return 'preschool';
+    if (age.years < 13) return 'school';
+    if (age.years < 18) return 'adolescent';
+    return 'adult';
+  };
+
+  const ageGroup = getAgeGroup(patientAge);
+
+  // Pediatric reference ranges based on PALS guidelines
+  const vitalRanges = {
+    infant: { // 0-12 months
+      hr: { min: 100, max: 180, criticalLow: 80, criticalHigh: 200 },
+      bp: { systolicMin: 72, systolicMax: 104, diastolicMin: 37, diastolicMax: 56 },
+      label: 'Bebê (0-12 meses)'
+    },
+    toddler: { // 1-3 years
+      hr: { min: 98, max: 140, criticalLow: 70, criticalHigh: 160 },
+      bp: { systolicMin: 86, systolicMax: 106, diastolicMin: 42, diastolicMax: 63 },
+      label: 'Criança (1-3 anos)'
+    },
+    preschool: { // 4-5 years
+      hr: { min: 80, max: 120, criticalLow: 60, criticalHigh: 140 },
+      bp: { systolicMin: 89, systolicMax: 112, diastolicMin: 46, diastolicMax: 72 },
+      label: 'Pré-escolar (4-5 anos)'
+    },
+    school: { // 6-12 years
+      hr: { min: 75, max: 118, criticalLow: 55, criticalHigh: 130 },
+      bp: { systolicMin: 97, systolicMax: 120, diastolicMin: 57, diastolicMax: 80 },
+      label: 'Escolar (6-12 anos)'
+    },
+    adolescent: { // 13-17 years
+      hr: { min: 60, max: 100, criticalLow: 45, criticalHigh: 120 },
+      bp: { systolicMin: 110, systolicMax: 131, diastolicMin: 64, diastolicMax: 83 },
+      label: 'Adolescente (13-17 anos)'
+    },
+    adult: { // 18+ years
+      hr: { min: 60, max: 100, criticalLow: 40, criticalHigh: 150 },
+      bp: { systolicMin: 90, systolicMax: 120, diastolicMin: 60, diastolicMax: 80 },
+      label: 'Adulto (18+ anos)'
+    }
+  };
+
+  const currentRanges = vitalRanges[ageGroup as keyof typeof vitalRanges];
+
   // Vital Signs Assessment based on clinical reference ranges
   const analyzeVitalSigns = useMemo(() => {
     type Status = 'normal' | 'attention' | 'critical' | 'missing';
@@ -1423,6 +1487,7 @@ function AttendanceTab({
       overallStatus: 'excellent' | 'good' | 'attention' | 'critical';
       summary: string[];
       hasData: boolean;
+      ageGroupLabel: string;
     } = {
       bloodPressure: { status: 'missing', label: 'Não informado', description: '', score: 0 },
       heartRate: { status: 'missing', label: 'Não informado', description: '', score: 0 },
@@ -1433,12 +1498,13 @@ function AttendanceTab({
       overallStatus: 'good',
       summary: [],
       hasData: false,
+      ageGroupLabel: currentRanges.label,
     };
 
     let totalWeight = 0;
     let weightedScore = 0;
 
-    // Blood Pressure Analysis (Weight: 1.5)
+    // Blood Pressure Analysis (Weight: 1.5) - Age-adjusted
     if (formData.bloodPressure) {
       const bpMatch = formData.bloodPressure.match(/(\d+)\s*[\/x]\s*(\d+)/);
       if (bpMatch) {
@@ -1446,47 +1512,50 @@ function AttendanceTab({
         const diastolic = parseInt(bpMatch[2]);
         results.hasData = true;
 
-        if (systolic >= 180 || diastolic >= 120) {
+        const { systolicMin, systolicMax, diastolicMin, diastolicMax } = currentRanges.bp;
+        
+        // Critical thresholds (adult-specific for hypertensive crisis)
+        if (ageGroup === 'adult' && (systolic >= 180 || diastolic >= 120)) {
           results.bloodPressure = { status: 'critical', label: 'Crise Hipertensiva', description: `${systolic}/${diastolic} mmHg - Requer atenção imediata`, score: 0 };
           results.summary.push('Pressão arterial em nível de crise hipertensiva');
-        } else if (systolic >= 140 || diastolic >= 90) {
-          results.bloodPressure = { status: 'attention', label: 'Hipertensão Estágio 2', description: `${systolic}/${diastolic} mmHg`, score: 40 };
-          results.summary.push('Hipertensão estágio 2 identificada');
-        } else if (systolic >= 130 || diastolic >= 80) {
-          results.bloodPressure = { status: 'attention', label: 'Hipertensão Estágio 1', description: `${systolic}/${diastolic} mmHg`, score: 60 };
-        } else if (systolic >= 120 && diastolic < 80) {
-          results.bloodPressure = { status: 'attention', label: 'Elevada', description: `${systolic}/${diastolic} mmHg`, score: 80 };
-        } else if (systolic >= 90 && diastolic >= 60) {
-          results.bloodPressure = { status: 'normal', label: 'Normal', description: `${systolic}/${diastolic} mmHg`, score: 100 };
+        } else if (systolic > systolicMax * 1.2 || diastolic > diastolicMax * 1.2) {
+          results.bloodPressure = { status: 'critical', label: 'PA Muito Elevada', description: `${systolic}/${diastolic} mmHg`, score: 20 };
+          results.summary.push('Pressão arterial muito elevada para a idade');
+        } else if (systolic > systolicMax || diastolic > diastolicMax) {
+          results.bloodPressure = { status: 'attention', label: 'PA Elevada', description: `${systolic}/${diastolic} mmHg (ref: ${systolicMin}-${systolicMax}/${diastolicMin}-${diastolicMax})`, score: 60 };
+        } else if (systolic < systolicMin || diastolic < diastolicMin) {
+          results.bloodPressure = { status: 'attention', label: 'PA Baixa', description: `${systolic}/${diastolic} mmHg`, score: 60 };
+          results.summary.push('Pressão arterial abaixo do esperado para a idade');
         } else {
-          results.bloodPressure = { status: 'attention', label: 'Hipotensão', description: `${systolic}/${diastolic} mmHg`, score: 60 };
-          results.summary.push('Pressão arterial baixa identificada');
+          results.bloodPressure = { status: 'normal', label: 'Normal', description: `${systolic}/${diastolic} mmHg`, score: 100 };
         }
         weightedScore += results.bloodPressure.score * 1.5;
         totalWeight += 1.5;
       }
     }
 
-    // Heart Rate Analysis (Weight: 1.0)
+    // Heart Rate Analysis (Weight: 1.0) - Age-adjusted
     if (formData.heartRate) {
       const hr = parseInt(formData.heartRate);
       results.hasData = true;
 
-      if (hr < 40 || hr > 150) {
-        results.heartRate = { status: 'critical', label: hr < 40 ? 'Bradicardia Severa' : 'Taquicardia Severa', description: `${hr} bpm - Avaliação urgente`, score: 0 };
-        results.summary.push(hr < 40 ? 'Bradicardia severa' : 'Taquicardia severa');
-      } else if (hr < 60) {
-        results.heartRate = { status: 'attention', label: 'Bradicardia', description: `${hr} bpm`, score: 70 };
-      } else if (hr > 100) {
-        results.heartRate = { status: 'attention', label: 'Taquicardia', description: `${hr} bpm`, score: 70 };
+      const { min, max, criticalLow, criticalHigh } = currentRanges.hr;
+
+      if (hr < criticalLow || hr > criticalHigh) {
+        results.heartRate = { status: 'critical', label: hr < criticalLow ? 'Bradicardia Severa' : 'Taquicardia Severa', description: `${hr} bpm - Avaliação urgente`, score: 0 };
+        results.summary.push(hr < criticalLow ? 'Bradicardia severa para a idade' : 'Taquicardia severa para a idade');
+      } else if (hr < min) {
+        results.heartRate = { status: 'attention', label: 'Bradicardia', description: `${hr} bpm (ref: ${min}-${max})`, score: 70 };
+      } else if (hr > max) {
+        results.heartRate = { status: 'attention', label: 'Taquicardia', description: `${hr} bpm (ref: ${min}-${max})`, score: 70 };
       } else {
-        results.heartRate = { status: 'normal', label: 'Normal', description: `${hr} bpm (60-100)`, score: 100 };
+        results.heartRate = { status: 'normal', label: 'Normal', description: `${hr} bpm (ref: ${min}-${max})`, score: 100 };
       }
       weightedScore += results.heartRate.score * 1.0;
       totalWeight += 1.0;
     }
 
-    // Temperature Analysis (Weight: 1.2)
+    // Temperature Analysis (Weight: 1.2) - Same for all ages
     if (formData.temperature) {
       const temp = parseFloat(formData.temperature);
       results.hasData = true;
@@ -1511,7 +1580,7 @@ function AttendanceTab({
       totalWeight += 1.2;
     }
 
-    // Oxygen Saturation Analysis (Weight: 1.3)
+    // Oxygen Saturation Analysis (Weight: 1.3) - Same for all ages
     if (formData.oxygenSaturation) {
       const spo2 = parseInt(formData.oxygenSaturation);
       results.hasData = true;
@@ -1529,7 +1598,7 @@ function AttendanceTab({
       totalWeight += 1.3;
     }
 
-    // BMI Calculation
+    // BMI Calculation - Age-adjusted interpretation
     if (formData.weight && formData.height) {
       const weight = parseFloat(formData.weight);
       const height = parseFloat(formData.height) / 100;
@@ -1537,20 +1606,38 @@ function AttendanceTab({
         const bmi = weight / (height * height);
         results.hasData = true;
 
-        if (bmi < 16) {
-          results.bmi = { status: 'critical', label: 'Magreza Grau III', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 30 };
-        } else if (bmi < 18.5) {
-          results.bmi = { status: 'attention', label: 'Abaixo do Peso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
-        } else if (bmi < 25) {
-          results.bmi = { status: 'normal', label: 'Peso Normal', description: `IMC: ${bmi.toFixed(1)} kg/m² (18.5-24.9)`, score: 100 };
-        } else if (bmi < 30) {
-          results.bmi = { status: 'attention', label: 'Sobrepeso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
-        } else if (bmi < 35) {
-          results.bmi = { status: 'attention', label: 'Obesidade Grau I', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 55 };
-        } else if (bmi < 40) {
-          results.bmi = { status: 'attention', label: 'Obesidade Grau II', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 40 };
+        // For children/teens, BMI interpretation is different (percentile-based)
+        // Simplified approach: adjusted thresholds
+        if (ageGroup !== 'adult') {
+          // Pediatric BMI - simplified interpretation
+          if (bmi < 14) {
+            results.bmi = { status: 'attention', label: 'Baixo Peso', description: `IMC: ${bmi.toFixed(1)} kg/m² (pediátrico)`, score: 60 };
+          } else if (bmi < 18.5 && patientAge && patientAge.years >= 10) {
+            results.bmi = { status: 'normal', label: 'Peso Adequado', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 100 };
+          } else if (bmi <= 24) {
+            results.bmi = { status: 'normal', label: 'Peso Adequado', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 100 };
+          } else if (bmi <= 28) {
+            results.bmi = { status: 'attention', label: 'Sobrepeso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else {
+            results.bmi = { status: 'attention', label: 'Obesidade', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 50 };
+          }
         } else {
-          results.bmi = { status: 'critical', label: 'Obesidade Mórbida', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 25 };
+          // Adult BMI
+          if (bmi < 16) {
+            results.bmi = { status: 'critical', label: 'Magreza Grau III', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 30 };
+          } else if (bmi < 18.5) {
+            results.bmi = { status: 'attention', label: 'Abaixo do Peso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else if (bmi < 25) {
+            results.bmi = { status: 'normal', label: 'Peso Normal', description: `IMC: ${bmi.toFixed(1)} kg/m² (18.5-24.9)`, score: 100 };
+          } else if (bmi < 30) {
+            results.bmi = { status: 'attention', label: 'Sobrepeso', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 70 };
+          } else if (bmi < 35) {
+            results.bmi = { status: 'attention', label: 'Obesidade Grau I', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 55 };
+          } else if (bmi < 40) {
+            results.bmi = { status: 'attention', label: 'Obesidade Grau II', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 40 };
+          } else {
+            results.bmi = { status: 'critical', label: 'Obesidade Mórbida', description: `IMC: ${bmi.toFixed(1)} kg/m²`, score: 25 };
+          }
         }
         weightedScore += results.bmi.score * 0.8;
         totalWeight += 0.8;
@@ -1579,7 +1666,7 @@ function AttendanceTab({
     }
 
     return results;
-  }, [formData.bloodPressure, formData.heartRate, formData.temperature, formData.oxygenSaturation, formData.weight, formData.height]);
+  }, [formData.bloodPressure, formData.heartRate, formData.temperature, formData.oxygenSaturation, formData.weight, formData.height, currentRanges, ageGroup, patientAge]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -1719,10 +1806,15 @@ function AttendanceTab({
                 data-testid="vital-signs-analysis"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <h5 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                    <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
-                    Avaliação dos Sinais Vitais
-                  </h5>
+                  <div>
+                    <h5 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                      <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                      Avaliação dos Sinais Vitais
+                    </h5>
+                    <p className="text-[10px] text-slate-500 mt-0.5 ml-6">
+                      Parâmetros: {analyzeVitalSigns.ageGroupLabel}
+                    </p>
+                  </div>
                   <span className={cn(
                     "text-xs font-medium px-2 py-1 rounded-full",
                     analyzeVitalSigns.overallStatus === 'critical' && "bg-red-100 text-red-700",
@@ -1821,7 +1913,7 @@ function AttendanceTab({
 
                 <div className="p-2 rounded-lg bg-slate-100 text-[10px] text-slate-500 italic">
                   <AlertCircle className="h-3 w-3 inline-block mr-1" />
-                  Ferramenta de apoio clínico baseada em parâmetros para adultos saudáveis. 
+                  Ferramenta de apoio clínico com parâmetros ajustados por faixa etária (PALS). 
                   Não substitui o julgamento médico profissional ou protocolos de emergência.
                 </div>
               </motion.div>
