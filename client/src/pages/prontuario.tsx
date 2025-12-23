@@ -456,17 +456,19 @@ function AttendanceTab({
   appointment,
   client,
   onStatusChange,
+  onFormDataChange,
+  formData,
+  onAttendanceIdChange,
 }: {
   appointment: Appointment;
   client: Client | null;
   onStatusChange: (status: AppointmentStatus) => void;
+  onFormDataChange: (data: AttendanceFormData) => void;
+  formData: AttendanceFormData;
+  onAttendanceIdChange: (id: string | null) => void;
 }) {
   const { user } = useAuth();
-  const { toast } = useToast();
   const queryClient = useQueryClient();
-
-  const [formData, setFormData] = useState<AttendanceFormData>(initialAttendanceForm);
-  const [attendanceId, setAttendanceId] = useState<string | null>(null);
 
   const { data: existingRecord, isLoading: loadingRecord } = useQuery<AttendanceRecord>({
     queryKey: ["/api/attendance-records", appointment.id],
@@ -481,8 +483,8 @@ function AttendanceTab({
 
   React.useEffect(() => {
     if (existingRecord) {
-      setAttendanceId(existingRecord.id);
-      setFormData({
+      onAttendanceIdChange(existingRecord.id);
+      onFormDataChange({
         bloodPressure: existingRecord.bloodPressure || "",
         heartRate: existingRecord.heartRate?.toString() || "",
         temperature: existingRecord.temperature?.toString() || "",
@@ -500,166 +502,22 @@ function AttendanceTab({
         observations: existingRecord.observations || "",
       });
     }
-  }, [existingRecord]);
-
-  const createRecordMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const res = await fetch("/api/attendance-records", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error("Failed to create");
-      return res.json();
-    },
-    onSuccess: (record) => {
-      setAttendanceId(record.id);
-      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records", appointment.id] });
-    },
-  });
-
-  const updateRecordMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      const res = await fetch(`/api/attendance-records/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error("Failed to update");
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records", appointment.id] });
-    },
-  });
-
-  const handleStartAttendance = async () => {
-    onStatusChange('in-progress');
-    
-    if (!attendanceId && !existingRecord) {
-      const recordData = {
-        appointmentId: appointment.id,
-        clientId: appointment.clientId || "",
-        doctorId: user?.id || "",
-        doctorName: user?.name || "",
-        startedAt: new Date().toISOString(),
-      };
-      createRecordMutation.mutate(recordData);
-    }
-    
-    toast({
-      title: "Atendimento iniciado",
-      description: "O atendimento foi iniciado com sucesso.",
-    });
-  };
-
-  const handleFinishAttendance = async () => {
-    const recordData = {
-      bloodPressure: formData.bloodPressure || null,
-      heartRate: formData.heartRate ? parseInt(formData.heartRate) : null,
-      temperature: formData.temperature || null,
-      weight: formData.weight || null,
-      height: formData.height || null,
-      oxygenSaturation: formData.oxygenSaturation ? parseInt(formData.oxygenSaturation) : null,
-      mainComplaint: formData.mainComplaint || null,
-      historyPresentIllness: formData.historyPresentIllness || null,
-      physicalExamination: formData.physicalExamination || null,
-      diagnosis: formData.diagnosis || null,
-      treatmentPlan: formData.treatmentPlan || null,
-      prescriptions: formData.prescriptions || null,
-      examRequests: formData.examRequests || null,
-      returnDate: formData.returnDate || null,
-      observations: formData.observations || null,
-      finishedAt: new Date().toISOString(),
-    };
-
-    if (attendanceId || existingRecord?.id) {
-      updateRecordMutation.mutate({ id: attendanceId || existingRecord!.id, data: recordData });
-    }
-
-    onStatusChange('completed');
-    toast({
-      title: "Atendimento finalizado",
-      description: "O atendimento foi finalizado com sucesso.",
-    });
-  };
-
-  const handleSaveProgress = async () => {
-    const recordData = {
-      bloodPressure: formData.bloodPressure || null,
-      heartRate: formData.heartRate ? parseInt(formData.heartRate) : null,
-      temperature: formData.temperature || null,
-      weight: formData.weight || null,
-      height: formData.height || null,
-      oxygenSaturation: formData.oxygenSaturation ? parseInt(formData.oxygenSaturation) : null,
-      mainComplaint: formData.mainComplaint || null,
-      historyPresentIllness: formData.historyPresentIllness || null,
-      physicalExamination: formData.physicalExamination || null,
-      diagnosis: formData.diagnosis || null,
-      treatmentPlan: formData.treatmentPlan || null,
-      prescriptions: formData.prescriptions || null,
-      examRequests: formData.examRequests || null,
-      returnDate: formData.returnDate || null,
-      observations: formData.observations || null,
-    };
-
-    if (attendanceId || existingRecord?.id) {
-      updateRecordMutation.mutate({ id: attendanceId || existingRecord!.id, data: recordData });
-      toast({
-        title: "Progresso salvo",
-        description: "Os dados do atendimento foram salvos.",
-      });
-    }
-  };
+  }, [existingRecord, onAttendanceIdChange, onFormDataChange]);
 
   const isInProgress = appointment.status === 'in-progress';
   const isCompleted = appointment.status === 'completed';
 
   return (
-    <ScrollArea className="h-[500px]">
-      <div className="space-y-6 p-1">
-        <div className="flex items-center justify-between pb-4 border-b">
-          <div className="flex items-center gap-3">
-            {isCompleted ? (
-              <Badge className="bg-emerald-100 text-emerald-700">Finalizado</Badge>
-            ) : isInProgress ? (
-              <Badge className="bg-amber-100 text-amber-700">Em Atendimento</Badge>
-            ) : (
-              <Badge className="bg-slate-100 text-slate-700">Aguardando</Badge>
-            )}
-          </div>
-          <div className="flex gap-2">
-            {!isInProgress && !isCompleted && (
-              <Button
-                onClick={handleStartAttendance}
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-                data-testid="btn-start-attendance"
-              >
-                <PlayCircle className="h-4 w-4 mr-2" />
-                Iniciar Atendimento
-              </Button>
-            )}
-            {isInProgress && (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={handleSaveProgress}
-                  className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
-                  data-testid="btn-save-progress"
-                >
-                  Salvar Progresso
-                </Button>
-                <Button
-                  onClick={handleFinishAttendance}
-                  className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
-                  data-testid="btn-finish-attendance"
-                >
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
-                  Finalizar Atendimento
-                </Button>
-              </>
-            )}
-          </div>
+    <ScrollArea className="h-full">
+      <div className="space-y-6 p-1 pb-4">
+        <div className="flex items-center gap-3 pb-4 border-b">
+          {isCompleted ? (
+            <span className="text-sm font-medium text-emerald-600">Finalizado</span>
+          ) : isInProgress ? (
+            <span className="text-sm font-medium text-amber-600">Em Atendimento</span>
+          ) : (
+            <span className="text-sm font-medium text-slate-500">Aguardando</span>
+          )}
         </div>
 
         <div>
@@ -676,7 +534,7 @@ function AttendanceTab({
               <Input
                 placeholder="120/80"
                 value={formData.bloodPressure}
-                onChange={(e) => setFormData({ ...formData, bloodPressure: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, bloodPressure: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-blood-pressure"
@@ -691,7 +549,7 @@ function AttendanceTab({
                 type="number"
                 placeholder="72"
                 value={formData.heartRate}
-                onChange={(e) => setFormData({ ...formData, heartRate: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, heartRate: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-heart-rate"
@@ -707,7 +565,7 @@ function AttendanceTab({
                 step="0.1"
                 placeholder="36.5"
                 value={formData.temperature}
-                onChange={(e) => setFormData({ ...formData, temperature: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, temperature: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-temperature"
@@ -723,7 +581,7 @@ function AttendanceTab({
                 step="0.1"
                 placeholder="70.0"
                 value={formData.weight}
-                onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, weight: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-weight"
@@ -738,7 +596,7 @@ function AttendanceTab({
                 type="number"
                 placeholder="170"
                 value={formData.height}
-                onChange={(e) => setFormData({ ...formData, height: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, height: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-height"
@@ -753,7 +611,7 @@ function AttendanceTab({
                 type="number"
                 placeholder="98"
                 value={formData.oxygenSaturation}
-                onChange={(e) => setFormData({ ...formData, oxygenSaturation: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, oxygenSaturation: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-oxygen"
@@ -773,7 +631,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Descreva a queixa principal do paciente..."
                 value={formData.mainComplaint}
-                onChange={(e) => setFormData({ ...formData, mainComplaint: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, mainComplaint: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[80px] rounded-xl"
                 data-testid="input-main-complaint"
@@ -784,7 +642,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Descreva a história da doença atual..."
                 value={formData.historyPresentIllness}
-                onChange={(e) => setFormData({ ...formData, historyPresentIllness: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, historyPresentIllness: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[80px] rounded-xl"
                 data-testid="input-history"
@@ -795,7 +653,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Descreva os achados do exame físico..."
                 value={formData.physicalExamination}
-                onChange={(e) => setFormData({ ...formData, physicalExamination: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, physicalExamination: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[80px] rounded-xl"
                 data-testid="input-physical-exam"
@@ -815,7 +673,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Hipótese diagnóstica..."
                 value={formData.diagnosis}
-                onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, diagnosis: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[60px] rounded-xl"
                 data-testid="input-diagnosis"
@@ -826,7 +684,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Descreva o plano de tratamento..."
                 value={formData.treatmentPlan}
-                onChange={(e) => setFormData({ ...formData, treatmentPlan: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, treatmentPlan: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[60px] rounded-xl"
                 data-testid="input-treatment"
@@ -846,7 +704,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Medicamentos prescritos..."
                 value={formData.prescriptions}
-                onChange={(e) => setFormData({ ...formData, prescriptions: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, prescriptions: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[60px] rounded-xl"
                 data-testid="input-prescriptions"
@@ -857,7 +715,7 @@ function AttendanceTab({
               <Textarea
                 placeholder="Exames solicitados..."
                 value={formData.examRequests}
-                onChange={(e) => setFormData({ ...formData, examRequests: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, examRequests: e.target.value })}
                 disabled={isCompleted}
                 className="min-h-[60px] rounded-xl"
                 data-testid="input-exam-requests"
@@ -877,7 +735,7 @@ function AttendanceTab({
               <Input
                 type="date"
                 value={formData.returnDate}
-                onChange={(e) => setFormData({ ...formData, returnDate: e.target.value })}
+                onChange={(e) => onFormDataChange({ ...formData, returnDate: e.target.value })}
                 disabled={isCompleted}
                 className="rounded-full h-9"
                 data-testid="input-return-date"
@@ -889,7 +747,7 @@ function AttendanceTab({
             <Textarea
               placeholder="Observações gerais..."
               value={formData.observations}
-              onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
+              onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
               disabled={isCompleted}
               className="min-h-[60px] rounded-xl"
               data-testid="input-observations"
@@ -1175,6 +1033,8 @@ export default function ProntuarioPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("dados");
   const [selectedDoctor, setSelectedDoctor] = useState<string>("all");
+  const [attendanceFormData, setAttendanceFormData] = useState<AttendanceFormData>(initialAttendanceForm);
+  const [attendanceId, setAttendanceId] = useState<string | null>(null);
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -1222,6 +1082,37 @@ export default function ProntuarioPage() {
     },
   });
 
+  const createRecordMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch("/api/attendance-records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setAttendanceId(data.id);
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records"] });
+    },
+  });
+
+  const updateRecordMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      const res = await fetch(`/api/attendance-records/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records"] });
+    },
+  });
+
   const isAdminOrMaster = user?.role === 'admin' || user?.role === 'master';
 
   const doctorAppointments = useMemo(() => {
@@ -1243,6 +1134,8 @@ export default function ProntuarioPage() {
   const handleOpenAppointment = (appointment: Appointment) => {
     setSelectedAppointment(appointment);
     setActiveTab("dados");
+    setAttendanceFormData(initialAttendanceForm);
+    setAttendanceId(null);
     setDialogOpen(true);
   };
 
@@ -1253,6 +1146,73 @@ export default function ProntuarioPage() {
       data: { status },
     });
     setSelectedAppointment({ ...selectedAppointment, status });
+  };
+
+  const getRecordData = () => ({
+    appointmentId: selectedAppointment?.id,
+    clientId: selectedAppointment?.clientId,
+    doctorId: user?.id,
+    doctorName: user?.name,
+    bloodPressure: attendanceFormData.bloodPressure || null,
+    heartRate: attendanceFormData.heartRate ? parseInt(attendanceFormData.heartRate) : null,
+    temperature: attendanceFormData.temperature ? parseFloat(attendanceFormData.temperature) : null,
+    weight: attendanceFormData.weight ? parseFloat(attendanceFormData.weight) : null,
+    height: attendanceFormData.height ? parseFloat(attendanceFormData.height) : null,
+    oxygenSaturation: attendanceFormData.oxygenSaturation ? parseInt(attendanceFormData.oxygenSaturation) : null,
+    mainComplaint: attendanceFormData.mainComplaint || null,
+    historyPresentIllness: attendanceFormData.historyPresentIllness || null,
+    physicalExamination: attendanceFormData.physicalExamination || null,
+    diagnosis: attendanceFormData.diagnosis || null,
+    treatmentPlan: attendanceFormData.treatmentPlan || null,
+    prescriptions: attendanceFormData.prescriptions || null,
+    examRequests: attendanceFormData.examRequests || null,
+    returnDate: attendanceFormData.returnDate || null,
+    observations: attendanceFormData.observations || null,
+  });
+
+  const handleStartAttendance = () => {
+    if (!selectedAppointment) return;
+    handleStatusChange('in-progress');
+    createRecordMutation.mutate({
+      ...getRecordData(),
+      status: 'in-progress',
+      startTime: new Date().toISOString(),
+    });
+    toast({
+      title: "Atendimento iniciado",
+      description: "O atendimento foi iniciado com sucesso.",
+    });
+  };
+
+  const handleSaveProgress = () => {
+    if (!attendanceId) return;
+    updateRecordMutation.mutate({
+      id: attendanceId,
+      data: getRecordData(),
+    });
+    toast({
+      title: "Progresso salvo",
+      description: "O progresso do atendimento foi salvo.",
+    });
+  };
+
+  const handleFinishAttendance = () => {
+    if (!selectedAppointment) return;
+    handleStatusChange('completed');
+    if (attendanceId) {
+      updateRecordMutation.mutate({
+        id: attendanceId,
+        data: {
+          ...getRecordData(),
+          status: 'completed',
+          endTime: new Date().toISOString(),
+        },
+      });
+    }
+    toast({
+      title: "Atendimento finalizado",
+      description: "O atendimento foi finalizado com sucesso.",
+    });
   };
 
   const groupedAppointments = useMemo(() => {
@@ -1531,6 +1491,9 @@ export default function ProntuarioPage() {
                       appointment={selectedAppointment}
                       client={selectedClient || null}
                       onStatusChange={handleStatusChange}
+                      onFormDataChange={setAttendanceFormData}
+                      formData={attendanceFormData}
+                      onAttendanceIdChange={setAttendanceId}
                     />
                   )}
                 </TabsContent>
@@ -1539,6 +1502,60 @@ export default function ProntuarioPage() {
                 </TabsContent>
               </div>
             </Tabs>
+
+            {activeTab === 'atendimento' && selectedAppointment && (
+              <div className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {(() => {
+                      const status = STATUS_CONFIG[selectedAppointment.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                      const StatusIcon = status.icon;
+                      return (
+                        <Badge variant="outline" className={cn("flex items-center gap-1", status.color)}>
+                          <StatusIcon className="h-3 w-3" />
+                          {status.label}
+                        </Badge>
+                      );
+                    })()}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {selectedAppointment.status !== 'in-progress' && selectedAppointment.status !== 'completed' && (
+                      <Button
+                        onClick={handleStartAttendance}
+                        disabled={createRecordMutation.isPending}
+                        className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                        data-testid="btn-start-attendance"
+                      >
+                        <PlayCircle className="h-4 w-4 mr-2" />
+                        Iniciar Atendimento
+                      </Button>
+                    )}
+                    {selectedAppointment.status === 'in-progress' && (
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={handleSaveProgress}
+                          disabled={updateRecordMutation.isPending || !attendanceId}
+                          className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                          data-testid="btn-save-progress"
+                        >
+                          Salvar Progresso
+                        </Button>
+                        <Button
+                          onClick={handleFinishAttendance}
+                          disabled={updateRecordMutation.isPending}
+                          className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
+                          data-testid="btn-finish-attendance"
+                        >
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                          Finalizar Atendimento
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       </div>
