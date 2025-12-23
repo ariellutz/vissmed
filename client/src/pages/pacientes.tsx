@@ -1299,6 +1299,126 @@ export default function Pacientes() {
                           </div>
                         </div>
 
+                        {/* Address */}
+                        <div className="bg-slate-50 rounded-2xl p-4">
+                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            Endereço
+                          </h3>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="col-span-2">
+                              <Label>Endereço</Label>
+                              <Input
+                                value={formData.address}
+                                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                                className="rounded-full"
+                                placeholder="Rua, número, complemento"
+                              />
+                            </div>
+                            <div>
+                              <Label>Cidade</Label>
+                              <Input
+                                value={formData.city}
+                                onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                                className="rounded-full"
+                              />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <Label>Estado</Label>
+                                <Input
+                                  value={formData.state}
+                                  onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                                  className="rounded-full"
+                                  placeholder="SP"
+                                />
+                              </div>
+                              <div>
+                                <Label>CEP</Label>
+                                <Input
+                                  value={formData.zipCode}
+                                  onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
+                                  className="rounded-full"
+                                  placeholder="00000-000"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Emergency Contact */}
+                        <div className="bg-slate-50 rounded-2xl p-4">
+                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                            <AlertTriangle className="h-4 w-4" />
+                            Contato de Emergência
+                          </h3>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label>Nome</Label>
+                              <Input
+                                value={formData.emergencyContactName}
+                                onChange={(e) => setFormData({ ...formData, emergencyContactName: e.target.value })}
+                                className="rounded-full"
+                              />
+                            </div>
+                            <div>
+                              <Label>Telefone</Label>
+                              <Input
+                                value={formData.emergencyContactPhone}
+                                onChange={(e) => setFormData({ ...formData, emergencyContactPhone: e.target.value })}
+                                className="rounded-full"
+                                placeholder="(11) 99999-9999"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Convenio & Preferences */}
+                        <div className="bg-slate-50 rounded-2xl p-4">
+                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                            <CreditCard className="h-4 w-4" />
+                            Convênio e Preferências
+                          </h3>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label>Convênio</Label>
+                              <Select value={formData.convenioId} onValueChange={(v) => setFormData({ ...formData, convenioId: v })}>
+                                <SelectTrigger className="rounded-full">
+                                  <SelectValue placeholder="Selecione" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="">Nenhum (Particular)</SelectItem>
+                                  {convenios.map(c => (
+                                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <Label>Nº Carteirinha</Label>
+                              <Input
+                                value={formData.convenioNumber}
+                                onChange={(e) => setFormData({ ...formData, convenioNumber: e.target.value })}
+                                className="rounded-full"
+                              />
+                            </div>
+                            <div className="col-span-2">
+                              <Label>Médico Preferido</Label>
+                              <Select value={formData.preferredDoctorId} onValueChange={(v) => setFormData({ ...formData, preferredDoctorId: v })}>
+                                <SelectTrigger className="rounded-full">
+                                  <SelectValue placeholder="Selecione" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="">Nenhum</SelectItem>
+                                  {teamMembers.filter(m => m.isActive).map(m => (
+                                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        </div>
+
                         {/* Status & Tags */}
                         <div className="bg-slate-50 rounded-2xl p-4">
                           <h3 className="text-sm font-semibold text-slate-700 mb-3">Status e Tags</h3>
@@ -1337,6 +1457,17 @@ export default function Pacientes() {
                               </div>
                             </div>
                           </div>
+                        </div>
+
+                        {/* Notes */}
+                        <div className="bg-slate-50 rounded-2xl p-4">
+                          <h3 className="text-sm font-semibold text-slate-700 mb-3">Observações Gerais</h3>
+                          <Textarea
+                            value={formData.notes}
+                            onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                            className="rounded-xl min-h-[80px]"
+                            placeholder="Anotações sobre o paciente..."
+                          />
                         </div>
                       </div>
                     ) : (
