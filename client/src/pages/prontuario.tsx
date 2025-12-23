@@ -361,9 +361,9 @@ function PatientDataTab({ client }: { client: Client | null }) {
 
   return (
     <>
-    <div className="flex flex-col h-full">
-    <ScrollArea className="h-[450px] flex-1">
-      <div className="space-y-6 p-1">
+    <div className="flex flex-col h-full overflow-hidden">
+    <ScrollArea className="flex-1">
+      <div className="space-y-6 p-1 pb-4">
         <div className="flex items-center gap-4 pb-4 border-b">
           <Avatar className="h-16 w-16">
             <AvatarFallback className="bg-slate-100 text-slate-600 text-xl font-bold">
@@ -483,7 +483,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       </div>
     </ScrollArea>
     
-    <div className="sticky bottom-0 bg-white py-4 border-t mt-auto -mx-4 px-4 -mb-4">
+    <div className="shrink-0 bg-white py-3 border-t">
       <div className="flex items-center justify-between">
         <span className="text-xs text-slate-400">
           {client.updatedAt ? (
