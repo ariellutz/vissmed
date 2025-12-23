@@ -1118,7 +1118,7 @@ export default function Pacientes() {
                           Salvar
                         </Button>
                       </>
-                    ) : (
+                    ) : activeTab === "dados" ? (
                       <Button 
                         size="sm"
                         onClick={() => setEditMode(true)}
@@ -1127,7 +1127,7 @@ export default function Pacientes() {
                         <Edit2 className="h-4 w-4 mr-1" />
                         Editar
                       </Button>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
