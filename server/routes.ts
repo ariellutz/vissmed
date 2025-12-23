@@ -879,7 +879,15 @@ export async function registerRoutes(
   });
 
   // POST /api/consultation-recordings/transcribe-audio - Upload audio, transcribe, and analyze with AI
-  app.post("/api/consultation-recordings/transcribe-audio", audioUpload.single('audio'), async (req, res) => {
+  app.post("/api/consultation-recordings/transcribe-audio", (req, res, next) => {
+    audioUpload.single('audio')(req, res, (err) => {
+      if (err) {
+        console.error("Multer error:", err);
+        return res.status(400).json({ error: "Erro no upload do arquivo de áudio: " + err.message });
+      }
+      next();
+    });
+  }, async (req, res) => {
     try {
       const audioFile = req.file;
       if (!audioFile) {
@@ -891,26 +899,39 @@ export async function registerRoutes(
       const audioBase64 = audioFile.buffer.toString('base64');
       const mimeType = audioFile.mimetype || 'audio/webm';
 
-      const recording = await storage.createConsultationRecording({
-        clientId: clientId || null,
-        appointmentId: appointmentId || null,
-        audioUrl: `data:${mimeType};base64,${audioBase64}`,
-        audioDuration: duration ? parseInt(duration) : null,
-        status: 'processing',
-      });
+      let recording;
+      try {
+        recording = await storage.createConsultationRecording({
+          clientId: clientId || null,
+          appointmentId: appointmentId || null,
+          audioUrl: `data:${mimeType};base64,${audioBase64}`,
+          audioDuration: duration ? parseInt(duration) : null,
+          status: 'processing',
+        });
+      } catch (dbError) {
+        console.error("Error creating recording in database:", dbError);
+        return res.status(500).json({ error: "Erro ao salvar gravação no banco de dados" });
+      }
 
-      const transcriptionResponse = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{
-          role: "user",
-          parts: [
-            { inlineData: { mimeType, data: audioBase64 } },
-            { text: "Transcreva este áudio de consulta médica em português brasileiro. Retorne apenas a transcrição sem comentários adicionais." }
-          ]
-        }]
-      });
+      let transcriptionText = '';
+      try {
+        const transcriptionResponse = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [{
+            role: "user",
+            parts: [
+              { inlineData: { mimeType, data: audioBase64 } },
+              { text: "Transcreva este áudio de consulta médica em português brasileiro. Retorne apenas a transcrição sem comentários adicionais." }
+            ]
+          }]
+        });
 
-      const transcriptionText = transcriptionResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        transcriptionText = transcriptionResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      } catch (aiError) {
+        console.error("AI transcription error:", aiError);
+        await storage.updateConsultationRecording(recording.id, { status: 'error' });
+        return res.status(500).json({ error: "Erro ao transcrever áudio com IA" });
+      }
       
       if (!transcriptionText.trim()) {
         await storage.updateConsultationRecording(recording.id, { status: 'error' });
@@ -933,15 +954,15 @@ Por favor, forneça sua análise no seguinte formato JSON:
 
 Responda APENAS com o JSON, sem texto adicional.`;
 
-      const analysisResponse = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: analysisPrompt }] }],
-      });
-
-      const analysisText = analysisResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      
       let analysisData;
       try {
+        const analysisResponse = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [{ role: "user", parts: [{ text: analysisPrompt }] }],
+        });
+
+        const analysisText = analysisResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        
         const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           analysisData = JSON.parse(jsonMatch[0]);
