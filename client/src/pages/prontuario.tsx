@@ -587,12 +587,22 @@ function PatientDataTab({ client }: { client: Client | null }) {
               </div>
               <div className="space-y-2">
                 <Label>Tipo Sanguíneo</Label>
-                <Input
-                  value={editForm.bloodType}
-                  onChange={(e) => setEditForm({ ...editForm, bloodType: e.target.value })}
-                  className="rounded-full"
-                  data-testid="input-edit-bloodtype"
-                />
+                <Select value={editForm.bloodType || "_none"} onValueChange={(v) => setEditForm({ ...editForm, bloodType: v === "_none" ? "" : v })}>
+                  <SelectTrigger className="rounded-full" data-testid="select-edit-bloodtype">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_none">Não informado</SelectItem>
+                    <SelectItem value="A+">A+</SelectItem>
+                    <SelectItem value="A-">A-</SelectItem>
+                    <SelectItem value="B+">B+</SelectItem>
+                    <SelectItem value="B-">B-</SelectItem>
+                    <SelectItem value="AB+">AB+</SelectItem>
+                    <SelectItem value="AB-">AB-</SelectItem>
+                    <SelectItem value="O+">O+</SelectItem>
+                    <SelectItem value="O-">O-</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             
