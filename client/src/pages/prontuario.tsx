@@ -361,6 +361,11 @@ function HistoryTab({
   clientId: string | null;
   appointments: Appointment[];
 }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [noteModalOpen, setNoteModalOpen] = useState(false);
+  const [newNote, setNewNote] = useState({ type: 'general', title: '', content: '' });
+
   const { data: notes = [] } = useQuery<PatientNote[]>({
     queryKey: ["/api/patient-notes", clientId],
     queryFn: async () => {
@@ -371,6 +376,37 @@ function HistoryTab({
     },
     enabled: !!clientId,
   });
+
+  const createNoteMutation = useMutation({
+    mutationFn: async (data: { clientId: string; type: string; title: string; content: string }) => {
+      const res = await fetch("/api/patient-notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create note");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-notes", clientId] });
+      setNoteModalOpen(false);
+      setNewNote({ type: 'general', title: '', content: '' });
+      toast({ title: "Sucesso!", description: "Anotação criada com sucesso!" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", title: "Erro", description: "Não foi possível criar a anotação." });
+    },
+  });
+
+  const handleCreateNote = () => {
+    if (!clientId || !newNote.content.trim()) return;
+    createNoteMutation.mutate({
+      clientId,
+      type: newNote.type,
+      title: newNote.title,
+      content: newNote.content,
+    });
+  };
 
   const patientAppointments = appointments.filter(a => a.clientId === clientId);
 
@@ -384,6 +420,7 @@ function HistoryTab({
   }
 
   return (
+    <>
     <ScrollArea className="h-[500px]">
       <div className="space-y-6 p-1">
         <div>
@@ -416,10 +453,21 @@ function HistoryTab({
         </div>
 
         <div className="pt-4 border-t">
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <FileText className="h-4 w-4" />
-            Anotações Clínicas ({notes.length})
-          </h4>
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Anotações Clínicas ({notes.length})
+            </h4>
+            <Button
+              size="sm"
+              onClick={() => setNoteModalOpen(true)}
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-7 text-xs"
+              data-testid="btn-add-note"
+            >
+              <Plus className="h-3 w-3 mr-1" />
+              Nova Anotação
+            </Button>
+          </div>
           {notes.length === 0 ? (
             <p className="text-sm text-slate-400 italic">Nenhuma anotação</p>
           ) : (
@@ -448,7 +496,72 @@ function HistoryTab({
           )}
         </div>
       </div>
+
     </ScrollArea>
+
+    <Dialog open={noteModalOpen} onOpenChange={setNoteModalOpen}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5 text-[#17a2b8]" />
+            Nova Anotação Clínica
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label>Tipo de Anotação</Label>
+            <Select value={newNote.type} onValueChange={(v) => setNewNote({ ...newNote, type: v })}>
+              <SelectTrigger className="rounded-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(NOTE_TYPES).map(([key, { label }]) => (
+                  <SelectItem key={key} value={key}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Título (opcional)</Label>
+            <Input
+              placeholder="Título da anotação..."
+              value={newNote.title}
+              onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+              className="rounded-full"
+              data-testid="input-note-title"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Conteúdo</Label>
+            <Textarea
+              placeholder="Escreva a anotação clínica..."
+              value={newNote.content}
+              onChange={(e) => setNewNote({ ...newNote, content: e.target.value })}
+              className="min-h-[120px] rounded-xl"
+              data-testid="input-note-content"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => setNoteModalOpen(false)}
+            className="rounded-full"
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleCreateNote}
+            disabled={!newNote.content.trim() || createNoteMutation.isPending}
+            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            data-testid="btn-save-note"
+          >
+            Salvar Anotação
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
