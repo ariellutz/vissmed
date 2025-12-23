@@ -27,6 +27,7 @@ import {
   Phone,
   MessageCircle,
   Check,
+  DollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -3613,7 +3614,10 @@ _Clínica Vissmed_`;
                                                      )}
                                                      <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
                                                    </div>
-                                                   <div className="text-slate-500 truncate">{apt.time}</div>
+                                                   <div className="text-slate-500 truncate flex items-center gap-1">
+                                                    {apt.time}
+                                                    <DollarSign className={cn("h-3 w-3", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+                                                  </div>
                                                  </div>
                                                </TooltipTrigger>
                                                <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
