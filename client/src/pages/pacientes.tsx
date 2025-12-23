@@ -644,11 +644,16 @@ export default function Pacientes() {
                             <span className={cn("text-xs", statusInfo?.color)}>
                               {statusInfo?.label}
                             </span>
-                            {client.tags?.map(tag => (
-                              <Badge key={tag} variant="outline" className="text-xs border-[#17a2b8]/30 text-[#17a2b8]">
-                                {tag}
-                              </Badge>
-                            ))}
+                            {client.tags && client.tags.length > 0 && (
+                              <>
+                                <span className="text-slate-300">|</span>
+                                {client.tags.map((tag, i) => (
+                                  <span key={tag} className="text-xs text-[#17a2b8]">
+                                    {tag}{i < client.tags!.length - 1 && <span className="mx-1 text-slate-300">•</span>}
+                                  </span>
+                                ))}
+                              </>
+                            )}
                           </div>
                           
                           <div className="flex items-center gap-4 text-sm text-slate-500">
