@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
 import { format, parseISO, isToday, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -1990,6 +1990,40 @@ export default function ProntuarioPage() {
     },
     enabled: !!selectedAppointment?.clientId,
   });
+
+  const { data: existingRecord } = useQuery({
+    queryKey: ["/api/attendance-records", selectedAppointment?.id],
+    queryFn: async () => {
+      if (!selectedAppointment?.id) return null;
+      const res = await fetch(`/api/attendance-records/${selectedAppointment.id}`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!selectedAppointment?.id && dialogOpen,
+  });
+
+  useEffect(() => {
+    if (existingRecord && dialogOpen) {
+      setAttendanceId(existingRecord.id);
+      setAttendanceFormData({
+        bloodPressure: existingRecord.bloodPressure || '',
+        heartRate: existingRecord.heartRate?.toString() || '',
+        temperature: existingRecord.temperature?.toString() || '',
+        weight: existingRecord.weight?.toString() || '',
+        height: existingRecord.height?.toString() || '',
+        oxygenSaturation: existingRecord.oxygenSaturation?.toString() || '',
+        mainComplaint: existingRecord.mainComplaint || '',
+        historyPresentIllness: existingRecord.historyPresentIllness || '',
+        physicalExamination: existingRecord.physicalExamination || '',
+        diagnosis: existingRecord.diagnosis || '',
+        treatmentPlan: existingRecord.treatmentPlan || '',
+        prescriptions: existingRecord.prescriptions || '',
+        examRequests: existingRecord.examRequests || '',
+        returnDate: existingRecord.returnDate || '',
+        observations: existingRecord.observations || '',
+      });
+    }
+  }, [existingRecord, dialogOpen]);
 
   const updateAppointmentMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<Appointment> }) => {
