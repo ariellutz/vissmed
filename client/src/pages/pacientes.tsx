@@ -970,12 +970,12 @@ export default function Pacientes() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Convênio</Label>
-                    <Select value={formData.convenioId} onValueChange={(v) => setFormData({ ...formData, convenioId: v })}>
+                    <Select value={formData.convenioId || "none"} onValueChange={(v) => setFormData({ ...formData, convenioId: v === "none" ? "" : v })}>
                       <SelectTrigger className="rounded-full">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Nenhum (Particular)</SelectItem>
+                        <SelectItem value="none">Nenhum (Particular)</SelectItem>
                         {convenios.map(c => (
                           <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                         ))}
@@ -992,12 +992,12 @@ export default function Pacientes() {
                   </div>
                   <div className="col-span-2">
                     <Label>Médico Preferido</Label>
-                    <Select value={formData.preferredDoctorId} onValueChange={(v) => setFormData({ ...formData, preferredDoctorId: v })}>
+                    <Select value={formData.preferredDoctorId || "none"} onValueChange={(v) => setFormData({ ...formData, preferredDoctorId: v === "none" ? "" : v })}>
                       <SelectTrigger className="rounded-full">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Nenhum</SelectItem>
+                        <SelectItem value="none">Nenhum</SelectItem>
                         {teamMembers.filter(m => m.isActive).map(m => (
                           <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                         ))}
@@ -1382,12 +1382,12 @@ export default function Pacientes() {
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <Label>Convênio</Label>
-                              <Select value={formData.convenioId} onValueChange={(v) => setFormData({ ...formData, convenioId: v })}>
+                              <Select value={formData.convenioId || "none"} onValueChange={(v) => setFormData({ ...formData, convenioId: v === "none" ? "" : v })}>
                                 <SelectTrigger className="rounded-full">
                                   <SelectValue placeholder="Selecione" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="">Nenhum (Particular)</SelectItem>
+                                  <SelectItem value="none">Nenhum (Particular)</SelectItem>
                                   {convenios.map(c => (
                                     <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                                   ))}
@@ -1404,12 +1404,12 @@ export default function Pacientes() {
                             </div>
                             <div className="col-span-2">
                               <Label>Médico Preferido</Label>
-                              <Select value={formData.preferredDoctorId} onValueChange={(v) => setFormData({ ...formData, preferredDoctorId: v })}>
+                              <Select value={formData.preferredDoctorId || "none"} onValueChange={(v) => setFormData({ ...formData, preferredDoctorId: v === "none" ? "" : v })}>
                                 <SelectTrigger className="rounded-full">
                                   <SelectValue placeholder="Selecione" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="">Nenhum</SelectItem>
+                                  <SelectItem value="none">Nenhum</SelectItem>
                                   {teamMembers.filter(m => m.isActive).map(m => (
                                     <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                                   ))}
