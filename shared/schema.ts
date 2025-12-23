@@ -248,3 +248,82 @@ export const insertPatientNoteSchema = createInsertSchema(patientNotes).omit({
 
 export type InsertPatientNote = z.infer<typeof insertPatientNoteSchema>;
 export type PatientNote = typeof patientNotes.$inferSelect;
+
+// Medical documents/attachments for patient records
+export const medicalDocuments = pgTable("medical_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull(),
+  appointmentId: varchar("appointment_id"), // Optional link to specific appointment
+  
+  name: text("name").notNull(),
+  type: text("type").notNull(), // exam, prescription, report, certificate, other
+  category: text("category"), // lab, imaging, procedure, etc.
+  description: text("description"),
+  
+  // File info
+  fileName: text("file_name").notNull(),
+  fileSize: integer("file_size"),
+  mimeType: text("mime_type"),
+  fileData: text("file_data"), // Base64 encoded file data for small files
+  
+  // Metadata
+  doctorId: varchar("doctor_id"),
+  doctorName: text("doctor_name"),
+  documentDate: text("document_date"), // Date of the exam/document
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertMedicalDocumentSchema = createInsertSchema(medicalDocuments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertMedicalDocument = z.infer<typeof insertMedicalDocumentSchema>;
+export type MedicalDocument = typeof medicalDocuments.$inferSelect;
+
+// Attendance records for medical records
+export const attendanceRecords = pgTable("attendance_records", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  appointmentId: varchar("appointment_id").notNull(),
+  clientId: varchar("client_id").notNull(),
+  doctorId: varchar("doctor_id").notNull(),
+  doctorName: text("doctor_name").notNull(),
+  
+  // Vital signs
+  bloodPressure: text("blood_pressure"),
+  heartRate: integer("heart_rate"),
+  temperature: decimal("temperature", { precision: 4, scale: 1 }),
+  weight: decimal("weight", { precision: 5, scale: 2 }),
+  height: decimal("height", { precision: 5, scale: 2 }),
+  oxygenSaturation: integer("oxygen_saturation"),
+  
+  // Clinical data
+  mainComplaint: text("main_complaint"),
+  historyPresentIllness: text("history_present_illness"),
+  physicalExamination: text("physical_examination"),
+  diagnosis: text("diagnosis"),
+  treatmentPlan: text("treatment_plan"),
+  prescriptions: text("prescriptions"),
+  examRequests: text("exam_requests"),
+  
+  // Follow-up
+  returnDate: text("return_date"),
+  observations: text("observations"),
+  
+  // Timing
+  startedAt: timestamp("started_at"),
+  finishedAt: timestamp("finished_at"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at"),
+});
+
+export const insertAttendanceRecordSchema = createInsertSchema(attendanceRecords).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertAttendanceRecord = z.infer<typeof insertAttendanceRecordSchema>;
+export type AttendanceRecord = typeof attendanceRecords.$inferSelect;
