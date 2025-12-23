@@ -63,8 +63,8 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, i
   'scheduled': { label: 'Agendado', color: 'text-blue-600', icon: CalendarIcon },
   'confirmed': { label: 'Confirmado', color: 'text-purple-600', icon: CheckCircle2 },
   'checkin': { label: 'Check-in', color: 'text-green-600', icon: MapPin },
-  'in-progress': { label: 'Em Atendimento', color: 'text-amber-600', icon: Clock },
-  'completed': { label: 'Atendimento Finalizado', color: 'text-slate-500', icon: CheckCircle2 },
+  'in-progress': { label: 'Em Atendimento', color: 'text-purple-600', icon: Clock },
+  'completed': { label: 'Atendimento Finalizado', color: 'text-slate-600', icon: CheckCircle2 },
   'cancelled': { label: 'Cancelado', color: 'text-red-500', icon: X },
   'no-show': { label: 'Não Compareceu', color: 'text-orange-500', icon: AlertCircle },
 };
