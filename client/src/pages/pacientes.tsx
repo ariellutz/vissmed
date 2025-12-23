@@ -1582,12 +1582,10 @@ export default function Pacientes() {
                               </div>
                               <div>
                                 <p className="text-xs text-slate-500 mb-1">Alergias</p>
-                                <div className="flex flex-wrap gap-1">
+                                <div className="flex flex-wrap gap-2">
                                   {selectedClient.allergies && selectedClient.allergies.length > 0 ? (
                                     selectedClient.allergies.map((a, i) => (
-                                      <Badge key={i} variant="outline" className="bg-white text-red-600 border-red-200 text-xs">
-                                        {a}
-                                      </Badge>
+                                      <span key={i} className="text-sm text-red-600">{a}</span>
                                     ))
                                   ) : (
                                     <span className="text-sm text-slate-400">Nenhuma registrada</span>
@@ -1596,12 +1594,10 @@ export default function Pacientes() {
                               </div>
                               <div>
                                 <p className="text-xs text-slate-500 mb-1">Condições Crônicas</p>
-                                <div className="flex flex-wrap gap-1">
+                                <div className="flex flex-wrap gap-2">
                                   {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 ? (
                                     selectedClient.chronicConditions.map((c, i) => (
-                                      <Badge key={i} variant="outline" className="bg-white text-amber-600 border-amber-200 text-xs">
-                                        {c}
-                                      </Badge>
+                                      <span key={i} className="text-sm text-amber-600">{c}</span>
                                     ))
                                   ) : (
                                     <span className="text-sm text-slate-400">Nenhuma registrada</span>
@@ -1610,13 +1606,13 @@ export default function Pacientes() {
                               </div>
                               <div>
                                 <p className="text-xs text-slate-500 mb-1">Medicamentos em Uso</p>
-                                <div className="flex flex-wrap gap-1">
+                                <div className="flex flex-wrap gap-2">
                                   {selectedClient.medications && selectedClient.medications.length > 0 ? (
                                     selectedClient.medications.map((m, i) => (
-                                      <Badge key={i} variant="outline" className="bg-white text-purple-600 border-purple-200 text-xs">
-                                        <Pill className="h-3 w-3 mr-1" />
+                                      <span key={i} className="text-sm text-purple-600 flex items-center gap-1">
+                                        <Pill className="h-3 w-3" />
                                         {m}
-                                      </Badge>
+                                      </span>
                                     ))
                                   ) : (
                                     <span className="text-sm text-slate-400">Nenhum registrado</span>
