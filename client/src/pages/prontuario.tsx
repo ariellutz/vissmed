@@ -484,7 +484,14 @@ function PatientDataTab({ client }: { client: Client | null }) {
     </ScrollArea>
     
     <div className="sticky bottom-0 bg-white pt-4 border-t mt-auto">
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-slate-400">
+          {client.updatedAt ? (
+            <>Última atualização: {format(new Date(client.updatedAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</>
+          ) : (
+            <>Cadastrado: {client.createdAt ? format(new Date(client.createdAt), "dd/MM/yyyy", { locale: ptBR }) : '-'}</>
+          )}
+        </span>
         <Button
           onClick={handleOpenEdit}
           className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
