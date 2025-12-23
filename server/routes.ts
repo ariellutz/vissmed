@@ -3,7 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema } from "@shared/schema";
+import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -852,6 +853,132 @@ export async function registerRoutes(
       }
       console.error("Error updating attendance record:", error);
       res.status(500).json({ error: "Erro ao atualizar registro de atendimento" });
+    }
+  });
+
+  // Consultation Recording Routes
+  
+  // POST /api/consultation-recordings - Create a new recording
+  app.post("/api/consultation-recordings", async (req, res) => {
+    try {
+      const validatedData = insertConsultationRecordingSchema.parse(req.body);
+      const recording = await storage.createConsultationRecording(validatedData);
+      emitUpdate('recordings:created');
+      res.status(201).json(recording);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de gravação inválidos", details: error.errors });
+      }
+      console.error("Error creating consultation recording:", error);
+      res.status(500).json({ error: "Erro ao criar gravação de consulta" });
+    }
+  });
+
+  // GET /api/consultation-recordings/client/:clientId - Get recordings by client
+  app.get("/api/consultation-recordings/client/:clientId", async (req, res) => {
+    try {
+      const recordings = await storage.getConsultationRecordings(req.params.clientId);
+      res.json(recordings);
+    } catch (error) {
+      console.error("Error fetching consultation recordings:", error);
+      res.status(500).json({ error: "Erro ao buscar gravações de consulta" });
+    }
+  });
+
+  // GET /api/consultation-recordings/:id - Get a recording by ID
+  app.get("/api/consultation-recordings/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "ID inválido" });
+      }
+      const recording = await storage.getConsultationRecording(id);
+      if (!recording) {
+        return res.status(404).json({ error: "Gravação não encontrada" });
+      }
+      res.json(recording);
+    } catch (error) {
+      console.error("Error fetching consultation recording:", error);
+      res.status(500).json({ error: "Erro ao buscar gravação de consulta" });
+    }
+  });
+
+  // POST /api/consultation-recordings/:id/transcribe - Process transcription with Gemini AI
+  app.post("/api/consultation-recordings/:id/transcribe", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "ID inválido" });
+      }
+
+      const recording = await storage.getConsultationRecording(id);
+      if (!recording) {
+        return res.status(404).json({ error: "Gravação não encontrada" });
+      }
+
+      const transcriptionText = req.body.transcription || recording.transcription;
+      if (!transcriptionText) {
+        return res.status(400).json({ error: "Texto de transcrição é obrigatório" });
+      }
+
+      await storage.updateConsultationRecording(id, { status: 'processing' });
+
+      const prompt = `Você é um assistente médico especializado em análise de consultas. Analise a seguinte transcrição de uma consulta médica e forneça uma análise estruturada.
+
+Transcrição da consulta:
+${transcriptionText}
+
+Por favor, forneça sua análise no seguinte formato JSON:
+{
+  "ai_summary": "Um resumo conciso da consulta em 2-3 parágrafos",
+  "main_complaint": "A queixa principal do paciente",
+  "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
+  "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
+  "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados"
+}
+
+Responda APENAS com o JSON, sem texto adicional.`;
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+      });
+
+      const responseText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      
+      let analysisData;
+      try {
+        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          analysisData = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error("No JSON found in response");
+        }
+      } catch (parseError) {
+        console.error("Error parsing AI response:", parseError);
+        await storage.updateConsultationRecording(id, { status: 'error' });
+        return res.status(500).json({ error: "Erro ao processar resposta da IA" });
+      }
+
+      const updatedRecording = await storage.updateConsultationRecording(id, {
+        transcription: transcriptionText,
+        aiSummary: analysisData.ai_summary || null,
+        mainComplaint: analysisData.main_complaint || null,
+        symptoms: analysisData.symptoms || null,
+        suggestedDiagnosis: analysisData.suggested_diagnosis || null,
+        suggestedTreatment: analysisData.suggested_treatment || null,
+        status: 'completed',
+      });
+
+      emitUpdate('recordings:updated');
+      res.json(updatedRecording);
+    } catch (error) {
+      console.error("Error processing transcription:", error);
+      const id = parseInt(req.params.id, 10);
+      if (!isNaN(id)) {
+        await storage.updateConsultationRecording(id, { status: 'error' });
+      }
+      res.status(500).json({ error: "Erro ao processar transcrição" });
     }
   });
 

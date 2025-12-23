@@ -24,6 +24,8 @@ import {
   type InsertMedicalDocument,
   type AttendanceRecord,
   type InsertAttendanceRecord,
+  type ConsultationRecording,
+  type InsertConsultationRecording,
   users,
   appointments,
   teamMembers,
@@ -34,7 +36,8 @@ import {
   clients,
   patientNotes,
   medicalDocuments,
-  attendanceRecords
+  attendanceRecords,
+  consultationRecordings
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -124,6 +127,12 @@ export interface IStorage {
   getAttendanceRecord(appointmentId: string): Promise<AttendanceRecord | undefined>;
   createAttendanceRecord(record: InsertAttendanceRecord): Promise<AttendanceRecord>;
   updateAttendanceRecord(id: string, record: Partial<InsertAttendanceRecord>): Promise<AttendanceRecord | undefined>;
+
+  // Consultation Recording methods
+  getConsultationRecordings(clientId?: string): Promise<ConsultationRecording[]>;
+  getConsultationRecording(id: number): Promise<ConsultationRecording | undefined>;
+  createConsultationRecording(recording: InsertConsultationRecording): Promise<ConsultationRecording>;
+  updateConsultationRecording(id: number, recording: Partial<InsertConsultationRecording>): Promise<ConsultationRecording | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -659,6 +668,43 @@ export class DatabaseStorage implements IStorage {
       .update(attendanceRecords)
       .set({ ...updateData, updatedAt: new Date() })
       .where(eq(attendanceRecords.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Consultation Recording methods
+  async getConsultationRecordings(clientId?: string): Promise<ConsultationRecording[]> {
+    if (clientId) {
+      return await db
+        .select()
+        .from(consultationRecordings)
+        .where(eq(consultationRecordings.clientId, clientId))
+        .orderBy(desc(consultationRecordings.createdAt));
+    }
+    return await db
+      .select()
+      .from(consultationRecordings)
+      .orderBy(desc(consultationRecordings.createdAt));
+  }
+
+  async getConsultationRecording(id: number): Promise<ConsultationRecording | undefined> {
+    const result = await db
+      .select()
+      .from(consultationRecordings)
+      .where(eq(consultationRecordings.id, id));
+    return result[0];
+  }
+
+  async createConsultationRecording(recording: InsertConsultationRecording): Promise<ConsultationRecording> {
+    const result = await db.insert(consultationRecordings).values(recording).returning();
+    return result[0];
+  }
+
+  async updateConsultationRecording(id: number, updateData: Partial<InsertConsultationRecording>): Promise<ConsultationRecording | undefined> {
+    const result = await db
+      .update(consultationRecordings)
+      .set(updateData)
+      .where(eq(consultationRecordings.id, id))
       .returning();
     return result[0];
   }

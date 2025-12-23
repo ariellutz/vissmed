@@ -34,7 +34,11 @@ import {
   XCircle,
   UserX,
   DollarSign,
+  Mic,
+  Loader2,
+  Brain,
 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +74,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtime } from "@/hooks/use-realtime";
-import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember } from "@shared/schema";
+import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording } from "@shared/schema";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
@@ -1685,6 +1689,11 @@ function AttendanceTab({
   const [returnTime, setReturnTime] = useState('');
   const [returnPaymentType, setReturnPaymentType] = useState<'charged' | 'exempt'>('exempt');
   
+  const [recordingModalOpen, setRecordingModalOpen] = useState(false);
+  const [transcriptionText, setTranscriptionText] = useState('');
+  const [isProcessingAI, setIsProcessingAI] = useState(false);
+  const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
+  
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
   
   const { data: availability = [], isLoading: loadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
@@ -1734,6 +1743,60 @@ function AttendanceTab({
       paymentType: returnPaymentType === 'exempt' ? 'courtesy' : appointment.paymentType,
       paymentStatus: returnPaymentType === 'exempt' ? 'paid' : 'pending',
     });
+  };
+
+  const handleProcessWithAI = async () => {
+    if (!transcriptionText.trim()) {
+      toast({ variant: "destructive", title: "Erro", description: "Digite ou cole uma transcrição." });
+      return;
+    }
+    
+    setIsProcessingAI(true);
+    try {
+      const createRes = await fetch("/api/consultation-recordings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          appointmentId: appointment.id,
+          clientId: appointment.clientId,
+          transcription: transcriptionText,
+          status: "pending",
+        }),
+      });
+      
+      if (!createRes.ok) throw new Error("Falha ao criar registro");
+      const recording = await createRes.json();
+      
+      const transcribeRes = await fetch(`/api/consultation-recordings/${recording.id}/transcribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transcription: transcriptionText }),
+      });
+      
+      if (!transcribeRes.ok) throw new Error("Falha ao processar com IA");
+      const result: ConsultationRecording = await transcribeRes.json();
+      
+      setAiResults(result);
+      toast({ title: "Sucesso", description: "Análise de IA concluída!" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao processar transcrição." });
+    } finally {
+      setIsProcessingAI(false);
+    }
+  };
+
+  const handleApplyToForm = () => {
+    if (!aiResults) return;
+    onFormDataChange({
+      ...formData,
+      mainComplaint: aiResults.mainComplaint || formData.mainComplaint,
+      diagnosis: aiResults.suggestedDiagnosis || formData.diagnosis,
+      treatmentPlan: aiResults.suggestedTreatment || formData.treatmentPlan,
+    });
+    setRecordingModalOpen(false);
+    setTranscriptionText('');
+    setAiResults(null);
+    toast({ title: "Aplicado", description: "Os dados foram aplicados ao prontuário." });
   };
 
   const { data: existingRecord, isLoading: loadingRecord } = useQuery<AttendanceRecord>({
@@ -2303,10 +2366,23 @@ function AttendanceTab({
           </div>
 
           <div className="pt-4 border-t">
-            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-              <ClipboardList className="h-4 w-4" />
-              Anamnese
-            </h4>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <ClipboardList className="h-4 w-4" />
+                Anamnese
+              </h4>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setRecordingModalOpen(true)}
+                disabled={isCompleted}
+                className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
+                data-testid="btn-gravar-consulta"
+              >
+                <Mic className="h-4 w-4 mr-1" />
+                Gravar Consulta
+              </Button>
+            </div>
             <div className="space-y-3">
               <div className="space-y-1">
                 <Label className="text-xs">Queixa Principal</Label>
@@ -2588,6 +2664,133 @@ function AttendanceTab({
               Agendar Retorno
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={recordingModalOpen} onOpenChange={(open) => {
+        setRecordingModalOpen(open);
+        if (!open) {
+          setTranscriptionText('');
+          setAiResults(null);
+        }
+      }}>
+        <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogTitle className="flex items-center gap-2">
+              <Mic className="h-5 w-5 text-[#17a2b8]" />
+              Gravar Consulta
+            </DialogTitle>
+            <DialogDescription>
+              Digite ou cole a transcrição da consulta para análise com IA
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto px-6 py-4">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Transcrição da Consulta</Label>
+                <Textarea
+                  placeholder="Digite ou cole a transcrição da consulta médica aqui..."
+                  value={transcriptionText}
+                  onChange={(e) => setTranscriptionText(e.target.value)}
+                  disabled={isProcessingAI}
+                  className="min-h-[200px] rounded-xl"
+                  data-testid="textarea-transcription"
+                />
+              </div>
+
+              {!aiResults && (
+                <Button
+                  onClick={handleProcessWithAI}
+                  disabled={isProcessingAI || !transcriptionText.trim()}
+                  className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  data-testid="btn-processar-ia"
+                >
+                  {isProcessingAI ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Processando...
+                    </>
+                  ) : (
+                    <>
+                      <Brain className="h-4 w-4 mr-2" />
+                      Processar com IA
+                    </>
+                  )}
+                </Button>
+              )}
+
+              {aiResults && (
+                <Card className="border-[#17a2b8]/20">
+                  <CardContent className="p-4 space-y-4">
+                    <div className="flex items-center gap-2 text-[#17a2b8] font-semibold">
+                      <Brain className="h-5 w-5" />
+                      Análise de IA
+                    </div>
+                    
+                    {aiResults.aiSummary && (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold text-slate-600">Resumo</Label>
+                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.aiSummary}</p>
+                      </div>
+                    )}
+                    
+                    {aiResults.mainComplaint && (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold text-slate-600">Queixa Principal</Label>
+                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.mainComplaint}</p>
+                      </div>
+                    )}
+                    
+                    {aiResults.symptoms && (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold text-slate-600">Sintomas</Label>
+                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.symptoms}</p>
+                      </div>
+                    )}
+                    
+                    {aiResults.suggestedDiagnosis && (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold text-slate-600">Diagnóstico Sugerido</Label>
+                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.suggestedDiagnosis}</p>
+                      </div>
+                    )}
+                    
+                    {aiResults.suggestedTreatment && (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold text-slate-600">Tratamento Sugerido</Label>
+                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.suggestedTreatment}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t shrink-0">
+            <div className="flex gap-3 w-full">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setRecordingModalOpen(false);
+                  setTranscriptionText('');
+                  setAiResults(null);
+                }}
+                className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                data-testid="btn-cancel-recording"
+              >
+                Cancelar
+              </Button>
+              {aiResults && (
+                <Button
+                  onClick={handleApplyToForm}
+                  className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  data-testid="btn-aplicar-prontuario"
+                >
+                  Aplicar ao Prontuário
+                </Button>
+              )}
+            </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>

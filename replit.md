@@ -99,3 +99,11 @@ Preferred communication style: Simple, everyday language.
 ### Data Fetching
 - **TanStack React Query**: Server state management and caching
 - **Native fetch**: HTTP client for API requests
+
+### AI Integration
+- **Gemini AI**: Via Replit AI Integrations (gemini-2.5-flash model)
+- **Environment Variables**: AI_INTEGRATIONS_GEMINI_API_KEY, AI_INTEGRATIONS_GEMINI_BASE_URL
+- **Consultation Recording Feature**: 
+  - Records/transcribes medical consultations
+  - AI analyzes to extract: summary, main complaint, symptoms, diagnosis, treatment
+  - User can apply AI suggestions directly to medical record form

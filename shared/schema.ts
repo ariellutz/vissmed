@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, decimal } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -327,3 +327,67 @@ export const insertAttendanceRecordSchema = createInsertSchema(attendanceRecords
 
 export type InsertAttendanceRecord = z.infer<typeof insertAttendanceRecordSchema>;
 export type AttendanceRecord = typeof attendanceRecords.$inferSelect;
+
+// Consultation Recordings table for AI transcription
+export const consultationRecordings = pgTable("consultation_recordings", {
+  id: serial("id").primaryKey(),
+  attendanceRecordId: varchar("attendance_record_id"),
+  appointmentId: varchar("appointment_id").references(() => appointments.id),
+  clientId: varchar("client_id").references(() => clients.id),
+  
+  audioUrl: text("audio_url"),
+  audioDuration: integer("audio_duration"),
+  
+  transcription: text("transcription"),
+  speakerDiarization: text("speaker_diarization"),
+  
+  aiSummary: text("ai_summary"),
+  mainComplaint: text("main_complaint"),
+  symptoms: text("symptoms"),
+  suggestedDiagnosis: text("suggested_diagnosis"),
+  suggestedTreatment: text("suggested_treatment"),
+  
+  status: text("status").notNull().default("pending"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  processedAt: timestamp("processed_at"),
+});
+
+export const insertConsultationRecordingSchema = createInsertSchema(consultationRecordings).omit({
+  id: true,
+  createdAt: true,
+  processedAt: true,
+});
+
+export type InsertConsultationRecording = z.infer<typeof insertConsultationRecordingSchema>;
+export type ConsultationRecording = typeof consultationRecordings.$inferSelect;
+
+// Chat tables for Gemini integration
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertConversationSchema = createInsertSchema(conversations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertMessageSchema = createInsertSchema(messages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
