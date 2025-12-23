@@ -1840,12 +1840,26 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label>Arquivo</Label>
-              <Input
-                type="file"
-                onChange={handleFileSelect}
-                className="rounded-full"
-                data-testid="input-file"
-              />
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                  onClick={() => document.getElementById('file-input-upload')?.click()}
+                >
+                  Escolher Arquivo
+                </Button>
+                <span className="text-sm text-slate-500 truncate">
+                  {selectedFile ? selectedFile.name : "Nenhum arquivo selecionado"}
+                </span>
+                <input
+                  id="file-input-upload"
+                  type="file"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                  data-testid="input-file"
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <Label>Nome do Documento</Label>
