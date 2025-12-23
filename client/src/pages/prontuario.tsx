@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
-import { format, parseISO, isToday } from "date-fns";
+import { format, parseISO, isToday, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Calendar as CalendarIcon,
@@ -459,6 +459,7 @@ function AttendanceTab({
   onFormDataChange,
   formData,
   onAttendanceIdChange,
+  teamMembers,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -466,9 +467,77 @@ function AttendanceTab({
   onFormDataChange: (data: AttendanceFormData) => void;
   formData: AttendanceFormData;
   onAttendanceIdChange: (id: string | null) => void;
+  teamMembers: TeamMember[];
 }) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  const [returnModalOpen, setReturnModalOpen] = useState(false);
+  const [returnDate, setReturnDate] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+  const [returnTime, setReturnTime] = useState('');
+  
+  const doctor = teamMembers.find(m => m.name === appointment.doctor);
+  
+  const { data: availability = [], isLoading: loadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
+    queryKey: ['availability', doctor?.id, returnDate, 30],
+    queryFn: async () => {
+      if (!doctor) return [];
+      const response = await fetch(`/api/availability?doctorId=${doctor.id}&date=${returnDate}&duration=30`);
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: !!doctor && returnModalOpen,
+  });
+  
+  const availableSlots = availability.filter(slot => slot.available);
+  
+  const createReturnMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      setReturnModalOpen(false);
+      onFormDataChange({ ...formData, returnDate: returnDate });
+      toast({
+        title: "Retorno agendado",
+        description: `Retorno agendado para ${format(parseISO(returnDate), "dd/MM/yyyy")} às ${returnTime}`,
+      });
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível agendar o retorno.",
+      });
+    },
+  });
+  
+  const handleScheduleReturn = () => {
+    if (!returnDate || !returnTime || !doctor) return;
+    createReturnMutation.mutate({
+      patientName: appointment.patientName,
+      patientPhone: appointment.patientPhone,
+      clientId: appointment.clientId,
+      date: returnDate,
+      time: returnTime,
+      duration: 30,
+      type: 'follow-up',
+      status: 'scheduled',
+      notes: `Retorno - consulta anterior em ${format(parseISO(appointment.date), "dd/MM/yyyy")}`,
+      doctor: appointment.doctor,
+      specialty: appointment.specialty,
+      paymentType: appointment.paymentType,
+      paymentStatus: 'pending',
+    });
+  };
 
   const { data: existingRecord, isLoading: loadingRecord } = useQuery<AttendanceRecord>({
     queryKey: ["/api/attendance-records", appointment.id],
@@ -508,6 +577,7 @@ function AttendanceTab({
   const isCompleted = appointment.status === 'completed';
 
   return (
+    <>
     <div className="space-y-6 pb-4">
       <div className="flex items-center gap-3 pb-4 border-b">
         {isCompleted ? (
@@ -728,32 +798,137 @@ function AttendanceTab({
             <CalendarIcon className="h-4 w-4" />
             Retorno e Observações
           </h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs">Data de Retorno</Label>
-              <Input
-                type="date"
-                value={formData.returnDate}
-                onChange={(e) => onFormDataChange({ ...formData, returnDate: e.target.value })}
+              <Label className="text-xs">Agendar Retorno</Label>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setReturnModalOpen(true)}
+                  disabled={isCompleted}
+                  className="flex-1 justify-start rounded-full h-9 border-slate-200 text-slate-600 hover:bg-slate-50"
+                  data-testid="btn-open-return-modal"
+                >
+                  <CalendarIcon className="h-4 w-4 mr-2" />
+                  {formData.returnDate ? format(parseISO(formData.returnDate), "dd/MM/yyyy") : "Selecionar data e horário"}
+                </Button>
+                {formData.returnDate && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onFormDataChange({ ...formData, returnDate: '' })}
+                    className="h-9 w-9 rounded-full text-slate-400 hover:text-slate-600"
+                    data-testid="btn-clear-return"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Observações</Label>
+              <Textarea
+                placeholder="Observações gerais..."
+                value={formData.observations}
+                onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
                 disabled={isCompleted}
-                className="rounded-full h-9"
-                data-testid="input-return-date"
+                className="min-h-[60px] rounded-xl"
+                data-testid="input-observations"
               />
             </div>
           </div>
-          <div className="space-y-1 mt-3">
-            <Label className="text-xs">Observações</Label>
-            <Textarea
-              placeholder="Observações gerais..."
-              value={formData.observations}
-              onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
-              disabled={isCompleted}
-              className="min-h-[60px] rounded-xl"
-              data-testid="input-observations"
-            />
-          </div>
         </div>
       </div>
+      
+      <Dialog open={returnModalOpen} onOpenChange={setReturnModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+              Agendar Retorno
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+              <Avatar className="h-10 w-10">
+                <AvatarFallback className="bg-slate-200 text-slate-600">
+                  {appointment.patientName.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="text-sm font-medium text-slate-700">{appointment.patientName}</p>
+                <p className="text-xs text-slate-500">{appointment.doctor} • {appointment.specialty}</p>
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Data do Retorno</Label>
+              <Input
+                type="date"
+                value={returnDate}
+                onChange={(e) => {
+                  setReturnDate(e.target.value);
+                  setReturnTime('');
+                }}
+                min={format(addDays(new Date(), 1), 'yyyy-MM-dd')}
+                className="rounded-full"
+                data-testid="input-return-date"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Horários Disponíveis</Label>
+              {loadingAvailability ? (
+                <div className="flex items-center justify-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#17a2b8]" />
+                </div>
+              ) : availableSlots.length === 0 ? (
+                <div className="text-center py-4 text-slate-400 text-sm">
+                  Nenhum horário disponível nesta data
+                </div>
+              ) : (
+                <div className="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto">
+                  {availableSlots.map((slot) => (
+                    <Button
+                      key={slot.time}
+                      variant={returnTime === slot.time ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setReturnTime(slot.time)}
+                      className={cn(
+                        "rounded-full text-xs",
+                        returnTime === slot.time 
+                          ? "bg-[#17a2b8] hover:bg-[#138496] text-white" 
+                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      )}
+                      data-testid={`slot-${slot.time}`}
+                    >
+                      {slot.time}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setReturnModalOpen(false)}
+              className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleScheduleReturn}
+              disabled={!returnDate || !returnTime || createReturnMutation.isPending}
+              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              data-testid="btn-confirm-return"
+            >
+              Agendar Retorno
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -1492,6 +1667,7 @@ export default function ProntuarioPage() {
                       onFormDataChange={setAttendanceFormData}
                       formData={attendanceFormData}
                       onAttendanceIdChange={setAttendanceId}
+                      teamMembers={teamMembers}
                     />
                   )}
                 </TabsContent>
