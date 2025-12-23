@@ -508,19 +508,18 @@ function AttendanceTab({
   const isCompleted = appointment.status === 'completed';
 
   return (
-    <ScrollArea className="h-full">
-      <div className="space-y-6 p-1 pb-4">
-        <div className="flex items-center gap-3 pb-4 border-b">
-          {isCompleted ? (
-            <span className="text-sm font-medium text-emerald-600">Finalizado</span>
-          ) : isInProgress ? (
-            <span className="text-sm font-medium text-amber-600">Em Atendimento</span>
-          ) : (
-            <span className="text-sm font-medium text-slate-500">Aguardando</span>
-          )}
-        </div>
+    <div className="space-y-6 pb-4">
+      <div className="flex items-center gap-3 pb-4 border-b">
+        {isCompleted ? (
+          <span className="text-sm font-medium text-emerald-600">Finalizado</span>
+        ) : isInProgress ? (
+          <span className="text-sm font-medium text-amber-600">Em Atendimento</span>
+        ) : (
+          <span className="text-sm font-medium text-slate-500">Aguardando</span>
+        )}
+      </div>
 
-        <div>
+      <div>
           <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
             <Activity className="h-4 w-4" />
             Sinais Vitais
@@ -755,7 +754,6 @@ function AttendanceTab({
           </div>
         </div>
       </div>
-    </ScrollArea>
   );
 }
 
@@ -1475,17 +1473,17 @@ export default function ProntuarioPage() {
                 </TabsTrigger>
               </TabsList>
 
-              <div className="flex-1 overflow-hidden px-6 py-4">
-                <TabsContent value="dados" className="m-0 h-full">
+              <div className="flex-1 overflow-y-auto px-6 py-4">
+                <TabsContent value="dados" className="m-0">
                   <PatientDataTab client={selectedClient || null} />
                 </TabsContent>
-                <TabsContent value="historico" className="m-0 h-full">
+                <TabsContent value="historico" className="m-0">
                   <HistoryTab
                     clientId={selectedAppointment?.clientId || null}
                     appointments={appointments}
                   />
                 </TabsContent>
-                <TabsContent value="atendimento" className="m-0 h-full">
+                <TabsContent value="atendimento" className="m-0">
                   {selectedAppointment && (
                     <AttendanceTab
                       appointment={selectedAppointment}
@@ -1497,7 +1495,7 @@ export default function ProntuarioPage() {
                     />
                   )}
                 </TabsContent>
-                <TabsContent value="documentos" className="m-0 h-full">
+                <TabsContent value="documentos" className="m-0">
                   <DocumentsTab clientId={selectedAppointment?.clientId || null} />
                 </TabsContent>
               </div>
