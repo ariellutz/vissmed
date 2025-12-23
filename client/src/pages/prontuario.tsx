@@ -79,12 +79,12 @@ const NOTE_TYPES: Record<string, { label: string, color: string }> = {
   'follow-up': { label: 'Acompanhamento', color: 'text-rose-600' },
 };
 
-const DOCUMENT_TYPES: Record<string, { label: string, color: string }> = {
-  'exam': { label: 'Exame', color: 'text-blue-600' },
-  'prescription': { label: 'Receita', color: 'text-purple-600' },
-  'report': { label: 'Laudo', color: 'text-amber-600' },
-  'certificate': { label: 'Atestado', color: 'text-green-600' },
-  'other': { label: 'Outro', color: 'text-slate-600' },
+const DOCUMENT_TYPES: Record<string, { label: string }> = {
+  'exam': { label: 'Exame' },
+  'prescription': { label: 'Receita' },
+  'report': { label: 'Laudo' },
+  'certificate': { label: 'Atestado' },
+  'other': { label: 'Outro' },
 };
 
 function formatBrazilianDate(dateStr: string): string {
@@ -1773,7 +1773,7 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
-                      <span className={cn("text-[10px] font-medium", docType.color)}>{docType.label}</span>
+                      <span className="text-[10px] font-medium text-slate-500">{docType.label}</span>
                     </div>
                     <p className="text-xs text-slate-400">
                       {doc.documentDate && formatBrazilianDate(doc.documentDate)}
