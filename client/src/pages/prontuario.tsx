@@ -475,6 +475,7 @@ function AttendanceTab({
   
   const [returnModalOpen, setReturnModalOpen] = useState(false);
   const [returnDate, setReturnDate] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+  const [returnDateDisplay, setReturnDateDisplay] = useState(format(addDays(new Date(), 7), 'dd/MM/yyyy'));
   const [returnTime, setReturnTime] = useState('');
   
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
@@ -862,34 +863,32 @@ function AttendanceTab({
             </div>
             
             <div className="space-y-2">
-              <Label>Data do Retorno</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start text-left font-normal rounded-full"
-                    data-testid="input-return-date"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {returnDate ? format(parseISO(returnDate), "dd/MM/yyyy") : "Selecione a data"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={returnDate ? parseISO(returnDate) : undefined}
-                    onSelect={(date) => {
-                      if (date) {
-                        setReturnDate(format(date, 'yyyy-MM-dd'));
-                        setReturnTime('');
-                      }
-                    }}
-                    disabled={(date) => date < addDays(new Date(), 1)}
-                    locale={ptBR}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+              <Label>Data do Retorno (dd/mm/aaaa)</Label>
+              <Input
+                type="text"
+                placeholder="dd/mm/aaaa"
+                value={returnDateDisplay}
+                onChange={(e) => {
+                  let value = e.target.value.replace(/\D/g, '');
+                  if (value.length > 8) value = value.slice(0, 8);
+                  if (value.length >= 5) {
+                    value = value.slice(0, 2) + '/' + value.slice(2, 4) + '/' + value.slice(4);
+                  } else if (value.length >= 3) {
+                    value = value.slice(0, 2) + '/' + value.slice(2);
+                  }
+                  setReturnDateDisplay(value);
+                  if (value.length === 10) {
+                    const [day, month, year] = value.split('/');
+                    const parsed = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                    if (!isNaN(parsed.getTime()) && parsed > addDays(new Date(), 0)) {
+                      setReturnDate(format(parsed, 'yyyy-MM-dd'));
+                      setReturnTime('');
+                    }
+                  }
+                }}
+                className="rounded-full"
+                data-testid="input-return-date"
+              />
             </div>
             
             <div className="space-y-2">
