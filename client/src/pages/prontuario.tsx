@@ -810,18 +810,18 @@ function PatientDataTab({ client }: { client: Client | null }) {
             </div>
           </div>
         </div>
-        <DialogFooter className="px-6 py-4 border-t shrink-0">
+        <DialogFooter className="px-6 py-4 border-t shrink-0 grid grid-cols-2 gap-3">
           <Button
             variant="outline"
             onClick={() => setEditModalOpen(false)}
-            className="rounded-full"
+            className="rounded-full w-full"
           >
             Cancelar
           </Button>
           <Button
             onClick={handleSaveEdit}
             disabled={!editForm.fullName.trim() || updateClientMutation.isPending}
-            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
             data-testid="btn-save-patient"
           >
             Salvar
