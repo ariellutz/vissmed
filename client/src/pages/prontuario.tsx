@@ -630,6 +630,7 @@ function AttendanceTab({
   const [returnDate, setReturnDate] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
   const [returnDateDisplay, setReturnDateDisplay] = useState(format(addDays(new Date(), 7), 'dd/MM/yyyy'));
   const [returnTime, setReturnTime] = useState('');
+  const [returnPaymentType, setReturnPaymentType] = useState<'charged' | 'exempt'>('exempt');
   
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
   
@@ -685,11 +686,11 @@ function AttendanceTab({
       duration: 30,
       type: 'follow-up',
       status: 'scheduled',
-      notes: `Retorno - consulta anterior em ${format(parseISO(appointment.date), "dd/MM/yyyy")}`,
+      notes: `Retorno${returnPaymentType === 'exempt' ? ' (Isento)' : ''} - consulta anterior em ${format(parseISO(appointment.date), "dd/MM/yyyy")}`,
       doctor: appointment.doctor,
       specialty: appointment.specialty,
-      paymentType: appointment.paymentType,
-      paymentStatus: 'pending',
+      paymentType: returnPaymentType === 'exempt' ? 'courtesy' : appointment.paymentType,
+      paymentStatus: returnPaymentType === 'exempt' ? 'paid' : 'pending',
     });
   };
 
@@ -1074,6 +1075,42 @@ function AttendanceTab({
                   ))}
                 </div>
               )}
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Cobrança do Retorno</Label>
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant={returnPaymentType === 'exempt' ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setReturnPaymentType('exempt')}
+                  className={cn(
+                    "flex-1 rounded-full",
+                    returnPaymentType === 'exempt'
+                      ? "bg-[#17a2b8] hover:bg-[#138496] text-white"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  )}
+                  data-testid="btn-exempt"
+                >
+                  Isento
+                </Button>
+                <Button
+                  type="button"
+                  variant={returnPaymentType === 'charged' ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setReturnPaymentType('charged')}
+                  className={cn(
+                    "flex-1 rounded-full",
+                    returnPaymentType === 'charged'
+                      ? "bg-[#17a2b8] hover:bg-[#138496] text-white"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  )}
+                  data-testid="btn-charged"
+                >
+                  Cobrado
+                </Button>
+              </div>
             </div>
           </div>
           <div className="flex gap-3 pt-4 border-t mt-4">
