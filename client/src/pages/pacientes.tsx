@@ -632,8 +632,8 @@ export default function Pacientes() {
                       data-testid={`patient-card-${client.id}`}
                     >
                       <div className="flex items-center gap-4">
-                        <Avatar className="h-14 w-14 border-2 border-slate-100">
-                          <AvatarFallback className="bg-gradient-to-br from-[#17a2b8] to-[#138496] text-white text-lg font-semibold">
+                        <Avatar className="h-10 w-10 border-2 border-slate-100">
+                          <AvatarFallback className="bg-gradient-to-br from-[#17a2b8] to-[#138496] text-white text-sm font-semibold">
                             {client.fullName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
