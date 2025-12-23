@@ -488,10 +488,41 @@ function HistoryTab({
               )}
             </>
           )}
+
+          {notes.length > 0 && (
+            <div className="pt-4 border-t mt-4">
+              <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-3">
+                <FileText className="h-4 w-4" />
+                Anotações Recentes
+              </h4>
+              <div className="space-y-2">
+                {notes.map((note) => {
+                  const noteType = NOTE_TYPES[note.type] || NOTE_TYPES['general'];
+                  return (
+                    <div key={note.id} className="p-3 rounded-xl bg-slate-50">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className={cn("text-[10px] font-medium", noteType.color)}>{noteType.label}</span>
+                        <span className="text-xs text-slate-400">
+                          {formatDateTime(note.createdAt?.toString() || "")}
+                        </span>
+                      </div>
+                      {note.title && (
+                        <p className="text-sm font-medium text-slate-700 mb-1">{note.title}</p>
+                      )}
+                      <p className="text-sm text-slate-600">{note.content}</p>
+                      {note.doctorName && (
+                        <p className="text-xs text-slate-400 mt-2">Dr(a). {note.doctorName}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="sticky bottom-0 bg-white pt-4 border-t mt-auto">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <FileText className="h-4 w-4" />
               Anotações Clínicas ({notes.length})
@@ -506,32 +537,6 @@ function HistoryTab({
               Nova Anotação
             </Button>
           </div>
-          {notes.length === 0 ? (
-            <p className="text-sm text-slate-400 italic">Nenhuma anotação</p>
-          ) : (
-            <div className="space-y-2 max-h-[200px] overflow-y-auto">
-              {notes.map((note) => {
-                const noteType = NOTE_TYPES[note.type] || NOTE_TYPES['general'];
-                return (
-                  <div key={note.id} className="p-3 rounded-xl bg-slate-50">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className={cn("text-[10px] font-medium", noteType.color)}>{noteType.label}</span>
-                      <span className="text-xs text-slate-400">
-                        {formatDateTime(note.createdAt?.toString() || "")}
-                      </span>
-                    </div>
-                    {note.title && (
-                      <p className="text-sm font-medium text-slate-700 mb-1">{note.title}</p>
-                    )}
-                    <p className="text-sm text-slate-600">{note.content}</p>
-                    {note.doctorName && (
-                      <p className="text-xs text-slate-400 mt-2">Dr(a). {note.doctorName}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
       </div>
       <Dialog open={noteModalOpen} onOpenChange={setNoteModalOpen}>
