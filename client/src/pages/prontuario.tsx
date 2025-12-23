@@ -431,10 +431,24 @@ function HistoryTab({
     <ScrollArea className="h-[500px]">
       <div className="space-y-6 p-1">
         <div>
-          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-            <CalendarIcon className="h-4 w-4" />
-            Consultas Anteriores ({patientAppointments.length})
-          </h4>
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <CalendarIcon className="h-4 w-4" />
+              Consultas Anteriores ({patientAppointments.length})
+            </h4>
+            <div className="flex items-center gap-3 text-xs">
+              {patientAppointments.filter(a => a.status === 'cancelled').length > 0 && (
+                <span className="text-red-500">
+                  Canceladas: {patientAppointments.filter(a => a.status === 'cancelled').length}
+                </span>
+              )}
+              {patientAppointments.filter(a => a.status === 'no-show').length > 0 && (
+                <span className="text-orange-500">
+                  Não Compareceu: {patientAppointments.filter(a => a.status === 'no-show').length}
+                </span>
+              )}
+            </div>
+          </div>
           {patientAppointments.length === 0 ? (
             <p className="text-sm text-slate-400 italic">Nenhuma consulta anterior</p>
           ) : (
