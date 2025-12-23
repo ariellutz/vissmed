@@ -1509,10 +1509,10 @@ export default function ProntuarioPage() {
                       const status = STATUS_CONFIG[selectedAppointment.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
                       const StatusIcon = status.icon;
                       return (
-                        <Badge variant="outline" className={cn("flex items-center gap-1", status.color)}>
+                        <span className={cn("flex items-center gap-1 text-sm font-medium", status.color)}>
                           <StatusIcon className="h-3 w-3" />
                           {status.label}
-                        </Badge>
+                        </span>
                       );
                     })()}
                   </div>
