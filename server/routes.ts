@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -736,6 +736,102 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting patient note:", error);
       res.status(500).json({ error: "Failed to delete patient note" });
+    }
+  });
+
+  // Medical Documents Routes
+  
+  // GET /api/medical-documents/:clientId - Get medical documents for a client
+  app.get("/api/medical-documents/:clientId", async (req, res) => {
+    try {
+      const documents = await storage.getMedicalDocuments(req.params.clientId);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching medical documents:", error);
+      res.status(500).json({ error: "Erro ao buscar documentos médicos" });
+    }
+  });
+
+  // POST /api/medical-documents - Create medical document
+  app.post("/api/medical-documents", async (req, res) => {
+    try {
+      const validatedData = insertMedicalDocumentSchema.parse(req.body);
+      const document = await storage.createMedicalDocument(validatedData);
+      emitUpdate('documents:created');
+      res.status(201).json(document);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de documento inválidos", details: error.errors });
+      }
+      console.error("Error creating medical document:", error);
+      res.status(500).json({ error: "Erro ao criar documento médico" });
+    }
+  });
+
+  // DELETE /api/medical-documents/:id - Delete medical document
+  app.delete("/api/medical-documents/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteMedicalDocument(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      emitUpdate('documents:deleted');
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting medical document:", error);
+      res.status(500).json({ error: "Erro ao excluir documento médico" });
+    }
+  });
+
+  // Attendance Records Routes
+  
+  // GET /api/attendance-records/:appointmentId - Get attendance record for an appointment
+  app.get("/api/attendance-records/:appointmentId", async (req, res) => {
+    try {
+      const record = await storage.getAttendanceRecord(req.params.appointmentId);
+      if (!record) {
+        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+      }
+      res.json(record);
+    } catch (error) {
+      console.error("Error fetching attendance record:", error);
+      res.status(500).json({ error: "Erro ao buscar registro de atendimento" });
+    }
+  });
+
+  // POST /api/attendance-records - Create attendance record
+  app.post("/api/attendance-records", async (req, res) => {
+    try {
+      const validatedData = insertAttendanceRecordSchema.parse(req.body);
+      const record = await storage.createAttendanceRecord(validatedData);
+      emitUpdate('attendance:created');
+      res.status(201).json(record);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de atendimento inválidos", details: error.errors });
+      }
+      console.error("Error creating attendance record:", error);
+      res.status(500).json({ error: "Erro ao criar registro de atendimento" });
+    }
+  });
+
+  // PUT /api/attendance-records/:id - Update attendance record
+  app.put("/api/attendance-records/:id", async (req, res) => {
+    try {
+      const partialSchema = insertAttendanceRecordSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
+      if (!record) {
+        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+      }
+      emitUpdate('attendance:updated');
+      res.json(record);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de atendimento inválidos", details: error.errors });
+      }
+      console.error("Error updating attendance record:", error);
+      res.status(500).json({ error: "Erro ao atualizar registro de atendimento" });
     }
   });
 

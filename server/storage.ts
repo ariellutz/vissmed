@@ -20,6 +20,10 @@ import {
   type InsertClient,
   type PatientNote,
   type InsertPatientNote,
+  type MedicalDocument,
+  type InsertMedicalDocument,
+  type AttendanceRecord,
+  type InsertAttendanceRecord,
   users,
   appointments,
   teamMembers,
@@ -28,7 +32,9 @@ import {
   waitingList,
   waitlistNotifications,
   clients,
-  patientNotes
+  patientNotes,
+  medicalDocuments,
+  attendanceRecords
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -108,6 +114,16 @@ export interface IStorage {
   createPatientNote(note: InsertPatientNote): Promise<PatientNote>;
   updatePatientNote(id: string, note: Partial<InsertPatientNote>): Promise<PatientNote | undefined>;
   deletePatientNote(id: string): Promise<boolean>;
+
+  // Medical Documents methods
+  getMedicalDocuments(clientId: string): Promise<MedicalDocument[]>;
+  createMedicalDocument(doc: InsertMedicalDocument): Promise<MedicalDocument>;
+  deleteMedicalDocument(id: string): Promise<boolean>;
+
+  // Attendance Records methods
+  getAttendanceRecord(appointmentId: string): Promise<AttendanceRecord | undefined>;
+  createAttendanceRecord(record: InsertAttendanceRecord): Promise<AttendanceRecord>;
+  updateAttendanceRecord(id: string, record: Partial<InsertAttendanceRecord>): Promise<AttendanceRecord | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -600,6 +616,48 @@ export class DatabaseStorage implements IStorage {
   async deletePatientNote(id: string): Promise<boolean> {
     const result = await db.delete(patientNotes).where(eq(patientNotes.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Medical Documents methods
+  async getMedicalDocuments(clientId: string): Promise<MedicalDocument[]> {
+    return await db
+      .select()
+      .from(medicalDocuments)
+      .where(eq(medicalDocuments.clientId, clientId))
+      .orderBy(desc(medicalDocuments.createdAt));
+  }
+
+  async createMedicalDocument(doc: InsertMedicalDocument): Promise<MedicalDocument> {
+    const result = await db.insert(medicalDocuments).values(doc).returning();
+    return result[0];
+  }
+
+  async deleteMedicalDocument(id: string): Promise<boolean> {
+    const result = await db.delete(medicalDocuments).where(eq(medicalDocuments.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Attendance Records methods
+  async getAttendanceRecord(appointmentId: string): Promise<AttendanceRecord | undefined> {
+    const result = await db
+      .select()
+      .from(attendanceRecords)
+      .where(eq(attendanceRecords.appointmentId, appointmentId));
+    return result[0];
+  }
+
+  async createAttendanceRecord(record: InsertAttendanceRecord): Promise<AttendanceRecord> {
+    const result = await db.insert(attendanceRecords).values(record).returning();
+    return result[0];
+  }
+
+  async updateAttendanceRecord(id: string, updateData: Partial<InsertAttendanceRecord>): Promise<AttendanceRecord | undefined> {
+    const result = await db
+      .update(attendanceRecords)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(attendanceRecords.id, id))
+      .returning();
+    return result[0];
   }
 }
 
