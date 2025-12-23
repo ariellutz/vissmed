@@ -2139,6 +2139,7 @@ export default function ProntuarioPage() {
   const [selectedDoctor, setSelectedDoctor] = useState<string>("all");
   const [attendanceFormData, setAttendanceFormData] = useState<AttendanceFormData>(initialAttendanceForm);
   const [attendanceId, setAttendanceId] = useState<string | null>(null);
+  const [saveButtonState, setSaveButtonState] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -2325,17 +2326,26 @@ export default function ProntuarioPage() {
   const handleSaveProgress = () => {
     if (!selectedAppointment) return;
     
+    setSaveButtonState('saving');
+    
+    const onSaveSuccess = () => {
+      setSaveButtonState('saved');
+      setTimeout(() => {
+        setSaveButtonState('idle');
+      }, 1500);
+    };
+    
     if (attendanceId) {
       updateRecordMutation.mutate({
         id: attendanceId,
         data: getRecordData(),
-      });
+      }, { onSuccess: onSaveSuccess });
     } else {
       createRecordMutation.mutate({
         ...getRecordData(),
         status: 'in-progress',
         startTime: new Date().toISOString(),
-      });
+      }, { onSuccess: onSaveSuccess });
     }
   };
 
@@ -2721,11 +2731,31 @@ export default function ProntuarioPage() {
                         <Button
                           variant="outline"
                           onClick={handleSaveProgress}
-                          disabled={updateRecordMutation.isPending || createRecordMutation.isPending}
-                          className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                          disabled={saveButtonState !== 'idle'}
+                          className={cn(
+                            "rounded-full border-slate-200 relative overflow-hidden min-w-[140px]",
+                            saveButtonState === 'saved' ? "text-white border-emerald-500" : "text-slate-600 hover:bg-slate-50"
+                          )}
                           data-testid="btn-save-progress"
                         >
-                          Salvar Progresso
+                          <motion.div
+                            className="absolute inset-0 bg-emerald-500"
+                            initial={{ scaleX: 0 }}
+                            animate={{
+                              scaleX: saveButtonState === 'saving' ? 1 : saveButtonState === 'saved' ? 1 : 0,
+                            }}
+                            transition={{ 
+                              duration: saveButtonState === 'saving' ? 0.6 : 0.3,
+                              ease: "easeInOut"
+                            }}
+                            style={{ transformOrigin: 'left' }}
+                          />
+                          <span className="relative z-10 flex items-center gap-2">
+                            {saveButtonState === 'saved' && <CheckCircle2 className="h-4 w-4" />}
+                            {saveButtonState === 'idle' && 'Salvar Progresso'}
+                            {saveButtonState === 'saving' && 'Salvando...'}
+                            {saveButtonState === 'saved' && 'Salvo!'}
+                          </span>
                         </Button>
                         <Button
                           onClick={handleFinishAttendance}
