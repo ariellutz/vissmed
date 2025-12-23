@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
 import { format, parseISO, isToday, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -37,6 +37,7 @@ import {
   Mic,
   Loader2,
   Brain,
+  Square,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1694,6 +1695,73 @@ function AttendanceTab({
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
   
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [recordingDuration, setRecordingDuration] = useState(0);
+  
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const formatDuration = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+  
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+      
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+      
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach(track => track.stop());
+      };
+      
+      mediaRecorder.start();
+      setIsRecording(true);
+      setRecordingDuration(0);
+      
+      timerIntervalRef.current = setInterval(() => {
+        setRecordingDuration(prev => prev + 1);
+      }, 1000);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Erro", description: "Não foi possível acessar o microfone." });
+    }
+  };
+  
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
+    }
+    setIsRecording(false);
+  };
+  
+  const resetRecording = () => {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+    }
+    setAudioBlob(null);
+    setAudioUrl(null);
+    setRecordingDuration(0);
+  };
+  
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
   
   const { data: availability = [], isLoading: loadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
@@ -2672,6 +2740,10 @@ function AttendanceTab({
         if (!open) {
           setTranscriptionText('');
           setAiResults(null);
+          if (isRecording) {
+            stopRecording();
+          }
+          resetRecording();
         }
       }}>
         <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
@@ -2681,21 +2753,93 @@ function AttendanceTab({
               Gravar Consulta
             </DialogTitle>
             <DialogDescription>
-              Digite ou cole a transcrição da consulta para análise com IA
+              Grave o áudio da consulta e transcreva para análise com IA
             </DialogDescription>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-6 py-4">
             <div className="space-y-4">
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Transcrição da Consulta</Label>
-                <Textarea
-                  placeholder="Digite ou cole a transcrição da consulta médica aqui..."
-                  value={transcriptionText}
-                  onChange={(e) => setTranscriptionText(e.target.value)}
-                  disabled={isProcessingAI}
-                  className="min-h-[200px] rounded-xl"
-                  data-testid="textarea-transcription"
-                />
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Gravação de Áudio</Label>
+                
+                <div className="border rounded-xl p-4 bg-slate-50">
+                  {!isRecording && !audioUrl && (
+                    <Button
+                      onClick={startRecording}
+                      className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                      data-testid="btn-start-recording"
+                    >
+                      <Mic className="h-4 w-4 mr-2" />
+                      Iniciar Gravação
+                    </Button>
+                  )}
+                  
+                  {isRecording && (
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="h-3 w-3 bg-red-500 rounded-full animate-pulse" />
+                        <span className="font-mono text-lg font-semibold text-slate-700">
+                          {formatDuration(recordingDuration)}
+                        </span>
+                        <span className="text-sm text-slate-500">Gravando...</span>
+                      </div>
+                      <Button
+                        onClick={stopRecording}
+                        variant="destructive"
+                        className="rounded-full"
+                        data-testid="btn-stop-recording"
+                      >
+                        <Square className="h-4 w-4 mr-2" />
+                        Parar Gravação
+                      </Button>
+                    </div>
+                  )}
+                  
+                  {!isRecording && audioUrl && (
+                    <div className="space-y-3">
+                      <audio 
+                        controls 
+                        src={audioUrl} 
+                        className="w-full"
+                        data-testid="audio-player"
+                      />
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-slate-500">
+                          Duração: {formatDuration(recordingDuration)}
+                        </span>
+                        <Button
+                          onClick={resetRecording}
+                          variant="outline"
+                          size="sm"
+                          className="rounded-full"
+                          data-testid="btn-record-again"
+                        >
+                          <Mic className="h-4 w-4 mr-2" />
+                          Gravar Novamente
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                {audioUrl && (
+                  <p className="text-xs text-slate-500 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                    Após gravar, digite a transcrição do áudio no campo abaixo para processamento com IA.
+                  </p>
+                )}
+              </div>
+              
+              <div className="border-t pt-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Transcrição da Consulta</Label>
+                  <Textarea
+                    placeholder="Digite ou cole a transcrição da consulta médica aqui..."
+                    value={transcriptionText}
+                    onChange={(e) => setTranscriptionText(e.target.value)}
+                    disabled={isProcessingAI}
+                    className="min-h-[150px] rounded-xl"
+                    data-testid="textarea-transcription"
+                  />
+                </div>
               </div>
 
               {!aiResults && (
