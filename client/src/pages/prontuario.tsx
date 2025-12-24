@@ -4116,10 +4116,13 @@ export default function ProntuarioPage() {
             </DialogHeader>
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               {(() => {
-                const paidAppointments = appointments.filter(apt => apt.paymentStatus === 'paid');
-                const allCompleted = appointments.filter(apt => apt.status === 'completed');
-                const allInProgress = appointments.filter(apt => apt.status === 'in-progress');
-                const allCheckin = appointments.filter(apt => apt.status === 'checkin');
+                const filteredAppointments = selectedDoctor === 'all' 
+                  ? appointments 
+                  : appointments.filter(apt => apt.doctor === selectedDoctor);
+                const paidAppointments = filteredAppointments.filter(apt => apt.paymentStatus === 'paid');
+                const allCompleted = filteredAppointments.filter(apt => apt.status === 'completed');
+                const allInProgress = filteredAppointments.filter(apt => apt.status === 'in-progress');
+                const allCheckin = filteredAppointments.filter(apt => apt.status === 'checkin');
                 
                 const getAppointmentValue = (apt: Appointment) => {
                   if (apt.paymentAmount) return parseFloat(apt.paymentAmount);
