@@ -286,9 +286,9 @@ export type MedicalDocument = typeof medicalDocuments.$inferSelect;
 export const attendanceRecords = pgTable("attendance_records", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   appointmentId: varchar("appointment_id").notNull(),
-  clientId: varchar("client_id").notNull(),
-  doctorId: varchar("doctor_id").notNull(),
-  doctorName: text("doctor_name").notNull(),
+  clientId: varchar("client_id"),
+  doctorId: varchar("doctor_id"),
+  doctorName: text("doctor_name"),
   
   // Vital signs
   bloodPressure: text("blood_pressure"),
