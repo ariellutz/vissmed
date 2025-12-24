@@ -4020,61 +4020,6 @@ export default function ProntuarioPage() {
                       onAttendanceIdChange={setAttendanceId}
                       teamMembers={teamMembers}
                       isEditable={selectedAppointment.status === 'in-progress'}
-                      onApplyAISuggestions={async (aiData) => {
-                        const newFormData = { ...attendanceFormData, ...aiData };
-                        setAttendanceFormData(newFormData);
-                        
-                        const clientId = selectedAppointment.clientId || selectedClient?.id;
-                        if (!clientId) {
-                          return Promise.resolve();
-                        }
-                        
-                        return new Promise<void>((resolve, reject) => {
-                          const recordData = {
-                            appointmentId: selectedAppointment.id,
-                            clientId: clientId,
-                            doctorId: user?.id,
-                            doctorName: user?.name,
-                            bloodPressure: newFormData.bloodPressure || null,
-                            heartRate: newFormData.heartRate ? parseInt(newFormData.heartRate) : null,
-                            temperature: newFormData.temperature || null,
-                            weight: newFormData.weight || null,
-                            height: newFormData.height || null,
-                            oxygenSaturation: newFormData.oxygenSaturation ? parseInt(newFormData.oxygenSaturation) : null,
-                            mainComplaint: newFormData.mainComplaint || null,
-                            historyPresentIllness: newFormData.historyPresentIllness || null,
-                            physicalExamination: newFormData.physicalExamination || null,
-                            diagnosis: newFormData.diagnosis || null,
-                            treatmentPlan: newFormData.treatmentPlan || null,
-                            prescriptions: newFormData.prescriptions || null,
-                            examRequests: newFormData.examRequests || null,
-                            returnDate: newFormData.returnDate || null,
-                            observations: newFormData.observations || null,
-                          };
-                          
-                          if (attendanceId) {
-                            updateRecordMutation.mutate({
-                              id: attendanceId,
-                              data: recordData,
-                            }, { 
-                              onSuccess: () => resolve(), 
-                              onError: (error) => reject(error) 
-                            });
-                          } else {
-                            createRecordMutation.mutate({
-                              ...recordData,
-                              status: 'in-progress',
-                              startTime: new Date().toISOString(),
-                            }, { 
-                              onSuccess: () => {
-                                handleStatusChange('in-progress');
-                                resolve();
-                              }, 
-                              onError: (error) => reject(error) 
-                            });
-                          }
-                        });
-                      }}
                     />
                   )}
                 </TabsContent>
