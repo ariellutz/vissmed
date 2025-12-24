@@ -3859,46 +3859,48 @@ export default function ProntuarioPage() {
                   const config = statusConfig[apt.status] || statusConfig['scheduled'];
                   
                   return (
-                    <motion.div
-                      key={apt.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ delay: index * 0.03 }}
-                      whileHover={{ x: 4 }}
-                      onClick={() => handleOpenAppointment(apt)}
-                      className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
-                      data-testid={`queue-card-${apt.id}`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="rounded-full flex items-center justify-center font-semibold w-8 h-8 text-sm bg-slate-100 text-slate-600">
-                          {apt.patientName.charAt(0)}
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-xs text-slate-800">
-                            {apt.patientName}
-                          </h3>
-                          <div className="flex items-center gap-2 text-slate-500 text-xs">
-                            <span>{apt.time}</span>
-                            <span>•</span>
-                            <span>{apt.specialty || apt.type}</span>
-                            {apt.doctor && (
-                              <>
-                                <span>•</span>
-                                <span>{apt.doctor}</span>
-                              </>
-                            )}
+                    <React.Fragment key={apt.id}>
+                      {index > 0 && <div className="border-t border-slate-100" />}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ delay: index * 0.03 }}
+                        whileHover={{ x: 4 }}
+                        onClick={() => handleOpenAppointment(apt)}
+                        className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
+                        data-testid={`queue-card-${apt.id}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="rounded-full flex items-center justify-center font-semibold w-8 h-8 text-sm bg-slate-100 text-slate-600">
+                            {apt.patientName.charAt(0)}
+                          </div>
+                          <div>
+                            <h3 className="font-medium text-xs text-slate-800">
+                              {apt.patientName}
+                            </h3>
+                            <div className="flex items-center gap-2 text-slate-500 text-xs">
+                              <span>{apt.time}</span>
+                              <span>•</span>
+                              <span>{apt.specialty || apt.type}</span>
+                              {apt.doctor && (
+                                <>
+                                  <span>•</span>
+                                  <span>{apt.doctor}</span>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className={cn("font-medium flex items-center gap-1.5 text-xs", config.color)}>
-                          {config.icon}
-                          {config.label}
-                        </span>
-                        <ChevronRight className="h-4 w-4 text-slate-300" />
-                      </div>
-                    </motion.div>
+                        <div className="flex items-center gap-3">
+                          <span className={cn("font-medium flex items-center gap-1.5 text-xs", config.color)}>
+                            {config.icon}
+                            {config.label}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-slate-300" />
+                        </div>
+                      </motion.div>
+                    </React.Fragment>
                   );
                 })}
             </AnimatePresence>
