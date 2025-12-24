@@ -1908,7 +1908,6 @@ function AttendanceTab({
         setRecordingModalOpen(false);
         setTranscriptionText('');
         setAiResults(null);
-        toast({ title: "Aplicado e Salvo", description: "Os dados da IA foram aplicados e salvos no prontuário." });
       } catch (error) {
         toast({ variant: "destructive", title: "Erro", description: "Falha ao salvar os dados no prontuário." });
       } finally {
@@ -1922,7 +1921,6 @@ function AttendanceTab({
       setRecordingModalOpen(false);
       setTranscriptionText('');
       setAiResults(null);
-      toast({ title: "Aplicado", description: "Os dados foram aplicados ao prontuário." });
     }
   };
 
