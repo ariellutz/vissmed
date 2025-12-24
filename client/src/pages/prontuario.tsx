@@ -3705,17 +3705,14 @@ export default function ProntuarioPage() {
             <AnimatePresence>
               {allAppointmentsSorted
                 .filter(apt => apt.status === 'in-progress' || apt.status === 'checkin')
-                .map((apt, index, arr) => {
+                .map((apt, index) => {
                   const config = statusConfig[apt.status] || statusConfig['scheduled'];
                   const isActive = apt.status === 'in-progress';
                   const isWaiting = apt.status === 'checkin';
-                  const prevApt = index > 0 ? arr[index - 1] : null;
-                  const showLightSeparator = isWaiting && prevApt?.status === 'in-progress';
-                  
                   return (
                     <React.Fragment key={apt.id}>
-                      {showLightSeparator && (
-                        <div className="border-t border-slate-200 my-3" />
+                      {index > 0 && (
+                        <div className="border-t border-slate-100 my-1" />
                       )}
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
