@@ -4167,7 +4167,7 @@ export default function ProntuarioPage() {
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="p-4 rounded-xl bg-gradient-to-r from-[#17a2b8]/10 to-[#138496]/10 border border-[#17a2b8]/20">
+              <div className="p-4">
                 <p className="text-sm text-slate-500 mb-1">{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
                 <p className="text-3xl font-bold text-[#17a2b8]">
                   R$ {(groupedAppointments['completed'].length * 150).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -4178,19 +4178,19 @@ export default function ProntuarioPage() {
               <div className="space-y-3">
                 <h4 className="text-sm font-semibold text-slate-700">Resumo</h4>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div className="p-3">
                     <p className="text-xs text-emerald-600">Finalizados</p>
                     <p className="text-lg font-bold text-emerald-700">{groupedAppointments['completed'].length}</p>
                   </div>
-                  <div className="p-3 rounded-lg bg-purple-50 border border-purple-100">
+                  <div className="p-3">
                     <p className="text-xs text-purple-600">Em Atendimento</p>
                     <p className="text-lg font-bold text-purple-700">{groupedAppointments['in-progress'].length}</p>
                   </div>
-                  <div className="p-3 rounded-lg bg-sky-50 border border-sky-100">
+                  <div className="p-3">
                     <p className="text-xs text-sky-600">Aguardando</p>
                     <p className="text-lg font-bold text-sky-700">{groupedAppointments['checkin'].length}</p>
                   </div>
-                  <div className="p-3 rounded-lg bg-orange-50 border border-orange-100">
+                  <div className="p-3">
                     <p className="text-xs text-orange-600">Não Compareceu</p>
                     <p className="text-lg font-bold text-orange-700">{groupedAppointments['no-show'].length}</p>
                   </div>
@@ -4202,7 +4202,7 @@ export default function ProntuarioPage() {
                   <h4 className="text-sm font-semibold text-slate-700">Atendimentos Finalizados</h4>
                   <div className="max-h-[200px] overflow-y-auto space-y-2">
                     {groupedAppointments['completed'].map((apt) => (
-                      <div key={apt.id} className="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+                      <div key={apt.id} className="flex items-center justify-between p-2">
                         <div>
                           <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
                           <p className="text-xs text-slate-500">{apt.time} • {apt.specialty || apt.type}</p>
