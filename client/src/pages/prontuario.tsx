@@ -3679,9 +3679,13 @@ export default function ProntuarioPage() {
                 const prevApt = index > 0 ? allAppointmentsSorted[index - 1] : null;
                 const wasHighlight = prevApt && (prevApt.status === 'in-progress' || prevApt.status === 'checkin');
                 const showSeparator = !isHighlight && wasHighlight;
+                const showLightSeparator = isWaiting && prevApt?.status === 'in-progress';
                 
                 return (
                   <React.Fragment key={apt.id}>
+                    {showLightSeparator && (
+                      <div className="border-t border-slate-200 my-3" />
+                    )}
                     {showSeparator && (
                       <div className="border-t-2 border-slate-400 my-4" />
                     )}
