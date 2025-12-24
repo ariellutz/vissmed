@@ -70,7 +70,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -3300,6 +3300,7 @@ export default function ProntuarioPage() {
   const [attendanceId, setAttendanceId] = useState<string | null>(null);
   const [saveButtonState, setSaveButtonState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [hasSavedProgress, setHasSavedProgress] = useState(false);
+  const [showFinishAnimation, setShowFinishAnimation] = useState(false);
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3509,7 +3510,6 @@ export default function ProntuarioPage() {
 
   const handleFinishAttendance = () => {
     if (!selectedAppointment) return;
-    handleStatusChange('completed');
     
     const recordData = {
       ...getRecordData(),
@@ -3517,16 +3517,25 @@ export default function ProntuarioPage() {
       endTime: new Date().toISOString(),
     };
     
+    const onFinishSuccess = () => {
+      handleStatusChange('completed');
+      setShowFinishAnimation(true);
+      setTimeout(() => {
+        setShowFinishAnimation(false);
+        setDialogOpen(false);
+      }, 1800);
+    };
+    
     if (attendanceId) {
       updateRecordMutation.mutate({
         id: attendanceId,
         data: recordData,
-      });
+      }, { onSuccess: onFinishSuccess });
     } else {
       createRecordMutation.mutate({
         ...recordData,
         startTime: new Date().toISOString(),
-      });
+      }, { onSuccess: onFinishSuccess });
     }
   };
 
@@ -3781,7 +3790,66 @@ export default function ProntuarioPage() {
         )}
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="sm:max-w-[700px] max-h-[90vh] flex flex-col p-0">
+          <DialogContent className="sm:max-w-[700px] max-h-[90vh] flex flex-col p-0 overflow-hidden">
+            <AnimatePresence>
+              {showFinishAnimation && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="absolute inset-0 z-50 flex items-center justify-center bg-white/95 backdrop-blur-sm"
+                >
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ 
+                      type: "spring",
+                      stiffness: 200,
+                      damping: 15,
+                      delay: 0.1
+                    }}
+                    className="flex flex-col items-center gap-4"
+                  >
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ 
+                        type: "spring",
+                        stiffness: 200,
+                        damping: 12,
+                        delay: 0.2
+                      }}
+                      className="w-20 h-20 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg"
+                    >
+                      <motion.div
+                        initial={{ pathLength: 0, opacity: 0 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.4, delay: 0.4 }}
+                      >
+                        <CheckCircle2 className="w-10 h-10 text-white" />
+                      </motion.div>
+                    </motion.div>
+                    <motion.p
+                      initial={{ y: 10, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: 0.5 }}
+                      className="text-xl font-semibold text-emerald-600"
+                    >
+                      Atendimento Finalizado!
+                    </motion.p>
+                    <motion.p
+                      initial={{ y: 10, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: 0.6 }}
+                      className="text-sm text-slate-500"
+                    >
+                      Registro salvo com sucesso
+                    </motion.p>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
               <DialogTitle>
                 <div className="flex items-baseline gap-2">
