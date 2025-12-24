@@ -3726,11 +3726,11 @@ export default function ProntuarioPage() {
                       >
                         <div className="flex items-center gap-4">
                           <div className={cn(
-                            "rounded-full flex items-center justify-center font-semibold w-11 h-11 text-lg",
+                            "rounded-full flex items-center justify-center w-11 h-11",
                             isActive && "bg-purple-100 text-purple-600",
                             isWaiting && "bg-emerald-100 text-emerald-600"
                           )}>
-                            {apt.patientName.charAt(0)}
+                            {React.cloneElement(config.icon as React.ReactElement, { className: "h-5 w-5" })}
                           </div>
                           <div>
                             <h3 className={cn(
