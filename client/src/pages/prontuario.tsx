@@ -3299,6 +3299,7 @@ export default function ProntuarioPage() {
   const [attendanceFormData, setAttendanceFormData] = useState<AttendanceFormData>(initialAttendanceForm);
   const [attendanceId, setAttendanceId] = useState<string | null>(null);
   const [saveButtonState, setSaveButtonState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [hasSavedProgress, setHasSavedProgress] = useState(false);
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3434,6 +3435,7 @@ export default function ProntuarioPage() {
     setActiveTab("atendimento");
     setAttendanceFormData(initialAttendanceForm);
     setAttendanceId(null);
+    setHasSavedProgress(false);
     setDialogOpen(true);
   };
 
@@ -3485,6 +3487,7 @@ export default function ProntuarioPage() {
     
     const onSaveSuccess = () => {
       setSaveButtonState('saved');
+      setHasSavedProgress(true);
       setTimeout(() => {
         setSaveButtonState('idle');
       }, 1500);
@@ -3953,8 +3956,8 @@ export default function ProntuarioPage() {
                         </Button>
                         <Button
                           onClick={handleFinishAttendance}
-                          disabled={updateRecordMutation.isPending}
-                          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full"
+                          disabled={updateRecordMutation.isPending || !hasSavedProgress}
+                          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full disabled:opacity-50"
                           data-testid="btn-finish-attendance"
                         >
                           <CheckCircle2 className="h-4 w-4 mr-2" />
