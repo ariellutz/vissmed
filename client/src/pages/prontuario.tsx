@@ -39,6 +39,7 @@ import {
   Brain,
   Square,
   Users,
+  Coffee,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -76,7 +77,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtime } from "@/hooks/use-realtime";
-import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording } from "@shared/schema";
+import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording, DoctorBreak } from "@shared/schema";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
@@ -3325,6 +3326,11 @@ export default function ProntuarioPage() {
   const [secondaryFilter, setSecondaryFilter] = useState<string>('all');
   const [revenueModalOpen, setRevenueModalOpen] = useState(false);
   const [revenuePeriod, setRevenuePeriod] = useState<string>('today');
+  const [breakModalOpen, setBreakModalOpen] = useState(false);
+  const [breakDate, setBreakDate] = useState<string>('');
+  const [breakStartTime, setBreakStartTime] = useState<string>('');
+  const [breakEndTime, setBreakEndTime] = useState<string>('');
+  const [breakReason, setBreakReason] = useState<string>('');
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3451,6 +3457,47 @@ export default function ProntuarioPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
     },
   });
+
+  const currentDoctor = useMemo(() => {
+    if (!user) return null;
+    return teamMembers.find(m => m.name === user.name);
+  }, [user, teamMembers]);
+
+  const createBreakMutation = useMutation({
+    mutationFn: async (data: { doctorId: string; doctorName: string; date: string; startTime: string; endTime: string; reason?: string }) => {
+      const res = await fetch("/api/doctor-breaks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create break");
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Pausa programada com sucesso!" });
+      setBreakModalOpen(false);
+      setBreakDate('');
+      setBreakStartTime('');
+      setBreakEndTime('');
+      setBreakReason('');
+      queryClient.invalidateQueries({ queryKey: ["/api/doctor-breaks"] });
+    },
+    onError: () => {
+      toast({ title: "Erro ao programar pausa", variant: "destructive" });
+    },
+  });
+
+  const handleCreateBreak = () => {
+    if (!currentDoctor || !breakDate || !breakStartTime || !breakEndTime) return;
+    createBreakMutation.mutate({
+      doctorId: currentDoctor.id,
+      doctorName: currentDoctor.name,
+      date: breakDate,
+      startTime: breakStartTime,
+      endTime: breakEndTime,
+      reason: breakReason || undefined,
+    });
+  };
 
   const createRecordMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -4138,6 +4185,22 @@ export default function ProntuarioPage() {
           </DialogContent>
         </Dialog>
 
+        {/* Botão flutuante de pausa */}
+        {currentDoctor && (
+          <motion.button
+            onClick={() => {
+              setBreakDate(format(new Date(), 'yyyy-MM-dd'));
+              setBreakModalOpen(true);
+            }}
+            className="fixed bottom-24 right-6 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center justify-center z-50"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            data-testid="btn-break-float"
+          >
+            <Coffee className="h-6 w-6" />
+          </motion.button>
+        )}
+
         {/* Botão flutuante de receitas */}
         <motion.button
           onClick={() => {
@@ -4300,6 +4363,83 @@ export default function ProntuarioPage() {
                 className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
               >
                 Fechar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal de Pausa */}
+        <Dialog open={breakModalOpen} onOpenChange={setBreakModalOpen}>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Coffee className="h-5 w-5 text-amber-500" />
+                Programar Pausa
+              </DialogTitle>
+              <DialogDescription>
+                Bloqueie horários na sua agenda para pausas ou compromissos pessoais
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Data da Pausa</Label>
+                <Input
+                  type="date"
+                  value={breakDate}
+                  onChange={(e) => setBreakDate(e.target.value)}
+                  min={format(new Date(), 'yyyy-MM-dd')}
+                  className="rounded-full"
+                  data-testid="input-break-date"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Hora Início</Label>
+                  <Input
+                    type="time"
+                    value={breakStartTime}
+                    onChange={(e) => setBreakStartTime(e.target.value)}
+                    className="rounded-full"
+                    data-testid="input-break-start"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Hora Fim</Label>
+                  <Input
+                    type="time"
+                    value={breakEndTime}
+                    onChange={(e) => setBreakEndTime(e.target.value)}
+                    className="rounded-full"
+                    data-testid="input-break-end"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Motivo (opcional)</Label>
+                <Input
+                  placeholder="Ex: Almoço, reunião, compromisso pessoal..."
+                  value={breakReason}
+                  onChange={(e) => setBreakReason(e.target.value)}
+                  className="rounded-full"
+                  data-testid="input-break-reason"
+                />
+              </div>
+            </div>
+            <DialogFooter className="flex gap-3 sm:flex-row">
+              <Button
+                variant="outline"
+                onClick={() => setBreakModalOpen(false)}
+                className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleCreateBreak}
+                disabled={!breakDate || !breakStartTime || !breakEndTime || createBreakMutation.isPending}
+                className="flex-1 bg-amber-500 hover:bg-amber-600 text-white rounded-full"
+                data-testid="btn-confirm-break"
+              >
+                {createBreakMutation.isPending ? "Salvando..." : "Programar Pausa"}
               </Button>
             </DialogFooter>
           </DialogContent>
