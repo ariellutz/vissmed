@@ -4162,14 +4162,14 @@ export default function ProntuarioPage() {
 
         {/* Modal de Receitas */}
         <Dialog open={revenueModalOpen} onOpenChange={setRevenueModalOpen}>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
+          <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
               <DialogTitle className="flex items-center gap-2">
                 <DollarSign className="h-5 w-5 text-[#17a2b8]" />
                 Receita do Dia
               </DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               {(() => {
                 const paidAppointments = appointments.filter(apt => apt.paymentStatus === 'paid');
                 const allCompleted = appointments.filter(apt => apt.status === 'completed');
@@ -4219,7 +4219,7 @@ export default function ProntuarioPage() {
                     {paidAppointments.length > 0 && (
                       <div className="space-y-2">
                         <h4 className="text-sm font-semibold text-slate-700">Pagamentos Realizados</h4>
-                        <div className="max-h-[200px] overflow-y-auto space-y-2">
+                        <div className="space-y-2">
                           {paidAppointments.map((apt) => {
                             const value = getAppointmentValue(apt);
                             return (
@@ -4246,6 +4246,14 @@ export default function ProntuarioPage() {
                 );
               })()}
             </div>
+            <DialogFooter className="px-6 py-4 border-t shrink-0">
+              <Button 
+                onClick={() => setRevenueModalOpen(false)} 
+                className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              >
+                Fechar
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
