@@ -3688,7 +3688,14 @@ export default function ProntuarioPage() {
                       <div className="border-t border-slate-200 my-3" />
                     )}
                     {showSeparator && (
-                      <div className="border-t-2 border-slate-400 my-4" />
+                      <div className="relative flex items-center justify-center my-4">
+                        <div className="absolute inset-0 flex items-center">
+                          <div className="w-full border-t-2 border-slate-400" />
+                        </div>
+                        <div className="relative w-6 h-3 overflow-hidden">
+                          <div className="absolute top-0 left-0 w-6 h-6 rounded-full border-2 border-slate-400 bg-white" />
+                        </div>
+                      </div>
                     )}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
