@@ -3998,7 +3998,7 @@ export default function ProntuarioPage() {
                   className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
                   data-testid="tab-atendimento"
                 >
-                  Atendimento
+                  Prontuário
                 </TabsTrigger>
                 <TabsTrigger
                   value="documentos"
