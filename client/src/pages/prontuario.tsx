@@ -3572,7 +3572,7 @@ export default function ProntuarioPage() {
   const avgWaitTime = groupedAppointments['checkin'].length > 0 ? Math.floor(15 + Math.random() * 10) : 0;
   
   const statusConfig: Record<string, { color: string; icon: React.ReactNode; label: string; priority: number }> = {
-    'in-progress': { color: 'text-amber-600', icon: <Clock className="h-4 w-4" />, label: 'Em Atendimento', priority: 1 },
+    'in-progress': { color: 'text-purple-600', icon: <Clock className="h-4 w-4" />, label: 'Em Atendimento', priority: 1 },
     'checkin': { color: 'text-emerald-600', icon: <MapPin className="h-4 w-4" />, label: 'Aguardando', priority: 2 },
     'confirmed': { color: 'text-violet-600', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Confirmado', priority: 3 },
     'scheduled': { color: 'text-sky-600', icon: <CalendarIcon className="h-4 w-4" />, label: 'Agendado', priority: 4 },
@@ -3640,8 +3640,8 @@ export default function ProntuarioPage() {
             <span className="font-semibold text-slate-700">{totalActive}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            <span className="text-amber-600 font-medium">{groupedAppointments['in-progress'].length} em atendimento</span>
+            <span className="h-2 w-2 rounded-full bg-purple-500" />
+            <span className="text-purple-600 font-medium">{groupedAppointments['in-progress'].length} em atendimento</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -3691,7 +3691,7 @@ export default function ProntuarioPage() {
                     <div className="flex items-center gap-4">
                       <div className={cn(
                         "w-11 h-11 rounded-full flex items-center justify-center text-lg font-semibold",
-                        isActive && "bg-amber-100 text-amber-600",
+                        isActive && "bg-purple-100 text-purple-600",
                         isWaiting && "bg-emerald-100 text-emerald-600",
                         !isHighlight && "bg-slate-100 text-slate-600"
                       )}>
@@ -3700,7 +3700,7 @@ export default function ProntuarioPage() {
                       <div>
                         <h3 className={cn(
                           "font-medium",
-                          isActive && "text-amber-600",
+                          isActive && "text-purple-600",
                           isWaiting && "text-emerald-600",
                           !isHighlight && "text-slate-800"
                         )}>
