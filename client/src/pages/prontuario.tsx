@@ -2522,7 +2522,7 @@ function AttendanceTab({
                 variant="ghost"
                 size="sm"
                 onClick={() => setRecordingModalOpen(true)}
-                disabled={isCompleted}
+                disabled={!isEditable}
                 className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
                 data-testid="btn-gravar-consulta"
               >
