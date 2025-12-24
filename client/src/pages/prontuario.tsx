@@ -3675,6 +3675,7 @@ export default function ProntuarioPage() {
                 const isActive = apt.status === 'in-progress';
                 const isWaiting = apt.status === 'checkin';
                 const isHighlight = isActive || isWaiting;
+                const isSecondary = ['scheduled', 'completed', 'no-show', 'cancelled'].includes(apt.status);
                 
                 const prevApt = index > 0 ? allAppointmentsSorted[index - 1] : null;
                 const wasHighlight = prevApt && (prevApt.status === 'in-progress' || prevApt.status === 'checkin');
@@ -3701,7 +3702,8 @@ export default function ProntuarioPage() {
                     >
                     <div className="flex items-center gap-4">
                       <div className={cn(
-                        "w-11 h-11 rounded-full flex items-center justify-center text-lg font-semibold",
+                        "rounded-full flex items-center justify-center font-semibold",
+                        isSecondary ? "w-8 h-8 text-sm" : "w-11 h-11 text-lg",
                         isActive && "bg-purple-100 text-purple-600",
                         isWaiting && "bg-emerald-100 text-emerald-600",
                         !isHighlight && "bg-slate-100 text-slate-600"
@@ -3711,13 +3713,17 @@ export default function ProntuarioPage() {
                       <div>
                         <h3 className={cn(
                           "font-medium",
+                          isSecondary ? "text-xs" : "text-base",
                           isActive && "text-purple-600",
                           isWaiting && "text-emerald-600",
                           !isHighlight && "text-slate-800"
                         )}>
                           {apt.patientName}
                         </h3>
-                        <div className="flex items-center gap-2 text-sm text-slate-500">
+                        <div className={cn(
+                          "flex items-center gap-2 text-slate-500",
+                          isSecondary ? "text-xs" : "text-sm"
+                        )}>
                           <span>{apt.time}</span>
                           <span>•</span>
                           <span>{apt.specialty || apt.type}</span>
@@ -3732,11 +3738,15 @@ export default function ProntuarioPage() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className={cn("text-sm font-medium flex items-center gap-1.5", config.color)}>
+                      <span className={cn(
+                        "font-medium flex items-center gap-1.5",
+                        isSecondary ? "text-xs" : "text-sm",
+                        config.color
+                      )}>
                         {config.icon}
                         {config.label}
                       </span>
-                      <ChevronRight className="h-5 w-5 text-slate-300" />
+                      <ChevronRight className={cn("text-slate-300", isSecondary ? "h-4 w-4" : "h-5 w-5")} />
                     </div>
                     </motion.div>
                   </React.Fragment>
