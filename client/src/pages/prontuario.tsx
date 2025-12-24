@@ -2408,11 +2408,11 @@ function AttendanceTab({
                     </p>
                   </div>
                   <span className={cn(
-                    "text-xs font-medium px-2 py-1 rounded-full",
-                    analyzeVitalSigns.overallStatus === 'critical' && "bg-red-100 text-red-700",
-                    analyzeVitalSigns.overallStatus === 'attention' && "bg-amber-100 text-amber-700",
-                    analyzeVitalSigns.overallStatus === 'good' && "bg-[#17a2b8]/10 text-[#17a2b8]",
-                    analyzeVitalSigns.overallStatus === 'excellent' && "bg-emerald-100 text-emerald-700",
+                    "text-xs font-medium",
+                    analyzeVitalSigns.overallStatus === 'critical' && "text-red-600",
+                    analyzeVitalSigns.overallStatus === 'attention' && "text-amber-600",
+                    analyzeVitalSigns.overallStatus === 'good' && "text-[#17a2b8]",
+                    analyzeVitalSigns.overallStatus === 'excellent' && "text-emerald-600",
                   )}>
                     {analyzeVitalSigns.overallStatus === 'critical' && 'Atenção Imediata / Risco Elevado'}
                     {analyzeVitalSigns.overallStatus === 'attention' && 'Requer Avaliação'}
