@@ -4130,16 +4130,40 @@ export default function ProntuarioPage() {
                   if (doctor?.consultationPrice) return parseFloat(doctor.consultationPrice);
                   return 0;
                 };
+
+                const getClinicDiscount = (apt: Appointment) => {
+                  const doctor = teamMembers.find(m => m.name === apt.doctor);
+                  const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
+                  const value = getAppointmentValue(apt);
+                  return value * (clinicPercentage / 100);
+                };
+
+                const getDoctorNet = (apt: Appointment) => {
+                  return getAppointmentValue(apt) - getClinicDiscount(apt);
+                };
+
                 const totalRevenue = paidAppointments.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
+                const totalClinicDiscount = paidAppointments.reduce((sum, apt) => sum + getClinicDiscount(apt), 0);
+                const totalDoctorNet = paidAppointments.reduce((sum, apt) => sum + getDoctorNet(apt), 0);
                 
                 return (
                   <>
                     <div className="p-4">
                       <p className="text-sm text-slate-500 mb-1">{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
                       <p className="text-3xl font-bold text-[#17a2b8]">
-                        R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        R$ {totalDoctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">Baseado em {paidAppointments.length} pagamentos realizados</p>
+                      <p className="text-xs text-slate-400 mt-1">Líquido a receber após desconto da clínica</p>
+                      <div className="mt-3 pt-3 border-t border-slate-100 space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-500">Total bruto:</span>
+                          <span className="font-medium text-slate-600">R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-500">Desconto clínica:</span>
+                          <span className="font-medium text-red-500">- R$ {totalClinicDiscount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="space-y-3">
@@ -4170,6 +4194,9 @@ export default function ProntuarioPage() {
                         <div className="space-y-2">
                           {paidAppointments.map((apt) => {
                             const value = getAppointmentValue(apt);
+                            const doctorNet = getDoctorNet(apt);
+                            const doctor = teamMembers.find(m => m.name === apt.doctor);
+                            const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             return (
                               <div key={apt.id} className="flex items-center justify-between p-2">
                                 <div>
@@ -4178,8 +4205,11 @@ export default function ProntuarioPage() {
                                 </div>
                                 <div className="text-right">
                                   <span className="text-sm font-semibold text-emerald-600">
-                                    R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                    R$ {doctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                   </span>
+                                  <p className="text-[10px] text-slate-400">
+                                    {clinicPercentage}% clínica
+                                  </p>
                                   {apt.paymentType === 'courtesy' && (
                                     <p className="text-[10px] text-slate-400">Cortesia</p>
                                   )}
