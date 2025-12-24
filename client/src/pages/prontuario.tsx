@@ -1672,6 +1672,7 @@ function AttendanceTab({
   onAttendanceIdChange,
   teamMembers,
   onApplyAISuggestions,
+  isEditable = true,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1681,6 +1682,7 @@ function AttendanceTab({
   onAttendanceIdChange: (id: string | null) => void;
   teamMembers: TeamMember[];
   onApplyAISuggestions?: (data: Partial<AttendanceFormData>) => Promise<void>;
+  isEditable?: boolean;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -2283,7 +2285,7 @@ function AttendanceTab({
                   placeholder="120/80"
                   value={formData.bloodPressure}
                   onChange={(e) => onFormDataChange({ ...formData, bloodPressure: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="rounded-full h-9"
                   data-testid="input-blood-pressure"
                 />
@@ -2298,7 +2300,7 @@ function AttendanceTab({
                   placeholder="72"
                   value={formData.heartRate}
                   onChange={(e) => onFormDataChange({ ...formData, heartRate: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="rounded-full h-9"
                   data-testid="input-heart-rate"
                 />
@@ -2314,7 +2316,7 @@ function AttendanceTab({
                   placeholder="36.5"
                   value={formData.temperature}
                   onChange={(e) => onFormDataChange({ ...formData, temperature: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="rounded-full h-9"
                   data-testid="input-temperature"
                 />
@@ -2330,7 +2332,7 @@ function AttendanceTab({
                   placeholder="70.0"
                   value={formData.weight}
                   onChange={(e) => onFormDataChange({ ...formData, weight: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="rounded-full h-9"
                   data-testid="input-weight"
                 />
@@ -2345,7 +2347,7 @@ function AttendanceTab({
                   placeholder="170"
                   value={formData.height}
                   onChange={(e) => onFormDataChange({ ...formData, height: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="rounded-full h-9"
                   data-testid="input-height"
                 />
@@ -2360,7 +2362,7 @@ function AttendanceTab({
                   placeholder="98"
                   value={formData.oxygenSaturation}
                   onChange={(e) => onFormDataChange({ ...formData, oxygenSaturation: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="rounded-full h-9"
                   data-testid="input-oxygen"
                 />
@@ -2515,7 +2517,7 @@ function AttendanceTab({
                   placeholder="Descreva a queixa principal do paciente..."
                   value={formData.mainComplaint}
                   onChange={(e) => onFormDataChange({ ...formData, mainComplaint: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[80px] rounded-xl"
                   data-testid="input-main-complaint"
                 />
@@ -2526,7 +2528,7 @@ function AttendanceTab({
                   placeholder="Descreva a história da doença atual..."
                   value={formData.historyPresentIllness}
                   onChange={(e) => onFormDataChange({ ...formData, historyPresentIllness: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[80px] rounded-xl"
                   data-testid="input-history"
                 />
@@ -2537,7 +2539,7 @@ function AttendanceTab({
                   placeholder="Descreva os achados do exame físico..."
                   value={formData.physicalExamination}
                   onChange={(e) => onFormDataChange({ ...formData, physicalExamination: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[80px] rounded-xl"
                   data-testid="input-physical-exam"
                 />
@@ -2557,7 +2559,7 @@ function AttendanceTab({
                   placeholder="Hipótese diagnóstica..."
                   value={formData.diagnosis}
                   onChange={(e) => onFormDataChange({ ...formData, diagnosis: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[60px] rounded-xl"
                   data-testid="input-diagnosis"
                 />
@@ -2568,7 +2570,7 @@ function AttendanceTab({
                   placeholder="Descreva o plano de tratamento..."
                   value={formData.treatmentPlan}
                   onChange={(e) => onFormDataChange({ ...formData, treatmentPlan: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[60px] rounded-xl"
                   data-testid="input-treatment"
                 />
@@ -2588,7 +2590,7 @@ function AttendanceTab({
                   placeholder="Medicamentos prescritos..."
                   value={formData.prescriptions}
                   onChange={(e) => onFormDataChange({ ...formData, prescriptions: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[60px] rounded-xl"
                   data-testid="input-prescriptions"
                 />
@@ -2599,7 +2601,7 @@ function AttendanceTab({
                   placeholder="Exames solicitados..."
                   value={formData.examRequests}
                   onChange={(e) => onFormDataChange({ ...formData, examRequests: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[60px] rounded-xl"
                   data-testid="input-exam-requests"
                 />
@@ -2619,7 +2621,7 @@ function AttendanceTab({
                   <Button
                     variant="outline"
                     onClick={() => setReturnModalOpen(true)}
-                    disabled={isCompleted}
+                    disabled={!isEditable}
                     className="flex-1 justify-start rounded-full h-9 border-slate-200 text-slate-600 hover:bg-slate-50"
                     data-testid="btn-open-return-modal"
                   >
@@ -2645,7 +2647,7 @@ function AttendanceTab({
                   placeholder="Observações gerais..."
                   value={formData.observations}
                   onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
-                  disabled={isCompleted}
+                  disabled={!isEditable}
                   className="min-h-[60px] rounded-xl"
                   data-testid="input-observations"
                 />
@@ -3913,6 +3915,7 @@ export default function ProntuarioPage() {
                       formData={attendanceFormData}
                       onAttendanceIdChange={setAttendanceId}
                       teamMembers={teamMembers}
+                      isEditable={selectedAppointment.status === 'in-progress'}
                       onApplyAISuggestions={async (aiData) => {
                         const newFormData = { ...attendanceFormData, ...aiData };
                         setAttendanceFormData(newFormData);
