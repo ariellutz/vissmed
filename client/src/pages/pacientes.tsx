@@ -1073,23 +1073,23 @@ export default function Pacientes() {
           {selectedClient && (
             <>
               {/* Header */}
-              <div className="shrink-0 bg-gradient-to-r from-[#17a2b8] to-[#138496] text-white p-6">
+              <div className="shrink-0 bg-slate-50 border-b p-6">
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
-                      <h2 className="text-2xl font-bold">{selectedClient.fullName}</h2>
+                      <h2 className="text-xl font-semibold text-slate-800">{selectedClient.fullName}</h2>
                       {selectedClient.tags && selectedClient.tags.length > 0 && (
                         <>
-                          <span className="text-white/50">|</span>
+                          <span className="text-slate-300">|</span>
                           {selectedClient.tags.map((tag, i) => (
-                            <span key={tag} className="text-white/80 text-sm">
-                              {tag}{i < selectedClient.tags!.length - 1 && <span className="ml-2 text-white/50">•</span>}
+                            <span key={tag} className="text-[#17a2b8] text-sm">
+                              {tag}{i < selectedClient.tags!.length - 1 && <span className="ml-2 text-slate-300">•</span>}
                             </span>
                           ))}
                         </>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 text-white/80 text-sm">
+                    <div className="flex items-center gap-4 text-slate-500 text-sm">
                       {selectedClient.phone && (
                         <span className="flex items-center gap-1">
                           <Phone className="h-3 w-3" />
@@ -1114,10 +1114,10 @@ export default function Pacientes() {
                     {editMode ? (
                       <>
                         <Button 
-                          variant="ghost" 
+                          variant="outline" 
                           size="sm"
                           onClick={() => { setEditMode(false); populateFormFromClient(selectedClient); }}
-                          className="rounded-full text-white hover:bg-white/20"
+                          className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-100"
                         >
                           Cancelar
                         </Button>
@@ -1125,7 +1125,7 @@ export default function Pacientes() {
                           size="sm"
                           onClick={handleSaveEdit}
                           disabled={updateClientMutation.isPending}
-                          className="rounded-full bg-white text-[#17a2b8] hover:bg-white/90"
+                          className="rounded-full bg-[#17a2b8] hover:bg-[#138496] text-white"
                         >
                           <Save className="h-4 w-4 mr-1" />
                           Salvar
@@ -1135,7 +1135,7 @@ export default function Pacientes() {
                       <Button 
                         size="sm"
                         onClick={() => setEditMode(true)}
-                        className="rounded-full bg-white/20 text-white hover:bg-white/30"
+                        className="rounded-full bg-[#17a2b8] hover:bg-[#138496] text-white"
                       >
                         <Edit2 className="h-4 w-4 mr-1" />
                         Editar
@@ -1840,10 +1840,10 @@ export default function Pacientes() {
               {/* Fixed Footer */}
               <div className="shrink-0 border-t bg-white p-4">
                 <Button 
+                  variant="outline"
                   onClick={() => setDetailOpen(false)}
-                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full h-12 text-base font-medium"
+                  className="w-full border-slate-300 hover:bg-slate-50 text-slate-700 rounded-full h-11"
                 >
-                  <X className="h-5 w-5 mr-2" />
                   Fechar
                 </Button>
               </div>
