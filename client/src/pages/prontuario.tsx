@@ -3331,6 +3331,7 @@ export default function ProntuarioPage() {
   const [breakStartTime, setBreakStartTime] = useState<string>('');
   const [breakEndTime, setBreakEndTime] = useState<string>('');
   const [breakReason, setBreakReason] = useState<string>('');
+  const [selectedBreakDoctor, setSelectedBreakDoctor] = useState<string>('');
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3351,6 +3352,11 @@ export default function ProntuarioPage() {
       return res.json();
     },
   });
+
+  const doctors = useMemo(() => 
+    teamMembers.filter(m => m.isActive && (m.crm || (m.specialties && m.specialties.length > 0))),
+    [teamMembers]
+  );
 
   const getRevenuePeriodDates = useMemo(() => {
     const today = new Date();
@@ -3480,6 +3486,7 @@ export default function ProntuarioPage() {
       setBreakStartTime('');
       setBreakEndTime('');
       setBreakReason('');
+      setSelectedBreakDoctor('');
       queryClient.invalidateQueries({ queryKey: ["/api/doctor-breaks"] });
     },
     onError: () => {
@@ -3488,10 +3495,11 @@ export default function ProntuarioPage() {
   });
 
   const handleCreateBreak = () => {
-    if (!currentDoctor || !breakDate || !breakStartTime || !breakEndTime) return;
+    const doctor = doctors.find(d => d.id === selectedBreakDoctor);
+    if (!doctor || !breakDate || !breakStartTime || !breakEndTime) return;
     createBreakMutation.mutate({
-      doctorId: currentDoctor.id,
-      doctorName: currentDoctor.name,
+      doctorId: doctor.id,
+      doctorName: doctor.name,
       date: breakDate,
       startTime: breakStartTime,
       endTime: breakEndTime,
@@ -4186,20 +4194,18 @@ export default function ProntuarioPage() {
         </Dialog>
 
         {/* Botão flutuante de pausa */}
-        {currentDoctor && (
-          <motion.button
-            onClick={() => {
-              setBreakDate(format(new Date(), 'yyyy-MM-dd'));
-              setBreakModalOpen(true);
-            }}
-            className="fixed bottom-24 right-6 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center justify-center z-50"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            data-testid="btn-break-float"
-          >
-            <Coffee className="h-6 w-6" />
-          </motion.button>
-        )}
+        <motion.button
+          onClick={() => {
+            setBreakDate(format(new Date(), 'yyyy-MM-dd'));
+            setBreakModalOpen(true);
+          }}
+          className="fixed bottom-24 right-6 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center justify-center z-50"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          data-testid="btn-break-float"
+        >
+          <Coffee className="h-6 w-6" />
+        </motion.button>
 
         {/* Botão flutuante de receitas */}
         <motion.button
@@ -4382,6 +4388,21 @@ export default function ProntuarioPage() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
+                <Label>Médico</Label>
+                <Select value={selectedBreakDoctor} onValueChange={setSelectedBreakDoctor}>
+                  <SelectTrigger className="rounded-full" data-testid="select-break-doctor">
+                    <SelectValue placeholder="Selecione o médico" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {doctors.map((doc) => (
+                      <SelectItem key={doc.id} value={doc.id}>
+                        {doc.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
                 <Label>Data da Pausa</Label>
                 <Input
                   type="date"
@@ -4435,7 +4456,7 @@ export default function ProntuarioPage() {
               </Button>
               <Button
                 onClick={handleCreateBreak}
-                disabled={!breakDate || !breakStartTime || !breakEndTime || createBreakMutation.isPending}
+                disabled={!selectedBreakDoctor || !breakDate || !breakStartTime || !breakEndTime || createBreakMutation.isPending}
                 className="flex-1 bg-amber-500 hover:bg-amber-600 text-white rounded-full"
                 data-testid="btn-confirm-break"
               >
