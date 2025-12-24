@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
 import multer from "multer";
@@ -1116,6 +1116,81 @@ Responda APENAS com o JSON, sem texto adicional.`;
         await storage.updateConsultationRecording(id, { status: 'error' });
       }
       res.status(500).json({ error: "Erro ao processar transcrição" });
+    }
+  });
+
+  // Doctor Breaks Routes
+  
+  // GET /api/doctor-breaks - Get all breaks for a doctor or date
+  app.get("/api/doctor-breaks", async (req, res) => {
+    try {
+      const doctorId = req.query.doctorId as string | undefined;
+      const date = req.query.date as string | undefined;
+      const breaks = await storage.getDoctorBreaks(doctorId, date);
+      res.json(breaks);
+    } catch (error) {
+      console.error("Error fetching doctor breaks:", error);
+      res.status(500).json({ error: "Erro ao buscar pausas" });
+    }
+  });
+
+  // GET /api/doctor-breaks/:id - Get a specific break
+  app.get("/api/doctor-breaks/:id", async (req, res) => {
+    try {
+      const breakData = await storage.getDoctorBreak(req.params.id);
+      if (!breakData) {
+        return res.status(404).json({ error: "Pausa não encontrada" });
+      }
+      res.json(breakData);
+    } catch (error) {
+      console.error("Error fetching doctor break:", error);
+      res.status(500).json({ error: "Erro ao buscar pausa" });
+    }
+  });
+
+  // POST /api/doctor-breaks - Create a new break
+  app.post("/api/doctor-breaks", async (req, res) => {
+    try {
+      const validatedData = insertDoctorBreakSchema.parse(req.body);
+      const newBreak = await storage.createDoctorBreak(validatedData);
+      emitUpdate('doctor-breaks:created');
+      res.status(201).json(newBreak);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de pausa inválidos", details: error.errors });
+      }
+      console.error("Error creating doctor break:", error);
+      res.status(500).json({ error: "Erro ao criar pausa" });
+    }
+  });
+
+  // PATCH /api/doctor-breaks/:id - Update a break
+  app.patch("/api/doctor-breaks/:id", async (req, res) => {
+    try {
+      const updatedBreak = await storage.updateDoctorBreak(req.params.id, req.body);
+      if (!updatedBreak) {
+        return res.status(404).json({ error: "Pausa não encontrada" });
+      }
+      emitUpdate('doctor-breaks:updated');
+      res.json(updatedBreak);
+    } catch (error) {
+      console.error("Error updating doctor break:", error);
+      res.status(500).json({ error: "Erro ao atualizar pausa" });
+    }
+  });
+
+  // DELETE /api/doctor-breaks/:id - Delete a break
+  app.delete("/api/doctor-breaks/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteDoctorBreak(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Pausa não encontrada" });
+      }
+      emitUpdate('doctor-breaks:deleted');
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting doctor break:", error);
+      res.status(500).json({ error: "Erro ao deletar pausa" });
     }
   });
 
