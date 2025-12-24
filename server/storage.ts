@@ -26,6 +26,8 @@ import {
   type InsertAttendanceRecord,
   type ConsultationRecording,
   type InsertConsultationRecording,
+  type DoctorBreak,
+  type InsertDoctorBreak,
   users,
   appointments,
   teamMembers,
@@ -37,7 +39,8 @@ import {
   patientNotes,
   medicalDocuments,
   attendanceRecords,
-  consultationRecordings
+  consultationRecordings,
+  doctorBreaks
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -133,6 +136,13 @@ export interface IStorage {
   getConsultationRecording(id: number): Promise<ConsultationRecording | undefined>;
   createConsultationRecording(recording: InsertConsultationRecording): Promise<ConsultationRecording>;
   updateConsultationRecording(id: number, recording: Partial<InsertConsultationRecording>): Promise<ConsultationRecording | undefined>;
+
+  // Doctor Breaks methods
+  getDoctorBreaks(doctorId?: string, date?: string): Promise<DoctorBreak[]>;
+  getDoctorBreak(id: string): Promise<DoctorBreak | undefined>;
+  createDoctorBreak(breakData: InsertDoctorBreak): Promise<DoctorBreak>;
+  updateDoctorBreak(id: string, breakData: Partial<InsertDoctorBreak>): Promise<DoctorBreak | undefined>;
+  deleteDoctorBreak(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -713,6 +723,54 @@ export class DatabaseStorage implements IStorage {
       .where(eq(consultationRecordings.id, id))
       .returning();
     return result[0];
+  }
+
+  // Doctor Breaks methods
+  async getDoctorBreaks(doctorId?: string, date?: string): Promise<DoctorBreak[]> {
+    const conditions = [];
+    if (doctorId) {
+      conditions.push(eq(doctorBreaks.doctorId, doctorId));
+    }
+    if (date) {
+      conditions.push(eq(doctorBreaks.date, date));
+    }
+    conditions.push(eq(doctorBreaks.isActive, true));
+    
+    return await db
+      .select()
+      .from(doctorBreaks)
+      .where(and(...conditions))
+      .orderBy(asc(doctorBreaks.startTime));
+  }
+
+  async getDoctorBreak(id: string): Promise<DoctorBreak | undefined> {
+    const result = await db
+      .select()
+      .from(doctorBreaks)
+      .where(eq(doctorBreaks.id, id));
+    return result[0];
+  }
+
+  async createDoctorBreak(breakData: InsertDoctorBreak): Promise<DoctorBreak> {
+    const result = await db.insert(doctorBreaks).values(breakData).returning();
+    return result[0];
+  }
+
+  async updateDoctorBreak(id: string, updateData: Partial<InsertDoctorBreak>): Promise<DoctorBreak | undefined> {
+    const result = await db
+      .update(doctorBreaks)
+      .set(updateData)
+      .where(eq(doctorBreaks.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteDoctorBreak(id: string): Promise<boolean> {
+    const result = await db
+      .delete(doctorBreaks)
+      .where(eq(doctorBreaks.id, id))
+      .returning();
+    return result.length > 0;
   }
 }
 
