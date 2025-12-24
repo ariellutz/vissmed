@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
-import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subMonths } from "date-fns";
+import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subMonths, eachDayOfInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Calendar as CalendarIcon,
@@ -3327,7 +3327,8 @@ export default function ProntuarioPage() {
   const [revenueModalOpen, setRevenueModalOpen] = useState(false);
   const [revenuePeriod, setRevenuePeriod] = useState<string>('today');
   const [breakModalOpen, setBreakModalOpen] = useState(false);
-  const [breakDate, setBreakDate] = useState<string>('');
+  const [breakStartDate, setBreakStartDate] = useState<string>('');
+  const [breakEndDate, setBreakEndDate] = useState<string>('');
   const [breakStartTime, setBreakStartTime] = useState<string>('');
   const [breakEndTime, setBreakEndTime] = useState<string>('');
   const [breakReason, setBreakReason] = useState<string>('');
@@ -3494,7 +3495,8 @@ export default function ProntuarioPage() {
     onSuccess: (data) => {
       toast({ title: `${data.length} pausa(s) programada(s) com sucesso!` });
       setBreakModalOpen(false);
-      setBreakDate('');
+      setBreakStartDate('');
+      setBreakEndDate('');
       setBreakStartTime('');
       setBreakEndTime('');
       setBreakReason('');
@@ -3509,16 +3511,24 @@ export default function ProntuarioPage() {
 
   const handleAddBreakToList = () => {
     const doctor = doctors.find(d => d.id === selectedBreakDoctor);
-    if (!doctor || !breakDate || !breakStartTime || !breakEndTime) return;
-    setPendingBreaks(prev => [...prev, {
+    if (!doctor || !breakStartDate || !breakEndDate || !breakStartTime || !breakEndTime) return;
+    
+    const startDate = parseISO(breakStartDate);
+    const endDate = parseISO(breakEndDate);
+    const dates = eachDayOfInterval({ start: startDate, end: endDate });
+    
+    const newBreaks = dates.map(date => ({
       doctorId: doctor.id,
       doctorName: doctor.name,
-      date: breakDate,
+      date: format(date, 'yyyy-MM-dd'),
       startTime: breakStartTime,
       endTime: breakEndTime,
       reason: breakReason,
-    }]);
-    setBreakDate('');
+    }));
+    
+    setPendingBreaks(prev => [...prev, ...newBreaks]);
+    setBreakStartDate('');
+    setBreakEndDate('');
     setBreakStartTime('');
     setBreakEndTime('');
     setBreakReason('');
@@ -4405,7 +4415,8 @@ export default function ProntuarioPage() {
           setBreakModalOpen(open);
           if (!open) {
             setPendingBreaks([]);
-            setBreakDate('');
+            setBreakStartDate('');
+            setBreakEndDate('');
             setBreakStartTime('');
             setBreakEndTime('');
             setBreakReason('');
@@ -4438,29 +4449,59 @@ export default function ProntuarioPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>Data da Pausa</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start text-left font-normal rounded-full"
-                      data-testid="input-break-date"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {breakDate ? format(parseISO(breakDate), "dd/MM/yyyy", { locale: ptBR }) : "Selecione a data"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={breakDate ? parseISO(breakDate) : undefined}
-                      onSelect={(date) => date && setBreakDate(format(date, 'yyyy-MM-dd'))}
-                      disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                      locale={ptBR}
-                    />
-                  </PopoverContent>
-                </Popover>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Data Início</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal rounded-full"
+                        data-testid="input-break-start-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {breakStartDate ? format(parseISO(breakStartDate), "dd/MM/yyyy", { locale: ptBR }) : "Início"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={breakStartDate ? parseISO(breakStartDate) : undefined}
+                        onSelect={(date) => date && setBreakStartDate(format(date, 'yyyy-MM-dd'))}
+                        disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                        locale={ptBR}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div className="space-y-2">
+                  <Label>Data Fim</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal rounded-full"
+                        data-testid="input-break-end-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {breakEndDate ? format(parseISO(breakEndDate), "dd/MM/yyyy", { locale: ptBR }) : "Fim"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={breakEndDate ? parseISO(breakEndDate) : undefined}
+                        onSelect={(date) => date && setBreakEndDate(format(date, 'yyyy-MM-dd'))}
+                        disabled={(date) => {
+                          const today = new Date(new Date().setHours(0, 0, 0, 0));
+                          const start = breakStartDate ? parseISO(breakStartDate) : today;
+                          return date < start;
+                        }}
+                        locale={ptBR}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
@@ -4513,7 +4554,7 @@ export default function ProntuarioPage() {
                 type="button"
                 variant="outline"
                 onClick={handleAddBreakToList}
-                disabled={!selectedBreakDoctor || !breakDate || !breakStartTime || !breakEndTime}
+                disabled={!selectedBreakDoctor || !breakStartDate || !breakEndDate || !breakStartTime || !breakEndTime}
                 className="w-full rounded-full border-amber-300 text-amber-600 hover:bg-amber-50"
                 data-testid="btn-add-break"
               >
