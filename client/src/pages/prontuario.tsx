@@ -3685,19 +3685,14 @@ export default function ProntuarioPage() {
                     transition={{ delay: index * 0.03 }}
                     whileHover={{ x: 4 }}
                     onClick={() => handleOpenAppointment(apt)}
-                    className={cn(
-                      "flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all",
-                      isActive && "bg-amber-50 ring-2 ring-amber-400",
-                      isWaiting && "bg-emerald-50 ring-2 ring-emerald-400",
-                      !isHighlight && "hover:bg-slate-50"
-                    )}
+                    className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
                     data-testid={`queue-card-${apt.id}`}
                   >
                     <div className="flex items-center gap-4">
                       <div className={cn(
                         "w-11 h-11 rounded-full flex items-center justify-center text-lg font-semibold",
-                        isActive && "bg-amber-100 text-amber-700",
-                        isWaiting && "bg-emerald-100 text-emerald-700",
+                        isActive && "bg-amber-100 text-amber-600",
+                        isWaiting && "bg-emerald-100 text-emerald-600",
                         !isHighlight && "bg-slate-100 text-slate-600"
                       )}>
                         {apt.patientName.charAt(0)}
@@ -3705,8 +3700,8 @@ export default function ProntuarioPage() {
                       <div>
                         <h3 className={cn(
                           "font-medium",
-                          isActive && "text-amber-900",
-                          isWaiting && "text-emerald-900",
+                          isActive && "text-amber-600",
+                          isWaiting && "text-emerald-600",
                           !isHighlight && "text-slate-800"
                         )}>
                           {apt.patientName}
