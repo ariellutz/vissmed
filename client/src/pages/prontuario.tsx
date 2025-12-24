@@ -3842,6 +3842,7 @@ export default function ProntuarioPage() {
                     Cancelados
                   </button>
                 </div>
+                <div className="border-t border-slate-200 mt-2 mb-3" />
               </>
             )}
 
