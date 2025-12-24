@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
-import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from "date-fns";
+import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Calendar as CalendarIcon,
@@ -3371,6 +3371,11 @@ export default function ProntuarioPage() {
           startDate: format(subDays(today, 29), 'yyyy-MM-dd'),
           endDate: format(today, 'yyyy-MM-dd')
         };
+      case 'year':
+        return {
+          startDate: format(subMonths(today, 11), 'yyyy-MM-dd'),
+          endDate: format(today, 'yyyy-MM-dd')
+        };
       default:
         return { startDate: format(today, 'yyyy-MM-dd'), endDate: format(today, 'yyyy-MM-dd') };
     }
@@ -4166,6 +4171,7 @@ export default function ProntuarioPage() {
                   <SelectItem value="week">Esta semana</SelectItem>
                   <SelectItem value="last30days">Últimos 30 dias</SelectItem>
                   <SelectItem value="month">Este mês</SelectItem>
+                  <SelectItem value="year">Ano</SelectItem>
                 </SelectContent>
               </Select>
             </DialogHeader>
