@@ -3780,65 +3780,70 @@ export default function ProntuarioPage() {
                     <div className="absolute top-0 left-0 w-6 h-6 rounded-full border-2 border-slate-400 bg-white" />
                   </div>
                 </div>
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center gap-4 mb-3">
                   <button
                     onClick={() => setSecondaryFilter('all')}
-                    className={cn(
-                      "px-3 py-1 text-xs rounded-full transition-all",
-                      secondaryFilter === 'all' 
-                        ? "bg-[#17a2b8] text-white" 
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    )}
+                    className="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 transition-colors"
                     data-testid="filter-all"
                   >
+                    <span className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      secondaryFilter === 'all' ? "border-[#17a2b8]" : "border-slate-300"
+                    )}>
+                      {secondaryFilter === 'all' && <span className="w-2 h-2 rounded-full bg-[#17a2b8]" />}
+                    </span>
                     Todos
                   </button>
                   <button
                     onClick={() => setSecondaryFilter('scheduled')}
-                    className={cn(
-                      "px-3 py-1 text-xs rounded-full transition-all",
-                      secondaryFilter === 'scheduled' 
-                        ? "bg-sky-500 text-white" 
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    )}
+                    className="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 transition-colors"
                     data-testid="filter-scheduled"
                   >
+                    <span className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      secondaryFilter === 'scheduled' ? "border-sky-500" : "border-slate-300"
+                    )}>
+                      {secondaryFilter === 'scheduled' && <span className="w-2 h-2 rounded-full bg-sky-500" />}
+                    </span>
                     Agendados
                   </button>
                   <button
                     onClick={() => setSecondaryFilter('completed')}
-                    className={cn(
-                      "px-3 py-1 text-xs rounded-full transition-all",
-                      secondaryFilter === 'completed' 
-                        ? "bg-slate-500 text-white" 
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    )}
+                    className="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 transition-colors"
                     data-testid="filter-completed"
                   >
+                    <span className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      secondaryFilter === 'completed' ? "border-slate-500" : "border-slate-300"
+                    )}>
+                      {secondaryFilter === 'completed' && <span className="w-2 h-2 rounded-full bg-slate-500" />}
+                    </span>
                     Finalizados
                   </button>
                   <button
                     onClick={() => setSecondaryFilter('no-show')}
-                    className={cn(
-                      "px-3 py-1 text-xs rounded-full transition-all",
-                      secondaryFilter === 'no-show' 
-                        ? "bg-amber-500 text-white" 
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    )}
+                    className="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 transition-colors"
                     data-testid="filter-noshow"
                   >
+                    <span className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      secondaryFilter === 'no-show' ? "border-amber-500" : "border-slate-300"
+                    )}>
+                      {secondaryFilter === 'no-show' && <span className="w-2 h-2 rounded-full bg-amber-500" />}
+                    </span>
                     Não Compareceu
                   </button>
                   <button
                     onClick={() => setSecondaryFilter('cancelled')}
-                    className={cn(
-                      "px-3 py-1 text-xs rounded-full transition-all",
-                      secondaryFilter === 'cancelled' 
-                        ? "bg-red-500 text-white" 
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    )}
+                    className="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 transition-colors"
                     data-testid="filter-cancelled"
                   >
+                    <span className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      secondaryFilter === 'cancelled' ? "border-red-500" : "border-slate-300"
+                    )}>
+                      {secondaryFilter === 'cancelled' && <span className="w-2 h-2 rounded-full bg-red-500" />}
+                    </span>
                     Cancelados
                   </button>
                 </div>
