@@ -3332,6 +3332,14 @@ export default function ProntuarioPage() {
   const [breakEndTime, setBreakEndTime] = useState<string>('');
   const [breakReason, setBreakReason] = useState<string>('');
   const [selectedBreakDoctor, setSelectedBreakDoctor] = useState<string>('');
+  const [pendingBreaks, setPendingBreaks] = useState<Array<{
+    doctorId: string;
+    doctorName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    reason: string;
+  }>>([]);
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3470,41 +3478,59 @@ export default function ProntuarioPage() {
   }, [user, teamMembers]);
 
   const createBreakMutation = useMutation({
-    mutationFn: async (data: { doctorId: string; doctorName: string; date: string; startTime: string; endTime: string; reason?: string }) => {
-      const res = await fetch("/api/doctor-breaks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error("Failed to create break");
-      return res.json();
+    mutationFn: async (breaks: Array<{ doctorId: string; doctorName: string; date: string; startTime: string; endTime: string; reason?: string }>) => {
+      const results = [];
+      for (const data of breaks) {
+        const res = await fetch("/api/doctor-breaks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error("Failed to create break");
+        results.push(await res.json());
+      }
+      return results;
     },
-    onSuccess: () => {
-      toast({ title: "Pausa programada com sucesso!" });
+    onSuccess: (data) => {
+      toast({ title: `${data.length} pausa(s) programada(s) com sucesso!` });
       setBreakModalOpen(false);
       setBreakDate('');
       setBreakStartTime('');
       setBreakEndTime('');
       setBreakReason('');
       setSelectedBreakDoctor('');
+      setPendingBreaks([]);
       queryClient.invalidateQueries({ queryKey: ["/api/doctor-breaks"] });
     },
     onError: () => {
-      toast({ title: "Erro ao programar pausa", variant: "destructive" });
+      toast({ title: "Erro ao programar pausas", variant: "destructive" });
     },
   });
 
-  const handleCreateBreak = () => {
+  const handleAddBreakToList = () => {
     const doctor = doctors.find(d => d.id === selectedBreakDoctor);
     if (!doctor || !breakDate || !breakStartTime || !breakEndTime) return;
-    createBreakMutation.mutate({
+    setPendingBreaks(prev => [...prev, {
       doctorId: doctor.id,
       doctorName: doctor.name,
       date: breakDate,
       startTime: breakStartTime,
       endTime: breakEndTime,
-      reason: breakReason || undefined,
-    });
+      reason: breakReason,
+    }]);
+    setBreakDate('');
+    setBreakStartTime('');
+    setBreakEndTime('');
+    setBreakReason('');
+  };
+
+  const handleRemoveBreakFromList = (index: number) => {
+    setPendingBreaks(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleCreateBreaks = () => {
+    if (pendingBreaks.length === 0) return;
+    createBreakMutation.mutate(pendingBreaks);
   };
 
   const createRecordMutation = useMutation({
@@ -4375,18 +4401,28 @@ export default function ProntuarioPage() {
         </Dialog>
 
         {/* Modal de Pausa */}
-        <Dialog open={breakModalOpen} onOpenChange={setBreakModalOpen}>
-          <DialogContent className="sm:max-w-[400px]">
+        <Dialog open={breakModalOpen} onOpenChange={(open) => {
+          setBreakModalOpen(open);
+          if (!open) {
+            setPendingBreaks([]);
+            setBreakDate('');
+            setBreakStartTime('');
+            setBreakEndTime('');
+            setBreakReason('');
+            setSelectedBreakDoctor('');
+          }
+        }}>
+          <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Coffee className="h-5 w-5 text-amber-500" />
-                Programar Pausa
+                Programar Pausas
               </DialogTitle>
               <DialogDescription>
-                Bloqueie horários na sua agenda para pausas ou compromissos pessoais
+                Adicione uma ou mais pausas na agenda
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="flex-1 overflow-y-auto space-y-4 py-4">
               <div className="space-y-2">
                 <Label>Médico</Label>
                 <Select value={selectedBreakDoctor} onValueChange={setSelectedBreakDoctor}>
@@ -4458,8 +4494,49 @@ export default function ProntuarioPage() {
                   data-testid="input-break-reason"
                 />
               </div>
+              
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleAddBreakToList}
+                disabled={!selectedBreakDoctor || !breakDate || !breakStartTime || !breakEndTime}
+                className="w-full rounded-full border-amber-300 text-amber-600 hover:bg-amber-50"
+                data-testid="btn-add-break"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Adicionar à Lista
+              </Button>
+
+              {pendingBreaks.length > 0 && (
+                <div className="space-y-2 pt-2 border-t">
+                  <Label className="text-sm font-medium">Pausas a serem criadas ({pendingBreaks.length})</Label>
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    {pendingBreaks.map((brk, idx) => (
+                      <div key={idx} className="flex items-center justify-between p-2 bg-amber-50 rounded-lg text-sm">
+                        <div className="flex-1">
+                          <span className="font-medium">{brk.doctorName}</span>
+                          <span className="text-slate-500 mx-2">•</span>
+                          <span>{format(parseISO(brk.date), "dd/MM/yyyy", { locale: ptBR })}</span>
+                          <span className="text-slate-500 mx-2">•</span>
+                          <span>{brk.startTime} - {brk.endTime}</span>
+                          {brk.reason && <span className="text-slate-500 ml-2">({brk.reason})</span>}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleRemoveBreakFromList(idx)}
+                          className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row">
+            <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
               <Button
                 variant="outline"
                 onClick={() => setBreakModalOpen(false)}
@@ -4468,12 +4545,12 @@ export default function ProntuarioPage() {
                 Cancelar
               </Button>
               <Button
-                onClick={handleCreateBreak}
-                disabled={!selectedBreakDoctor || !breakDate || !breakStartTime || !breakEndTime || createBreakMutation.isPending}
+                onClick={handleCreateBreaks}
+                disabled={pendingBreaks.length === 0 || createBreakMutation.isPending}
                 className="flex-1 bg-amber-500 hover:bg-amber-600 text-white rounded-full"
-                data-testid="btn-confirm-break"
+                data-testid="btn-confirm-breaks"
               >
-                {createBreakMutation.isPending ? "Salvando..." : "Programar Pausa"}
+                {createBreakMutation.isPending ? "Salvando..." : `Salvar ${pendingBreaks.length > 0 ? `(${pendingBreaks.length})` : ''}`}
               </Button>
             </DialogFooter>
           </DialogContent>
