@@ -631,27 +631,27 @@ export default function Pacientes() {
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ delay: index * 0.03 }}
                       onClick={() => handleOpenDetail(client)}
-                      className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md hover:border-[#17a2b8]/30 transition-all cursor-pointer group"
+                      className="py-3 px-2 hover:bg-slate-50 transition-all cursor-pointer group border-b border-slate-100 last:border-b-0"
                       data-testid={`patient-card-${client.id}`}
                     >
-                      <div className="flex items-center gap-4">
-                        <Avatar className="h-10 w-10 border-2 border-slate-100">
-                          <AvatarFallback className="bg-gradient-to-br from-[#17a2b8] to-[#138496] text-white text-sm font-semibold">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback className="bg-[#17a2b8] text-white text-xs font-medium">
                             {client.fullName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                         
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-semibold text-slate-800 truncate">{client.fullName}</h3>
-                            <span className={cn("text-xs", statusInfo?.color)}>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-sm font-medium text-slate-700 truncate">{client.fullName}</h3>
+                            <span className={cn("text-[10px]", statusInfo?.color)}>
                               {statusInfo?.label}
                             </span>
                             {client.tags && client.tags.length > 0 && (
                               <>
                                 <span className="text-slate-300">|</span>
                                 {client.tags.map((tag, i) => (
-                                  <span key={tag} className="text-xs text-[#17a2b8]">
+                                  <span key={tag} className="text-[10px] text-[#17a2b8]">
                                     {tag}{i < client.tags!.length - 1 && <span className="mx-1 text-slate-300">•</span>}
                                   </span>
                                 ))}
@@ -659,27 +659,27 @@ export default function Pacientes() {
                             )}
                           </div>
                           
-                          <div className="flex items-center gap-4 text-sm text-slate-500">
+                          <div className="flex items-center gap-3 text-xs text-slate-400">
                             {client.phone && (
                               <span className="flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
+                                <Phone className="h-2.5 w-2.5" />
                                 {formatPhone(client.phone)}
                               </span>
                             )}
                             {age !== null && (
                               <span className="flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
+                                <Calendar className="h-2.5 w-2.5" />
                                 {age} anos
                               </span>
                             )}
                             {convenio && (
                               <span className="flex items-center gap-1">
-                                <CreditCard className="h-3 w-3" />
+                                <CreditCard className="h-2.5 w-2.5" />
                                 {convenio.name}
                               </span>
                             )}
                             <span className="flex items-center gap-1">
-                              <CalendarCheck className="h-3 w-3" />
+                              <CalendarCheck className="h-2.5 w-2.5" />
                               {aptCount} consulta{aptCount !== 1 ? 's' : ''}
                             </span>
                           </div>
@@ -691,10 +691,10 @@ export default function Pacientes() {
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="rounded-full"
+                                className="rounded-full h-7 w-7"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <MoreVertical className="h-4 w-4" />
+                                <MoreVertical className="h-3.5 w-3.5" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="rounded-xl">
@@ -718,7 +718,7 @@ export default function Pacientes() {
                           </DropdownMenu>
                         </div>
                         
-                        <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-[#17a2b8] transition-colors" />
+                        <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-[#17a2b8] transition-colors" />
                       </div>
                     </motion.div>
                   );
