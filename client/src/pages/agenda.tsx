@@ -4290,12 +4290,21 @@ _Clínica Vissmed_`;
               </Button>
               <Button 
                 onClick={() => {
-                  if (weekEditData) {
-                    setWeekEditData({ 
+                  if (weekEditAppointment && weekEditData) {
+                    const updatedData = { 
                       ...weekEditData, 
-                      paymentStatus: 'paid',
+                      paymentStatus: 'paid' as const,
                       paymentMethod: weekTempPaymentMethod,
                       paymentAmount: weekTempPaymentAmount,
+                    };
+                    setWeekEditData(updatedData);
+                    updateMutation.mutate({
+                      id: weekEditAppointment.id,
+                      data: {
+                        paymentStatus: 'paid',
+                        paymentMethod: weekTempPaymentMethod,
+                        paymentAmount: weekTempPaymentAmount,
+                      },
                     });
                   }
                   setWeekPaymentModalOpen(false);
