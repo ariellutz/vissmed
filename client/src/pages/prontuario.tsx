@@ -383,26 +383,19 @@ function PatientDataTab({ client }: { client: Client | null }) {
       <div className="flex flex-col h-full min-h-0">
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="space-y-6 px-6 pt-4 pb-4">
-          <div className="flex items-center gap-4 pb-4 border-b">
-            <Avatar className="h-16 w-16">
-              <AvatarFallback className="bg-slate-100 text-slate-600 text-xl font-bold">
-                {client.fullName.charAt(0)}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h3 className="text-lg font-bold text-slate-800">{client.fullName}</h3>
-              {age && <p className="text-sm text-slate-500">{age} anos</p>}
-              {client.status && (
-                <span className={cn(
-                  "text-xs font-medium",
-                  client.status === 'active' ? 'text-emerald-600' :
-                  client.status === 'inactive' ? 'text-slate-500' : 'text-red-600'
-                )}>
-                  {client.status === 'active' ? 'Ativo' :
-                   client.status === 'inactive' ? 'Inativo' : 'Bloqueado'}
-                </span>
-              )}
-            </div>
+          <div className="pb-4 border-b">
+            <h3 className="text-lg font-bold text-slate-800">{client.fullName}</h3>
+            {age && <p className="text-sm text-slate-500">{age} anos</p>}
+            {client.status && (
+              <span className={cn(
+                "text-xs font-medium",
+                client.status === 'active' ? 'text-emerald-600' :
+                client.status === 'inactive' ? 'text-slate-500' : 'text-red-600'
+              )}>
+                {client.status === 'active' ? 'Ativo' :
+                 client.status === 'inactive' ? 'Inativo' : 'Bloqueado'}
+              </span>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
