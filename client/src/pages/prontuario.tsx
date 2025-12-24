@@ -3955,7 +3955,7 @@ export default function ProntuarioPage() {
             {activeTab === 'atendimento' && selectedAppointment && (
               <div className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
                 <div className="flex gap-3">
-                    {selectedAppointment.status !== 'in-progress' && selectedAppointment.status !== 'completed' && (
+                    {selectedAppointment.status === 'checkin' && (
                       <Button
                         onClick={handleStartAttendance}
                         disabled={createRecordMutation.isPending}
