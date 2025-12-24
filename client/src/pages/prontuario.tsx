@@ -3683,7 +3683,7 @@ export default function ProntuarioPage() {
           </div>
         </div>
 
-        <div className="border-t border-slate-200 mb-6" />
+        <div className="border-t-2 border-slate-400 mb-6" />
 
         {loadingAppointments ? (
           <div className="flex items-center justify-center py-20">
