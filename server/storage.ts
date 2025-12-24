@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { eq, and, ilike, inArray, sql, asc, desc, ne } from "drizzle-orm";
+import { eq, and, ilike, inArray, sql, asc, desc, ne, gte, lte } from "drizzle-orm";
 import { 
   type User, 
   type InsertUser, 
@@ -56,7 +56,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   
   // Appointment methods
-  getAppointments(date?: string, doctor?: string, search?: string, clientId?: string): Promise<Appointment[]>;
+  getAppointments(date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
@@ -157,12 +157,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Appointment methods
-  async getAppointments(date?: string, doctor?: string, search?: string, clientId?: string): Promise<Appointment[]> {
+  async getAppointments(date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]> {
     let query = db.select().from(appointments);
     
     const conditions = [];
     if (date) {
       conditions.push(eq(appointments.date, date));
+    }
+    if (startDate) {
+      conditions.push(gte(appointments.date, startDate));
+    }
+    if (endDate) {
+      conditions.push(lte(appointments.date, endDate));
     }
     if (doctor) {
       conditions.push(eq(appointments.doctor, doctor));

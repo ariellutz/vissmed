@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
-import { format, parseISO, isToday, addDays } from "date-fns";
+import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Calendar as CalendarIcon,
@@ -3324,6 +3324,7 @@ export default function ProntuarioPage() {
   const [showFinishAnimation, setShowFinishAnimation] = useState(false);
   const [secondaryFilter, setSecondaryFilter] = useState<string>('all');
   const [revenueModalOpen, setRevenueModalOpen] = useState(false);
+  const [revenuePeriod, setRevenuePeriod] = useState<string>('today');
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3343,6 +3344,47 @@ export default function ProntuarioPage() {
       if (!res.ok) return [];
       return res.json();
     },
+  });
+
+  const getRevenuePeriodDates = useMemo(() => {
+    const today = new Date();
+    switch (revenuePeriod) {
+      case 'today':
+        return { startDate: format(today, 'yyyy-MM-dd'), endDate: format(today, 'yyyy-MM-dd') };
+      case 'week':
+        return { 
+          startDate: format(startOfWeek(today, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+          endDate: format(endOfWeek(today, { weekStartsOn: 1 }), 'yyyy-MM-dd')
+        };
+      case 'month':
+        return {
+          startDate: format(startOfMonth(today), 'yyyy-MM-dd'),
+          endDate: format(endOfMonth(today), 'yyyy-MM-dd')
+        };
+      case 'last7days':
+        return {
+          startDate: format(subDays(today, 6), 'yyyy-MM-dd'),
+          endDate: format(today, 'yyyy-MM-dd')
+        };
+      case 'last30days':
+        return {
+          startDate: format(subDays(today, 29), 'yyyy-MM-dd'),
+          endDate: format(today, 'yyyy-MM-dd')
+        };
+      default:
+        return { startDate: format(today, 'yyyy-MM-dd'), endDate: format(today, 'yyyy-MM-dd') };
+    }
+  }, [revenuePeriod]);
+
+  const { data: revenueAppointments = [] } = useQuery<Appointment[]>({
+    queryKey: ["/api/appointments/revenue", getRevenuePeriodDates.startDate, getRevenuePeriodDates.endDate],
+    queryFn: async () => {
+      const { startDate, endDate } = getRevenuePeriodDates;
+      const res = await fetch(`/api/appointments?startDate=${startDate}&endDate=${endDate}`);
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+    enabled: revenueModalOpen,
   });
 
   const { data: selectedClient } = useQuery<Client>({
@@ -4108,17 +4150,30 @@ export default function ProntuarioPage() {
         {/* Modal de Receitas */}
         <Dialog open={revenueModalOpen} onOpenChange={setRevenueModalOpen}>
           <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
-            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0 space-y-4">
               <DialogTitle className="flex items-center gap-2">
                 <DollarSign className="h-5 w-5 text-[#17a2b8]" />
-                Receita do Dia
+                Receitas
               </DialogTitle>
+              <Select value={revenuePeriod} onValueChange={setRevenuePeriod}>
+                <SelectTrigger className="w-full rounded-full h-9 text-sm">
+                  <CalendarIcon className="h-4 w-4 mr-2 text-slate-400" />
+                  <SelectValue placeholder="Período" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">Hoje</SelectItem>
+                  <SelectItem value="last7days">Últimos 7 dias</SelectItem>
+                  <SelectItem value="week">Esta semana</SelectItem>
+                  <SelectItem value="last30days">Últimos 30 dias</SelectItem>
+                  <SelectItem value="month">Este mês</SelectItem>
+                </SelectContent>
+              </Select>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               {(() => {
                 const filteredAppointments = selectedDoctor === 'all' 
-                  ? appointments 
-                  : appointments.filter(apt => apt.doctor === selectedDoctor);
+                  ? revenueAppointments 
+                  : revenueAppointments.filter(apt => apt.doctor === selectedDoctor);
                 const paidAppointments = filteredAppointments.filter(apt => apt.paymentStatus === 'paid');
                 const allCompleted = filteredAppointments.filter(apt => apt.status === 'completed');
                 const allInProgress = filteredAppointments.filter(apt => apt.status === 'in-progress');
@@ -4145,11 +4200,19 @@ export default function ProntuarioPage() {
                 const totalRevenue = paidAppointments.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
                 const totalClinicDiscount = paidAppointments.reduce((sum, apt) => sum + getClinicDiscount(apt), 0);
                 const totalDoctorNet = paidAppointments.reduce((sum, apt) => sum + getDoctorNet(apt), 0);
+
+                const getPeriodLabel = () => {
+                  const { startDate, endDate } = getRevenuePeriodDates;
+                  if (startDate === endDate) {
+                    return format(parseISO(startDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+                  }
+                  return `${format(parseISO(startDate), "dd/MM", { locale: ptBR })} a ${format(parseISO(endDate), "dd/MM/yyyy", { locale: ptBR })}`;
+                };
                 
                 return (
                   <>
                     <div className="p-4">
-                      <p className="text-sm text-slate-500 mb-1">{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                      <p className="text-sm text-slate-500 mb-1">{getPeriodLabel()}</p>
                       <p className="text-3xl font-bold text-[#17a2b8]">
                         R$ {totalDoctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
@@ -4193,7 +4256,6 @@ export default function ProntuarioPage() {
                         <h4 className="text-sm font-semibold text-slate-700">Pagamentos Realizados</h4>
                         <div className="space-y-2">
                           {paidAppointments.map((apt) => {
-                            const value = getAppointmentValue(apt);
                             const doctorNet = getDoctorNet(apt);
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
@@ -4201,7 +4263,9 @@ export default function ProntuarioPage() {
                               <div key={apt.id} className="flex items-center justify-between p-2">
                                 <div>
                                   <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
-                                  <p className="text-xs text-slate-500">{apt.time} • {apt.doctor}</p>
+                                  <p className="text-xs text-slate-500">
+                                    {format(parseISO(apt.date), "dd/MM", { locale: ptBR })} • {apt.time} • {apt.doctor}
+                                  </p>
                                 </div>
                                 <div className="text-right">
                                   <span className="text-sm font-semibold text-emerald-600">

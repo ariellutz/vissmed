@@ -88,12 +88,14 @@ export async function registerRoutes(
   // GET /api/appointments - List appointments with optional filters
   app.get("/api/appointments", async (req, res) => {
     try {
-      const { date, doctor, search, clientId } = req.query;
+      const { date, doctor, search, clientId, startDate, endDate } = req.query;
       const appointments = await storage.getAppointments(
         date as string | undefined,
         doctor as string | undefined,
         search as string | undefined,
-        clientId as string | undefined
+        clientId as string | undefined,
+        startDate as string | undefined,
+        endDate as string | undefined
       );
       res.json(appointments);
     } catch (error) {
