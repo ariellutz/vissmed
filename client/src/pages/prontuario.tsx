@@ -3662,24 +3662,24 @@ export default function ProntuarioPage() {
             <span className="font-semibold text-slate-700">{totalActive}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-purple-500" />
-            <span className="text-purple-600 font-medium">{groupedAppointments['in-progress'].length} em atendimento</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span className="text-emerald-600 font-medium">{groupedAppointments['checkin'].length} aguardando</span>
+            <span className="h-2 w-2 rounded-full bg-slate-400" />
+            <span className="text-slate-600">{groupedAppointments['in-progress'].length} em atendimento</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-slate-400" />
-            <span className="text-slate-500">{groupedAppointments['completed'].length} finalizados</span>
+            <span className="text-slate-600">{groupedAppointments['checkin'].length} aguardando</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            <span className="text-amber-600">{groupedAppointments['no-show'].length} não compareceu</span>
+            <span className="h-2 w-2 rounded-full bg-slate-400" />
+            <span className="text-slate-600">{groupedAppointments['completed'].length} finalizados</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-red-500" />
-            <span className="text-red-600">{groupedAppointments['cancelled'].length} cancelados</span>
+            <span className="h-2 w-2 rounded-full bg-slate-400" />
+            <span className="text-slate-600">{groupedAppointments['no-show'].length} não compareceu</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-slate-400" />
+            <span className="text-slate-600">{groupedAppointments['cancelled'].length} cancelados</span>
           </div>
         </div>
 
