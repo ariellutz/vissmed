@@ -3323,6 +3323,7 @@ export default function ProntuarioPage() {
   const [hasSavedProgress, setHasSavedProgress] = useState(false);
   const [showFinishAnimation, setShowFinishAnimation] = useState(false);
   const [secondaryFilter, setSecondaryFilter] = useState<string>('all');
+  const [revenueModalOpen, setRevenueModalOpen] = useState(false);
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3723,7 +3724,7 @@ export default function ProntuarioPage() {
                             isActive && "text-purple-600",
                             isWaiting && "text-emerald-600"
                           )}>
-                            {React.cloneElement(config.icon as React.ReactElement, { className: "h-6 w-6" })}
+                            {isActive ? <Clock className="h-6 w-6" /> : <MapPin className="h-6 w-6" />}
                           </div>
                           <div>
                             <h3 className={cn(
@@ -4142,6 +4143,77 @@ export default function ProntuarioPage() {
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Botão flutuante de receitas */}
+        <motion.button
+          onClick={() => setRevenueModalOpen(true)}
+          className="fixed bottom-6 right-6 w-14 h-14 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full shadow-lg flex items-center justify-center z-50"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          data-testid="btn-revenue-float"
+        >
+          <DollarSign className="h-6 w-6" />
+        </motion.button>
+
+        {/* Modal de Receitas */}
+        <Dialog open={revenueModalOpen} onOpenChange={setRevenueModalOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5 text-[#17a2b8]" />
+                Receita do Dia
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="p-4 rounded-xl bg-gradient-to-r from-[#17a2b8]/10 to-[#138496]/10 border border-[#17a2b8]/20">
+                <p className="text-sm text-slate-500 mb-1">{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                <p className="text-3xl font-bold text-[#17a2b8]">
+                  R$ {(groupedAppointments['completed'].length * 150).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-slate-400 mt-1">Baseado em {groupedAppointments['completed'].length} atendimentos finalizados</p>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-sm font-semibold text-slate-700">Resumo</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                    <p className="text-xs text-emerald-600">Finalizados</p>
+                    <p className="text-lg font-bold text-emerald-700">{groupedAppointments['completed'].length}</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-purple-50 border border-purple-100">
+                    <p className="text-xs text-purple-600">Em Atendimento</p>
+                    <p className="text-lg font-bold text-purple-700">{groupedAppointments['in-progress'].length}</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-sky-50 border border-sky-100">
+                    <p className="text-xs text-sky-600">Aguardando</p>
+                    <p className="text-lg font-bold text-sky-700">{groupedAppointments['checkin'].length}</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-orange-50 border border-orange-100">
+                    <p className="text-xs text-orange-600">Não Compareceu</p>
+                    <p className="text-lg font-bold text-orange-700">{groupedAppointments['no-show'].length}</p>
+                  </div>
+                </div>
+              </div>
+
+              {groupedAppointments['completed'].length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-sm font-semibold text-slate-700">Atendimentos Finalizados</h4>
+                  <div className="max-h-[200px] overflow-y-auto space-y-2">
+                    {groupedAppointments['completed'].map((apt) => (
+                      <div key={apt.id} className="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+                        <div>
+                          <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
+                          <p className="text-xs text-slate-500">{apt.time} • {apt.specialty || apt.type}</p>
+                        </div>
+                        <span className="text-sm font-semibold text-emerald-600">R$ 150,00</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       </div>
