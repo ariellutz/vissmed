@@ -3846,14 +3846,15 @@ export default function ProntuarioPage() {
                         const newFormData = { ...attendanceFormData, ...aiData };
                         setAttendanceFormData(newFormData);
                         
-                        if (!attendanceId) {
+                        const clientId = selectedAppointment.clientId || selectedClient?.id;
+                        if (!clientId) {
                           return Promise.resolve();
                         }
                         
                         return new Promise<void>((resolve, reject) => {
                           const recordData = {
                             appointmentId: selectedAppointment.id,
-                            clientId: selectedAppointment.clientId || selectedClient?.id,
+                            clientId: clientId,
                             doctorId: user?.id,
                             doctorName: user?.name,
                             bloodPressure: newFormData.bloodPressure || null,
@@ -3873,13 +3874,27 @@ export default function ProntuarioPage() {
                             observations: newFormData.observations || null,
                           };
                           
-                          updateRecordMutation.mutate({
-                            id: attendanceId,
-                            data: recordData,
-                          }, { 
-                            onSuccess: () => resolve(), 
-                            onError: (error) => reject(error) 
-                          });
+                          if (attendanceId) {
+                            updateRecordMutation.mutate({
+                              id: attendanceId,
+                              data: recordData,
+                            }, { 
+                              onSuccess: () => resolve(), 
+                              onError: (error) => reject(error) 
+                            });
+                          } else {
+                            createRecordMutation.mutate({
+                              ...recordData,
+                              status: 'in-progress',
+                              startTime: new Date().toISOString(),
+                            }, { 
+                              onSuccess: () => {
+                                handleStatusChange('in-progress');
+                                resolve();
+                              }, 
+                              onError: (error) => reject(error) 
+                            });
+                          }
                         });
                       }}
                     />
