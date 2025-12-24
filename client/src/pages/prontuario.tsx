@@ -3772,8 +3772,8 @@ export default function ProntuarioPage() {
             {/* Separador e filtros */}
             {allAppointmentsSorted.some(apt => ['scheduled', 'completed', 'no-show', 'cancelled'].includes(apt.status)) && (
               <>
-                <div className="border-t-2 border-slate-400 my-4" />
-                <div className="flex items-center gap-4 mb-3">
+                <div className="border-t-2 border-slate-400 my-6" />
+                <div className="flex items-center gap-4 py-2">
                   <button
                     onClick={() => setSecondaryFilter('all')}
                     className="flex items-center gap-2 text-xs text-slate-600 hover:text-slate-800 transition-colors"
@@ -3840,7 +3840,7 @@ export default function ProntuarioPage() {
                     Cancelados
                   </button>
                 </div>
-                <div className="border-t-2 border-slate-400 mt-2 mb-3" />
+                <div className="border-t-2 border-slate-400 my-6" />
               </>
             )}
 
