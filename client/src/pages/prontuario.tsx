@@ -4404,14 +4404,27 @@ export default function ProntuarioPage() {
               </div>
               <div className="space-y-2">
                 <Label>Data da Pausa</Label>
-                <Input
-                  type="date"
-                  value={breakDate}
-                  onChange={(e) => setBreakDate(e.target.value)}
-                  min={format(new Date(), 'yyyy-MM-dd')}
-                  className="rounded-full"
-                  data-testid="input-break-date"
-                />
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start text-left font-normal rounded-full"
+                      data-testid="input-break-date"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {breakDate ? format(parseISO(breakDate), "dd/MM/yyyy", { locale: ptBR }) : "Selecione a data"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={breakDate ? parseISO(breakDate) : undefined}
+                      onSelect={(date) => date && setBreakDate(format(date, 'yyyy-MM-dd'))}
+                      disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                      locale={ptBR}
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
