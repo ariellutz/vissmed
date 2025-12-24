@@ -4196,16 +4196,16 @@ export default function ProntuarioPage() {
 
                     <div className="space-y-3">
                       <h4 className="text-sm font-semibold text-slate-700">Resumo</h4>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="p-3">
+                      <div className="grid grid-cols-2 border border-slate-200 rounded-lg overflow-hidden">
+                        <div className="p-3 border-r border-b border-slate-200">
                           <p className="text-xs text-emerald-600">Pagos</p>
                           <p className="text-lg font-bold text-emerald-700">{paidAppointments.length}</p>
                         </div>
-                        <div className="p-3">
+                        <div className="p-3 border-b border-slate-200">
                           <p className="text-xs text-slate-500">Finalizados</p>
                           <p className="text-lg font-bold text-slate-700">{allCompleted.length}</p>
                         </div>
-                        <div className="p-3">
+                        <div className="p-3 border-r border-slate-200">
                           <p className="text-xs text-purple-600">Em Atendimento</p>
                           <p className="text-lg font-bold text-purple-700">{allInProgress.length}</p>
                         </div>
