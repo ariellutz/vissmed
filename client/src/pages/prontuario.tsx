@@ -3683,7 +3683,7 @@ export default function ProntuarioPage() {
                 return (
                   <React.Fragment key={apt.id}>
                     {showSeparator && (
-                      <div className="border-t border-slate-200 my-4" />
+                      <div className="border-t-2 border-slate-400 my-4" />
                     )}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
