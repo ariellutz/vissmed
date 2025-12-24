@@ -4167,52 +4167,72 @@ export default function ProntuarioPage() {
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="p-4">
-                <p className="text-sm text-slate-500 mb-1">{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
-                <p className="text-3xl font-bold text-[#17a2b8]">
-                  R$ {(groupedAppointments['completed'].length * 150).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </p>
-                <p className="text-xs text-slate-400 mt-1">Baseado em {groupedAppointments['completed'].length} atendimentos finalizados</p>
-              </div>
+              {(() => {
+                const paidAppointments = groupedAppointments['completed'].filter(apt => apt.paymentStatus === 'paid');
+                const getAppointmentValue = (apt: Appointment) => {
+                  if (apt.paymentAmount) return parseFloat(apt.paymentAmount);
+                  const doctor = teamMembers.find(m => m.name === apt.doctor);
+                  if (doctor?.consultationPrice) return parseFloat(doctor.consultationPrice);
+                  return 0;
+                };
+                const totalRevenue = paidAppointments.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
+                
+                return (
+                  <>
+                    <div className="p-4">
+                      <p className="text-sm text-slate-500 mb-1">{format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                      <p className="text-3xl font-bold text-[#17a2b8]">
+                        R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </p>
+                      <p className="text-xs text-slate-400 mt-1">Baseado em {paidAppointments.length} atendimentos pagos</p>
+                    </div>
 
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-slate-700">Resumo</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3">
-                    <p className="text-xs text-emerald-600">Finalizados</p>
-                    <p className="text-lg font-bold text-emerald-700">{groupedAppointments['completed'].length}</p>
-                  </div>
-                  <div className="p-3">
-                    <p className="text-xs text-purple-600">Em Atendimento</p>
-                    <p className="text-lg font-bold text-purple-700">{groupedAppointments['in-progress'].length}</p>
-                  </div>
-                  <div className="p-3">
-                    <p className="text-xs text-sky-600">Aguardando</p>
-                    <p className="text-lg font-bold text-sky-700">{groupedAppointments['checkin'].length}</p>
-                  </div>
-                  <div className="p-3">
-                    <p className="text-xs text-orange-600">Não Compareceu</p>
-                    <p className="text-lg font-bold text-orange-700">{groupedAppointments['no-show'].length}</p>
-                  </div>
-                </div>
-              </div>
-
-              {groupedAppointments['completed'].length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-sm font-semibold text-slate-700">Atendimentos Finalizados</h4>
-                  <div className="max-h-[200px] overflow-y-auto space-y-2">
-                    {groupedAppointments['completed'].map((apt) => (
-                      <div key={apt.id} className="flex items-center justify-between p-2">
-                        <div>
-                          <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
-                          <p className="text-xs text-slate-500">{apt.time} • {apt.specialty || apt.type}</p>
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-semibold text-slate-700">Resumo</h4>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3">
+                          <p className="text-xs text-emerald-600">Pagos</p>
+                          <p className="text-lg font-bold text-emerald-700">{paidAppointments.length}</p>
                         </div>
-                        <span className="text-sm font-semibold text-emerald-600">R$ 150,00</span>
+                        <div className="p-3">
+                          <p className="text-xs text-purple-600">Em Atendimento</p>
+                          <p className="text-lg font-bold text-purple-700">{groupedAppointments['in-progress'].length}</p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-xs text-sky-600">Aguardando</p>
+                          <p className="text-lg font-bold text-sky-700">{groupedAppointments['checkin'].length}</p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-xs text-orange-600">Não Compareceu</p>
+                          <p className="text-lg font-bold text-orange-700">{groupedAppointments['no-show'].length}</p>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                    </div>
+
+                    {paidAppointments.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-slate-700">Atendimentos Pagos</h4>
+                        <div className="max-h-[200px] overflow-y-auto space-y-2">
+                          {paidAppointments.map((apt) => {
+                            const value = getAppointmentValue(apt);
+                            return (
+                              <div key={apt.id} className="flex items-center justify-between p-2">
+                                <div>
+                                  <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
+                                  <p className="text-xs text-slate-500">{apt.time} • {apt.specialty || apt.type}</p>
+                                </div>
+                                <span className="text-sm font-semibold text-emerald-600">
+                                  R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           </DialogContent>
         </Dialog>
