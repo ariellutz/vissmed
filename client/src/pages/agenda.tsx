@@ -3715,7 +3715,7 @@ _Clínica Vissmed_`;
               </DialogTitle>
               <div className="flex gap-3 flex-wrap">
                 <Select value={waitlistFilterDoctor} onValueChange={setWaitlistFilterDoctor}>
-                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-sm">
+                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-[12px]">
                     <Stethoscope className="h-4 w-4 mr-2 text-slate-400" />
                     <SelectValue placeholder="Especialista" />
                   </SelectTrigger>
@@ -3727,7 +3727,7 @@ _Clínica Vissmed_`;
                   </SelectContent>
                 </Select>
                 <Select value={waitlistFilterSpecialty} onValueChange={setWaitlistFilterSpecialty}>
-                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-sm">
+                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-[12px]">
                     <Filter className="h-4 w-4 mr-2 text-slate-400" />
                     <SelectValue placeholder="Especialidade" />
                   </SelectTrigger>
@@ -3739,7 +3739,7 @@ _Clínica Vissmed_`;
                   </SelectContent>
                 </Select>
                 <Select value={waitlistFilterDate} onValueChange={setWaitlistFilterDate}>
-                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-sm">
+                  <SelectTrigger className="flex-1 min-w-[140px] rounded-full h-9 text-[12px]">
                     <CalendarIcon className="h-4 w-4 mr-2 text-slate-400" />
                     <SelectValue placeholder="Data" />
                   </SelectTrigger>
