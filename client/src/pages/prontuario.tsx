@@ -4171,7 +4171,12 @@ export default function ProntuarioPage() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               {(() => {
-                const paidAppointments = groupedAppointments['completed'].filter(apt => apt.paymentStatus === 'paid');
+                const allCompleted = appointments.filter(apt => apt.status === 'completed');
+                const paidAppointments = allCompleted.filter(apt => apt.paymentStatus === 'paid');
+                const allInProgress = appointments.filter(apt => apt.status === 'in-progress');
+                const allCheckin = appointments.filter(apt => apt.status === 'checkin');
+                const allNoShow = appointments.filter(apt => apt.status === 'no-show');
+                
                 const getAppointmentValue = (apt: Appointment) => {
                   if (apt.paymentAmount) return parseFloat(apt.paymentAmount);
                   const doctor = teamMembers.find(m => m.name === apt.doctor);
@@ -4198,16 +4203,16 @@ export default function ProntuarioPage() {
                           <p className="text-lg font-bold text-emerald-700">{paidAppointments.length}</p>
                         </div>
                         <div className="p-3">
+                          <p className="text-xs text-slate-500">Finalizados</p>
+                          <p className="text-lg font-bold text-slate-700">{allCompleted.length}</p>
+                        </div>
+                        <div className="p-3">
                           <p className="text-xs text-purple-600">Em Atendimento</p>
-                          <p className="text-lg font-bold text-purple-700">{groupedAppointments['in-progress'].length}</p>
+                          <p className="text-lg font-bold text-purple-700">{allInProgress.length}</p>
                         </div>
                         <div className="p-3">
                           <p className="text-xs text-sky-600">Aguardando</p>
-                          <p className="text-lg font-bold text-sky-700">{groupedAppointments['checkin'].length}</p>
-                        </div>
-                        <div className="p-3">
-                          <p className="text-xs text-orange-600">Não Compareceu</p>
-                          <p className="text-lg font-bold text-orange-700">{groupedAppointments['no-show'].length}</p>
+                          <p className="text-lg font-bold text-sky-700">{allCheckin.length}</p>
                         </div>
                       </div>
                     </div>
