@@ -921,7 +921,16 @@ export async function registerRoutes(
             role: "user",
             parts: [
               { inlineData: { mimeType, data: audioBase64 } },
-              { text: "Transcreva este áudio de consulta médica em português brasileiro. Retorne apenas a transcrição sem comentários adicionais." }
+              { text: `IMPORTANTE: Transcreva EXATAMENTE o que foi dito neste áudio. NÃO invente, NÃO adicione, NÃO suponha nenhum conteúdo que não esteja claramente audível.
+
+Regras:
+1. Se não conseguir ouvir claramente alguma palavra, use [inaudível]
+2. Se o áudio estiver vazio, em silêncio, ou sem fala clara, retorne EXATAMENTE: [áudio sem fala detectada]
+3. Transcreva em português brasileiro
+4. Retorne APENAS a transcrição literal, sem comentários, explicações ou formatação adicional
+5. NÃO complete frases ou invente contexto médico - transcreva somente o que foi realmente falado
+
+Transcreva agora:` }
             ]
           }]
         });
@@ -933,9 +942,12 @@ export async function registerRoutes(
         return res.status(500).json({ error: "Erro ao transcrever áudio com IA" });
       }
       
-      if (!transcriptionText.trim()) {
-        await storage.updateConsultationRecording(recording.id, { status: 'error' });
-        return res.status(500).json({ error: "Não foi possível transcrever o áudio" });
+      if (!transcriptionText.trim() || transcriptionText.includes('[áudio sem fala detectada]')) {
+        await storage.updateConsultationRecording(recording.id, { 
+          transcription: transcriptionText || '[áudio sem fala detectada]',
+          status: 'completed' 
+        });
+        return res.status(400).json({ error: "Áudio muito curto ou sem fala detectada. Por favor, grave novamente com mais conteúdo." });
       }
 
       const analysisPrompt = `Você é um assistente médico especializado em análise de consultas. Analise a seguinte transcrição de uma consulta médica e forneça uma análise estruturada.
