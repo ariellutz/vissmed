@@ -4232,7 +4232,9 @@ export default function ProntuarioPage() {
         {/* Botão flutuante de pausa */}
         <motion.button
           onClick={() => {
-            setBreakDate(format(new Date(), 'yyyy-MM-dd'));
+            const today = format(new Date(), 'yyyy-MM-dd');
+            setBreakStartDate(today);
+            setBreakEndDate(today);
             setBreakModalOpen(true);
           }}
           className="fixed bottom-24 right-6 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center justify-center z-50"
