@@ -3701,103 +3701,165 @@ export default function ProntuarioPage() {
           </motion.div>
         ) : (
           <div className="space-y-2">
+            {/* Cards prioritários (in-progress, checkin) */}
             <AnimatePresence>
-              {allAppointmentsSorted.map((apt, index) => {
-                const config = statusConfig[apt.status] || statusConfig['scheduled'];
-                const isActive = apt.status === 'in-progress';
-                const isWaiting = apt.status === 'checkin';
-                const isHighlight = isActive || isWaiting;
-                const isSecondary = ['scheduled', 'completed', 'no-show', 'cancelled'].includes(apt.status);
-                
-                if (isSecondary && secondaryFilter !== 'all' && apt.status !== secondaryFilter) {
-                  return null;
-                }
-                
-                const prevApt = index > 0 ? allAppointmentsSorted[index - 1] : null;
-                const wasHighlight = prevApt && (prevApt.status === 'in-progress' || prevApt.status === 'checkin');
-                const showSeparator = !isHighlight && wasHighlight;
-                const showLightSeparator = isWaiting && prevApt?.status === 'in-progress';
-                
-                return (
-                  <React.Fragment key={apt.id}>
-                    {showLightSeparator && (
-                      <div className="border-t border-slate-200 my-3" />
-                    )}
-                    {showSeparator && (
-                      <>
-                        <div className="relative flex items-center justify-center my-4">
-                          <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t-2 border-slate-400" />
+              {allAppointmentsSorted
+                .filter(apt => apt.status === 'in-progress' || apt.status === 'checkin')
+                .map((apt, index, arr) => {
+                  const config = statusConfig[apt.status] || statusConfig['scheduled'];
+                  const isActive = apt.status === 'in-progress';
+                  const isWaiting = apt.status === 'checkin';
+                  const prevApt = index > 0 ? arr[index - 1] : null;
+                  const showLightSeparator = isWaiting && prevApt?.status === 'in-progress';
+                  
+                  return (
+                    <React.Fragment key={apt.id}>
+                      {showLightSeparator && (
+                        <div className="border-t border-slate-200 my-3" />
+                      )}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ delay: index * 0.03 }}
+                        whileHover={{ x: 4 }}
+                        onClick={() => handleOpenAppointment(apt)}
+                        className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
+                        data-testid={`queue-card-${apt.id}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={cn(
+                            "rounded-full flex items-center justify-center font-semibold w-11 h-11 text-lg",
+                            isActive && "bg-purple-100 text-purple-600",
+                            isWaiting && "bg-emerald-100 text-emerald-600"
+                          )}>
+                            {apt.patientName.charAt(0)}
                           </div>
-                          <div className="relative w-6 h-3 overflow-hidden">
-                            <div className="absolute top-0 left-0 w-6 h-6 rounded-full border-2 border-slate-400 bg-white" />
+                          <div>
+                            <h3 className={cn(
+                              "font-medium text-base",
+                              isActive && "text-purple-600",
+                              isWaiting && "text-emerald-600"
+                            )}>
+                              {apt.patientName}
+                            </h3>
+                            <div className="flex items-center gap-2 text-slate-500 text-sm">
+                              <span>{apt.time}</span>
+                              <span>•</span>
+                              <span>{apt.specialty || apt.type}</span>
+                              {apt.doctor && (
+                                <>
+                                  <span>•</span>
+                                  <span>{apt.doctor}</span>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 mb-3">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setSecondaryFilter('all'); }}
-                            className={cn(
-                              "px-3 py-1 text-xs rounded-full transition-all",
-                              secondaryFilter === 'all' 
-                                ? "bg-[#17a2b8] text-white" 
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            )}
-                            data-testid="filter-all"
-                          >
-                            Todos
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setSecondaryFilter('scheduled'); }}
-                            className={cn(
-                              "px-3 py-1 text-xs rounded-full transition-all",
-                              secondaryFilter === 'scheduled' 
-                                ? "bg-sky-500 text-white" 
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            )}
-                            data-testid="filter-scheduled"
-                          >
-                            Agendados
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setSecondaryFilter('completed'); }}
-                            className={cn(
-                              "px-3 py-1 text-xs rounded-full transition-all",
-                              secondaryFilter === 'completed' 
-                                ? "bg-slate-500 text-white" 
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            )}
-                            data-testid="filter-completed"
-                          >
-                            Finalizados
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setSecondaryFilter('no-show'); }}
-                            className={cn(
-                              "px-3 py-1 text-xs rounded-full transition-all",
-                              secondaryFilter === 'no-show' 
-                                ? "bg-amber-500 text-white" 
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            )}
-                            data-testid="filter-noshow"
-                          >
-                            Não Compareceu
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setSecondaryFilter('cancelled'); }}
-                            className={cn(
-                              "px-3 py-1 text-xs rounded-full transition-all",
-                              secondaryFilter === 'cancelled' 
-                                ? "bg-red-500 text-white" 
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            )}
-                            data-testid="filter-cancelled"
-                          >
-                            Cancelados
-                          </button>
+                        <div className="flex items-center gap-3">
+                          <span className={cn("font-medium flex items-center gap-1.5 text-sm", config.color)}>
+                            {config.icon}
+                            {config.label}
+                          </span>
+                          <ChevronRight className="h-5 w-5 text-slate-300" />
                         </div>
-                      </>
+                      </motion.div>
+                    </React.Fragment>
+                  );
+                })}
+            </AnimatePresence>
+
+            {/* Separador e filtros */}
+            {allAppointmentsSorted.some(apt => ['scheduled', 'completed', 'no-show', 'cancelled'].includes(apt.status)) && (
+              <>
+                <div className="relative flex items-center justify-center my-4">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t-2 border-slate-400" />
+                  </div>
+                  <div className="relative w-6 h-3 overflow-hidden">
+                    <div className="absolute top-0 left-0 w-6 h-6 rounded-full border-2 border-slate-400 bg-white" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mb-3">
+                  <button
+                    onClick={() => setSecondaryFilter('all')}
+                    className={cn(
+                      "px-3 py-1 text-xs rounded-full transition-all",
+                      secondaryFilter === 'all' 
+                        ? "bg-[#17a2b8] text-white" 
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     )}
+                    data-testid="filter-all"
+                  >
+                    Todos
+                  </button>
+                  <button
+                    onClick={() => setSecondaryFilter('scheduled')}
+                    className={cn(
+                      "px-3 py-1 text-xs rounded-full transition-all",
+                      secondaryFilter === 'scheduled' 
+                        ? "bg-sky-500 text-white" 
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    )}
+                    data-testid="filter-scheduled"
+                  >
+                    Agendados
+                  </button>
+                  <button
+                    onClick={() => setSecondaryFilter('completed')}
+                    className={cn(
+                      "px-3 py-1 text-xs rounded-full transition-all",
+                      secondaryFilter === 'completed' 
+                        ? "bg-slate-500 text-white" 
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    )}
+                    data-testid="filter-completed"
+                  >
+                    Finalizados
+                  </button>
+                  <button
+                    onClick={() => setSecondaryFilter('no-show')}
+                    className={cn(
+                      "px-3 py-1 text-xs rounded-full transition-all",
+                      secondaryFilter === 'no-show' 
+                        ? "bg-amber-500 text-white" 
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    )}
+                    data-testid="filter-noshow"
+                  >
+                    Não Compareceu
+                  </button>
+                  <button
+                    onClick={() => setSecondaryFilter('cancelled')}
+                    className={cn(
+                      "px-3 py-1 text-xs rounded-full transition-all",
+                      secondaryFilter === 'cancelled' 
+                        ? "bg-red-500 text-white" 
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    )}
+                    data-testid="filter-cancelled"
+                  >
+                    Cancelados
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* Cards secundários (filtrados) */}
+            <AnimatePresence>
+              {allAppointmentsSorted
+                .filter(apt => {
+                  const isSecondary = ['scheduled', 'completed', 'no-show', 'cancelled'].includes(apt.status);
+                  if (!isSecondary) return false;
+                  if (secondaryFilter === 'all') return true;
+                  return apt.status === secondaryFilter;
+                })
+                .map((apt, index) => {
+                  const config = statusConfig[apt.status] || statusConfig['scheduled'];
+                  
+                  return (
                     <motion.div
+                      key={apt.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
@@ -3807,58 +3869,37 @@ export default function ProntuarioPage() {
                       className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
                       data-testid={`queue-card-${apt.id}`}
                     >
-                    <div className="flex items-center gap-4">
-                      <div className={cn(
-                        "rounded-full flex items-center justify-center font-semibold",
-                        isSecondary ? "w-8 h-8 text-sm" : "w-11 h-11 text-lg",
-                        isActive && "bg-purple-100 text-purple-600",
-                        isWaiting && "bg-emerald-100 text-emerald-600",
-                        !isHighlight && "bg-slate-100 text-slate-600"
-                      )}>
-                        {apt.patientName.charAt(0)}
-                      </div>
-                      <div>
-                        <h3 className={cn(
-                          "font-medium",
-                          isSecondary ? "text-xs" : "text-base",
-                          isActive && "text-purple-600",
-                          isWaiting && "text-emerald-600",
-                          !isHighlight && "text-slate-800"
-                        )}>
-                          {apt.patientName}
-                        </h3>
-                        <div className={cn(
-                          "flex items-center gap-2 text-slate-500",
-                          isSecondary ? "text-xs" : "text-sm"
-                        )}>
-                          <span>{apt.time}</span>
-                          <span>•</span>
-                          <span>{apt.specialty || apt.type}</span>
-                          {apt.doctor && (
-                            <>
-                              <span>•</span>
-                              <span>{apt.doctor}</span>
-                            </>
-                          )}
+                      <div className="flex items-center gap-4">
+                        <div className="rounded-full flex items-center justify-center font-semibold w-8 h-8 text-sm bg-slate-100 text-slate-600">
+                          {apt.patientName.charAt(0)}
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-xs text-slate-800">
+                            {apt.patientName}
+                          </h3>
+                          <div className="flex items-center gap-2 text-slate-500 text-xs">
+                            <span>{apt.time}</span>
+                            <span>•</span>
+                            <span>{apt.specialty || apt.type}</span>
+                            {apt.doctor && (
+                              <>
+                                <span>•</span>
+                                <span>{apt.doctor}</span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className={cn(
-                        "font-medium flex items-center gap-1.5",
-                        isSecondary ? "text-xs" : "text-sm",
-                        config.color
-                      )}>
-                        {config.icon}
-                        {config.label}
-                      </span>
-                      <ChevronRight className={cn("text-slate-300", isSecondary ? "h-4 w-4" : "h-5 w-5")} />
-                    </div>
+                      <div className="flex items-center gap-3">
+                        <span className={cn("font-medium flex items-center gap-1.5 text-xs", config.color)}>
+                          {config.icon}
+                          {config.label}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-slate-300" />
+                      </div>
                     </motion.div>
-                  </React.Fragment>
-                );
-              })}
+                  );
+                })}
             </AnimatePresence>
           </div>
         )}
