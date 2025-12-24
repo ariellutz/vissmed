@@ -4465,23 +4465,37 @@ export default function ProntuarioPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Hora Início</Label>
-                  <Input
-                    type="time"
-                    value={breakStartTime}
-                    onChange={(e) => setBreakStartTime(e.target.value)}
-                    className="rounded-full"
-                    data-testid="input-break-start"
-                  />
+                  <Select value={breakStartTime} onValueChange={setBreakStartTime}>
+                    <SelectTrigger className="rounded-full" data-testid="input-break-start">
+                      <SelectValue placeholder="00:00" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 48 }, (_, i) => {
+                        const hour = Math.floor(i / 2).toString().padStart(2, '0');
+                        const minute = i % 2 === 0 ? '00' : '30';
+                        return `${hour}:${minute}`;
+                      }).map((time) => (
+                        <SelectItem key={time} value={time}>{time}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label>Hora Fim</Label>
-                  <Input
-                    type="time"
-                    value={breakEndTime}
-                    onChange={(e) => setBreakEndTime(e.target.value)}
-                    className="rounded-full"
-                    data-testid="input-break-end"
-                  />
+                  <Select value={breakEndTime} onValueChange={setBreakEndTime}>
+                    <SelectTrigger className="rounded-full" data-testid="input-break-end">
+                      <SelectValue placeholder="00:00" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 48 }, (_, i) => {
+                        const hour = Math.floor(i / 2).toString().padStart(2, '0');
+                        const minute = i % 2 === 0 ? '00' : '30';
+                        return `${hour}:${minute}`;
+                      }).map((time) => (
+                        <SelectItem key={time} value={time}>{time}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               <div className="space-y-2">
