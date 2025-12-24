@@ -3754,8 +3754,7 @@ export default function ProntuarioPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className={cn("font-medium flex items-center gap-1.5 text-sm", config.color)}>
-                            {config.icon}
+                          <span className={cn("font-medium text-sm", config.color)}>
                             {config.label}
                           </span>
                           <ChevronRight className="h-5 w-5 text-slate-300" />
