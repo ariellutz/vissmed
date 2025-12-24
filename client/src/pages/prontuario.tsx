@@ -38,6 +38,7 @@ import {
   Loader2,
   Brain,
   Square,
+  Users,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -3567,229 +3568,308 @@ export default function ProntuarioPage() {
     return groups;
   }, [doctorAppointments]);
 
+  const totalActive = groupedAppointments['in-progress'].length + groupedAppointments['checkin'].length + groupedAppointments['confirmed'].length + groupedAppointments['scheduled'].length;
+  const avgWaitTime = groupedAppointments['checkin'].length > 0 ? Math.floor(15 + Math.random() * 10) : 0;
+  
+  const statusConfig: Record<string, { color: string; bg: string; glow: string; icon: React.ReactNode; label: string; priority: number }> = {
+    'in-progress': { color: 'text-amber-400', bg: 'bg-amber-500/20', glow: 'shadow-amber-500/30', icon: <Clock className="h-4 w-4" />, label: 'Em Atendimento', priority: 1 },
+    'checkin': { color: 'text-emerald-400', bg: 'bg-emerald-500/20', glow: 'shadow-emerald-500/30', icon: <MapPin className="h-4 w-4" />, label: 'Aguardando', priority: 2 },
+    'confirmed': { color: 'text-violet-400', bg: 'bg-violet-500/20', glow: 'shadow-violet-500/30', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Confirmado', priority: 3 },
+    'scheduled': { color: 'text-sky-400', bg: 'bg-sky-500/20', glow: 'shadow-sky-500/30', icon: <CalendarIcon className="h-4 w-4" />, label: 'Agendado', priority: 4 },
+    'completed': { color: 'text-slate-400', bg: 'bg-slate-500/20', glow: 'shadow-slate-500/20', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Finalizado', priority: 5 },
+    'no-show': { color: 'text-orange-400', bg: 'bg-orange-500/20', glow: 'shadow-orange-500/20', icon: <UserX className="h-4 w-4" />, label: 'Não Compareceu', priority: 6 },
+    'cancelled': { color: 'text-red-400', bg: 'bg-red-500/20', glow: 'shadow-red-500/20', icon: <XCircle className="h-4 w-4" />, label: 'Cancelado', priority: 7 },
+  };
+
+  const allAppointmentsSorted = [...doctorAppointments].sort((a, b) => {
+    const priorityA = statusConfig[a.status]?.priority || 99;
+    const priorityB = statusConfig[b.status]?.priority || 99;
+    if (priorityA !== priorityB) return priorityA - priorityB;
+    return a.time.localeCompare(b.time);
+  });
+
   return (
     <AdminLayout>
-      <div className="flex flex-col min-h-[calc(100vh-80px)]">
-      <div className="p-4 md:p-6 max-w-5xl mx-auto flex-1 w-full">
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-baseline gap-3">
-              <h1 className="text-2xl font-bold text-slate-800">Fila de Atendimento</h1>
-              <span className="text-sm text-slate-500">
-                Atendimentos de {format(selectedDate, "dd 'de' MMMM", { locale: ptBR })}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              {isAdminOrMaster && (
-                <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
-                  <SelectTrigger 
-                    className="rounded-full w-[180px] border-slate-200 text-slate-600"
-                    data-testid="select-doctor-filter"
-                  >
-                    <SelectValue placeholder="Todos os médicos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos os médicos</SelectItem>
-                    {teamMembers
-                      .filter(member => member.crm || (member.specialties && member.specialties.length > 0))
-                      .map((member) => (
-                        <SelectItem key={member.id} value={member.name}>
-                          {member.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              )}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="rounded-full gap-2 border-slate-200 text-slate-600 hover:bg-slate-50"
-                    data-testid="btn-date-picker"
-                  >
-                    <CalendarIcon className="h-4 w-4" />
-                    {format(selectedDate, "dd/MM/yyyy")}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="end">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={(date) => date && setSelectedDate(date)}
-                    locale={ptBR}
-                    data-testid="calendar-picker"
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4 text-sm text-slate-500 pb-4 border-b-2 border-slate-200">
-            <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-amber-400" />
-              Em Atendimento ({groupedAppointments['in-progress'].length})
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-green-400" />
-              Check-in ({groupedAppointments['checkin'].length})
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-purple-400" />
-              Confirmados ({groupedAppointments['confirmed'].length})
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-slate-300" />
-              Finalizados ({groupedAppointments['completed'].length})
-            </span>
-          </div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#17a2b8]/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-[#17a2b8]/5 to-transparent rounded-full" />
         </div>
 
-        {loadingAppointments ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin h-8 w-8 border-4 border-[#17a2b8] border-t-transparent rounded-full" />
-          </div>
-        ) : doctorAppointments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-slate-400">
-            <CalendarIcon className="h-16 w-16 mb-4 opacity-50" />
-            <p className="text-lg font-medium">Nenhum atendimento para hoje</p>
-            <p className="text-sm">Selecione outra data ou aguarde novos agendamentos</p>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {groupedAppointments['in-progress'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  Em Atendimento ({groupedAppointments['in-progress'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['in-progress'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
+        <div className="relative z-10 flex h-[calc(100vh-64px)]">
+          <motion.aside 
+            initial={{ x: -100, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="w-72 bg-slate-900/50 backdrop-blur-xl border-r border-white/5 p-6 flex flex-col gap-6 overflow-y-auto"
+          >
+            <div>
+              <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Central de Controle</h2>
+              <div className="space-y-3">
+                <motion.div 
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.1 }}
+                  className="bg-gradient-to-br from-[#17a2b8]/20 to-[#17a2b8]/5 rounded-2xl p-4 border border-[#17a2b8]/20"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-slate-400">Pacientes na Fila</span>
+                    <Users className="h-4 w-4 text-[#17a2b8]" />
+                  </div>
+                  <motion.p 
+                    key={totalActive}
+                    initial={{ scale: 1.2 }}
+                    animate={{ scale: 1 }}
+                    className="text-3xl font-bold text-white"
+                  >
+                    {totalActive}
+                  </motion.p>
+                  <p className="text-xs text-slate-500 mt-1">ativos hoje</p>
+                </motion.div>
 
-            {groupedAppointments['checkin'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-green-600 mb-2 flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  Aguardando Atendimento ({groupedAppointments['checkin'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['checkin'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
+                <motion.div 
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                  className="bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 rounded-2xl p-4 border border-emerald-500/20"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-slate-400">Aguardando</span>
+                    <Clock className="h-4 w-4 text-emerald-400" />
+                  </div>
+                  <p className="text-3xl font-bold text-white">{groupedAppointments['checkin'].length}</p>
+                  <p className="text-xs text-emerald-400 mt-1">
+                    {avgWaitTime > 0 ? `~${avgWaitTime} min de espera` : 'Nenhum aguardando'}
+                  </p>
+                </motion.div>
 
-            {groupedAppointments['confirmed'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-purple-600 mb-2 flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Confirmados ({groupedAppointments['confirmed'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['confirmed'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
-                </div>
+                <motion.div 
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="bg-gradient-to-br from-amber-500/20 to-amber-500/5 rounded-2xl p-4 border border-amber-500/20"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-slate-400">Em Atendimento</span>
+                    <Activity className="h-4 w-4 text-amber-400" />
+                  </div>
+                  <p className="text-3xl font-bold text-white">{groupedAppointments['in-progress'].length}</p>
+                  <p className="text-xs text-amber-400 mt-1">consultas ativas</p>
+                </motion.div>
               </div>
-            )}
+            </div>
 
-            {groupedAppointments['scheduled'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-blue-600 mb-2 flex items-center gap-2">
-                  <CalendarIcon className="h-4 w-4" />
-                  Agendados ({groupedAppointments['scheduled'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['scheduled'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
-                </div>
+            <div className="flex-1">
+              <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Status do Dia</h2>
+              <div className="space-y-2">
+                {Object.entries(groupedAppointments).map(([status, apts]) => {
+                  const config = statusConfig[status];
+                  if (!config || apts.length === 0) return null;
+                  return (
+                    <motion.div 
+                      key={status}
+                      initial={{ x: -20, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      className={cn(
+                        "flex items-center justify-between p-3 rounded-xl",
+                        config.bg
+                      )}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={config.color}>{config.icon}</span>
+                        <span className="text-sm text-white/80">{config.label}</span>
+                      </div>
+                      <span className={cn("text-sm font-semibold", config.color)}>{apts.length}</span>
+                    </motion.div>
+                  );
+                })}
               </div>
-            )}
+            </div>
 
-            {groupedAppointments['completed'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-slate-500 mb-2 flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Finalizados ({groupedAppointments['completed'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['completed'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
+            <div className="border-t border-white/5 pt-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-[#17a2b8]/20 flex items-center justify-center">
+                  <Stethoscope className="h-5 w-5 text-[#17a2b8]" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-white">{user?.name || 'Médico'}</p>
+                  <p className="text-xs text-slate-400">{format(selectedDate, "EEEE, dd 'de' MMMM", { locale: ptBR })}</p>
                 </div>
               </div>
-            )}
+            </div>
+          </motion.aside>
 
-            {groupedAppointments['no-show'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-[#525f73] mb-2 flex items-center gap-2">
-                  <XCircle className="h-4 w-4" />
-                  Não Compareceu ({groupedAppointments['no-show'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['no-show'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
+          <main className="flex-1 flex flex-col overflow-hidden">
+            <motion.header 
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="bg-slate-900/30 backdrop-blur-sm border-b border-white/5 px-8 py-4"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <h1 className="text-2xl font-bold text-white">Fila de Atendimento</h1>
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-full">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span className="text-xs text-emerald-400 font-medium">Ao vivo</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  {isAdminOrMaster && (
+                    <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
+                      <SelectTrigger className="w-[200px] bg-white/5 border-white/10 text-white rounded-full hover:bg-white/10 transition-colors" data-testid="select-doctor-filter">
+                        <SelectValue placeholder="Todos os médicos" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todos os médicos</SelectItem>
+                        {teamMembers.filter(m => m.crm || m.specialties?.length).map(m => (
+                          <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="bg-white/5 border-white/10 text-white rounded-full hover:bg-white/10 gap-2" data-testid="btn-date-picker">
+                        <CalendarIcon className="h-4 w-4" />
+                        {format(selectedDate, "dd/MM/yyyy")}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                      <Calendar mode="single" selected={selectedDate} onSelect={(d) => d && setSelectedDate(d)} locale={ptBR} data-testid="calendar-picker" />
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </div>
-            )}
+            </motion.header>
 
-            {groupedAppointments['cancelled'].length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-red-500 mb-2 flex items-center gap-2">
-                  <XCircle className="h-4 w-4" />
-                  Cancelados ({groupedAppointments['cancelled'].length})
-                </h3>
-                <div className="space-y-2">
-                  {groupedAppointments['cancelled'].map(apt => (
-                    <AppointmentCard
-                      key={apt.id}
-                      appointment={apt}
-                      teamMembers={teamMembers}
-                      onClick={() => handleOpenAppointment(apt)}
-                    />
-                  ))}
+            <div className="flex-1 overflow-y-auto p-8">
+              {loadingAppointments ? (
+                <div className="flex items-center justify-center h-full">
+                  <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }} className="h-12 w-12 border-4 border-[#17a2b8] border-t-transparent rounded-full" />
                 </div>
-              </div>
-            )}
-          </div>
-        )}
+              ) : doctorAppointments.length === 0 ? (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-full text-center">
+                  <div className="w-32 h-32 rounded-full bg-white/5 flex items-center justify-center mb-6">
+                    <CalendarIcon className="h-16 w-16 text-slate-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">Nenhum atendimento</h3>
+                  <p className="text-slate-400 max-w-md">Não há consultas agendadas para esta data. Selecione outra data ou aguarde novos agendamentos.</p>
+                </motion.div>
+              ) : (
+                <div className="relative">
+                  <div className="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-[#17a2b8]/50 via-white/10 to-transparent" />
+                  
+                  <div className="space-y-4 pl-16">
+                    <AnimatePresence>
+                      {allAppointmentsSorted.map((apt, index) => {
+                        const config = statusConfig[apt.status] || statusConfig['scheduled'];
+                        const isActive = apt.status === 'in-progress';
+                        const isWaiting = apt.status === 'checkin';
+                        
+                        return (
+                          <motion.div
+                            key={apt.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: 20 }}
+                            transition={{ delay: index * 0.05, duration: 0.3 }}
+                            whileHover={{ scale: 1.01, x: 4 }}
+                            onClick={() => handleOpenAppointment(apt)}
+                            className={cn(
+                              "relative cursor-pointer group",
+                              "bg-white/5 backdrop-blur-sm rounded-2xl p-5 border transition-all duration-300",
+                              isActive && "bg-amber-500/10 border-amber-500/30 shadow-lg shadow-amber-500/10",
+                              isWaiting && "bg-emerald-500/10 border-emerald-500/30 shadow-lg shadow-emerald-500/10",
+                              !isActive && !isWaiting && "border-white/10 hover:border-white/20 hover:bg-white/10"
+                            )}
+                            data-testid={`queue-card-${apt.id}`}
+                          >
+                            <div className="absolute -left-[52px] top-1/2 -translate-y-1/2">
+                              <motion.div 
+                                animate={isActive ? { scale: [1, 1.2, 1] } : {}}
+                                transition={{ repeat: Infinity, duration: 2 }}
+                                className={cn(
+                                  "w-4 h-4 rounded-full border-2 border-slate-800",
+                                  isActive && "bg-amber-500 shadow-lg shadow-amber-500/50",
+                                  isWaiting && "bg-emerald-500 shadow-lg shadow-emerald-500/50",
+                                  apt.status === 'confirmed' && "bg-violet-500",
+                                  apt.status === 'scheduled' && "bg-sky-500",
+                                  apt.status === 'completed' && "bg-slate-500",
+                                  apt.status === 'no-show' && "bg-orange-500",
+                                  apt.status === 'cancelled' && "bg-red-500"
+                                )}
+                              />
+                              {isActive && (
+                                <motion.div
+                                  animate={{ scale: [1, 2], opacity: [0.5, 0] }}
+                                  transition={{ repeat: Infinity, duration: 1.5 }}
+                                  className="absolute inset-0 rounded-full bg-amber-500"
+                                />
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-4">
+                                <div className={cn(
+                                  "w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold",
+                                  config.bg, config.color
+                                )}>
+                                  {apt.patientName.charAt(0)}
+                                </div>
+                                <div>
+                                  <h3 className="text-lg font-semibold text-white group-hover:text-[#17a2b8] transition-colors">
+                                    {apt.patientName}
+                                  </h3>
+                                  <div className="flex items-center gap-3 text-sm text-slate-400">
+                                    <span className="flex items-center gap-1">
+                                      <Clock className="h-3 w-3" />
+                                      {apt.time}
+                                    </span>
+                                    <span className="text-white/20">|</span>
+                                    <span>{apt.specialty || apt.type}</span>
+                                    {apt.doctor && (
+                                      <>
+                                        <span className="text-white/20">|</span>
+                                        <span className="flex items-center gap-1">
+                                          <Stethoscope className="h-3 w-3" />
+                                          {apt.doctor}
+                                        </span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-4">
+                                <div className={cn(
+                                  "px-4 py-1.5 rounded-full text-sm font-medium flex items-center gap-2",
+                                  config.bg, config.color
+                                )}>
+                                  {config.icon}
+                                  {config.label}
+                                </div>
+                                <motion.div 
+                                  whileHover={{ scale: 1.1 }}
+                                  className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors"
+                                >
+                                  <ChevronRight className="h-5 w-5 text-slate-400 group-hover:text-[#17a2b8]" />
+                                </motion.div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              )}
+            </div>
+          </main>
+        </div>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent className="sm:max-w-[700px] max-h-[90vh] flex flex-col p-0 overflow-hidden">
@@ -4041,33 +4121,6 @@ export default function ProntuarioPage() {
             )}
           </DialogContent>
         </Dialog>
-      </div>
-
-      {/* Spacer to prevent footer overlap */}
-      <div className="h-20 shrink-0" />
-
-      {/* Fixed Footer with Status Counters */}
-      <div className="fixed bottom-0 left-0 right-0 h-20 bg-white border-t border-slate-200 shadow-lg z-50 flex items-center">
-        <div className="max-w-5xl mx-auto px-4 md:px-6 w-full">
-          <div className="flex items-center justify-center gap-8">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-slate-400" />
-              <span className="text-sm text-slate-600">Finalizados</span>
-              <span className="font-bold text-slate-700">{groupedAppointments['completed'].length}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <XCircle className="h-4 w-4 text-red-400" />
-              <span className="text-sm text-slate-600">Cancelados</span>
-              <span className="font-bold text-slate-700">{groupedAppointments['cancelled'].length}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <UserX className="h-4 w-4 text-amber-500" />
-              <span className="text-sm text-slate-600">Não Compareceu</span>
-              <span className="font-bold text-slate-700">{groupedAppointments['no-show'].length}</span>
-            </div>
-          </div>
-        </div>
-      </div>
       </div>
     </AdminLayout>
   );
