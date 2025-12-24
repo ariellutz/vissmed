@@ -459,6 +459,27 @@ export class DatabaseStorage implements IStorage {
       const aptDuration = apt.duration || 30;
       return { start, end: start + aptDuration };
     });
+
+    // Get doctor breaks for this date
+    const dayBreaks = await db
+      .select()
+      .from(doctorBreaks)
+      .where(
+        and(
+          eq(doctorBreaks.doctorId, doctorId),
+          eq(doctorBreaks.date, date),
+          eq(doctorBreaks.isActive, true)
+        )
+      );
+
+    // Add break ranges to booked ranges
+    const breakRanges: { start: number; end: number }[] = dayBreaks.map(brk => {
+      const [sh, sm] = brk.startTime.split(':').map(Number);
+      const [eh, em] = brk.endTime.split(':').map(Number);
+      return { start: sh * 60 + sm, end: eh * 60 + em };
+    });
+
+    const allBlockedRanges = [...bookedRanges, ...breakRanges];
     
     const slots: { time: string; available: boolean }[] = [];
     const slotDuration = Math.max(5, Math.min(480, duration || 30));
@@ -468,9 +489,9 @@ export class DatabaseStorage implements IStorage {
       const minutes = mins % 60;
       const time = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
       
-      // Check if this slot overlaps with any booked appointment
+      // Check if this slot overlaps with any booked appointment or break
       const slotEnd = mins + slotDuration;
-      const isOverlapping = bookedRanges.some(range => 
+      const isOverlapping = allBlockedRanges.some(range => 
         (mins < range.end && slotEnd > range.start)
       );
       
