@@ -4171,9 +4171,8 @@ export default function ProntuarioPage() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               {(() => {
+                const paidAppointments = appointments.filter(apt => apt.paymentStatus === 'paid');
                 const allCompleted = appointments.filter(apt => apt.status === 'completed');
-                const paidAppointments = allCompleted.filter(apt => apt.paymentStatus === 'paid');
-                const pendingPayment = allCompleted.filter(apt => apt.paymentStatus !== 'paid');
                 const allInProgress = appointments.filter(apt => apt.status === 'in-progress');
                 const allCheckin = appointments.filter(apt => apt.status === 'checkin');
                 
@@ -4183,8 +4182,7 @@ export default function ProntuarioPage() {
                   if (doctor?.consultationPrice) return parseFloat(doctor.consultationPrice);
                   return 0;
                 };
-                const paidRevenue = paidAppointments.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
-                const totalRevenue = allCompleted.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
+                const totalRevenue = paidAppointments.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
                 
                 return (
                   <>
@@ -4193,19 +4191,19 @@ export default function ProntuarioPage() {
                       <p className="text-3xl font-bold text-[#17a2b8]">
                         R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">Baseado em {allCompleted.length} atendimentos finalizados</p>
+                      <p className="text-xs text-slate-400 mt-1">Baseado em {paidAppointments.length} pagamentos realizados</p>
                     </div>
 
                     <div className="space-y-3">
                       <h4 className="text-sm font-semibold text-slate-700">Resumo</h4>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="p-3">
-                          <p className="text-xs text-slate-500">Finalizados</p>
-                          <p className="text-lg font-bold text-slate-700">{allCompleted.length}</p>
-                        </div>
-                        <div className="p-3">
                           <p className="text-xs text-emerald-600">Pagos</p>
                           <p className="text-lg font-bold text-emerald-700">{paidAppointments.length}</p>
+                        </div>
+                        <div className="p-3">
+                          <p className="text-xs text-slate-500">Finalizados</p>
+                          <p className="text-lg font-bold text-slate-700">{allCompleted.length}</p>
                         </div>
                         <div className="p-3">
                           <p className="text-xs text-purple-600">Em Atendimento</p>
@@ -4218,13 +4216,12 @@ export default function ProntuarioPage() {
                       </div>
                     </div>
 
-                    {allCompleted.length > 0 && (
+                    {paidAppointments.length > 0 && (
                       <div className="space-y-2">
-                        <h4 className="text-sm font-semibold text-slate-700">Atendimentos Finalizados</h4>
+                        <h4 className="text-sm font-semibold text-slate-700">Pagamentos Realizados</h4>
                         <div className="max-h-[200px] overflow-y-auto space-y-2">
-                          {allCompleted.map((apt) => {
+                          {paidAppointments.map((apt) => {
                             const value = getAppointmentValue(apt);
-                            const isPaid = apt.paymentStatus === 'paid';
                             return (
                               <div key={apt.id} className="flex items-center justify-between p-2">
                                 <div>
@@ -4232,12 +4229,12 @@ export default function ProntuarioPage() {
                                   <p className="text-xs text-slate-500">{apt.time} • {apt.doctor}</p>
                                 </div>
                                 <div className="text-right">
-                                  <span className={`text-sm font-semibold ${isPaid ? 'text-emerald-600' : 'text-amber-600'}`}>
+                                  <span className="text-sm font-semibold text-emerald-600">
                                     R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                   </span>
-                                  <p className={`text-[10px] ${isPaid ? 'text-emerald-500' : 'text-amber-500'}`}>
-                                    {isPaid ? 'Pago' : 'Pendente'}
-                                  </p>
+                                  {apt.paymentType === 'courtesy' && (
+                                    <p className="text-[10px] text-slate-400">Cortesia</p>
+                                  )}
                                 </div>
                               </div>
                             );
