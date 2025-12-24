@@ -4141,7 +4141,9 @@ _Clínica Vissmed_`;
                       onValueChange={(value: PaymentStatusType) => {
                         if (value === 'paid' && weekEditData.paymentStatus !== 'paid') {
                           setWeekTempPaymentMethod(weekEditData.paymentMethod || 'dinheiro');
-                          setWeekTempPaymentAmount(weekEditData.paymentAmount || '');
+                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
+                          const defaultPrice = weekEditData.paymentAmount || doctor?.consultationPrice || '';
+                          setWeekTempPaymentAmount(defaultPrice);
                           setWeekPaymentModalOpen(true);
                         } else if (value === 'pending') {
                           setWeekEditData({ ...weekEditData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
