@@ -4148,7 +4148,10 @@ export default function ProntuarioPage() {
 
         {/* Botão flutuante de receitas */}
         <motion.button
-          onClick={() => setRevenueModalOpen(true)}
+          onClick={() => {
+            queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
+            setRevenueModalOpen(true);
+          }}
           className="fixed bottom-6 right-6 w-14 h-14 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full shadow-lg flex items-center justify-center z-50"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
