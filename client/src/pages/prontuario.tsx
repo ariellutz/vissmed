@@ -3656,7 +3656,7 @@ export default function ProntuarioPage() {
           </div>
         </motion.div>
 
-        <div className="flex items-center gap-6 mb-6 text-sm flex-wrap">
+        <div className="flex items-center gap-6 mb-6 text-xs flex-wrap">
           <div className="flex items-center gap-2">
             <span className="text-slate-500">Total:</span>
             <span className="font-semibold text-slate-700">{totalActive}</span>
