@@ -3676,18 +3676,25 @@ export default function ProntuarioPage() {
                 const isWaiting = apt.status === 'checkin';
                 const isHighlight = isActive || isWaiting;
                 
+                const prevApt = index > 0 ? allAppointmentsSorted[index - 1] : null;
+                const wasHighlight = prevApt && (prevApt.status === 'in-progress' || prevApt.status === 'checkin');
+                const showSeparator = !isHighlight && wasHighlight;
+                
                 return (
-                  <motion.div
-                    key={apt.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ delay: index * 0.03 }}
-                    whileHover={{ x: 4 }}
-                    onClick={() => handleOpenAppointment(apt)}
-                    className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
-                    data-testid={`queue-card-${apt.id}`}
-                  >
+                  <React.Fragment key={apt.id}>
+                    {showSeparator && (
+                      <div className="border-t border-slate-200 my-4" />
+                    )}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ delay: index * 0.03 }}
+                      whileHover={{ x: 4 }}
+                      onClick={() => handleOpenAppointment(apt)}
+                      className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
+                      data-testid={`queue-card-${apt.id}`}
+                    >
                     <div className="flex items-center gap-4">
                       <div className={cn(
                         "w-11 h-11 rounded-full flex items-center justify-center text-lg font-semibold",
@@ -3727,7 +3734,8 @@ export default function ProntuarioPage() {
                       </span>
                       <ChevronRight className="h-5 w-5 text-slate-300" />
                     </div>
-                  </motion.div>
+                    </motion.div>
+                  </React.Fragment>
                 );
               })}
             </AnimatePresence>
