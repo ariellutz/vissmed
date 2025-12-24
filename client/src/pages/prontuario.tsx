@@ -499,6 +499,32 @@ function PatientDataTab({ client }: { client: Client | null }) {
               </div>
             </div>
           )}
+
+          {(client.insuranceProvider || client.insuranceNumber || client.preferredDoctor) && (
+            <div className="space-y-3 pt-4 border-t">
+              <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Convênio e Preferências
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                {client.insuranceProvider && (
+                  <div className="text-slate-600">
+                    <span className="text-slate-400">Convênio:</span> {client.insuranceProvider}
+                  </div>
+                )}
+                {client.insuranceNumber && (
+                  <div className="text-slate-600">
+                    <span className="text-slate-400">Carteirinha:</span> {client.insuranceNumber}
+                  </div>
+                )}
+                {client.preferredDoctor && (
+                  <div className="text-slate-600 col-span-2">
+                    <span className="text-slate-400">Médico Preferido:</span> {client.preferredDoctor}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
       
