@@ -4971,7 +4971,7 @@ export default function ProntuarioPage() {
                           onClick={handleSaveProgress}
                           disabled={saveButtonState !== 'idle'}
                           className={cn(
-                            "flex-1 rounded-full border-slate-200 relative overflow-hidden",
+                            "flex-1 rounded-full border-slate-400 relative overflow-hidden",
                             saveButtonState === 'saved' ? "text-white border-emerald-500" : "text-slate-600 hover:bg-slate-50"
                           )}
                           data-testid="btn-save-progress"
