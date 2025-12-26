@@ -2160,7 +2160,7 @@ function NewAppointmentDialog({
                             paymentType: 'convenio', 
                             convenioId: convenio.id as unknown as number, 
                             convenioName: convenio.name,
-                            paymentAmount: discountedPrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount
+                            paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount
                           });
                           setConvenioModalOpen(false);
                         }}
