@@ -3413,6 +3413,53 @@ export default function ProntuarioPage() {
     enabled: revenueModalOpen,
   });
 
+  // Query para buscar pausas existentes do médico selecionado
+  const { data: existingBreaks = [] } = useQuery<Array<{
+    id: string;
+    doctorId: string;
+    doctorName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    reason: string | null;
+    isActive: boolean;
+  }>>({
+    queryKey: ["/api/doctor-breaks", selectedBreakDoctor],
+    queryFn: async () => {
+      if (!selectedBreakDoctor) return [];
+      const res = await fetch(`/api/doctor-breaks?doctorId=${selectedBreakDoctor}`);
+      if (!res.ok) throw new Error("Failed to fetch breaks");
+      return res.json();
+    },
+    enabled: !!selectedBreakDoctor && breakModalOpen,
+  });
+
+  // Mutation para deletar pausa existente
+  const deleteBreakMutation = useMutation({
+    mutationFn: async (breakId: string) => {
+      const res = await fetch(`/api/doctor-breaks/${breakId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to delete break");
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Pausa removida com sucesso!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/doctor-breaks"] });
+    },
+    onError: () => {
+      toast({ title: "Erro ao remover pausa", variant: "destructive" });
+    },
+  });
+
+  // Filtrar pausas futuras (a partir de hoje)
+  const futureBreaks = useMemo(() => {
+    const today = format(new Date(), 'yyyy-MM-dd');
+    return existingBreaks
+      .filter(brk => brk.isActive && brk.date >= today)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+  }, [existingBreaks]);
+
   const { data: selectedClient } = useQuery<Client>({
     queryKey: ["/api/clients", selectedAppointment?.clientId],
     queryFn: async () => {
@@ -4583,6 +4630,35 @@ export default function ProntuarioPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleRemoveBreakFromList(idx)}
+                          className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Pausas já salvas */}
+              {selectedBreakDoctor && futureBreaks.length > 0 && (
+                <div className="space-y-2 pt-2 border-t">
+                  <Label className="text-sm font-medium text-slate-600">Pausas já programadas ({futureBreaks.length})</Label>
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    {futureBreaks.map((brk) => (
+                      <div key={brk.id} className="flex items-center justify-between p-2 bg-slate-100 rounded-lg text-sm">
+                        <div className="flex-1">
+                          <span>{format(parseISO(brk.date), "dd/MM/yyyy", { locale: ptBR })}</span>
+                          <span className="text-slate-500 mx-2">•</span>
+                          <span>{brk.startTime} - {brk.endTime}</span>
+                          {brk.reason && <span className="text-slate-500 ml-2">({brk.reason})</span>}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteBreakMutation.mutate(brk.id)}
+                          disabled={deleteBreakMutation.isPending}
                           className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
                         >
                           <X className="h-4 w-4" />
