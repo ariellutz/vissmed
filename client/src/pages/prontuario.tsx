@@ -4799,7 +4799,7 @@ export default function ProntuarioPage() {
             </DialogHeader>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex overflow-hidden min-h-0">
-              <div className="w-44 shrink-0 border-r border-slate-200 bg-slate-50 flex flex-col">
+              <div className="w-44 shrink-0 border-r-2 border-slate-300 bg-slate-50 flex flex-col">
                 <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-1">
                   <TabsTrigger
                     value="dados"
@@ -4951,7 +4951,7 @@ export default function ProntuarioPage() {
             </Tabs>
 
             {selectedAppointment && (
-              <div className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
+              <div className="px-6 py-4 border-t-2 border-slate-300 bg-white shrink-0">
                 <div className="flex gap-3">
                     {selectedAppointment.status === 'checkin' && (
                       <Button
