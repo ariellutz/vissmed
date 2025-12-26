@@ -28,6 +28,7 @@ import {
   type InsertConsultationRecording,
   type DoctorBreak,
   type InsertDoctorBreak,
+  type RecordingCredits,
   users,
   appointments,
   teamMembers,
@@ -40,7 +41,8 @@ import {
   medicalDocuments,
   attendanceRecords,
   consultationRecordings,
-  doctorBreaks
+  doctorBreaks,
+  recordingCredits
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -143,6 +145,10 @@ export interface IStorage {
   createDoctorBreak(breakData: InsertDoctorBreak): Promise<DoctorBreak>;
   updateDoctorBreak(id: string, breakData: Partial<InsertDoctorBreak>): Promise<DoctorBreak | undefined>;
   deleteDoctorBreak(id: string): Promise<boolean>;
+
+  // Recording Credits methods
+  getRecordingCredits(): Promise<RecordingCredits | undefined>;
+  useRecordingCredit(): Promise<RecordingCredits | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -792,6 +798,51 @@ export class DatabaseStorage implements IStorage {
       .where(eq(doctorBreaks.id, id))
       .returning();
     return result.length > 0;
+  }
+
+  // Recording Credits methods
+  async getRecordingCredits(): Promise<RecordingCredits | undefined> {
+    const now = new Date();
+    const currentMonthYear = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
+    let result = await db
+      .select()
+      .from(recordingCredits)
+      .where(eq(recordingCredits.monthYear, currentMonthYear));
+    
+    if (result.length === 0) {
+      // Create new credits for current month
+      const newCredits = await db
+        .insert(recordingCredits)
+        .values({ credits: 250, monthYear: currentMonthYear })
+        .returning();
+      return newCredits[0];
+    }
+    
+    return result[0];
+  }
+
+  async useRecordingCredit(): Promise<RecordingCredits | undefined> {
+    const now = new Date();
+    const currentMonthYear = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
+    // Ensure credits row exists for current month
+    await this.getRecordingCredits();
+    
+    // Atomic decrement: only update if credits > 0
+    const result = await db
+      .update(recordingCredits)
+      .set({ 
+        credits: sql`${recordingCredits.credits} - 1`,
+        updatedAt: new Date()
+      })
+      .where(and(
+        eq(recordingCredits.monthYear, currentMonthYear),
+        sql`${recordingCredits.credits} > 0`
+      ))
+      .returning();
+    
+    return result[0];
   }
 }
 

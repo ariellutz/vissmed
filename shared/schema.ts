@@ -412,3 +412,21 @@ export const insertDoctorBreakSchema = createInsertSchema(doctorBreaks).omit({
 
 export type InsertDoctorBreak = z.infer<typeof insertDoctorBreakSchema>;
 export type DoctorBreak = typeof doctorBreaks.$inferSelect;
+
+// Recording Credits - monthly credits for consultation recording
+export const recordingCredits = pgTable("recording_credits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  credits: integer("credits").notNull().default(250),
+  monthYear: text("month_year").notNull(), // Format: YYYY-MM
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertRecordingCreditsSchema = createInsertSchema(recordingCredits).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertRecordingCredits = z.infer<typeof insertRecordingCreditsSchema>;
+export type RecordingCredits = typeof recordingCredits.$inferSelect;

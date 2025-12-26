@@ -1194,5 +1194,32 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // Recording Credits Routes
+  
+  // GET /api/recording-credits - Get current month's credits
+  app.get("/api/recording-credits", async (req, res) => {
+    try {
+      const credits = await storage.getRecordingCredits();
+      res.json(credits || { credits: 0 });
+    } catch (error) {
+      console.error("Error fetching recording credits:", error);
+      res.status(500).json({ error: "Erro ao buscar créditos" });
+    }
+  });
+
+  // POST /api/recording-credits/use - Use one credit
+  app.post("/api/recording-credits/use", async (req, res) => {
+    try {
+      const credits = await storage.useRecordingCredit();
+      if (!credits) {
+        return res.status(400).json({ error: "Sem créditos disponíveis" });
+      }
+      res.json(credits);
+    } catch (error) {
+      console.error("Error using recording credit:", error);
+      res.status(500).json({ error: "Erro ao usar crédito" });
+    }
+  });
+
   return httpServer;
 }

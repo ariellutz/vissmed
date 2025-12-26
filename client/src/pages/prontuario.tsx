@@ -1720,6 +1720,16 @@ function AttendanceTab({
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
   
+  // Recording credits query
+  const { data: recordingCredits, refetch: refetchCredits } = useQuery<{ credits: number }>({
+    queryKey: ['recording-credits'],
+    queryFn: async () => {
+      const response = await fetch('/api/recording-credits');
+      if (!response.ok) throw new Error('Failed to fetch credits');
+      return response.json();
+    },
+  });
+  
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -1736,6 +1746,16 @@ function AttendanceTab({
   };
   
   const startRecording = async () => {
+    // Validate credits before starting
+    if (!recordingCredits || recordingCredits.credits <= 0) {
+      toast({ 
+        variant: "destructive", 
+        title: "Sem créditos", 
+        description: "Você não possui créditos de gravação disponíveis este mês." 
+      });
+      return;
+    }
+    
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
@@ -1784,6 +1804,14 @@ function AttendanceTab({
   const processAudioWithAI = async (blob: Blob, duration: number) => {
     setIsProcessingAI(true);
     try {
+      // Use one recording credit
+      const creditResponse = await fetch('/api/recording-credits/use', { method: 'POST' });
+      if (!creditResponse.ok) {
+        const error = await creditResponse.json();
+        throw new Error(error.error || 'Sem créditos disponíveis');
+      }
+      refetchCredits();
+      
       const formData = new FormData();
       formData.append('audio', blob, 'recording.webm');
       if (appointment.clientId) {
@@ -2519,17 +2547,22 @@ function AttendanceTab({
                 <ClipboardList className="h-4 w-4" />
                 Anamnese
               </h4>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setRecordingModalOpen(true)}
-                disabled={!isEditable}
-                className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
-                data-testid="btn-gravar-consulta"
-              >
-                <Mic className="h-4 w-4 mr-1" />
-                Gravar Consulta
-              </Button>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-500" data-testid="text-recording-credits">
+                  {recordingCredits?.credits ?? 0} créditos
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setRecordingModalOpen(true)}
+                  disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
+                  className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
+                  data-testid="btn-gravar-consulta"
+                >
+                  <Mic className="h-4 w-4 mr-1" />
+                  Gravar Consulta
+                </Button>
+              </div>
             </div>
             <div className="space-y-3">
               <div className="space-y-1">
