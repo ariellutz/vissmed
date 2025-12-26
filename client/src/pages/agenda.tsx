@@ -215,9 +215,8 @@ function AppointmentCard({
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative flex items-center gap-2 px-3 py-2 rounded-full border-l-4 transition-all hover:shadow-md bg-white cursor-pointer overflow-visible",
+          "group relative flex items-center gap-2 px-3 py-2 rounded-full transition-all hover:shadow-md bg-white cursor-pointer overflow-visible",
           status.bg,
-          status.borderColor,
           appointment.status === 'in-progress' && "cosmic-glow-effect"
         )}
         data-testid={`card-appointment-${appointment.id}`}
