@@ -61,19 +61,19 @@ const hexModules = [
     color: "cyan"
   },
   {
-    id: "equipe",
-    label: "Equipe",
-    icon: Stethoscope,
-    path: "/dashboard/equipe",
+    id: "exames",
+    label: "Exames",
+    icon: Microscope,
+    path: "/dashboard/exames",
     row: 2,
     col: 3,
     color: "cyan"
   },
   {
-    id: "exames",
-    label: "Exames",
-    icon: Microscope,
-    path: "/dashboard/exames",
+    id: "equipe",
+    label: "Equipe",
+    icon: Stethoscope,
+    path: "/dashboard/equipe",
     row: 3,
     col: 1,
     color: "cyan"
