@@ -670,11 +670,11 @@ export default function ConveniosPage() {
             </div>
           </ScrollArea>
 
-          <DialogFooter className="p-6 pt-4 border-t border-gray-200 shrink-0">
+          <DialogFooter className="p-6 pt-4 border-t border-gray-200 shrink-0 flex gap-3 sm:flex-row">
             <DialogClose asChild>
               <Button
                 variant="outline"
-                className="border-gray-300 text-gray-600 hover:bg-gray-100 rounded-full"
+                className="flex-1 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-full"
                 data-testid="button-cancel-convenio"
               >
                 Cancelar
@@ -683,7 +683,7 @@ export default function ConveniosPage() {
             <Button
               onClick={handleSubmit}
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
               data-testid="button-save-convenio"
             >
               {(createMutation.isPending || updateMutation.isPending) ? (
