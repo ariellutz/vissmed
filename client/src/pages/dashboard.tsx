@@ -100,8 +100,8 @@ function DottedCircleProgress({
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ 
-                duration: 0.3, 
-                delay: delay + (dot.isFilled ? dot.index * 0.02 : 0),
+                duration: 0.5, 
+                delay: delay + (dot.isFilled ? dot.index * 0.08 : 0),
                 ease: "easeOut" 
               }}
             />
@@ -424,9 +424,9 @@ function SpectralDonutChart({ data, colors }: PieChartProps) {
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: segment.dashOffset }}
               transition={{ 
-                duration: 1.5, 
-                delay: 0.3 + index * 0.2,
-                ease: [0.34, 1.56, 0.64, 1]
+                duration: 3, 
+                delay: 0.5 + index * 0.4,
+                ease: [0.25, 0.1, 0.25, 1]
               }}
             />
           ))}
@@ -507,7 +507,7 @@ function SpectralDonutChart({ data, colors }: PieChartProps) {
                       style={{ backgroundColor: segment.color }}
                       initial={{ width: 0 }}
                       animate={{ width: `${segment.percentage}%` }}
-                      transition={{ duration: 1, delay: 1 + index * 0.15 }}
+                      transition={{ duration: 2.5, delay: 1.5 + index * 0.3, ease: "easeOut" }}
                     />
                   </div>
                   <span className="text-xs text-slate-400 w-10 text-right">{segment.percentage.toFixed(0)}%</span>
@@ -987,7 +987,7 @@ export default function DashboardPage() {
                           style={{ backgroundColor: item.color }}
                           initial={{ width: 0 }}
                           animate={{ width: `${percentage}%` }}
-                          transition={{ duration: 0.8, delay: 1.1 + index * 0.1, ease: "easeOut" }}
+                          transition={{ duration: 2.5, delay: 1.5 + index * 0.4, ease: "easeOut" }}
                         />
                       </div>
                       <p className="text-xs text-slate-400 mt-2">{percentage.toFixed(1)}% do total</p>
@@ -1031,7 +1031,7 @@ export default function DashboardPage() {
                     style={{ background: "linear-gradient(to right, #ec4899, #8b5cf6, #06b6d4)" }}
                     initial={{ width: 0 }}
                     animate={{ width: `${stats?.aiUsage.usageRate || 0}%` }}
-                    transition={{ duration: 1, delay: 1.2, ease: "easeOut" }}
+                    transition={{ duration: 3, delay: 1.5, ease: "easeOut" }}
                   />
                 </div>
                 <p className="text-xs text-slate-400 mt-2">
