@@ -581,11 +581,8 @@ export default function DashboardPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-[#0a192f] relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full bg-cyan-500/5 blur-[150px]" />
-          <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full bg-purple-500/5 blur-[120px]" />
-        </div>
+      <div className="min-h-screen relative overflow-hidden" style={{ backgroundImage: "url('/attached_assets/45337653_9129518_1766765767034.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
+        <div className="absolute inset-0 bg-[#0a192f]/70 pointer-events-none" />
 
         <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
           <motion.div 
