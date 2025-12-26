@@ -4,8 +4,9 @@ import AdminLayout from "@/components/layout/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { 
   format, 
   startOfDay, 
@@ -13,8 +14,7 @@ import {
   startOfWeek, 
   endOfWeek, 
   startOfMonth, 
-  endOfMonth, 
-  parseISO 
+  endOfMonth
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { 
@@ -27,9 +27,10 @@ import {
   XCircle, 
   AlertCircle,
   Download,
-  Calendar
+  Calendar as CalendarIcon
 } from "lucide-react";
 import jsPDF from "jspdf";
+import { cn } from "@/lib/utils";
 
 type PeriodFilter = "hoje" | "semana" | "mes" | "custom";
 
@@ -105,8 +106,10 @@ function formatDateBR(date: Date): string {
 
 export default function FinanceiroPage() {
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("mes");
-  const [customStartDate, setCustomStartDate] = useState("");
-  const [customEndDate, setCustomEndDate] = useState("");
+  const [customStartDate, setCustomStartDate] = useState<Date | undefined>(undefined);
+  const [customEndDate, setCustomEndDate] = useState<Date | undefined>(undefined);
+  const [startDateOpen, setStartDateOpen] = useState(false);
+  const [endDateOpen, setEndDateOpen] = useState(false);
 
   const { startDate, endDate } = useMemo(() => {
     const now = new Date();
@@ -119,8 +122,8 @@ export default function FinanceiroPage() {
         return { startDate: startOfMonth(now), endDate: endOfMonth(now) };
       case "custom":
         return {
-          startDate: customStartDate ? parseISO(customStartDate) : startOfMonth(now),
-          endDate: customEndDate ? parseISO(customEndDate) : endOfMonth(now),
+          startDate: customStartDate ? startOfDay(customStartDate) : startOfMonth(now),
+          endDate: customEndDate ? endOfDay(customEndDate) : endOfMonth(now),
         };
       default:
         return { startDate: startOfMonth(now), endDate: endOfMonth(now) };
@@ -416,7 +419,7 @@ export default function FinanceiroPage() {
                   onClick={() => setPeriodFilter("custom")}
                   data-testid="button-filter-custom"
                 >
-                  <Calendar className="h-4 w-4 mr-1" />
+                  <CalendarIcon className="h-4 w-4 mr-1" />
                   Período
                 </Button>
               </div>
@@ -438,23 +441,63 @@ export default function FinanceiroPage() {
             <div className="flex flex-wrap gap-4 items-center bg-slate-50 p-4 rounded-xl">
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-slate-700">De:</label>
-                <Input
-                  type="date"
-                  value={customStartDate}
-                  onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="w-40 rounded-full"
-                  data-testid="input-custom-start-date"
-                />
+                <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-40 rounded-full justify-start text-left font-normal",
+                        !customStartDate && "text-muted-foreground"
+                      )}
+                      data-testid="input-custom-start-date"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {customStartDate ? formatDateBR(customStartDate) : "Selecione"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={customStartDate}
+                      onSelect={(date) => {
+                        setCustomStartDate(date);
+                        setStartDateOpen(false);
+                      }}
+                      locale={ptBR}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-slate-700">Até:</label>
-                <Input
-                  type="date"
-                  value={customEndDate}
-                  onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="w-40 rounded-full"
-                  data-testid="input-custom-end-date"
-                />
+                <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-40 rounded-full justify-start text-left font-normal",
+                        !customEndDate && "text-muted-foreground"
+                      )}
+                      data-testid="input-custom-end-date"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {customEndDate ? formatDateBR(customEndDate) : "Selecione"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={customEndDate}
+                      onSelect={(date) => {
+                        setCustomEndDate(date);
+                        setEndDateOpen(false);
+                      }}
+                      locale={ptBR}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
           )}
