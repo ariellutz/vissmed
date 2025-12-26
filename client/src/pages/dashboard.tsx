@@ -122,6 +122,158 @@ function DottedCircleProgress({
 }
 
 
+function DNAHelix() {
+  const numPairs = 12;
+  const height = 200;
+  const width = 280;
+  
+  return (
+    <div className="relative w-full h-[200px] overflow-hidden">
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="mx-auto">
+        <defs>
+          <linearGradient id="dna-gradient-1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#ec4899" />
+            <stop offset="100%" stopColor="#8b5cf6" />
+          </linearGradient>
+          <linearGradient id="dna-gradient-2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#06b6d4" />
+            <stop offset="100%" stopColor="#10b981" />
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        
+        {Array.from({ length: numPairs }, (_, i) => {
+          const y = (i / (numPairs - 1)) * (height - 40) + 20;
+          const phase = i * 0.5;
+          
+          return (
+            <g key={i}>
+              <motion.circle
+                cx={width / 2 - 60}
+                cy={y}
+                r={6}
+                fill="url(#dna-gradient-1)"
+                filter="url(#glow)"
+                initial={{ x: 0 }}
+                animate={{ 
+                  x: [0, 40, 0, -40, 0],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  delay: phase * 0.2,
+                  ease: "easeInOut"
+                }}
+              />
+              
+              <motion.circle
+                cx={width / 2 + 60}
+                cy={y}
+                r={6}
+                fill="url(#dna-gradient-2)"
+                filter="url(#glow)"
+                initial={{ x: 0 }}
+                animate={{ 
+                  x: [0, -40, 0, 40, 0],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  delay: phase * 0.2,
+                  ease: "easeInOut"
+                }}
+              />
+              
+              <motion.line
+                x1={width / 2 - 54}
+                y1={y}
+                x2={width / 2 + 54}
+                y2={y}
+                stroke="rgba(255,255,255,0.3)"
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ 
+                  pathLength: 1, 
+                  opacity: [0.2, 0.5, 0.2],
+                  x1: [width / 2 - 54, width / 2 - 14, width / 2 - 54, width / 2 - 94, width / 2 - 54],
+                  x2: [width / 2 + 54, width / 2 + 94, width / 2 + 54, width / 2 + 14, width / 2 + 54],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  delay: phase * 0.2,
+                  ease: "easeInOut"
+                }}
+              />
+            </g>
+          );
+        })}
+        
+        <motion.path
+          d={`M ${width/2 - 60} 20 Q ${width/2 - 20} ${height/2} ${width/2 - 60} ${height - 20}`}
+          stroke="url(#dna-gradient-1)"
+          strokeWidth={3}
+          fill="none"
+          filter="url(#glow)"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ 
+            pathLength: 1, 
+            opacity: 0.6,
+            d: [
+              `M ${width/2 - 60} 20 Q ${width/2 - 20} ${height/2} ${width/2 - 60} ${height - 20}`,
+              `M ${width/2 - 20} 20 Q ${width/2 + 20} ${height/2} ${width/2 - 20} ${height - 20}`,
+              `M ${width/2 + 20} 20 Q ${width/2 - 20} ${height/2} ${width/2 + 20} ${height - 20}`,
+              `M ${width/2 - 20} 20 Q ${width/2 + 20} ${height/2} ${width/2 - 20} ${height - 20}`,
+              `M ${width/2 - 60} 20 Q ${width/2 - 20} ${height/2} ${width/2 - 60} ${height - 20}`,
+            ]
+          }}
+          transition={{
+            pathLength: { duration: 1, delay: 0.5 },
+            opacity: { duration: 0.5, delay: 0.5 },
+            d: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+          }}
+        />
+        
+        <motion.path
+          d={`M ${width/2 + 60} 20 Q ${width/2 + 20} ${height/2} ${width/2 + 60} ${height - 20}`}
+          stroke="url(#dna-gradient-2)"
+          strokeWidth={3}
+          fill="none"
+          filter="url(#glow)"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ 
+            pathLength: 1, 
+            opacity: 0.6,
+            d: [
+              `M ${width/2 + 60} 20 Q ${width/2 + 20} ${height/2} ${width/2 + 60} ${height - 20}`,
+              `M ${width/2 + 20} 20 Q ${width/2 - 20} ${height/2} ${width/2 + 20} ${height - 20}`,
+              `M ${width/2 - 20} 20 Q ${width/2 + 20} ${height/2} ${width/2 - 20} ${height - 20}`,
+              `M ${width/2 + 20} 20 Q ${width/2 - 20} ${height/2} ${width/2 + 20} ${height - 20}`,
+              `M ${width/2 + 60} 20 Q ${width/2 + 20} ${height/2} ${width/2 + 60} ${height - 20}`,
+            ]
+          }}
+          transition={{
+            pathLength: { duration: 1, delay: 0.5 },
+            opacity: { duration: 0.5, delay: 0.5 },
+            d: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+          }}
+        />
+      </svg>
+      
+      <div className="absolute bottom-0 left-0 right-0 text-center">
+        <p className="text-xs text-cyan-400 uppercase tracking-widest font-semibold">Medicina de Precisão</p>
+      </div>
+    </div>
+  );
+}
+
 interface StatCardProps {
   title: string;
   value: string | number;
@@ -253,6 +405,16 @@ export default function DashboardPage() {
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <motion.div
+              className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl flex flex-col justify-center"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              data-testid="card-dna-animation"
+            >
+              <DNAHelix />
+            </motion.div>
+
             <motion.div
               className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
               initial={{ opacity: 0, x: 20 }}
