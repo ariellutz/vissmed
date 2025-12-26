@@ -884,10 +884,11 @@ export default function ConveniosPage() {
                   doc.setFontSize(9);
                   doc.setFont("helvetica", "bold");
                   doc.text("Paciente", 14, y);
-                  doc.text("Data", 70, y);
-                  doc.text("Médico", 100, y);
-                  doc.text("Valor", 150, y);
-                  doc.text("Coberto", 175, y);
+                  doc.text("Carteirinha", 55, y);
+                  doc.text("Data", 95, y);
+                  doc.text("Médico", 120, y);
+                  doc.text("Valor", 165, y);
+                  doc.text("Coberto", 185, y);
                   y += 6;
                   
                   doc.setFont("helvetica", "normal");
@@ -896,11 +897,12 @@ export default function ConveniosPage() {
                       doc.addPage();
                       y = 20;
                     }
-                    doc.text(apt.patientName.substring(0, 25), 14, y);
-                    doc.text(format(parseISO(apt.date), "dd/MM/yyyy", { locale: ptBR }), 70, y);
-                    doc.text(apt.doctor.substring(0, 20), 100, y);
-                    doc.text(`R$ ${apt.originalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 150, y);
-                    doc.text(`R$ ${apt.coveredByConvenio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 175, y);
+                    doc.text(apt.patientName.substring(0, 18), 14, y);
+                    doc.text(apt.convenioNumber || "-", 55, y);
+                    doc.text(format(parseISO(apt.date), "dd/MM/yyyy", { locale: ptBR }), 95, y);
+                    doc.text(apt.doctor.substring(0, 18), 120, y);
+                    doc.text(`R$ ${apt.originalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 165, y);
+                    doc.text(`R$ ${apt.coveredByConvenio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 185, y);
                     y += 5;
                   });
                   
