@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useState, useEffect } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
@@ -556,7 +557,213 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat("pt-BR").format(value);
 }
 
+function DashboardLoader({ onComplete }: { onComplete: () => void }) {
+  const [progress, setProgress] = useState(0);
+  
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setProgress(p => {
+        if (p >= 100) {
+          clearInterval(interval);
+          setTimeout(onComplete, 500);
+          return 100;
+        }
+        return p + 2;
+      });
+    }, 30);
+    return () => clearInterval(interval);
+  }, [onComplete]);
+
+  const numParticles = 30;
+  const particles = Array.from({ length: numParticles }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: Math.random() * 4 + 2,
+    duration: Math.random() * 3 + 2,
+    delay: Math.random() * 2,
+  }));
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
+      style={{ background: "linear-gradient(135deg, #0a192f 0%, #0d2847 50%, #0a192f 100%)" }}
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 1.1 }}
+      transition={{ duration: 0.8, ease: "easeInOut" }}
+    >
+      {particles.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute rounded-full bg-cyan-400"
+          style={{
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: p.size,
+            height: p.size,
+            boxShadow: `0 0 ${p.size * 3}px rgba(6, 182, 212, 0.6)`,
+          }}
+          animate={{
+            y: [0, -30, 0],
+            opacity: [0.2, 0.8, 0.2],
+            scale: [1, 1.5, 1],
+          }}
+          transition={{
+            duration: p.duration,
+            repeat: Infinity,
+            delay: p.delay,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+
+      <div className="relative flex flex-col items-center">
+        <div className="relative w-48 h-48 mb-8">
+          <svg className="w-full h-full" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="loader-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ec4899" />
+                <stop offset="50%" stopColor="#8b5cf6" />
+                <stop offset="100%" stopColor="#06b6d4" />
+              </linearGradient>
+              <filter id="loader-glow">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <circle
+              cx="100"
+              cy="100"
+              r="85"
+              fill="none"
+              stroke="rgba(255,255,255,0.1)"
+              strokeWidth="8"
+            />
+
+            <motion.circle
+              cx="100"
+              cy="100"
+              r="85"
+              fill="none"
+              stroke="url(#loader-gradient)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              filter="url(#loader-glow)"
+              strokeDasharray={534}
+              strokeDashoffset={534 - (534 * progress) / 100}
+              style={{ transformOrigin: "center", transform: "rotate(-90deg)" }}
+            />
+
+            <motion.circle
+              cx="100"
+              cy="100"
+              r="70"
+              fill="none"
+              stroke="rgba(6, 182, 212, 0.2)"
+              strokeWidth="2"
+              strokeDasharray="8 4"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+              style={{ transformOrigin: "center" }}
+            />
+
+            <motion.circle
+              cx="100"
+              cy="100"
+              r="95"
+              fill="none"
+              stroke="rgba(139, 92, 246, 0.15)"
+              strokeWidth="1"
+              strokeDasharray="4 8"
+              animate={{ rotate: -360 }}
+              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              style={{ transformOrigin: "center" }}
+            />
+
+            {[0, 60, 120, 180, 240, 300].map((angle, i) => (
+              <motion.circle
+                key={i}
+                cx={100 + 85 * Math.cos((angle * Math.PI) / 180)}
+                cy={100 + 85 * Math.sin((angle * Math.PI) / 180)}
+                r="4"
+                fill="#06b6d4"
+                filter="url(#loader-glow)"
+                animate={{
+                  scale: [1, 1.5, 1],
+                  opacity: [0.5, 1, 0.5],
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  delay: i * 0.2,
+                }}
+              />
+            ))}
+          </svg>
+
+          <motion.div
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.5, type: "spring" }}
+          >
+            <motion.span
+              className="text-4xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent"
+              animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+              transition={{ duration: 3, repeat: Infinity }}
+              style={{ backgroundSize: "200% 200%" }}
+            >
+              {progress}%
+            </motion.span>
+          </motion.div>
+        </div>
+
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <h2 className="text-2xl font-bold text-white mb-2">
+            Carregando Dashboard
+          </h2>
+          <p className="text-cyan-300/60 text-sm">Preparando seus dados...</p>
+        </motion.div>
+
+        <motion.div
+          className="mt-8 flex gap-2"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+        >
+          {[0, 1, 2, 3, 4].map((i) => (
+            <motion.div
+              key={i}
+              className="w-2 h-2 rounded-full bg-cyan-400"
+              animate={{
+                y: [0, -10, 0],
+                opacity: [0.3, 1, 0.3],
+              }}
+              transition={{
+                duration: 0.8,
+                repeat: Infinity,
+                delay: i * 0.15,
+              }}
+            />
+          ))}
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function DashboardPage() {
+  const [showLoader, setShowLoader] = useState(true);
   const { data: stats, isLoading, error } = useQuery<DashboardStats>({
     queryKey: ["/api/dashboard/stats"],
     queryFn: async () => {
@@ -581,20 +788,25 @@ export default function DashboardPage() {
   }
 
   return (
-    <AdminLayout>
-      <div className="min-h-screen relative overflow-hidden">
-        <div 
-          className="absolute inset-0 z-0"
-          style={{ 
-            backgroundImage: `url(${dashboardBg})`, 
-            backgroundSize: "cover", 
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat"
-          }}
-        />
-        <div className="absolute inset-0 bg-[#0a192f]/30 z-0" />
+    <>
+      <AnimatePresence>
+        {showLoader && <DashboardLoader onComplete={() => setShowLoader(false)} />}
+      </AnimatePresence>
+      
+      <AdminLayout>
+        <div className="min-h-screen relative overflow-hidden">
+          <div 
+            className="absolute inset-0 z-0"
+            style={{ 
+              backgroundImage: `url(${dashboardBg})`, 
+              backgroundSize: "cover", 
+              backgroundPosition: "center",
+              backgroundRepeat: "no-repeat"
+            }}
+          />
+          <div className="absolute inset-0 bg-[#0a192f]/30 z-0" />
 
-        <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
+          <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
           <motion.div 
             className="rounded-3xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 md:p-8 mb-8 shadow-2xl"
             initial={{ opacity: 0, scale: 0.95 }}
@@ -885,9 +1097,10 @@ export default function DashboardPage() {
                 </motion.div>
               </>
             )}
+            </div>
           </div>
         </div>
-      </div>
-    </AdminLayout>
+      </AdminLayout>
+    </>
   );
 }
