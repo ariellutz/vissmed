@@ -4374,6 +4374,7 @@ export default function ProntuarioPage() {
                     Documentos
                   </TabsTrigger>
                 </TabsList>
+                {activeTab === 'atendimento' && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -4578,6 +4579,7 @@ export default function ProntuarioPage() {
                   <Download className="w-4 h-4 mr-1" />
                   Baixar PDF
                 </Button>
+                )}
               </div>
 
               <div className="flex-1 flex flex-col overflow-hidden min-h-0">
