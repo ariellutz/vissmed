@@ -4090,6 +4090,201 @@ export default function ProntuarioPage() {
     }
   };
 
+  const generateProntuarioPDF = (): string | null => {
+    if (!selectedAppointment || !selectedClient) return null;
+    
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 20;
+    let y = margin;
+    
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("PRONTUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
+    y += 5;
+    
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "normal");
+    doc.text("Documento oficial conforme Resolução CFM nº 1.638/2002", pageWidth / 2, y, { align: "center" });
+    y += 8;
+    
+    doc.setDrawColor(0);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 6;
+    
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold");
+    doc.text("IDENTIFICAÇÃO DO PACIENTE", margin, y);
+    y += 5;
+    
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Nome: ${selectedClient.fullName || '-'}`, margin, y);
+    y += 4;
+    doc.text(`Data de Nascimento: ${selectedClient.birthDate ? format(parseISO(selectedClient.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-'}`, margin, y);
+    doc.text(`CPF: ${selectedClient.cpf || '-'}`, pageWidth / 2, y);
+    y += 4;
+    doc.text(`Telefone: ${selectedClient.phone || '-'}`, margin, y);
+    doc.text(`RG: ${selectedClient.rg || '-'}`, pageWidth / 2, y);
+    y += 4;
+    doc.text(`Endereço: ${selectedClient.address || '-'}`, margin, y);
+    y += 4;
+    doc.text(`Cidade/UF: ${selectedClient.city || '-'}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`, margin, y);
+    y += 4;
+    doc.text(`Tipo Sanguíneo: ${selectedClient.bloodType || '-'}`, margin, y);
+    y += 6;
+    
+    doc.setDrawColor(200);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 6;
+    
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold");
+    doc.text("DADOS DO ATENDIMENTO", margin, y);
+    y += 5;
+    
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Data: ${format(parseISO(selectedAppointment.date), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
+    doc.text(`Hora: ${selectedAppointment.time}`, pageWidth / 2, y);
+    y += 4;
+    doc.text(`Médico(a): ${selectedAppointment.doctor}`, margin, y);
+    y += 4;
+    doc.text(`Especialidade: ${selectedAppointment.specialty || '-'}`, margin, y);
+    y += 6;
+    
+    if (attendanceFormData) {
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 6;
+      
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("SINAIS VITAIS", margin, y);
+      y += 5;
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "normal");
+      const vitals = [
+        `PA: ${attendanceFormData.bloodPressure || '-'} mmHg`,
+        `FC: ${attendanceFormData.heartRate || '-'} bpm`,
+        `Temp: ${attendanceFormData.temperature || '-'} °C`,
+        `SpO2: ${attendanceFormData.oxygenSaturation || '-'}%`,
+      ];
+      doc.text(vitals.join('   |   '), margin, y);
+      y += 4;
+      doc.text(`Peso: ${attendanceFormData.weight || '-'} kg   |   Altura: ${attendanceFormData.height || '-'} cm`, margin, y);
+      y += 6;
+      
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 6;
+      
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("ANAMNESE E EXAME CLÍNICO", margin, y);
+      y += 5;
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "bold");
+      doc.text("Queixa Principal:", margin, y);
+      y += 3;
+      doc.setFont("helvetica", "normal");
+      const mainComplaint = doc.splitTextToSize(attendanceFormData.mainComplaint || '-', pageWidth - margin * 2);
+      doc.text(mainComplaint, margin, y);
+      y += mainComplaint.length * 3 + 3;
+      
+      doc.setFont("helvetica", "bold");
+      doc.text("História da Doença Atual:", margin, y);
+      y += 3;
+      doc.setFont("helvetica", "normal");
+      const history = doc.splitTextToSize(attendanceFormData.historyPresentIllness || '-', pageWidth - margin * 2);
+      doc.text(history, margin, y);
+      y += history.length * 3 + 3;
+      
+      doc.setFont("helvetica", "bold");
+      doc.text("Exame Físico:", margin, y);
+      y += 3;
+      doc.setFont("helvetica", "normal");
+      const exam = doc.splitTextToSize(attendanceFormData.physicalExamination || '-', pageWidth - margin * 2);
+      doc.text(exam, margin, y);
+      y += exam.length * 3 + 3;
+      
+      if (y > pageHeight - 60) {
+        doc.addPage();
+        y = margin;
+      }
+      
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 6;
+      
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("DIAGNÓSTICO E CONDUTA", margin, y);
+      y += 5;
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "bold");
+      doc.text("Hipótese Diagnóstica:", margin, y);
+      y += 3;
+      doc.setFont("helvetica", "normal");
+      const diagnosis = doc.splitTextToSize(attendanceFormData.diagnosis || '-', pageWidth - margin * 2);
+      doc.text(diagnosis, margin, y);
+      y += diagnosis.length * 3 + 3;
+      
+      doc.setFont("helvetica", "bold");
+      doc.text("Plano Terapêutico:", margin, y);
+      y += 3;
+      doc.setFont("helvetica", "normal");
+      const treatment = doc.splitTextToSize(attendanceFormData.treatmentPlan || '-', pageWidth - margin * 2);
+      doc.text(treatment, margin, y);
+      y += treatment.length * 3 + 3;
+      
+      if (attendanceFormData.prescriptions) {
+        doc.setFont("helvetica", "bold");
+        doc.text("Prescrição:", margin, y);
+        y += 3;
+        doc.setFont("helvetica", "normal");
+        const prescriptions = doc.splitTextToSize(attendanceFormData.prescriptions, pageWidth - margin * 2);
+        doc.text(prescriptions, margin, y);
+        y += prescriptions.length * 3 + 3;
+      }
+      
+      if (attendanceFormData.examRequests) {
+        doc.setFont("helvetica", "bold");
+        doc.text("Exames Solicitados:", margin, y);
+        y += 3;
+        doc.setFont("helvetica", "normal");
+        const exams = doc.splitTextToSize(attendanceFormData.examRequests, pageWidth - margin * 2);
+        doc.text(exams, margin, y);
+        y += exams.length * 3 + 3;
+      }
+      
+      if (attendanceFormData.returnDate) {
+        doc.text(`Retorno: ${format(parseISO(attendanceFormData.returnDate), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
+        y += 6;
+      }
+    }
+    
+    y = pageHeight - 40;
+    doc.setDrawColor(0);
+    doc.line(margin + 20, y, pageWidth - margin - 20, y);
+    y += 4;
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "normal");
+    doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+    y += 4;
+    doc.text(`${selectedAppointment.doctor}`, pageWidth / 2, y, { align: "center" });
+    y += 6;
+    
+    doc.setFontSize(6);
+    doc.text(`Documento gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
+    
+    return doc.output('datauristring').split(',')[1];
+  };
+
   const handleFinishAttendance = () => {
     if (!selectedAppointment) return;
     
@@ -4099,8 +4294,37 @@ export default function ProntuarioPage() {
       endTime: new Date().toISOString(),
     };
     
-    const onFinishSuccess = () => {
+    const onFinishSuccess = async () => {
       handleStatusChange('completed');
+      
+      const pdfBase64 = generateProntuarioPDF();
+      if (pdfBase64 && selectedClient) {
+        try {
+          const documentData = {
+            clientId: selectedAppointment.clientId,
+            name: `Prontuário - ${format(new Date(), "dd/MM/yyyy")}`,
+            type: "prontuario",
+            description: `Prontuário do atendimento realizado em ${format(new Date(), "dd/MM/yyyy")}`,
+            fileName: `prontuario_${selectedClient.fullName?.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`,
+            mimeType: "application/pdf",
+            fileData: pdfBase64,
+            doctorId: user?.id,
+            doctorName: selectedAppointment.doctor,
+            documentDate: format(new Date(), "yyyy-MM-dd"),
+          };
+          
+          await fetch("/api/medical-documents", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(documentData),
+          });
+          
+          queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", selectedAppointment?.clientId] });
+        } catch (error) {
+          console.error("Erro ao salvar prontuário:", error);
+        }
+      }
+      
       setShowFinishAnimation(true);
       setTimeout(() => {
         setShowFinishAnimation(false);
@@ -4692,214 +4916,6 @@ export default function ProntuarioPage() {
                       Atestado
                     </button>
                   </div>
-                )}
-                {activeTab === 'atendimento' && (
-                <div className="p-3 border-t border-slate-200">
-                  <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
-                  onClick={() => {
-                    if (!selectedAppointment || !selectedClient) return;
-                    
-                    const doc = new jsPDF();
-                    const pageWidth = doc.internal.pageSize.getWidth();
-                    const pageHeight = doc.internal.pageSize.getHeight();
-                    const margin = 20;
-                    let y = margin;
-                    
-                    doc.setFontSize(11);
-                    doc.setFont("helvetica", "bold");
-                    doc.text("PRONTUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
-                    y += 5;
-                    
-                    doc.setFontSize(7);
-                    doc.setFont("helvetica", "normal");
-                    doc.text("Documento oficial conforme Resolução CFM nº 1.638/2002", pageWidth / 2, y, { align: "center" });
-                    y += 8;
-                    
-                    doc.setDrawColor(0);
-                    doc.line(margin, y, pageWidth - margin, y);
-                    y += 6;
-                    
-                    doc.setFontSize(9);
-                    doc.setFont("helvetica", "bold");
-                    doc.text("IDENTIFICAÇÃO DO PACIENTE", margin, y);
-                    y += 5;
-                    
-                    doc.setFontSize(7);
-                    doc.setFont("helvetica", "normal");
-                    doc.text(`Nome: ${selectedClient.fullName || '-'}`, margin, y);
-                    y += 4;
-                    doc.text(`Data de Nascimento: ${selectedClient.birthDate ? format(parseISO(selectedClient.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-'}`, margin, y);
-                    doc.text(`CPF: ${selectedClient.cpf || '-'}`, pageWidth / 2, y);
-                    y += 4;
-                    doc.text(`Telefone: ${selectedClient.phone || '-'}`, margin, y);
-                    doc.text(`RG: ${selectedClient.rg || '-'}`, pageWidth / 2, y);
-                    y += 4;
-                    doc.text(`Endereço: ${selectedClient.address || '-'}`, margin, y);
-                    y += 4;
-                    doc.text(`Cidade/UF: ${selectedClient.city || '-'}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`, margin, y);
-                    y += 4;
-                    doc.text(`Tipo Sanguíneo: ${selectedClient.bloodType || '-'}`, margin, y);
-                    y += 6;
-                    
-                    doc.setDrawColor(200);
-                    doc.line(margin, y, pageWidth - margin, y);
-                    y += 6;
-                    
-                    doc.setFontSize(9);
-                    doc.setFont("helvetica", "bold");
-                    doc.text("DADOS DO ATENDIMENTO", margin, y);
-                    y += 5;
-                    
-                    doc.setFontSize(7);
-                    doc.setFont("helvetica", "normal");
-                    doc.text(`Data: ${format(parseISO(selectedAppointment.date), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
-                    doc.text(`Hora: ${selectedAppointment.time}`, pageWidth / 2, y);
-                    y += 4;
-                    doc.text(`Médico(a): ${selectedAppointment.doctor}`, margin, y);
-                    y += 4;
-                    doc.text(`Especialidade: ${selectedAppointment.specialty || '-'}`, margin, y);
-                    y += 6;
-                    
-                    if (attendanceFormData) {
-                      doc.setDrawColor(200);
-                      doc.line(margin, y, pageWidth - margin, y);
-                      y += 6;
-                      
-                      doc.setFontSize(9);
-                      doc.setFont("helvetica", "bold");
-                      doc.text("SINAIS VITAIS", margin, y);
-                      y += 5;
-                      
-                      doc.setFontSize(7);
-                      doc.setFont("helvetica", "normal");
-                      const vitals = [
-                        `PA: ${attendanceFormData.bloodPressure || '-'} mmHg`,
-                        `FC: ${attendanceFormData.heartRate || '-'} bpm`,
-                        `Temp: ${attendanceFormData.temperature || '-'} °C`,
-                        `SpO2: ${attendanceFormData.oxygenSaturation || '-'}%`,
-                      ];
-                      doc.text(vitals.join('   |   '), margin, y);
-                      y += 4;
-                      doc.text(`Peso: ${attendanceFormData.weight || '-'} kg   |   Altura: ${attendanceFormData.height || '-'} cm`, margin, y);
-                      y += 6;
-                      
-                      doc.setDrawColor(200);
-                      doc.line(margin, y, pageWidth - margin, y);
-                      y += 6;
-                      
-                      doc.setFontSize(9);
-                      doc.setFont("helvetica", "bold");
-                      doc.text("ANAMNESE E EXAME CLÍNICO", margin, y);
-                      y += 5;
-                      
-                      doc.setFontSize(7);
-                      doc.setFont("helvetica", "bold");
-                      doc.text("Queixa Principal:", margin, y);
-                      y += 3;
-                      doc.setFont("helvetica", "normal");
-                      const mainComplaint = doc.splitTextToSize(attendanceFormData.mainComplaint || '-', pageWidth - margin * 2);
-                      doc.text(mainComplaint, margin, y);
-                      y += mainComplaint.length * 3 + 3;
-                      
-                      doc.setFont("helvetica", "bold");
-                      doc.text("História da Doença Atual:", margin, y);
-                      y += 3;
-                      doc.setFont("helvetica", "normal");
-                      const history = doc.splitTextToSize(attendanceFormData.historyPresentIllness || '-', pageWidth - margin * 2);
-                      doc.text(history, margin, y);
-                      y += history.length * 3 + 3;
-                      
-                      doc.setFont("helvetica", "bold");
-                      doc.text("Exame Físico:", margin, y);
-                      y += 3;
-                      doc.setFont("helvetica", "normal");
-                      const exam = doc.splitTextToSize(attendanceFormData.physicalExamination || '-', pageWidth - margin * 2);
-                      doc.text(exam, margin, y);
-                      y += exam.length * 3 + 3;
-                      
-                      if (y > pageHeight - 60) {
-                        doc.addPage();
-                        y = margin;
-                      }
-                      
-                      doc.setDrawColor(200);
-                      doc.line(margin, y, pageWidth - margin, y);
-                      y += 6;
-                      
-                      doc.setFontSize(9);
-                      doc.setFont("helvetica", "bold");
-                      doc.text("DIAGNÓSTICO E CONDUTA", margin, y);
-                      y += 5;
-                      
-                      doc.setFontSize(7);
-                      doc.setFont("helvetica", "bold");
-                      doc.text("Hipótese Diagnóstica:", margin, y);
-                      y += 3;
-                      doc.setFont("helvetica", "normal");
-                      const diagnosis = doc.splitTextToSize(attendanceFormData.diagnosis || '-', pageWidth - margin * 2);
-                      doc.text(diagnosis, margin, y);
-                      y += diagnosis.length * 3 + 3;
-                      
-                      doc.setFont("helvetica", "bold");
-                      doc.text("Plano Terapêutico:", margin, y);
-                      y += 3;
-                      doc.setFont("helvetica", "normal");
-                      const treatment = doc.splitTextToSize(attendanceFormData.treatmentPlan || '-', pageWidth - margin * 2);
-                      doc.text(treatment, margin, y);
-                      y += treatment.length * 3 + 3;
-                      
-                      if (attendanceFormData.prescriptions) {
-                        doc.setFont("helvetica", "bold");
-                        doc.text("Prescrição:", margin, y);
-                        y += 3;
-                        doc.setFont("helvetica", "normal");
-                        const prescriptions = doc.splitTextToSize(attendanceFormData.prescriptions, pageWidth - margin * 2);
-                        doc.text(prescriptions, margin, y);
-                        y += prescriptions.length * 3 + 3;
-                      }
-                      
-                      if (attendanceFormData.examRequests) {
-                        doc.setFont("helvetica", "bold");
-                        doc.text("Exames Solicitados:", margin, y);
-                        y += 3;
-                        doc.setFont("helvetica", "normal");
-                        const exams = doc.splitTextToSize(attendanceFormData.examRequests, pageWidth - margin * 2);
-                        doc.text(exams, margin, y);
-                        y += exams.length * 3 + 3;
-                      }
-                      
-                      if (attendanceFormData.returnDate) {
-                        doc.text(`Retorno: ${format(parseISO(attendanceFormData.returnDate), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
-                        y += 6;
-                      }
-                    }
-                    
-                    y = pageHeight - 40;
-                    doc.setDrawColor(0);
-                    doc.line(margin + 20, y, pageWidth - margin - 20, y);
-                    y += 4;
-                    doc.setFontSize(7);
-                    doc.setFont("helvetica", "normal");
-                    doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
-                    y += 4;
-                    doc.text(`${selectedAppointment.doctor}`, pageWidth / 2, y, { align: "center" });
-                    y += 6;
-                    
-                    doc.setFontSize(6);
-                    doc.text(`Documento gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
-                    
-                    doc.save(`prontuario_${selectedClient.fullName?.replace(/\s+/g, '_') || 'paciente'}_${format(new Date(), 'ddMMyyyy')}.pdf`);
-                  }}
-                  disabled={!selectedAppointment || !selectedClient}
-                  data-testid="btn-download-prontuario"
-                >
-                  <Download className="w-4 h-4 mr-1" />
-                    Baixar PDF
-                  </Button>
-                </div>
                 )}
               </div>
 
