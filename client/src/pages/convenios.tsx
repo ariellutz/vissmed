@@ -990,7 +990,11 @@ export default function ConveniosPage() {
                               </div>
                               <div className="text-right">
                                 <p className="text-sm text-gray-600">{appointment.doctor}</p>
-                                <p className="text-xs text-gray-400">{appointment.type}</p>
+                                <p className="text-xs text-gray-400">
+                                  {appointment.type === 'consultation' ? 'Consulta' : 
+                                   appointment.type === 'follow-up' ? 'Retorno' : 
+                                   appointment.type === 'exam' ? 'Exame' : appointment.type}
+                                </p>
                               </div>
                             </div>
                             <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-sm">
