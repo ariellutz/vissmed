@@ -4767,12 +4767,7 @@ export default function ProntuarioPage() {
                       </span>
                     )}
                     <span className="text-slate-300">|</span>
-                    <span className={cn(
-                      "text-xs font-medium",
-                      selectedAppointment?.paymentType === 'convenio' 
-                        ? "text-purple-600" 
-                        : "text-emerald-600"
-                    )}>
+                    <span className="text-xs font-medium text-[#17a2b8]">
                       {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                     </span>
                     {(() => {
