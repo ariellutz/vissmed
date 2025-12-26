@@ -868,19 +868,8 @@ export default function DashboardPage() {
           <div className="absolute inset-0 bg-[#0a192f]/30 z-0" />
 
           <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
-          <motion.div 
-            className="rounded-3xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 md:p-8 mb-8 shadow-2xl"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <h2 className="text-lg font-semibold text-white mb-8 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-cyan-400" />
-              Indicadores de Desempenho
-            </h2>
-            
             {isLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center mb-8">
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="flex flex-col items-center gap-3">
                     <Skeleton className="w-[140px] h-[140px] rounded-full bg-white/10" />
@@ -889,7 +878,7 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center mb-8">
                 <DottedCircleProgress
                   value={stats?.appointments.completionRate || 0}
                   label="Conclusão"
@@ -920,7 +909,6 @@ export default function DashboardPage() {
                 />
               </div>
             )}
-          </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <motion.div
