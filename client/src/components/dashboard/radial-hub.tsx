@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { WaitlistNotification } from "@shared/schema";
+import radialHubBg from "@assets/417214515_fb463481-61a6-4dde-9787-66a180fa208c_1766767495595.jpg";
 
 // Hexagonal Grid Concept based on image
 const hexModules = [
@@ -178,11 +179,11 @@ export function RadialHub() {
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#0a192f]">
       {/* Background Image Layer - Medical Tech Theme */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-[#0a192f]/90 z-10" />
+        <div className="absolute inset-0 bg-[#0a192f]/40 z-10" />
         <img 
-            src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop" 
+            src={radialHubBg}
             alt="Medical Background" 
-            className="w-full h-full object-cover opacity-30 mix-blend-overlay"
+            className="w-full h-full object-cover opacity-60"
         />
         {/* Digital Grid Overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] z-10 pointer-events-none" />
