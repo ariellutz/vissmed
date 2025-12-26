@@ -1696,6 +1696,7 @@ function AttendanceTab({
   teamMembers,
   onApplyAISuggestions,
   isEditable = true,
+  activeSubMenu = 'vitais',
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1706,6 +1707,7 @@ function AttendanceTab({
   teamMembers: TeamMember[];
   onApplyAISuggestions?: (data: Partial<AttendanceFormData>) => Promise<void>;
   isEditable?: boolean;
+  activeSubMenu?: string;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -1944,6 +1946,90 @@ function AttendanceTab({
   };
 
   const [isApplyingSuggestions, setIsApplyingSuggestions] = useState(false);
+  
+  const [atestadoDias, setAtestadoDias] = useState<string>('1');
+  const [atestadoCID, setAtestadoCID] = useState<string>('');
+  const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+  
+  const generateAtestadoPDF = () => {
+    if (!client || !appointment) return;
+    
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    let y = 40;
+    
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("ATESTADO MÉDICO", pageWidth / 2, y, { align: "center" });
+    y += 20;
+    
+    doc.setDrawColor(0);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 15;
+    
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    
+    const patientName = client.fullName || appointment.patientName || '-';
+    const patientCPF = client.cpf || '-';
+    const patientBirth = client.birthDate ? format(parseISO(client.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-';
+    const days = parseInt(atestadoDias) || 1;
+    const startDate = atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR });
+    
+    doc.text(`Paciente: ${patientName}`, margin, y);
+    y += 7;
+    doc.text(`CPF: ${patientCPF}`, margin, y);
+    doc.text(`Data de Nascimento: ${patientBirth}`, pageWidth / 2, y);
+    y += 15;
+    
+    doc.setDrawColor(200);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 15;
+    
+    const genderPrefix = client.gender === 'female' ? 'a' : 'o';
+    const genderTitle = client.gender === 'female' ? 'a' : 'o';
+    
+    const mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} (${days === 1 ? 'um' : days <= 10 ? ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][days] : days}) dia${days > 1 ? 's' : ''}, a partir de ${startDate}, por motivos de saúde.`;
+    
+    const splitText = doc.splitTextToSize(mainText, pageWidth - margin * 2);
+    doc.text(splitText, margin, y);
+    y += splitText.length * 7 + 10;
+    
+    if (atestadoCID.trim()) {
+      doc.text(`CID: ${atestadoCID}`, margin, y);
+      y += 10;
+    }
+    
+    y += 20;
+    
+    const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+    doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
+    y += 30;
+    
+    doc.setDrawColor(0);
+    doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+    y += 5;
+    doc.setFontSize(9);
+    doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+    y += 7;
+    doc.setFont("helvetica", "bold");
+    doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
+    y += 5;
+    
+    const doctor = teamMembers.find(m => m.name === appointment.doctor);
+    if (doctor?.crm) {
+      doc.setFont("helvetica", "normal");
+      doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
+    }
+    y += 20;
+    
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "italic");
+    doc.text("Este atestado é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
+    
+    doc.save(`atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`);
+  };
   
   const handleApplyToForm = async () => {
     if (!aiResults) return;
@@ -2321,6 +2407,7 @@ function AttendanceTab({
           )}
         </div>
 
+        {activeSubMenu === 'vitais' && (
         <div>
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <Activity className="h-4 w-4" />
@@ -2542,7 +2629,9 @@ function AttendanceTab({
               </motion.div>
             )}
           </div>
+        )}
 
+        {activeSubMenu === 'anamnese' && (
           <div className="pt-4 border-t">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
@@ -2602,7 +2691,9 @@ function AttendanceTab({
               </div>
             </div>
           </div>
+        )}
 
+        {activeSubMenu === 'diagnostico' && (
           <div className="pt-4 border-t">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <Stethoscope className="h-4 w-4" />
@@ -2610,7 +2701,7 @@ function AttendanceTab({
             </h4>
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label className="text-xs">Diagnóstico</Label>
+                <Label className="text-xs">Hipótese Diagnóstica</Label>
                 <Textarea
                   placeholder="Hipótese diagnóstica..."
                   value={formData.diagnosis}
@@ -2621,7 +2712,7 @@ function AttendanceTab({
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Plano de Tratamento</Label>
+                <Label className="text-xs">Plano Terapêutico</Label>
                 <Textarea
                   placeholder="Descreva o plano de tratamento..."
                   value={formData.treatmentPlan}
@@ -2633,7 +2724,9 @@ function AttendanceTab({
               </div>
             </div>
           </div>
+        )}
 
+        {activeSubMenu === 'prescricoes' && (
           <div className="pt-4 border-t">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <Pill className="h-4 w-4" />
@@ -2652,7 +2745,7 @@ function AttendanceTab({
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Solicitação de Exames</Label>
+                <Label className="text-xs">Exames Solicitados</Label>
                 <Textarea
                   placeholder="Exames solicitados..."
                   value={formData.examRequests}
@@ -2664,7 +2757,9 @@ function AttendanceTab({
               </div>
             </div>
           </div>
+        )}
 
+        {activeSubMenu === 'retorno' && (
           <div className="pt-4 border-t">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <CalendarIcon className="h-4 w-4" />
@@ -2698,7 +2793,7 @@ function AttendanceTab({
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Observações</Label>
+                <Label className="text-xs">Observações Gerais</Label>
                 <Textarea
                   placeholder="Observações gerais..."
                   value={formData.observations}
@@ -2710,6 +2805,93 @@ function AttendanceTab({
               </div>
             </div>
           </div>
+        )}
+
+        {activeSubMenu === 'atestado' && (
+          <div className="pt-4 border-t">
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Atestado Médico
+            </h4>
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-sm text-slate-600 mb-4">
+                  Preencha os dados abaixo para gerar o atestado médico do paciente.
+                </p>
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Dias de Afastamento</Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="365"
+                        placeholder="1"
+                        value={atestadoDias}
+                        onChange={(e) => setAtestadoDias(e.target.value)}
+                        disabled={!isEditable}
+                        className="rounded-full h-9"
+                        data-testid="input-atestado-dias"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Data de Início</Label>
+                      <Input
+                        type="date"
+                        value={atestadoDataInicio}
+                        onChange={(e) => setAtestadoDataInicio(e.target.value)}
+                        disabled={!isEditable}
+                        className="rounded-full h-9"
+                        data-testid="input-atestado-data"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">CID (opcional)</Label>
+                    <Input
+                      placeholder="Ex: J11 - Influenza"
+                      value={atestadoCID}
+                      onChange={(e) => setAtestadoCID(e.target.value)}
+                      disabled={!isEditable}
+                      className="rounded-full h-9"
+                      data-testid="input-atestado-cid"
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-4 rounded-xl border border-slate-200 bg-white">
+                <h5 className="text-sm font-semibold text-slate-700 mb-2">Prévia do Atestado</h5>
+                <div className="text-xs text-slate-600 space-y-2">
+                  <p><strong>Paciente:</strong> {client?.fullName || appointment.patientName || '-'}</p>
+                  <p><strong>CPF:</strong> {client?.cpf || '-'}</p>
+                  <p className="italic">
+                    "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()} 
+                    necessita de afastamento de suas atividades por {atestadoDias || '1'} dia{parseInt(atestadoDias || '1') > 1 ? 's' : ''}, 
+                    a partir de {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}, 
+                    por motivos de saúde."
+                  </p>
+                  {atestadoCID && <p><strong>CID:</strong> {atestadoCID}</p>}
+                  <p><strong>Médico(a):</strong> {appointment.doctor || '-'}</p>
+                </div>
+              </div>
+              
+              <Button
+                onClick={generateAtestadoPDF}
+                disabled={!isEditable || !client}
+                className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                data-testid="btn-gerar-atestado"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Gerar Atestado PDF
+              </Button>
+              
+              <p className="text-[10px] text-slate-400 text-center italic">
+                Este atestado é válido apenas com assinatura e carimbo do profissional.
+              </p>
+            </div>
+          </div>
+        )}
         </div>
       <Dialog open={returnModalOpen} onOpenChange={setReturnModalOpen}>
         <DialogContent className="sm:max-w-[500px]">
@@ -3352,6 +3534,7 @@ export default function ProntuarioPage() {
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("atendimento");
+  const [prontuarioSubMenu, setProntuarioSubMenu] = useState<string>("vitais");
   const [selectedDoctor, setSelectedDoctor] = useState<string>("all");
   const [attendanceFormData, setAttendanceFormData] = useState<AttendanceFormData>(initialAttendanceForm);
   const [attendanceId, setAttendanceId] = useState<string | null>(null);
@@ -4428,7 +4611,90 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                 </TabsList>
                 {activeTab === 'atendimento' && (
-                <div className="mt-auto p-3 border-t border-slate-200">
+                  <div className="flex-1 px-3 py-2 space-y-1 border-t border-slate-200">
+                    <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider pl-2 mb-2">Seções</p>
+                    <button
+                      onClick={() => setProntuarioSubMenu('vitais')}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        prontuarioSubMenu === 'vitais' 
+                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
+                          : "text-slate-600 hover:bg-slate-100"
+                      )}
+                      data-testid="submenu-vitais"
+                    >
+                      <Activity className="h-3.5 w-3.5" />
+                      Sinais Vitais
+                    </button>
+                    <button
+                      onClick={() => setProntuarioSubMenu('anamnese')}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        prontuarioSubMenu === 'anamnese' 
+                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
+                          : "text-slate-600 hover:bg-slate-100"
+                      )}
+                      data-testid="submenu-anamnese"
+                    >
+                      <Stethoscope className="h-3.5 w-3.5" />
+                      Anamnese
+                    </button>
+                    <button
+                      onClick={() => setProntuarioSubMenu('diagnostico')}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        prontuarioSubMenu === 'diagnostico' 
+                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
+                          : "text-slate-600 hover:bg-slate-100"
+                      )}
+                      data-testid="submenu-diagnostico"
+                    >
+                      <ClipboardList className="h-3.5 w-3.5" />
+                      Diagnóstico
+                    </button>
+                    <button
+                      onClick={() => setProntuarioSubMenu('prescricoes')}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        prontuarioSubMenu === 'prescricoes' 
+                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
+                          : "text-slate-600 hover:bg-slate-100"
+                      )}
+                      data-testid="submenu-prescricoes"
+                    >
+                      <Pill className="h-3.5 w-3.5" />
+                      Prescrições
+                    </button>
+                    <button
+                      onClick={() => setProntuarioSubMenu('retorno')}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        prontuarioSubMenu === 'retorno' 
+                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
+                          : "text-slate-600 hover:bg-slate-100"
+                      )}
+                      data-testid="submenu-retorno"
+                    >
+                      <CalendarIcon className="h-3.5 w-3.5" />
+                      Retorno
+                    </button>
+                    <button
+                      onClick={() => setProntuarioSubMenu('atestado')}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        prontuarioSubMenu === 'atestado' 
+                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
+                          : "text-slate-600 hover:bg-slate-100"
+                      )}
+                      data-testid="submenu-atestado"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Atestado
+                    </button>
+                  </div>
+                )}
+                {activeTab === 'atendimento' && (
+                <div className="p-3 border-t border-slate-200">
                   <Button
                   variant="outline"
                   size="sm"
@@ -4658,6 +4924,7 @@ export default function ProntuarioPage() {
                       onAttendanceIdChange={setAttendanceId}
                       teamMembers={teamMembers}
                       isEditable={selectedAppointment.status === 'in-progress'}
+                      activeSubMenu={prontuarioSubMenu}
                     />
                   )}
                 </TabsContent>
