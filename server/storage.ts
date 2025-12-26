@@ -1336,9 +1336,9 @@ export class DatabaseStorage implements IStorage {
     const totalRecordings = allRecordings.length;
 
     const creditsResult = await db.select().from(recordingCredits).limit(1);
-    const credits = creditsResult[0]?.credits ?? 10;
-    const maxCredits = Math.max(credits, 10);
-    const usageRate = Math.min((totalRecordings / Math.max(maxCredits, 1)) * 100, 100);
+    const maxCredits = creditsResult[0]?.credits ?? 250;
+    const credits = totalRecordings;
+    const usageRate = Math.min((credits / Math.max(maxCredits, 1)) * 100, 100);
 
     const activeDoctors = await db.select().from(teamMembers).where(eq(teamMembers.isActive, true));
     const slotsPerDoctor = 20;
