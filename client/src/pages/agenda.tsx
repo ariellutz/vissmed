@@ -215,7 +215,7 @@ function AppointmentCard({
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative flex items-center gap-2 px-3 py-2 rounded-full transition-all hover:shadow-md bg-white cursor-pointer overflow-visible",
+          "group relative grid grid-cols-[50px_80px_1fr_80px_100px_70px_60px_120px] items-center gap-2 px-3 py-2 rounded-lg transition-all hover:shadow-md bg-white cursor-pointer overflow-visible border border-slate-100",
           status.bg,
           appointment.status === 'in-progress' && "cosmic-glow-effect"
         )}
@@ -231,22 +231,28 @@ function AppointmentCard({
             <div className="cosmic-particle cosmic-particle-6" />
           </div>
         )}
-        <span className="text-xs font-bold text-slate-600 shrink-0 min-w-[40px] flex items-center gap-1">
-          {appointment.time}
-          <DollarSign className={cn("h-3 w-3", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
-        </span>
         
-        <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium shrink-0", status.bg, status.color)}>
+        {/* Coluna 1: Horário + Pagamento */}
+        <div className="flex items-center gap-1">
+          <span className="text-xs font-bold text-slate-600">{appointment.time}</span>
+          <DollarSign className={cn("h-3 w-3", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+        </div>
+        
+        {/* Coluna 2: Status */}
+        <Badge variant="secondary" className={cn("text-[10px] h-5 px-2 font-medium justify-center", status.bg, status.color)}>
           {status.label}
         </Badge>
         
-        <span className="text-sm font-semibold truncate min-w-0 text-slate-700">{appointment.patientName}</span>
+        {/* Coluna 3: Nome do Paciente */}
+        <div className="flex items-center gap-1 min-w-0">
+          <span className="text-sm font-semibold truncate text-slate-700">{appointment.patientName}</span>
+          {appointment.patientAge && (
+            <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
+          )}
+        </div>
         
-        {appointment.patientAge && (
-          <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
-        )}
-        
-        <span className={cn("text-[10px] font-medium shrink-0", appointment.type === 'emergency' ? "text-red-500 flex items-center gap-1" : "text-slate-500")}>
+        {/* Coluna 4: Tipo de Atendimento */}
+        <span className={cn("text-[10px] font-medium", appointment.type === 'emergency' ? "text-red-500 flex items-center gap-1" : "text-slate-500")}>
           {appointment.type === 'consultation' && "Consulta"}
           {appointment.type === 'follow-up' && "Retorno"}
           {appointment.type === 'exam' && "Exame"}
@@ -258,35 +264,23 @@ function AppointmentCard({
           )}
         </span>
         
-        {appointment.specialty && (
-          <>
-            <span className="text-[10px] text-slate-300 shrink-0">|</span>
-            <span className="text-[10px] font-medium shrink-0 text-[#17a2b8]">
-              {appointment.specialty}
-            </span>
-          </>
-        )}
+        {/* Coluna 5: Especialidade */}
+        <span className="text-[10px] font-medium text-[#17a2b8] truncate">
+          {appointment.specialty || '-'}
+        </span>
         
-        <span className="text-[10px] text-slate-300 shrink-0">|</span>
-        <span className={cn("text-[10px] font-medium shrink-0", 
+        {/* Coluna 6: Tipo de Pagamento */}
+        <span className={cn("text-[10px] font-medium", 
           appointment.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"
         )}>
           {appointment.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
         </span>
         
-        <span className="text-[10px] text-slate-300 shrink-0">|</span>
-        <span className="text-xs text-slate-400 shrink-0">{appointment.duration || 30}min</span>
+        {/* Coluna 7: Duração */}
+        <span className="text-xs text-slate-400 text-center">{appointment.duration || 30}min</span>
         
-        {appointment.notes && (
-          <>
-            <span className="text-[10px] text-slate-300 shrink-0">|</span>
-            <span className="text-xs text-slate-400 truncate max-w-[120px] italic" title={appointment.notes}>
-              "{appointment.notes}"
-            </span>
-          </>
-        )}
-        
-        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+        {/* Coluna 8: Profissional */}
+        <div className="flex items-center gap-1.5">
           <Avatar className="h-5 w-5 shrink-0">
             {doctor?.avatar ? (
               <AvatarImage src={doctor.avatar} alt={appointment.doctor} />
@@ -295,7 +289,7 @@ function AppointmentCard({
               {appointment.doctor.charAt(0)}
             </AvatarFallback>
           </Avatar>
-          <span className="text-xs text-slate-600 font-medium truncate max-w-[100px]">{appointment.doctor}</span>
+          <span className="text-xs text-slate-600 font-medium truncate">{appointment.doctor}</span>
         </div>
       </motion.div>
 
