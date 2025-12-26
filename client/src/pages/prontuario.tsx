@@ -4271,7 +4271,12 @@ export default function ProntuarioPage() {
         )}
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="sm:max-w-[700px] max-h-[90vh] flex flex-col p-0 overflow-hidden">
+          <DialogContent className={cn(
+            "flex flex-col p-0 overflow-hidden transition-all duration-300",
+            selectedAppointment?.status === 'in-progress' 
+              ? "w-screen h-screen max-w-none max-h-none rounded-none sm:max-w-none" 
+              : "sm:max-w-[700px] max-h-[90vh]"
+          )}>
             <AnimatePresence>
               {showFinishAnimation && (
                 <motion.div
