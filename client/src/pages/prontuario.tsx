@@ -1952,8 +1952,16 @@ function AttendanceTab({
   const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   
   const generateAtestadoPDF = () => {
-    if (!client || !appointment) return;
+    if (!client) {
+      toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
+      return;
+    }
+    if (!appointment) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhum atendimento selecionado." });
+      return;
+    }
     
+    try {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     const margin = 20;
@@ -2029,6 +2037,11 @@ function AttendanceTab({
     doc.text("Este atestado é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
     
     doc.save(`atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`);
+    toast({ title: "Sucesso", description: "Atestado PDF gerado com sucesso!" });
+    } catch (error) {
+      console.error('Erro ao gerar atestado PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
+    }
   };
   
   const handleApplyToForm = async () => {
