@@ -4503,6 +4503,7 @@ export default function ProntuarioPage() {
         try {
           const documentData = {
             clientId: selectedAppointment.clientId,
+            appointmentId: selectedAppointment.id,
             name: `Prontuário - ${format(new Date(), "dd/MM/yyyy")}`,
             type: "prontuario",
             description: `Prontuário do atendimento realizado em ${format(new Date(), "dd/MM/yyyy")}`,
