@@ -4338,11 +4338,57 @@ export default function ProntuarioPage() {
             </AnimatePresence>
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
               <DialogTitle>
-                <div className="flex items-baseline gap-2">
-                  <span>{selectedAppointment?.patientName}</span>
-                  <span className="text-xs font-normal text-slate-500">
-                    {selectedAppointment && formatBrazilianDate(selectedAppointment.date)} às {selectedAppointment?.time}
-                  </span>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-baseline gap-2">
+                    <span>{selectedAppointment?.patientName}</span>
+                    <span className="text-xs font-normal text-slate-500">
+                      {selectedAppointment && formatBrazilianDate(selectedAppointment.date)} às {selectedAppointment?.time}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs font-normal text-slate-500">
+                    {selectedClient?.birthDate && (
+                      <span className="flex items-center gap-1">
+                        <User className="h-3 w-3" />
+                        {(() => {
+                          const birth = parseISO(selectedClient.birthDate);
+                          const today = new Date();
+                          let age = today.getFullYear() - birth.getFullYear();
+                          const monthDiff = today.getMonth() - birth.getMonth();
+                          if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                            age--;
+                          }
+                          return `${age} anos`;
+                        })()}
+                      </span>
+                    )}
+                    <span className={cn(
+                      "px-2 py-0.5 rounded-full text-[10px] font-medium",
+                      selectedAppointment?.paymentType === 'convenio' 
+                        ? "bg-purple-100 text-purple-700" 
+                        : "bg-emerald-100 text-emerald-700"
+                    )}>
+                      {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
+                    </span>
+                    {(() => {
+                      const clientAppointments = appointments.filter(
+                        apt => apt.clientId === selectedAppointment?.clientId && 
+                               apt.status === 'completed' && 
+                               apt.id !== selectedAppointment?.id
+                      ).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                      const lastVisit = clientAppointments[0];
+                      if (lastVisit) {
+                        return (
+                          <span className="flex items-center gap-1 text-slate-400">
+                            <Clock className="h-3 w-3" />
+                            Última consulta: {format(parseISO(lastVisit.date), "dd/MM/yyyy", { locale: ptBR })}
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="text-amber-500 text-[10px]">Primeira consulta</span>
+                      );
+                    })()}
+                  </div>
                 </div>
               </DialogTitle>
             </DialogHeader>
