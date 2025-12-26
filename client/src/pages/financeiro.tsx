@@ -568,7 +568,7 @@ export default function FinanceiroPage() {
             </Card>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 py-4" data-testid="taxas-container">
+          <div className="flex flex-wrap items-center justify-between gap-6 py-4 px-4" data-testid="taxas-container">
             <div className="flex items-center gap-2" data-testid="taxa-conclusao">
               <CheckCircle className="h-5 w-5 text-emerald-600" />
               <span className="text-sm font-medium text-emerald-700">Taxa de Conclusão</span>
