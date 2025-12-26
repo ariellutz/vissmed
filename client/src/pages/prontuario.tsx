@@ -3239,7 +3239,7 @@ function AttendanceTab({
   );
 }
 
-function DocumentsTab({ clientId }: { clientId: string | null }) {
+function DocumentsTab({ clientId, isEditable = false }: { clientId: string | null; isEditable?: boolean }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -3415,12 +3415,18 @@ function DocumentsTab({ clientId }: { clientId: string | null }) {
       <div className="shrink-0 bg-white py-3 px-6 border-t">
         <Button
           onClick={() => setUploadDialogOpen(true)}
-          className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+          disabled={!isEditable}
+          className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full disabled:opacity-50"
           data-testid="btn-upload-document"
         >
           <Upload className="h-4 w-4 mr-2" />
           Enviar Documento
         </Button>
+        {!isEditable && (
+          <p className="text-xs text-slate-400 text-center mt-2">
+            Inicie o atendimento para enviar documentos
+          </p>
+        )}
       </div>
 
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
@@ -4954,7 +4960,7 @@ export default function ProntuarioPage() {
                   )}
                 </TabsContent>
                 <TabsContent value="documentos" className="m-0 h-full overflow-y-auto px-6 py-4">
-                  <DocumentsTab clientId={selectedAppointment?.clientId || null} />
+                  <DocumentsTab clientId={selectedAppointment?.clientId || null} isEditable={selectedAppointment?.status === 'in-progress'} />
                 </TabsContent>
               </div>
             </Tabs>
