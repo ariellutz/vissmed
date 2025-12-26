@@ -551,7 +551,7 @@ export default function FinanceiroPage() {
                   </div>
                 )}
               </div>
-              <div className="h-8 bg-gradient-to-b from-[#17a2b8]/30 to-transparent rounded-b-xl mx-2 transform scale-y-[-1] opacity-30 blur-[1px]" />
+              <div className="h-8 bg-gradient-to-b from-slate-200/40 to-transparent rounded-b-xl mx-2 transform scale-y-[-1] opacity-30 blur-[1px]" />
             </div>
 
             <div className="flex flex-col" data-testid="card-ticket-medio">
