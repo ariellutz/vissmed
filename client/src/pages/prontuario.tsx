@@ -4608,6 +4608,7 @@ export default function ProntuarioPage() {
                             const doctorNet = getDoctorNet(apt);
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
+                            const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
                             return (
                               <div key={apt.id} className="flex items-center justify-between p-2">
                                 <div>
@@ -4621,7 +4622,7 @@ export default function ProntuarioPage() {
                                     R$ {doctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                   </span>
                                   <p className="text-[10px] text-slate-400">
-                                    {clinicPercentage}% clínica
+                                    {isFullDiscountConvenio ? 'Convênio 100%' : `${clinicPercentage}% clínica`}
                                   </p>
                                   {apt.paymentType === 'courtesy' && (
                                     <p className="text-[10px] text-slate-400">Cortesia</p>
