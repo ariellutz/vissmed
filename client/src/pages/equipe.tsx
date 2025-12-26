@@ -142,13 +142,15 @@ function TeamMemberCard({
   onEdit, 
   onDelete,
   onToggleActive,
-  onPauseClick
+  onPauseClick,
+  hasBreaks
 }: { 
   member: TeamMember; 
   onEdit: () => void;
   onDelete: () => void;
   onToggleActive: () => void;
   onPauseClick: () => void;
+  hasBreaks: boolean;
 }) {
   const consultationPrice = parseFloat(member.consultationPrice || '0');
   const clinicPercentage = parseFloat(member.clinicPercentage || '0');
@@ -290,8 +292,11 @@ function TeamMemberCard({
           <div className="flex items-center gap-2">
             <button
               onClick={(e) => { e.stopPropagation(); onPauseClick(); }}
-              className="text-amber-500 hover:text-amber-600 transition-colors"
-              title="Pausas Programadas"
+              className={cn(
+                "transition-colors",
+                hasBreaks ? "text-red-500 hover:text-red-600" : "text-amber-500 hover:text-amber-600"
+              )}
+              title={hasBreaks ? "Pausas Ativas" : "Pausas Programadas"}
               data-testid={`button-pause-${member.id}`}
             >
               <Coffee className="h-5 w-5" />
@@ -1789,6 +1794,17 @@ export default function EquipePage() {
     }
   });
 
+  const { data: allBreaks = [] } = useQuery<DoctorBreak[]>({
+    queryKey: ['/api/doctor-breaks/all'],
+    queryFn: async () => {
+      const res = await fetch('/api/doctor-breaks');
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const doctorsWithBreaks = new Set(allBreaks.map(b => b.doctorId));
+
   const createMutation = useMutation({
     mutationFn: async (data: Partial<InsertTeamMember>) => {
       const res = await fetch('/api/team', {
@@ -2062,6 +2078,7 @@ export default function EquipePage() {
                       onDelete={() => handleDelete(member)}
                       onToggleActive={() => handleToggleActive(member)}
                       onPauseClick={() => { setPausingMember(member); setPauseDialogOpen(true); }}
+                      hasBreaks={doctorsWithBreaks.has(member.id)}
                     />
                   ))}
                 </AnimatePresence>
