@@ -635,7 +635,12 @@ export default function Pacientes() {
                   const preferredDoc = getPreferredDoctor(client.preferredDoctorId);
                   const convenio = getConvenio(client.convenioId);
                   const statusInfo = STATUS_OPTIONS.find(s => s.value === client.status);
-                  const aptCount = appointments.filter(a => a.clientId === client.id).length;
+                  const clientApts = appointments.filter(a => a.clientId === client.id);
+                  const aptCount = clientApts.length;
+                  const completedApts = clientApts
+                    .filter(a => ['completed', 'in-progress', 'checkin'].includes(a.status))
+                    .sort((a, b) => b.date.localeCompare(a.date));
+                  const lastAppointmentDate = completedApts.length > 0 ? completedApts[0].date : null;
 
                   return (
                     <motion.div
@@ -696,6 +701,12 @@ export default function Pacientes() {
                               <CalendarCheck className="h-2.5 w-2.5" />
                               {aptCount} consulta{aptCount !== 1 ? 's' : ''}
                             </span>
+                            {lastAppointmentDate && (
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-2.5 w-2.5" />
+                                Última: {format(parseISO(lastAppointmentDate), 'dd/MM/yyyy', { locale: ptBR })}
+                              </span>
+                            )}
                           </div>
                         </div>
 
