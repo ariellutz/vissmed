@@ -2995,9 +2995,20 @@ _Clínica Vissmed_`;
   }, [appointments, searchQuery, selectedStatuses]);
 
   const filteredWeekAppointments = React.useMemo(() => {
-    if (selectedStatuses.length === 0) return weekAppointments;
-    return weekAppointments.filter(apt => selectedStatuses.includes(apt.status));
-  }, [weekAppointments, selectedStatuses]);
+    let filtered = weekAppointments;
+    
+    if (searchQuery) {
+      filtered = filtered.filter(apt => 
+        apt.patientName.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    if (selectedStatuses.length > 0) {
+      filtered = filtered.filter(apt => selectedStatuses.includes(apt.status));
+    }
+    
+    return filtered;
+  }, [weekAppointments, searchQuery, selectedStatuses]);
 
   const getAppointmentsForHour = (hour: string) => {
     return filteredAppointments
