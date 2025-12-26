@@ -244,8 +244,8 @@ function AppointmentCard({
         </Badge>
         
         {/* Coluna 3: Nome do Paciente */}
-        <div className="flex items-center gap-1 min-w-0">
-          <span className="text-sm font-semibold truncate text-slate-700">{appointment.patientName}</span>
+        <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+          <span className="text-sm font-semibold truncate text-slate-700 max-w-full">{appointment.patientName}</span>
           {appointment.patientAge && (
             <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
           )}
