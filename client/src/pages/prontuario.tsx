@@ -4843,7 +4843,7 @@ export default function ProntuarioPage() {
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-3 py-4">
               {conflictingAppointments.map((apt) => (
-                <div key={apt.id} className="p-4 border border-red-200 rounded-lg bg-red-50 space-y-3">
+                <div key={apt.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
                       <div className="font-medium text-slate-800">{apt.patientName}</div>
