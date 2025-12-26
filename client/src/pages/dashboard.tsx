@@ -114,14 +114,9 @@ function DottedCircleProgress({
           ))}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <motion.span 
-            className="text-3xl font-bold text-white"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: animate ? delay + 3 : 0 }}
-          >
-            {Math.round(value)}
-          </motion.span>
+          <span className="text-3xl font-bold text-white">
+            <AnimatedNumber value={value} duration={3} delay={animate ? delay + 2 : 0} animate={animate} />
+          </span>
         </div>
       </div>
       <span className="text-sm text-slate-300 font-medium text-center uppercase tracking-wide">{label}</span>
@@ -467,7 +462,7 @@ function SpectralDonutChart({ data, colors, animate = true }: PieChartProps) {
             transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
             style={{ backgroundSize: "200% 200%" }}
           >
-            {total}
+            <AnimatedNumber value={total} duration={3} delay={animate ? 1 : 0} animate={animate} />
           </motion.span>
           <span className="text-[10px] text-slate-500 uppercase tracking-widest">atendimentos</span>
         </motion.div>
@@ -530,19 +525,20 @@ function SpectralDonutChart({ data, colors, animate = true }: PieChartProps) {
 
 interface StatCardProps {
   title: string;
-  value: string | number;
+  value: number;
   icon: React.ReactNode;
   subtitle?: string;
   delay?: number;
+  animate?: boolean;
 }
 
-function StatCard({ title, value, icon, subtitle, delay = 0 }: StatCardProps) {
+function StatCard({ title, value, icon, subtitle, delay = 0, animate = true }: StatCardProps) {
   return (
     <motion.div
       className="relative overflow-hidden rounded-2xl p-5 backdrop-blur-xl bg-white/5 border border-white/10 shadow-xl"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
+      transition={{ duration: 0.5, delay: animate ? delay : 0 }}
       data-testid={`card-${title.toLowerCase().replace(/\s/g, '-')}`}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
@@ -553,7 +549,9 @@ function StatCard({ title, value, icon, subtitle, delay = 0 }: StatCardProps) {
             {icon}
           </div>
         </div>
-        <div className="text-3xl font-bold text-white mb-1">{value}</div>
+        <div className="text-3xl font-bold text-white mb-1">
+          <AnimatedNumber value={value} duration={2.5} delay={animate ? delay + 0.5 : 0} animate={animate} />
+        </div>
         {subtitle && <div className="text-xs text-slate-400">{subtitle}</div>}
       </div>
     </motion.div>
@@ -562,6 +560,62 @@ function StatCard({ title, value, icon, subtitle, delay = 0 }: StatCardProps) {
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("pt-BR").format(value);
+}
+
+function AnimatedNumber({ value, duration = 2, delay = 0, animate = true, decimals = 0 }: { 
+  value: number; 
+  duration?: number; 
+  delay?: number; 
+  animate?: boolean;
+  decimals?: number;
+}) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const [hasStarted, setHasStarted] = useState(false);
+
+  useEffect(() => {
+    if (!animate) {
+      setDisplayValue(0);
+      setHasStarted(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setHasStarted(true);
+    }, delay * 1000);
+
+    return () => clearTimeout(timer);
+  }, [animate, delay]);
+
+  useEffect(() => {
+    if (!hasStarted || !animate) return;
+
+    const startTime = Date.now();
+    const startValue = 0;
+    const endValue = value;
+
+    const updateValue = () => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      const progress = Math.min(elapsed / duration, 1);
+      const easeOut = 1 - Math.pow(1 - progress, 3);
+      const current = startValue + (endValue - startValue) * easeOut;
+      
+      setDisplayValue(current);
+
+      if (progress < 1) {
+        requestAnimationFrame(updateValue);
+      } else {
+        setDisplayValue(endValue);
+      }
+    };
+
+    requestAnimationFrame(updateValue);
+  }, [hasStarted, value, duration, animate]);
+
+  const formatted = decimals > 0 
+    ? displayValue.toFixed(decimals) 
+    : new Intl.NumberFormat("pt-BR").format(Math.round(displayValue));
+
+  return <>{formatted}</>;
 }
 
 function DashboardLoader({ onComplete }: { onComplete: () => void }) {
@@ -921,22 +975,25 @@ export default function DashboardPage() {
               <>
                 <StatCard
                   title="Total de Pacientes"
-                  value={formatNumber(stats?.patients.total || 0)}
+                  value={stats?.patients.total || 0}
                   icon={<Users className="h-5 w-5" />}
                   delay={0.7}
+                  animate={!showLoader}
                 />
                 <StatCard
                   title="Pacientes Ativos"
-                  value={formatNumber(stats?.patients.active || 0)}
+                  value={stats?.patients.active || 0}
                   icon={<UserCheck className="h-5 w-5" />}
                   subtitle={`${(stats?.patients.activeRate || 0).toFixed(1)}% do total`}
                   delay={0.8}
+                  animate={!showLoader}
                 />
                 <StatCard
                   title="Pacientes Inativos"
-                  value={formatNumber(stats?.patients.inactive || 0)}
+                  value={stats?.patients.inactive || 0}
                   icon={<UserX className="h-5 w-5" />}
                   delay={0.9}
+                  animate={!showLoader}
                 />
               </>
             )}
@@ -991,7 +1048,7 @@ export default function DashboardPage() {
                         <span className="text-slate-300 font-medium">{item.label}</span>
                       </div>
                       <div className="text-2xl font-bold text-white mb-2">
-                        {formatNumber(item.value)}
+                        <AnimatedNumber value={item.value} duration={2.5} delay={!showLoader ? 1.5 + index * 0.3 : 0} animate={!showLoader} />
                       </div>
                       <div className="h-2 bg-white/10 rounded-full overflow-hidden">
                         <motion.div
@@ -1023,7 +1080,7 @@ export default function DashboardPage() {
                 Uso de IA
               </h3>
               <span className="text-sm text-cyan-200">
-                {formatNumber(stats?.aiUsage.totalRecordings || 0)} gravações
+                <AnimatedNumber value={stats?.aiUsage.totalRecordings || 0} duration={2} delay={!showLoader ? 1.5 : 0} animate={!showLoader} /> gravações
               </span>
             </div>
             
@@ -1034,7 +1091,7 @@ export default function DashboardPage() {
                 <div className="mb-2 flex justify-between text-sm">
                   <span className="text-slate-400">Créditos utilizados</span>
                   <span className="text-white font-medium">
-                    {formatNumber(stats?.aiUsage.credits || 0)} / {formatNumber(stats?.aiUsage.maxCredits || 0)}
+                    <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={2.5} delay={!showLoader ? 1.8 : 0} animate={!showLoader} /> / {formatNumber(stats?.aiUsage.maxCredits || 0)}
                   </span>
                 </div>
                 <div className="h-4 bg-white/10 rounded-full overflow-hidden">
@@ -1072,10 +1129,10 @@ export default function DashboardPage() {
                     <div>
                       <span className="text-cyan-200 text-sm font-medium">Total de Agendamentos</span>
                       <div className="text-3xl font-bold text-white mt-1">
-                        {formatNumber(stats?.appointments.total || 0)}
+                        <AnimatedNumber value={stats?.appointments.total || 0} duration={2.5} delay={!showLoader ? 2 : 0} animate={!showLoader} />
                       </div>
                       <div className="text-xs text-slate-400 mt-1">
-                        {formatNumber(stats?.appointments.completed || 0)} concluídos
+                        <AnimatedNumber value={stats?.appointments.completed || 0} duration={2} delay={!showLoader ? 2.3 : 0} animate={!showLoader} /> concluídos
                       </div>
                     </div>
                     <div className="p-3 rounded-full bg-pink-500/20 text-pink-400">
@@ -1096,10 +1153,10 @@ export default function DashboardPage() {
                     <div>
                       <span className="text-cyan-200 text-sm font-medium">Slots Agendados</span>
                       <div className="text-3xl font-bold text-white mt-1">
-                        {formatNumber(stats?.scheduleOccupancy.scheduled || 0)}
+                        <AnimatedNumber value={stats?.scheduleOccupancy.scheduled || 0} duration={2.5} delay={!showLoader ? 2.2 : 0} animate={!showLoader} />
                       </div>
                       <div className="text-xs text-slate-400 mt-1">
-                        de {formatNumber(stats?.scheduleOccupancy.totalSlots || 0)} disponíveis
+                        de <AnimatedNumber value={stats?.scheduleOccupancy.totalSlots || 0} duration={2} delay={!showLoader ? 2.5 : 0} animate={!showLoader} /> disponíveis
                       </div>
                     </div>
                     <div className="p-3 rounded-full bg-cyan-500/20 text-cyan-400">
