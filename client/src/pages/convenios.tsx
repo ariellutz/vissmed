@@ -36,8 +36,10 @@ import {
   User,
   Calendar as CalendarIcon,
   ClipboardList,
-  Clock
+  Clock,
+  Download
 } from "lucide-react";
+import jsPDF from "jspdf";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -785,42 +787,130 @@ export default function ConveniosPage() {
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="flex gap-2 mt-3">
+            <div className="flex gap-2 mt-3 items-center justify-between">
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full border-gray-300 text-gray-600"
+                  onClick={() => setUsageDateRange({
+                    start: startOfMonth(new Date()),
+                    end: endOfMonth(new Date()),
+                  })}
+                  data-testid="button-preset-current-month"
+                >
+                  Este mês
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full border-gray-300 text-gray-600"
+                  onClick={() => setUsageDateRange({
+                    start: startOfMonth(subMonths(new Date(), 1)),
+                    end: endOfMonth(subMonths(new Date(), 1)),
+                  })}
+                  data-testid="button-preset-previous-month"
+                >
+                  Mês anterior
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full border-gray-300 text-gray-600"
+                  onClick={() => setUsageDateRange({
+                    start: startOfMonth(subMonths(new Date(), 2)),
+                    end: endOfMonth(new Date()),
+                  })}
+                  data-testid="button-preset-last-3-months"
+                >
+                  Últimos 3 meses
+                </Button>
+              </div>
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-full border-gray-300 text-gray-600"
-                onClick={() => setUsageDateRange({
-                  start: startOfMonth(new Date()),
-                  end: endOfMonth(new Date()),
-                })}
-                data-testid="button-preset-current-month"
+                className="rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                onClick={() => {
+                  if (!selectedConvenio || convenioAppointments.length === 0) return;
+                  
+                  const discountPct = selectedConvenio.discountPercentage ? parseFloat(selectedConvenio.discountPercentage) : 0;
+                  let totalCovered = 0;
+                  let totalClinic = 0;
+                  
+                  const appointmentsWithValues = convenioAppointments.map((appointment) => {
+                    const doctor = teamMembers.find(m => m.name === appointment.doctor);
+                    const originalPrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                    const coveredByConvenio = originalPrice * (discountPct / 100);
+                    const paidByPatient = originalPrice - coveredByConvenio;
+                    totalCovered += coveredByConvenio;
+                    totalClinic += paidByPatient;
+                    return { ...appointment, originalPrice, coveredByConvenio, paidByPatient };
+                  });
+                  
+                  const doc = new jsPDF();
+                  const pageWidth = doc.internal.pageSize.getWidth();
+                  
+                  doc.setFontSize(18);
+                  doc.setFont("helvetica", "bold");
+                  doc.text(`Relatório - ${selectedConvenio.name}`, pageWidth / 2, 20, { align: "center" });
+                  
+                  doc.setFontSize(10);
+                  doc.setFont("helvetica", "normal");
+                  doc.text(`Período: ${format(usageDateRange.start, "dd/MM/yyyy", { locale: ptBR })} até ${format(usageDateRange.end, "dd/MM/yyyy", { locale: ptBR })}`, pageWidth / 2, 28, { align: "center" });
+                  
+                  let y = 45;
+                  
+                  doc.setFontSize(12);
+                  doc.setFont("helvetica", "bold");
+                  doc.text("Resumo", 14, y);
+                  y += 8;
+                  
+                  doc.setFontSize(10);
+                  doc.setFont("helvetica", "normal");
+                  doc.text(`Total de atendimentos: ${convenioAppointments.length}`, 14, y);
+                  y += 6;
+                  doc.text(`Desconto do convênio: ${discountPct}%`, 14, y);
+                  y += 6;
+                  doc.text(`Total coberto pelo convênio: R$ ${totalCovered.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 14, y);
+                  y += 6;
+                  doc.text(`Total pago na clínica: R$ ${totalClinic.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 14, y);
+                  y += 12;
+                  
+                  doc.setFontSize(12);
+                  doc.setFont("helvetica", "bold");
+                  doc.text("Atendimentos", 14, y);
+                  y += 8;
+                  
+                  doc.setFontSize(9);
+                  doc.setFont("helvetica", "bold");
+                  doc.text("Paciente", 14, y);
+                  doc.text("Data", 70, y);
+                  doc.text("Médico", 100, y);
+                  doc.text("Valor", 150, y);
+                  doc.text("Coberto", 175, y);
+                  y += 6;
+                  
+                  doc.setFont("helvetica", "normal");
+                  appointmentsWithValues.forEach((apt) => {
+                    if (y > 270) {
+                      doc.addPage();
+                      y = 20;
+                    }
+                    doc.text(apt.patientName.substring(0, 25), 14, y);
+                    doc.text(format(parseISO(apt.date), "dd/MM/yyyy", { locale: ptBR }), 70, y);
+                    doc.text(apt.doctor.substring(0, 20), 100, y);
+                    doc.text(`R$ ${apt.originalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 150, y);
+                    doc.text(`R$ ${apt.coveredByConvenio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 175, y);
+                    y += 5;
+                  });
+                  
+                  doc.save(`relatorio_${selectedConvenio.name.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`);
+                }}
+                disabled={convenioAppointments.length === 0}
+                data-testid="button-download-report"
               >
-                Este mês
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-full border-gray-300 text-gray-600"
-                onClick={() => setUsageDateRange({
-                  start: startOfMonth(subMonths(new Date(), 1)),
-                  end: endOfMonth(subMonths(new Date(), 1)),
-                })}
-                data-testid="button-preset-previous-month"
-              >
-                Mês anterior
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-full border-gray-300 text-gray-600"
-                onClick={() => setUsageDateRange({
-                  start: startOfMonth(subMonths(new Date(), 2)),
-                  end: endOfMonth(new Date()),
-                })}
-                data-testid="button-preset-last-3-months"
-              >
-                Últimos 3 meses
+                <Download className="w-4 h-4 mr-1" />
+                Baixar PDF
               </Button>
             </div>
           </div>
