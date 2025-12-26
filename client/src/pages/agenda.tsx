@@ -1634,54 +1634,45 @@ function NewAppointmentDialog({
                           <span className="text-xs text-green-600 font-normal">{availableSlots.length} disponíveis</span>
                         </Label>
                         
-                        {/* Botão "Agora" - apenas se for hoje e houver disponibilidade */}
+                        {/* Botão "Próximo Disponível" - mostra o primeiro slot disponível */}
                         {(() => {
-                          if (!isTodaySelected) return null;
+                          if (availableSlots.length === 0) return null;
                           
-                          // Calcular horário atual + 10 minutos de carência
+                          // Pegar horário atual de Brasília
                           const nowBrazil = getBrazilTime();
-                          nowBrazil.setMinutes(nowBrazil.getMinutes() + 10);
                           const nowHour = nowBrazil.getHours();
                           const nowMin = nowBrazil.getMinutes();
-                          const nowTime = `${String(nowHour).padStart(2, '0')}:${String(nowMin).padStart(2, '0')}`;
+                          const currentTime = `${String(nowHour).padStart(2, '0')}:${String(nowMin).padStart(2, '0')}`;
                           
-                          // Calcular quando o atendimento terminaria
-                          const endTime = new Date(nowBrazil);
-                          endTime.setMinutes(endTime.getMinutes() + formData.duration);
-                          const endTimeStr = `${String(endTime.getHours()).padStart(2, '0')}:${String(endTime.getMinutes()).padStart(2, '0')}`;
+                          // Se for hoje, encontrar o primeiro slot >= hora atual
+                          // Se não for hoje, pegar o primeiro slot disponível
+                          let nextSlot = availableSlots[0];
                           
-                          // Verificar se há conflito com agendamentos existentes
-                          // Um slot está ocupado se: slotTime < endTimeStr AND slotTime + duration > nowTime
-                          const hasConflict = unavailableSlots.some(slot => {
-                            // Se o slot ocupado começa antes do nosso término E termina depois do nosso início
-                            const slotEnd = new Date();
-                            const [slotH, slotM] = slot.time.split(':').map(Number);
-                            slotEnd.setHours(slotH, slotM + formData.duration, 0, 0);
-                            const slotEndStr = `${String(slotEnd.getHours()).padStart(2, '0')}:${String(slotEnd.getMinutes()).padStart(2, '0')}`;
-                            
-                            // Conflito: nosso início < fim do slot ocupado E nosso fim > início do slot ocupado
-                            return nowTime < slotEndStr && endTimeStr > slot.time;
-                          });
+                          if (isTodaySelected) {
+                            const futureSlot = availableSlots.find(slot => slot.time >= currentTime);
+                            if (futureSlot) {
+                              nextSlot = futureSlot;
+                            } else {
+                              // Não há slots disponíveis após a hora atual hoje
+                              return null;
+                            }
+                          }
                           
-                          // Verificar se está dentro do horário de trabalho do médico
-                          const workStart = selectedDoctor?.workHoursStart || '08:00';
-                          const workEnd = selectedDoctor?.workHoursEnd || '18:00';
-                          const isWithinWorkHours = nowTime >= workStart && endTimeStr <= workEnd;
-                          
-                          if (hasConflict || !isWithinWorkHours) return null;
+                          const isNow = isTodaySelected && nextSlot.time <= currentTime;
+                          const buttonLabel = isTodaySelected ? 'Próximo Disponível' : 'Primeiro Disponível';
                           
                           return (
                             <button
                               type="button"
                               onClick={() => {
-                                setFormData({ ...formData, date: slotPickerDate, time: nowTime });
+                                setFormData({ ...formData, date: slotPickerDate, time: nextSlot.time });
                                 setSlotPickerOpen(false);
                               }}
                               className="w-full p-3 rounded-xl border-2 border-[#17a2b8] bg-[#17a2b8]/10 hover:bg-[#17a2b8]/20 transition-all flex items-center justify-center gap-2 mb-3"
                             >
                               <PlayCircle className="h-5 w-5 text-[#17a2b8]" />
-                              <span className="font-semibold text-[#17a2b8]">Agora</span>
-                              <span className="text-sm text-[#138496]">({nowTime}Hrs)</span>
+                              <span className="font-semibold text-[#17a2b8]">{buttonLabel}</span>
+                              <span className="text-sm text-[#138496]">({nextSlot.time}Hrs)</span>
                             </button>
                           );
                         })()}
