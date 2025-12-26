@@ -20,7 +20,8 @@ import {
   Phone,
   X,
   Check,
-  Clock
+  Clock,
+  LayoutDashboard
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
@@ -61,10 +62,10 @@ const hexModules = [
     color: "cyan"
   },
   {
-    id: "exames",
-    label: "Exames",
-    icon: Microscope,
-    path: "/dashboard/exames",
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    path: "/dashboard",
     row: 2,
     col: 3,
     color: "cyan"
