@@ -1071,9 +1071,9 @@ export default function DashboardPage() {
             ) : (
               <>
                 <div className="mb-2 flex justify-between text-sm">
-                  <span className="text-slate-400">Créditos utilizados</span>
+                  <span className="text-slate-400">Créditos restantes</span>
                   <span className="text-white font-medium">
-                    <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={2.5} delay={!showLoader ? 1.8 : 0} animate={!showLoader} /> / {formatNumber(stats?.aiUsage.maxCredits || 0)}
+                    <AnimatedNumber value={(stats?.aiUsage.maxCredits || 0) - (stats?.aiUsage.credits || 0)} duration={2.5} delay={!showLoader ? 1.8 : 0} animate={!showLoader} /> / {formatNumber(stats?.aiUsage.maxCredits || 0)}
                   </span>
                 </div>
                 <div className="h-4 bg-white/10 rounded-full overflow-hidden">
