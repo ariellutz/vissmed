@@ -16,7 +16,7 @@ import {
   RefreshCw,
   Activity
 } from "lucide-react";
-import dashboardBg from "@assets/45337653_9129518_1766765767034.jpg";
+import dashboardBg from "@assets/3416207_59271_1766767239870.jpg";
 
 interface DashboardStats {
   appointments: {
