@@ -63,6 +63,7 @@ interface DottedCircleProgressProps {
   color: string;
   size?: number;
   delay?: number;
+  animate?: boolean;
 }
 
 function DottedCircleProgress({ 
@@ -70,7 +71,8 @@ function DottedCircleProgress({
   label, 
   color,
   size = 140, 
-  delay = 0 
+  delay = 0,
+  animate = true
 }: DottedCircleProgressProps) {
   const numDots = 40;
   const radius = (size - 20) / 2;
@@ -96,12 +98,16 @@ function DottedCircleProgress({
               cx={dot.x}
               cy={dot.y}
               r={4}
-              fill={dot.isFilled ? color : "rgba(255,255,255,0.15)"}
+              fill={animate && dot.isFilled ? color : "rgba(255,255,255,0.15)"}
               initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
+              animate={animate ? { 
+                opacity: 1, 
+                scale: 1,
+                fill: dot.isFilled ? color : "rgba(255,255,255,0.15)"
+              } : { opacity: 1, scale: 1 }}
               transition={{ 
                 duration: 0.5, 
-                delay: delay + (dot.isFilled ? dot.index * 0.08 : 0),
+                delay: animate && dot.isFilled ? delay + dot.index * 0.08 : 0,
                 ease: "easeOut" 
               }}
             />
@@ -112,7 +118,7 @@ function DottedCircleProgress({
             className="text-3xl font-bold text-white"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: delay + 0.5 }}
+            transition={{ duration: 0.5, delay: animate ? delay + 3 : 0 }}
           >
             {Math.round(value)}
           </motion.span>
@@ -275,9 +281,10 @@ function DNAHelix() {
 interface PieChartProps {
   data: Array<{ name: string; value: number }>;
   colors: string[];
+  animate?: boolean;
 }
 
-function SpectralDonutChart({ data, colors }: PieChartProps) {
+function SpectralDonutChart({ data, colors, animate = true }: PieChartProps) {
   const size = 200;
   const strokeWidth = 28;
   const radius = (size - strokeWidth) / 2 - 10;
@@ -422,10 +429,10 @@ function SpectralDonutChart({ data, colors }: PieChartProps) {
                 transform: `rotate(${segment.rotation}deg)`,
               }}
               initial={{ strokeDashoffset: circumference }}
-              animate={{ strokeDashoffset: segment.dashOffset }}
+              animate={animate ? { strokeDashoffset: segment.dashOffset } : { strokeDashoffset: circumference }}
               transition={{ 
                 duration: 3, 
-                delay: 0.5 + index * 0.4,
+                delay: animate ? 0.5 + index * 0.4 : 0,
                 ease: [0.25, 0.1, 0.25, 1]
               }}
             />
@@ -506,8 +513,8 @@ function SpectralDonutChart({ data, colors }: PieChartProps) {
                       className="h-full rounded-full"
                       style={{ backgroundColor: segment.color }}
                       initial={{ width: 0 }}
-                      animate={{ width: `${segment.percentage}%` }}
-                      transition={{ duration: 2.5, delay: 1.5 + index * 0.3, ease: "easeOut" }}
+                      animate={animate ? { width: `${segment.percentage}%` } : { width: 0 }}
+                      transition={{ duration: 2.5, delay: animate ? 1.5 + index * 0.3 : 0, ease: "easeOut" }}
                     />
                   </div>
                   <span className="text-xs text-slate-400 w-10 text-right">{segment.percentage.toFixed(0)}%</span>
@@ -834,24 +841,28 @@ export default function DashboardPage() {
                   label="Conclusão"
                   color="#ec4899"
                   delay={0}
+                  animate={!showLoader}
                 />
                 <DottedCircleProgress
                   value={stats?.scheduleOccupancy.occupancyRate || 0}
                   label="Ocupação"
                   color="#06b6d4"
-                  delay={0.1}
+                  delay={0.5}
+                  animate={!showLoader}
                 />
                 <DottedCircleProgress
                   value={stats?.appointments.cancellationRate || 0}
                   label="Cancelamento"
                   color="#f59e0b"
-                  delay={0.2}
+                  delay={1}
+                  animate={!showLoader}
                 />
                 <DottedCircleProgress
                   value={stats?.appointments.noShowRate || 0}
                   label="No-Show"
                   color="#10b981"
-                  delay={0.3}
+                  delay={1.5}
+                  animate={!showLoader}
                 />
               </div>
             )}
@@ -893,6 +904,7 @@ export default function DashboardPage() {
                 <SpectralDonutChart
                   data={stats.topSpecialties.slice(0, 5).map(s => ({ name: s.specialty, value: s.count }))}
                   colors={["#ec4899", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6"]}
+                  animate={!showLoader}
                 />
               ) : (
                 <p className="text-slate-400 text-sm text-center py-8">Nenhuma especialidade registrada</p>
