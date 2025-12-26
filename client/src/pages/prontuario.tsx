@@ -4835,8 +4835,8 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                 </TabsList>
                 {activeTab === 'atendimento' && (
-                  <div className="flex-1 px-3 py-2 space-y-1 border-t border-slate-200">
-                    <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider pl-2 mb-2">Seções</p>
+                  <div className="flex-1 px-3 py-3 space-y-1 border-t-2 border-[#17a2b8]/30 bg-white/50">
+                    <p className="text-[10px] text-[#17a2b8] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
                     <button
                       onClick={() => setProntuarioSubMenu('vitais')}
                       className={cn(
