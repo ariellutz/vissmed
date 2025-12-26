@@ -121,37 +121,6 @@ function DottedCircleProgress({
   );
 }
 
-interface GradientSliderProps {
-  label: string;
-  colors: string[];
-  delay?: number;
-}
-
-function GradientSlider({ label, colors, delay = 0 }: GradientSliderProps) {
-  const gradientStyle = {
-    background: `linear-gradient(to right, ${colors.join(", ")})`
-  };
-
-  return (
-    <motion.div 
-      className="space-y-2"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, delay }}
-    >
-      <div 
-        className="h-8 rounded-full relative overflow-hidden shadow-lg"
-        style={gradientStyle}
-      >
-        <div className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-md" />
-      </div>
-      <p className="text-xs text-cyan-400 uppercase tracking-wider font-semibold">{label}</p>
-      <p className="text-xs text-slate-500 leading-relaxed">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </p>
-    </motion.div>
-  );
-}
 
 interface StatCardProps {
   title: string;
@@ -284,34 +253,6 @@ export default function DashboardPage() {
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <motion.div
-              className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              <h3 className="text-sm text-cyan-400 uppercase tracking-wider font-semibold mb-6">
-                Indicadores Visuais
-              </h3>
-              <div className="space-y-6">
-                <GradientSlider 
-                  label="Taxa de Ocupação" 
-                  colors={["#8b5cf6", "#d946ef", "#ec4899"]} 
-                  delay={0.5}
-                />
-                <GradientSlider 
-                  label="Desempenho Geral" 
-                  colors={["#06b6d4", "#22d3ee", "#a5f3fc"]} 
-                  delay={0.6}
-                />
-                <GradientSlider 
-                  label="Eficiência" 
-                  colors={["#f59e0b", "#fbbf24", "#fde68a"]} 
-                  delay={0.7}
-                />
-              </div>
-            </motion.div>
-
             <motion.div
               className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
               initial={{ opacity: 0, x: 20 }}
