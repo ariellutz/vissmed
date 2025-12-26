@@ -66,7 +66,7 @@ const hexModules = [
     id: "dashboard",
     label: "Dashboard",
     icon: Gauge,
-    path: "/dashboard",
+    path: "/dashboard/estatisticas",
     row: 2,
     col: 3,
     color: "cyan"
@@ -100,10 +100,22 @@ const hexModules = [
   }
 ];
 
+const disperseDirections = [
+  { x: -200, y: -150, rotate: -45 },
+  { x: 200, y: -150, rotate: 45 },
+  { x: -250, y: 0, rotate: -30 },
+  { x: 0, y: 0, rotate: 0 },
+  { x: 250, y: 0, rotate: 30 },
+  { x: -200, y: 150, rotate: -45 },
+  { x: 200, y: 150, rotate: 45 },
+];
+
 export function RadialHub() {
   const [activeModule, setActiveModule] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [isDispersing, setIsDispersing] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const { data: notifications = [] } = useQuery<WaitlistNotification[]>({
@@ -142,8 +154,18 @@ export function RadialHub() {
     }
   });
 
-  const handleNavigate = (path: string) => {
-    setLocation(path);
+  const handleNavigate = (path: string, triggerDispersion = false) => {
+    if (isDispersing || pendingPath) return;
+    
+    if (triggerDispersion && path.includes('/estatisticas')) {
+      setIsDispersing(true);
+      setPendingPath(path);
+      setTimeout(() => {
+        setLocation(path);
+      }, 700);
+    } else {
+      setLocation(path);
+    }
   };
 
   const formatWhatsAppLink = (phone: string) => {
@@ -266,21 +288,21 @@ export function RadialHub() {
              
              {/* Row 1 */}
              <div className="flex gap-4 mb-[-2rem]">
-                <HexagonButton module={hexModules[0]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
-                <HexagonButton module={hexModules[1]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
+                <HexagonButton module={hexModules[0]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={0} />
+                <HexagonButton module={hexModules[1]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={1} />
              </div>
 
              {/* Row 2 */}
              <div className="flex gap-4 mb-[-2rem]">
-                <HexagonButton module={hexModules[2]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
-                <HexagonButton module={hexModules[3]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isCenter />
-                <HexagonButton module={hexModules[4]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
+                <HexagonButton module={hexModules[2]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={2} />
+                <HexagonButton module={hexModules[3]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isCenter isDispersing={isDispersing} disperseIndex={3} />
+                <HexagonButton module={hexModules[4]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={4} />
              </div>
 
              {/* Row 3 */}
              <div className="flex gap-4">
-                <HexagonButton module={hexModules[5]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
-                <HexagonButton module={hexModules[6]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} />
+                <HexagonButton module={hexModules[5]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={5} />
+                <HexagonButton module={hexModules[6]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={6} />
              </div>
 
         </div>
@@ -382,8 +404,10 @@ function MobileMenuButton({ module, onClick }: any) {
     )
 }
 
-function HexagonButton({ module, active, setActive, onClick, isCenter = false }: any) {
+function HexagonButton({ module, active, setActive, onClick, isCenter = false, isDispersing = false, disperseIndex = 0 }: any) {
     const isActive = active === module.id;
+    const isDashboard = module.id === 'dashboard';
+    const dispersion = disperseDirections[disperseIndex % disperseDirections.length];
     
     return (
         <motion.button
@@ -392,12 +416,27 @@ function HexagonButton({ module, active, setActive, onClick, isCenter = false }:
                 "hover:z-50 hover:scale-110",
                 isActive ? "z-50 scale-110" : ""
             )}
-            onClick={() => onClick(module.path)}
+            onClick={() => onClick(module.path, isDashboard)}
             onMouseEnter={() => setActive(module.id)}
             onMouseLeave={() => setActive(null)}
             initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
+            animate={isDispersing ? {
+                opacity: isDashboard ? 1 : 0,
+                scale: isDashboard ? 1.2 : 0.3,
+                x: isDashboard ? 0 : dispersion.x,
+                y: isDashboard ? 0 : dispersion.y,
+                rotate: isDashboard ? 0 : dispersion.rotate,
+            } : { 
+                opacity: 1, 
+                scale: 1,
+                x: 0,
+                y: 0,
+                rotate: 0
+            }}
+            transition={{ 
+                duration: isDispersing ? 0.6 : 0.5,
+                ease: isDispersing ? "easeOut" : "easeInOut"
+            }}
         >
             {/* The Hexagon Shape Background (Clipped) */}
             <div 

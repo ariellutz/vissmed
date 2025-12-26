@@ -1332,13 +1332,13 @@ export class DatabaseStorage implements IStorage {
     const totalBreaks = monthBreaks.length;
     const activeBreaks = monthBreaks.filter(b => b.isActive === true).length;
 
-    const creditsResult = await db.select().from(recordingCredits).limit(1);
-    const credits = creditsResult[0]?.credits ?? 10;
-    const maxCredits = 10;
-    const usageRate = ((maxCredits - credits) / maxCredits) * 100;
-
     const allRecordings = await db.select().from(consultationRecordings);
     const totalRecordings = allRecordings.length;
+
+    const creditsResult = await db.select().from(recordingCredits).limit(1);
+    const credits = creditsResult[0]?.credits ?? 10;
+    const maxCredits = Math.max(credits, 10);
+    const usageRate = Math.min((totalRecordings / Math.max(maxCredits, 1)) * 100, 100);
 
     const activeDoctors = await db.select().from(teamMembers).where(eq(teamMembers.isActive, true));
     const slotsPerDoctor = 20;
