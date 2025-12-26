@@ -367,7 +367,7 @@ export default function FinanceiroPage() {
   return (
     <AdminLayout>
       <ScrollArea className="h-[calc(100vh-5rem)]">
-        <div className="p-6 md:p-8 md:pt-28 max-w-7xl mx-auto space-y-6 pt-[45px] pb-[45px]">
+        <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 pt-24 pb-12">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-full bg-[#17a2b8]/10">
