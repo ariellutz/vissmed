@@ -78,6 +78,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtime } from "@/hooks/use-realtime";
 import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording, DoctorBreak } from "@shared/schema";
+import jsPDF from "jspdf";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
@@ -4342,36 +4343,242 @@ export default function ProntuarioPage() {
             </DialogHeader>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden min-h-0">
-              <TabsList className="px-6 py-2 border-b shrink-0 justify-start bg-transparent gap-4">
-                <TabsTrigger
-                  value="dados"
-                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
-                  data-testid="tab-dados"
+              <div className="px-6 py-2 border-b shrink-0 flex items-center justify-between">
+                <TabsList className="justify-start bg-transparent gap-4">
+                  <TabsTrigger
+                    value="dados"
+                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    data-testid="tab-dados"
+                  >
+                    Dados
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="historico"
+                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    data-testid="tab-historico"
+                  >
+                    Histórico
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="atendimento"
+                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    data-testid="tab-atendimento"
+                  >
+                    Prontuário
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="documentos"
+                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    data-testid="tab-documentos"
+                  >
+                    Documentos
+                  </TabsTrigger>
+                </TabsList>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                  onClick={() => {
+                    if (!selectedAppointment || !selectedClient) return;
+                    
+                    const doc = new jsPDF();
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const margin = 20;
+                    let y = margin;
+                    
+                    doc.setFontSize(16);
+                    doc.setFont("helvetica", "bold");
+                    doc.text("PRONTUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
+                    y += 8;
+                    
+                    doc.setFontSize(10);
+                    doc.setFont("helvetica", "normal");
+                    doc.text("Documento oficial conforme Resolução CFM nº 1.638/2002", pageWidth / 2, y, { align: "center" });
+                    y += 12;
+                    
+                    doc.setDrawColor(0);
+                    doc.line(margin, y, pageWidth - margin, y);
+                    y += 10;
+                    
+                    doc.setFontSize(12);
+                    doc.setFont("helvetica", "bold");
+                    doc.text("IDENTIFICAÇÃO DO PACIENTE", margin, y);
+                    y += 8;
+                    
+                    doc.setFontSize(10);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`Nome: ${selectedClient.fullName || '-'}`, margin, y);
+                    y += 6;
+                    doc.text(`Data de Nascimento: ${selectedClient.birthDate ? format(parseISO(selectedClient.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-'}`, margin, y);
+                    doc.text(`CPF: ${selectedClient.cpf || '-'}`, pageWidth / 2, y);
+                    y += 6;
+                    doc.text(`Telefone: ${selectedClient.phone || '-'}`, margin, y);
+                    doc.text(`RG: ${selectedClient.rg || '-'}`, pageWidth / 2, y);
+                    y += 6;
+                    doc.text(`Endereço: ${selectedClient.address || '-'}`, margin, y);
+                    y += 6;
+                    doc.text(`Cidade/UF: ${selectedClient.city || '-'}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`, margin, y);
+                    y += 6;
+                    doc.text(`Tipo Sanguíneo: ${selectedClient.bloodType || '-'}`, margin, y);
+                    y += 10;
+                    
+                    doc.setDrawColor(200);
+                    doc.line(margin, y, pageWidth - margin, y);
+                    y += 10;
+                    
+                    doc.setFontSize(12);
+                    doc.setFont("helvetica", "bold");
+                    doc.text("DADOS DO ATENDIMENTO", margin, y);
+                    y += 8;
+                    
+                    doc.setFontSize(10);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`Data: ${format(parseISO(selectedAppointment.date), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
+                    doc.text(`Hora: ${selectedAppointment.time}`, pageWidth / 2, y);
+                    y += 6;
+                    doc.text(`Médico(a): ${selectedAppointment.doctor}`, margin, y);
+                    y += 6;
+                    doc.text(`Especialidade: ${selectedAppointment.specialty || '-'}`, margin, y);
+                    y += 10;
+                    
+                    if (attendanceFormData) {
+                      doc.setDrawColor(200);
+                      doc.line(margin, y, pageWidth - margin, y);
+                      y += 10;
+                      
+                      doc.setFontSize(12);
+                      doc.setFont("helvetica", "bold");
+                      doc.text("SINAIS VITAIS", margin, y);
+                      y += 8;
+                      
+                      doc.setFontSize(10);
+                      doc.setFont("helvetica", "normal");
+                      const vitals = [
+                        `PA: ${attendanceFormData.bloodPressure || '-'} mmHg`,
+                        `FC: ${attendanceFormData.heartRate || '-'} bpm`,
+                        `Temp: ${attendanceFormData.temperature || '-'} °C`,
+                        `SpO2: ${attendanceFormData.oxygenSaturation || '-'}%`,
+                      ];
+                      doc.text(vitals.join('   |   '), margin, y);
+                      y += 6;
+                      doc.text(`Peso: ${attendanceFormData.weight || '-'} kg   |   Altura: ${attendanceFormData.height || '-'} cm`, margin, y);
+                      y += 10;
+                      
+                      doc.setDrawColor(200);
+                      doc.line(margin, y, pageWidth - margin, y);
+                      y += 10;
+                      
+                      doc.setFontSize(12);
+                      doc.setFont("helvetica", "bold");
+                      doc.text("ANAMNESE E EXAME CLÍNICO", margin, y);
+                      y += 8;
+                      
+                      doc.setFontSize(10);
+                      doc.setFont("helvetica", "bold");
+                      doc.text("Queixa Principal:", margin, y);
+                      y += 5;
+                      doc.setFont("helvetica", "normal");
+                      const mainComplaint = doc.splitTextToSize(attendanceFormData.mainComplaint || '-', pageWidth - margin * 2);
+                      doc.text(mainComplaint, margin, y);
+                      y += mainComplaint.length * 5 + 5;
+                      
+                      doc.setFont("helvetica", "bold");
+                      doc.text("História da Doença Atual:", margin, y);
+                      y += 5;
+                      doc.setFont("helvetica", "normal");
+                      const history = doc.splitTextToSize(attendanceFormData.historyPresentIllness || '-', pageWidth - margin * 2);
+                      doc.text(history, margin, y);
+                      y += history.length * 5 + 5;
+                      
+                      doc.setFont("helvetica", "bold");
+                      doc.text("Exame Físico:", margin, y);
+                      y += 5;
+                      doc.setFont("helvetica", "normal");
+                      const exam = doc.splitTextToSize(attendanceFormData.physicalExamination || '-', pageWidth - margin * 2);
+                      doc.text(exam, margin, y);
+                      y += exam.length * 5 + 5;
+                      
+                      if (y > pageHeight - 80) {
+                        doc.addPage();
+                        y = margin;
+                      }
+                      
+                      doc.setDrawColor(200);
+                      doc.line(margin, y, pageWidth - margin, y);
+                      y += 10;
+                      
+                      doc.setFontSize(12);
+                      doc.setFont("helvetica", "bold");
+                      doc.text("DIAGNÓSTICO E CONDUTA", margin, y);
+                      y += 8;
+                      
+                      doc.setFontSize(10);
+                      doc.setFont("helvetica", "bold");
+                      doc.text("Hipótese Diagnóstica:", margin, y);
+                      y += 5;
+                      doc.setFont("helvetica", "normal");
+                      const diagnosis = doc.splitTextToSize(attendanceFormData.diagnosis || '-', pageWidth - margin * 2);
+                      doc.text(diagnosis, margin, y);
+                      y += diagnosis.length * 5 + 5;
+                      
+                      doc.setFont("helvetica", "bold");
+                      doc.text("Plano Terapêutico:", margin, y);
+                      y += 5;
+                      doc.setFont("helvetica", "normal");
+                      const treatment = doc.splitTextToSize(attendanceFormData.treatmentPlan || '-', pageWidth - margin * 2);
+                      doc.text(treatment, margin, y);
+                      y += treatment.length * 5 + 5;
+                      
+                      if (attendanceFormData.prescriptions) {
+                        doc.setFont("helvetica", "bold");
+                        doc.text("Prescrição:", margin, y);
+                        y += 5;
+                        doc.setFont("helvetica", "normal");
+                        const prescriptions = doc.splitTextToSize(attendanceFormData.prescriptions, pageWidth - margin * 2);
+                        doc.text(prescriptions, margin, y);
+                        y += prescriptions.length * 5 + 5;
+                      }
+                      
+                      if (attendanceFormData.examRequests) {
+                        doc.setFont("helvetica", "bold");
+                        doc.text("Exames Solicitados:", margin, y);
+                        y += 5;
+                        doc.setFont("helvetica", "normal");
+                        const exams = doc.splitTextToSize(attendanceFormData.examRequests, pageWidth - margin * 2);
+                        doc.text(exams, margin, y);
+                        y += exams.length * 5 + 5;
+                      }
+                      
+                      if (attendanceFormData.returnDate) {
+                        doc.text(`Retorno: ${format(parseISO(attendanceFormData.returnDate), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
+                        y += 10;
+                      }
+                    }
+                    
+                    y = pageHeight - 50;
+                    doc.setDrawColor(0);
+                    doc.line(margin + 20, y, pageWidth - margin - 20, y);
+                    y += 5;
+                    doc.setFontSize(10);
+                    doc.setFont("helvetica", "normal");
+                    doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+                    y += 5;
+                    doc.text(`${selectedAppointment.doctor}`, pageWidth / 2, y, { align: "center" });
+                    y += 10;
+                    
+                    doc.setFontSize(8);
+                    doc.text(`Documento gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
+                    
+                    doc.save(`prontuario_${selectedClient.fullName?.replace(/\s+/g, '_') || 'paciente'}_${format(new Date(), 'ddMMyyyy')}.pdf`);
+                  }}
+                  disabled={!selectedAppointment || !selectedClient}
+                  data-testid="btn-download-prontuario"
                 >
-                  Dados
-                </TabsTrigger>
-                <TabsTrigger
-                  value="historico"
-                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
-                  data-testid="tab-historico"
-                >
-                  Histórico
-                </TabsTrigger>
-                <TabsTrigger
-                  value="atendimento"
-                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
-                  data-testid="tab-atendimento"
-                >
-                  Prontuário
-                </TabsTrigger>
-                <TabsTrigger
-                  value="documentos"
-                  className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
-                  data-testid="tab-documentos"
-                >
-                  Documentos
-                </TabsTrigger>
-              </TabsList>
+                  <Download className="w-4 h-4 mr-1" />
+                  Baixar PDF
+                </Button>
+              </div>
 
               <div className="flex-1 flex flex-col overflow-hidden min-h-0">
                 <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden min-h-0">
