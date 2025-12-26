@@ -4950,7 +4950,7 @@ export default function ProntuarioPage() {
               </div>
             </Tabs>
 
-            {activeTab === 'atendimento' && selectedAppointment && (
+            {selectedAppointment && (
               <div className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
                 <div className="flex gap-3">
                     {selectedAppointment.status === 'checkin' && (
