@@ -172,6 +172,32 @@ app.use((req, res, next) => {
       cron.schedule('*/5 * * * *', runNoShowCheck);
       
       log('No-show auto-update cron job scheduled (runs immediately + every 5 minutes)', 'cron');
+      
+      const runInactiveClientsCheck = async () => {
+        try {
+          const cutoffDate = new Date();
+          cutoffDate.setMonth(cutoffDate.getMonth() - 3);
+          const cutoffStr = cutoffDate.toISOString().split('T')[0];
+          
+          const deactivated = await storage.deactivateInactiveClients(cutoffStr);
+          if (deactivated > 0) {
+            log(`Auto-deactivated ${deactivated} client(s) due to 3+ months of inactivity`, 'cron');
+            emitUpdate('clients:updated');
+          } else {
+            log('Inactive clients check completed (0 clients deactivated)', 'cron');
+          }
+        } catch (error) {
+          log(`Error deactivating inactive clients: ${error}`, 'cron');
+        }
+      };
+      
+      await runInactiveClientsCheck();
+      
+      cron.schedule('0 2 * * *', runInactiveClientsCheck, {
+        timezone: 'America/Sao_Paulo'
+      });
+      
+      log('Inactive clients auto-deactivation cron job scheduled (runs daily at 02:00 BRT)', 'cron');
     },
   );
 })();

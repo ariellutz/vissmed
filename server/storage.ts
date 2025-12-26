@@ -118,6 +118,7 @@ export interface IStorage {
   createClient(client: InsertClient): Promise<Client>;
   updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
   getClientHistory(clientId: string): Promise<Appointment[]>;
+  deactivateInactiveClients(cutoffDate: string): Promise<number>;
 
   // Patient Notes methods
   getPatientNotes(clientId: string): Promise<PatientNote[]>;
@@ -677,6 +678,41 @@ export class DatabaseStorage implements IStorage {
       .from(appointments)
       .where(eq(appointments.clientId, clientId))
       .orderBy(desc(appointments.date), desc(appointments.time));
+  }
+
+  async deactivateInactiveClients(cutoffDate: string): Promise<number> {
+    const activeClients = await db
+      .select()
+      .from(clients)
+      .where(eq(clients.status, 'active'));
+    
+    let deactivatedCount = 0;
+    
+    for (const client of activeClients) {
+      const lastAppointment = await db
+        .select()
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.clientId, client.id),
+            inArray(appointments.status, ['completed', 'in-progress', 'checkin'])
+          )
+        )
+        .orderBy(desc(appointments.date))
+        .limit(1);
+      
+      const shouldDeactivate = lastAppointment.length === 0 || lastAppointment[0].date < cutoffDate;
+      
+      if (shouldDeactivate) {
+        await db
+          .update(clients)
+          .set({ status: 'inactive' })
+          .where(eq(clients.id, client.id));
+        deactivatedCount++;
+      }
+    }
+    
+    return deactivatedCount;
   }
 
   // Patient Notes methods
