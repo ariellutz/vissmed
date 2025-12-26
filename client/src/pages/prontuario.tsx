@@ -107,6 +107,8 @@ const DOCUMENT_TYPES: Record<string, { label: string }> = {
   'prescription': { label: 'Receita' },
   'report': { label: 'Laudo' },
   'certificate': { label: 'Atestado' },
+  'atestado': { label: 'Atestado' },
+  'prontuario': { label: 'Prontuário' },
   'other': { label: 'Outro' },
 };
 
@@ -908,6 +910,18 @@ function HistoryTab({
     enabled: !!selectedHistoryAppointment && historyModalOpen,
   });
 
+  const { data: historyDocuments = [] } = useQuery<MedicalDocument[]>({
+    queryKey: ["/api/medical-documents", "appointment", selectedHistoryAppointment?.id],
+    queryFn: async () => {
+      if (!selectedHistoryAppointment?.clientId) return [];
+      const res = await fetch(`/api/medical-documents/${selectedHistoryAppointment.clientId}`);
+      if (!res.ok) return [];
+      const docs: MedicalDocument[] = await res.json();
+      return docs.filter(d => d.appointmentId === selectedHistoryAppointment.id);
+    },
+    enabled: !!selectedHistoryAppointment && historyModalOpen,
+  });
+
   const { data: patientAppointments = [] } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments", "client", clientId],
     queryFn: async () => {
@@ -1659,6 +1673,77 @@ function HistoryTab({
                       <div className="space-y-1">
                         <h4 className="text-sm font-semibold text-slate-700">Observações</h4>
                         <p className="text-sm text-slate-600 p-3 bg-slate-50 rounded-xl whitespace-pre-wrap">{selectedAttendanceRecord.observations}</p>
+                      </div>
+                    )}
+
+                    {selectedAttendanceRecord.attendanceDuration && (
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                          <Timer className="h-4 w-4" />
+                          Duração do Atendimento
+                        </h4>
+                        <div className="p-3 bg-slate-50 rounded-xl">
+                          <span className="font-mono text-lg font-bold text-slate-700">
+                            {(() => {
+                              const secs = selectedAttendanceRecord.attendanceDuration;
+                              const hours = Math.floor(secs / 3600);
+                              const mins = Math.floor((secs % 3600) / 60);
+                              const seconds = secs % 60;
+                              if (hours > 0) {
+                                return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                              }
+                              return `${mins.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                            })()}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {historyDocuments && historyDocuments.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                          <FileText className="h-4 w-4" />
+                          Documentos do Atendimento ({historyDocuments.length})
+                        </h4>
+                        <div className="space-y-2">
+                          {historyDocuments.map((doc) => {
+                            const docType = DOCUMENT_TYPES[doc.type] || DOCUMENT_TYPES['other'];
+                            return (
+                              <div
+                                key={doc.id}
+                                className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
+                              >
+                                <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border">
+                                  <FileText className="h-5 w-5 text-slate-400" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-0.5">
+                                    <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
+                                    <span className="text-[10px] font-medium text-slate-500">{docType.label}</span>
+                                  </div>
+                                  {doc.description && (
+                                    <p className="text-xs text-slate-500 truncate">{doc.description}</p>
+                                  )}
+                                </div>
+                                {doc.fileData && (
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 rounded-full"
+                                    onClick={() => {
+                                      const link = document.createElement("a");
+                                      link.href = `data:${doc.mimeType};base64,${doc.fileData}`;
+                                      link.download = doc.fileName || 'documento.pdf';
+                                      link.click();
+                                    }}
+                                  >
+                                    <Download className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                   </div>
