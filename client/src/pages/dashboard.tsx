@@ -55,72 +55,101 @@ interface DashboardStats {
   };
 }
 
-interface CircularProgressProps {
+interface DottedCircleProgressProps {
   value: number;
   label: string;
-  gradient: { from: string; to: string };
+  color: string;
   size?: number;
-  strokeWidth?: number;
   delay?: number;
 }
 
-function CircularProgress({ 
+function DottedCircleProgress({ 
   value, 
   label, 
-  gradient, 
+  color,
   size = 140, 
-  strokeWidth = 10,
   delay = 0 
-}: CircularProgressProps) {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const gradientId = `gradient-${label.replace(/\s/g, '-')}`;
+}: DottedCircleProgressProps) {
+  const numDots = 40;
+  const radius = (size - 20) / 2;
+  const center = size / 2;
+  const filledDots = Math.round((value / 100) * numDots);
   
+  const dots = Array.from({ length: numDots }, (_, i) => {
+    const angle = (i / numDots) * 2 * Math.PI - Math.PI / 2;
+    const x = center + radius * Math.cos(angle);
+    const y = center + radius * Math.sin(angle);
+    const isFilled = i < filledDots;
+    
+    return { x, y, isFilled, index: i };
+  });
+
   return (
     <div className="flex flex-col items-center gap-3" data-testid={`progress-${label.toLowerCase().replace(/\s/g, '-')}`}>
       <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="transform -rotate-90">
-          <defs>
-            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={gradient.from} />
-              <stop offset="100%" stopColor={gradient.to} />
-            </linearGradient>
-          </defs>
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            stroke="rgba(255,255,255,0.1)"
-            strokeWidth={strokeWidth}
-            fill="none"
-          />
-          <motion.circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            stroke={`url(#${gradientId})`}
-            strokeWidth={strokeWidth}
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset: circumference - (value / 100) * circumference }}
-            transition={{ duration: 1.5, delay, ease: "easeOut" }}
-          />
+        <svg width={size} height={size}>
+          {dots.map((dot, i) => (
+            <motion.circle
+              key={i}
+              cx={dot.x}
+              cy={dot.y}
+              r={4}
+              fill={dot.isFilled ? color : "rgba(255,255,255,0.15)"}
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ 
+                duration: 0.3, 
+                delay: delay + (dot.isFilled ? dot.index * 0.02 : 0),
+                ease: "easeOut" 
+              }}
+            />
+          ))}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
           <motion.span 
-            className="text-2xl font-bold text-white"
+            className="text-3xl font-bold text-white"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: delay + 0.5 }}
           >
-            {value.toFixed(1)}%
+            {Math.round(value)}
           </motion.span>
         </div>
       </div>
-      <span className="text-sm text-cyan-200 font-medium text-center">{label}</span>
+      <span className="text-sm text-slate-300 font-medium text-center uppercase tracking-wide">{label}</span>
     </div>
+  );
+}
+
+interface GradientSliderProps {
+  label: string;
+  colors: string[];
+  delay?: number;
+}
+
+function GradientSlider({ label, colors, delay = 0 }: GradientSliderProps) {
+  const gradientStyle = {
+    background: `linear-gradient(to right, ${colors.join(", ")})`
+  };
+
+  return (
+    <motion.div 
+      className="space-y-2"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.5, delay }}
+    >
+      <div 
+        className="h-8 rounded-full relative overflow-hidden shadow-lg"
+        style={gradientStyle}
+      >
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-md" />
+      </div>
+      <p className="text-xs text-cyan-400 uppercase tracking-wider font-semibold">{label}</p>
+      <p className="text-xs text-slate-500 leading-relaxed">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      </p>
+    </motion.div>
   );
 }
 
@@ -191,7 +220,7 @@ export default function DashboardPage() {
       <div className="min-h-screen bg-[#0a192f] relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full bg-cyan-500/5 blur-[150px]" />
-          <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full bg-teal-500/5 blur-[120px]" />
+          <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full bg-purple-500/5 blur-[120px]" />
         </div>
 
         <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
@@ -213,7 +242,7 @@ export default function DashboardPage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.1 }}
           >
-            <h2 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-white mb-8 flex items-center gap-2">
               <Activity className="h-5 w-5 text-cyan-400" />
               Indicadores de Desempenho
             </h2>
@@ -229,112 +258,68 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-8 justify-items-center">
-                <CircularProgress
+                <DottedCircleProgress
                   value={stats?.appointments.completionRate || 0}
-                  label="Taxa de Conclusão"
-                  gradient={{ from: "#22c55e", to: "#16a34a" }}
+                  label="Conclusão"
+                  color="#ec4899"
                   delay={0}
                 />
-                <CircularProgress
-                  value={stats?.appointments.cancellationRate || 0}
-                  label="Taxa de Cancelamento"
-                  gradient={{ from: "#ef4444", to: "#dc2626" }}
+                <DottedCircleProgress
+                  value={stats?.scheduleOccupancy.occupancyRate || 0}
+                  label="Ocupação"
+                  color="#06b6d4"
                   delay={0.1}
                 />
-                <CircularProgress
-                  value={stats?.appointments.noShowRate || 0}
-                  label="Taxa de No-Show"
-                  gradient={{ from: "#f59e0b", to: "#d97706" }}
+                <DottedCircleProgress
+                  value={stats?.appointments.cancellationRate || 0}
+                  label="Cancelamento"
+                  color="#f59e0b"
                   delay={0.2}
                 />
-                <CircularProgress
-                  value={stats?.scheduleOccupancy.occupancyRate || 0}
-                  label="Ocupação da Agenda"
-                  gradient={{ from: "#17a2b8", to: "#0d8ca3" }}
+                <DottedCircleProgress
+                  value={stats?.appointments.noShowRate || 0}
+                  label="No-Show"
+                  color="#10b981"
                   delay={0.3}
                 />
               </div>
             )}
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            {isLoading ? (
-              [...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl bg-white/10" />
-              ))
-            ) : (
-              <>
-                <StatCard
-                  title="Total de Pacientes"
-                  value={formatNumber(stats?.patients.total || 0)}
-                  icon={<Users className="h-5 w-5" />}
-                  delay={0.4}
-                />
-                <StatCard
-                  title="Pacientes Ativos"
-                  value={formatNumber(stats?.patients.active || 0)}
-                  icon={<UserCheck className="h-5 w-5" />}
-                  subtitle={`${(stats?.patients.activeRate || 0).toFixed(1)}% do total`}
-                  delay={0.5}
-                />
-                <StatCard
-                  title="Pacientes Inativos"
-                  value={formatNumber(stats?.patients.inactive || 0)}
-                  icon={<UserX className="h-5 w-5" />}
-                  delay={0.6}
-                />
-              </>
-            )}
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <motion.div
               className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              data-testid="card-ai-usage"
+              transition={{ duration: 0.5, delay: 0.4 }}
             >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                  <Cpu className="h-5 w-5 text-cyan-400" />
-                  Uso de IA
-                </h3>
-                <span className="text-sm text-cyan-200">
-                  {formatNumber(stats?.aiUsage.totalRecordings || 0)} gravações
-                </span>
+              <h3 className="text-sm text-cyan-400 uppercase tracking-wider font-semibold mb-6">
+                Indicadores Visuais
+              </h3>
+              <div className="space-y-6">
+                <GradientSlider 
+                  label="Taxa de Ocupação" 
+                  colors={["#8b5cf6", "#d946ef", "#ec4899"]} 
+                  delay={0.5}
+                />
+                <GradientSlider 
+                  label="Desempenho Geral" 
+                  colors={["#06b6d4", "#22d3ee", "#a5f3fc"]} 
+                  delay={0.6}
+                />
+                <GradientSlider 
+                  label="Eficiência" 
+                  colors={["#f59e0b", "#fbbf24", "#fde68a"]} 
+                  delay={0.7}
+                />
               </div>
-              
-              {isLoading ? (
-                <Skeleton className="h-6 w-full rounded-full bg-white/10" />
-              ) : (
-                <>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-slate-400">Créditos utilizados</span>
-                    <span className="text-white font-medium">
-                      {formatNumber(stats?.aiUsage.credits || 0)} / {formatNumber(stats?.aiUsage.maxCredits || 0)}
-                    </span>
-                  </div>
-                  <div className="h-4 bg-white/10 rounded-full overflow-hidden">
-                    <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-teal-400"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats?.aiUsage.usageRate || 0}%` }}
-                      transition={{ duration: 1, delay: 0.8, ease: "easeOut" }}
-                    />
-                  </div>
-                  <p className="text-xs text-slate-400 mt-2">
-                    {(stats?.aiUsage.usageRate || 0).toFixed(1)}% do limite mensal
-                  </p>
-                </>
-              )}
             </motion.div>
 
             <motion.div
               className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
               data-testid="card-top-specialties"
             >
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
@@ -353,6 +338,7 @@ export default function DashboardPage() {
                   {stats?.topSpecialties.slice(0, 5).map((specialty, index) => {
                     const maxCount = stats.topSpecialties[0]?.count || 1;
                     const percentage = (specialty.count / maxCount) * 100;
+                    const colors = ["#ec4899", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6"];
                     return (
                       <div key={specialty.specialty} data-testid={`specialty-${index}`}>
                         <div className="flex justify-between text-sm mb-1">
@@ -361,10 +347,11 @@ export default function DashboardPage() {
                         </div>
                         <div className="h-2 bg-white/10 rounded-full overflow-hidden">
                           <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-teal-400"
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: colors[index % colors.length] }}
                             initial={{ width: 0 }}
                             animate={{ width: `${percentage}%` }}
-                            transition={{ duration: 0.8, delay: 0.9 + index * 0.1, ease: "easeOut" }}
+                            transition={{ duration: 0.8, delay: 0.6 + index * 0.1, ease: "easeOut" }}
                           />
                         </div>
                       </div>
@@ -378,8 +365,38 @@ export default function DashboardPage() {
             </motion.div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            {isLoading ? (
+              [...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-32 rounded-2xl bg-white/10" />
+              ))
+            ) : (
+              <>
+                <StatCard
+                  title="Total de Pacientes"
+                  value={formatNumber(stats?.patients.total || 0)}
+                  icon={<Users className="h-5 w-5" />}
+                  delay={0.7}
+                />
+                <StatCard
+                  title="Pacientes Ativos"
+                  value={formatNumber(stats?.patients.active || 0)}
+                  icon={<UserCheck className="h-5 w-5" />}
+                  subtitle={`${(stats?.patients.activeRate || 0).toFixed(1)}% do total`}
+                  delay={0.8}
+                />
+                <StatCard
+                  title="Pacientes Inativos"
+                  value={formatNumber(stats?.patients.inactive || 0)}
+                  icon={<UserX className="h-5 w-5" />}
+                  delay={0.9}
+                />
+              </>
+            )}
+          </div>
+
           <motion.div
-            className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
+            className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl mb-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.9 }}
@@ -399,9 +416,9 @@ export default function DashboardPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {[
-                  { label: "Consulta", value: stats?.appointmentsByType.consultation || 0, icon: <ClipboardList className="h-6 w-6" />, color: "from-green-500 to-emerald-400" },
-                  { label: "Retorno", value: stats?.appointmentsByType.followUp || 0, icon: <RefreshCw className="h-6 w-6" />, color: "from-blue-500 to-cyan-400" },
-                  { label: "Exame", value: stats?.appointmentsByType.exam || 0, icon: <Activity className="h-6 w-6" />, color: "from-purple-500 to-pink-400" },
+                  { label: "Consulta", value: stats?.appointmentsByType.consultation || 0, icon: <ClipboardList className="h-6 w-6" />, color: "#ec4899" },
+                  { label: "Retorno", value: stats?.appointmentsByType.followUp || 0, icon: <RefreshCw className="h-6 w-6" />, color: "#06b6d4" },
+                  { label: "Exame", value: stats?.appointmentsByType.exam || 0, icon: <Activity className="h-6 w-6" />, color: "#f59e0b" },
                 ].map((item, index) => {
                   const total = (stats?.appointmentsByType.consultation || 0) + 
                                (stats?.appointmentsByType.followUp || 0) + 
@@ -418,7 +435,10 @@ export default function DashboardPage() {
                       data-testid={`type-${item.label.toLowerCase()}`}
                     >
                       <div className="flex items-center gap-3 mb-3">
-                        <div className={`p-2 rounded-full bg-gradient-to-r ${item.color} text-white`}>
+                        <div 
+                          className="p-2 rounded-full text-white"
+                          style={{ backgroundColor: item.color }}
+                        >
                           {item.icon}
                         </div>
                         <span className="text-slate-300 font-medium">{item.label}</span>
@@ -428,7 +448,8 @@ export default function DashboardPage() {
                       </div>
                       <div className="h-2 bg-white/10 rounded-full overflow-hidden">
                         <motion.div
-                          className={`h-full rounded-full bg-gradient-to-r ${item.color}`}
+                          className="h-full rounded-full"
+                          style={{ backgroundColor: item.color }}
                           initial={{ width: 0 }}
                           animate={{ width: `${percentage}%` }}
                           transition={{ duration: 0.8, delay: 1.1 + index * 0.1, ease: "easeOut" }}
@@ -439,6 +460,49 @@ export default function DashboardPage() {
                   );
                 })}
               </div>
+            )}
+          </motion.div>
+
+          <motion.div
+            className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 1.1 }}
+            data-testid="card-ai-usage"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                <Cpu className="h-5 w-5 text-cyan-400" />
+                Uso de IA
+              </h3>
+              <span className="text-sm text-cyan-200">
+                {formatNumber(stats?.aiUsage.totalRecordings || 0)} gravações
+              </span>
+            </div>
+            
+            {isLoading ? (
+              <Skeleton className="h-6 w-full rounded-full bg-white/10" />
+            ) : (
+              <>
+                <div className="mb-2 flex justify-between text-sm">
+                  <span className="text-slate-400">Créditos utilizados</span>
+                  <span className="text-white font-medium">
+                    {formatNumber(stats?.aiUsage.credits || 0)} / {formatNumber(stats?.aiUsage.maxCredits || 0)}
+                  </span>
+                </div>
+                <div className="h-4 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full rounded-full"
+                    style={{ background: "linear-gradient(to right, #ec4899, #8b5cf6, #06b6d4)" }}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${stats?.aiUsage.usageRate || 0}%` }}
+                    transition={{ duration: 1, delay: 1.2, ease: "easeOut" }}
+                  />
+                </div>
+                <p className="text-xs text-slate-400 mt-2">
+                  {(stats?.aiUsage.usageRate || 0).toFixed(1)}% do limite mensal
+                </p>
+              </>
             )}
           </motion.div>
 
@@ -453,10 +517,10 @@ export default function DashboardPage() {
                   className="relative overflow-hidden rounded-2xl p-5 backdrop-blur-xl bg-white/5 border border-white/10 shadow-xl"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 1.2 }}
+                  transition={{ duration: 0.5, delay: 1.3 }}
                   data-testid="card-total-appointments"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-transparent pointer-events-none" />
                   <div className="relative z-10 flex items-center justify-between">
                     <div>
                       <span className="text-cyan-200 text-sm font-medium">Total de Agendamentos</span>
@@ -467,7 +531,7 @@ export default function DashboardPage() {
                         {formatNumber(stats?.appointments.completed || 0)} concluídos
                       </div>
                     </div>
-                    <div className="p-3 rounded-full bg-cyan-500/20 text-cyan-400">
+                    <div className="p-3 rounded-full bg-pink-500/20 text-pink-400">
                       <Calendar className="h-6 w-6" />
                     </div>
                   </div>
@@ -477,10 +541,10 @@ export default function DashboardPage() {
                   className="relative overflow-hidden rounded-2xl p-5 backdrop-blur-xl bg-white/5 border border-white/10 shadow-xl"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 1.3 }}
+                  transition={{ duration: 0.5, delay: 1.4 }}
                   data-testid="card-schedule-info"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent pointer-events-none" />
                   <div className="relative z-10 flex items-center justify-between">
                     <div>
                       <span className="text-cyan-200 text-sm font-medium">Slots Agendados</span>
@@ -491,7 +555,7 @@ export default function DashboardPage() {
                         de {formatNumber(stats?.scheduleOccupancy.totalSlots || 0)} disponíveis
                       </div>
                     </div>
-                    <div className="p-3 rounded-full bg-teal-500/20 text-teal-400">
+                    <div className="p-3 rounded-full bg-cyan-500/20 text-cyan-400">
                       <ClipboardList className="h-6 w-6" />
                     </div>
                   </div>
