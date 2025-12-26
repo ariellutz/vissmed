@@ -21,7 +21,8 @@ import {
   X,
   Check,
   Clock,
-  LayoutDashboard
+  LayoutDashboard,
+  Gauge
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
@@ -64,7 +65,7 @@ const hexModules = [
   {
     id: "dashboard",
     label: "Dashboard",
-    icon: LayoutDashboard,
+    icon: Gauge,
     path: "/dashboard",
     row: 2,
     col: 3,
