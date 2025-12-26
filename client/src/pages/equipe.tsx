@@ -1250,6 +1250,8 @@ function DoctorPauseDialog({
     reason: string | null;
   }>>([]);
   const [checkingConflicts, setCheckingConflicts] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletingBreak, setDeletingBreak] = useState<DoctorBreak | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -1290,7 +1292,8 @@ function DoctorPauseDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks'] });
-      toast({ title: "Pausa removida!" });
+      setDeleteConfirmOpen(false);
+      setDeletingBreak(null);
     },
     onError: () => {
       toast({ title: "Erro ao remover pausa", variant: "destructive" });
@@ -1628,7 +1631,7 @@ function DoctorPauseDialog({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50"
-                    onClick={() => deleteMutation.mutate(b.id)}
+                    onClick={() => { setDeletingBreak(b); setDeleteConfirmOpen(true); }}
                     disabled={deleteMutation.isPending}
                     data-testid={`button-delete-pause-${b.id}`}
                   >
@@ -1717,6 +1720,50 @@ function DoctorPauseDialog({
               className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
             >
               Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <DialogContent className="sm:max-w-[400px] rounded-3xl [&>button]:hidden">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Excluir Pausa
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-slate-600">
+              Tem certeza que deseja excluir esta pausa programada?
+            </p>
+            {deletingBreak && (
+              <div className="mt-3 p-3 bg-slate-50 rounded-xl text-sm">
+                <div className="font-medium text-slate-800">
+                  {format(parse(deletingBreak.date, 'yyyy-MM-dd', new Date()), 'dd/MM/yyyy', { locale: ptBR })}
+                </div>
+                <div className="text-slate-500">
+                  {deletingBreak.startTime} - {deletingBreak.endTime}
+                  {deletingBreak.reason && <span className="ml-2">• {deletingBreak.reason}</span>}
+                </div>
+              </div>
+            )}
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={() => { setDeleteConfirmOpen(false); setDeletingBreak(null); }}
+              className="flex-1 rounded-full"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => deletingBreak && deleteMutation.mutate(deletingBreak.id)}
+              className="flex-1 bg-red-600 hover:bg-red-700 text-white rounded-full"
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete-pause"
+            >
+              {deleteMutation.isPending ? 'Excluindo...' : 'Excluir'}
             </Button>
           </DialogFooter>
         </DialogContent>
