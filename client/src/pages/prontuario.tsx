@@ -4341,9 +4341,6 @@ export default function ProntuarioPage() {
                 <div className="flex flex-col gap-1">
                   <div className="flex items-baseline gap-2">
                     <span>{selectedAppointment?.patientName}</span>
-                    <span className="text-xs font-normal text-slate-500">
-                      {selectedAppointment && formatBrazilianDate(selectedAppointment.date)} às {selectedAppointment?.time}
-                    </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs font-normal text-slate-500">
                     {selectedClient?.birthDate && (
