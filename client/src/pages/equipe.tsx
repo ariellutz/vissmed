@@ -44,7 +44,8 @@ import {
   Save,
   FolderOpen,
   ChevronDown,
-  Coffee
+  Coffee,
+  CheckCircle
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -1207,6 +1208,17 @@ function TeamMemberDialog({
   );
 }
 
+interface ConflictingAppointment {
+  id: string;
+  patientName: string;
+  date: string;
+  time: string;
+  specialty?: string;
+  patientPhone?: string;
+  doctor?: string;
+  notes?: string;
+}
+
 function DoctorPauseDialog({
   open,
   onOpenChange,
@@ -1222,6 +1234,17 @@ function DoctorPauseDialog({
   const [endTime, setEndTime] = useState("13:00");
   const [reason, setReason] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflictingAppointments, setConflictingAppointments] = useState<ConflictingAppointment[]>([]);
+  const [pendingBreaks, setPendingBreaks] = useState<Array<{
+    doctorId: string;
+    doctorName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    reason: string | null;
+  }>>([]);
+  const [checkingConflicts, setCheckingConflicts] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -1248,8 +1271,6 @@ function DoctorPauseDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks'] });
-      toast({ title: "Pausa criada com sucesso!" });
-      resetForm();
     },
     onError: () => {
       toast({ title: "Erro ao criar pausa", variant: "destructive" });
@@ -1277,21 +1298,153 @@ function DoctorPauseDialog({
     setStartTime("12:00");
     setEndTime("13:00");
     setReason("");
+    setConflictingAppointments([]);
+    setPendingBreaks([]);
   };
 
   const handleCreate = async () => {
     if (!member || pauseDates.length === 0) return;
-    for (const date of pauseDates) {
+    
+    setCheckingConflicts(true);
+    
+    const newBreaks = pauseDates.map(date => ({
+      doctorId: member.id,
+      doctorName: member.name,
+      date: format(date, 'yyyy-MM-dd'),
+      startTime,
+      endTime,
+      reason: reason || null,
+    }));
+
+    try {
+      const conflictChecks = await Promise.all(
+        newBreaks.map(async (brk) => {
+          const res = await fetch(`/api/appointments?date=${brk.date}`);
+          if (!res.ok) return [];
+          const dayAppointments: ConflictingAppointment[] = await res.json();
+          
+          const breakStart = parseInt(brk.startTime.replace(':', ''));
+          const breakEnd = parseInt(brk.endTime.replace(':', ''));
+          
+          return dayAppointments.filter(apt => {
+            if (apt.doctor !== member.name) return false;
+            const aptTime = parseInt(apt.time.replace(':', ''));
+            return aptTime >= breakStart && aptTime < breakEnd;
+          });
+        })
+      );
+      
+      const allConflicts = conflictChecks.flat();
+      
+      if (allConflicts.length > 0) {
+        setConflictingAppointments(allConflicts);
+        setPendingBreaks(newBreaks);
+        setConflictModalOpen(true);
+      } else {
+        for (const brk of newBreaks) {
+          await createMutation.mutateAsync({
+            ...brk,
+            isActive: true
+          });
+        }
+        toast({ title: "Pausa(s) criada(s) com sucesso!" });
+        resetForm();
+      }
+    } catch (error) {
+      console.error('Erro ao verificar conflitos:', error);
+      for (const brk of newBreaks) {
+        await createMutation.mutateAsync({
+          ...brk,
+          isActive: true
+        });
+      }
+      toast({ title: "Pausa(s) criada(s) com sucesso!" });
+      resetForm();
+    } finally {
+      setCheckingConflicts(false);
+    }
+  };
+
+  const handleCancelConflictingAppointment = async (appointmentId: string) => {
+    try {
+      const apt = conflictingAppointments.find(a => a.id === appointmentId);
+      const breakInfo = `[Cancelado devido a pausa do ${member?.name || 'médico'} em ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}]`;
+      const updatedNotes = apt?.notes ? `${apt.notes}\n${breakInfo}` : breakInfo;
+      
+      const res = await fetch(`/api/appointments/${appointmentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          status: 'cancelled',
+          notes: updatedNotes
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to cancel");
+      
+      setConflictingAppointments(prev => prev.filter(a => a.id !== appointmentId));
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      toast({ title: "Consulta cancelada" });
+    } catch (error) {
+      toast({ title: "Erro ao cancelar consulta", variant: "destructive" });
+    }
+  };
+
+  const handleMoveToWaitlist = async (appointment: ConflictingAppointment) => {
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientName: appointment.patientName,
+          contactPhone: appointment.patientPhone || '(00) 00000-0000',
+          doctorId: member?.id,
+          doctorName: member?.name,
+          specialty: appointment.specialty,
+          acceptAnyDoctor: false,
+          notes: `Movido da consulta ${format(parse(appointment.date, 'yyyy-MM-dd', new Date()), 'dd/MM/yyyy', { locale: ptBR })} às ${appointment.time} devido a pausa do médico`,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to add to waitlist");
+      
+      await fetch(`/api/appointments/${appointment.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          status: 'cancelled',
+          notes: `[Movido para lista de espera devido a pausa do médico em ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}]`
+        }),
+      });
+      
+      setConflictingAppointments(prev => prev.filter(a => a.id !== appointment.id));
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/waitlist"] });
+      toast({ title: "Paciente movido para lista de espera" });
+    } catch (error) {
+      toast({ title: "Erro ao mover para lista de espera", variant: "destructive" });
+    }
+  };
+
+  const handleConfirmConflictResolution = async () => {
+    if (conflictingAppointments.length > 0) {
+      toast({ title: "Resolva todos os conflitos antes de continuar", variant: "destructive" });
+      return;
+    }
+    
+    for (const brk of pendingBreaks) {
       await createMutation.mutateAsync({
-        doctorId: member.id,
-        doctorName: member.name,
-        date: format(date, 'yyyy-MM-dd'),
-        startTime,
-        endTime,
-        reason: reason || null,
+        ...brk,
         isActive: true
       });
     }
+    toast({ title: "Pausa(s) criada(s) com sucesso!" });
+    setConflictModalOpen(false);
+    resetForm();
+  };
+
+  const handleCancelConflictResolution = () => {
+    setConflictModalOpen(false);
+    setConflictingAppointments([]);
+    setPendingBreaks([]);
   };
 
   const formatTimeInput = (value: string) => {
@@ -1426,11 +1579,11 @@ function DoctorPauseDialog({
 
                 <Button
                   onClick={handleCreate}
-                  disabled={createMutation.isPending || pauseDates.length === 0}
+                  disabled={createMutation.isPending || checkingConflicts || pauseDates.length === 0}
                   className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
                   data-testid="button-save-pause"
                 >
-                  {createMutation.isPending ? 'Salvando...' : `Salvar Pausa${pauseDates.length > 1 ? 's' : ''}`}
+                  {checkingConflicts ? 'Verificando conflitos...' : createMutation.isPending ? 'Salvando...' : `Salvar Pausa${pauseDates.length > 1 ? 's' : ''}`}
                 </Button>
               </div>
             </div>
@@ -1488,6 +1641,81 @@ function DoctorPauseDialog({
           </DialogClose>
         </DialogFooter>
       </DialogContent>
+
+      <Dialog open={conflictModalOpen} onOpenChange={setConflictModalOpen}>
+        <DialogContent className="sm:max-w-[550px] max-h-[85vh] flex flex-col rounded-3xl [&>button]:hidden">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Consultas Conflitantes
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto space-y-3 py-4">
+            <p className="text-sm text-slate-600 mb-4">
+              As seguintes consultas conflitam com a pausa programada. Resolva cada uma antes de continuar.
+            </p>
+            {conflictingAppointments.map((apt) => (
+              <div key={apt.id} className="p-4 bg-slate-50 rounded-xl space-y-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-medium text-slate-800">{apt.patientName}</div>
+                    <div className="text-sm text-slate-600">
+                      {format(parse(apt.date, 'yyyy-MM-dd', new Date()), 'dd/MM/yyyy', { locale: ptBR })} às {apt.time}
+                    </div>
+                    {apt.specialty && (
+                      <div className="text-xs text-[#17a2b8] mt-1">{apt.specialty}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCancelConflictingAppointment(apt.id)}
+                    className="rounded-full border-red-300 text-red-600 hover:bg-red-100"
+                  >
+                    <X className="h-3 w-3 mr-1" />
+                    Cancelar
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleMoveToWaitlist(apt)}
+                    className="rounded-full border-amber-300 text-amber-600 hover:bg-amber-100"
+                  >
+                    <Clock className="h-3 w-3 mr-1" />
+                    Lista de Espera
+                  </Button>
+                </div>
+              </div>
+            ))}
+            
+            {conflictingAppointments.length === 0 && (
+              <div className="text-center py-8 text-green-600">
+                <CheckCircle className="h-12 w-12 mx-auto mb-2" />
+                <p className="font-medium">Todos os conflitos resolvidos!</p>
+                <p className="text-sm text-slate-500">Clique em confirmar para adicionar a pausa.</p>
+              </div>
+            )}
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+            <Button
+              variant="outline"
+              onClick={handleCancelConflictResolution}
+              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancelar Pausa
+            </Button>
+            <Button
+              onClick={handleConfirmConflictResolution}
+              disabled={conflictingAppointments.length > 0}
+              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            >
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
