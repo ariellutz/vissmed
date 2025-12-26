@@ -3341,6 +3341,16 @@ export default function ProntuarioPage() {
     endTime: string;
     reason: string;
   }>>([]);
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
+  const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
+    doctorId: string;
+    doctorName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    reason: string;
+  }> | null>(null);
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -3556,7 +3566,7 @@ export default function ProntuarioPage() {
     },
   });
 
-  const handleAddBreakToList = () => {
+  const handleAddBreakToList = async () => {
     const doctor = doctors.find(d => d.id === selectedBreakDoctor);
     if (!doctor || !breakStartDate || !breakEndDate || !breakStartTime || !breakEndTime) return;
     
@@ -3572,13 +3582,58 @@ export default function ProntuarioPage() {
       endTime: breakEndTime,
       reason: breakReason,
     }));
-    
-    setPendingBreaks(prev => [...prev, ...newBreaks]);
-    setBreakStartDate('');
-    setBreakEndDate('');
-    setBreakStartTime('');
-    setBreakEndTime('');
-    setBreakReason('');
+
+    // Verificar conflitos com consultas existentes
+    try {
+      const conflictChecks = await Promise.all(
+        newBreaks.map(async (brk) => {
+          const res = await fetch(`/api/appointments?date=${brk.date}`);
+          if (!res.ok) return [];
+          const dayAppointments: Appointment[] = await res.json();
+          
+          // Filtrar consultas do médico que conflitam com o horário da pausa
+          const breakStart = parseInt(brk.startTime.replace(':', ''));
+          const breakEnd = parseInt(brk.endTime.replace(':', ''));
+          
+          return dayAppointments.filter(apt => {
+            if (apt.doctor !== doctor.name) return false;
+            if (apt.status === 'cancelled') return false;
+            
+            const aptTime = parseInt(apt.time.replace(':', ''));
+            const aptEnd = aptTime + Math.floor((apt.duration || 30) / 60) * 100 + ((apt.duration || 30) % 60);
+            
+            // Verifica se há sobreposição
+            return aptTime < breakEnd && aptEnd > breakStart;
+          });
+        })
+      );
+      
+      const allConflicts = conflictChecks.flat();
+      
+      if (allConflicts.length > 0) {
+        // Há conflitos - abrir modal de conflitos
+        setConflictingAppointments(allConflicts);
+        setPendingBreakToAdd(newBreaks);
+        setConflictModalOpen(true);
+      } else {
+        // Sem conflitos - adicionar normalmente
+        setPendingBreaks(prev => [...prev, ...newBreaks]);
+        setBreakStartDate('');
+        setBreakEndDate('');
+        setBreakStartTime('');
+        setBreakEndTime('');
+        setBreakReason('');
+      }
+    } catch (error) {
+      console.error('Erro ao verificar conflitos:', error);
+      // Em caso de erro, adicionar mesmo assim
+      setPendingBreaks(prev => [...prev, ...newBreaks]);
+      setBreakStartDate('');
+      setBreakEndDate('');
+      setBreakStartTime('');
+      setBreakEndTime('');
+      setBreakReason('');
+    }
   };
 
   const handleRemoveBreakFromList = (index: number) => {
@@ -3588,6 +3643,83 @@ export default function ProntuarioPage() {
   const handleCreateBreaks = () => {
     if (pendingBreaks.length === 0) return;
     createBreakMutation.mutate(pendingBreaks);
+  };
+
+  // Funções para lidar com conflitos
+  const handleCancelConflictingAppointment = async (appointmentId: string) => {
+    try {
+      const res = await fetch(`/api/appointments/${appointmentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: 'cancelled' }),
+      });
+      if (!res.ok) throw new Error("Failed to cancel");
+      
+      // Remover da lista de conflitos
+      setConflictingAppointments(prev => prev.filter(apt => apt.id !== appointmentId));
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      toast({ title: "Consulta cancelada" });
+    } catch (error) {
+      toast({ title: "Erro ao cancelar consulta", variant: "destructive" });
+    }
+  };
+
+  const handleMoveToWaitlist = async (appointment: Appointment) => {
+    try {
+      // Criar entrada na lista de espera
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientName: appointment.patientName,
+          patientPhone: appointment.patientPhone || '',
+          doctor: appointment.doctor,
+          specialty: appointment.specialty,
+          urgency: 'normal',
+          notes: `Movido da consulta ${format(parseISO(appointment.date), 'dd/MM/yyyy')} às ${appointment.time} devido a pausa do médico`,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to add to waitlist");
+      
+      // Cancelar a consulta original
+      await fetch(`/api/appointments/${appointment.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: 'cancelled' }),
+      });
+      
+      // Remover da lista de conflitos
+      setConflictingAppointments(prev => prev.filter(apt => apt.id !== appointment.id));
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/waitlist"] });
+      toast({ title: "Paciente movido para lista de espera" });
+    } catch (error) {
+      toast({ title: "Erro ao mover para lista de espera", variant: "destructive" });
+    }
+  };
+
+  const handleConfirmConflictResolution = () => {
+    if (conflictingAppointments.length > 0) {
+      toast({ title: "Resolva todos os conflitos antes de continuar", variant: "destructive" });
+      return;
+    }
+    
+    if (pendingBreakToAdd) {
+      setPendingBreaks(prev => [...prev, ...pendingBreakToAdd]);
+      setPendingBreakToAdd(null);
+      setBreakStartDate('');
+      setBreakEndDate('');
+      setBreakStartTime('');
+      setBreakEndTime('');
+      setBreakReason('');
+    }
+    setConflictModalOpen(false);
+  };
+
+  const handleCancelConflictResolution = () => {
+    setConflictModalOpen(false);
+    setConflictingAppointments([]);
+    setPendingBreakToAdd(null);
   };
 
   const createRecordMutation = useMutation({
@@ -4684,6 +4816,82 @@ export default function ProntuarioPage() {
                 data-testid="btn-confirm-breaks"
               >
                 {createBreakMutation.isPending ? "Salvando..." : `Salvar ${pendingBreaks.length > 0 ? `(${pendingBreaks.length})` : ''}`}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal de Conflitos */}
+        <Dialog open={conflictModalOpen} onOpenChange={setConflictModalOpen}>
+          <DialogContent className="sm:max-w-[550px] max-h-[85vh] flex flex-col">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-red-600">
+                <AlertCircle className="h-5 w-5" />
+                Consultas Conflitantes
+              </DialogTitle>
+              <DialogDescription>
+                As seguintes consultas conflitam com a pausa programada. Escolha o que fazer com cada uma:
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto space-y-3 py-4">
+              {conflictingAppointments.map((apt) => (
+                <div key={apt.id} className="p-4 border border-red-200 rounded-lg bg-red-50 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <div className="font-medium text-slate-800">{apt.patientName}</div>
+                      <div className="text-sm text-slate-600">
+                        {format(parseISO(apt.date), "dd/MM/yyyy", { locale: ptBR })} às {apt.time}
+                      </div>
+                      {apt.specialty && (
+                        <div className="text-xs text-[#17a2b8] mt-1">{apt.specialty}</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleCancelConflictingAppointment(apt.id)}
+                      className="rounded-full border-red-300 text-red-600 hover:bg-red-100"
+                    >
+                      <X className="h-3 w-3 mr-1" />
+                      Cancelar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleMoveToWaitlist(apt)}
+                      className="rounded-full border-amber-300 text-amber-600 hover:bg-amber-100"
+                    >
+                      <Clock className="h-3 w-3 mr-1" />
+                      Lista de Espera
+                    </Button>
+                  </div>
+                </div>
+              ))}
+              
+              {conflictingAppointments.length === 0 && (
+                <div className="text-center py-8 text-green-600">
+                  <CheckCircle2 className="h-12 w-12 mx-auto mb-2" />
+                  <p className="font-medium">Todos os conflitos resolvidos!</p>
+                  <p className="text-sm text-slate-500">Clique em confirmar para adicionar a pausa.</p>
+                </div>
+              )}
+            </div>
+            <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+              <Button
+                variant="outline"
+                onClick={handleCancelConflictResolution}
+                className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar Pausa
+              </Button>
+              <Button
+                onClick={handleConfirmConflictResolution}
+                disabled={conflictingAppointments.length > 0}
+                className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              >
+                Confirmar
               </Button>
             </DialogFooter>
           </DialogContent>
