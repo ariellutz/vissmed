@@ -15,7 +15,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { Convenio, InsertConvenio, Appointment } from "@shared/schema";
+import type { Convenio, InsertConvenio, Appointment, TeamMember } from "@shared/schema";
 import { 
   Plus, 
   Search, 
@@ -110,6 +110,15 @@ export default function ConveniosPage() {
       const res = await fetch('/api/convenios');
       if (!res.ok) throw new Error("Failed to fetch convenios");
       return res.json();
+    },
+  });
+
+  const { data: teamMembers = [] } = useQuery<TeamMember[]>({
+    queryKey: ['team'],
+    queryFn: async () => {
+      const response = await fetch('/api/team');
+      if (!response.ok) throw new Error('Failed to fetch team');
+      return response.json();
     },
   });
 
@@ -829,37 +838,93 @@ export default function ConveniosPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm text-gray-500 mb-4">
-                    {convenioAppointments.length} atendimento{convenioAppointments.length !== 1 ? 's' : ''} encontrado{convenioAppointments.length !== 1 ? 's' : ''}
-                  </p>
-                  {convenioAppointments.map((appointment) => (
-                    <div
-                      key={appointment.id}
-                      className="p-4 bg-gray-50 rounded-xl border border-gray-200"
-                      data-testid={`card-usage-appointment-${appointment.id}`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-medium text-gray-800">{appointment.patientName}</p>
-                          <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
-                            <CalendarIcon className="w-3 h-3" />
-                            {format(parseISO(appointment.date), "dd/MM/yyyy", { locale: ptBR })}
-                            <Clock className="w-3 h-3 ml-2" />
-                            {appointment.time}
-                          </p>
+                  {(() => {
+                    const discountPct = selectedConvenio?.discountPercentage ? parseFloat(selectedConvenio.discountPercentage) : 0;
+                    let totalCovered = 0;
+                    let totalClinic = 0;
+                    
+                    const appointmentsWithValues = convenioAppointments.map((appointment) => {
+                      const doctor = teamMembers.find(m => m.name === appointment.doctor);
+                      const originalPrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                      const coveredByConvenio = originalPrice * (discountPct / 100);
+                      const paidByPatient = originalPrice - coveredByConvenio;
+                      totalCovered += coveredByConvenio;
+                      totalClinic += paidByPatient;
+                      return { ...appointment, originalPrice, coveredByConvenio, paidByPatient };
+                    });
+                    
+                    return (
+                      <>
+                        <div className="p-4 bg-[#17a2b8]/10 rounded-xl border border-[#17a2b8]/20 mb-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <p className="text-xs text-gray-500">Atendimentos</p>
+                              <p className="text-lg font-bold text-gray-800">{convenioAppointments.length}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500">Desconto do Convênio</p>
+                              <p className="text-lg font-bold text-[#17a2b8]">{discountPct}%</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500">Total coberto pelo convênio</p>
+                              <p className="text-lg font-bold text-emerald-600">
+                                R$ {totalCovered.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500">Total pago na clínica</p>
+                              <p className="text-lg font-bold text-gray-800">
+                                R$ {totalClinic.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              </p>
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm text-gray-600">{appointment.doctor}</p>
-                          <p className="text-xs text-gray-400">{appointment.type}</p>
-                        </div>
-                      </div>
-                      {appointment.convenioNumber && (
-                        <p className="text-xs text-gray-500 mt-2">
-                          Carteirinha: {appointment.convenioNumber}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                        
+                        {appointmentsWithValues.map((appointment) => (
+                          <div
+                            key={appointment.id}
+                            className="p-4 bg-gray-50 rounded-xl border border-gray-200"
+                            data-testid={`card-usage-appointment-${appointment.id}`}
+                          >
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <p className="font-medium text-gray-800">{appointment.patientName}</p>
+                                <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
+                                  <CalendarIcon className="w-3 h-3" />
+                                  {format(parseISO(appointment.date), "dd/MM/yyyy", { locale: ptBR })}
+                                  <Clock className="w-3 h-3 ml-2" />
+                                  {appointment.time}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm text-gray-600">{appointment.doctor}</p>
+                                <p className="text-xs text-gray-400">{appointment.type}</p>
+                              </div>
+                            </div>
+                            <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-sm">
+                              <div>
+                                <span className="text-gray-500">Valor original:</span>
+                                <span className="font-medium text-gray-700 ml-1">
+                                  R$ {appointment.originalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-gray-500">Coberto:</span>
+                                <span className="font-medium text-emerald-600 ml-1">
+                                  R$ {appointment.coveredByConvenio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                </span>
+                              </div>
+                            </div>
+                            {appointment.convenioNumber && (
+                              <p className="text-xs text-gray-500 mt-2">
+                                Carteirinha: {appointment.convenioNumber}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </>
+                    );
+                  })()}
                 </div>
               )}
             </div>
