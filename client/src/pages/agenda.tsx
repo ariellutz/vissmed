@@ -807,6 +807,8 @@ function NewAppointmentDialog({
   const [waitlistSelectedClient, setWaitlistSelectedClient] = useState<Client | null>(null);
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [waitlistSuccessModalOpen, setWaitlistSuccessModalOpen] = useState(false);
+  const [appointmentSuccessModalOpen, setAppointmentSuccessModalOpen] = useState(false);
+  const [createdAppointmentInfo, setCreatedAppointmentInfo] = useState<{ patientName: string; date: string; time: string; doctor: string } | null>(null);
   
   const [clientSearchQuery, setClientSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -1029,10 +1031,16 @@ function NewAppointmentDialog({
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
-      toast({ title: "Sucesso!", description: "Agendamento criado com sucesso!" });
+      setCreatedAppointmentInfo({
+        patientName: variables.patientName,
+        date: variables.date,
+        time: variables.time,
+        doctor: variables.doctor,
+      });
+      setAppointmentSuccessModalOpen(true);
       onOpenChange(false);
       setFormData({
         patientName: '',
@@ -1118,6 +1126,7 @@ function NewAppointmentDialog({
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
         <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
@@ -2394,6 +2403,110 @@ function NewAppointmentDialog({
         </form>
       </DialogContent>
     </Dialog>
+
+    {/* Success Modal with Animation */}
+    <Dialog open={appointmentSuccessModalOpen} onOpenChange={setAppointmentSuccessModalOpen}>
+      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden">
+        <div className="relative">
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
+            className="bg-gradient-to-br from-[#17a2b8] to-[#138496] p-8 flex flex-col items-center justify-center"
+          >
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.3 }}
+              className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-xl mb-4"
+            >
+              <motion.div
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.5, delay: 0.5 }}
+              >
+                <CheckCircle2 className="w-12 h-12 text-[#17a2b8]" />
+              </motion.div>
+            </motion.div>
+            <motion.h3
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="text-2xl font-bold text-white text-center"
+            >
+              Agendamento Criado!
+            </motion.h3>
+            <motion.p
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="text-white/90 text-center mt-2"
+            >
+              O horário foi reservado com sucesso
+            </motion.p>
+          </motion.div>
+          
+          {createdAppointmentInfo && (
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="p-6 bg-white"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 text-slate-600">
+                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
+                    <Users className="w-5 h-5 text-slate-500" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-400">Paciente</p>
+                    <p className="font-medium text-slate-700">{createdAppointmentInfo.patientName}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 text-slate-600">
+                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
+                    <CalendarIcon className="w-5 h-5 text-slate-500" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-400">Data e Horário</p>
+                    <p className="font-medium text-slate-700">
+                      {format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })} às {createdAppointmentInfo.time}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 text-slate-600">
+                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
+                    <Stethoscope className="w-5 h-5 text-slate-500" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-400">Profissional</p>
+                    <p className="font-medium text-slate-700">{createdAppointmentInfo.doctor}</p>
+                  </div>
+                </div>
+              </div>
+              
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.8 }}
+                className="mt-6"
+              >
+                <Button
+                  onClick={() => {
+                    setAppointmentSuccessModalOpen(false);
+                    setCreatedAppointmentInfo(null);
+                  }}
+                  className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-12 text-base font-medium"
+                >
+                  Fechar
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  </>
   );
 }
 
