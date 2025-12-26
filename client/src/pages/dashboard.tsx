@@ -1055,13 +1055,7 @@ export default function DashboardPage() {
             )}
           </motion.div>
 
-          <motion.div
-            className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 shadow-xl"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 1.1 }}
-            data-testid="card-ai-usage"
-          >
+          <div data-testid="card-ai-usage" className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
                 <Cpu className="h-5 w-5 text-cyan-400" />
@@ -1096,7 +1090,7 @@ export default function DashboardPage() {
                 </p>
               </>
             )}
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
             {isLoading ? (
