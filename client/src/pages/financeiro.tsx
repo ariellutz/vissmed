@@ -502,13 +502,13 @@ export default function FinanceiroPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-0 shadow-md" data-testid="card-receita-total">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600">Receita Total</CardTitle>
-                <TrendingUp className="h-5 w-5 text-[#17a2b8]" />
-              </CardHeader>
-              <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="flex flex-col" data-testid="card-receita-total">
+              <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-slate-600">Receita Total</span>
+                  <TrendingUp className="h-5 w-5 text-[#17a2b8]" />
+                </div>
                 {loadingSummary ? (
                   <Skeleton className="h-8 w-32" />
                 ) : (
@@ -516,15 +516,16 @@ export default function FinanceiroPage() {
                     {formatCurrency(summary?.totalRevenue || 0)}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+              <div className="h-8 bg-gradient-to-b from-slate-200/40 to-transparent rounded-b-xl mx-2 transform scale-y-[-1] opacity-30 blur-[1px]" />
+            </div>
 
-            <Card className="border-0 shadow-md" data-testid="card-repasse-medicos">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600">Repasse Médicos</CardTitle>
-                <Users className="h-5 w-5 text-[#17a2b8]" />
-              </CardHeader>
-              <CardContent>
+            <div className="flex flex-col" data-testid="card-repasse-medicos">
+              <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-slate-600">Repasse Médicos</span>
+                  <Users className="h-5 w-5 text-[#17a2b8]" />
+                </div>
                 {loadingDoctors ? (
                   <Skeleton className="h-8 w-32" />
                 ) : (
@@ -532,15 +533,16 @@ export default function FinanceiroPage() {
                     {formatCurrency(totalDoctorPayout)}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+              <div className="h-8 bg-gradient-to-b from-slate-200/40 to-transparent rounded-b-xl mx-2 transform scale-y-[-1] opacity-30 blur-[1px]" />
+            </div>
 
-            <Card className="border-0 shadow-md" data-testid="card-receita-clinica">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600">Receita Clínica</CardTitle>
-                <Building2 className="h-5 w-5 text-[#17a2b8]" />
-              </CardHeader>
-              <CardContent>
+            <div className="flex flex-col" data-testid="card-receita-clinica">
+              <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-slate-600">Receita Clínica</span>
+                  <Building2 className="h-5 w-5 text-[#17a2b8]" />
+                </div>
                 {loadingDoctors ? (
                   <Skeleton className="h-8 w-32" />
                 ) : (
@@ -548,15 +550,16 @@ export default function FinanceiroPage() {
                     {formatCurrency(totalClinicShare)}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+              <div className="h-8 bg-gradient-to-b from-[#17a2b8]/30 to-transparent rounded-b-xl mx-2 transform scale-y-[-1] opacity-30 blur-[1px]" />
+            </div>
 
-            <Card className="border-0 shadow-md" data-testid="card-ticket-medio">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600">Ticket Médio</CardTitle>
-                <Receipt className="h-5 w-5 text-[#17a2b8]" />
-              </CardHeader>
-              <CardContent>
+            <div className="flex flex-col" data-testid="card-ticket-medio">
+              <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-slate-600">Ticket Médio</span>
+                  <Receipt className="h-5 w-5 text-[#17a2b8]" />
+                </div>
                 {loadingSummary ? (
                   <Skeleton className="h-8 w-32" />
                 ) : (
@@ -564,8 +567,9 @@ export default function FinanceiroPage() {
                     {formatCurrency(summary?.averageTicket || 0)}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+              <div className="h-8 bg-gradient-to-b from-slate-200/40 to-transparent rounded-b-xl mx-2 transform scale-y-[-1] opacity-30 blur-[1px]" />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-6 py-4 px-4" data-testid="taxas-container">
