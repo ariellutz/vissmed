@@ -2406,7 +2406,7 @@ function NewAppointmentDialog({
 
     {/* Success Modal with Animation */}
     <Dialog open={appointmentSuccessModalOpen} onOpenChange={setAppointmentSuccessModalOpen}>
-      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden [&>button]:hidden">
         <div className="relative">
           <motion.div
             initial={{ scale: 0, opacity: 0 }}
