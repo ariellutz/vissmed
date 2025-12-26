@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { format, parse } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import AdminLayout from "@/components/layout/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,9 +13,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { TeamMember, InsertTeamMember, WorkSchedulePreset } from "@shared/schema";
+import type { TeamMember, InsertTeamMember, WorkSchedulePreset, DoctorBreak, InsertDoctorBreak } from "@shared/schema";
 import { 
   Plus, 
   Search, 
@@ -1204,6 +1207,290 @@ function TeamMemberDialog({
   );
 }
 
+function DoctorPauseDialog({
+  open,
+  onOpenChange,
+  member
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  member?: TeamMember;
+}) {
+  const [showForm, setShowForm] = useState(false);
+  const [pauseDate, setPauseDate] = useState<Date | undefined>(new Date());
+  const [startTime, setStartTime] = useState("12:00");
+  const [endTime, setEndTime] = useState("13:00");
+  const [reason, setReason] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: breaks = [], isLoading } = useQuery<DoctorBreak[]>({
+    queryKey: ['/api/doctor-breaks', member?.id],
+    queryFn: async () => {
+      if (!member) return [];
+      const res = await fetch(`/api/doctor-breaks?doctorId=${member.id}`);
+      if (!res.ok) throw new Error('Failed to fetch breaks');
+      return res.json();
+    },
+    enabled: !!member && open
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertDoctorBreak) => {
+      const res = await fetch('/api/doctor-breaks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to create break');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks'] });
+      toast({ title: "Pausa criada com sucesso!" });
+      resetForm();
+    },
+    onError: () => {
+      toast({ title: "Erro ao criar pausa", variant: "destructive" });
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/doctor-breaks/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete break');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks'] });
+      toast({ title: "Pausa removida!" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao remover pausa", variant: "destructive" });
+    }
+  });
+
+  const resetForm = () => {
+    setShowForm(false);
+    setPauseDate(new Date());
+    setStartTime("12:00");
+    setEndTime("13:00");
+    setReason("");
+  };
+
+  const handleCreate = () => {
+    if (!member || !pauseDate) return;
+    createMutation.mutate({
+      doctorId: member.id,
+      doctorName: member.name,
+      date: format(pauseDate, 'yyyy-MM-dd'),
+      startTime,
+      endTime,
+      reason: reason || null,
+      isActive: true
+    });
+  };
+
+  const formatTimeInput = (value: string) => {
+    const digits = value.replace(/\D/g, '');
+    if (digits.length <= 2) return digits;
+    return `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
+  };
+
+  React.useEffect(() => {
+    if (!open) resetForm();
+  }, [open]);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[500px] rounded-3xl [&>button]:hidden max-h-[90vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Coffee className="h-5 w-5 text-amber-500" />
+            Pausas Programadas
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="flex-1 min-h-0 overflow-y-auto py-4">
+          <div className="flex items-center gap-3 mb-4 pb-4 border-b">
+            <div 
+              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold overflow-hidden"
+              style={{ backgroundColor: member?.color || '#17a2b8' }}
+            >
+              {member?.avatar ? (
+                <img src={member.avatar} alt={member?.name} className="w-full h-full object-cover" />
+              ) : (
+                member?.name?.split(' ').slice(0, 2).map(n => n[0]).join('')
+              )}
+            </div>
+            <div className="flex-1">
+              <div className="font-semibold text-slate-900">{member?.name}</div>
+              <div className="text-xs text-slate-500">{member?.specialties?.join(', ')}</div>
+            </div>
+            {!showForm && (
+              <Button
+                onClick={() => setShowForm(true)}
+                size="sm"
+                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                data-testid="button-add-pause"
+              >
+                <Plus className="h-4 w-4 mr-1" />
+                Nova Pausa
+              </Button>
+            )}
+          </div>
+
+          {showForm && (
+            <div className="bg-slate-50 rounded-xl p-4 mb-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium text-slate-900">Nova Pausa</h4>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={resetForm}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">Data</Label>
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal rounded-full h-10"
+                        data-testid="button-select-date"
+                      >
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {pauseDate ? format(pauseDate, 'dd/MM/yyyy', { locale: ptBR }) : 'Selecionar data'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={pauseDate}
+                        onSelect={(date) => {
+                          setPauseDate(date);
+                          setCalendarOpen(false);
+                        }}
+                        locale={ptBR}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs text-slate-500 mb-1.5 block">Início</Label>
+                    <Input
+                      type="text"
+                      value={startTime}
+                      onChange={(e) => setStartTime(formatTimeInput(e.target.value))}
+                      placeholder="12:00"
+                      className="rounded-full h-10"
+                      maxLength={5}
+                      data-testid="input-start-time"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500 mb-1.5 block">Fim</Label>
+                    <Input
+                      type="text"
+                      value={endTime}
+                      onChange={(e) => setEndTime(formatTimeInput(e.target.value))}
+                      placeholder="13:00"
+                      className="rounded-full h-10"
+                      maxLength={5}
+                      data-testid="input-end-time"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">Motivo (opcional)</Label>
+                  <Input
+                    type="text"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Ex: Almoço, Reunião, Férias..."
+                    className="rounded-full h-10"
+                    data-testid="input-reason"
+                  />
+                </div>
+
+                <Button
+                  onClick={handleCreate}
+                  disabled={createMutation.isPending || !pauseDate}
+                  className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  data-testid="button-save-pause"
+                >
+                  {createMutation.isPending ? 'Salvando...' : 'Salvar Pausa'}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <h4 className="text-sm font-medium text-slate-700 mb-3">Pausas agendadas</h4>
+            {isLoading ? (
+              <div className="text-center py-4 text-slate-400 text-sm">Carregando...</div>
+            ) : breaks.length === 0 ? (
+              <div className="text-center py-8 text-slate-400">
+                <Coffee className="h-10 w-10 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Nenhuma pausa programada</p>
+              </div>
+            ) : (
+              breaks.map((b) => (
+                <div
+                  key={b.id}
+                  className="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl"
+                  data-testid={`pause-item-${b.id}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
+                      <Coffee className="h-5 w-5 text-amber-500" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-slate-900 text-sm">
+                        {format(parse(b.date, 'yyyy-MM-dd', new Date()), 'dd/MM/yyyy', { locale: ptBR })}
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        {b.startTime} - {b.endTime}
+                        {b.reason && <span className="ml-2 text-slate-400">• {b.reason}</span>}
+                      </div>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50"
+                    onClick={() => deleteMutation.mutate(b.id)}
+                    disabled={deleteMutation.isPending}
+                    data-testid={`button-delete-pause-${b.id}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+          <DialogClose asChild>
+            <Button variant="outline" className="flex-1 rounded-full">Fechar</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function DeleteConfirmDialog({
   open,
   onOpenChange,
@@ -1577,50 +1864,14 @@ export default function EquipePage() {
         isPending={deleteMutation.isPending}
       />
 
-      <Dialog 
-        open={pauseDialogOpen} 
+      <DoctorPauseDialog
+        open={pauseDialogOpen}
         onOpenChange={(open) => {
           setPauseDialogOpen(open);
           if (!open) setPausingMember(undefined);
         }}
-      >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Coffee className="h-5 w-5 text-amber-500" />
-              Pausas Programadas
-            </DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <div className="flex items-center gap-3 mb-4 pb-4 border-b">
-              <div 
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold overflow-hidden"
-                style={{ backgroundColor: pausingMember?.color || '#17a2b8' }}
-              >
-                {pausingMember?.avatar ? (
-                  <img src={pausingMember.avatar} alt={pausingMember?.name} className="w-full h-full object-cover" />
-                ) : (
-                  pausingMember?.name?.split(' ').slice(0, 2).map(n => n[0]).join('')
-                )}
-              </div>
-              <div>
-                <div className="font-semibold text-slate-900">{pausingMember?.name}</div>
-                <div className="text-xs text-slate-500">{pausingMember?.specialties?.join(', ')}</div>
-              </div>
-            </div>
-            <div className="text-center py-8 text-slate-500">
-              <Coffee className="h-12 w-12 mx-auto mb-3 text-slate-300" />
-              <p className="text-sm">Funcionalidade de pausas programadas</p>
-              <p className="text-xs text-slate-400 mt-1">Em breve você poderá gerenciar pausas e intervalos</p>
-            </div>
-          </div>
-          <DialogFooter className="flex gap-3 sm:flex-row">
-            <DialogClose asChild>
-              <Button variant="outline" className="flex-1 rounded-full">Fechar</Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        member={pausingMember}
+      />
     </AdminLayout>
   );
 }
