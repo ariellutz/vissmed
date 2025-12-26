@@ -1886,7 +1886,7 @@ export default function Pacientes() {
                 <Button 
                   variant="outline"
                   onClick={() => setDetailOpen(false)}
-                  className="w-full border-slate-300 hover:bg-slate-50 text-slate-700 rounded-full h-11"
+                  className="w-full border-2 border-slate-400 hover:bg-slate-100 hover:border-slate-500 text-slate-700 rounded-full h-11"
                 >
                   Fechar
                 </Button>
