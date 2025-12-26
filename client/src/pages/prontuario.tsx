@@ -3648,10 +3648,19 @@ export default function ProntuarioPage() {
   // Funções para lidar com conflitos
   const handleCancelConflictingAppointment = async (appointmentId: string) => {
     try {
+      // Encontrar a consulta para pegar as notas existentes
+      const apt = conflictingAppointments.find(a => a.id === appointmentId);
+      const breakDoctor = doctors.find(d => d.id === selectedBreakDoctor);
+      const breakInfo = `[Cancelado devido a pausa do ${breakDoctor?.name || 'médico'} em ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}]`;
+      const updatedNotes = apt?.notes ? `${apt.notes}\n${breakInfo}` : breakInfo;
+      
       const res = await fetch(`/api/appointments/${appointmentId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: 'cancelled' }),
+        body: JSON.stringify({ 
+          status: 'cancelled',
+          notes: updatedNotes
+        }),
       });
       if (!res.ok) throw new Error("Failed to cancel");
       
@@ -3689,11 +3698,18 @@ export default function ProntuarioPage() {
       });
       if (!res.ok) throw new Error("Failed to add to waitlist");
       
-      // Cancelar a consulta original
+      // Cancelar a consulta original e adicionar nota
+      const breakDoctor = doctors.find(d => d.id === selectedBreakDoctor);
+      const breakInfo = `[Movido para lista de espera devido a pausa do ${breakDoctor?.name || 'médico'} em ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}]`;
+      const updatedNotes = appointment.notes ? `${appointment.notes}\n${breakInfo}` : breakInfo;
+      
       await fetch(`/api/appointments/${appointment.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: 'cancelled' }),
+        body: JSON.stringify({ 
+          status: 'cancelled',
+          notes: updatedNotes
+        }),
       });
       
       // Remover da lista de conflitos
