@@ -508,7 +508,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 {client.convenioId && (
                   <div className="text-slate-600">
-                    <span className="text-slate-400">Convênio:</span> {client.convenioId}
+                    <span className="text-slate-400">Convênio:</span> {convenios.find(c => c.id === client.convenioId)?.name || 'Não encontrado'}
                   </div>
                 )}
                 {client.convenioNumber && (
@@ -518,7 +518,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 )}
                 {client.preferredDoctorId && (
                   <div className="text-slate-600 col-span-2">
-                    <span className="text-slate-400">Médico Preferido:</span> {client.preferredDoctorId}
+                    <span className="text-slate-400">Médico Preferido:</span> {teamMembers.find(m => m.id === client.preferredDoctorId)?.name || 'Não encontrado'}
                   </div>
                 )}
               </div>
