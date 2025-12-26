@@ -368,11 +368,20 @@ export class DatabaseStorage implements IStorage {
     if (endDate) {
       conditions.push(lte(appointments.date, endDate));
     }
-    return await db
-      .select()
+    const results = await db
+      .select({
+        appointment: appointments,
+        clientConvenioNumber: clients.convenioNumber,
+      })
       .from(appointments)
+      .leftJoin(clients, eq(appointments.clientId, clients.id))
       .where(and(...conditions))
       .orderBy(desc(appointments.date), desc(appointments.time));
+    
+    return results.map(r => ({
+      ...r.appointment,
+      convenioNumber: r.appointment.convenioNumber || r.clientConvenioNumber || null,
+    }));
   }
 
   // Waiting List methods
