@@ -2130,6 +2130,21 @@ function AttendanceTab({
     retry: false,
   });
 
+  const updateStartedAtMutation = useMutation({
+    mutationFn: async ({ id, startedAt }: { id: string; startedAt: Date }) => {
+      const res = await fetch(`/api/attendance-records/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ startedAt }),
+      });
+      if (!res.ok) throw new Error('Failed to update startedAt');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/attendance-records", appointment.id] });
+    },
+  });
+
   React.useEffect(() => {
     if (existingRecord) {
       onAttendanceIdChange(existingRecord.id);
@@ -2150,8 +2165,12 @@ function AttendanceTab({
         returnDate: existingRecord.returnDate || "",
         observations: existingRecord.observations || "",
       });
+      
+      if (isInProgress && existingRecord.id && !existingRecord.startedAt) {
+        updateStartedAtMutation.mutate({ id: existingRecord.id, startedAt: new Date() });
+      }
     }
-  }, [existingRecord, onAttendanceIdChange, onFormDataChange]);
+  }, [existingRecord, onAttendanceIdChange, onFormDataChange, isInProgress]);
 
   // Calculate patient age from birthDate
   const patientAge = useMemo(() => {
