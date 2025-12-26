@@ -1697,6 +1697,8 @@ function AttendanceTab({
   onApplyAISuggestions,
   isEditable = true,
   activeSubMenu = 'vitais',
+  onDurationChange,
+  startedAt,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1708,10 +1710,51 @@ function AttendanceTab({
   onApplyAISuggestions?: (data: Partial<AttendanceFormData>) => Promise<void>;
   isEditable?: boolean;
   activeSubMenu?: string;
+  onDurationChange?: (duration: number) => void;
+  startedAt?: string | null;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  const [attendanceTimer, setAttendanceTimer] = useState(0);
+  const attendanceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const isInProgress = appointment.status === 'in-progress';
+  const isCompleted = appointment.status === 'completed';
+  
+  useEffect(() => {
+    if (isInProgress && startedAt) {
+      const startTime = new Date(startedAt).getTime();
+      const updateTimer = () => {
+        const now = Date.now();
+        const elapsed = Math.floor((now - startTime) / 1000);
+        setAttendanceTimer(elapsed);
+        if (onDurationChange) {
+          onDurationChange(elapsed);
+        }
+      };
+      
+      updateTimer();
+      attendanceTimerRef.current = setInterval(updateTimer, 1000);
+      
+      return () => {
+        if (attendanceTimerRef.current) {
+          clearInterval(attendanceTimerRef.current);
+        }
+      };
+    }
+  }, [isInProgress, startedAt, onDurationChange]);
+  
+  const formatAttendanceTime = (seconds: number): string => {
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hours > 0) {
+      return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
   
   const [returnModalOpen, setReturnModalOpen] = useState(false);
   const [returnDate, setReturnDate] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
@@ -2110,9 +2153,6 @@ function AttendanceTab({
     }
   }, [existingRecord, onAttendanceIdChange, onFormDataChange]);
 
-  const isInProgress = appointment.status === 'in-progress';
-  const isCompleted = appointment.status === 'completed';
-
   // Calculate patient age from birthDate
   const patientAge = useMemo(() => {
     if (!client?.birthDate) return null;
@@ -2414,7 +2454,14 @@ function AttendanceTab({
           {isCompleted ? (
             <span className="text-sm font-medium text-emerald-600">Finalizado</span>
           ) : isInProgress ? (
-            <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
+              {attendanceTimer > 0 && (
+                <span className="font-mono text-sm font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">
+                  {formatAttendanceTime(attendanceTimer)}
+                </span>
+              )}
+            </div>
           ) : (
             <span className="text-sm font-medium text-slate-500">Aguardando</span>
           )}
@@ -3557,6 +3604,7 @@ export default function ProntuarioPage() {
   const [selectedDoctor, setSelectedDoctor] = useState<string>("all");
   const [attendanceFormData, setAttendanceFormData] = useState<AttendanceFormData>(initialAttendanceForm);
   const [attendanceId, setAttendanceId] = useState<string | null>(null);
+  const [attendanceDuration, setAttendanceDuration] = useState<number>(0);
   const [saveButtonState, setSaveButtonState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [hasSavedProgress, setHasSavedProgress] = useState(false);
   const [showFinishAnimation, setShowFinishAnimation] = useState(false);
@@ -4078,7 +4126,7 @@ export default function ProntuarioPage() {
     createRecordMutation.mutate({
       ...getRecordData(),
       status: 'in-progress',
-      startTime: new Date().toISOString(),
+      startedAt: new Date(),
     });
   };
 
@@ -4104,7 +4152,7 @@ export default function ProntuarioPage() {
       createRecordMutation.mutate({
         ...getRecordData(),
         status: 'in-progress',
-        startTime: new Date().toISOString(),
+        startedAt: new Date(),
       }, { onSuccess: onSaveSuccess });
     }
   };
@@ -4310,7 +4358,8 @@ export default function ProntuarioPage() {
     const recordData = {
       ...getRecordData(),
       status: 'completed',
-      endTime: new Date().toISOString(),
+      finishedAt: new Date(),
+      attendanceDuration: attendanceDuration,
     };
     
     const onFinishSuccess = async () => {
@@ -4359,7 +4408,7 @@ export default function ProntuarioPage() {
     } else {
       createRecordMutation.mutate({
         ...recordData,
-        startTime: new Date().toISOString(),
+        startedAt: new Date(),
       }, { onSuccess: onFinishSuccess });
     }
   };
@@ -4956,6 +5005,8 @@ export default function ProntuarioPage() {
                       teamMembers={teamMembers}
                       isEditable={selectedAppointment.status === 'in-progress'}
                       activeSubMenu={prontuarioSubMenu}
+                      startedAt={existingRecord?.startedAt || null}
+                      onDurationChange={setAttendanceDuration}
                     />
                   )}
                 </TabsContent>

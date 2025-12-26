@@ -316,6 +316,7 @@ export const attendanceRecords = pgTable("attendance_records", {
   // Timing
   startedAt: timestamp("started_at"),
   finishedAt: timestamp("finished_at"),
+  attendanceDuration: integer("attendance_duration"),
   
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at"),
