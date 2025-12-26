@@ -377,7 +377,7 @@ export default function FinanceiroPage() {
                 <h1 className="text-2xl font-bold text-slate-900" data-testid="text-page-title">
                   Financeiro
                 </h1>
-                <p className="text-sm text-slate-500">
+                <p className="text-slate-500 text-[12px]">
                   {formatDateBR(startDate)} - {formatDateBR(endDate)}
                 </p>
               </div>
