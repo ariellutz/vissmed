@@ -825,7 +825,7 @@ export default function ConveniosPage() {
             </div>
           </div>
 
-          <ScrollArea className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto">
             <div className="p-6">
               {loadingAppointments ? (
                 <div className="flex items-center justify-center py-10">
@@ -928,7 +928,7 @@ export default function ConveniosPage() {
                 </div>
               )}
             </div>
-          </ScrollArea>
+          </div>
 
           <DialogFooter className="p-6 pt-4 border-t border-gray-200 shrink-0 flex gap-3 sm:flex-row">
             <Button
