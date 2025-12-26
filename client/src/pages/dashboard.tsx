@@ -78,14 +78,16 @@ function DottedCircleProgress({
   const radius = (size - 20) / 2;
   const center = size / 2;
   const filledDots = Math.round((value / 100) * numDots);
+  const animationDuration = 3;
   
   const dots = Array.from({ length: numDots }, (_, i) => {
     const angle = (i / numDots) * 2 * Math.PI - Math.PI / 2;
     const x = center + radius * Math.cos(angle);
     const y = center + radius * Math.sin(angle);
     const isFilled = i < filledDots;
+    const dotDelay = filledDots > 0 ? (animationDuration / filledDots) * i : 0;
     
-    return { x, y, isFilled, index: i };
+    return { x, y, isFilled, index: i, dotDelay };
   });
 
   return (
@@ -98,16 +100,14 @@ function DottedCircleProgress({
               cx={dot.x}
               cy={dot.y}
               r={4}
-              fill={animate && dot.isFilled ? color : "rgba(255,255,255,0.15)"}
-              initial={{ opacity: 0, scale: 0 }}
+              initial={{ opacity: 0.3, fill: "rgba(255,255,255,0.15)" }}
               animate={animate ? { 
                 opacity: 1, 
-                scale: 1,
                 fill: dot.isFilled ? color : "rgba(255,255,255,0.15)"
-              } : { opacity: 1, scale: 1 }}
+              } : { opacity: 0.3, fill: "rgba(255,255,255,0.15)" }}
               transition={{ 
-                duration: 0.5, 
-                delay: animate && dot.isFilled ? delay + dot.index * 0.08 : 0,
+                duration: 0.3, 
+                delay: animate && dot.isFilled ? delay + dot.dotDelay : 0,
                 ease: "easeOut" 
               }}
             />
@@ -115,7 +115,7 @@ function DottedCircleProgress({
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
           <span className="text-3xl font-bold text-white">
-            <AnimatedNumber value={value} duration={3} delay={animate ? delay + 2 : 0} animate={animate} />
+            <AnimatedNumber value={value} duration={animationDuration} delay={animate ? delay : 0} animate={animate} />
           </span>
         </div>
       </div>
