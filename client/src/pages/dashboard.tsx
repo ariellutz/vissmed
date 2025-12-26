@@ -270,6 +270,137 @@ function DNAHelix() {
   );
 }
 
+interface PieChartProps {
+  data: Array<{ name: string; value: number }>;
+  colors: string[];
+}
+
+function AnimatedPieChart({ data, colors }: PieChartProps) {
+  const size = 180;
+  const strokeWidth = 35;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const center = size / 2;
+  
+  const total = data.reduce((sum, item) => sum + item.value, 0);
+  
+  let currentAngle = -90;
+  const segments = data.map((item, index) => {
+    const percentage = total > 0 ? (item.value / total) * 100 : 0;
+    const angle = (percentage / 100) * 360;
+    const startAngle = currentAngle;
+    currentAngle += angle;
+    
+    return {
+      ...item,
+      percentage,
+      angle,
+      startAngle,
+      color: colors[index % colors.length],
+      offset: circumference - (percentage / 100) * circumference,
+    };
+  });
+
+  return (
+    <div className="flex items-center gap-6">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="transform -rotate-90">
+          <defs>
+            <filter id="pie-glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            {colors.map((color, i) => (
+              <linearGradient key={i} id={`pie-gradient-${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor={color} stopOpacity={1} />
+                <stop offset="100%" stopColor={color} stopOpacity={0.7} />
+              </linearGradient>
+            ))}
+          </defs>
+          
+          <circle
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke="rgba(255,255,255,0.05)"
+            strokeWidth={strokeWidth}
+            fill="none"
+          />
+          
+          {segments.map((segment, index) => {
+            const rotation = segment.startAngle + 90;
+            return (
+              <motion.circle
+                key={segment.name}
+                cx={center}
+                cy={center}
+                r={radius}
+                stroke={`url(#pie-gradient-${index})`}
+                strokeWidth={strokeWidth}
+                fill="none"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                filter="url(#pie-glow)"
+                style={{
+                  transformOrigin: `${center}px ${center}px`,
+                  transform: `rotate(${rotation}deg)`,
+                }}
+                initial={{ strokeDashoffset: circumference }}
+                animate={{ strokeDashoffset: segment.offset }}
+                transition={{ 
+                  duration: 1.2, 
+                  delay: 0.5 + index * 0.15,
+                  ease: "easeOut" 
+                }}
+              />
+            );
+          })}
+        </svg>
+        
+        <motion.div 
+          className="absolute inset-0 flex flex-col items-center justify-center"
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 1.2 }}
+        >
+          <span className="text-2xl font-bold text-white">{total}</span>
+          <span className="text-xs text-slate-400">Total</span>
+        </motion.div>
+      </div>
+      
+      <div className="flex-1 space-y-2">
+        {segments.map((segment, index) => (
+          <motion.div
+            key={segment.name}
+            className="flex items-center gap-2"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, delay: 0.8 + index * 0.1 }}
+          >
+            <div 
+              className="w-3 h-3 rounded-full shadow-lg"
+              style={{ 
+                backgroundColor: segment.color,
+                boxShadow: `0 0 8px ${segment.color}50`
+              }}
+            />
+            <div className="flex-1 flex items-center justify-between">
+              <span className="text-xs text-slate-300 truncate max-w-[100px]">{segment.name}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-white">{segment.value}</span>
+                <span className="text-xs text-slate-500">({segment.percentage.toFixed(0)}%)</span>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface StatCardProps {
   title: string;
   value: string | number;
@@ -418,45 +549,27 @@ export default function DashboardPage() {
               transition={{ duration: 0.5, delay: 0.5 }}
               data-testid="card-top-specialties"
             >
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
                 <Stethoscope className="h-5 w-5 text-cyan-400" />
                 Top Especialidades
               </h3>
               
               {isLoading ? (
-                <div className="space-y-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-8 w-full rounded bg-white/10" />
-                  ))}
+                <div className="flex items-center gap-6">
+                  <Skeleton className="w-[180px] h-[180px] rounded-full bg-white/10" />
+                  <div className="flex-1 space-y-3">
+                    {[...Array(5)].map((_, i) => (
+                      <Skeleton key={i} className="h-6 w-full rounded bg-white/10" />
+                    ))}
+                  </div>
                 </div>
+              ) : stats?.topSpecialties && stats.topSpecialties.length > 0 ? (
+                <AnimatedPieChart
+                  data={stats.topSpecialties.slice(0, 5).map(s => ({ name: s.specialty, value: s.count }))}
+                  colors={["#ec4899", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6"]}
+                />
               ) : (
-                <div className="space-y-3">
-                  {stats?.topSpecialties.slice(0, 5).map((specialty, index) => {
-                    const maxCount = stats.topSpecialties[0]?.count || 1;
-                    const percentage = (specialty.count / maxCount) * 100;
-                    const colors = ["#ec4899", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6"];
-                    return (
-                      <div key={specialty.specialty} data-testid={`specialty-${index}`}>
-                        <div className="flex justify-between text-sm mb-1">
-                          <span className="text-slate-300">{specialty.specialty}</span>
-                          <span className="text-cyan-200 font-medium">{formatNumber(specialty.count)}</span>
-                        </div>
-                        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                          <motion.div
-                            className="h-full rounded-full"
-                            style={{ backgroundColor: colors[index % colors.length] }}
-                            initial={{ width: 0 }}
-                            animate={{ width: `${percentage}%` }}
-                            transition={{ duration: 0.8, delay: 0.6 + index * 0.1, ease: "easeOut" }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {(!stats?.topSpecialties || stats.topSpecialties.length === 0) && (
-                    <p className="text-slate-400 text-sm">Nenhuma especialidade registrada</p>
-                  )}
-                </div>
+                <p className="text-slate-400 text-sm text-center py-8">Nenhuma especialidade registrada</p>
               )}
             </motion.div>
           </div>
