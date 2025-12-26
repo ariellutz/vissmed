@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Activity
 } from "lucide-react";
+import dashboardBg from "@assets/45337653_9129518_1766765767034.jpg";
 
 interface DashboardStats {
   appointments: {
@@ -581,8 +582,17 @@ export default function DashboardPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen relative overflow-hidden" style={{ backgroundImage: "url('/attached_assets/45337653_9129518_1766765767034.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed" }}>
-        <div className="absolute inset-0 bg-[#0a192f]/70 pointer-events-none" />
+      <div className="min-h-screen relative overflow-hidden">
+        <div 
+          className="absolute inset-0 z-0"
+          style={{ 
+            backgroundImage: `url(${dashboardBg})`, 
+            backgroundSize: "cover", 
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat"
+          }}
+        />
+        <div className="absolute inset-0 bg-[#0a192f]/30 z-0" />
 
         <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
           <motion.div 
