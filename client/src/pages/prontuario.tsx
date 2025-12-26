@@ -4744,7 +4744,7 @@ export default function ProntuarioPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-slate-300 shrink-0">
               <DialogTitle>
                 <div className="flex flex-col gap-1">
                   <div className="flex items-baseline gap-2">
