@@ -635,7 +635,10 @@ export default function Pacientes() {
                   const preferredDoc = getPreferredDoctor(client.preferredDoctorId);
                   const convenio = getConvenio(client.convenioId);
                   const statusInfo = STATUS_OPTIONS.find(s => s.value === client.status);
-                  const clientApts = appointments.filter(a => a.clientId === client.id);
+                  const clientApts = appointments.filter(a => 
+                    a.clientId === client.id || 
+                    a.patientName.toLowerCase() === client.fullName.toLowerCase()
+                  );
                   const aptCount = clientApts.length;
                   const completedApts = clientApts
                     .filter(a => ['completed', 'in-progress', 'checkin'].includes(a.status))
