@@ -2576,12 +2576,11 @@ export default function AgendaPage() {
 
   const formattedDate = format(date, 'yyyy-MM-dd');
   
-  // Rolling 7-day view: First column is always TODAY
-  // Days rotate so today is always first, tomorrow second, etc.
-  // Appointments follow the rotation - Monday appointments appear in the Monday column
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  // Week view: Show 7 days starting from the selected date
+  // Navigation changes the starting date of the week
+  const selectedDate = new Date(date);
+  selectedDate.setHours(0, 0, 0, 0);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(selectedDate, i));
   const weekStart = weekDays[0];
   const weekEnd = weekDays[6];
 
