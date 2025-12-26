@@ -569,14 +569,14 @@ export default function FinanceiroPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="border-0 shadow-md bg-emerald-50" data-testid="card-taxa-conclusao">
+            <Card className="border-0 shadow-md" data-testid="card-taxa-conclusao">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-emerald-700">Taxa de Conclusão</CardTitle>
                 <CheckCircle className="h-5 w-5 text-emerald-600" />
               </CardHeader>
               <CardContent>
                 {loadingSummary ? (
-                  <Skeleton className="h-8 w-24 bg-emerald-100" />
+                  <Skeleton className="h-8 w-24" />
                 ) : (
                   <div className="text-2xl font-bold text-emerald-700" data-testid="text-taxa-conclusao">
                     {formatPercent(summary?.completionRate || 0)}
@@ -585,14 +585,14 @@ export default function FinanceiroPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-0 shadow-md bg-red-50" data-testid="card-taxa-cancelamento">
+            <Card className="border-0 shadow-md" data-testid="card-taxa-cancelamento">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-red-700">Taxa de Cancelamento</CardTitle>
                 <XCircle className="h-5 w-5 text-red-600" />
               </CardHeader>
               <CardContent>
                 {loadingSummary ? (
-                  <Skeleton className="h-8 w-24 bg-red-100" />
+                  <Skeleton className="h-8 w-24" />
                 ) : (
                   <div className="text-2xl font-bold text-red-700" data-testid="text-taxa-cancelamento">
                     {formatPercent(summary?.cancellationRate || 0)}
@@ -601,14 +601,14 @@ export default function FinanceiroPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-0 shadow-md bg-amber-50" data-testid="card-taxa-noshow">
+            <Card className="border-0 shadow-md" data-testid="card-taxa-noshow">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-amber-700">Taxa de No-Show</CardTitle>
                 <AlertCircle className="h-5 w-5 text-amber-600" />
               </CardHeader>
               <CardContent>
                 {loadingSummary ? (
-                  <Skeleton className="h-8 w-24 bg-amber-100" />
+                  <Skeleton className="h-8 w-24" />
                 ) : (
                   <div className="text-2xl font-bold text-amber-700" data-testid="text-taxa-noshow">
                     {formatPercent(summary?.noShowRate || 0)}
