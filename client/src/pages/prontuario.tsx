@@ -4837,9 +4837,6 @@ export default function ProntuarioPage() {
                 <AlertCircle className="h-5 w-5" />
                 Consultas Conflitantes
               </DialogTitle>
-              <DialogDescription>
-                As seguintes consultas conflitam com a pausa programada. Escolha o que fazer com cada uma:
-              </DialogDescription>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-3 py-4">
               {conflictingAppointments.map((apt) => (
