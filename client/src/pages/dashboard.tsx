@@ -266,10 +266,6 @@ function DNAHelix() {
           }}
         />
       </svg>
-      
-      <div className="absolute bottom-0 left-0 right-0 text-center">
-        <p className="text-xs text-cyan-400 uppercase tracking-widest font-semibold">Medicina de Precisão</p>
-      </div>
     </div>
   );
 }
