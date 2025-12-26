@@ -834,7 +834,11 @@ export async function registerRoutes(
   // POST /api/attendance-records - Create attendance record
   app.post("/api/attendance-records", async (req, res) => {
     try {
-      const validatedData = insertAttendanceRecordSchema.parse(req.body);
+      const createSchema = insertAttendanceRecordSchema.extend({
+        startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
+        finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
+      });
+      const validatedData = createSchema.parse(req.body);
       const record = await storage.createAttendanceRecord(validatedData);
       emitUpdate('attendance:created');
       res.status(201).json(record);
