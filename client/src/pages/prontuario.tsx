@@ -1994,7 +1994,7 @@ function AttendanceTab({
   const [atestadoCID, setAtestadoCID] = useState<string>('');
   const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   
-  const generateAtestadoPDF = () => {
+  const generateAtestadoPDF = async () => {
     if (!client) {
       toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
       return;
@@ -2079,8 +2079,35 @@ function AttendanceTab({
     doc.setFont("helvetica", "italic");
     doc.text("Este atestado é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
     
-    doc.save(`atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`);
-    toast({ title: "Sucesso", description: "Atestado PDF gerado com sucesso!" });
+    const fileName = `atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+    doc.save(fileName);
+    
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    
+    try {
+      await fetch("/api/medical-documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clientId: client.id,
+          appointmentId: appointment.id,
+          name: `Atestado Médico - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`,
+          type: "atestado",
+          description: `Atestado de ${days} dia${days > 1 ? 's' : ''} a partir de ${startDate}${atestadoCID ? ` - CID: ${atestadoCID}` : ''}`,
+          fileName,
+          mimeType: "application/pdf",
+          fileData: pdfBase64,
+          doctorId: user?.id,
+          doctorName: appointment.doctor,
+          documentDate: format(new Date(), "yyyy-MM-dd"),
+        }),
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
+    } catch (saveError) {
+      console.error('Erro ao salvar atestado nos documentos:', saveError);
+    }
+    
+    toast({ title: "Sucesso", description: "Atestado PDF gerado e salvo nos documentos!" });
     } catch (error) {
       console.error('Erro ao gerar atestado PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
