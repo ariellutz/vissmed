@@ -1804,14 +1804,6 @@ function AttendanceTab({
   const processAudioWithAI = async (blob: Blob, duration: number) => {
     setIsProcessingAI(true);
     try {
-      // Use one recording credit
-      const creditResponse = await fetch('/api/recording-credits/use', { method: 'POST' });
-      if (!creditResponse.ok) {
-        const error = await creditResponse.json();
-        throw new Error(error.error || 'Sem créditos disponíveis');
-      }
-      refetchCredits();
-      
       const formData = new FormData();
       formData.append('audio', blob, 'recording.webm');
       if (appointment.clientId) {
@@ -1826,16 +1818,24 @@ function AttendanceTab({
       });
       
       if (!response.ok) {
-        throw new Error('Falha ao processar áudio');
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Falha ao processar áudio');
       }
       
       const result: ConsultationRecording = await response.json();
+      
+      // Use one recording credit only after successful transcription
+      const creditResponse = await fetch('/api/recording-credits/use', { method: 'POST' });
+      if (creditResponse.ok) {
+        refetchCredits();
+      }
+      
       setTranscriptionText(result.transcription || '');
       setAiResults(result);
       toast({ title: "Sucesso", description: "Transcrição e análise concluídas!" });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error processing audio:', error);
-      toast({ variant: "destructive", title: "Erro", description: "Falha ao processar o áudio." });
+      toast({ variant: "destructive", title: "Erro", description: error.message || "Falha ao processar o áudio." });
     } finally {
       setIsProcessingAI(false);
     }
