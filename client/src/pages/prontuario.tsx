@@ -3666,16 +3666,24 @@ export default function ProntuarioPage() {
 
   const handleMoveToWaitlist = async (appointment: Appointment) => {
     try {
+      // Encontrar o médico para pegar o ID
+      const doctor = doctors.find(d => d.name === appointment.doctor);
+      if (!doctor) {
+        toast({ title: "Médico não encontrado", variant: "destructive" });
+        return;
+      }
+      
       // Criar entrada na lista de espera
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patientName: appointment.patientName,
-          patientPhone: appointment.patientPhone || '',
-          doctor: appointment.doctor,
+          contactPhone: appointment.patientPhone || '(00) 00000-0000',
+          doctorId: doctor.id,
+          doctorName: doctor.name,
           specialty: appointment.specialty,
-          urgency: 'normal',
+          acceptAnyDoctor: false,
           notes: `Movido da consulta ${format(parseISO(appointment.date), 'dd/MM/yyyy')} às ${appointment.time} devido a pausa do médico`,
         }),
       });
