@@ -367,6 +367,33 @@ export async function registerRoutes(
     }
   });
 
+  // GET /api/convenios/:id/usage-count - Get usage count for a convenio
+  app.get("/api/convenios/:id/usage-count", async (req, res) => {
+    try {
+      const count = await storage.getConvenioUsageCount(req.params.id);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching convenio usage count:", error);
+      res.status(500).json({ error: "Failed to fetch usage count" });
+    }
+  });
+
+  // GET /api/convenios/:id/appointments - Get appointments for a convenio with optional date range
+  app.get("/api/convenios/:id/appointments", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      const appointments = await storage.getConvenioAppointments(
+        req.params.id,
+        startDate as string | undefined,
+        endDate as string | undefined
+      );
+      res.json(appointments);
+    } catch (error) {
+      console.error("Error fetching convenio appointments:", error);
+      res.status(500).json({ error: "Failed to fetch appointments" });
+    }
+  });
+
   // POST /api/convenios - Create new convenio
   app.post("/api/convenios", async (req, res) => {
     try {

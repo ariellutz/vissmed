@@ -88,6 +88,8 @@ export interface IStorage {
   createConvenio(convenio: InsertConvenio): Promise<Convenio>;
   updateConvenio(id: string, convenio: Partial<InsertConvenio>): Promise<Convenio | undefined>;
   deleteConvenio(id: string): Promise<boolean>;
+  getConvenioUsageCount(convenioId: string): Promise<number>;
+  getConvenioAppointments(convenioId: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
 
   // Waiting List methods
   getWaitingList(doctorId?: string): Promise<WaitingList[]>;
@@ -348,6 +350,29 @@ export class DatabaseStorage implements IStorage {
   async deleteConvenio(id: string): Promise<boolean> {
     const result = await db.delete(convenios).where(eq(convenios.id, id)).returning();
     return result.length > 0;
+  }
+
+  async getConvenioUsageCount(convenioId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(appointments)
+      .where(eq(appointments.convenioId, convenioId));
+    return Number(result[0]?.count || 0);
+  }
+
+  async getConvenioAppointments(convenioId: string, startDate?: string, endDate?: string): Promise<Appointment[]> {
+    const conditions = [eq(appointments.convenioId, convenioId)];
+    if (startDate) {
+      conditions.push(gte(appointments.date, startDate));
+    }
+    if (endDate) {
+      conditions.push(lte(appointments.date, endDate));
+    }
+    return await db
+      .select()
+      .from(appointments)
+      .where(and(...conditions))
+      .orderBy(desc(appointments.date), desc(appointments.time));
   }
 
   // Waiting List methods

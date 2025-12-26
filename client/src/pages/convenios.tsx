@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { format, startOfMonth, endOfMonth, subMonths, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import AdminLayout from "@/components/layout/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,10 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { Convenio, InsertConvenio } from "@shared/schema";
+import type { Convenio, InsertConvenio, Appointment } from "@shared/schema";
 import { 
   Plus, 
   Search, 
@@ -29,7 +33,10 @@ import {
   MapPin,
   FileText,
   Hash,
-  User
+  User,
+  Calendar as CalendarIcon,
+  ClipboardList,
+  Clock
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -63,12 +70,36 @@ const initialFormData: ConvenioFormData = {
   isActive: true,
 };
 
+// Component to fetch and display usage count for a convenio
+function ConvenioUsageCount({ convenioId }: { convenioId: string }) {
+  const { data } = useQuery<{ count: number }>({
+    queryKey: ['/api/convenios', convenioId, 'usage-count'],
+    queryFn: async () => {
+      const res = await fetch(`/api/convenios/${convenioId}/usage-count`);
+      if (!res.ok) return { count: 0 };
+      return res.json();
+    },
+  });
+  
+  return (
+    <div className="flex items-center gap-2 text-gray-500 text-sm">
+      <ClipboardList className="w-4 h-4" />
+      <span>{data?.count || 0} atendimentos</span>
+    </div>
+  );
+}
+
 export default function ConveniosPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isUsageModalOpen, setIsUsageModalOpen] = useState(false);
   const [selectedConvenio, setSelectedConvenio] = useState<Convenio | null>(null);
   const [formData, setFormData] = useState<ConvenioFormData>(initialFormData);
+  const [usageDateRange, setUsageDateRange] = useState<{ start: Date; end: Date }>({
+    start: startOfMonth(new Date()),
+    end: endOfMonth(new Date()),
+  });
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -191,6 +222,34 @@ export default function ConveniosPage() {
     } else {
       createMutation.mutate(data);
     }
+  };
+
+  // Query for convenio appointments (for usage modal)
+  const { data: convenioAppointments = [], isLoading: loadingAppointments } = useQuery<Appointment[]>({
+    queryKey: ['/api/convenios', selectedConvenio?.id, 'appointments', format(usageDateRange.start, 'yyyy-MM-dd'), format(usageDateRange.end, 'yyyy-MM-dd')],
+    queryFn: async () => {
+      if (!selectedConvenio) return [];
+      const startDate = format(usageDateRange.start, 'yyyy-MM-dd');
+      const endDate = format(usageDateRange.end, 'yyyy-MM-dd');
+      const res = await fetch(`/api/convenios/${selectedConvenio.id}/appointments?startDate=${startDate}&endDate=${endDate}`);
+      if (!res.ok) throw new Error("Failed to fetch appointments");
+      return res.json();
+    },
+    enabled: !!selectedConvenio && isUsageModalOpen,
+  });
+
+  const handleOpenUsageModal = (convenio: Convenio) => {
+    setSelectedConvenio(convenio);
+    setUsageDateRange({
+      start: startOfMonth(new Date()),
+      end: endOfMonth(new Date()),
+    });
+    setIsUsageModalOpen(true);
+  };
+
+  const handleCloseUsageModal = () => {
+    setIsUsageModalOpen(false);
+    setSelectedConvenio(null);
   };
 
   const filteredConvenios = convenios.filter((convenio) =>
@@ -317,13 +376,14 @@ export default function ConveniosPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ delay: index * 0.05 }}
+                      onClick={() => handleOpenUsageModal(convenio)}
                       className={cn(
-                        "relative bg-white border rounded-2xl p-5 group hover:border-[#17a2b8] hover:shadow-md transition-all duration-300",
+                        "relative bg-white border rounded-2xl p-5 group hover:border-[#17a2b8] hover:shadow-md transition-all duration-300 cursor-pointer",
                         convenio.isActive ? "border-gray-200" : "border-gray-200 opacity-75"
                       )}
                       data-testid={`card-convenio-${convenio.id}`}
                     >
-                      <div className="absolute top-3 right-3">
+                      <div className="absolute top-3 right-3" onClick={(e) => e.stopPropagation()}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -421,6 +481,8 @@ export default function ConveniosPage() {
                             <span className="truncate">{convenio.contactEmail}</span>
                           </div>
                         )}
+
+                        <ConvenioUsageCount convenioId={convenio.id} />
                       </div>
 
                       </motion.div>
@@ -659,6 +721,168 @@ export default function ConveniosPage() {
                 <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2" />
               ) : null}
               Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Usage Details Modal */}
+      <Dialog open={isUsageModalOpen} onOpenChange={(open) => !open && handleCloseUsageModal()}>
+        <DialogContent className="bg-white border-gray-200 text-gray-800 max-w-2xl max-h-[85vh] flex flex-col p-0">
+          <DialogHeader className="p-6 pb-4 border-b border-gray-200 shrink-0">
+            <DialogTitle className="text-xl font-bold flex items-center gap-2 text-gray-800">
+              <ClipboardList className="w-6 h-6 text-[#17a2b8]" />
+              Atendimentos - {selectedConvenio?.name}
+            </DialogTitle>
+            <DialogDescription>
+              Visualize os atendimentos realizados com este convênio
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="p-6 pb-4 border-b border-gray-200 shrink-0">
+            <Label className="text-gray-600 mb-2 block">Período</Label>
+            <div className="flex gap-3 items-center">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="w-full justify-start text-left font-normal rounded-full border-gray-300" data-testid="button-usage-start-date">
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {format(usageDateRange.start, "dd/MM/yyyy", { locale: ptBR })}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 bg-white" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={usageDateRange.start}
+                    onSelect={(date) => date && setUsageDateRange(prev => ({ ...prev, start: date }))}
+                    locale={ptBR}
+                  />
+                </PopoverContent>
+              </Popover>
+              <span className="text-gray-500">até</span>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="w-full justify-start text-left font-normal rounded-full border-gray-300" data-testid="button-usage-end-date">
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {format(usageDateRange.end, "dd/MM/yyyy", { locale: ptBR })}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 bg-white" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={usageDateRange.end}
+                    onSelect={(date) => date && setUsageDateRange(prev => ({ ...prev, end: date }))}
+                    locale={ptBR}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="flex gap-2 mt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full border-gray-300 text-gray-600"
+                onClick={() => setUsageDateRange({
+                  start: startOfMonth(new Date()),
+                  end: endOfMonth(new Date()),
+                })}
+                data-testid="button-preset-current-month"
+              >
+                Este mês
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full border-gray-300 text-gray-600"
+                onClick={() => setUsageDateRange({
+                  start: startOfMonth(subMonths(new Date(), 1)),
+                  end: endOfMonth(subMonths(new Date(), 1)),
+                })}
+                data-testid="button-preset-previous-month"
+              >
+                Mês anterior
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full border-gray-300 text-gray-600"
+                onClick={() => setUsageDateRange({
+                  start: startOfMonth(subMonths(new Date(), 2)),
+                  end: endOfMonth(new Date()),
+                })}
+                data-testid="button-preset-last-3-months"
+              >
+                Últimos 3 meses
+              </Button>
+            </div>
+          </div>
+
+          <ScrollArea className="flex-1 min-h-0">
+            <div className="p-6">
+              {loadingAppointments ? (
+                <div className="flex items-center justify-center py-10">
+                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#17a2b8]" />
+                </div>
+              ) : convenioAppointments.length === 0 ? (
+                <div className="text-center py-10">
+                  <ClipboardList className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-gray-500">Nenhum atendimento encontrado no período</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-gray-500 mb-4">
+                    {convenioAppointments.length} atendimento{convenioAppointments.length !== 1 ? 's' : ''} encontrado{convenioAppointments.length !== 1 ? 's' : ''}
+                  </p>
+                  {convenioAppointments.map((appointment) => (
+                    <div
+                      key={appointment.id}
+                      className="p-4 bg-gray-50 rounded-xl border border-gray-200"
+                      data-testid={`card-usage-appointment-${appointment.id}`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="font-medium text-gray-800">{appointment.patientName}</p>
+                          <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
+                            <CalendarIcon className="w-3 h-3" />
+                            {format(parseISO(appointment.date), "dd/MM/yyyy", { locale: ptBR })}
+                            <Clock className="w-3 h-3 ml-2" />
+                            {appointment.time}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-gray-600">{appointment.doctor}</p>
+                          <p className="text-xs text-gray-400">{appointment.type}</p>
+                        </div>
+                      </div>
+                      {appointment.convenioNumber && (
+                        <p className="text-xs text-gray-500 mt-2">
+                          Carteirinha: {appointment.convenioNumber}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+
+          <DialogFooter className="p-6 pt-4 border-t border-gray-200 shrink-0 flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={handleCloseUsageModal}
+              className="flex-1 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-full"
+              data-testid="button-close-usage-modal"
+            >
+              Fechar
+            </Button>
+            <Button
+              onClick={() => {
+                handleCloseUsageModal();
+                if (selectedConvenio) handleOpenEditModal(selectedConvenio);
+              }}
+              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              data-testid="button-edit-from-usage"
+            >
+              Editar Convênio
             </Button>
           </DialogFooter>
         </DialogContent>

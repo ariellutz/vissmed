@@ -37,6 +37,8 @@ export const appointments = pgTable("appointments", {
   paymentStatus: text("payment_status").default('pending'), // pending, paid
   paymentMethod: text("payment_method"), // dinheiro, debito, credito
   paymentAmount: decimal("payment_amount", { precision: 10, scale: 2 }),
+  convenioId: varchar("convenio_id"), // Reference to convenios table when paymentType is convenio
+  convenioNumber: text("convenio_number"), // Patient's convenio card number
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
