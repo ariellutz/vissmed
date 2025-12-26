@@ -275,123 +275,241 @@ interface PieChartProps {
   colors: string[];
 }
 
-function AnimatedPieChart({ data, colors }: PieChartProps) {
-  const size = 180;
-  const strokeWidth = 35;
-  const radius = (size - strokeWidth) / 2;
+function SpectralDonutChart({ data, colors }: PieChartProps) {
+  const size = 200;
+  const strokeWidth = 28;
+  const radius = (size - strokeWidth) / 2 - 10;
   const circumference = 2 * Math.PI * radius;
   const center = size / 2;
   
   const total = data.reduce((sum, item) => sum + item.value, 0);
   
-  let currentAngle = -90;
+  let cumulativePercentage = 0;
   const segments = data.map((item, index) => {
     const percentage = total > 0 ? (item.value / total) * 100 : 0;
-    const angle = (percentage / 100) * 360;
-    const startAngle = currentAngle;
-    currentAngle += angle;
+    const startPercentage = cumulativePercentage;
+    cumulativePercentage += percentage;
     
     return {
       ...item,
       percentage,
-      angle,
-      startAngle,
+      startPercentage,
       color: colors[index % colors.length],
-      offset: circumference - (percentage / 100) * circumference,
+      dashOffset: circumference - (percentage / 100) * circumference,
+      rotation: (startPercentage / 100) * 360 - 90,
     };
   });
 
+  const numParticles = 8;
+  const particles = Array.from({ length: numParticles }, (_, i) => ({
+    angle: (i / numParticles) * 360,
+    delay: i * 0.3,
+    color: colors[i % colors.length],
+  }));
+
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex items-center gap-4">
       <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="transform -rotate-90">
-          <defs>
-            <filter id="pie-glow">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-              <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-            {colors.map((color, i) => (
-              <linearGradient key={i} id={`pie-gradient-${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor={color} stopOpacity={1} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.7} />
-              </linearGradient>
-            ))}
-          </defs>
+        <motion.div
+          className="absolute inset-0"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+        >
+          <svg width={size} height={size}>
+            <defs>
+              <filter id="spectral-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+              <filter id="core-pulse">
+                <feGaussianBlur stdDeviation="8" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              {colors.map((color, i) => (
+                <linearGradient key={i} id={`spectral-${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={color} stopOpacity={1}/>
+                  <stop offset="50%" stopColor={color} stopOpacity={0.8}/>
+                  <stop offset="100%" stopColor={`${color}88`} stopOpacity={0.6}/>
+                </linearGradient>
+              ))}
+              <radialGradient id="core-gradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.3}/>
+                <stop offset="50%" stopColor="#8b5cf6" stopOpacity={0.1}/>
+                <stop offset="100%" stopColor="transparent" stopOpacity={0}/>
+              </radialGradient>
+            </defs>
+            
+            {particles.map((particle, i) => {
+              const orbitRadius = radius + 20;
+              return (
+                <motion.circle
+                  key={i}
+                  cx={center + orbitRadius * Math.cos((particle.angle * Math.PI) / 180)}
+                  cy={center + orbitRadius * Math.sin((particle.angle * Math.PI) / 180)}
+                  r={2}
+                  fill={particle.color}
+                  filter="url(#spectral-glow)"
+                  initial={{ opacity: 0 }}
+                  animate={{ 
+                    opacity: [0.2, 0.8, 0.2],
+                    scale: [1, 1.5, 1],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    delay: particle.delay,
+                    ease: "easeInOut"
+                  }}
+                />
+              );
+            })}
+          </svg>
+        </motion.div>
+
+        <svg width={size} height={size} className="absolute inset-0">
+          <circle
+            cx={center}
+            cy={center}
+            r={radius - 15}
+            fill="url(#core-gradient)"
+          />
           
+          <motion.circle
+            cx={center}
+            cy={center}
+            r={radius - 25}
+            fill="none"
+            stroke="rgba(6, 182, 212, 0.15)"
+            strokeWidth={2}
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ 
+              scale: [0.9, 1.1, 0.9],
+              opacity: [0.3, 0.6, 0.3]
+            }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            style={{ transformOrigin: `${center}px ${center}px` }}
+          />
+
           <circle
             cx={center}
             cy={center}
             r={radius}
-            stroke="rgba(255,255,255,0.05)"
+            stroke="rgba(255,255,255,0.08)"
             strokeWidth={strokeWidth}
             fill="none"
           />
           
-          {segments.map((segment, index) => {
-            const rotation = segment.startAngle + 90;
-            return (
-              <motion.circle
-                key={segment.name}
-                cx={center}
-                cy={center}
-                r={radius}
-                stroke={`url(#pie-gradient-${index})`}
-                strokeWidth={strokeWidth}
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                filter="url(#pie-glow)"
-                style={{
-                  transformOrigin: `${center}px ${center}px`,
-                  transform: `rotate(${rotation}deg)`,
-                }}
-                initial={{ strokeDashoffset: circumference }}
-                animate={{ strokeDashoffset: segment.offset }}
-                transition={{ 
-                  duration: 1.2, 
-                  delay: 0.5 + index * 0.15,
-                  ease: "easeOut" 
-                }}
-              />
-            );
-          })}
+          {segments.map((segment, index) => (
+            <motion.circle
+              key={segment.name}
+              cx={center}
+              cy={center}
+              r={radius}
+              stroke={`url(#spectral-${index})`}
+              strokeWidth={strokeWidth}
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              filter="url(#spectral-glow)"
+              style={{
+                transformOrigin: `${center}px ${center}px`,
+                transform: `rotate(${segment.rotation}deg)`,
+              }}
+              initial={{ strokeDashoffset: circumference }}
+              animate={{ strokeDashoffset: segment.dashOffset }}
+              transition={{ 
+                duration: 1.5, 
+                delay: 0.3 + index * 0.2,
+                ease: [0.34, 1.56, 0.64, 1]
+              }}
+            />
+          ))}
+
+          <motion.circle
+            cx={center}
+            cy={center}
+            r={radius + strokeWidth / 2 + 5}
+            stroke="rgba(139, 92, 246, 0.1)"
+            strokeWidth={1}
+            fill="none"
+            strokeDasharray="4 8"
+            initial={{ rotate: 0 }}
+            animate={{ rotate: 360 }}
+            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+            style={{ transformOrigin: `${center}px ${center}px` }}
+          />
         </svg>
         
         <motion.div 
           className="absolute inset-0 flex flex-col items-center justify-center"
-          initial={{ opacity: 0, scale: 0.5 }}
+          initial={{ opacity: 0, scale: 0 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 1.2 }}
+          transition={{ duration: 0.8, delay: 1, type: "spring", bounce: 0.4 }}
         >
-          <span className="text-2xl font-bold text-white">{total}</span>
-          <span className="text-xs text-slate-400">Total</span>
+          <motion.span 
+            className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent"
+            animate={{ 
+              backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"]
+            }}
+            transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+            style={{ backgroundSize: "200% 200%" }}
+          >
+            {total}
+          </motion.span>
+          <span className="text-[10px] text-slate-500 uppercase tracking-widest">atendimentos</span>
         </motion.div>
       </div>
       
-      <div className="flex-1 space-y-2">
+      <div className="flex-1 space-y-3">
         {segments.map((segment, index) => (
           <motion.div
             key={segment.name}
-            className="flex items-center gap-2"
-            initial={{ opacity: 0, x: 20 }}
+            className="group relative"
+            initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, delay: 0.8 + index * 0.1 }}
+            transition={{ duration: 0.5, delay: 0.8 + index * 0.12 }}
+            whileHover={{ x: 5 }}
           >
-            <div 
-              className="w-3 h-3 rounded-full shadow-lg"
-              style={{ 
-                backgroundColor: segment.color,
-                boxShadow: `0 0 8px ${segment.color}50`
-              }}
-            />
-            <div className="flex-1 flex items-center justify-between">
-              <span className="text-xs text-slate-300 truncate max-w-[100px]">{segment.name}</span>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-white">{segment.value}</span>
-                <span className="text-xs text-slate-500">({segment.percentage.toFixed(0)}%)</span>
+            <div className="flex items-center gap-3 p-2 rounded-lg transition-all hover:bg-white/5">
+              <motion.div 
+                className="w-4 h-4 rounded-full relative"
+                style={{ backgroundColor: segment.color }}
+                whileHover={{ scale: 1.3 }}
+              >
+                <motion.div
+                  className="absolute inset-0 rounded-full"
+                  style={{ backgroundColor: segment.color }}
+                  animate={{ 
+                    boxShadow: [
+                      `0 0 0px ${segment.color}`,
+                      `0 0 15px ${segment.color}`,
+                      `0 0 0px ${segment.color}`
+                    ]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity, delay: index * 0.3 }}
+                />
+              </motion.div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-white font-medium">{segment.name}</span>
+                  <span className="text-sm font-bold text-white">{segment.value}</span>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{ backgroundColor: segment.color }}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${segment.percentage}%` }}
+                      transition={{ duration: 1, delay: 1 + index * 0.15 }}
+                    />
+                  </div>
+                  <span className="text-xs text-slate-400 w-10 text-right">{segment.percentage.toFixed(0)}%</span>
+                </div>
               </div>
             </div>
           </motion.div>
@@ -470,17 +588,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="relative z-10 p-6 md:p-8 max-w-7xl mx-auto pt-24 pb-12">
-          <motion.div 
-            className="mb-8"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2" data-testid="text-dashboard-title">
-              Dashboard
-            </h1>
-          </motion.div>
-
           <motion.div 
             className="rounded-3xl backdrop-blur-xl bg-white/5 border border-white/10 p-6 md:p-8 mb-8 shadow-2xl"
             initial={{ opacity: 0, scale: 0.95 }}
@@ -564,7 +671,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               ) : stats?.topSpecialties && stats.topSpecialties.length > 0 ? (
-                <AnimatedPieChart
+                <SpectralDonutChart
                   data={stats.topSpecialties.slice(0, 5).map(s => ({ name: s.specialty, value: s.count }))}
                   colors={["#ec4899", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6"]}
                 />
