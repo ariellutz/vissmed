@@ -35,6 +35,7 @@ import EquipePage from "@/pages/equipe";
 import ConveniosPage from "@/pages/convenios";
 import PacientesPage from "@/pages/pacientes";
 import ProntuarioPage from "@/pages/prontuario";
+import FinanceiroPage from "@/pages/financeiro";
 
 function Router() {
   const { user } = useAuth();
@@ -67,6 +68,10 @@ function Router() {
 
       <Route path="/dashboard/prontuario">
         <ProtectedRoute component={ProntuarioPage} />
+      </Route>
+
+      <Route path="/dashboard/financeiro">
+        <ProtectedRoute component={FinanceiroPage} />
       </Route>
 
       <Route path="/">
