@@ -16,7 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { Client, InsertClient, Appointment, PatientNote, TeamMember, Convenio } from "@shared/schema";
+import type { Client, InsertClient, Appointment, PatientNote, TeamMember, Convenio, AttendanceRecord } from "@shared/schema";
 import { 
   Plus, Search, Users, Phone, Mail, Calendar, Edit2, Trash2, MoreVertical,
   UserCircle, ChevronRight, Heart, AlertTriangle, Clock, FileText, Activity,
@@ -152,6 +152,8 @@ export default function Pacientes() {
   const [newNoteContent, setNewNoteContent] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [prontuarioModalOpen, setProntuarioModalOpen] = useState(false);
+  const [selectedAppointmentForProntuario, setSelectedAppointmentForProntuario] = useState<Appointment | null>(null);
 
   const { data: clients = [], isLoading } = useQuery<Client[]>({
     queryKey: ["/api/clients"],
@@ -198,6 +200,17 @@ export default function Pacientes() {
       return res.json();
     },
     enabled: !!selectedClient?.id,
+  });
+
+  const { data: selectedAttendanceRecord } = useQuery<AttendanceRecord | null>({
+    queryKey: ["/api/attendance-records", selectedAppointmentForProntuario?.id],
+    queryFn: async () => {
+      if (!selectedAppointmentForProntuario?.id) return null;
+      const res = await fetch(`/api/attendance-records/${selectedAppointmentForProntuario.id}`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!selectedAppointmentForProntuario?.id && prontuarioModalOpen,
   });
 
   const createClientMutation = useMutation({
@@ -1694,7 +1707,18 @@ export default function Pacientes() {
                                 apt.status === 'cancelled' ? "border-red-500" :
                                 apt.status === 'no-show' ? "border-amber-500" : "border-[#17a2b8]"
                               )} />
-                              <div className="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-sm transition-shadow">
+                              <div 
+                                className={cn(
+                                  "bg-white rounded-xl border border-slate-200 p-4 hover:shadow-sm transition-shadow",
+                                  apt.status === 'completed' && "cursor-pointer hover:border-[#17a2b8]"
+                                )}
+                                onClick={() => {
+                                  if (apt.status === 'completed') {
+                                    setSelectedAppointmentForProntuario(apt);
+                                    setProntuarioModalOpen(true);
+                                  }
+                                }}
+                              >
                                 <div className="flex items-start justify-between">
                                   <div>
                                     <p className="font-medium text-slate-800">
@@ -1704,14 +1728,19 @@ export default function Pacientes() {
                                       {apt.doctor} - {apt.specialty || apt.type}
                                     </p>
                                   </div>
-                                  <span className="text-xs text-slate-400">
-                                    {apt.status === 'completed' ? 'Concluída' :
-                                     apt.status === 'cancelled' ? 'Cancelada' :
-                                     apt.status === 'no-show' ? 'Não Compareceu' :
-                                     apt.status === 'scheduled' ? 'Agendada' :
-                                     apt.status === 'confirmed' ? 'Confirmada' :
-                                     apt.status}
-                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xs text-slate-400">
+                                      {apt.status === 'completed' ? 'Concluída' :
+                                       apt.status === 'cancelled' ? 'Cancelada' :
+                                       apt.status === 'no-show' ? 'Não Compareceu' :
+                                       apt.status === 'scheduled' ? 'Agendada' :
+                                       apt.status === 'confirmed' ? 'Confirmada' :
+                                       apt.status}
+                                    </span>
+                                    {apt.status === 'completed' && (
+                                      <ChevronRight className="h-4 w-4 text-slate-400" />
+                                    )}
+                                  </div>
                                 </div>
                                 {apt.notes && (
                                   <p className="text-sm text-slate-500 mt-2 pt-2 border-t border-slate-100">
@@ -1979,6 +2008,156 @@ export default function Pacientes() {
               Excluir
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Prontuário View Modal */}
+      <Dialog open={prontuarioModalOpen} onOpenChange={(open) => {
+        setProntuarioModalOpen(open);
+        if (!open) setSelectedAppointmentForProntuario(null);
+      }}>
+        <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-hidden flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#17a2b8]" />
+              Prontuário do Atendimento
+            </DialogTitle>
+            {selectedAppointmentForProntuario && (
+              <p className="text-sm text-slate-500">
+                {formatBrazilianDate(selectedAppointmentForProntuario.date)} às {selectedAppointmentForProntuario.time} - {selectedAppointmentForProntuario.doctor}
+              </p>
+            )}
+          </DialogHeader>
+          
+          <ScrollArea className="flex-1 px-6 py-4">
+            {selectedAttendanceRecord ? (
+              <div className="space-y-6">
+                {/* Sinais Vitais */}
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Activity className="h-4 w-4 text-[#17a2b8]" />
+                    Sinais Vitais
+                  </h4>
+                  <div className="grid grid-cols-3 gap-3">
+                    {selectedAttendanceRecord.bloodPressure && (
+                      <div className="bg-slate-50 rounded-lg p-3">
+                        <p className="text-xs text-slate-500">Pressão Arterial</p>
+                        <p className="font-medium text-slate-800">{selectedAttendanceRecord.bloodPressure} mmHg</p>
+                      </div>
+                    )}
+                    {selectedAttendanceRecord.heartRate && (
+                      <div className="bg-slate-50 rounded-lg p-3">
+                        <p className="text-xs text-slate-500">Freq. Cardíaca</p>
+                        <p className="font-medium text-slate-800">{selectedAttendanceRecord.heartRate} bpm</p>
+                      </div>
+                    )}
+                    {selectedAttendanceRecord.temperature && (
+                      <div className="bg-slate-50 rounded-lg p-3">
+                        <p className="text-xs text-slate-500">Temperatura</p>
+                        <p className="font-medium text-slate-800">{selectedAttendanceRecord.temperature} °C</p>
+                      </div>
+                    )}
+                    {selectedAttendanceRecord.oxygenSaturation && (
+                      <div className="bg-slate-50 rounded-lg p-3">
+                        <p className="text-xs text-slate-500">SpO2</p>
+                        <p className="font-medium text-slate-800">{selectedAttendanceRecord.oxygenSaturation}%</p>
+                      </div>
+                    )}
+                    {selectedAttendanceRecord.weight && (
+                      <div className="bg-slate-50 rounded-lg p-3">
+                        <p className="text-xs text-slate-500">Peso</p>
+                        <p className="font-medium text-slate-800">{selectedAttendanceRecord.weight} kg</p>
+                      </div>
+                    )}
+                    {selectedAttendanceRecord.height && (
+                      <div className="bg-slate-50 rounded-lg p-3">
+                        <p className="text-xs text-slate-500">Altura</p>
+                        <p className="font-medium text-slate-800">{selectedAttendanceRecord.height} cm</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Anamnese */}
+                {selectedAttendanceRecord.mainComplaint && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2">Queixa Principal</h4>
+                    <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">{selectedAttendanceRecord.mainComplaint}</p>
+                  </div>
+                )}
+
+                {selectedAttendanceRecord.historyPresentIllness && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2">História da Doença Atual</h4>
+                    <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.historyPresentIllness}</p>
+                  </div>
+                )}
+
+                {selectedAttendanceRecord.physicalExamination && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2">Exame Físico</h4>
+                    <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.physicalExamination}</p>
+                  </div>
+                )}
+
+                {/* Diagnóstico e Conduta */}
+                {selectedAttendanceRecord.diagnosis && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                      <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                      Diagnóstico
+                    </h4>
+                    <p className="text-sm text-slate-600 bg-blue-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.diagnosis}</p>
+                  </div>
+                )}
+
+                {selectedAttendanceRecord.treatmentPlan && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2">Plano de Tratamento</h4>
+                    <p className="text-sm text-slate-600 bg-emerald-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.treatmentPlan}</p>
+                  </div>
+                )}
+
+                {selectedAttendanceRecord.prescriptions && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                      <Pill className="h-4 w-4 text-purple-600" />
+                      Prescrição
+                    </h4>
+                    <p className="text-sm text-slate-600 bg-purple-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.prescriptions}</p>
+                  </div>
+                )}
+
+                {selectedAttendanceRecord.examRequests && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-2">Exames Solicitados</h4>
+                    <p className="text-sm text-slate-600 bg-amber-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.examRequests}</p>
+                  </div>
+                )}
+
+                {selectedAttendanceRecord.returnDate && (
+                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                    <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                    <span>Retorno: {formatBrazilianDate(selectedAttendanceRecord.returnDate)}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <FileText className="h-12 w-12 mx-auto text-slate-300 mb-3" />
+                <p className="text-slate-500">Nenhum registro de prontuário encontrado para este atendimento.</p>
+              </div>
+            )}
+          </ScrollArea>
+
+          <div className="shrink-0 border-t bg-white p-4">
+            <Button 
+              onClick={() => setProntuarioModalOpen(false)}
+              className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            >
+              Fechar
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </AdminLayout>
