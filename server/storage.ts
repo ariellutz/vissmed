@@ -189,6 +189,45 @@ export interface IStorage {
     follow_up: { revenue: number; count: number };
     exam: { revenue: number; count: number };
   }>;
+
+  getDashboardStats(): Promise<{
+    appointments: {
+      total: number;
+      completed: number;
+      cancelled: number;
+      noShow: number;
+      completionRate: number;
+      cancellationRate: number;
+      noShowRate: number;
+    };
+    patients: {
+      total: number;
+      active: number;
+      inactive: number;
+      activeRate: number;
+    };
+    breaks: {
+      total: number;
+      activeBreaks: number;
+    };
+    aiUsage: {
+      credits: number;
+      maxCredits: number;
+      usageRate: number;
+      totalRecordings: number;
+    };
+    scheduleOccupancy: {
+      totalSlots: number;
+      scheduled: number;
+      occupancyRate: number;
+    };
+    topSpecialties: Array<{ specialty: string; count: number }>;
+    appointmentsByType: {
+      consultation: number;
+      followUp: number;
+      exam: number;
+    };
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1203,6 +1242,171 @@ export class DatabaseStorage implements IStorage {
     }
     
     return result;
+  }
+
+  async getDashboardStats(): Promise<{
+    appointments: {
+      total: number;
+      completed: number;
+      cancelled: number;
+      noShow: number;
+      completionRate: number;
+      cancellationRate: number;
+      noShowRate: number;
+    };
+    patients: {
+      total: number;
+      active: number;
+      inactive: number;
+      activeRate: number;
+    };
+    breaks: {
+      total: number;
+      activeBreaks: number;
+    };
+    aiUsage: {
+      credits: number;
+      maxCredits: number;
+      usageRate: number;
+      totalRecordings: number;
+    };
+    scheduleOccupancy: {
+      totalSlots: number;
+      scheduled: number;
+      occupancyRate: number;
+    };
+    topSpecialties: Array<{ specialty: string; count: number }>;
+    appointmentsByType: {
+      consultation: number;
+      followUp: number;
+      exam: number;
+    };
+  }> {
+    const now = new Date();
+    const brazilOffset = -3 * 60;
+    const localNow = new Date(now.getTime() + (brazilOffset - now.getTimezoneOffset()) * 60 * 1000);
+    
+    const year = localNow.getFullYear();
+    const month = localNow.getMonth();
+    const monthStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+    const nextMonth = month === 11 ? 0 : month + 1;
+    const nextYear = month === 11 ? year + 1 : year;
+    const monthEnd = `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-01`;
+    const today = `${year}-${String(month + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}`;
+
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+
+    const monthAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          gte(appointments.date, monthStart),
+          lte(appointments.date, monthEnd)
+        )
+      );
+
+    const totalAppts = monthAppointments.length;
+    const completedAppts = monthAppointments.filter(a => completedStatuses.includes(a.status)).length;
+    const cancelledAppts = monthAppointments.filter(a => a.status === 'cancelled').length;
+    const noShowAppts = monthAppointments.filter(a => a.status === 'no-show').length;
+    const completionRate = totalAppts > 0 ? (completedAppts / totalAppts) * 100 : 0;
+    const cancellationRate = totalAppts > 0 ? (cancelledAppts / totalAppts) * 100 : 0;
+    const noShowRate = totalAppts > 0 ? (noShowAppts / totalAppts) * 100 : 0;
+
+    const allClients = await db.select().from(clients);
+    const totalPatients = allClients.length;
+    const activePatients = allClients.filter(c => c.status === 'active').length;
+    const inactivePatients = allClients.filter(c => c.status === 'inactive').length;
+    const activeRate = totalPatients > 0 ? (activePatients / totalPatients) * 100 : 0;
+
+    const monthBreaks = await db
+      .select()
+      .from(doctorBreaks)
+      .where(
+        and(
+          gte(doctorBreaks.date, monthStart),
+          lte(doctorBreaks.date, monthEnd)
+        )
+      );
+    const totalBreaks = monthBreaks.length;
+    const activeBreaks = monthBreaks.filter(b => b.isActive === true).length;
+
+    const creditsResult = await db.select().from(recordingCredits).limit(1);
+    const credits = creditsResult[0]?.credits ?? 10;
+    const maxCredits = 10;
+    const usageRate = ((maxCredits - credits) / maxCredits) * 100;
+
+    const allRecordings = await db.select().from(consultationRecordings);
+    const totalRecordings = allRecordings.length;
+
+    const activeDoctors = await db.select().from(teamMembers).where(eq(teamMembers.isActive, true));
+    const slotsPerDoctor = 20;
+    const totalSlots = activeDoctors.length * slotsPerDoctor;
+
+    const todayAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.date, today),
+          ne(appointments.status, 'cancelled')
+        )
+      );
+    const scheduled = todayAppointments.length;
+    const occupancyRate = totalSlots > 0 ? (scheduled / totalSlots) * 100 : 0;
+
+    const specialtyMap: Map<string, number> = new Map();
+    for (const apt of monthAppointments) {
+      if (apt.specialty) {
+        const current = specialtyMap.get(apt.specialty) || 0;
+        specialtyMap.set(apt.specialty, current + 1);
+      }
+    }
+    const topSpecialties = Array.from(specialtyMap.entries())
+      .map(([specialty, count]) => ({ specialty, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const appointmentsByType = {
+      consultation: monthAppointments.filter(a => a.type === 'consultation').length,
+      followUp: monthAppointments.filter(a => a.type === 'follow-up').length,
+      exam: monthAppointments.filter(a => a.type === 'exam').length
+    };
+
+    return {
+      appointments: {
+        total: totalAppts,
+        completed: completedAppts,
+        cancelled: cancelledAppts,
+        noShow: noShowAppts,
+        completionRate,
+        cancellationRate,
+        noShowRate
+      },
+      patients: {
+        total: totalPatients,
+        active: activePatients,
+        inactive: inactivePatients,
+        activeRate
+      },
+      breaks: {
+        total: totalBreaks,
+        activeBreaks
+      },
+      aiUsage: {
+        credits,
+        maxCredits,
+        usageRate,
+        totalRecordings
+      },
+      scheduleOccupancy: {
+        totalSlots,
+        scheduled,
+        occupancyRate
+      },
+      topSpecialties,
+      appointmentsByType
+    };
   }
 }
 

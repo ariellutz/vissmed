@@ -1325,5 +1325,16 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // GET /api/dashboard/stats - Get comprehensive dashboard statistics
+  app.get("/api/dashboard/stats", async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      res.status(500).json({ error: "Erro ao buscar estatísticas do dashboard" });
+    }
+  });
+
   return httpServer;
 }
