@@ -41,6 +41,7 @@ import {
   Users,
   Coffee,
   FolderOpen,
+  Timer,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -2503,7 +2504,8 @@ function AttendanceTab({
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
               {attendanceTimer > 0 && (
-                <span className="font-mono text-lg font-bold bg-slate-100 px-3 py-1 rounded-full border border-slate-300 pl-[30px] pr-[30px] text-[#5d5e64]">
+                <span className="font-mono text-lg font-bold bg-slate-100 px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center gap-2">
+                  <Timer className="h-4 w-4" />
                   {formatAttendanceTime(attendanceTimer)}
                 </span>
               )}
