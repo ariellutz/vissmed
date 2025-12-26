@@ -1217,7 +1217,7 @@ function DoctorPauseDialog({
   member?: TeamMember;
 }) {
   const [showForm, setShowForm] = useState(false);
-  const [pauseDate, setPauseDate] = useState<Date | undefined>(new Date());
+  const [pauseDates, setPauseDates] = useState<Date[]>([]);
   const [startTime, setStartTime] = useState("12:00");
   const [endTime, setEndTime] = useState("13:00");
   const [reason, setReason] = useState("");
@@ -1273,23 +1273,25 @@ function DoctorPauseDialog({
 
   const resetForm = () => {
     setShowForm(false);
-    setPauseDate(new Date());
+    setPauseDates([]);
     setStartTime("12:00");
     setEndTime("13:00");
     setReason("");
   };
 
-  const handleCreate = () => {
-    if (!member || !pauseDate) return;
-    createMutation.mutate({
-      doctorId: member.id,
-      doctorName: member.name,
-      date: format(pauseDate, 'yyyy-MM-dd'),
-      startTime,
-      endTime,
-      reason: reason || null,
-      isActive: true
-    });
+  const handleCreate = async () => {
+    if (!member || pauseDates.length === 0) return;
+    for (const date of pauseDates) {
+      await createMutation.mutateAsync({
+        doctorId: member.id,
+        doctorName: member.name,
+        date: format(date, 'yyyy-MM-dd'),
+        startTime,
+        endTime,
+        reason: reason || null,
+        isActive: true
+      });
+    }
   };
 
   const formatTimeInput = (value: string) => {
@@ -1357,7 +1359,7 @@ function DoctorPauseDialog({
 
               <div className="space-y-3">
                 <div>
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Data</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">Datas (selecione uma ou mais)</Label>
                   <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                       <Button
@@ -1366,17 +1368,16 @@ function DoctorPauseDialog({
                         data-testid="button-select-date"
                       >
                         <Calendar className="mr-2 h-4 w-4" />
-                        {pauseDate ? format(pauseDate, 'dd/MM/yyyy', { locale: ptBR }) : 'Selecionar data'}
+                        {pauseDates.length > 0 
+                          ? `${pauseDates.length} data${pauseDates.length > 1 ? 's' : ''} selecionada${pauseDates.length > 1 ? 's' : ''}`
+                          : 'Selecionar datas'}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
                       <CalendarComponent
-                        mode="single"
-                        selected={pauseDate}
-                        onSelect={(date) => {
-                          setPauseDate(date);
-                          setCalendarOpen(false);
-                        }}
+                        mode="multiple"
+                        selected={pauseDates}
+                        onSelect={(dates) => setPauseDates(dates || [])}
                         locale={ptBR}
                         initialFocus
                       />
@@ -1425,11 +1426,11 @@ function DoctorPauseDialog({
 
                 <Button
                   onClick={handleCreate}
-                  disabled={createMutation.isPending || !pauseDate}
+                  disabled={createMutation.isPending || pauseDates.length === 0}
                   className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
                   data-testid="button-save-pause"
                 >
-                  {createMutation.isPending ? 'Salvando...' : 'Salvar Pausa'}
+                  {createMutation.isPending ? 'Salvando...' : `Salvar Pausa${pauseDates.length > 1 ? 's' : ''}`}
                 </Button>
               </div>
             </div>
