@@ -2155,12 +2155,15 @@ function NewAppointmentDialog({
                           const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
                           const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
                           const discountedPrice = basePrice * (1 - discountPct / 100);
+                          const isFullDiscount = discountPct >= 100;
                           setFormData({ 
                             ...formData, 
                             paymentType: 'convenio', 
                             convenioId: convenio.id as unknown as number, 
                             convenioName: convenio.name,
-                            paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount
+                            paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount,
+                            paymentStatus: isFullDiscount ? 'paid' : formData.paymentStatus,
+                            paymentMethod: isFullDiscount ? undefined : formData.paymentMethod
                           });
                           setConvenioModalOpen(false);
                         }}
