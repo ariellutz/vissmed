@@ -850,8 +850,11 @@ export async function registerRoutes(
   // PUT/PATCH /api/attendance-records/:id - Update attendance record
   app.put("/api/attendance-records/:id", async (req, res) => {
     try {
-      const partialSchema = insertAttendanceRecordSchema.partial();
-      const validatedData = partialSchema.parse(req.body);
+      const updateSchema = insertAttendanceRecordSchema.partial().extend({
+        startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
+        finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
+      });
+      const validatedData = updateSchema.parse(req.body);
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
         return res.status(404).json({ error: "Registro de atendimento não encontrado" });
@@ -869,8 +872,11 @@ export async function registerRoutes(
 
   app.patch("/api/attendance-records/:id", async (req, res) => {
     try {
-      const partialSchema = insertAttendanceRecordSchema.partial();
-      const validatedData = partialSchema.parse(req.body);
+      const updateSchema = insertAttendanceRecordSchema.partial().extend({
+        startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
+        finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
+      });
+      const validatedData = updateSchema.parse(req.body);
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
         return res.status(404).json({ error: "Registro de atendimento não encontrado" });
