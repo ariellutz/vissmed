@@ -2866,7 +2866,7 @@ function AttendanceTab({
                   <p><strong>Paciente:</strong> {client?.fullName || appointment.patientName || '-'}</p>
                   <p><strong>CPF:</strong> {client?.cpf || '-'}</p>
                   <p className="italic">
-                    "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()} 
+                    "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
                     necessita de afastamento de suas atividades por {atestadoDias || '1'} dia{parseInt(atestadoDias || '1') > 1 ? 's' : ''}, 
                     a partir de {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}, 
                     por motivos de saúde."
