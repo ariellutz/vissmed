@@ -284,12 +284,12 @@ function AppointmentCard({
         <span className="text-xs text-slate-400 text-center min-w-0 overflow-hidden whitespace-nowrap">{appointment.duration || 30}m</span>
         
         {/* Coluna 8: Profissional */}
-        <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
-          <Avatar className="h-5 w-5 shrink-0">
+        <div className="flex items-center gap-2 min-w-0 overflow-hidden">
+          <Avatar className="h-8 w-8 shrink-0">
             {doctor?.avatar ? (
               <AvatarImage src={doctor.avatar} alt={appointment.doctor} />
             ) : null}
-            <AvatarFallback className="bg-slate-100 text-slate-600 text-[9px] font-bold">
+            <AvatarFallback className="bg-slate-100 text-slate-600 text-xs font-bold">
               {appointment.doctor.charAt(0)}
             </AvatarFallback>
           </Avatar>
