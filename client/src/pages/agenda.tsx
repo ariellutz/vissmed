@@ -68,13 +68,13 @@ type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' |
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
 
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, bg: string, borderColor: string, icon: any }> = {
-  'scheduled': { label: 'Agendado', color: 'text-blue-600', bg: 'bg-blue-50', borderColor: 'border-l-blue-500', icon: CalendarIcon },
-  'confirmed': { label: 'Confirmado', color: 'text-purple-600', bg: 'bg-purple-50', borderColor: 'border-l-purple-500', icon: CheckCircle2 },
-  'checkin': { label: 'Check-in', color: 'text-green-600', bg: 'bg-green-50', borderColor: 'border-l-green-500', icon: MapPin },
-  'in-progress': { label: 'Em Atendimento', color: 'text-purple-600', bg: 'bg-purple-50', borderColor: 'border-l-purple-500', icon: Clock },
-  'completed': { label: 'Atendimento Finalizado', color: 'text-slate-600', bg: 'bg-slate-100', borderColor: 'border-l-slate-400', icon: CheckCircle2 },
-  'cancelled': { label: 'Cancelado', color: 'text-red-500', bg: 'bg-red-50', borderColor: 'border-l-red-500', icon: XCircle },
-  'no-show': { label: 'Não Compareceu', color: 'text-orange-500', bg: 'bg-orange-50', borderColor: 'border-l-orange-500', icon: AlertCircle },
+  'scheduled': { label: 'Agendado', color: 'text-blue-700', bg: 'bg-blue-100', borderColor: 'border-l-blue-600', icon: CalendarIcon },
+  'confirmed': { label: 'Confirmado', color: 'text-purple-700', bg: 'bg-purple-100', borderColor: 'border-l-purple-600', icon: CheckCircle2 },
+  'checkin': { label: 'Check-in', color: 'text-green-700', bg: 'bg-green-100', borderColor: 'border-l-green-600', icon: MapPin },
+  'in-progress': { label: 'Em Atendimento', color: 'text-amber-700', bg: 'bg-amber-100', borderColor: 'border-l-amber-500', icon: Clock },
+  'completed': { label: 'Atendimento Finalizado', color: 'text-slate-700', bg: 'bg-slate-200', borderColor: 'border-l-slate-500', icon: CheckCircle2 },
+  'cancelled': { label: 'Cancelado', color: 'text-red-700', bg: 'bg-red-100', borderColor: 'border-l-red-600', icon: XCircle },
+  'no-show': { label: 'Não Compareceu', color: 'text-orange-700', bg: 'bg-orange-100', borderColor: 'border-l-orange-600', icon: AlertCircle },
 };
 
 const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed', 'checkin', 'in-progress', 'completed'];
