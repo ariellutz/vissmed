@@ -199,8 +199,6 @@ export default function DashboardPage() {
     },
   });
 
-  const currentDate = format(new Date(), "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
-
   if (error) {
     return (
       <AdminLayout>
@@ -233,7 +231,6 @@ export default function DashboardPage() {
             <h1 className="text-3xl md:text-4xl font-bold text-white mb-2" data-testid="text-dashboard-title">
               Dashboard
             </h1>
-            <p className="text-cyan-200 capitalize" data-testid="text-current-date">{currentDate}</p>
           </motion.div>
 
           <motion.div 
