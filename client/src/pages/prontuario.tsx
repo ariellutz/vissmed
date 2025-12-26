@@ -4766,11 +4766,12 @@ export default function ProntuarioPage() {
                         })()}
                       </span>
                     )}
+                    <span className="text-slate-300">|</span>
                     <span className={cn(
-                      "px-2 py-0.5 rounded-full text-[10px] font-medium",
+                      "text-xs font-medium",
                       selectedAppointment?.paymentType === 'convenio' 
-                        ? "bg-purple-100 text-purple-700" 
-                        : "bg-emerald-100 text-emerald-700"
+                        ? "text-purple-600" 
+                        : "text-emerald-600"
                     )}>
                       {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                     </span>
