@@ -1248,5 +1248,82 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // Financial Routes
+  
+  // GET /api/finance/summary - Get financial summary for date range
+  app.get("/api/finance/summary", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const summary = await storage.getFinancialSummary(startDate as string, endDate as string);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching financial summary:", error);
+      res.status(500).json({ error: "Erro ao buscar resumo financeiro" });
+    }
+  });
+
+  // GET /api/finance/by-doctor - Get revenue breakdown by doctor
+  app.get("/api/finance/by-doctor", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByDoctor = await storage.getRevenueByDoctor(startDate as string, endDate as string);
+      res.json(revenueByDoctor);
+    } catch (error) {
+      console.error("Error fetching revenue by doctor:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por médico" });
+    }
+  });
+
+  // GET /api/finance/by-convenio - Get revenue breakdown by convenio
+  app.get("/api/finance/by-convenio", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByConvenio = await storage.getRevenueByConvenio(startDate as string, endDate as string);
+      res.json(revenueByConvenio);
+    } catch (error) {
+      console.error("Error fetching revenue by convenio:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por convênio" });
+    }
+  });
+
+  // GET /api/finance/by-payment-type - Get revenue breakdown by payment type
+  app.get("/api/finance/by-payment-type", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByPaymentType = await storage.getRevenueByPaymentType(startDate as string, endDate as string);
+      res.json(revenueByPaymentType);
+    } catch (error) {
+      console.error("Error fetching revenue by payment type:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por tipo de pagamento" });
+    }
+  });
+
+  // GET /api/finance/by-appointment-type - Get revenue breakdown by appointment type
+  app.get("/api/finance/by-appointment-type", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByAppointmentType = await storage.getRevenueByAppointmentType(startDate as string, endDate as string);
+      res.json(revenueByAppointmentType);
+    } catch (error) {
+      console.error("Error fetching revenue by appointment type:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por tipo de consulta" });
+    }
+  });
+
   return httpServer;
 }

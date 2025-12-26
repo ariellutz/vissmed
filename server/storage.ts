@@ -152,6 +152,43 @@ export interface IStorage {
   // Recording Credits methods
   getRecordingCredits(): Promise<RecordingCredits | undefined>;
   useRecordingCredit(): Promise<RecordingCredits | undefined>;
+
+  // Financial methods
+  getFinancialSummary(startDate: string, endDate: string): Promise<{
+    totalRevenue: number;
+    totalAppointments: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+    noShowAppointments: number;
+    cancellationRate: number;
+    noShowRate: number;
+    completionRate: number;
+    averageTicket: number;
+  }>;
+  getRevenueByDoctor(startDate: string, endDate: string): Promise<{
+    doctorName: string;
+    totalRevenue: number;
+    appointmentCount: number;
+    clinicPercentage: number;
+    doctorPayout: number;
+    clinicShare: number;
+  }[]>;
+  getRevenueByConvenio(startDate: string, endDate: string): Promise<{
+    convenioId: string | null;
+    convenioName: string;
+    totalRevenue: number;
+    appointmentCount: number;
+    averageTicket: number;
+  }[]>;
+  getRevenueByPaymentType(startDate: string, endDate: string): Promise<{
+    particular: { revenue: number; count: number };
+    convenio: { revenue: number; count: number };
+  }>;
+  getRevenueByAppointmentType(startDate: string, endDate: string): Promise<{
+    consultation: { revenue: number; count: number };
+    follow_up: { revenue: number; count: number };
+    exam: { revenue: number; count: number };
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -913,6 +950,259 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return result[0];
+  }
+
+  // Financial methods
+  async getFinancialSummary(startDate: string, endDate: string): Promise<{
+    totalRevenue: number;
+    totalAppointments: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+    noShowAppointments: number;
+    cancellationRate: number;
+    noShowRate: number;
+    completionRate: number;
+    averageTicket: number;
+  }> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const allAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          gte(appointments.date, startDate),
+          lte(appointments.date, endDate)
+        )
+      );
+    
+    const totalAppointments = allAppointments.length;
+    const completedAppointments = allAppointments.filter(a => completedStatuses.includes(a.status)).length;
+    const cancelledAppointments = allAppointments.filter(a => a.status === 'cancelled').length;
+    const noShowAppointments = allAppointments.filter(a => a.status === 'no-show').length;
+    
+    const totalRevenue = allAppointments
+      .filter(a => completedStatuses.includes(a.status))
+      .reduce((sum, a) => sum + (parseFloat(a.paymentAmount || '0') || 0), 0);
+    
+    const cancellationRate = totalAppointments > 0 ? (cancelledAppointments / totalAppointments) * 100 : 0;
+    const noShowRate = totalAppointments > 0 ? (noShowAppointments / totalAppointments) * 100 : 0;
+    const completionRate = totalAppointments > 0 ? (completedAppointments / totalAppointments) * 100 : 0;
+    const averageTicket = completedAppointments > 0 ? totalRevenue / completedAppointments : 0;
+    
+    return {
+      totalRevenue,
+      totalAppointments,
+      completedAppointments,
+      cancelledAppointments,
+      noShowAppointments,
+      cancellationRate,
+      noShowRate,
+      completionRate,
+      averageTicket
+    };
+  }
+
+  async getRevenueByDoctor(startDate: string, endDate: string): Promise<{
+    doctorName: string;
+    totalRevenue: number;
+    appointmentCount: number;
+    clinicPercentage: number;
+    doctorPayout: number;
+    clinicShare: number;
+  }[]> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const revenueAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          gte(appointments.date, startDate),
+          lte(appointments.date, endDate),
+          inArray(appointments.status, completedStatuses)
+        )
+      );
+    
+    const allTeamMembers = await db.select().from(teamMembers);
+    
+    const doctorMap: Map<string, { revenue: number; count: number }> = new Map();
+    
+    for (const apt of revenueAppointments) {
+      const existing = doctorMap.get(apt.doctor) || { revenue: 0, count: 0 };
+      existing.revenue += parseFloat(apt.paymentAmount || '0') || 0;
+      existing.count += 1;
+      doctorMap.set(apt.doctor, existing);
+    }
+    
+    const result: {
+      doctorName: string;
+      totalRevenue: number;
+      appointmentCount: number;
+      clinicPercentage: number;
+      doctorPayout: number;
+      clinicShare: number;
+    }[] = [];
+    
+    for (const [doctorName, data] of Array.from(doctorMap.entries())) {
+      const teamMember = allTeamMembers.find(
+        tm => tm.name.toLowerCase() === doctorName.toLowerCase()
+      );
+      const clinicPercentage = teamMember ? parseFloat(teamMember.clinicPercentage || '30') : 30;
+      const clinicShare = data.revenue * (clinicPercentage / 100);
+      const doctorPayout = data.revenue * ((100 - clinicPercentage) / 100);
+      
+      result.push({
+        doctorName,
+        totalRevenue: data.revenue,
+        appointmentCount: data.count,
+        clinicPercentage,
+        doctorPayout,
+        clinicShare
+      });
+    }
+    
+    return result.sort((a, b) => b.totalRevenue - a.totalRevenue);
+  }
+
+  async getRevenueByConvenio(startDate: string, endDate: string): Promise<{
+    convenioId: string | null;
+    convenioName: string;
+    totalRevenue: number;
+    appointmentCount: number;
+    averageTicket: number;
+  }[]> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const revenueAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          gte(appointments.date, startDate),
+          lte(appointments.date, endDate),
+          inArray(appointments.status, completedStatuses)
+        )
+      );
+    
+    const allConvenios = await db.select().from(convenios);
+    
+    const convenioMap: Map<string | null, { revenue: number; count: number }> = new Map();
+    
+    for (const apt of revenueAppointments) {
+      const isParticular = apt.paymentType === 'particular' || !apt.convenioId;
+      const key = isParticular ? null : apt.convenioId;
+      const existing = convenioMap.get(key) || { revenue: 0, count: 0 };
+      existing.revenue += parseFloat(apt.paymentAmount || '0') || 0;
+      existing.count += 1;
+      convenioMap.set(key, existing);
+    }
+    
+    const result: {
+      convenioId: string | null;
+      convenioName: string;
+      totalRevenue: number;
+      appointmentCount: number;
+      averageTicket: number;
+    }[] = [];
+    
+    for (const [convenioId, data] of Array.from(convenioMap.entries())) {
+      let convenioName = 'Particular';
+      if (convenioId) {
+        const convenio = allConvenios.find(c => c.id === convenioId);
+        convenioName = convenio?.name || 'Convênio Desconhecido';
+      }
+      
+      result.push({
+        convenioId,
+        convenioName,
+        totalRevenue: data.revenue,
+        appointmentCount: data.count,
+        averageTicket: data.count > 0 ? data.revenue / data.count : 0
+      });
+    }
+    
+    return result.sort((a, b) => b.totalRevenue - a.totalRevenue);
+  }
+
+  async getRevenueByPaymentType(startDate: string, endDate: string): Promise<{
+    particular: { revenue: number; count: number };
+    convenio: { revenue: number; count: number };
+  }> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const revenueAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          gte(appointments.date, startDate),
+          lte(appointments.date, endDate),
+          inArray(appointments.status, completedStatuses)
+        )
+      );
+    
+    const result = {
+      particular: { revenue: 0, count: 0 },
+      convenio: { revenue: 0, count: 0 }
+    };
+    
+    for (const apt of revenueAppointments) {
+      const amount = parseFloat(apt.paymentAmount || '0') || 0;
+      const isParticular = apt.paymentType === 'particular' || !apt.convenioId;
+      
+      if (isParticular) {
+        result.particular.revenue += amount;
+        result.particular.count += 1;
+      } else {
+        result.convenio.revenue += amount;
+        result.convenio.count += 1;
+      }
+    }
+    
+    return result;
+  }
+
+  async getRevenueByAppointmentType(startDate: string, endDate: string): Promise<{
+    consultation: { revenue: number; count: number };
+    follow_up: { revenue: number; count: number };
+    exam: { revenue: number; count: number };
+  }> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const revenueAppointments = await db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          gte(appointments.date, startDate),
+          lte(appointments.date, endDate),
+          inArray(appointments.status, completedStatuses)
+        )
+      );
+    
+    const result = {
+      consultation: { revenue: 0, count: 0 },
+      follow_up: { revenue: 0, count: 0 },
+      exam: { revenue: 0, count: 0 }
+    };
+    
+    for (const apt of revenueAppointments) {
+      const amount = parseFloat(apt.paymentAmount || '0') || 0;
+      
+      if (apt.type === 'consultation') {
+        result.consultation.revenue += amount;
+        result.consultation.count += 1;
+      } else if (apt.type === 'follow-up') {
+        result.follow_up.revenue += amount;
+        result.follow_up.count += 1;
+      } else if (apt.type === 'exam') {
+        result.exam.revenue += amount;
+        result.exam.count += 1;
+      }
+    }
+    
+    return result;
   }
 }
 
