@@ -4380,7 +4380,7 @@ export default function ProntuarioPage() {
                   size="sm"
                   className="rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
                   onClick={() => {
-                    if (!selectedAppointment || !selectedClient) return;
+                    if (!selectedAppointment) return;
                     
                     const doc = new jsPDF();
                     const pageWidth = doc.internal.pageSize.getWidth();
@@ -4409,19 +4409,19 @@ export default function ProntuarioPage() {
                     
                     doc.setFontSize(7);
                     doc.setFont("helvetica", "normal");
-                    doc.text(`Nome: ${selectedClient.fullName || '-'}`, margin, y);
+                    doc.text(`Nome: ${selectedClient?.fullName || selectedAppointment.patientName || '-'}`, margin, y);
                     y += 4;
-                    doc.text(`Data de Nascimento: ${selectedClient.birthDate ? format(parseISO(selectedClient.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-'}`, margin, y);
-                    doc.text(`CPF: ${selectedClient.cpf || '-'}`, pageWidth / 2, y);
+                    doc.text(`Data de Nascimento: ${selectedClient?.birthDate ? format(parseISO(selectedClient.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-'}`, margin, y);
+                    doc.text(`CPF: ${selectedClient?.cpf || '-'}`, pageWidth / 2, y);
                     y += 4;
-                    doc.text(`Telefone: ${selectedClient.phone || '-'}`, margin, y);
-                    doc.text(`RG: ${selectedClient.rg || '-'}`, pageWidth / 2, y);
+                    doc.text(`Telefone: ${selectedClient?.phone || selectedAppointment.patientPhone || '-'}`, margin, y);
+                    doc.text(`RG: ${selectedClient?.rg || '-'}`, pageWidth / 2, y);
                     y += 4;
-                    doc.text(`Endereço: ${selectedClient.address || '-'}`, margin, y);
+                    doc.text(`Endereço: ${selectedClient?.address || '-'}`, margin, y);
                     y += 4;
-                    doc.text(`Cidade/UF: ${selectedClient.city || '-'}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`, margin, y);
+                    doc.text(`Cidade/UF: ${selectedClient?.city || '-'}${selectedClient?.state ? ` - ${selectedClient.state}` : ''}`, margin, y);
                     y += 4;
-                    doc.text(`Tipo Sanguíneo: ${selectedClient.bloodType || '-'}`, margin, y);
+                    doc.text(`Tipo Sanguíneo: ${selectedClient?.bloodType || '-'}`, margin, y);
                     y += 6;
                     
                     doc.setDrawColor(200);
@@ -4571,9 +4571,9 @@ export default function ProntuarioPage() {
                     doc.setFontSize(6);
                     doc.text(`Documento gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
                     
-                    doc.save(`prontuario_${selectedClient.fullName?.replace(/\s+/g, '_') || 'paciente'}_${format(new Date(), 'ddMMyyyy')}.pdf`);
+                    doc.save(`prontuario_${(selectedClient?.fullName || selectedAppointment.patientName)?.replace(/\s+/g, '_') || 'paciente'}_${format(new Date(), 'ddMMyyyy')}.pdf`);
                   }}
-                  disabled={!selectedAppointment || !selectedClient}
+                  disabled={!selectedAppointment}
                   data-testid="btn-download-prontuario"
                 >
                   <Download className="w-4 h-4 mr-1" />
