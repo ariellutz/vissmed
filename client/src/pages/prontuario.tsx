@@ -40,6 +40,7 @@ import {
   Square,
   Users,
   Coffee,
+  FolderOpen,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -4390,40 +4391,45 @@ export default function ProntuarioPage() {
               </DialogTitle>
             </DialogHeader>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden min-h-0">
-              <div className="px-6 py-2 border-b shrink-0 flex items-center justify-between">
-                <TabsList className="justify-start bg-transparent gap-4">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex overflow-hidden min-h-0">
+              <div className="w-44 shrink-0 border-r border-slate-200 bg-slate-50 flex flex-col">
+                <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-1">
                   <TabsTrigger
                     value="dados"
-                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    className="w-full justify-start px-3 py-2.5 rounded-lg text-sm data-[state=active]:bg-[#17a2b8] data-[state=active]:text-white data-[state=active]:shadow-sm text-slate-600 hover:bg-slate-100"
                     data-testid="tab-dados"
                   >
+                    <User className="h-4 w-4 mr-2" />
                     Dados
                   </TabsTrigger>
                   <TabsTrigger
                     value="historico"
-                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    className="w-full justify-start px-3 py-2.5 rounded-lg text-sm data-[state=active]:bg-[#17a2b8] data-[state=active]:text-white data-[state=active]:shadow-sm text-slate-600 hover:bg-slate-100"
                     data-testid="tab-historico"
                   >
+                    <Clock className="h-4 w-4 mr-2" />
                     Histórico
                   </TabsTrigger>
                   <TabsTrigger
                     value="atendimento"
-                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    className="w-full justify-start px-3 py-2.5 rounded-lg text-sm data-[state=active]:bg-[#17a2b8] data-[state=active]:text-white data-[state=active]:shadow-sm text-slate-600 hover:bg-slate-100"
                     data-testid="tab-atendimento"
                   >
+                    <FileText className="h-4 w-4 mr-2" />
                     Prontuário
                   </TabsTrigger>
                   <TabsTrigger
                     value="documentos"
-                    className="data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-[#17a2b8] rounded-none px-1 pb-2"
+                    className="w-full justify-start px-3 py-2.5 rounded-lg text-sm data-[state=active]:bg-[#17a2b8] data-[state=active]:text-white data-[state=active]:shadow-sm text-slate-600 hover:bg-slate-100"
                     data-testid="tab-documentos"
                   >
+                    <FolderOpen className="h-4 w-4 mr-2" />
                     Documentos
                   </TabsTrigger>
                 </TabsList>
                 {activeTab === 'atendimento' && (
-                <Button
+                <div className="mt-auto p-3 border-t border-slate-200">
+                  <Button
                   variant="outline"
                   size="sm"
                   className="rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
@@ -4625,8 +4631,9 @@ export default function ProntuarioPage() {
                   data-testid="btn-download-prontuario"
                 >
                   <Download className="w-4 h-4 mr-1" />
-                  Baixar PDF
-                </Button>
+                    Baixar PDF
+                  </Button>
+                </div>
                 )}
               </div>
 
