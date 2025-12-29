@@ -47,7 +47,7 @@ interface Clinic {
   email: string;
   phone: string;
   address: string;
-  plan: "basic" | "premium" | "enterprise";
+  planTier: "basic" | "premium" | "enterprise";
   status: "active" | "suspended" | "cancelled";
 }
 
@@ -479,7 +479,7 @@ export default function MasterDashboard() {
                       {clinic.email}
                     </TableCell>
                     <TableCell data-testid={`text-clinic-plan-${clinic.id}`}>
-                      {getPlanLabel(clinic.plan)}
+                      {getPlanLabel(clinic.planTier)}
                     </TableCell>
                     <TableCell>{getStatusBadge(clinic.status)}</TableCell>
                     <TableCell>
