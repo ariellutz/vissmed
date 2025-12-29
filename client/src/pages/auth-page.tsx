@@ -65,12 +65,11 @@ export default function AuthPage() {
             </p>
         </div>
       </div>
-
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-700">
           <div className="text-center lg:text-left">
-            <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-8 w-auto object-contain mb-4 mx-auto lg:mx-0" />
-            <p className="text-muted-foreground">
+            <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-12 w-auto object-contain mb-4 mx-auto" />
+            <p className="text-muted-foreground text-center">
               {isFirstUser 
                 ? "Configure sua conta de administrador para comecar." 
                 : "Acesse sua conta para gerenciar sua clinica."}
