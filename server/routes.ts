@@ -119,10 +119,27 @@ export async function registerRoutes(
   // GET /api/clinic-settings - Get global clinic settings (clinic name)
   app.get("/api/clinic-settings", async (req, res) => {
     try {
-      // Get clinic name from first admin or master user
-      const users = await storage.getUsers();
-      const adminUser = users.find(u => u.role === 'admin' || u.role === 'master');
-      res.json({ clinicName: adminUser?.clinicName || null });
+      // If user is not logged in, return null
+      if (!req.session.user) {
+        return res.json({ clinicName: null });
+      }
+      
+      // For master users, return "Vissmed"
+      if (req.session.user.role === 'master') {
+        return res.json({ clinicName: 'Vissmed' });
+      }
+      
+      // For other users, get the clinic name from the clinics table
+      const user = await storage.getUser(req.session.user.id);
+      if (user && user.clinicId) {
+        const clinic = await storage.getClinic(user.clinicId);
+        if (clinic) {
+          return res.json({ clinicName: clinic.name });
+        }
+      }
+      
+      // Fallback to user's clinicName field if no clinic found
+      res.json({ clinicName: user?.clinicName || null });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
