@@ -7,27 +7,15 @@ export async function seedDefaultUsers() {
   });
 
   try {
-    const adminPassword = await bcrypt.hash("admin", 10);
     const masterPassword = await bcrypt.hash("456456", 10);
 
-    const checkAdmin = await pool.query(
-      "SELECT id FROM users WHERE username = $1",
-      ["admin"]
+    // Remove admin user that was created without a clinic (cleanup from previous seed)
+    const deleteResult = await pool.query(
+      "DELETE FROM users WHERE username = $1 AND role = $2 AND clinic_id IS NULL",
+      ["admin", "admin"]
     );
-    
-    if (checkAdmin.rows.length === 0) {
-      await pool.query(
-        `INSERT INTO users (id, username, password, name, role) 
-         VALUES (gen_random_uuid(), $1, $2, $3, $4)`,
-        ["admin", adminPassword, "Administrador", "admin"]
-      );
-      console.log("Admin user created");
-    } else {
-      await pool.query(
-        "UPDATE users SET password = $1 WHERE username = $2",
-        [adminPassword, "admin"]
-      );
-      console.log("Admin password updated");
+    if (deleteResult.rowCount && deleteResult.rowCount > 0) {
+      console.log("Removed orphan admin user (no clinic)");
     }
 
     const checkMaster = await pool.query(
