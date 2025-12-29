@@ -877,6 +877,58 @@ export async function registerRoutes(
 
   // Waitlist Notification Routes
   
+  // POST /api/waitlist/notifications/sync - Create notifications for entries with availability
+  app.post("/api/waitlist/notifications/sync", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { availabilities } = req.body; // Array of { waitlistId, date, time, doctorId, doctorName }
+      
+      if (!Array.isArray(availabilities)) {
+        return res.status(400).json({ error: "availabilities must be an array" });
+      }
+      
+      const createdNotifications = [];
+      
+      for (const avail of availabilities) {
+        const entry = await storage.getWaitingListEntry(avail.waitlistId);
+        if (!entry || entry.status !== 'waiting') continue;
+        
+        // Check if notification already exists for this slot
+        const existingNotifications = await storage.getPendingNotifications(clinicId);
+        const exists = existingNotifications.some(n => 
+          n.waitingListId === avail.waitlistId && 
+          n.availableDate === avail.date && 
+          n.availableTime === avail.time
+        );
+        
+        if (!exists) {
+          const notification = await storage.createNotification({
+            clinicId: entry.clinicId || undefined,
+            waitingListId: entry.id,
+            patientName: entry.patientName,
+            contactPhone: entry.contactPhone,
+            doctorId: avail.doctorId || entry.doctorId,
+            doctorName: avail.doctorName || entry.doctorName,
+            specialty: entry.specialty || undefined,
+            availableDate: avail.date,
+            availableTime: avail.time,
+            status: 'pending'
+          });
+          createdNotifications.push(notification);
+        }
+      }
+      
+      if (createdNotifications.length > 0) {
+        emitUpdate('notifications:updated');
+      }
+      
+      res.json({ created: createdNotifications.length });
+    } catch (error) {
+      console.error("Error syncing notifications:", error);
+      res.status(500).json({ error: "Failed to sync notifications" });
+    }
+  });
+  
   // POST /api/waitlist/notifications/:id/confirm - Confirm a notification (slot taken)
   app.post("/api/waitlist/notifications/:id/confirm", async (req, res) => {
     try {

@@ -3036,13 +3036,32 @@ export default function AgendaPage() {
     if (waitlistModalOpen && activeWaitlist.length > 0 && activeTeamMembers.length > 0) {
       const checkAllAvailability = async () => {
         const availableIds = new Set<string>();
+        const availabilities: { waitlistId: string; date: string; time: string; doctorId: string; doctorName: string }[] = [];
+        
         for (const entry of activeWaitlist) {
           const slot = await findAvailableSlot(entry);
           if (slot) {
             availableIds.add(entry.id);
+            availabilities.push({
+              waitlistId: entry.id,
+              date: slot.date,
+              time: slot.time,
+              doctorId: slot.doctorId || entry.doctorId,
+              doctorName: slot.doctorName || entry.doctorName
+            });
           }
         }
         setEntriesWithAvailability(availableIds);
+        
+        // Sync notifications with detected availabilities
+        if (availabilities.length > 0) {
+          fetch('/api/waitlist/notifications/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ availabilities })
+          }).catch(console.error);
+        }
       };
       checkAllAvailability();
     }
