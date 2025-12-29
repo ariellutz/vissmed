@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Building2, Users, AlertCircle, Plus, LogOut } from "lucide-react";
 
 interface Clinic {
@@ -53,6 +54,12 @@ export default function MasterDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const planDefaults = {
+    basic: { credits: 150, price: "59.90" },
+    premium: { credits: 350, price: "89.90" },
+    enterprise: { credits: 800, price: "150.00" },
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     cnpj: "",
@@ -60,10 +67,24 @@ export default function MasterDashboard() {
     phone: "",
     address: "",
     plan: "basic" as "basic" | "premium" | "enterprise",
+    moduleWaitlist: true,
+    moduleAiTranscription: true,
+    monthlyCredits: 150,
+    monthlyPrice: "59.90",
     adminName: "",
     adminUsername: "",
     adminPassword: "",
   });
+
+  const handlePlanChange = (value: "basic" | "premium" | "enterprise") => {
+    const defaults = planDefaults[value];
+    setFormData({
+      ...formData,
+      plan: value,
+      monthlyCredits: defaults.credits,
+      monthlyPrice: defaults.price,
+    });
+  };
 
   const fetchClinics = async () => {
     try {
@@ -103,6 +124,10 @@ export default function MasterDashboard() {
           phone: formData.phone,
           address: formData.address,
           planTier: formData.plan,
+          moduleWaitlist: formData.moduleWaitlist,
+          moduleAiTranscription: formData.moduleAiTranscription,
+          monthlyCredits: formData.monthlyCredits,
+          monthlyPrice: formData.monthlyPrice,
         },
         admin: {
           name: formData.adminName,
@@ -126,6 +151,10 @@ export default function MasterDashboard() {
           phone: "",
           address: "",
           plan: "basic",
+          moduleWaitlist: true,
+          moduleAiTranscription: true,
+          monthlyCredits: 150,
+          monthlyPrice: "59.90",
           adminName: "",
           adminUsername: "",
           adminPassword: "",
@@ -384,19 +413,67 @@ export default function MasterDashboard() {
                     <Label htmlFor="plan">Plano</Label>
                     <Select
                       value={formData.plan}
-                      onValueChange={(value: "basic" | "premium" | "enterprise") =>
-                        setFormData({ ...formData, plan: value })
-                      }
+                      onValueChange={handlePlanChange}
                     >
                       <SelectTrigger data-testid="select-clinic-plan">
                         <SelectValue placeholder="Selecione o plano" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="basic" data-testid="select-item-basic">Básico</SelectItem>
-                        <SelectItem value="premium" data-testid="select-item-premium">Premium</SelectItem>
-                        <SelectItem value="enterprise" data-testid="select-item-enterprise">Enterprise</SelectItem>
+                        <SelectItem value="basic" data-testid="select-item-basic">Básico - R$ 59,90/mês</SelectItem>
+                        <SelectItem value="premium" data-testid="select-item-premium">Premium - R$ 89,90/mês</SelectItem>
+                        <SelectItem value="enterprise" data-testid="select-item-enterprise">Enterprise - R$ 150,00/mês</SelectItem>
                       </SelectContent>
                     </Select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Módulos do Plano</h3>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="moduleWaitlist"
+                      checked={formData.moduleWaitlist}
+                      onCheckedChange={(checked) => setFormData({ ...formData, moduleWaitlist: !!checked })}
+                      data-testid="checkbox-module-waitlist"
+                    />
+                    <Label htmlFor="moduleWaitlist" className="text-sm font-normal cursor-pointer">
+                      Lista de Espera Inteligente
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="moduleAiTranscription"
+                      checked={formData.moduleAiTranscription}
+                      onCheckedChange={(checked) => setFormData({ ...formData, moduleAiTranscription: !!checked })}
+                      data-testid="checkbox-module-ai"
+                    />
+                    <Label htmlFor="moduleAiTranscription" className="text-sm font-normal cursor-pointer">
+                      Consulta transcrita por IA
+                    </Label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="monthlyCredits">Créditos Mensais</Label>
+                      <Input
+                        id="monthlyCredits"
+                        type="number"
+                        value={formData.monthlyCredits}
+                        onChange={(e) => setFormData({ ...formData, monthlyCredits: parseInt(e.target.value) || 0 })}
+                        data-testid="input-monthly-credits"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="monthlyPrice">Valor Mensal (R$)</Label>
+                      <Input
+                        id="monthlyPrice"
+                        type="text"
+                        value={formData.monthlyPrice}
+                        onChange={(e) => setFormData({ ...formData, monthlyPrice: e.target.value })}
+                        data-testid="input-monthly-price"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

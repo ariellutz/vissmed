@@ -13,6 +13,10 @@ export const clinics = pgTable("clinics", {
   address: text("address"),
   planTier: text("plan_tier").notNull().default('basic'), // basic, premium, enterprise
   status: text("status").notNull().default('active'), // active, suspended, cancelled
+  moduleWaitlist: boolean("module_waitlist").notNull().default(true),
+  moduleAiTranscription: boolean("module_ai_transcription").notNull().default(true),
+  monthlyCredits: integer("monthly_credits").notNull().default(150),
+  monthlyPrice: decimal("monthly_price", { precision: 10, scale: 2 }).notNull().default('59.90'),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
