@@ -292,7 +292,22 @@ function TeamMemberCard({
 
         {(member.role === 'recepcao' || member.role === 'gerente') && (
           <div className="mb-4">
-            <div className="flex items-center gap-2 text-slate-500 text-xs mb-3">
+            <div className="flex flex-col items-center justify-center py-6">
+              <div 
+                className="w-16 h-16 rounded-full flex items-center justify-center mb-3"
+                style={{ backgroundColor: `${member.color || '#17a2b8'}20` }}
+              >
+                {member.role === 'recepcao' ? (
+                  <Phone className="h-8 w-8" style={{ color: member.color || '#17a2b8' }} />
+                ) : (
+                  <Building2 className="h-8 w-8" style={{ color: member.color || '#17a2b8' }} />
+                )}
+              </div>
+              <div className="text-sm font-medium text-slate-600">
+                {member.role === 'recepcao' ? 'Recepcionista' : 'Gerente'}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
               <Calendar className="h-3.5 w-3.5" />
               Dias de trabalho
             </div>
