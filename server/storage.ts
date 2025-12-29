@@ -726,6 +726,7 @@ export class DatabaseStorage implements IStorage {
 
         if (existingNotification.length === 0) {
           await this.createNotification({
+            clinicId: entry.clinicId || undefined,
             waitingListId: entry.id,
             patientName: entry.patientName,
             contactPhone: entry.contactPhone,
