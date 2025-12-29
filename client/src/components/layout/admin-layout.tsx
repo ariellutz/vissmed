@@ -43,7 +43,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { TeamMember } from "@shared/schema";
 
@@ -54,6 +54,7 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout, refreshUser } = useAuth();
   const isMobile = useIsMobile();
+  const queryClient = useQueryClient();
   const [location, setLocation] = useLocation();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [adminProfileModalOpen, setAdminProfileModalOpen] = useState(false);
@@ -71,6 +72,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+
+  // Fetch global clinic settings (clinic name)
+  const { data: clinicSettings } = useQuery({
+    queryKey: ['/api/clinic-settings'],
+    queryFn: async () => {
+      const res = await fetch('/api/clinic-settings');
+      if (!res.ok) return { clinicName: null };
+      return res.json();
+    },
+    staleTime: 60000,
+  });
+  const globalClinicName = clinicSettings?.clinicName;
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -141,6 +154,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       toast.success('Perfil atualizado com sucesso!');
       setAdminProfileModalOpen(false);
       await refreshUser();
+      queryClient.invalidateQueries({ queryKey: ['/api/clinic-settings'] });
     } catch (error: any) {
       toast.error(error.message || 'Erro ao atualizar perfil');
     } finally {
@@ -269,9 +283,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-background" />
             </Button>
 
-            {user?.clinicName && (
+            {globalClinicName && (
               <span className="hidden md:block text-sm font-bold text-[#17a2b8] ml-2">
-                {user.clinicName}
+                {globalClinicName}
               </span>
             )}
 

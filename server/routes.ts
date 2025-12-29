@@ -116,6 +116,19 @@ export async function registerRoutes(
     });
   });
 
+  // GET /api/clinic-settings - Get global clinic settings (clinic name)
+  app.get("/api/clinic-settings", async (req, res) => {
+    try {
+      // Get clinic name from first admin or master user
+      const users = await storage.getUsers();
+      const adminUser = users.find(u => u.role === 'admin' || u.role === 'master');
+      res.json({ clinicName: adminUser?.clinicName || null });
+    } catch (error) {
+      console.error("Error fetching clinic settings:", error);
+      res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
+    }
+  });
+
   // POST /api/auth/register - Create initial admin user (only if no users exist)
   app.post("/api/auth/register", async (req, res) => {
     try {
