@@ -5644,6 +5644,9 @@ export default function ProntuarioPage() {
             const today = format(new Date(), 'yyyy-MM-dd');
             setBreakStartDate(today);
             setBreakEndDate(today);
+            if (user?.role === 'doctor' && user?.teamMemberId) {
+              setSelectedBreakDoctor(user.teamMemberId);
+            }
             setBreakModalOpen(true);
           }}
           className="fixed bottom-24 right-6 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center justify-center z-50"
@@ -5851,21 +5854,23 @@ export default function ProntuarioPage() {
               </DialogDescription>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-4 py-4">
-              <div className="space-y-2">
-                <Label>Médico</Label>
-                <Select value={selectedBreakDoctor} onValueChange={setSelectedBreakDoctor}>
-                  <SelectTrigger className="rounded-full" data-testid="select-break-doctor">
-                    <SelectValue placeholder="Selecione o médico" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {doctors.map((doc) => (
-                      <SelectItem key={doc.id} value={doc.id}>
-                        {doc.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {user?.role !== 'doctor' && (
+                <div className="space-y-2">
+                  <Label>Médico</Label>
+                  <Select value={selectedBreakDoctor} onValueChange={setSelectedBreakDoctor}>
+                    <SelectTrigger className="rounded-full" data-testid="select-break-doctor">
+                      <SelectValue placeholder="Selecione o médico" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {doctors.map((doc) => (
+                        <SelectItem key={doc.id} value={doc.id}>
+                          {doc.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Data Início</Label>
