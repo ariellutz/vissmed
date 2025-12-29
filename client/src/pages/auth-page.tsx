@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,12 +14,9 @@ import {
 import { toast } from "sonner";
 
 export default function AuthPage() {
-  const { login, register, isLoading } = useAuth();
+  const { login, isLoading } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [isFirstUser, setIsFirstUser] = useState(false);
-  const [checkingUsers, setCheckingUsers] = useState(true);
   
   // Master login modal states
   const [masterModalOpen, setMasterModalOpen] = useState(false);
@@ -28,31 +25,9 @@ export default function AuthPage() {
   const [showMasterPassword, setShowMasterPassword] = useState(false);
   const [isMasterLoading, setIsMasterLoading] = useState(false);
 
-  useEffect(() => {
-    checkFirstUser();
-  }, []);
-
-  const checkFirstUser = async () => {
-    try {
-      const response = await fetch("/api/auth/check-users");
-      if (response.ok) {
-        const data = await response.json();
-        setIsFirstUser(!data.hasUsers);
-      }
-    } catch (error) {
-      console.error("Error checking users:", error);
-    } finally {
-      setCheckingUsers(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isFirstUser) {
-      await register(username, password, name);
-    } else {
-      await login(username, password);
-    }
+    await login(username, password);
   };
 
   const handleMasterLogin = async (e: React.FormEvent) => {
@@ -89,14 +64,6 @@ export default function AuthPage() {
     }
   };
 
-  if (checkingUsers) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#17a2b8]" />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen w-full flex bg-background">
       <div className="hidden lg:flex w-1/2 bg-[#17a2b8] relative overflow-hidden items-center justify-center">
@@ -119,27 +86,12 @@ export default function AuthPage() {
           <div className="text-center lg:text-left">
             <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-12 w-auto object-contain mb-4 mx-auto" />
             <p className="text-muted-foreground text-center">
-              {isFirstUser 
-                ? "Configure sua conta de administrador para comecar." 
-                : "Acesse sua conta para gerenciar sua clinica."}
+              Acesse sua conta para gerenciar sua clinica.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
-              {isFirstUser && (
-                <div className="space-y-2">
-                  <Label htmlFor="name">Nome completo</Label>
-                  <Input
-                    id="name"
-                    placeholder="Seu nome"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-11 bg-white rounded-full"
-                    required
-                  />
-                </div>
-              )}
               <div className="space-y-2">
                 <Label htmlFor="username">Usuario</Label>
                 <Input
@@ -154,9 +106,7 @@ export default function AuthPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                     <Label htmlFor="password">Senha</Label>
-                    {!isFirstUser && (
-                      <a href="#" className="text-xs text-[#17a2b8] font-medium hover:underline">Esqueceu a senha?</a>
-                    )}
+                    <a href="#" className="text-xs text-[#17a2b8] font-medium hover:underline">Esqueceu a senha?</a>
                 </div>
                 <Input
                   id="password"
@@ -178,10 +128,10 @@ export default function AuthPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {isFirstUser ? "Criando conta..." : "Entrando..."}
+                  Entrando...
                 </>
               ) : (
-                isFirstUser ? "Criar Conta" : "Entrar na Plataforma"
+                "Entrar na Plataforma"
               )}
             </Button>
           </form>
