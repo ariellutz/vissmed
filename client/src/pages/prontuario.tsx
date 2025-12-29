@@ -4952,26 +4952,29 @@ export default function ProntuarioPage() {
                   <div className="flex items-baseline gap-2">
                     <span>{selectedAppointment?.patientName}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-xs font-normal text-slate-500">
+                  <div className="flex items-center gap-2 text-xs font-normal text-slate-500">
                     {selectedClient?.birthDate && (
-                      <span className="flex items-center gap-1">
-                        <User className="h-3 w-3" />
-                        {(() => {
-                          const birth = parseISO(selectedClient.birthDate);
-                          const today = new Date();
-                          let age = today.getFullYear() - birth.getFullYear();
-                          const monthDiff = today.getMonth() - birth.getMonth();
-                          if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-                            age--;
-                          }
-                          return `${age} anos`;
-                        })()}
-                      </span>
+                      <>
+                        <span className="flex items-center gap-1">
+                          <User className="h-3 w-3" />
+                          {(() => {
+                            const birth = parseISO(selectedClient.birthDate);
+                            const today = new Date();
+                            let age = today.getFullYear() - birth.getFullYear();
+                            const monthDiff = today.getMonth() - birth.getMonth();
+                            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                              age--;
+                            }
+                            return `${age} anos`;
+                          })()}
+                        </span>
+                        <span className="text-slate-300">|</span>
+                      </>
                     )}
-                    <span className="text-slate-300">|</span>
                     <span className="text-xs font-medium">
                       {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                     </span>
+                    <span className="text-slate-300">|</span>
                     {(() => {
                       const clientAppointments = appointments.filter(
                         apt => apt.clientId === selectedAppointment?.clientId && 
@@ -4983,14 +4986,21 @@ export default function ProntuarioPage() {
                         return (
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
-                            Última consulta: {format(parseISO(lastVisit.date), "dd/MM/yyyy", { locale: ptBR })}
+                            Última: {format(parseISO(lastVisit.date), "dd/MM/yyyy", { locale: ptBR })}
                           </span>
                         );
                       }
                       return (
-                        <span className="text-[10px]">Primeira consulta</span>
+                        <span>Primeira consulta</span>
                       );
                     })()}
+                    <span className="text-slate-300">|</span>
+                    <span className="font-medium">
+                      {selectedAppointment?.type === 'consultation' && 'Consulta'}
+                      {selectedAppointment?.type === 'follow-up' && 'Retorno'}
+                      {selectedAppointment?.type === 'exam' && 'Exame'}
+                      {selectedAppointment?.type === 'emergency' && 'Emergência'}
+                    </span>
                   </div>
                 </div>
               </DialogTitle>
