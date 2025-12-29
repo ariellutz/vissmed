@@ -15,6 +15,9 @@ import {
   Calendar,
   Clock,
   X,
+  Lock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -23,6 +26,7 @@ import {
   DialogTrigger,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Sheet,
@@ -32,8 +36,11 @@ import {
   SheetDescription,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import type { TeamMember } from "@shared/schema";
 
 interface AdminLayoutProps {
@@ -45,6 +52,53 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const isMobile = useIsMobile();
   const [location, setLocation] = useLocation();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const handleChangePassword = async () => {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast.error('Preencha todos os campos');
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast.error('A nova senha deve ter pelo menos 6 caracteres');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error('As senhas não coincidem');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const response = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao alterar senha');
+      }
+
+      toast.success('Senha alterada com sucesso!');
+      setSettingsModalOpen(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao alterar senha');
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   // Fetch team members to get doctor's avatar
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
@@ -154,7 +208,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
                                 </Button>
-                                <Button variant="ghost" className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors">
+                                <Button 
+                                    variant="ghost" 
+                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                    onClick={() => setSettingsModalOpen(true)}
+                                >
                                     <Settings className="h-4 w-4 mr-3 text-slate-400" />
                                     Configurações
                                 </Button>
@@ -317,7 +375,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
                                 </Button>
-                                <Button variant="ghost" className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors">
+                                <Button 
+                                    variant="ghost" 
+                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                    onClick={() => setSettingsModalOpen(true)}
+                                >
                                     <Settings className="h-4 w-4 mr-3 text-slate-400" />
                                     Configurações
                                 </Button>
@@ -338,6 +400,127 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     </SheetContent>
                 </Sheet>
             )}
+
+            {/* Settings Modal - Change Password */}
+            <Dialog open={settingsModalOpen} onOpenChange={(open) => {
+                setSettingsModalOpen(open);
+                if (!open) {
+                    setCurrentPassword('');
+                    setNewPassword('');
+                    setConfirmPassword('');
+                }
+            }}>
+                <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden">
+                    <div className="flex flex-col">
+                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 rounded-t-3xl">
+                            <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                    <Lock className="h-6 w-6 text-white" />
+                                </div>
+                                <div>
+                                    <h2 className="text-xl font-bold text-white">Alterar Senha</h2>
+                                    <p className="text-white/80 text-sm">Atualize sua senha de acesso</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-6 space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="currentPassword" className="text-sm font-medium text-slate-700">
+                                    Senha Atual
+                                </Label>
+                                <div className="relative">
+                                    <Input
+                                        id="currentPassword"
+                                        type={showCurrentPassword ? 'text' : 'password'}
+                                        value={currentPassword}
+                                        onChange={(e) => setCurrentPassword(e.target.value)}
+                                        placeholder="Digite sua senha atual"
+                                        className="pr-10 rounded-full"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                    >
+                                        {showCurrentPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="newPassword" className="text-sm font-medium text-slate-700">
+                                    Nova Senha
+                                </Label>
+                                <div className="relative">
+                                    <Input
+                                        id="newPassword"
+                                        type={showNewPassword ? 'text' : 'password'}
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        placeholder="Digite a nova senha"
+                                        className="pr-10 rounded-full"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                                        onClick={() => setShowNewPassword(!showNewPassword)}
+                                    >
+                                        {showNewPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                                    </Button>
+                                </div>
+                                <p className="text-xs text-slate-500">Mínimo de 6 caracteres</p>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="confirmPassword" className="text-sm font-medium text-slate-700">
+                                    Confirmar Nova Senha
+                                </Label>
+                                <div className="relative">
+                                    <Input
+                                        id="confirmPassword"
+                                        type={showConfirmPassword ? 'text' : 'password'}
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        placeholder="Confirme a nova senha"
+                                        className="pr-10 rounded-full"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    >
+                                        {showConfirmPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <DialogFooter className="flex gap-3 sm:flex-row p-6 pt-0">
+                            <Button
+                                variant="outline"
+                                className="flex-1 rounded-full"
+                                onClick={() => setSettingsModalOpen(false)}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button
+                                className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                                onClick={handleChangePassword}
+                                disabled={isChangingPassword}
+                            >
+                                {isChangingPassword ? 'Alterando...' : 'Alterar Senha'}
+                            </Button>
+                        </DialogFooter>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
       </header>
 

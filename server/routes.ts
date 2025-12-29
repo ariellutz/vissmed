@@ -110,6 +110,61 @@ export async function registerRoutes(
     }
   });
 
+  // Change Password Route
+  app.post("/api/auth/change-password", async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Senha atual e nova senha são obrigatórias" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ error: "A nova senha deve ter pelo menos 6 caracteres" });
+      }
+
+      const userId = req.session.user.id;
+      const userRole = req.session.user.role;
+
+      // Check if user is a doctor (from teamMembers table) or admin (from users table)
+      if (userRole === 'doctor') {
+        const teamMember = await storage.getTeamMember(userId);
+        if (!teamMember || !teamMember.password) {
+          return res.status(404).json({ error: "Usuário não encontrado" });
+        }
+
+        const validPassword = await bcrypt.compare(currentPassword, teamMember.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Senha atual incorreta" });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await storage.updateTeamMember(userId, { password: hashedPassword });
+      } else {
+        const user = await storage.getUser(userId);
+        if (!user) {
+          return res.status(404).json({ error: "Usuário não encontrado" });
+        }
+
+        const validPassword = await bcrypt.compare(currentPassword, user.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Senha atual incorreta" });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await storage.updateUser(userId, { password: hashedPassword });
+      }
+
+      res.json({ success: true, message: "Senha alterada com sucesso" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ error: "Erro ao alterar senha" });
+    }
+  });
+
   // Appointment Routes
   
   // GET /api/appointments - List appointments with optional filters
