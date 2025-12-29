@@ -338,24 +338,24 @@ export default function MasterDashboard() {
     switch (status) {
       case "active":
         return (
-          <Badge className="bg-green-500 text-white border-green-600" data-testid="badge-status-active">
+          <span className="text-green-600 font-medium" data-testid="badge-status-active">
             Ativa
-          </Badge>
+          </span>
         );
       case "suspended":
         return (
-          <Badge className="bg-yellow-500 text-white border-yellow-600" data-testid="badge-status-suspended">
+          <span className="text-yellow-600 font-medium" data-testid="badge-status-suspended">
             Suspensa
-          </Badge>
+          </span>
         );
       case "cancelled":
         return (
-          <Badge className="bg-red-500 text-white border-red-600" data-testid="badge-status-cancelled">
+          <span className="text-red-600 font-medium" data-testid="badge-status-cancelled">
             Cancelada
-          </Badge>
+          </span>
         );
       default:
-        return <Badge data-testid="badge-status-unknown">{status}</Badge>;
+        return <span data-testid="badge-status-unknown">{status}</span>;
     }
   };
 
