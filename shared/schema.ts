@@ -9,6 +9,8 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   name: text("name").notNull(),
   role: text("role").notNull().default('user'),
+  avatar: text("avatar"),
+  clinicName: text("clinic_name"),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
