@@ -364,9 +364,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <Clock className="h-5 w-5" />
                     Oportunidades de Encaixe
                   </h3>
-                  <p className="text-xs text-white/80 mt-1">
-                    Pacientes aguardando por horários
-                  </p>
                 </div>
                 {notifications.length === 0 ? (
                   <div className="p-6 text-center text-slate-500">
