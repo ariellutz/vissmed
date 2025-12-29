@@ -76,7 +76,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (response.ok) {
         const userData = await response.json();
         setUser(userData);
-        setLocation("/dashboard");
+        if (userData.role === "master") {
+          setLocation("/master/dashboard");
+        } else {
+          setLocation("/dashboard");
+        }
       } else {
         const error = await response.json();
         toast({
@@ -109,7 +113,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (response.ok) {
         const userData = await response.json();
         setUser(userData);
-        setLocation("/dashboard");
+        if (userData.role === "master") {
+          setLocation("/master/dashboard");
+        } else {
+          setLocation("/dashboard");
+        }
       } else {
         const error = await response.json();
         toast({

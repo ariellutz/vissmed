@@ -23,11 +23,31 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
     return <Redirect to="/auth" />;
   }
 
+  if (user.role === "master") {
+    return <Redirect to="/master/dashboard" />;
+  }
+
   return (
     <RealtimeProvider>
       <Component />
     </RealtimeProvider>
   );
+}
+
+function MasterProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) return null;
+
+  if (!user) {
+    return <Redirect to="/auth" />;
+  }
+
+  if (user.role !== "master") {
+    return <Redirect to="/dashboard" />;
+  }
+
+  return <Component />;
 }
 
 import AgendaPage from "@/pages/agenda";
@@ -45,11 +65,11 @@ function Router() {
   return (
     <Switch>
       <Route path="/master/dashboard">
-        <MasterDashboard />
+        <MasterProtectedRoute component={MasterDashboard} />
       </Route>
 
       <Route path="/auth">
-        {user ? <Redirect to="/dashboard" /> : <AuthPage />}
+        {user ? (user.role === "master" ? <Redirect to="/master/dashboard" /> : <Redirect to="/dashboard" />) : <AuthPage />}
       </Route>
       
       <Route path="/dashboard">
