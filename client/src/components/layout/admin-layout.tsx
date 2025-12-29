@@ -100,7 +100,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     }
   };
 
-  // Fetch team members to get doctor's avatar
+  // Fetch team members to get avatar for doctor, recepcao, and gerente roles
+  const teamMemberRoles = ['doctor', 'recepcao', 'gerente'];
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
     queryKey: ['team'],
     queryFn: async () => {
@@ -108,18 +109,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       if (!response.ok) return [];
       return response.json();
     },
-    enabled: user?.role === 'doctor' && !!user?.teamMemberId,
+    enabled: teamMemberRoles.includes(user?.role || '') && !!user?.teamMemberId,
   });
 
-  // Get user's avatar and full data (from teamMember if doctor)
-  const doctorMember = useMemo(() => {
-    if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0) {
+  // Get user's avatar and full data (from teamMember if doctor/recepcao/gerente)
+  const teamMember = useMemo(() => {
+    if (teamMemberRoles.includes(user?.role || '') && user?.teamMemberId && teamMembers.length > 0) {
       return teamMembers.find(m => m.id === user.teamMemberId) || null;
     }
     return null;
   }, [user, teamMembers]);
 
-  const userAvatar = doctorMember?.avatar || '';
+  const userAvatar = teamMember?.avatar || '';
 
   const WEEKDAY_LABELS: Record<string, string> = {
     'mon': 'Segunda',
@@ -245,11 +246,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                         {/* Avatar overlapping header */}
                         <div className="relative -mt-12 flex justify-center">
                             <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg bg-white">
-                                {doctorMember?.avatar ? (
-                                    <img src={doctorMember.avatar} alt={doctorMember.name} className="w-full h-full object-cover" />
+                                {teamMember?.avatar ? (
+                                    <img src={teamMember.avatar} alt={teamMember.name} className="w-full h-full object-cover" />
                                 ) : (
                                     <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-600 text-2xl font-bold">
-                                        {doctorMember?.name?.split(' ').slice(0, 2).map(n => n[0]).join('') || user?.name?.charAt(0)}
+                                        {teamMember?.name?.split(' ').slice(0, 2).map(n => n[0]).join('') || user?.name?.charAt(0)}
                                     </div>
                                 )}
                             </div>
@@ -257,46 +258,46 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                         {/* Profile Info */}
                         <div className="p-6 pt-4 text-center">
-                            <h2 className="text-xl font-bold text-slate-900 mb-1">{doctorMember?.name || user?.name}</h2>
+                            <h2 className="text-xl font-bold text-slate-900 mb-1">{teamMember?.name || user?.name}</h2>
                             <p className="text-[#17a2b8] font-medium text-sm mb-4">
-                                {doctorMember?.specialties?.join(', ') || 'Médico'}
+                                {teamMember?.specialties?.join(', ') || 'Médico'}
                             </p>
 
                             {/* Contact Info */}
                             <div className="space-y-3 text-left bg-slate-50 rounded-xl p-4 mb-4">
-                                {doctorMember?.email && (
+                                {teamMember?.email && (
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
                                             <Mail className="h-4 w-4 text-[#17a2b8]" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-slate-500">E-mail</p>
-                                            <p className="text-sm text-slate-900">{doctorMember.email}</p>
+                                            <p className="text-sm text-slate-900">{teamMember.email}</p>
                                         </div>
                                     </div>
                                 )}
-                                {doctorMember?.phone && (
+                                {teamMember?.phone && (
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
                                             <Phone className="h-4 w-4 text-[#17a2b8]" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-slate-500">Telefone</p>
-                                            <p className="text-sm text-slate-900">{doctorMember.phone}</p>
+                                            <p className="text-sm text-slate-900">{teamMember.phone}</p>
                                         </div>
                                     </div>
                                 )}
                             </div>
 
                             {/* Work Schedule */}
-                            {doctorMember?.workDays && doctorMember.workDays.length > 0 && (
+                            {teamMember?.workDays && teamMember.workDays.length > 0 && (
                                 <div className="text-left bg-slate-50 rounded-xl p-4 mb-4">
                                     <div className="flex items-center gap-2 mb-3">
                                         <Calendar className="h-4 w-4 text-[#17a2b8]" />
                                         <span className="text-sm font-medium text-slate-700">Dias de Atendimento</span>
                                     </div>
                                     <div className="flex flex-wrap gap-2">
-                                        {doctorMember.workDays.map(day => (
+                                        {teamMember.workDays.map(day => (
                                             <span key={day} className="px-3 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium">
                                                 {WEEKDAY_LABELS[day] || day}
                                             </span>
@@ -306,14 +307,14 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             )}
 
                             {/* Work Hours */}
-                            {doctorMember?.workHoursStart && doctorMember?.workHoursEnd && (
+                            {teamMember?.workHoursStart && teamMember?.workHoursEnd && (
                                 <div className="text-left bg-slate-50 rounded-xl p-4">
                                     <div className="flex items-center gap-2 mb-2">
                                         <Clock className="h-4 w-4 text-[#17a2b8]" />
                                         <span className="text-sm font-medium text-slate-700">Horário de Trabalho</span>
                                     </div>
                                     <p className="text-sm text-slate-600 ml-6">
-                                        {doctorMember.workHoursStart} às {doctorMember.workHoursEnd}
+                                        {teamMember.workHoursStart} às {teamMember.workHoursEnd}
                                     </p>
                                 </div>
                             )}
