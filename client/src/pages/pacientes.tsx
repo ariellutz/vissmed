@@ -139,6 +139,22 @@ function formatPhoneInput(value: string): string {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+function formatCPF(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 11);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+}
+
+function formatRG(value: string): string {
+  const cleaned = value.replace(/[^0-9Xx]/g, '').toUpperCase().slice(0, 9);
+  if (cleaned.length <= 2) return cleaned;
+  if (cleaned.length <= 5) return `${cleaned.slice(0, 2)}.${cleaned.slice(2)}`;
+  if (cleaned.length <= 8) return `${cleaned.slice(0, 2)}.${cleaned.slice(2, 5)}.${cleaned.slice(5)}`;
+  return `${cleaned.slice(0, 2)}.${cleaned.slice(2, 5)}.${cleaned.slice(5, 8)}-${cleaned.slice(8)}`;
+}
+
 export default function Pacientes() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -862,7 +878,7 @@ export default function Pacientes() {
                     <Label>CPF</Label>
                     <Input
                       value={formData.cpf}
-                      onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, cpf: formatCPF(e.target.value) })}
                       className="rounded-full"
                       placeholder="000.000.000-00"
                       data-testid="input-cpf"
@@ -872,7 +888,7 @@ export default function Pacientes() {
                     <Label>RG</Label>
                     <Input
                       value={formData.rg}
-                      onChange={(e) => setFormData({ ...formData, rg: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, rg: formatRG(e.target.value) })}
                       className="rounded-full"
                       placeholder="00.000.000-0"
                       data-testid="input-rg"
@@ -1285,7 +1301,7 @@ export default function Pacientes() {
                               <Label>CPF</Label>
                               <Input
                                 value={formData.cpf}
-                                onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                                onChange={(e) => setFormData({ ...formData, cpf: formatCPF(e.target.value) })}
                                 className="rounded-full"
                               />
                             </div>
@@ -1293,7 +1309,7 @@ export default function Pacientes() {
                               <Label>RG</Label>
                               <Input
                                 value={formData.rg}
-                                onChange={(e) => setFormData({ ...formData, rg: e.target.value })}
+                                onChange={(e) => setFormData({ ...formData, rg: formatRG(e.target.value) })}
                                 className="rounded-full"
                               />
                             </div>
