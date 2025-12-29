@@ -433,3 +433,24 @@ export const insertRecordingCreditsSchema = createInsertSchema(recordingCredits)
 
 export type InsertRecordingCredits = z.infer<typeof insertRecordingCreditsSchema>;
 export type RecordingCredits = typeof recordingCredits.$inferSelect;
+
+// Medications database for prescription autocomplete
+export const medications = pgTable("medications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  activeIngredient: text("active_ingredient"),
+  concentration: text("concentration"),
+  form: text("form"),
+  category: text("category"),
+  isCustom: boolean("is_custom").notNull().default(false),
+  usageCount: integer("usage_count").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertMedicationSchema = createInsertSchema(medications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertMedication = z.infer<typeof insertMedicationSchema>;
+export type Medication = typeof medications.$inferSelect;

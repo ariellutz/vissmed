@@ -29,6 +29,8 @@ import {
   type DoctorBreak,
   type InsertDoctorBreak,
   type RecordingCredits,
+  type Medication,
+  type InsertMedication,
   users,
   appointments,
   teamMembers,
@@ -42,7 +44,8 @@ import {
   attendanceRecords,
   consultationRecordings,
   doctorBreaks,
-  recordingCredits
+  recordingCredits,
+  medications
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -152,6 +155,13 @@ export interface IStorage {
   // Recording Credits methods
   getRecordingCredits(): Promise<RecordingCredits | undefined>;
   useRecordingCredit(): Promise<RecordingCredits | undefined>;
+
+  // Medication methods
+  getMedications(): Promise<Medication[]>;
+  searchMedications(query: string): Promise<Medication[]>;
+  getMedication(id: string): Promise<Medication | undefined>;
+  createMedication(medication: InsertMedication): Promise<Medication>;
+  incrementMedicationUsage(id: string): Promise<void>;
 
   // Financial methods
   getFinancialSummary(startDate: string, endDate: string): Promise<{
@@ -1407,6 +1417,43 @@ export class DatabaseStorage implements IStorage {
       topSpecialties,
       appointmentsByType
     };
+  }
+
+  // Medication methods
+  async getMedications(): Promise<Medication[]> {
+    return await db.select().from(medications).orderBy(desc(medications.usageCount));
+  }
+
+  async searchMedications(query: string): Promise<Medication[]> {
+    if (!query || query.trim().length === 0) {
+      return await db.select().from(medications).orderBy(desc(medications.usageCount)).limit(20);
+    }
+    const searchTerm = `%${query}%`;
+    return await db
+      .select()
+      .from(medications)
+      .where(
+        sql`${ilike(medications.name, searchTerm)} OR ${ilike(medications.activeIngredient, searchTerm)}`
+      )
+      .orderBy(desc(medications.usageCount))
+      .limit(50);
+  }
+
+  async getMedication(id: string): Promise<Medication | undefined> {
+    const result = await db.select().from(medications).where(eq(medications.id, id));
+    return result[0];
+  }
+
+  async createMedication(insertMedication: InsertMedication): Promise<Medication> {
+    const result = await db.insert(medications).values(insertMedication).returning();
+    return result[0];
+  }
+
+  async incrementMedicationUsage(id: string): Promise<void> {
+    await db
+      .update(medications)
+      .set({ usageCount: sql`${medications.usageCount} + 1` })
+      .where(eq(medications.id, id));
   }
 }
 

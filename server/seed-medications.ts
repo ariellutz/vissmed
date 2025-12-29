@@ -1,0 +1,305 @@
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
+import { medications, type InsertMedication } from "@shared/schema";
+
+const { Pool } = pg;
+
+const medicationsList: InsertMedication[] = [
+  // Analgésicos
+  { name: "Dipirona", activeIngredient: "Dipirona sódica", concentration: "500mg", form: "comprimido", category: "analgésico" },
+  { name: "Dipirona", activeIngredient: "Dipirona sódica", concentration: "1g", form: "comprimido", category: "analgésico" },
+  { name: "Dipirona Gotas", activeIngredient: "Dipirona sódica", concentration: "500mg/ml", form: "gotas", category: "analgésico" },
+  { name: "Novalgina", activeIngredient: "Dipirona sódica", concentration: "500mg", form: "comprimido", category: "analgésico" },
+  { name: "Novalgina Gotas", activeIngredient: "Dipirona sódica", concentration: "500mg/ml", form: "gotas", category: "analgésico" },
+  { name: "Paracetamol", activeIngredient: "Paracetamol", concentration: "500mg", form: "comprimido", category: "analgésico" },
+  { name: "Paracetamol", activeIngredient: "Paracetamol", concentration: "750mg", form: "comprimido", category: "analgésico" },
+  { name: "Paracetamol Gotas", activeIngredient: "Paracetamol", concentration: "200mg/ml", form: "gotas", category: "analgésico" },
+  { name: "Tylenol", activeIngredient: "Paracetamol", concentration: "500mg", form: "comprimido", category: "analgésico" },
+  { name: "Tylenol", activeIngredient: "Paracetamol", concentration: "750mg", form: "comprimido", category: "analgésico" },
+  { name: "Ibuprofeno", activeIngredient: "Ibuprofeno", concentration: "400mg", form: "comprimido", category: "analgésico" },
+  { name: "Ibuprofeno", activeIngredient: "Ibuprofeno", concentration: "600mg", form: "comprimido", category: "analgésico" },
+  { name: "Ibuprofeno Gotas", activeIngredient: "Ibuprofeno", concentration: "100mg/ml", form: "gotas", category: "analgésico" },
+  { name: "Advil", activeIngredient: "Ibuprofeno", concentration: "400mg", form: "cápsula", category: "analgésico" },
+  { name: "Alivium", activeIngredient: "Ibuprofeno", concentration: "400mg", form: "comprimido", category: "analgésico" },
+  { name: "Dorflex", activeIngredient: "Dipirona + Orfenadrina + Cafeína", concentration: "300mg+35mg+50mg", form: "comprimido", category: "analgésico" },
+  { name: "Buscopan Composto", activeIngredient: "Escopolamina + Dipirona", concentration: "10mg+250mg", form: "comprimido", category: "analgésico" },
+  { name: "Buscopan Composto Gotas", activeIngredient: "Escopolamina + Dipirona", concentration: "6,67mg+333,4mg/ml", form: "gotas", category: "analgésico" },
+  { name: "Tramadol", activeIngredient: "Cloridrato de Tramadol", concentration: "50mg", form: "cápsula", category: "analgésico opioide" },
+  { name: "Tramadol", activeIngredient: "Cloridrato de Tramadol", concentration: "100mg", form: "comprimido", category: "analgésico opioide" },
+  { name: "Tramal", activeIngredient: "Cloridrato de Tramadol", concentration: "50mg", form: "cápsula", category: "analgésico opioide" },
+  { name: "Codeína", activeIngredient: "Fosfato de Codeína", concentration: "30mg", form: "comprimido", category: "analgésico opioide" },
+
+  // Antibióticos
+  { name: "Amoxicilina", activeIngredient: "Amoxicilina", concentration: "500mg", form: "cápsula", category: "antibiótico" },
+  { name: "Amoxicilina", activeIngredient: "Amoxicilina", concentration: "875mg", form: "comprimido", category: "antibiótico" },
+  { name: "Amoxicilina Suspensão", activeIngredient: "Amoxicilina", concentration: "250mg/5ml", form: "suspensão", category: "antibiótico" },
+  { name: "Amoxicilina + Clavulanato", activeIngredient: "Amoxicilina + Ácido Clavulânico", concentration: "500mg+125mg", form: "comprimido", category: "antibiótico" },
+  { name: "Amoxicilina + Clavulanato", activeIngredient: "Amoxicilina + Ácido Clavulânico", concentration: "875mg+125mg", form: "comprimido", category: "antibiótico" },
+  { name: "Clavulin", activeIngredient: "Amoxicilina + Ácido Clavulânico", concentration: "500mg+125mg", form: "comprimido", category: "antibiótico" },
+  { name: "Azitromicina", activeIngredient: "Azitromicina", concentration: "500mg", form: "comprimido", category: "antibiótico" },
+  { name: "Azitromicina Suspensão", activeIngredient: "Azitromicina", concentration: "200mg/5ml", form: "suspensão", category: "antibiótico" },
+  { name: "Zitromax", activeIngredient: "Azitromicina", concentration: "500mg", form: "comprimido", category: "antibiótico" },
+  { name: "Cefalexina", activeIngredient: "Cefalexina", concentration: "500mg", form: "cápsula", category: "antibiótico" },
+  { name: "Cefalexina Suspensão", activeIngredient: "Cefalexina", concentration: "250mg/5ml", form: "suspensão", category: "antibiótico" },
+  { name: "Ciprofloxacino", activeIngredient: "Ciprofloxacino", concentration: "500mg", form: "comprimido", category: "antibiótico" },
+  { name: "Levofloxacino", activeIngredient: "Levofloxacino", concentration: "500mg", form: "comprimido", category: "antibiótico" },
+  { name: "Levofloxacino", activeIngredient: "Levofloxacino", concentration: "750mg", form: "comprimido", category: "antibiótico" },
+  { name: "Norfloxacino", activeIngredient: "Norfloxacino", concentration: "400mg", form: "comprimido", category: "antibiótico" },
+  { name: "Sulfametoxazol + Trimetoprima", activeIngredient: "Sulfametoxazol + Trimetoprima", concentration: "400mg+80mg", form: "comprimido", category: "antibiótico" },
+  { name: "Bactrim", activeIngredient: "Sulfametoxazol + Trimetoprima", concentration: "400mg+80mg", form: "comprimido", category: "antibiótico" },
+  { name: "Metronidazol", activeIngredient: "Metronidazol", concentration: "400mg", form: "comprimido", category: "antibiótico" },
+  { name: "Metronidazol", activeIngredient: "Metronidazol", concentration: "250mg", form: "comprimido", category: "antibiótico" },
+  { name: "Clindamicina", activeIngredient: "Clindamicina", concentration: "300mg", form: "cápsula", category: "antibiótico" },
+  { name: "Claritromicina", activeIngredient: "Claritromicina", concentration: "500mg", form: "comprimido", category: "antibiótico" },
+  { name: "Doxiciclina", activeIngredient: "Doxiciclina", concentration: "100mg", form: "comprimido", category: "antibiótico" },
+  { name: "Eritromicina", activeIngredient: "Eritromicina", concentration: "500mg", form: "comprimido", category: "antibiótico" },
+  { name: "Penicilina Benzatina", activeIngredient: "Benzilpenicilina Benzatina", concentration: "1.200.000UI", form: "injetável", category: "antibiótico" },
+  { name: "Benzetacil", activeIngredient: "Benzilpenicilina Benzatina", concentration: "1.200.000UI", form: "injetável", category: "antibiótico" },
+
+  // Anti-inflamatórios
+  { name: "Nimesulida", activeIngredient: "Nimesulida", concentration: "100mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Nimesulida Gotas", activeIngredient: "Nimesulida", concentration: "50mg/ml", form: "gotas", category: "anti-inflamatório" },
+  { name: "Diclofenaco Sódico", activeIngredient: "Diclofenaco sódico", concentration: "50mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Diclofenaco Potássico", activeIngredient: "Diclofenaco potássico", concentration: "50mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Voltaren", activeIngredient: "Diclofenaco sódico", concentration: "50mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Cataflan", activeIngredient: "Diclofenaco potássico", concentration: "50mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Meloxicam", activeIngredient: "Meloxicam", concentration: "7,5mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Meloxicam", activeIngredient: "Meloxicam", concentration: "15mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Piroxicam", activeIngredient: "Piroxicam", concentration: "20mg", form: "cápsula", category: "anti-inflamatório" },
+  { name: "Cetoprofeno", activeIngredient: "Cetoprofeno", concentration: "100mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Profenid", activeIngredient: "Cetoprofeno", concentration: "100mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Naproxeno", activeIngredient: "Naproxeno", concentration: "500mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Flanax", activeIngredient: "Naproxeno sódico", concentration: "550mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Celecoxibe", activeIngredient: "Celecoxibe", concentration: "200mg", form: "cápsula", category: "anti-inflamatório" },
+  { name: "Celebra", activeIngredient: "Celecoxibe", concentration: "200mg", form: "cápsula", category: "anti-inflamatório" },
+  { name: "Etoricoxibe", activeIngredient: "Etoricoxibe", concentration: "90mg", form: "comprimido", category: "anti-inflamatório" },
+  { name: "Arcoxia", activeIngredient: "Etoricoxibe", concentration: "90mg", form: "comprimido", category: "anti-inflamatório" },
+
+  // Anti-hipertensivos
+  { name: "Losartana", activeIngredient: "Losartana potássica", concentration: "50mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Losartana", activeIngredient: "Losartana potássica", concentration: "100mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Enalapril", activeIngredient: "Maleato de Enalapril", concentration: "10mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Enalapril", activeIngredient: "Maleato de Enalapril", concentration: "20mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Anlodipino", activeIngredient: "Besilato de Anlodipino", concentration: "5mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Anlodipino", activeIngredient: "Besilato de Anlodipino", concentration: "10mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Captopril", activeIngredient: "Captopril", concentration: "25mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Captopril", activeIngredient: "Captopril", concentration: "50mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Atenolol", activeIngredient: "Atenolol", concentration: "50mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Atenolol", activeIngredient: "Atenolol", concentration: "100mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Propranolol", activeIngredient: "Cloridrato de Propranolol", concentration: "40mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Propranolol", activeIngredient: "Cloridrato de Propranolol", concentration: "80mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Carvedilol", activeIngredient: "Carvedilol", concentration: "6,25mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Carvedilol", activeIngredient: "Carvedilol", concentration: "12,5mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Carvedilol", activeIngredient: "Carvedilol", concentration: "25mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Hidroclorotiazida", activeIngredient: "Hidroclorotiazida", concentration: "25mg", form: "comprimido", category: "diurético" },
+  { name: "Hidroclorotiazida", activeIngredient: "Hidroclorotiazida", concentration: "50mg", form: "comprimido", category: "diurético" },
+  { name: "Furosemida", activeIngredient: "Furosemida", concentration: "40mg", form: "comprimido", category: "diurético" },
+  { name: "Lasix", activeIngredient: "Furosemida", concentration: "40mg", form: "comprimido", category: "diurético" },
+  { name: "Espironolactona", activeIngredient: "Espironolactona", concentration: "25mg", form: "comprimido", category: "diurético" },
+  { name: "Espironolactona", activeIngredient: "Espironolactona", concentration: "100mg", form: "comprimido", category: "diurético" },
+  { name: "Valsartana", activeIngredient: "Valsartana", concentration: "80mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Valsartana", activeIngredient: "Valsartana", concentration: "160mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Telmisartana", activeIngredient: "Telmisartana", concentration: "40mg", form: "comprimido", category: "anti-hipertensivo" },
+  { name: "Telmisartana", activeIngredient: "Telmisartana", concentration: "80mg", form: "comprimido", category: "anti-hipertensivo" },
+
+  // Antidiabéticos
+  { name: "Metformina", activeIngredient: "Cloridrato de Metformina", concentration: "500mg", form: "comprimido", category: "antidiabético" },
+  { name: "Metformina", activeIngredient: "Cloridrato de Metformina", concentration: "850mg", form: "comprimido", category: "antidiabético" },
+  { name: "Metformina XR", activeIngredient: "Cloridrato de Metformina", concentration: "500mg", form: "comprimido liberação prolongada", category: "antidiabético" },
+  { name: "Glifage", activeIngredient: "Cloridrato de Metformina", concentration: "850mg", form: "comprimido", category: "antidiabético" },
+  { name: "Glibenclamida", activeIngredient: "Glibenclamida", concentration: "5mg", form: "comprimido", category: "antidiabético" },
+  { name: "Glicazida", activeIngredient: "Glicazida", concentration: "30mg", form: "comprimido", category: "antidiabético" },
+  { name: "Glicazida MR", activeIngredient: "Glicazida", concentration: "60mg", form: "comprimido liberação modificada", category: "antidiabético" },
+  { name: "Glimepirida", activeIngredient: "Glimepirida", concentration: "2mg", form: "comprimido", category: "antidiabético" },
+  { name: "Glimepirida", activeIngredient: "Glimepirida", concentration: "4mg", form: "comprimido", category: "antidiabético" },
+  { name: "Sitagliptina", activeIngredient: "Fosfato de Sitagliptina", concentration: "100mg", form: "comprimido", category: "antidiabético" },
+  { name: "Januvia", activeIngredient: "Fosfato de Sitagliptina", concentration: "100mg", form: "comprimido", category: "antidiabético" },
+  { name: "Vildagliptina", activeIngredient: "Vildagliptina", concentration: "50mg", form: "comprimido", category: "antidiabético" },
+  { name: "Galvus", activeIngredient: "Vildagliptina", concentration: "50mg", form: "comprimido", category: "antidiabético" },
+  { name: "Dapagliflozina", activeIngredient: "Dapagliflozina", concentration: "10mg", form: "comprimido", category: "antidiabético" },
+  { name: "Forxiga", activeIngredient: "Dapagliflozina", concentration: "10mg", form: "comprimido", category: "antidiabético" },
+  { name: "Empagliflozina", activeIngredient: "Empagliflozina", concentration: "25mg", form: "comprimido", category: "antidiabético" },
+  { name: "Jardiance", activeIngredient: "Empagliflozina", concentration: "25mg", form: "comprimido", category: "antidiabético" },
+
+  // Antiácidos e Protetores Gástricos
+  { name: "Omeprazol", activeIngredient: "Omeprazol", concentration: "20mg", form: "cápsula", category: "antiácido" },
+  { name: "Omeprazol", activeIngredient: "Omeprazol", concentration: "40mg", form: "cápsula", category: "antiácido" },
+  { name: "Pantoprazol", activeIngredient: "Pantoprazol sódico", concentration: "20mg", form: "comprimido", category: "antiácido" },
+  { name: "Pantoprazol", activeIngredient: "Pantoprazol sódico", concentration: "40mg", form: "comprimido", category: "antiácido" },
+  { name: "Esomeprazol", activeIngredient: "Esomeprazol magnésico", concentration: "20mg", form: "comprimido", category: "antiácido" },
+  { name: "Esomeprazol", activeIngredient: "Esomeprazol magnésico", concentration: "40mg", form: "comprimido", category: "antiácido" },
+  { name: "Nexium", activeIngredient: "Esomeprazol magnésico", concentration: "40mg", form: "comprimido", category: "antiácido" },
+  { name: "Lansoprazol", activeIngredient: "Lansoprazol", concentration: "30mg", form: "cápsula", category: "antiácido" },
+  { name: "Ranitidina", activeIngredient: "Cloridrato de Ranitidina", concentration: "150mg", form: "comprimido", category: "antiácido" },
+  { name: "Ranitidina", activeIngredient: "Cloridrato de Ranitidina", concentration: "300mg", form: "comprimido", category: "antiácido" },
+  { name: "Domperidona", activeIngredient: "Domperidona", concentration: "10mg", form: "comprimido", category: "antiemético" },
+  { name: "Motilium", activeIngredient: "Domperidona", concentration: "10mg", form: "comprimido", category: "antiemético" },
+  { name: "Metoclopramida", activeIngredient: "Cloridrato de Metoclopramida", concentration: "10mg", form: "comprimido", category: "antiemético" },
+  { name: "Plasil", activeIngredient: "Cloridrato de Metoclopramida", concentration: "10mg", form: "comprimido", category: "antiemético" },
+  { name: "Plasil Gotas", activeIngredient: "Cloridrato de Metoclopramida", concentration: "4mg/ml", form: "gotas", category: "antiemético" },
+  { name: "Ondansetrona", activeIngredient: "Cloridrato de Ondansetrona", concentration: "4mg", form: "comprimido", category: "antiemético" },
+  { name: "Ondansetrona", activeIngredient: "Cloridrato de Ondansetrona", concentration: "8mg", form: "comprimido", category: "antiemético" },
+  { name: "Vonau", activeIngredient: "Cloridrato de Ondansetrona", concentration: "4mg", form: "comprimido sublingual", category: "antiemético" },
+
+  // Ansiolíticos e Sedativos
+  { name: "Clonazepam", activeIngredient: "Clonazepam", concentration: "0,5mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Clonazepam", activeIngredient: "Clonazepam", concentration: "2mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Clonazepam Gotas", activeIngredient: "Clonazepam", concentration: "2,5mg/ml", form: "gotas", category: "ansiolítico" },
+  { name: "Rivotril", activeIngredient: "Clonazepam", concentration: "2mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Diazepam", activeIngredient: "Diazepam", concentration: "5mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Diazepam", activeIngredient: "Diazepam", concentration: "10mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Alprazolam", activeIngredient: "Alprazolam", concentration: "0,5mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Alprazolam", activeIngredient: "Alprazolam", concentration: "1mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Alprazolam", activeIngredient: "Alprazolam", concentration: "2mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Frontal", activeIngredient: "Alprazolam", concentration: "1mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Bromazepam", activeIngredient: "Bromazepam", concentration: "3mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Bromazepam", activeIngredient: "Bromazepam", concentration: "6mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Lexotan", activeIngredient: "Bromazepam", concentration: "6mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Lorazepam", activeIngredient: "Lorazepam", concentration: "1mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Lorazepam", activeIngredient: "Lorazepam", concentration: "2mg", form: "comprimido", category: "ansiolítico" },
+  { name: "Zolpidem", activeIngredient: "Hemitartarato de Zolpidem", concentration: "10mg", form: "comprimido", category: "hipnótico" },
+  { name: "Stilnox", activeIngredient: "Hemitartarato de Zolpidem", concentration: "10mg", form: "comprimido", category: "hipnótico" },
+
+  // Antidepressivos
+  { name: "Fluoxetina", activeIngredient: "Cloridrato de Fluoxetina", concentration: "20mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Prozac", activeIngredient: "Cloridrato de Fluoxetina", concentration: "20mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Sertralina", activeIngredient: "Cloridrato de Sertralina", concentration: "50mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Sertralina", activeIngredient: "Cloridrato de Sertralina", concentration: "100mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Zoloft", activeIngredient: "Cloridrato de Sertralina", concentration: "50mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Escitalopram", activeIngredient: "Oxalato de Escitalopram", concentration: "10mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Escitalopram", activeIngredient: "Oxalato de Escitalopram", concentration: "20mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Lexapro", activeIngredient: "Oxalato de Escitalopram", concentration: "10mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Paroxetina", activeIngredient: "Cloridrato de Paroxetina", concentration: "20mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Venlafaxina", activeIngredient: "Cloridrato de Venlafaxina", concentration: "75mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Venlafaxina", activeIngredient: "Cloridrato de Venlafaxina", concentration: "150mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Duloxetina", activeIngredient: "Cloridrato de Duloxetina", concentration: "30mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Duloxetina", activeIngredient: "Cloridrato de Duloxetina", concentration: "60mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Cymbalta", activeIngredient: "Cloridrato de Duloxetina", concentration: "60mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Amitriptilina", activeIngredient: "Cloridrato de Amitriptilina", concentration: "25mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Nortriptilina", activeIngredient: "Cloridrato de Nortriptilina", concentration: "25mg", form: "cápsula", category: "antidepressivo" },
+  { name: "Bupropiona", activeIngredient: "Cloridrato de Bupropiona", concentration: "150mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Wellbutrin", activeIngredient: "Cloridrato de Bupropiona", concentration: "150mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Trazodona", activeIngredient: "Cloridrato de Trazodona", concentration: "50mg", form: "comprimido", category: "antidepressivo" },
+  { name: "Mirtazapina", activeIngredient: "Mirtazapina", concentration: "30mg", form: "comprimido", category: "antidepressivo" },
+
+  // Corticoides
+  { name: "Prednisona", activeIngredient: "Prednisona", concentration: "5mg", form: "comprimido", category: "corticoide" },
+  { name: "Prednisona", activeIngredient: "Prednisona", concentration: "20mg", form: "comprimido", category: "corticoide" },
+  { name: "Prednisolona", activeIngredient: "Fosfato sódico de Prednisolona", concentration: "3mg/ml", form: "solução oral", category: "corticoide" },
+  { name: "Prelone", activeIngredient: "Fosfato sódico de Prednisolona", concentration: "3mg/ml", form: "solução oral", category: "corticoide" },
+  { name: "Dexametasona", activeIngredient: "Dexametasona", concentration: "4mg", form: "comprimido", category: "corticoide" },
+  { name: "Dexametasona Elixir", activeIngredient: "Dexametasona", concentration: "0,5mg/5ml", form: "elixir", category: "corticoide" },
+  { name: "Decadron", activeIngredient: "Dexametasona", concentration: "4mg", form: "comprimido", category: "corticoide" },
+  { name: "Hidrocortisona", activeIngredient: "Succinato sódico de Hidrocortisona", concentration: "100mg", form: "injetável", category: "corticoide" },
+  { name: "Hidrocortisona", activeIngredient: "Succinato sódico de Hidrocortisona", concentration: "500mg", form: "injetável", category: "corticoide" },
+  { name: "Betametasona", activeIngredient: "Dipropionato de Betametasona", concentration: "0,5mg/g", form: "creme", category: "corticoide tópico" },
+  { name: "Deflazacorte", activeIngredient: "Deflazacorte", concentration: "6mg", form: "comprimido", category: "corticoide" },
+  { name: "Deflazacorte", activeIngredient: "Deflazacorte", concentration: "30mg", form: "comprimido", category: "corticoide" },
+
+  // Anti-histamínicos
+  { name: "Loratadina", activeIngredient: "Loratadina", concentration: "10mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Loratadina Xarope", activeIngredient: "Loratadina", concentration: "1mg/ml", form: "xarope", category: "anti-histamínico" },
+  { name: "Claritin", activeIngredient: "Loratadina", concentration: "10mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Cetirizina", activeIngredient: "Dicloridrato de Cetirizina", concentration: "10mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Zyrtec", activeIngredient: "Dicloridrato de Cetirizina", concentration: "10mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Fexofenadina", activeIngredient: "Cloridrato de Fexofenadina", concentration: "120mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Fexofenadina", activeIngredient: "Cloridrato de Fexofenadina", concentration: "180mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Allegra", activeIngredient: "Cloridrato de Fexofenadina", concentration: "180mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Desloratadina", activeIngredient: "Desloratadina", concentration: "5mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Desalex", activeIngredient: "Desloratadina", concentration: "5mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Bilastina", activeIngredient: "Bilastina", concentration: "20mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Alektos", activeIngredient: "Bilastina", concentration: "20mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Hidroxizina", activeIngredient: "Dicloridrato de Hidroxizina", concentration: "25mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Hixizine", activeIngredient: "Dicloridrato de Hidroxizina", concentration: "25mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Prometazina", activeIngredient: "Cloridrato de Prometazina", concentration: "25mg", form: "comprimido", category: "anti-histamínico" },
+  { name: "Fenergan", activeIngredient: "Cloridrato de Prometazina", concentration: "25mg", form: "comprimido", category: "anti-histamínico" },
+
+  // Antitussígenos e Expectorantes
+  { name: "Clobutinol + Doxilamina", activeIngredient: "Clobutinol + Succinato de Doxilamina", concentration: "15mg+3,75mg/5ml", form: "xarope", category: "antitussígeno" },
+  { name: "Hytos Plus", activeIngredient: "Clobutinol + Succinato de Doxilamina", concentration: "15mg+3,75mg/5ml", form: "xarope", category: "antitussígeno" },
+  { name: "Dextrometorfano", activeIngredient: "Bromidrato de Dextrometorfano", concentration: "15mg/5ml", form: "xarope", category: "antitussígeno" },
+  { name: "Ambroxol", activeIngredient: "Cloridrato de Ambroxol", concentration: "30mg/5ml", form: "xarope", category: "expectorante" },
+  { name: "Mucosolvan", activeIngredient: "Cloridrato de Ambroxol", concentration: "30mg/5ml", form: "xarope", category: "expectorante" },
+  { name: "Bromexina", activeIngredient: "Cloridrato de Bromexina", concentration: "8mg/5ml", form: "xarope", category: "expectorante" },
+  { name: "Bisolvon", activeIngredient: "Cloridrato de Bromexina", concentration: "8mg/5ml", form: "xarope", category: "expectorante" },
+  { name: "Acetilcisteína", activeIngredient: "Acetilcisteína", concentration: "600mg", form: "efervescente", category: "mucolítico" },
+  { name: "Fluimucil", activeIngredient: "Acetilcisteína", concentration: "600mg", form: "efervescente", category: "mucolítico" },
+  { name: "Carbocisteína", activeIngredient: "Carbocisteína", concentration: "100mg/5ml", form: "xarope", category: "mucolítico" },
+
+  // Vitaminas e Suplementos
+  { name: "Vitamina D3", activeIngredient: "Colecalciferol", concentration: "1000UI", form: "cápsula", category: "vitamina" },
+  { name: "Vitamina D3", activeIngredient: "Colecalciferol", concentration: "2000UI", form: "cápsula", category: "vitamina" },
+  { name: "Vitamina D3", activeIngredient: "Colecalciferol", concentration: "7000UI", form: "cápsula", category: "vitamina" },
+  { name: "Vitamina D3 Gotas", activeIngredient: "Colecalciferol", concentration: "200UI/gota", form: "gotas", category: "vitamina" },
+  { name: "Vitamina B12", activeIngredient: "Cianocobalamina", concentration: "1000mcg", form: "comprimido", category: "vitamina" },
+  { name: "Vitamina C", activeIngredient: "Ácido ascórbico", concentration: "500mg", form: "comprimido", category: "vitamina" },
+  { name: "Vitamina C", activeIngredient: "Ácido ascórbico", concentration: "1g", form: "efervescente", category: "vitamina" },
+  { name: "Cewin", activeIngredient: "Ácido ascórbico", concentration: "1g", form: "efervescente", category: "vitamina" },
+  { name: "Complexo B", activeIngredient: "Vitaminas do Complexo B", concentration: "-", form: "comprimido", category: "vitamina" },
+  { name: "Ácido Fólico", activeIngredient: "Ácido fólico", concentration: "5mg", form: "comprimido", category: "vitamina" },
+  { name: "Sulfato Ferroso", activeIngredient: "Sulfato ferroso", concentration: "40mg", form: "comprimido", category: "suplemento" },
+  { name: "Sulfato Ferroso Gotas", activeIngredient: "Sulfato ferroso", concentration: "125mg/ml", form: "gotas", category: "suplemento" },
+  { name: "Noripurum", activeIngredient: "Sacarato de hidróxido férrico", concentration: "50mg/ml", form: "gotas", category: "suplemento" },
+  { name: "Cálcio + Vitamina D", activeIngredient: "Carbonato de Cálcio + Colecalciferol", concentration: "500mg+200UI", form: "comprimido", category: "suplemento" },
+  { name: "Magnésio", activeIngredient: "Cloreto de Magnésio", concentration: "260mg", form: "cápsula", category: "suplemento" },
+  { name: "Zinco", activeIngredient: "Sulfato de Zinco", concentration: "20mg", form: "cápsula", category: "suplemento" },
+
+  // Outros Medicamentos Comuns
+  { name: "AAS", activeIngredient: "Ácido acetilsalicílico", concentration: "100mg", form: "comprimido", category: "antiagregante" },
+  { name: "AAS Infantil", activeIngredient: "Ácido acetilsalicílico", concentration: "100mg", form: "comprimido mastigável", category: "antiagregante" },
+  { name: "Aspirina", activeIngredient: "Ácido acetilsalicílico", concentration: "500mg", form: "comprimido", category: "analgésico" },
+  { name: "Clopidogrel", activeIngredient: "Bissulfato de Clopidogrel", concentration: "75mg", form: "comprimido", category: "antiagregante" },
+  { name: "Sinvastatina", activeIngredient: "Sinvastatina", concentration: "20mg", form: "comprimido", category: "estatina" },
+  { name: "Sinvastatina", activeIngredient: "Sinvastatina", concentration: "40mg", form: "comprimido", category: "estatina" },
+  { name: "Atorvastatina", activeIngredient: "Atorvastatina cálcica", concentration: "10mg", form: "comprimido", category: "estatina" },
+  { name: "Atorvastatina", activeIngredient: "Atorvastatina cálcica", concentration: "20mg", form: "comprimido", category: "estatina" },
+  { name: "Lipitor", activeIngredient: "Atorvastatina cálcica", concentration: "20mg", form: "comprimido", category: "estatina" },
+  { name: "Rosuvastatina", activeIngredient: "Rosuvastatina cálcica", concentration: "10mg", form: "comprimido", category: "estatina" },
+  { name: "Rosuvastatina", activeIngredient: "Rosuvastatina cálcica", concentration: "20mg", form: "comprimido", category: "estatina" },
+  { name: "Crestor", activeIngredient: "Rosuvastatina cálcica", concentration: "10mg", form: "comprimido", category: "estatina" },
+  { name: "Levotiroxina", activeIngredient: "Levotiroxina sódica", concentration: "25mcg", form: "comprimido", category: "hormônio tireoidiano" },
+  { name: "Levotiroxina", activeIngredient: "Levotiroxina sódica", concentration: "50mcg", form: "comprimido", category: "hormônio tireoidiano" },
+  { name: "Levotiroxina", activeIngredient: "Levotiroxina sódica", concentration: "75mcg", form: "comprimido", category: "hormônio tireoidiano" },
+  { name: "Levotiroxina", activeIngredient: "Levotiroxina sódica", concentration: "100mcg", form: "comprimido", category: "hormônio tireoidiano" },
+  { name: "Puran T4", activeIngredient: "Levotiroxina sódica", concentration: "50mcg", form: "comprimido", category: "hormônio tireoidiano" },
+  { name: "Alopurinol", activeIngredient: "Alopurinol", concentration: "100mg", form: "comprimido", category: "antigotoso" },
+  { name: "Alopurinol", activeIngredient: "Alopurinol", concentration: "300mg", form: "comprimido", category: "antigotoso" },
+  { name: "Colchicina", activeIngredient: "Colchicina", concentration: "0,5mg", form: "comprimido", category: "antigotoso" },
+  { name: "Isotretinoína", activeIngredient: "Isotretinoína", concentration: "20mg", form: "cápsula", category: "dermatológico" },
+  { name: "Roacutan", activeIngredient: "Isotretinoína", concentration: "20mg", form: "cápsula", category: "dermatológico" },
+  { name: "Finasterida", activeIngredient: "Finasterida", concentration: "1mg", form: "comprimido", category: "dermatológico" },
+  { name: "Finasterida", activeIngredient: "Finasterida", concentration: "5mg", form: "comprimido", category: "urológico" },
+  { name: "Minoxidil", activeIngredient: "Minoxidil", concentration: "5%", form: "solução capilar", category: "dermatológico" },
+  { name: "Sildenafila", activeIngredient: "Citrato de Sildenafila", concentration: "50mg", form: "comprimido", category: "disfunção erétil" },
+  { name: "Viagra", activeIngredient: "Citrato de Sildenafila", concentration: "50mg", form: "comprimido", category: "disfunção erétil" },
+  { name: "Tadalafila", activeIngredient: "Tadalafila", concentration: "20mg", form: "comprimido", category: "disfunção erétil" },
+  { name: "Cialis", activeIngredient: "Tadalafila", concentration: "20mg", form: "comprimido", category: "disfunção erétil" },
+];
+
+export async function seedMedications(): Promise<void> {
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+  });
+  
+  const db = drizzle(pool);
+  
+  try {
+    const existingMedications = await db.select().from(medications).limit(1);
+    
+    if (existingMedications.length > 0) {
+      console.log('Medications already seeded, skipping...');
+      return;
+    }
+    
+    console.log(`Seeding ${medicationsList.length} medications...`);
+    
+    await db.insert(medications).values(medicationsList);
+    
+    console.log('Medications seeded successfully!');
+  } catch (error) {
+    console.error('Error seeding medications:', error);
+    throw error;
+  } finally {
+    await pool.end();
+  }
+}

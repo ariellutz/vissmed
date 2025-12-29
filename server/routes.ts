@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
 import multer from "multer";
@@ -1343,6 +1343,49 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);
       res.status(500).json({ error: "Erro ao buscar estatísticas do dashboard" });
+    }
+  });
+
+  // Medication Routes
+  
+  // GET /api/medications/search?q=dipir - Search medications
+  app.get("/api/medications/search", async (req, res) => {
+    try {
+      const { q } = req.query;
+      const medications = await storage.searchMedications(q as string || '');
+      res.json(medications);
+    } catch (error) {
+      console.error("Error searching medications:", error);
+      res.status(500).json({ error: "Erro ao buscar medicamentos" });
+    }
+  });
+
+  // POST /api/medications - Create new medication
+  app.post("/api/medications", async (req, res) => {
+    try {
+      const validatedData = insertMedicationSchema.parse({
+        ...req.body,
+        isCustom: true
+      });
+      const medication = await storage.createMedication(validatedData);
+      res.status(201).json(medication);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de medicamento inválidos", details: error.errors });
+      }
+      console.error("Error creating medication:", error);
+      res.status(500).json({ error: "Erro ao criar medicamento" });
+    }
+  });
+
+  // POST /api/medications/:id/use - Increment medication usage count
+  app.post("/api/medications/:id/use", async (req, res) => {
+    try {
+      await storage.incrementMedicationUsage(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error incrementing medication usage:", error);
+      res.status(500).json({ error: "Erro ao atualizar uso do medicamento" });
     }
   });
 

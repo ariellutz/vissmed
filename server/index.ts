@@ -8,6 +8,7 @@ import connectPgSimple from "connect-pg-simple";
 import cron from "node-cron";
 import { storage } from "./storage";
 import { Pool } from "pg";
+import { seedMedications } from "./seed-medications";
 
 const app = express();
 const httpServer = createServer(app);
@@ -152,6 +153,13 @@ app.use((req, res, next) => {
     },
     async () => {
       log(`serving on port ${port}`);
+      
+      try {
+        await seedMedications();
+        log('Medications database initialized', 'seed');
+      } catch (error) {
+        log(`Error seeding medications: ${error}`, 'seed');
+      }
       
       const runNoShowCheck = async () => {
         try {
