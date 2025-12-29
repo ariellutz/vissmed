@@ -42,6 +42,8 @@ import {
   Coffee,
   FolderOpen,
   Timer,
+  Search,
+  Sparkles,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -79,7 +81,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtime } from "@/hooks/use-realtime";
-import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording, DoctorBreak } from "@shared/schema";
+import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording, DoctorBreak, Medication } from "@shared/schema";
 import jsPDF from "jspdf";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
@@ -1872,6 +1874,203 @@ function AttendanceTab({
   const audioChunksRef = useRef<Blob[]>([]);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
+  // Medication autocomplete state
+  const [medicationSearch, setMedicationSearch] = useState('');
+  const [medicationResults, setMedicationResults] = useState<Medication[]>([]);
+  const [showMedicationDropdown, setShowMedicationDropdown] = useState(false);
+  const [isSearchingMeds, setIsSearchingMeds] = useState(false);
+  const [showAddMedicationModal, setShowAddMedicationModal] = useState(false);
+  const [newMedicationData, setNewMedicationData] = useState({
+    name: '',
+    activeIngredient: '',
+    concentration: '',
+    form: '',
+  });
+  const [isValidatingMedication, setIsValidatingMedication] = useState(false);
+  const [validatedMedicationName, setValidatedMedicationName] = useState('');
+  const medicationSearchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const medicationSearchRef = useRef<HTMLDivElement | null>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (medicationSearchRef.current && !medicationSearchRef.current.contains(event.target as Node)) {
+        setShowMedicationDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Debounced medication search
+  const searchMedications = async (query: string) => {
+    if (!query.trim()) {
+      setMedicationResults([]);
+      setShowMedicationDropdown(false);
+      setValidatedMedicationName('');
+      return;
+    }
+    
+    setIsSearchingMeds(true);
+    setValidatedMedicationName('');
+    try {
+      const response = await fetch(`/api/medications/search?q=${encodeURIComponent(query)}`);
+      if (response.ok) {
+        const results = await response.json();
+        setMedicationResults(results);
+        setShowMedicationDropdown(true);
+        
+        // If no results, automatically validate with AI
+        if (results.length === 0 && query.trim().length >= 3) {
+          validateMedicationName(query);
+        }
+      }
+    } catch (error) {
+      console.error('Error searching medications:', error);
+    } finally {
+      setIsSearchingMeds(false);
+    }
+  };
+
+  const handleMedicationSearchChange = (value: string) => {
+    setMedicationSearch(value);
+    
+    if (medicationSearchTimeoutRef.current) {
+      clearTimeout(medicationSearchTimeoutRef.current);
+    }
+    
+    medicationSearchTimeoutRef.current = setTimeout(() => {
+      searchMedications(value);
+    }, 300);
+  };
+
+  const handleSelectMedication = async (medication: Medication) => {
+    const concentrationPart = medication.concentration ? ` (${medication.concentration})` : '';
+    const formPart = medication.form ? ` - ${medication.form}` : '';
+    const prescriptionLine = `- ${medication.name}${concentrationPart}${formPart} - POSOLOGIA: ___\n`;
+    
+    const newPrescriptions = formData.prescriptions 
+      ? formData.prescriptions + prescriptionLine 
+      : prescriptionLine;
+    
+    onFormDataChange({ ...formData, prescriptions: newPrescriptions });
+    
+    // Increment usage count
+    try {
+      await fetch(`/api/medications/${medication.id}/use`, { method: 'POST' });
+    } catch (error) {
+      console.error('Error incrementing medication usage:', error);
+    }
+    
+    setMedicationSearch('');
+    setShowMedicationDropdown(false);
+    setMedicationResults([]);
+  };
+
+  const handleOpenAddMedicationModal = () => {
+    setNewMedicationData({
+      name: medicationSearch,
+      activeIngredient: '',
+      concentration: '',
+      form: '',
+    });
+    setValidatedMedicationName('');
+    setShowMedicationDropdown(false);
+    setShowAddMedicationModal(true);
+    
+    // Validate medication name with AI
+    if (medicationSearch.trim()) {
+      validateMedicationName(medicationSearch);
+    }
+  };
+
+  const validateMedicationName = async (name: string) => {
+    setIsValidatingMedication(true);
+    try {
+      const response = await fetch('/api/medications/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setValidatedMedicationName(data.validatedName);
+      }
+    } catch (error) {
+      console.error('Error validating medication:', error);
+    } finally {
+      setIsValidatingMedication(false);
+    }
+  };
+
+  const handleSaveNewMedication = async () => {
+    const medicationName = validatedMedicationName || newMedicationData.name;
+    if (!medicationName.trim()) {
+      toast({ variant: "destructive", title: "Erro", description: "Nome do medicamento é obrigatório." });
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/medications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: medicationName,
+          activeIngredient: newMedicationData.activeIngredient || null,
+          concentration: newMedicationData.concentration || null,
+          form: newMedicationData.form || null,
+          category: null,
+          isCustom: true,
+        }),
+      });
+
+      if (response.ok) {
+        const newMedication = await response.json();
+        handleSelectMedication(newMedication);
+        setShowAddMedicationModal(false);
+        toast({ title: "Sucesso", description: "Medicamento adicionado com sucesso." });
+      } else {
+        toast({ variant: "destructive", title: "Erro", description: "Não foi possível adicionar o medicamento." });
+      }
+    } catch (error) {
+      console.error('Error creating medication:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Erro ao salvar medicamento." });
+    }
+  };
+
+  // Quick add medication - validates with AI and adds automatically
+  const handleQuickAddMedication = async () => {
+    const medicationName = validatedMedicationName || medicationSearch.trim();
+    if (!medicationName) return;
+
+    setIsSearchingMeds(true);
+    try {
+      const response = await fetch('/api/medications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: medicationName,
+          activeIngredient: null,
+          concentration: null,
+          form: null,
+          category: null,
+          isCustom: true,
+        }),
+      });
+
+      if (response.ok) {
+        const newMedication = await response.json();
+        handleSelectMedication(newMedication);
+        toast({ title: "Medicamento adicionado", description: `${medicationName} foi salvo e adicionado à prescrição.` });
+      }
+    } catch (error) {
+      console.error('Error creating medication:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Erro ao adicionar medicamento." });
+    } finally {
+      setIsSearchingMeds(false);
+    }
+  };
+
   const formatDuration = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -2927,13 +3126,118 @@ function AttendanceTab({
             </h4>
             <div className="space-y-3">
               <div className="space-y-1">
+                <Label className="text-xs">Buscar Medicamento</Label>
+                <div ref={medicationSearchRef} className="relative">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      placeholder="Digite o nome do medicamento..."
+                      value={medicationSearch}
+                      onChange={(e) => handleMedicationSearchChange(e.target.value)}
+                      onFocus={() => medicationResults.length > 0 && setShowMedicationDropdown(true)}
+                      disabled={!isEditable}
+                      className="h-9 rounded-full border-slate-200 pl-9 pr-8"
+                      data-testid="input-medication-search"
+                    />
+                    {isSearchingMeds && (
+                      <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 animate-spin" />
+                    )}
+                  </div>
+                  
+                  {showMedicationDropdown && (
+                    <div className="absolute z-50 w-full mt-1 bg-white shadow-lg rounded-xl border border-slate-200 max-h-[200px] overflow-y-auto">
+                      {medicationResults.length > 0 ? (
+                        <>
+                          {medicationResults.map((medication) => (
+                            <button
+                              key={medication.id}
+                              type="button"
+                              onClick={() => handleSelectMedication(medication)}
+                              className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center justify-between"
+                              data-testid={`medication-option-${medication.id}`}
+                            >
+                              <span>
+                                <span className="font-medium text-slate-700">{medication.name}</span>
+                                {medication.concentration && (
+                                  <span className="text-slate-500 ml-1">({medication.concentration})</span>
+                                )}
+                                {medication.form && (
+                                  <span className="text-slate-400 ml-1">- {medication.form}</span>
+                                )}
+                              </span>
+                              {medication.isCustom && (
+                                <Badge variant="outline" className="text-xs ml-2">Personalizado</Badge>
+                              )}
+                            </button>
+                          ))}
+                          {medicationSearch.trim() && (
+                            <button
+                              type="button"
+                              onClick={handleOpenAddMedicationModal}
+                              className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center gap-2 border-t border-slate-100 text-[#17a2b8]"
+                              data-testid="btn-add-new-medication"
+                            >
+                              <Plus className="h-4 w-4" />
+                              Adicionar novo medicamento
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        medicationSearch.trim() && !isSearchingMeds && (
+                          <div className="px-3 py-2">
+                            {isValidatingMedication ? (
+                              <div className="flex items-center gap-2 py-2 text-sm text-slate-500">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Verificando com IA...
+                              </div>
+                            ) : validatedMedicationName ? (
+                              <>
+                                <p className="text-xs text-slate-400 mb-1">Sugestão da IA:</p>
+                                <button
+                                  type="button"
+                                  onClick={handleQuickAddMedication}
+                                  className="w-full text-left px-3 py-2 text-sm hover:bg-[#17a2b8]/10 transition-colors flex items-center gap-2 rounded-lg text-[#17a2b8] font-medium"
+                                  data-testid="btn-quick-add-medication"
+                                >
+                                  <Sparkles className="h-4 w-4" />
+                                  Adicionar "{validatedMedicationName}"
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={handleQuickAddMedication}
+                                className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center gap-2 rounded-lg text-[#17a2b8]"
+                                data-testid="btn-add-new-medication-empty"
+                              >
+                                <Plus className="h-4 w-4" />
+                                Adicionar "{medicationSearch}"
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={handleOpenAddMedicationModal}
+                              className="w-full text-left px-3 py-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                              data-testid="btn-add-with-details"
+                            >
+                              Adicionar com detalhes...
+                            </button>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              <div className="space-y-1">
                 <Label className="text-xs">Prescrições</Label>
                 <Textarea
                   placeholder="Medicamentos prescritos..."
                   value={formData.prescriptions}
                   onChange={(e) => onFormDataChange({ ...formData, prescriptions: e.target.value })}
                   disabled={!isEditable}
-                  className="min-h-[60px] rounded-xl"
+                  className="min-h-[80px] rounded-xl"
                   data-testid="input-prescriptions"
                 />
               </div>
@@ -3411,6 +3715,119 @@ function AttendanceTab({
                   {isApplyingSuggestions ? 'Salvando...' : 'Aplicar ao Prontuário'}
                 </Button>
               )}
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showAddMedicationModal} onOpenChange={setShowAddMedicationModal}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pill className="h-5 w-5 text-[#17a2b8]" />
+              Adicionar Novo Medicamento
+            </DialogTitle>
+            <DialogDescription>
+              Preencha os dados do medicamento para adicioná-lo ao sistema.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Nome do Medicamento</Label>
+              <Input
+                placeholder="Nome do medicamento..."
+                value={validatedMedicationName || newMedicationData.name}
+                onChange={(e) => {
+                  setNewMedicationData({ ...newMedicationData, name: e.target.value });
+                  setValidatedMedicationName('');
+                }}
+                className="rounded-xl"
+                data-testid="input-new-medication-name"
+              />
+              {isValidatingMedication && (
+                <div className="flex items-center gap-2 text-sm text-slate-500">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Validando nome com IA...
+                </div>
+              )}
+              {validatedMedicationName && validatedMedicationName !== newMedicationData.name && (
+                <div className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded-lg">
+                  <Sparkles className="h-4 w-4 text-green-600" />
+                  <span className="text-sm text-green-700">
+                    Sugestão da IA: <strong>{validatedMedicationName}</strong>
+                  </span>
+                </div>
+              )}
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Princípio Ativo (opcional)</Label>
+              <Input
+                placeholder="Ex: Dipirona Sódica"
+                value={newMedicationData.activeIngredient}
+                onChange={(e) => setNewMedicationData({ ...newMedicationData, activeIngredient: e.target.value })}
+                className="rounded-xl"
+                data-testid="input-new-medication-active"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Concentração</Label>
+                <Input
+                  placeholder="Ex: 500mg"
+                  value={newMedicationData.concentration}
+                  onChange={(e) => setNewMedicationData({ ...newMedicationData, concentration: e.target.value })}
+                  className="rounded-xl"
+                  data-testid="input-new-medication-concentration"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Forma Farmacêutica</Label>
+                <Select
+                  value={newMedicationData.form}
+                  onValueChange={(value) => setNewMedicationData({ ...newMedicationData, form: value })}
+                >
+                  <SelectTrigger className="rounded-xl" data-testid="select-new-medication-form">
+                    <SelectValue placeholder="Selecione..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Comprimido">Comprimido</SelectItem>
+                    <SelectItem value="Cápsula">Cápsula</SelectItem>
+                    <SelectItem value="Solução Oral">Solução Oral</SelectItem>
+                    <SelectItem value="Suspensão">Suspensão</SelectItem>
+                    <SelectItem value="Injetável">Injetável</SelectItem>
+                    <SelectItem value="Pomada">Pomada</SelectItem>
+                    <SelectItem value="Creme">Creme</SelectItem>
+                    <SelectItem value="Gel">Gel</SelectItem>
+                    <SelectItem value="Colírio">Colírio</SelectItem>
+                    <SelectItem value="Spray">Spray</SelectItem>
+                    <SelectItem value="Aerossol">Aerossol</SelectItem>
+                    <SelectItem value="Supositório">Supositório</SelectItem>
+                    <SelectItem value="Adesivo">Adesivo Transdérmico</SelectItem>
+                    <SelectItem value="Outro">Outro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <div className="flex gap-3 w-full">
+              <Button
+                variant="outline"
+                onClick={() => setShowAddMedicationModal(false)}
+                className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleSaveNewMedication}
+                disabled={!newMedicationData.name && !validatedMedicationName}
+                className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                data-testid="btn-save-new-medication"
+              >
+                Adicionar Medicamento
+              </Button>
             </div>
           </DialogFooter>
         </DialogContent>

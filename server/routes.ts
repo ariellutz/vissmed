@@ -1389,5 +1389,28 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // POST /api/medications/validate - Validate medication name using Gemini AI
+  app.post("/api/medications/validate", async (req, res) => {
+    try {
+      const { name } = req.body;
+      if (!name || typeof name !== 'string') {
+        return res.status(400).json({ error: "Nome do medicamento é obrigatório" });
+      }
+
+      const prompt = `Você é um farmacêutico especialista. O usuário digitou o medicamento: "${name}". Corrija erros de digitação e retorne o nome correto do medicamento em português brasileiro. Se o nome estiver correto, retorne o mesmo. Retorne apenas o nome corrigido, sem explicações.`;
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+      });
+
+      const validatedName = response.text?.trim() || name;
+      res.json({ validatedName });
+    } catch (error) {
+      console.error("Error validating medication:", error);
+      res.status(500).json({ error: "Erro ao validar medicamento", validatedName: req.body.name });
+    }
+  });
+
   return httpServer;
 }
