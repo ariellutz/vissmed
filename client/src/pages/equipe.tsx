@@ -877,7 +877,7 @@ function TeamMemberDialog({
                     id="name"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="Dr. João Silva"
+                    placeholder={isMedico ? "Dr. João Silva" : "Maria Santos"}
                     className="h-11 rounded-full border-slate-200"
                     required
                     data-testid="input-member-name"
