@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
@@ -1974,6 +1975,7 @@ export default function EquipePage() {
   const [pausingMember, setPausingMember] = useState<TeamMember | undefined>();
   const [typeSelectionOpen, setTypeSelectionOpen] = useState(false);
   const [selectedProfessionalType, setSelectedProfessionalType] = useState<ProfessionalType>('medico');
+  const [filterType, setFilterType] = useState<'todos' | ProfessionalType>('todos');
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -2093,7 +2095,9 @@ export default function EquipePage() {
     const matchesSearch = member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (member.specialties || []).some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesActive = showInactive || member.isActive;
-    return matchesSearch && matchesActive;
+    const memberRole = member.role || 'medico';
+    const matchesType = filterType === 'todos' || memberRole === filterType;
+    return matchesSearch && matchesActive && matchesType;
   });
 
   const activeCount = teamMembers.filter(m => m.isActive).length;
@@ -2127,6 +2131,18 @@ export default function EquipePage() {
                 />
               </div>
               
+              <Select value={filterType} onValueChange={(v) => setFilterType(v as 'todos' | ProfessionalType)}>
+                <SelectTrigger className="w-40 h-10 rounded-full bg-slate-50 border-slate-200" data-testid="select-filter-type">
+                  <SelectValue placeholder="Tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos</SelectItem>
+                  <SelectItem value="medico">Médicos</SelectItem>
+                  <SelectItem value="recepcao">Recepção</SelectItem>
+                  <SelectItem value="gerente">Gerentes</SelectItem>
+                </SelectContent>
+              </Select>
+              
               <Button
                 onClick={handleOpenNewProfessionalModal}
                 className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-10 px-5"
@@ -2154,15 +2170,28 @@ export default function EquipePage() {
                 Novo
               </Button>
             </div>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Buscar profissional..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 w-full h-10 bg-slate-50 border-slate-200 rounded-full"
-                data-testid="input-search-team-mobile"
-              />
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Input
+                  placeholder="Buscar profissional..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 w-full h-10 bg-slate-50 border-slate-200 rounded-full"
+                  data-testid="input-search-team-mobile"
+                />
+              </div>
+              <Select value={filterType} onValueChange={(v) => setFilterType(v as 'todos' | ProfessionalType)}>
+                <SelectTrigger className="w-28 h-10 rounded-full bg-slate-50 border-slate-200 text-sm" data-testid="select-filter-type-mobile">
+                  <SelectValue placeholder="Tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos</SelectItem>
+                  <SelectItem value="medico">Médicos</SelectItem>
+                  <SelectItem value="recepcao">Recepção</SelectItem>
+                  <SelectItem value="gerente">Gerentes</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
