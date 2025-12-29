@@ -218,7 +218,6 @@ export default function MasterDashboard() {
                 className="h-8 w-auto"
                 data-testid="img-logo"
               />
-              <span className="font-semibold text-lg">Vissmed</span>
             </div>
             <Button
               variant="ghost"
@@ -349,13 +348,14 @@ export default function MasterDashboard() {
       </main>
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl" data-testid="modal-new-clinic">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col" data-testid="modal-new-clinic">
+          <DialogHeader className="shrink-0">
             <DialogTitle>Nova Clínica</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSubmit}>
-            <div className="grid gap-6 py-4">
-              <div>
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+              <div className="grid gap-6 py-4">
+                <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -515,8 +515,9 @@ export default function MasterDashboard() {
                 </div>
               </div>
             </div>
+            </div>
 
-            <DialogFooter className="flex gap-3 sm:flex-row">
+            <DialogFooter className="shrink-0 pt-4 border-t mt-4 flex gap-3 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
