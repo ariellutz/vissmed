@@ -209,7 +209,9 @@ function TeamMemberCard({
             <div>
               <h3 className="font-bold text-slate-900 text-lg leading-tight">{member.name}</h3>
               <div className="text-slate-500 text-xs">
-                {member.specialties?.join(', ') || 'Sem especialidade'}
+                {member.role === 'recepcao' ? 'Atendimento e agendamentos' : 
+                 member.role === 'gerente' ? 'Gestão administrativa' : 
+                 member.specialties?.join(', ') || 'Sem especialidade'}
               </div>
             </div>
           </div>
