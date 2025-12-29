@@ -270,7 +270,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </Button>
 
             {user?.clinicName && (
-              <span className="hidden md:block text-sm font-bold text-[#17a2b8] uppercase tracking-wide ml-2">
+              <span className="hidden md:block text-sm font-bold text-[#17a2b8] ml-2">
                 {user.clinicName}
               </span>
             )}
