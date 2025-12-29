@@ -995,9 +995,9 @@ export default function MasterDashboard() {
                   </div>
                 </div>
 
-                <div className="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                <div className="p-4">
                   <h3 className="text-sm font-semibold text-teal-700 mb-2">Acesso à Clínica</h3>
-                  <p className="text-xs text-teal-600 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
+                  <p className="text-xs text-slate-500 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
                   <Button
                     type="button"
                     className="rounded-full bg-[#17a2b8] hover:bg-[#138496]"
@@ -1010,7 +1010,7 @@ export default function MasterDashboard() {
                   </Button>
                 </div>
 
-                <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
+                <div className="p-4">
                   <h3 className="text-sm font-semibold text-amber-700 mb-3">Alterar Senha do Administrador</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
@@ -1049,9 +1049,9 @@ export default function MasterDashboard() {
                   </Button>
                 </div>
 
-                <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+                <div className="p-4">
                   <h3 className="text-sm font-semibold text-red-700 mb-2">Zona de Perigo</h3>
-                  <p className="text-xs text-red-600 mb-3">Esta ação não pode ser desfeita. Todos os dados da clínica serão excluídos permanentemente.</p>
+                  <p className="text-xs text-slate-500 mb-3">Esta ação não pode ser desfeita. Todos os dados da clínica serão excluídos permanentemente.</p>
                   <Button
                     type="button"
                     variant="destructive"
