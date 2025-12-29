@@ -249,57 +249,90 @@ function TeamMemberCard({
           </DropdownMenu>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className="bg-slate-50 rounded-xl p-3">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-1">
-              <DollarSign className="h-3.5 w-3.5" />
-              Consulta
-            </div>
-            <div className="text-lg font-bold text-slate-900">
-              R$ {consultationPrice.toFixed(2)}
-            </div>
-          </div>
-          <div className="bg-slate-50 rounded-xl p-3">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-1">
-              <Building2 className="h-3.5 w-3.5" />
-              Clínica
-            </div>
-            <div className="text-lg font-bold" style={{ color: member.color || '#17a2b8' }}>
-              {clinicPercentage}%
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl p-3 mb-4">
-          <div className="flex items-center justify-between text-sm">
-            <div>
-              <div className="text-slate-500 text-xs">Médico recebe</div>
-              <div className="font-bold text-slate-700">R$ {doctorRevenue.toFixed(2)}</div>
-            </div>
-            <div className="text-slate-300">|</div>
-            <div className="text-right">
-              <div className="text-slate-500 text-xs">Clínica recebe</div>
-              <div className="font-bold" style={{ color: member.color || '#17a2b8' }}>
-                R$ {clinicRevenue.toFixed(2)}
+        {member.role !== 'recepcao' && member.role !== 'gerente' && (
+          <>
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="bg-slate-50 rounded-xl p-3">
+                <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-1">
+                  <DollarSign className="h-3.5 w-3.5" />
+                  Consulta
+                </div>
+                <div className="text-lg font-bold text-slate-900">
+                  R$ {consultationPrice.toFixed(2)}
+                </div>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-1">
+                  <Building2 className="h-3.5 w-3.5" />
+                  Clínica
+                </div>
+                <div className="text-lg font-bold" style={{ color: member.color || '#17a2b8' }}>
+                  {clinicPercentage}%
+                </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap gap-2 mb-3">
-          {member.workDays?.map(day => {
-            const dayLabel = WORK_DAYS.find(d => d.value === day)?.label || day;
-            return (
-              <span 
-                key={day}
-                className="text-xs font-medium"
-                style={{ color: member.color || '#17a2b8' }}
-              >
-                {dayLabel}
-              </span>
-            );
-          })}
-        </div>
+            <div className="bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl p-3 mb-4">
+              <div className="flex items-center justify-between text-sm">
+                <div>
+                  <div className="text-slate-500 text-xs">Médico recebe</div>
+                  <div className="font-bold text-slate-700">R$ {doctorRevenue.toFixed(2)}</div>
+                </div>
+                <div className="text-slate-300">|</div>
+                <div className="text-right">
+                  <div className="text-slate-500 text-xs">Clínica recebe</div>
+                  <div className="font-bold" style={{ color: member.color || '#17a2b8' }}>
+                    R$ {clinicRevenue.toFixed(2)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {(member.role === 'recepcao' || member.role === 'gerente') && (
+          <div className="bg-slate-50 rounded-xl p-4 mb-4">
+            <div className="flex items-center gap-2 text-slate-500 text-xs mb-3">
+              <Calendar className="h-3.5 w-3.5" />
+              Dias de trabalho
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {WORK_DAYS.map(day => {
+                const isActive = member.workDays?.includes(day.value);
+                return (
+                  <span 
+                    key={day.value}
+                    className={cn(
+                      "text-xs font-medium px-2.5 py-1 rounded-full",
+                      isActive 
+                        ? "bg-[#17a2b8] text-white" 
+                        : "bg-slate-200 text-slate-400"
+                    )}
+                  >
+                    {day.label}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {member.role !== 'recepcao' && member.role !== 'gerente' && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {member.workDays?.map(day => {
+              const dayLabel = WORK_DAYS.find(d => d.value === day)?.label || day;
+              return (
+                <span 
+                  key={day}
+                  className="text-xs font-medium"
+                  style={{ color: member.color || '#17a2b8' }}
+                >
+                  {dayLabel}
+                </span>
+              );
+            })}
+          </div>
+        )}
 
         <div className="flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-4">
