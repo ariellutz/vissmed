@@ -566,15 +566,12 @@ export class DatabaseStorage implements IStorage {
       .where(and(...conditions))
       .orderBy(asc(waitlistNotifications.createdAt));
     
-    // Filter out notifications with past dates/times
+    // Filter out notifications with past dates (keep today's notifications regardless of time)
     const now = new Date();
     const today = now.toISOString().split('T')[0]; // YYYY-MM-DD
-    const currentTime = now.toTimeString().slice(0, 5); // HH:mm
     
     return results.filter(notification => {
-      if (notification.availableDate > today) return true; // Future date
-      if (notification.availableDate === today && notification.availableTime >= currentTime) return true; // Today, future time
-      return false; // Past date/time
+      return notification.availableDate >= today; // Keep today and future dates
     });
   }
 
