@@ -194,9 +194,12 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name, clinicName } = req.body;
+      const { name, username, clinicName } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
+      }
+      if (username && username.trim().length < 3) {
+        return res.status(400).json({ error: "Usuário deve ter pelo menos 3 caracteres" });
       }
 
       const userId = req.session.user.id;
@@ -207,7 +210,18 @@ export async function registerRoutes(
         return res.status(403).json({ error: "Acesso negado" });
       }
 
-      const updateData: { name: string; clinicName?: string } = { name: name.trim() };
+      // Check if username is being changed and if it's already taken
+      if (username && username.trim() !== req.session.user.username) {
+        const existingUser = await storage.getUserByUsername(username.trim());
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ error: "Este nome de usuário já está em uso" });
+        }
+      }
+
+      const updateData: { name: string; username?: string; clinicName?: string } = { name: name.trim() };
+      if (username !== undefined) {
+        updateData.username = username.trim();
+      }
       if (clinicName !== undefined) {
         updateData.clinicName = clinicName.trim();
       }
@@ -217,8 +231,9 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Usuário não encontrado" });
       }
 
-      // Update session with new name
+      // Update session with new name and username
       req.session.user.name = updatedUser.name;
+      req.session.user.username = updatedUser.username;
 
       res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role, avatar: updatedUser.avatar, clinicName: updatedUser.clinicName } });
     } catch (error) {

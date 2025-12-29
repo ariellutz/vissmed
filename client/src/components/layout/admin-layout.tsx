@@ -66,6 +66,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [adminName, setAdminName] = useState(user?.name || '');
+  const [adminUsername, setAdminUsername] = useState(user?.username || '');
   const [adminClinicName, setAdminClinicName] = useState('');
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -115,6 +116,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       toast.error('Nome deve ter pelo menos 2 caracteres');
       return;
     }
+    if (!adminUsername || adminUsername.trim().length < 3) {
+      toast.error('Usuário deve ter pelo menos 3 caracteres');
+      return;
+    }
 
     setIsSavingProfile(true);
     try {
@@ -123,6 +128,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           name: adminName.trim(),
+          username: adminUsername.trim(),
           clinicName: adminClinicName.trim() 
         }),
       });
@@ -184,6 +190,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const handleOpenProfileModal = () => {
     if (['admin', 'master'].includes(user?.role || '')) {
       setAdminName(user?.name || '');
+      setAdminUsername(user?.username || '');
       setAdminClinicName(user?.clinicName || '');
       setAdminAvatar(user?.avatar || null);
       setAdminProfileModalOpen(true);
@@ -441,6 +448,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 setAdminProfileModalOpen(open);
                 if (!open) {
                     setAdminName(user?.name || '');
+                    setAdminUsername(user?.username || '');
                     setAdminClinicName('');
                 }
             }}>
@@ -514,16 +522,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             </div>
 
                             <div className="space-y-2">
-                                <Label className="text-sm font-medium text-slate-700">
+                                <Label htmlFor="adminUsername" className="text-sm font-medium text-slate-700">
                                     Usuário
                                 </Label>
                                 <Input
+                                    id="adminUsername"
                                     type="text"
-                                    value={user?.username || ''}
-                                    disabled
-                                    className="rounded-full bg-slate-50 text-slate-500"
+                                    value={adminUsername}
+                                    onChange={(e) => setAdminUsername(e.target.value)}
+                                    placeholder="Digite o nome de usuário"
+                                    className="rounded-full"
                                 />
-                                <p className="text-xs text-slate-500">O nome de usuário não pode ser alterado</p>
                             </div>
 
                             <div className="space-y-2">
