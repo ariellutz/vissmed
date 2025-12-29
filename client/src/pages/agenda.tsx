@@ -71,7 +71,7 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, b
   'scheduled': { label: 'Agendado', color: 'text-blue-700', bg: 'bg-blue-100', borderColor: 'border-l-blue-600', icon: CalendarIcon },
   'confirmed': { label: 'Confirmado', color: 'text-purple-700', bg: 'bg-purple-100', borderColor: 'border-l-purple-600', icon: CheckCircle2 },
   'checkin': { label: 'Check-in', color: 'text-green-700', bg: 'bg-green-100', borderColor: 'border-l-green-600', icon: MapPin },
-  'in-progress': { label: 'Em Atendimento', color: 'text-amber-700', bg: 'bg-amber-100', borderColor: 'border-l-amber-500', icon: Clock },
+  'in-progress': { label: 'Em Atendimento', color: 'text-purple-700', bg: 'bg-purple-200', borderColor: 'border-l-purple-700', icon: Clock },
   'completed': { label: 'Atendimento Finalizado', color: 'text-slate-700', bg: 'bg-slate-200', borderColor: 'border-l-slate-500', icon: CheckCircle2 },
   'cancelled': { label: 'Cancelado', color: 'text-red-700', bg: 'bg-red-100', borderColor: 'border-l-red-600', icon: XCircle },
   'no-show': { label: 'Não Compareceu', color: 'text-orange-700', bg: 'bg-orange-100', borderColor: 'border-l-orange-600', icon: AlertCircle },
@@ -219,7 +219,7 @@ function AppointmentCard({
           appointment.status === 'scheduled' && "bg-blue-100",
           appointment.status === 'confirmed' && "bg-purple-100",
           appointment.status === 'checkin' && "bg-green-100",
-          appointment.status === 'in-progress' && "bg-amber-100 cosmic-glow-effect",
+          appointment.status === 'in-progress' && "bg-purple-200 cosmic-glow-effect",
           appointment.status === 'completed' && "bg-slate-200",
           appointment.status === 'cancelled' && "bg-red-100",
           appointment.status === 'no-show' && "bg-orange-100"
@@ -3715,7 +3715,7 @@ _Clínica Vissmed_`;
                                                      apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
                                                      apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
                                                      apt.status === 'checkin' && "bg-green-100 border-l-green-600",
-                                                     apt.status === 'in-progress' && "bg-amber-100 border-l-amber-500 cosmic-glow-effect",
+                                                     apt.status === 'in-progress' && "bg-purple-200 border-l-purple-700 cosmic-glow-effect",
                                                      apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
                                                      apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
                                                      apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
