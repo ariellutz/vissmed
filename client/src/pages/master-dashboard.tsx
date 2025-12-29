@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2 } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -58,7 +58,7 @@ interface ClinicStats {
 }
 
 export default function MasterDashboard() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [stats, setStats] = useState<ClinicStats>({ total: 0, active: 0, suspended: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -68,6 +68,13 @@ export default function MasterDashboard() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [editFormData, setEditFormData] = useState({
     name: "",
     cnpj: "",
@@ -334,6 +341,48 @@ export default function MasterDashboard() {
     });
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast.error("As senhas não coincidem");
+      return;
+    }
+    
+    if (passwordData.newPassword.length < 6) {
+      toast.error("A nova senha deve ter pelo menos 6 caracteres");
+      return;
+    }
+    
+    setIsChangingPassword(true);
+    
+    try {
+      const response = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword,
+        }),
+      });
+      
+      if (response.ok) {
+        toast.success("Senha alterada com sucesso!");
+        setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+        setIsProfileModalOpen(false);
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Erro ao alterar senha");
+      }
+    } catch (error) {
+      console.error("Erro ao alterar senha:", error);
+      toast.error("Erro ao alterar senha");
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
@@ -381,15 +430,26 @@ export default function MasterDashboard() {
                 data-testid="img-logo"
               />
             </div>
-            <Button
-              variant="ghost"
-              className="text-white hover:bg-slate-700 rounded-full"
-              onClick={handleLogout}
-              data-testid="button-logout"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Sair
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                className="text-white hover:bg-slate-700 rounded-full"
+                onClick={() => setIsProfileModalOpen(true)}
+                data-testid="button-profile"
+              >
+                <User className="w-4 h-4 mr-2" />
+                Minha Conta
+              </Button>
+              <Button
+                variant="ghost"
+                className="text-white hover:bg-slate-700 rounded-full"
+                onClick={handleLogout}
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Sair
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -940,6 +1000,95 @@ export default function MasterDashboard() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Profile Modal */}
+      <Dialog open={isProfileModalOpen} onOpenChange={setIsProfileModalOpen}>
+        <DialogContent className="max-w-md" data-testid="modal-profile">
+          <DialogHeader>
+            <DialogTitle>Minha Conta</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <div className="bg-gray-50 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">Informações do Usuário</h3>
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-500">Nome:</span>
+                  <span className="text-sm font-medium">{user?.name || "-"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-500">Usuário:</span>
+                  <span className="text-sm font-medium">{user?.username || "-"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-500">Perfil:</span>
+                  <span className="text-sm font-medium">Master Admin</span>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <h3 className="text-sm font-semibold text-gray-700">Alterar Senha</h3>
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="currentPassword">Senha Atual</Label>
+                  <Input
+                    id="currentPassword"
+                    type="password"
+                    value={passwordData.currentPassword}
+                    onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                    required
+                    data-testid="input-current-password"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="newPassword">Nova Senha</Label>
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    value={passwordData.newPassword}
+                    onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                    required
+                    data-testid="input-new-password"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirmar Nova Senha</Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    value={passwordData.confirmPassword}
+                    onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                    required
+                    data-testid="input-confirm-password"
+                  />
+                </div>
+              </div>
+              <DialogFooter className="flex gap-3 sm:flex-row pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+                    setIsProfileModalOpen(false);
+                  }}
+                  className="flex-1 rounded-full"
+                  data-testid="button-profile-cancel"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isChangingPassword}
+                  className="flex-1 rounded-full"
+                  data-testid="button-change-password"
+                >
+                  {isChangingPassword ? "Alterando..." : "Alterar Senha"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
