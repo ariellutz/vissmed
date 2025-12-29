@@ -69,9 +69,6 @@ export default function AuthPage() {
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-700">
           <div className="text-center lg:text-left">
-            <h2 className="font-heading text-3xl font-bold text-foreground">
-              {isFirstUser ? "Criar conta inicial" : "Bem-vindo de volta"}
-            </h2>
             <p className="text-muted-foreground mt-2">
               {isFirstUser 
                 ? "Configure sua conta de administrador para comecar." 
