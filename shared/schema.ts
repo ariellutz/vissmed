@@ -55,6 +55,7 @@ export const teamMembers = pgTable("team_members", {
   name: text("name").notNull(),
   email: text("email"),
   phone: text("phone"),
+  role: text("role").notNull().default('medico'), // medico, recepcao, gerente
   specialties: text("specialties").array(),
   specialtyDurations: text("specialty_durations"), // JSON: { "Cardiologia": 45, "Dermatologia": 30 }
   crm: text("crm"), // Medical license number
