@@ -350,17 +350,19 @@ function TeamMemberCard({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={(e) => { e.stopPropagation(); onPauseClick(); }}
-              className={cn(
-                "transition-colors",
-                hasBreaks ? "text-red-500 hover:text-red-600" : "text-amber-500 hover:text-amber-600"
-              )}
-              title={hasBreaks ? "Pausas Ativas" : "Pausas Programadas"}
-              data-testid={`button-pause-${member.id}`}
-            >
-              <Coffee className="h-5 w-5" />
-            </button>
+            {member.role !== 'recepcao' && member.role !== 'gerente' && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onPauseClick(); }}
+                className={cn(
+                  "transition-colors",
+                  hasBreaks ? "text-red-500 hover:text-red-600" : "text-amber-500 hover:text-amber-600"
+                )}
+                title={hasBreaks ? "Pausas Ativas" : "Pausas Programadas"}
+                data-testid={`button-pause-${member.id}`}
+              >
+                <Coffee className="h-5 w-5" />
+              </button>
+            )}
             {member.phone && (
               <a
                 href={`https://wa.me/55${member.phone.replace(/\D/g, '')}`}
