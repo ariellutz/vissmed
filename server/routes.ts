@@ -1927,5 +1927,77 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // POST /api/master/clinics/:id/impersonate - Master logs in as clinic admin
+  app.post("/api/master/clinics/:id/impersonate", requireMaster, async (req, res) => {
+    try {
+      const clinicId = req.params.id;
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      // Find the admin user for this clinic
+      const admins = await storage.getClinicAdmins(clinicId);
+      if (!admins || admins.length === 0) {
+        return res.status(404).json({ error: "Administrador da clínica não encontrado" });
+      }
+
+      const admin = admins[0];
+      
+      // Set session as if admin logged in
+      req.session.userId = admin.id;
+      req.session.user = { 
+        id: admin.id, 
+        username: admin.username, 
+        name: admin.name, 
+        role: admin.role,
+        clinicId: admin.clinicId || undefined
+      };
+      
+      res.json({ 
+        id: admin.id, 
+        username: admin.username, 
+        name: admin.name, 
+        role: admin.role,
+        clinicId: admin.clinicId || undefined,
+        clinicName: clinic.name
+      });
+    } catch (error) {
+      console.error("Error impersonating clinic admin:", error);
+      res.status(500).json({ error: "Erro ao acessar clínica" });
+    }
+  });
+
+  // POST /api/master/clinics/:id/reset-admin-password - Master resets clinic admin password
+  app.post("/api/master/clinics/:id/reset-admin-password", requireMaster, async (req, res) => {
+    try {
+      const { newPassword } = req.body;
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ error: "Nova senha deve ter pelo menos 6 caracteres" });
+      }
+
+      const clinicId = req.params.id;
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      // Find the admin user for this clinic
+      const admins = await storage.getClinicAdmins(clinicId);
+      if (!admins || admins.length === 0) {
+        return res.status(404).json({ error: "Administrador da clínica não encontrado" });
+      }
+
+      const admin = admins[0];
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUser(admin.id, { password: hashedPassword });
+      
+      res.json({ success: true, message: "Senha do administrador alterada com sucesso" });
+    } catch (error) {
+      console.error("Error resetting admin password:", error);
+      res.status(500).json({ error: "Erro ao alterar senha do administrador" });
+    }
+  });
+
   return httpServer;
 }

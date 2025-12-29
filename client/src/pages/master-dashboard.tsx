@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key } from "lucide-react";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -75,6 +75,12 @@ export default function MasterDashboard() {
     confirmPassword: "",
   });
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [adminPasswordData, setAdminPasswordData] = useState({
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [isResettingAdminPassword, setIsResettingAdminPassword] = useState(false);
+  const [isEnteringClinic, setIsEnteringClinic] = useState(false);
   const [editFormData, setEditFormData] = useState({
     name: "",
     cnpj: "",
@@ -339,6 +345,70 @@ export default function MasterDashboard() {
       monthlyCredits: defaults.credits,
       monthlyPrice: defaults.price,
     });
+  };
+
+  const handleEnterClinic = async () => {
+    if (!selectedClinic) return;
+    setIsEnteringClinic(true);
+    
+    try {
+      const response = await fetch(`/api/master/clinics/${selectedClinic.id}/impersonate`, {
+        method: "POST",
+        credentials: "include",
+      });
+      
+      if (response.ok) {
+        toast.success(`Acessando ${selectedClinic.name}...`);
+        window.location.href = "/";
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Erro ao acessar clínica");
+      }
+    } catch (error) {
+      console.error("Erro ao acessar clínica:", error);
+      toast.error("Erro ao acessar clínica");
+    } finally {
+      setIsEnteringClinic(false);
+    }
+  };
+
+  const handleResetAdminPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedClinic) return;
+    
+    if (adminPasswordData.newPassword !== adminPasswordData.confirmPassword) {
+      toast.error("As senhas não coincidem");
+      return;
+    }
+    
+    if (adminPasswordData.newPassword.length < 6) {
+      toast.error("A nova senha deve ter pelo menos 6 caracteres");
+      return;
+    }
+    
+    setIsResettingAdminPassword(true);
+    
+    try {
+      const response = await fetch(`/api/master/clinics/${selectedClinic.id}/reset-admin-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ newPassword: adminPasswordData.newPassword }),
+      });
+      
+      if (response.ok) {
+        toast.success("Senha do administrador alterada com sucesso!");
+        setAdminPasswordData({ newPassword: "", confirmPassword: "" });
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Erro ao alterar senha");
+      }
+    } catch (error) {
+      console.error("Erro ao alterar senha:", error);
+      toast.error("Erro ao alterar senha");
+    } finally {
+      setIsResettingAdminPassword(false);
+    }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -923,6 +993,60 @@ export default function MasterDashboard() {
                       </div>
                     </div>
                   </div>
+                </div>
+
+                <div className="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                  <h3 className="text-sm font-semibold text-teal-700 mb-2">Acesso à Clínica</h3>
+                  <p className="text-xs text-teal-600 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
+                  <Button
+                    type="button"
+                    className="rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                    onClick={handleEnterClinic}
+                    disabled={isEnteringClinic}
+                    data-testid="button-enter-clinic"
+                  >
+                    <DoorOpen className="w-4 h-4 mr-2" />
+                    {isEnteringClinic ? "Acessando..." : "Entrar na Clínica"}
+                  </Button>
+                </div>
+
+                <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
+                  <h3 className="text-sm font-semibold text-amber-700 mb-3">Alterar Senha do Administrador</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="admin-newPassword" className="text-xs">Nova Senha</Label>
+                      <Input
+                        id="admin-newPassword"
+                        type="password"
+                        value={adminPasswordData.newPassword}
+                        onChange={(e) => setAdminPasswordData({ ...adminPasswordData, newPassword: e.target.value })}
+                        placeholder="Mínimo 6 caracteres"
+                        data-testid="input-admin-new-password"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="admin-confirmPassword" className="text-xs">Confirmar Senha</Label>
+                      <Input
+                        id="admin-confirmPassword"
+                        type="password"
+                        value={adminPasswordData.confirmPassword}
+                        onChange={(e) => setAdminPasswordData({ ...adminPasswordData, confirmPassword: e.target.value })}
+                        placeholder="Repita a senha"
+                        data-testid="input-admin-confirm-password"
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full mt-3 border-amber-300 text-amber-700 hover:bg-amber-100"
+                    onClick={handleResetAdminPassword}
+                    disabled={isResettingAdminPassword || !adminPasswordData.newPassword || !adminPasswordData.confirmPassword}
+                    data-testid="button-reset-admin-password"
+                  >
+                    <Key className="w-4 h-4 mr-2" />
+                    {isResettingAdminPassword ? "Alterando..." : "Alterar Senha"}
+                  </Button>
                 </div>
 
                 <div className="bg-red-50 rounded-lg p-4 border border-red-200">
