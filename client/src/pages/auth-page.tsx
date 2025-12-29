@@ -64,9 +64,26 @@ export default function AuthPage() {
     
     setIsMasterLoading(true);
     try {
-      await login(masterUsername, masterPassword);
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: masterUsername, password: masterPassword }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        if (userData.role !== "master") {
+          await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+          toast.error("Acesso negado. Este login é exclusivo para usuários master.");
+          return;
+        }
+        window.location.href = "/master/dashboard";
+      } else {
+        toast.error("Credenciais inválidas");
+      }
     } catch (error) {
-      toast.error("Credenciais inválidas");
+      toast.error("Erro ao conectar com o servidor");
     } finally {
       setIsMasterLoading(false);
     }
