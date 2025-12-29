@@ -68,13 +68,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const userAvatar = doctorMember?.avatar || '';
 
   const WEEKDAY_LABELS: Record<string, string> = {
-    'monday': 'Segunda',
-    'tuesday': 'Terça',
-    'wednesday': 'Quarta',
-    'thursday': 'Quinta',
-    'friday': 'Sexta',
-    'saturday': 'Sábado',
-    'sunday': 'Domingo',
+    'mon': 'Segunda',
+    'tue': 'Terça',
+    'wed': 'Quarta',
+    'thu': 'Quinta',
+    'fri': 'Sexta',
+    'sat': 'Sábado',
+    'sun': 'Domingo',
   };
 
   return (
@@ -252,6 +252,19 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                             </span>
                                         ))}
                                     </div>
+                                </div>
+                            )}
+
+                            {/* Work Hours */}
+                            {doctorMember?.workHoursStart && doctorMember?.workHoursEnd && (
+                                <div className="text-left bg-slate-50 rounded-xl p-4">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Clock className="h-4 w-4 text-[#17a2b8]" />
+                                        <span className="text-sm font-medium text-slate-700">Horário de Trabalho</span>
+                                    </div>
+                                    <p className="text-sm text-slate-600 ml-6">
+                                        {doctorMember.workHoursStart} às {doctorMember.workHoursEnd}
+                                    </p>
                                 </div>
                             )}
                         </div>
