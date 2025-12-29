@@ -121,6 +121,7 @@ interface TeamMemberFormData {
   password: string;
   confirmPassword: string;
   hasLogin: boolean;
+  role: 'medico' | 'recepcao' | 'gerente';
 }
 
 const initialFormData: TeamMemberFormData = {
@@ -143,6 +144,21 @@ const initialFormData: TeamMemberFormData = {
   password: "",
   confirmPassword: "",
   hasLogin: false,
+  role: 'medico',
+};
+
+type ProfessionalType = 'medico' | 'recepcao' | 'gerente';
+
+const ROLE_LABELS: Record<ProfessionalType, string> = {
+  medico: 'Médico',
+  recepcao: 'Recepção',
+  gerente: 'Gerente'
+};
+
+const ROLE_DESCRIPTIONS: Record<ProfessionalType, string> = {
+  medico: 'Profissionais de saúde com agenda própria',
+  recepcao: 'Acesso à agenda de todos os médicos',
+  gerente: 'Acesso completo ao sistema'
 };
 
 function TeamMemberCard({ 
@@ -341,16 +357,18 @@ function TeamMemberDialog({
   onOpenChange,
   member,
   onSave,
-  isPending
+  isPending,
+  selectedProfessionalType
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   member?: TeamMember;
   onSave: (data: Partial<InsertTeamMember>) => void;
   isPending: boolean;
+  selectedProfessionalType: ProfessionalType;
 }) {
-  const getFormDataFromMember = (m?: TeamMember): TeamMemberFormData => {
-    if (!m) return initialFormData;
+  const getFormDataFromMember = (m?: TeamMember, roleOverride?: ProfessionalType): TeamMemberFormData => {
+    if (!m) return { ...initialFormData, role: roleOverride || 'medico' };
     let durations: Record<string, number> = {};
     try {
       if (m.specialtyDurations) {
@@ -379,8 +397,11 @@ function TeamMemberDialog({
       password: "",
       confirmPassword: "",
       hasLogin: m.hasLogin || false,
+      role: (m.role as ProfessionalType) || roleOverride || 'medico',
     };
   };
+  
+  const isMedico = selectedProfessionalType === 'medico';
 
   const [formData, setFormData] = useState<TeamMemberFormData>(getFormDataFromMember(member));
   const [showCamera, setShowCamera] = useState(false);
@@ -475,7 +496,7 @@ function TeamMemberDialog({
 
   React.useEffect(() => {
     if (open) {
-      setFormData(getFormDataFromMember(member));
+      setFormData(getFormDataFromMember(member, selectedProfessionalType));
       setShowCamera(false);
     }
     return () => {
@@ -484,7 +505,7 @@ function TeamMemberDialog({
         streamRef.current = null;
       }
     };
-  }, [open, member]);
+  }, [open, member, selectedProfessionalType]);
 
   const startCamera = async () => {
     try {
@@ -585,11 +606,12 @@ function TeamMemberDialog({
       name: formData.name,
       email: formData.email || null,
       phone: formData.phone || null,
-      specialties: formData.specialties,
-      specialtyDurations: JSON.stringify(formData.specialtyDurations),
-      crm: formData.crm || null,
-      consultationPrice: formData.consultationPrice,
-      clinicPercentage: formData.clinicPercentage,
+      role: selectedProfessionalType,
+      specialties: isMedico ? formData.specialties : [],
+      specialtyDurations: isMedico ? JSON.stringify(formData.specialtyDurations) : '{}',
+      crm: isMedico ? (formData.crm || null) : null,
+      consultationPrice: isMedico ? formData.consultationPrice : '0',
+      clinicPercentage: isMedico ? formData.clinicPercentage : '0',
       color: formData.color,
       isActive: formData.isActive,
       workDays: formData.workDays,
@@ -603,6 +625,18 @@ function TeamMemberDialog({
     };
     
     onSave(data);
+  };
+  
+  const getDialogTitle = () => {
+    if (member) {
+      return `Editar ${member.name}`;
+    }
+    switch (selectedProfessionalType) {
+      case 'medico': return 'Novo Médico';
+      case 'recepcao': return 'Nova Recepção';
+      case 'gerente': return 'Novo Gerente';
+      default: return 'Novo Profissional';
+    }
   };
 
   const handleSpecialtyClick = (spec: string) => {
@@ -676,8 +710,14 @@ function TeamMemberDialog({
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           <div className="p-6 pb-4 shrink-0 border-b border-slate-300">
             <DialogTitle className="flex items-center gap-2">
-              <UserCircle className="h-5 w-5 text-[#17a2b8]" />
-              {member ? 'Editar Profissional' : 'Novo Profissional'}
+              {selectedProfessionalType === 'medico' ? (
+                <Stethoscope className="h-5 w-5 text-[#17a2b8]" />
+              ) : selectedProfessionalType === 'recepcao' ? (
+                <Users className="h-5 w-5 text-[#17a2b8]" />
+              ) : (
+                <Building2 className="h-5 w-5 text-[#17a2b8]" />
+              )}
+              {getDialogTitle()}
             </DialogTitle>
           </div>
           
@@ -800,93 +840,97 @@ function TeamMemberDialog({
                   />
                 </div>
 
-                <div className="col-span-2">
-                  <Label className="text-slate-700 text-sm font-medium mb-1.5 block">
-                    Especialidades *
-                  </Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        role="combobox"
-                        type="button"
-                        className="w-full h-11 rounded-full border-slate-200 justify-between font-normal"
-                        data-testid="select-specialties"
-                      >
-                        {formData.specialties.length === 0 
-                          ? <span className="text-slate-400">Selecione as especialidades...</span>
-                          : <span className="truncate">{formData.specialties.length} selecionada(s)</span>
-                        }
-                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0" align="start">
-                      <div className="max-h-[300px] overflow-y-auto p-2">
-                        {SPECIALTIES.map(spec => (
-                          <div
-                            key={spec}
-                            className="flex items-center gap-2 px-2 py-2 hover:bg-slate-50 rounded-lg cursor-pointer"
-                            onClick={() => handleSpecialtyClick(spec)}
-                            data-testid={`checkbox-specialty-${spec}`}
-                          >
-                            <Checkbox
-                              checked={formData.specialties.includes(spec)}
-                              className="data-[state=checked]:bg-[#17a2b8] data-[state=checked]:border-[#17a2b8]"
-                            />
-                            <span className="text-sm">{spec}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                  {formData.specialties.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {formData.specialties.map(spec => (
-                        <span
-                          key={spec}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium cursor-pointer hover:bg-[#17a2b8]/20 transition-colors"
-                          onClick={() => handleEditDuration(spec)}
-                          data-testid={`tag-specialty-${spec}`}
-                        >
-                          {spec}
-                          <span className="text-[#17a2b8]/70 ml-0.5">
-                            ({formData.specialtyDurations[spec] || 30} min)
-                          </span>
-                          <button
+                {isMedico && (
+                  <>
+                    <div className="col-span-2">
+                      <Label className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        Especialidades *
+                      </Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setFormData(prev => ({
-                                ...prev,
-                                specialties: prev.specialties.filter(s => s !== spec),
-                                specialtyDurations: Object.fromEntries(
-                                  Object.entries(prev.specialtyDurations).filter(([key]) => key !== spec)
-                                )
-                              }));
-                            }}
-                            className="hover:bg-[#17a2b8]/30 rounded-full p-0.5 ml-1"
+                            className="w-full h-11 rounded-full border-slate-200 justify-between font-normal"
+                            data-testid="select-specialties"
                           >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </span>
-                      ))}
+                            {formData.specialties.length === 0 
+                              ? <span className="text-slate-400">Selecione as especialidades...</span>
+                              : <span className="truncate">{formData.specialties.length} selecionada(s)</span>
+                            }
+                            <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[300px] p-0" align="start">
+                          <div className="max-h-[300px] overflow-y-auto p-2">
+                            {SPECIALTIES.map(spec => (
+                              <div
+                                key={spec}
+                                className="flex items-center gap-2 px-2 py-2 hover:bg-slate-50 rounded-lg cursor-pointer"
+                                onClick={() => handleSpecialtyClick(spec)}
+                                data-testid={`checkbox-specialty-${spec}`}
+                              >
+                                <Checkbox
+                                  checked={formData.specialties.includes(spec)}
+                                  className="data-[state=checked]:bg-[#17a2b8] data-[state=checked]:border-[#17a2b8]"
+                                />
+                                <span className="text-sm">{spec}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      {formData.specialties.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {formData.specialties.map(spec => (
+                            <span
+                              key={spec}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium cursor-pointer hover:bg-[#17a2b8]/20 transition-colors"
+                              onClick={() => handleEditDuration(spec)}
+                              data-testid={`tag-specialty-${spec}`}
+                            >
+                              {spec}
+                              <span className="text-[#17a2b8]/70 ml-0.5">
+                                ({formData.specialtyDurations[spec] || 30} min)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setFormData(prev => ({
+                                    ...prev,
+                                    specialties: prev.specialties.filter(s => s !== spec),
+                                    specialtyDurations: Object.fromEntries(
+                                      Object.entries(prev.specialtyDurations).filter(([key]) => key !== spec)
+                                    )
+                                  }));
+                                }}
+                                className="hover:bg-[#17a2b8]/30 rounded-full p-0.5 ml-1"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                <div>
-                  <Label htmlFor="crm" className="text-slate-700 text-sm font-medium mb-1.5 block">
-                    CRM/Registro
-                  </Label>
-                  <Input
-                    id="crm"
-                    value={formData.crm}
-                    onChange={(e) => setFormData(prev => ({ ...prev, crm: e.target.value }))}
-                    placeholder="12345-SP"
-                    className="h-11 rounded-full border-slate-200"
-                    data-testid="input-crm"
-                  />
-                </div>
+                    <div>
+                      <Label htmlFor="crm" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        CRM/Registro
+                      </Label>
+                      <Input
+                        id="crm"
+                        value={formData.crm}
+                        onChange={(e) => setFormData(prev => ({ ...prev, crm: e.target.value }))}
+                        placeholder="12345-SP"
+                        className="h-11 rounded-full border-slate-200"
+                        data-testid="input-crm"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div>
                   <Label htmlFor="email" className="text-slate-700 text-sm font-medium mb-1.5 block">
@@ -918,70 +962,72 @@ function TeamMemberDialog({
                 </div>
               </div>
 
-              <div className="border-t border-slate-300 pt-5">
-                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-[#17a2b8]" />
-                  Configuração Financeira
-                </h3>
-                
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <Label htmlFor="price" className="text-slate-700 text-sm font-medium mb-1.5 block">
-                      Valor da Consulta (R$) *
-                    </Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                      <Input
-                        id="price"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={formData.consultationPrice}
-                        onChange={(e) => setFormData(prev => ({ ...prev, consultationPrice: e.target.value }))}
-                        className="h-11 rounded-full border-slate-200 pl-9"
-                        required
-                        data-testid="input-price"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="percentage" className="text-slate-700 text-sm font-medium mb-1.5 block">
-                      Porcentagem Clínica (%) *
-                    </Label>
-                    <div className="relative">
-                      <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                      <Input
-                        id="percentage"
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        max="100"
-                        value={formData.clinicPercentage}
-                        onChange={(e) => setFormData(prev => ({ ...prev, clinicPercentage: e.target.value }))}
-                        className="h-11 rounded-full border-slate-200 pl-9"
-                        required
-                        data-testid="input-percentage"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-r from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4">
-                  <div className="text-xs text-slate-500 mb-2">Simulação por consulta:</div>
-                  <div className="flex items-center justify-between">
+              {isMedico && (
+                <div className="border-t border-slate-300 pt-5">
+                  <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-[#17a2b8]" />
+                    Configuração Financeira
+                  </h3>
+                  
+                  <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <div className="text-xs text-slate-500">Médico</div>
-                      <div className="text-xl font-bold text-slate-800">R$ {doctorRevenue.toFixed(2)}</div>
+                      <Label htmlFor="price" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        Valor da Consulta (R$) *
+                      </Label>
+                      <div className="relative">
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Input
+                          id="price"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={formData.consultationPrice}
+                          onChange={(e) => setFormData(prev => ({ ...prev, consultationPrice: e.target.value }))}
+                          className="h-11 rounded-full border-slate-200 pl-9"
+                          required
+                          data-testid="input-price"
+                        />
+                      </div>
                     </div>
-                    <div className="h-8 w-px bg-slate-200" />
-                    <div className="text-right">
-                      <div className="text-xs text-slate-500">Clínica</div>
-                      <div className="text-xl font-bold text-[#17a2b8]">R$ {clinicRevenue.toFixed(2)}</div>
+
+                    <div>
+                      <Label htmlFor="percentage" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        Porcentagem Clínica (%) *
+                      </Label>
+                      <div className="relative">
+                        <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Input
+                          id="percentage"
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          max="100"
+                          value={formData.clinicPercentage}
+                          onChange={(e) => setFormData(prev => ({ ...prev, clinicPercentage: e.target.value }))}
+                          className="h-11 rounded-full border-slate-200 pl-9"
+                          required
+                          data-testid="input-percentage"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-gradient-to-r from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4">
+                    <div className="text-xs text-slate-500 mb-2">Simulação por consulta:</div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-xs text-slate-500">Médico</div>
+                        <div className="text-xl font-bold text-slate-800">R$ {doctorRevenue.toFixed(2)}</div>
+                      </div>
+                      <div className="h-8 w-px bg-slate-200" />
+                      <div className="text-right">
+                        <div className="text-xs text-slate-500">Clínica</div>
+                        <div className="text-xl font-bold text-[#17a2b8]">R$ {clinicRevenue.toFixed(2)}</div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               <div className="border-t border-slate-300 pt-5">
                 <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
@@ -1212,7 +1258,7 @@ function TeamMemberDialog({
               disabled={
                 isPending || 
                 !formData.name || 
-                formData.specialties.length === 0 ||
+                (isMedico && formData.specialties.length === 0) ||
                 (formData.hasLogin && !formData.username) ||
                 (formData.hasLogin && !member && !formData.password) ||
                 (formData.hasLogin && !!formData.password && formData.password !== formData.confirmPassword)
@@ -1926,6 +1972,8 @@ export default function EquipePage() {
   const [deletingMember, setDeletingMember] = useState<TeamMember | undefined>();
   const [pauseDialogOpen, setPauseDialogOpen] = useState(false);
   const [pausingMember, setPausingMember] = useState<TeamMember | undefined>();
+  const [typeSelectionOpen, setTypeSelectionOpen] = useState(false);
+  const [selectedProfessionalType, setSelectedProfessionalType] = useState<ProfessionalType>('medico');
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -2017,6 +2065,18 @@ export default function EquipePage() {
 
   const handleEdit = (member: TeamMember) => {
     setEditingMember(member);
+    setSelectedProfessionalType((member.role as ProfessionalType) || 'medico');
+    setDialogOpen(true);
+  };
+  
+  const handleOpenNewProfessionalModal = () => {
+    setEditingMember(undefined);
+    setTypeSelectionOpen(true);
+  };
+  
+  const handleSelectProfessionalType = (type: ProfessionalType) => {
+    setSelectedProfessionalType(type);
+    setTypeSelectionOpen(false);
     setDialogOpen(true);
   };
 
@@ -2068,7 +2128,7 @@ export default function EquipePage() {
               </div>
               
               <Button
-                onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
+                onClick={handleOpenNewProfessionalModal}
                 className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-10 px-5"
                 data-testid="button-add-member"
               >
@@ -2086,7 +2146,7 @@ export default function EquipePage() {
                 Equipe Médica
               </h1>
               <Button
-                onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
+                onClick={handleOpenNewProfessionalModal}
                 className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 px-4 text-sm"
                 data-testid="button-add-member-mobile"
               >
@@ -2203,7 +2263,7 @@ export default function EquipePage() {
                 </p>
                 {!searchQuery && (
                   <Button
-                    onClick={() => { setEditingMember(undefined); setDialogOpen(true); }}
+                    onClick={handleOpenNewProfessionalModal}
                     className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full text-sm"
                     data-testid="button-add-first-member"
                   >
@@ -2233,6 +2293,74 @@ export default function EquipePage() {
         </div>
       </div>
 
+      {/* Type Selection Modal */}
+      <Dialog open={typeSelectionOpen} onOpenChange={setTypeSelectionOpen}>
+        <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden">
+          <div className="p-6 pb-4 border-b border-slate-300">
+            <DialogTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-[#17a2b8]" />
+              Selecionar Tipo de Profissional
+            </DialogTitle>
+            <p className="text-sm text-slate-500 mt-1">
+              Escolha o tipo de profissional que deseja cadastrar
+            </p>
+          </div>
+          <div className="p-6 space-y-3">
+            <button
+              type="button"
+              onClick={() => handleSelectProfessionalType('medico')}
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-all flex items-center gap-4 text-left group"
+              data-testid="select-type-medico"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors">
+                <Stethoscope className="h-6 w-6 text-[#17a2b8]" />
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-slate-900">{ROLE_LABELS.medico}</div>
+                <div className="text-sm text-slate-500">{ROLE_DESCRIPTIONS.medico}</div>
+              </div>
+            </button>
+            
+            <button
+              type="button"
+              onClick={() => handleSelectProfessionalType('recepcao')}
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-all flex items-center gap-4 text-left group"
+              data-testid="select-type-recepcao"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors">
+                <Users className="h-6 w-6 text-[#17a2b8]" />
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-slate-900">{ROLE_LABELS.recepcao}</div>
+                <div className="text-sm text-slate-500">{ROLE_DESCRIPTIONS.recepcao}</div>
+              </div>
+            </button>
+            
+            <button
+              type="button"
+              onClick={() => handleSelectProfessionalType('gerente')}
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-all flex items-center gap-4 text-left group"
+              data-testid="select-type-gerente"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors">
+                <Building2 className="h-6 w-6 text-[#17a2b8]" />
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-slate-900">{ROLE_LABELS.gerente}</div>
+                <div className="text-sm text-slate-500">{ROLE_DESCRIPTIONS.gerente}</div>
+              </div>
+            </button>
+          </div>
+          <div className="p-4 border-t border-slate-300">
+            <DialogClose asChild>
+              <Button variant="outline" className="rounded-full w-full">
+                Cancelar
+              </Button>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <TeamMemberDialog
         open={dialogOpen}
         onOpenChange={(open) => {
@@ -2242,6 +2370,7 @@ export default function EquipePage() {
         member={editingMember}
         onSave={handleSave}
         isPending={createMutation.isPending || updateMutation.isPending}
+        selectedProfessionalType={selectedProfessionalType}
       />
 
       <DeleteConfirmDialog
