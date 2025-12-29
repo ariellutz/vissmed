@@ -3,7 +3,15 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
+import { Loader2, Shield, Eye, EyeOff } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 export default function AuthPage() {
   const { login, register, isLoading } = useAuth();
@@ -12,6 +20,13 @@ export default function AuthPage() {
   const [name, setName] = useState("");
   const [isFirstUser, setIsFirstUser] = useState(false);
   const [checkingUsers, setCheckingUsers] = useState(true);
+  
+  // Master login modal states
+  const [masterModalOpen, setMasterModalOpen] = useState(false);
+  const [masterUsername, setMasterUsername] = useState("");
+  const [masterPassword, setMasterPassword] = useState("");
+  const [showMasterPassword, setShowMasterPassword] = useState(false);
+  const [isMasterLoading, setIsMasterLoading] = useState(false);
 
   useEffect(() => {
     checkFirstUser();
@@ -37,6 +52,23 @@ export default function AuthPage() {
       await register(username, password, name);
     } else {
       await login(username, password);
+    }
+  };
+
+  const handleMasterLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!masterUsername || !masterPassword) {
+      toast.error("Preencha todos os campos");
+      return;
+    }
+    
+    setIsMasterLoading(true);
+    try {
+      await login(masterUsername, masterPassword);
+    } catch (error) {
+      toast.error("Credenciais inválidas");
+    } finally {
+      setIsMasterLoading(false);
     }
   };
 
@@ -142,13 +174,108 @@ export default function AuthPage() {
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
+              <button 
+                onClick={() => setMasterModalOpen(true)}
+                className="bg-background px-2 text-muted-foreground hover:text-[#17a2b8] transition-colors cursor-pointer"
+              >
                 Vissmed Health Tech
-              </span>
+              </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Master Login Modal */}
+      <Dialog open={masterModalOpen} onOpenChange={(open) => {
+        setMasterModalOpen(open);
+        if (!open) {
+          setMasterUsername("");
+          setMasterPassword("");
+          setShowMasterPassword(false);
+        }
+      }}>
+        <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
+          <div className="flex flex-col">
+            <div className="relative bg-gradient-to-br from-slate-800 to-slate-900 p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
+                  <Shield className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">Acesso Master</h2>
+                  <p className="text-white/70 text-sm">Painel administrativo Vissmed</p>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleMasterLogin} className="p-6 space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="masterUsername" className="text-sm font-medium text-slate-700">
+                  Usuário Master
+                </Label>
+                <Input
+                  id="masterUsername"
+                  type="text"
+                  value={masterUsername}
+                  onChange={(e) => setMasterUsername(e.target.value)}
+                  placeholder="Digite o usuário master"
+                  className="rounded-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="masterPassword" className="text-sm font-medium text-slate-700">
+                  Senha
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="masterPassword"
+                    type={showMasterPassword ? 'text' : 'password'}
+                    value={masterPassword}
+                    onChange={(e) => setMasterPassword(e.target.value)}
+                    placeholder="Digite a senha"
+                    className="pr-10 rounded-full"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                    onClick={() => setShowMasterPassword(!showMasterPassword)}
+                  >
+                    {showMasterPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                  </Button>
+                </div>
+              </div>
+
+              <DialogFooter className="flex gap-3 sm:flex-row pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 rounded-full"
+                  onClick={() => setMasterModalOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 rounded-full bg-slate-800 hover:bg-slate-700"
+                  disabled={isMasterLoading}
+                >
+                  {isMasterLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Entrando...
+                    </>
+                  ) : (
+                    "Acessar"
+                  )}
+                </Button>
+              </DialogFooter>
+            </form>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
