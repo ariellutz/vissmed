@@ -452,8 +452,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     setAdminClinicName(user?.clinicName || '');
                 }
             }}>
-                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden">
-                    <div className="flex flex-col h-full max-h-[90vh] overflow-hidden rounded-3xl">
+                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden gap-0 border-0">
+                    <div className="flex flex-col h-full max-h-[90vh]">
                         <div className="shrink-0 relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
