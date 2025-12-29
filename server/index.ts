@@ -12,6 +12,12 @@ import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
 
 const app = express();
+
+// Trust proxy for production (Replit uses HTTPS proxy)
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 const httpServer = createServer(app);
 
 const PgSession = connectPgSimple(session);
