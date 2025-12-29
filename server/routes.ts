@@ -176,7 +176,7 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name } = req.body;
+      const { name, clinicName } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
       }
@@ -189,7 +189,12 @@ export async function registerRoutes(
         return res.status(403).json({ error: "Acesso negado" });
       }
 
-      const updatedUser = await storage.updateUser(userId, { name: name.trim() });
+      const updateData: { name: string; clinicName?: string } = { name: name.trim() };
+      if (clinicName !== undefined) {
+        updateData.clinicName = clinicName.trim();
+      }
+
+      const updatedUser = await storage.updateUser(userId, updateData);
       if (!updatedUser) {
         return res.status(404).json({ error: "Usuário não encontrado" });
       }
@@ -197,10 +202,48 @@ export async function registerRoutes(
       // Update session with new name
       req.session.user.name = updatedUser.name;
 
-      res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role } });
+      res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role, avatar: updatedUser.avatar, clinicName: updatedUser.clinicName } });
     } catch (error) {
       console.error("Error updating profile:", error);
       res.status(500).json({ error: "Erro ao atualizar perfil" });
+    }
+  });
+
+  // Configure multer for admin avatar uploads
+  const avatarUpload = multer({ storage: multer.memoryStorage() });
+
+  // POST /api/user/avatar - Upload admin avatar
+  app.post("/api/user/avatar", avatarUpload.single('avatar'), async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const userRole = req.session.user.role;
+      if (!['admin', 'master'].includes(userRole)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: "Nenhum arquivo enviado" });
+      }
+
+      // Convert file to base64 data URL
+      const base64 = req.file.buffer.toString('base64');
+      const mimeType = req.file.mimetype;
+      const dataUrl = `data:${mimeType};base64,${base64}`;
+
+      // Update user avatar
+      const userId = req.session.user.id;
+      const updatedUser = await storage.updateUser(userId, { avatar: dataUrl });
+      if (!updatedUser) {
+        return res.status(404).json({ error: "Usuário não encontrado" });
+      }
+
+      res.json({ success: true, avatar: updatedUser.avatar });
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      res.status(500).json({ error: "Erro ao fazer upload do avatar" });
     }
   });
 
