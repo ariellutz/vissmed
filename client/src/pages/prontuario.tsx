@@ -4994,13 +4994,12 @@ export default function ProntuarioPage() {
                         <span>Primeira consulta</span>
                       );
                     })()}
-                    <span className="text-slate-300">|</span>
-                    <span className="font-medium">
-                      {selectedAppointment?.type === 'consultation' && 'Consulta'}
-                      {selectedAppointment?.type === 'follow-up' && 'Retorno'}
-                      {selectedAppointment?.type === 'exam' && 'Exame'}
-                      {selectedAppointment?.type === 'emergency' && 'Emergência'}
-                    </span>
+                    {selectedAppointment?.specialty && (
+                      <>
+                        <span className="text-slate-300">|</span>
+                        <span className="font-medium">{selectedAppointment.specialty}</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </DialogTitle>
