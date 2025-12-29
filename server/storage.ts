@@ -169,7 +169,7 @@ export interface IStorage {
   incrementMedicationUsage(id: string): Promise<void>;
 
   // Financial methods
-  getFinancialSummary(startDate: string, endDate: string): Promise<{
+  getFinancialSummary(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     totalRevenue: number;
     totalAppointments: number;
     completedAppointments: number;
@@ -180,7 +180,7 @@ export interface IStorage {
     completionRate: number;
     averageTicket: number;
   }>;
-  getRevenueByDoctor(startDate: string, endDate: string): Promise<{
+  getRevenueByDoctor(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     doctorName: string;
     totalRevenue: number;
     appointmentCount: number;
@@ -188,24 +188,24 @@ export interface IStorage {
     doctorPayout: number;
     clinicShare: number;
   }[]>;
-  getRevenueByConvenio(startDate: string, endDate: string): Promise<{
+  getRevenueByConvenio(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     convenioId: string | null;
     convenioName: string;
     totalRevenue: number;
     appointmentCount: number;
     averageTicket: number;
   }[]>;
-  getRevenueByPaymentType(startDate: string, endDate: string): Promise<{
+  getRevenueByPaymentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     particular: { revenue: number; count: number };
     convenio: { revenue: number; count: number };
   }>;
-  getRevenueByAppointmentType(startDate: string, endDate: string): Promise<{
+  getRevenueByAppointmentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     consultation: { revenue: number; count: number };
     follow_up: { revenue: number; count: number };
     exam: { revenue: number; count: number };
   }>;
 
-  getDashboardStats(): Promise<{
+  getDashboardStats(clinicId?: string): Promise<{
     appointments: {
       total: number;
       completed: number;
@@ -1059,7 +1059,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Financial methods
-  async getFinancialSummary(startDate: string, endDate: string): Promise<{
+  async getFinancialSummary(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     totalRevenue: number;
     totalAppointments: number;
     completedAppointments: number;
@@ -1072,15 +1072,18 @@ export class DatabaseStorage implements IStorage {
   }> {
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
     
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate)
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
     const allAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          gte(appointments.date, startDate),
-          lte(appointments.date, endDate)
-        )
-      );
+      .where(and(...conditions));
     
     const totalAppointments = allAppointments.length;
     const completedAppointments = allAppointments.filter(a => completedStatuses.includes(a.status)).length;
@@ -1109,7 +1112,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getRevenueByDoctor(startDate: string, endDate: string): Promise<{
+  async getRevenueByDoctor(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     doctorName: string;
     totalRevenue: number;
     appointmentCount: number;
@@ -1119,16 +1122,19 @@ export class DatabaseStorage implements IStorage {
   }[]> {
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
     
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate),
+      inArray(appointments.status, completedStatuses)
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
     const revenueAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          gte(appointments.date, startDate),
-          lte(appointments.date, endDate),
-          inArray(appointments.status, completedStatuses)
-        )
-      );
+      .where(and(...conditions));
     
     const allTeamMembers = await db.select().from(teamMembers);
     
@@ -1171,7 +1177,7 @@ export class DatabaseStorage implements IStorage {
     return result.sort((a, b) => b.totalRevenue - a.totalRevenue);
   }
 
-  async getRevenueByConvenio(startDate: string, endDate: string): Promise<{
+  async getRevenueByConvenio(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     convenioId: string | null;
     convenioName: string;
     totalRevenue: number;
@@ -1180,16 +1186,19 @@ export class DatabaseStorage implements IStorage {
   }[]> {
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
     
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate),
+      inArray(appointments.status, completedStatuses)
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
     const revenueAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          gte(appointments.date, startDate),
-          lte(appointments.date, endDate),
-          inArray(appointments.status, completedStatuses)
-        )
-      );
+      .where(and(...conditions));
     
     const allConvenios = await db.select().from(convenios);
     
@@ -1231,22 +1240,25 @@ export class DatabaseStorage implements IStorage {
     return result.sort((a, b) => b.totalRevenue - a.totalRevenue);
   }
 
-  async getRevenueByPaymentType(startDate: string, endDate: string): Promise<{
+  async getRevenueByPaymentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     particular: { revenue: number; count: number };
     convenio: { revenue: number; count: number };
   }> {
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
     
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate),
+      inArray(appointments.status, completedStatuses)
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
     const revenueAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          gte(appointments.date, startDate),
-          lte(appointments.date, endDate),
-          inArray(appointments.status, completedStatuses)
-        )
-      );
+      .where(and(...conditions));
     
     const result = {
       particular: { revenue: 0, count: 0 },
@@ -1269,23 +1281,26 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getRevenueByAppointmentType(startDate: string, endDate: string): Promise<{
+  async getRevenueByAppointmentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     consultation: { revenue: number; count: number };
     follow_up: { revenue: number; count: number };
     exam: { revenue: number; count: number };
   }> {
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
     
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate),
+      inArray(appointments.status, completedStatuses)
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
     const revenueAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          gte(appointments.date, startDate),
-          lte(appointments.date, endDate),
-          inArray(appointments.status, completedStatuses)
-        )
-      );
+      .where(and(...conditions));
     
     const result = {
       consultation: { revenue: 0, count: 0 },
@@ -1311,7 +1326,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getDashboardStats(): Promise<{
+  async getDashboardStats(clinicId?: string): Promise<{
     appointments: {
       total: number;
       completed: number;
@@ -1363,15 +1378,18 @@ export class DatabaseStorage implements IStorage {
 
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
 
+    const monthApptsConditions = [
+      gte(appointments.date, monthStart),
+      lte(appointments.date, monthEnd)
+    ];
+    if (clinicId) {
+      monthApptsConditions.push(eq(appointments.clinicId, clinicId));
+    }
+
     const monthAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          gte(appointments.date, monthStart),
-          lte(appointments.date, monthEnd)
-        )
-      );
+      .where(and(...monthApptsConditions));
 
     const totalAppts = monthAppointments.length;
     const completedAppts = monthAppointments.filter(a => completedStatuses.includes(a.status)).length;
@@ -1381,7 +1399,13 @@ export class DatabaseStorage implements IStorage {
     const cancellationRate = totalAppts > 0 ? (cancelledAppts / totalAppts) * 100 : 0;
     const noShowRate = totalAppts > 0 ? (noShowAppts / totalAppts) * 100 : 0;
 
-    const allClients = await db.select().from(clients);
+    const clientConditions = [];
+    if (clinicId) {
+      clientConditions.push(eq(clients.clinicId, clinicId));
+    }
+    const allClients = clientConditions.length > 0 
+      ? await db.select().from(clients).where(and(...clientConditions))
+      : await db.select().from(clients);
     const totalPatients = allClients.length;
     const activePatients = allClients.filter(c => c.status === 'active').length;
     const inactivePatients = allClients.filter(c => c.status === 'inactive').length;
@@ -1407,19 +1431,25 @@ export class DatabaseStorage implements IStorage {
     const credits = totalRecordings;
     const usageRate = Math.min((credits / Math.max(maxCredits, 1)) * 100, 100);
 
-    const activeDoctors = await db.select().from(teamMembers).where(eq(teamMembers.isActive, true));
+    const doctorConditions = [eq(teamMembers.isActive, true)];
+    if (clinicId) {
+      doctorConditions.push(eq(teamMembers.clinicId, clinicId));
+    }
+    const activeDoctors = await db.select().from(teamMembers).where(and(...doctorConditions));
     const slotsPerDoctor = 20;
     const totalSlots = activeDoctors.length * slotsPerDoctor;
 
+    const todayConditions = [
+      eq(appointments.date, today),
+      ne(appointments.status, 'cancelled')
+    ];
+    if (clinicId) {
+      todayConditions.push(eq(appointments.clinicId, clinicId));
+    }
     const todayAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          eq(appointments.date, today),
-          ne(appointments.status, 'cancelled')
-        )
-      );
+      .where(and(...todayConditions));
     const scheduled = todayAppointments.length;
     const occupancyRate = totalSlots > 0 ? (scheduled / totalSlots) * 100 : 0;
 

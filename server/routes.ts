@@ -795,6 +795,18 @@ export async function registerRoutes(
     }
   });
 
+  // GET /api/waitlist/notifications - Get pending notifications (MUST be before :id route)
+  app.get("/api/waitlist/notifications", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const notifications = await storage.getPendingNotifications(clinicId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
   // GET /api/waitlist/:id - Get single waiting list entry
   app.get("/api/waitlist/:id", async (req, res) => {
     try {
@@ -858,18 +870,6 @@ export async function registerRoutes(
 
   // Waitlist Notification Routes
   
-  // GET /api/waitlist/notifications - Get pending notifications
-  app.get("/api/waitlist/notifications", async (req, res) => {
-    try {
-      const clinicId = req.session.user?.clinicId;
-      const notifications = await storage.getPendingNotifications(clinicId);
-      res.json(notifications);
-    } catch (error) {
-      console.error("Error fetching notifications:", error);
-      res.status(500).json({ error: "Failed to fetch notifications" });
-    }
-  });
-
   // POST /api/waitlist/notifications/:id/confirm - Confirm a notification (slot taken)
   app.post("/api/waitlist/notifications/:id/confirm", async (req, res) => {
     try {
@@ -905,13 +905,14 @@ export async function registerRoutes(
   // Trigger waitlist check when appointment is cancelled
   app.post("/api/appointments/:id/cancel", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const appointment = await storage.getAppointment(req.params.id);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
       // Get the doctor to find their ID
-      const teamMembers = await storage.getTeamMembers();
+      const teamMembers = await storage.getTeamMembers(clinicId);
       const doctor = teamMembers.find(m => m.name === appointment.doctor);
       
       // Update appointment to cancelled
@@ -1582,11 +1583,12 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/finance/summary - Get financial summary for date range
   app.get("/api/finance/summary", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { startDate, endDate } = req.query;
       if (!startDate || !endDate) {
         return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
       }
-      const summary = await storage.getFinancialSummary(startDate as string, endDate as string);
+      const summary = await storage.getFinancialSummary(clinicId, startDate as string, endDate as string);
       res.json(summary);
     } catch (error) {
       console.error("Error fetching financial summary:", error);
@@ -1597,11 +1599,12 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/finance/by-doctor - Get revenue breakdown by doctor
   app.get("/api/finance/by-doctor", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { startDate, endDate } = req.query;
       if (!startDate || !endDate) {
         return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
       }
-      const revenueByDoctor = await storage.getRevenueByDoctor(startDate as string, endDate as string);
+      const revenueByDoctor = await storage.getRevenueByDoctor(clinicId, startDate as string, endDate as string);
       res.json(revenueByDoctor);
     } catch (error) {
       console.error("Error fetching revenue by doctor:", error);
@@ -1612,11 +1615,12 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/finance/by-convenio - Get revenue breakdown by convenio
   app.get("/api/finance/by-convenio", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { startDate, endDate } = req.query;
       if (!startDate || !endDate) {
         return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
       }
-      const revenueByConvenio = await storage.getRevenueByConvenio(startDate as string, endDate as string);
+      const revenueByConvenio = await storage.getRevenueByConvenio(clinicId, startDate as string, endDate as string);
       res.json(revenueByConvenio);
     } catch (error) {
       console.error("Error fetching revenue by convenio:", error);
@@ -1627,11 +1631,12 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/finance/by-payment-type - Get revenue breakdown by payment type
   app.get("/api/finance/by-payment-type", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { startDate, endDate } = req.query;
       if (!startDate || !endDate) {
         return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
       }
-      const revenueByPaymentType = await storage.getRevenueByPaymentType(startDate as string, endDate as string);
+      const revenueByPaymentType = await storage.getRevenueByPaymentType(clinicId, startDate as string, endDate as string);
       res.json(revenueByPaymentType);
     } catch (error) {
       console.error("Error fetching revenue by payment type:", error);
@@ -1642,11 +1647,12 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/finance/by-appointment-type - Get revenue breakdown by appointment type
   app.get("/api/finance/by-appointment-type", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { startDate, endDate } = req.query;
       if (!startDate || !endDate) {
         return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
       }
-      const revenueByAppointmentType = await storage.getRevenueByAppointmentType(startDate as string, endDate as string);
+      const revenueByAppointmentType = await storage.getRevenueByAppointmentType(clinicId, startDate as string, endDate as string);
       res.json(revenueByAppointmentType);
     } catch (error) {
       console.error("Error fetching revenue by appointment type:", error);
@@ -1657,7 +1663,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/dashboard/stats - Get comprehensive dashboard statistics
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
-      const stats = await storage.getDashboardStats();
+      const clinicId = req.session.user?.clinicId;
+      const stats = await storage.getDashboardStats(clinicId);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);
