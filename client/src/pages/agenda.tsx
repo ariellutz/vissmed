@@ -59,6 +59,7 @@ import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useRealtime } from "@/hooks/use-realtime";
+import { useAuth } from "@/hooks/use-auth";
 import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -747,12 +748,14 @@ function NewAppointmentDialog({
   onSuccess,
   open,
   onOpenChange,
+  lockedDoctorName,
 }: { 
   date: Date, 
   defaultTime?: string,
   onSuccess: () => void,
   open: boolean,
   onOpenChange: (open: boolean) => void,
+  lockedDoctorName?: string,
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -779,16 +782,23 @@ function NewAppointmentDialog({
 
   const activeConvenios = convenios.filter(c => c.isActive);
   
-  // Get unique specialties from all active team members
+  // Get unique specialties from active team members (or just locked doctor's specialties)
   const uniqueSpecialties = React.useMemo(() => {
     const specialties = new Set<string>();
-    activeTeamMembers.forEach(member => {
-      member.specialties?.forEach(spec => {
+    if (lockedDoctorName) {
+      const lockedDoctor = activeTeamMembers.find(m => m.name === lockedDoctorName);
+      lockedDoctor?.specialties?.forEach(spec => {
         if (spec) specialties.add(spec);
       });
-    });
+    } else {
+      activeTeamMembers.forEach(member => {
+        member.specialties?.forEach(spec => {
+          if (spec) specialties.add(spec);
+        });
+      });
+    }
     return Array.from(specialties).sort();
-  }, [activeTeamMembers]);
+  }, [activeTeamMembers, lockedDoctorName]);
   
   const [doctorPickerOpen, setDoctorPickerOpen] = useState(false);
   const [candidateDoctors, setCandidateDoctors] = useState<TeamMember[]>([]);
@@ -864,6 +874,33 @@ function NewAppointmentDialog({
       }));
     }
   }, [open, date, defaultTime]);
+
+  // Auto-select locked doctor when the dialog opens
+  React.useEffect(() => {
+    if (open && lockedDoctorName && !formData.doctor) {
+      const doctor = activeTeamMembers.find(d => d.name === lockedDoctorName);
+      if (doctor) {
+        const specialties = doctor.specialties || [];
+        const firstSpecialty = specialties[0] || '';
+        let duration = 30;
+        if (doctor.specialtyDurations && firstSpecialty) {
+          try {
+            const durations = JSON.parse(doctor.specialtyDurations);
+            if (durations[firstSpecialty]) duration = durations[firstSpecialty];
+          } catch (e) {}
+        }
+        const basePrice = doctor.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+        setFormData(prev => ({
+          ...prev,
+          doctor: doctor.name,
+          specialty: firstSpecialty,
+          duration,
+          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+        }));
+        setCandidateDoctors([doctor]);
+      }
+    }
+  }, [open, lockedDoctorName, activeTeamMembers]);
 
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
   
@@ -1142,6 +1179,30 @@ function NewAppointmentDialog({
                 <Select 
                   value={formData.specialty} 
                   onValueChange={(value) => {
+                    // If locked doctor, just update specialty and duration
+                    if (lockedDoctorName) {
+                      const lockedDoctor = activeTeamMembers.find(m => m.name === lockedDoctorName);
+                      if (lockedDoctor) {
+                        const basePrice = lockedDoctor.consultationPrice ? parseFloat(lockedDoctor.consultationPrice) : 0;
+                        let duration = 30;
+                        if (lockedDoctor.specialtyDurations) {
+                          try {
+                            const durations = JSON.parse(lockedDoctor.specialtyDurations);
+                            if (durations[value]) duration = durations[value];
+                          } catch (e) {}
+                        }
+                        setFormData({ 
+                          ...formData, 
+                          specialty: value,
+                          doctor: lockedDoctor.name,
+                          duration,
+                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                        });
+                        setCandidateDoctors([lockedDoctor]);
+                      }
+                      return;
+                    }
+                    
                     // Find doctors that have this specialty
                     const doctors = activeTeamMembers.filter(m => m.specialties?.includes(value));
                     
@@ -1198,7 +1259,7 @@ function NewAppointmentDialog({
                       </AvatarFallback>
                     </Avatar>
                     <span className="flex-1 text-sm font-medium truncate">{formData.doctor}</span>
-                    {candidateDoctors.length > 1 && (
+                    {candidateDoctors.length > 1 && !lockedDoctorName && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -2513,10 +2574,12 @@ function NewAppointmentDialog({
 }
 
 export default function AgendaPage() {
+  const { user } = useAuth();
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week'>('week');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDoctors, setSelectedDoctors] = useState<string[]>([]);
+  const [doctorFilterLocked, setDoctorFilterLocked] = useState(false);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [quickAddTime, setQuickAddTime] = useState<string | undefined>();
   const [quickAddDate, setQuickAddDate] = useState<Date | undefined>();
@@ -2651,6 +2714,26 @@ export default function AgendaPage() {
   });
 
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
+
+  // Auto-select logged-in doctor for role 'doctor'
+  React.useEffect(() => {
+    if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0 && !doctorFilterLocked) {
+      const loggedDoctor = teamMembers.find(m => m.id === user.teamMemberId);
+      if (loggedDoctor) {
+        setSelectedDoctors([loggedDoctor.name]);
+        setDoctorFilterLocked(true);
+      }
+    }
+  }, [user, teamMembers, doctorFilterLocked]);
+
+  // Get logged doctor name for NewAppointmentDialog
+  const loggedDoctorName = React.useMemo(() => {
+    if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0) {
+      const loggedDoctor = teamMembers.find(m => m.id === user.teamMemberId);
+      return loggedDoctor?.name || '';
+    }
+    return '';
+  }, [user, teamMembers]);
 
   const { data: waitlistEntries = [] } = useQuery<{
     id: string;
@@ -3319,6 +3402,7 @@ _Clínica Vissmed_`;
                            >
                                Agora
                            </Button>
+                           {user?.role !== 'doctor' && (
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3338,6 +3422,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
+                           )}
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3484,6 +3569,7 @@ _Clínica Vissmed_`;
                            >
                                Agora
                            </Button>
+                           {user?.role !== 'doctor' && (
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3503,6 +3589,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
+                           )}
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3823,6 +3910,7 @@ _Clínica Vissmed_`;
               setQuickAddTime(undefined);
             }
           }}
+          lockedDoctorName={user?.role === 'doctor' ? loggedDoctorName : undefined}
         />
 
         <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
