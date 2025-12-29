@@ -2786,7 +2786,27 @@ function AttendanceTab({
             <span className="text-sm font-medium text-emerald-600">Finalizado</span>
           ) : isInProgress ? (
             <>
-              <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
+                {doctor && (
+                  <div className="flex items-center gap-2 ml-2">
+                    {doctor.avatar ? (
+                      <img 
+                        src={doctor.avatar} 
+                        alt={doctor.name} 
+                        className="h-6 w-6 rounded-full object-cover border border-purple-200"
+                      />
+                    ) : (
+                      <div className="h-6 w-6 rounded-full bg-purple-100 flex items-center justify-center">
+                        <span className="text-xs font-medium text-purple-600">
+                          {doctor.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                    <span className="text-sm text-slate-600">{doctor.name}</span>
+                  </div>
+                )}
+              </div>
               {attendanceTimer > 0 && (
                 <span className="font-mono text-lg font-bold bg-slate-100 px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center gap-2">
                   <Timer className="h-4 w-4" />
