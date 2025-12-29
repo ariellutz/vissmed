@@ -377,7 +377,7 @@ export default function MasterDashboard() {
               <img
                 src="/assets/vissmed-logo.png"
                 alt="Vissmed Logo"
-                className="h-8 w-auto"
+                className="h-8 w-auto brightness-0 invert"
                 data-testid="img-logo"
               />
             </div>
