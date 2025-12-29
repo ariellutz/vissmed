@@ -138,12 +138,15 @@ export async function registerRoutes(
       if (user && user.clinicId) {
         const clinic = await storage.getClinic(user.clinicId);
         if (clinic) {
-          return res.json({ clinicName: clinic.name });
+          return res.json({ 
+            clinicName: clinic.name,
+            planTier: clinic.planTier || 'basic'
+          });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic' });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });

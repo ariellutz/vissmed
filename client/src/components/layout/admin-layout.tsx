@@ -82,7 +82,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const { moduleWaitlist } = useClinicModules();
+  const { moduleWaitlist, moduleAiTranscription } = useClinicModules();
 
   // Fetch waitlist notifications
   const { data: allNotifications = [] } = useQuery<WaitlistNotification[]>({
@@ -152,6 +152,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     staleTime: 60000,
   });
   const globalClinicName = clinicSettings?.clinicName;
+  const clinicPlanTier = clinicSettings?.planTier || 'basic';
+  const planLabels: Record<string, string> = {
+    basic: 'Básico',
+    premium: 'Premium',
+    enterprise: 'Enterprise',
+  };
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -717,21 +723,21 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
                                 <div className="flex items-center gap-2 mb-3">
                                     <Crown className="h-5 w-5 text-amber-500" />
-                                    <span className="font-semibold text-slate-800">Plano Premium</span>
+                                    <span className="font-semibold text-slate-800">Plano {planLabels[clinicPlanTier] || 'Básico'}</span>
                                 </div>
                                 <div className="space-y-2">
-                                    <div className="flex items-center gap-2">
-                                        <Check className="h-4 w-4 text-[#17a2b8]" />
-                                        <span className="text-sm text-slate-600">Lista de Espera Inteligente</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Check className="h-4 w-4 text-[#17a2b8]" />
-                                        <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 pt-2 border-t border-amber-200/50 mt-2">
-                                        <span className="text-sm font-medium text-slate-700">Créditos:</span>
-                                        <span className="text-sm text-[#17a2b8] font-semibold">250 Mensal</span>
-                                    </div>
+                                    {moduleWaitlist && (
+                                        <div className="flex items-center gap-2">
+                                            <Check className="h-4 w-4 text-[#17a2b8]" />
+                                            <span className="text-sm text-slate-600">Lista de Espera Inteligente</span>
+                                        </div>
+                                    )}
+                                    {moduleAiTranscription && (
+                                        <div className="flex items-center gap-2">
+                                            <Check className="h-4 w-4 text-[#17a2b8]" />
+                                            <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
