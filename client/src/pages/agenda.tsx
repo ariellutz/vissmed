@@ -64,6 +64,7 @@ import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotificati
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { History } from "lucide-react";
+import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
@@ -749,6 +750,7 @@ function NewAppointmentDialog({
   open,
   onOpenChange,
   lockedDoctorName,
+  moduleWaitlist = true,
 }: { 
   date: Date, 
   defaultTime?: string,
@@ -756,6 +758,7 @@ function NewAppointmentDialog({
   open: boolean,
   onOpenChange: (open: boolean) => void,
   lockedDoctorName?: string,
+  moduleWaitlist?: boolean,
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -1685,18 +1688,20 @@ function NewAppointmentDialog({
                     <div className="text-center py-8">
                       <Clock className="h-12 w-12 text-slate-300 mx-auto mb-3" />
                       <p className="text-slate-500">Nenhum horário disponível para esta data</p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setSlotPickerOpen(false);
-                          setWaitlistModalOpen(true);
-                        }}
-                        className="mt-4 rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
-                      >
-                        <Users className="h-4 w-4 mr-2" />
-                        Entrar na Lista de Espera
-                      </Button>
+                      {moduleWaitlist && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setSlotPickerOpen(false);
+                            setWaitlistModalOpen(true);
+                          }}
+                          className="mt-4 rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                        >
+                          <Users className="h-4 w-4 mr-2" />
+                          Entrar na Lista de Espera
+                        </Button>
+                      )}
                     </div>
                   ) : (
                     <>
@@ -1753,19 +1758,23 @@ function NewAppointmentDialog({
                           <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
                             <AlertCircle className="h-8 w-8 text-amber-500 mx-auto mb-2" />
                             <p className="text-sm text-amber-700 font-medium">Todos os horários estão ocupados</p>
-                            <p className="text-xs text-amber-600 mt-1">Entre na lista de espera para ser notificado</p>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => {
-                                setSlotPickerOpen(false);
-                                setWaitlistModalOpen(true);
-                              }}
-                              className="mt-3 rounded-full border-amber-500 text-amber-600 hover:bg-amber-50"
-                            >
-                              <Users className="h-4 w-4 mr-2" />
-                              Lista de Espera
-                            </Button>
+                            {moduleWaitlist && (
+                              <>
+                                <p className="text-xs text-amber-600 mt-1">Entre na lista de espera para ser notificado</p>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => {
+                                    setSlotPickerOpen(false);
+                                    setWaitlistModalOpen(true);
+                                  }}
+                                  className="mt-3 rounded-full border-amber-500 text-amber-600 hover:bg-amber-50"
+                                >
+                                  <Users className="h-4 w-4 mr-2" />
+                                  Lista de Espera
+                                </Button>
+                              </>
+                            )}
                           </div>
                         ) : (
                           <div className="grid grid-cols-4 gap-2">
@@ -1792,20 +1801,22 @@ function NewAppointmentDialog({
                         )}
                       </div>
                       
-                      <div className="pt-2 border-t">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => {
-                            setSlotPickerOpen(false);
-                            setWaitlistModalOpen(true);
-                          }}
-                          className="w-full text-slate-600 hover:text-[#17a2b8] hover:bg-[#17a2b8]/5"
-                        >
-                          <Users className="h-4 w-4 mr-2" />
-                          Prefere outro horário? Entre na lista de espera
-                        </Button>
-                      </div>
+                      {moduleWaitlist && (
+                        <div className="pt-2 border-t">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => {
+                              setSlotPickerOpen(false);
+                              setWaitlistModalOpen(true);
+                            }}
+                            className="w-full text-slate-600 hover:text-[#17a2b8] hover:bg-[#17a2b8]/5"
+                          >
+                            <Users className="h-4 w-4 mr-2" />
+                            Prefere outro horário? Entre na lista de espera
+                          </Button>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -2575,6 +2586,7 @@ function NewAppointmentDialog({
 
 export default function AgendaPage() {
   const { user } = useAuth();
+  const { moduleWaitlist } = useClinicModules();
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week'>('week');
   const [searchQuery, setSearchQuery] = useState('');
@@ -3454,7 +3466,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
-                           {user?.role !== 'doctor' && (
+                           {user?.role !== 'doctor' && moduleWaitlist && (
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3623,7 +3635,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
-                           {user?.role !== 'doctor' && (
+                           {user?.role !== 'doctor' && moduleWaitlist && (
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3927,6 +3939,7 @@ _Clínica Vissmed_`;
             }
           }}
           lockedDoctorName={user?.role === 'doctor' ? loggedDoctorName : undefined}
+          moduleWaitlist={moduleWaitlist}
         />
 
         <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>

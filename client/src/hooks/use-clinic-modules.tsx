@@ -1,0 +1,37 @@
+import { useQuery } from "@tanstack/react-query";
+
+interface ClinicModules {
+  moduleWaitlist: boolean;
+  moduleAiTranscription: boolean;
+  monthlyCredits: number;
+  monthlyPrice: string;
+}
+
+export function useClinicModules() {
+  const { data, isLoading } = useQuery<ClinicModules>({
+    queryKey: ['clinic-modules'],
+    queryFn: async () => {
+      const response = await fetch('/api/clinic-modules', {
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        return {
+          moduleWaitlist: true,
+          moduleAiTranscription: true,
+          monthlyCredits: 150,
+          monthlyPrice: "59.90"
+        };
+      }
+      return response.json();
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+  return {
+    moduleWaitlist: data?.moduleWaitlist ?? true,
+    moduleAiTranscription: data?.moduleAiTranscription ?? true,
+    monthlyCredits: data?.monthlyCredits ?? 150,
+    monthlyPrice: data?.monthlyPrice ?? "59.90",
+    isLoading,
+  };
+}

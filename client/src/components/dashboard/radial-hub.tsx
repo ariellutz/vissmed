@@ -34,6 +34,7 @@ import { ptBR } from "date-fns/locale";
 import type { WaitlistNotification } from "@shared/schema";
 import radialHubBg from "@assets/417214515_fb463481-61a6-4dde-9787-66a180fa208c_1766767495595.jpg";
 import { useAuth } from "@/hooks/use-auth";
+import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 // Hexagonal Grid Concept based on image
 const hexModules = [
@@ -120,6 +121,7 @@ export function RadialHub() {
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { moduleWaitlist } = useClinicModules();
 
   // Role-based module access
   // doctor (medico): Agenda, Prontuário, Pacientes (own data only)
@@ -212,7 +214,7 @@ export function RadialHub() {
       </div>
 
       {/* Notification Bell - Fixed Position */}
-      {notifications.length > 0 && (
+      {moduleWaitlist && notifications.length > 0 && (
         <div className="absolute top-4 right-4 z-50">
           <motion.button
             initial={{ scale: 0 }}

@@ -83,6 +83,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useRealtime } from "@/hooks/use-realtime";
 import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording, DoctorBreak, Medication } from "@shared/schema";
 import jsPDF from "jspdf";
+import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
@@ -1787,6 +1788,7 @@ function AttendanceTab({
   activeSubMenu = 'vitais',
   onDurationChange,
   startedAt,
+  moduleAiTranscription = true,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1800,6 +1802,7 @@ function AttendanceTab({
   activeSubMenu?: string;
   onDurationChange?: (duration: number) => void;
   startedAt?: string | null;
+  moduleAiTranscription?: boolean;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -3050,22 +3053,24 @@ function AttendanceTab({
                 <ClipboardList className="h-4 w-4" />
                 Anamnese
               </h4>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500" data-testid="text-recording-credits">
-                  {recordingCredits?.credits ?? 0} créditos
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setRecordingModalOpen(true)}
-                  disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
-                  className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
-                  data-testid="btn-gravar-consulta"
-                >
-                  <Mic className="h-4 w-4 mr-1" />
-                  Gravar Consulta
-                </Button>
-              </div>
+              {moduleAiTranscription && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-500" data-testid="text-recording-credits">
+                    {recordingCredits?.credits ?? 0} créditos
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setRecordingModalOpen(true)}
+                    disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
+                    className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
+                    data-testid="btn-gravar-consulta"
+                  >
+                    <Mic className="h-4 w-4 mr-1" />
+                    Gravar Consulta
+                  </Button>
+                </div>
+              )}
             </div>
             <div className="space-y-3">
               <div className="space-y-1">
@@ -4165,6 +4170,7 @@ export default function ProntuarioPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { moduleAiTranscription } = useClinicModules();
 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
@@ -5587,6 +5593,7 @@ export default function ProntuarioPage() {
                       activeSubMenu={prontuarioSubMenu}
                       startedAt={existingRecord?.startedAt || null}
                       onDurationChange={setAttendanceDuration}
+                      moduleAiTranscription={moduleAiTranscription}
                     />
                   )}
                 </TabsContent>

@@ -129,6 +129,55 @@ export async function registerRoutes(
     }
   });
 
+  // GET /api/clinic-modules - Get enabled modules for the logged-in user's clinic
+  app.get("/api/clinic-modules", async (req, res) => {
+    // Se usuário não está logado, retorna módulos padrão (todos habilitados)
+    if (!req.session.user) {
+      return res.json({
+        moduleWaitlist: true,
+        moduleAiTranscription: true,
+        monthlyCredits: 150,
+        monthlyPrice: "59.90"
+      });
+    }
+    
+    // Se é master, retorna todos habilitados
+    if (req.session.user.role === 'master') {
+      return res.json({
+        moduleWaitlist: true,
+        moduleAiTranscription: true,
+        monthlyCredits: 999,
+        monthlyPrice: "0"
+      });
+    }
+    
+    // Para outros usuários, busca a clínica pelo clinicId do usuário
+    try {
+      const user = await storage.getUser(req.session.user.id);
+      if (user && user.clinicId) {
+        const clinic = await storage.getClinic(user.clinicId);
+        if (clinic) {
+          return res.json({
+            moduleWaitlist: clinic.moduleWaitlist ?? true,
+            moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+            monthlyCredits: clinic.monthlyCredits ?? 150,
+            monthlyPrice: clinic.monthlyPrice ?? "59.90"
+          });
+        }
+      }
+      // Fallback para módulos padrão
+      return res.json({
+        moduleWaitlist: true,
+        moduleAiTranscription: true,
+        monthlyCredits: 150,
+        monthlyPrice: "59.90"
+      });
+    } catch (error) {
+      console.error("Error fetching clinic modules:", error);
+      res.status(500).json({ error: "Erro ao buscar módulos" });
+    }
+  });
+
   // POST /api/auth/register - Create initial admin user (only if no users exist)
   app.post("/api/auth/register", async (req, res) => {
     try {
