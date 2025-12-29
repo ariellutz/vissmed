@@ -3,14 +3,36 @@ import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial } 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Clinics table - managed by Master admin
+export const clinics = pgTable("clinics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  cnpj: text("cnpj"),
+  email: text("email"),
+  phone: text("phone"),
+  address: text("address"),
+  planTier: text("plan_tier").notNull().default('basic'), // basic, premium, enterprise
+  status: text("status").notNull().default('active'), // active, suspended, cancelled
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertClinicSchema = createInsertSchema(clinics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertClinic = z.infer<typeof insertClinicSchema>;
+export type Clinic = typeof clinics.$inferSelect;
+
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   name: text("name").notNull(),
-  role: text("role").notNull().default('user'),
+  role: text("role").notNull().default('user'), // master, admin, user
   avatar: text("avatar"),
-  clinicName: text("clinic_name"),
+  clinicId: varchar("clinic_id"), // Reference to clinics table (null for master users)
+  clinicName: text("clinic_name"), // Legacy field, will be deprecated
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
