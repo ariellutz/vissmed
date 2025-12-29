@@ -133,7 +133,19 @@ export async function registerRoutes(
         return res.json({ clinicName: 'Vissmed' });
       }
       
-      // For other users, get the clinic name from the clinics table
+      // Check if clinicId is in session (for team members like recepcao, gerente, doctor)
+      const sessionClinicId = (req.session.user as any).clinicId;
+      if (sessionClinicId) {
+        const clinic = await storage.getClinic(sessionClinicId);
+        if (clinic) {
+          return res.json({ 
+            clinicName: clinic.name,
+            planTier: clinic.planTier || 'basic'
+          });
+        }
+      }
+      
+      // For admin users, get the clinic name from the users table
       const user = await storage.getUser(req.session.user.id);
       if (user && user.clinicId) {
         const clinic = await storage.getClinic(user.clinicId);
@@ -175,8 +187,23 @@ export async function registerRoutes(
       });
     }
     
-    // Para outros usuários, busca a clínica pelo clinicId do usuário
+    // Para outros usuários, busca a clínica pelo clinicId
     try {
+      // Check if clinicId is in session (for team members like recepcao, gerente, doctor)
+      const sessionClinicId = (req.session.user as any).clinicId;
+      if (sessionClinicId) {
+        const clinic = await storage.getClinic(sessionClinicId);
+        if (clinic) {
+          return res.json({
+            moduleWaitlist: clinic.moduleWaitlist ?? true,
+            moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+            monthlyCredits: clinic.monthlyCredits ?? 150,
+            monthlyPrice: clinic.monthlyPrice ?? "59.90"
+          });
+        }
+      }
+      
+      // For admin users
       const user = await storage.getUser(req.session.user.id);
       if (user && user.clinicId) {
         const clinic = await storage.getClinic(user.clinicId);
