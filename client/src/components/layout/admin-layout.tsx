@@ -270,10 +270,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </Button>
 
             {user?.clinicName && (
-              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#17a2b8]/10 rounded-full ml-1">
-                <Building2 className="h-4 w-4 text-[#17a2b8]" />
-                <span className="text-sm font-semibold text-[#17a2b8]">{user.clinicName}</span>
-              </div>
+              <span className="hidden md:block text-lg font-bold text-[#17a2b8] uppercase tracking-wide ml-2">
+                {user.clinicName}
+              </span>
             )}
 
             <div className="h-8 w-px bg-border/50 mx-0.5" />
