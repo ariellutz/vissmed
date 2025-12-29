@@ -28,14 +28,15 @@ export async function registerRoutes(
           return res.status(401).json({ error: "Usuário ou senha incorretos" });
         }
         req.session.userId = user.id;
-        req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
+        req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role, clinicId: user.clinicId || undefined };
         return res.json({ 
           id: user.id, 
           username: user.username, 
           name: user.name, 
           role: user.role,
           avatar: user.avatar || undefined,
-          clinicName: user.clinicName || undefined
+          clinicName: user.clinicName || undefined,
+          clinicId: user.clinicId || undefined
         });
       }
       
@@ -55,14 +56,16 @@ export async function registerRoutes(
           username: teamMember.username!, 
           name: teamMember.name, 
           role: sessionRole || 'doctor',
-          teamMemberId: teamMember.id
+          teamMemberId: teamMember.id,
+          clinicId: teamMember.clinicId || undefined
         };
         return res.json({ 
           id: teamMember.id, 
           username: teamMember.username, 
           name: teamMember.name, 
           role: sessionRole || 'doctor',
-          teamMemberId: teamMember.id
+          teamMemberId: teamMember.id,
+          clinicId: teamMember.clinicId || undefined
         });
       }
       
@@ -372,8 +375,10 @@ export async function registerRoutes(
   // GET /api/appointments - List appointments with optional filters
   app.get("/api/appointments", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { date, doctor, search, clientId, startDate, endDate } = req.query;
       const appointments = await storage.getAppointments(
+        clinicId,
         date as string | undefined,
         doctor as string | undefined,
         search as string | undefined,
@@ -405,7 +410,8 @@ export async function registerRoutes(
   // POST /api/appointments - Create new appointment
   app.post("/api/appointments", async (req, res) => {
     try {
-      const validatedData = insertAppointmentSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertAppointmentSchema.parse({ ...req.body, clinicId });
       const appointment = await storage.createAppointment(validatedData);
       emitUpdate('appointments:created');
       res.status(201).json(appointment);
@@ -485,8 +491,9 @@ export async function registerRoutes(
   // GET /api/team - List team members
   app.get("/api/team", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { activeOnly } = req.query;
-      const members = await storage.getTeamMembers(activeOnly === 'true');
+      const members = await storage.getTeamMembers(clinicId, activeOnly === 'true');
       res.json(members);
     } catch (error) {
       console.error("Error fetching team members:", error);
@@ -511,7 +518,8 @@ export async function registerRoutes(
   // POST /api/team - Create new team member
   app.post("/api/team", async (req, res) => {
     try {
-      const validatedData = insertTeamMemberSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertTeamMemberSchema.parse({ ...req.body, clinicId });
       
       // Hash password if hasLogin is true and password is provided
       if (validatedData.hasLogin && validatedData.password) {
@@ -582,7 +590,8 @@ export async function registerRoutes(
   // GET /api/schedule-presets - List all presets
   app.get("/api/schedule-presets", async (req, res) => {
     try {
-      const presets = await storage.getWorkSchedulePresets();
+      const clinicId = req.session.user?.clinicId;
+      const presets = await storage.getWorkSchedulePresets(clinicId);
       res.json(presets);
     } catch (error) {
       console.error("Error fetching schedule presets:", error);
@@ -593,7 +602,8 @@ export async function registerRoutes(
   // POST /api/schedule-presets - Create new preset
   app.post("/api/schedule-presets", async (req, res) => {
     try {
-      const validatedData = insertWorkSchedulePresetSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertWorkSchedulePresetSchema.parse({ ...req.body, clinicId });
       const preset = await storage.createWorkSchedulePreset(validatedData);
       emitUpdate('presets:created');
       res.status(201).json(preset);
@@ -646,8 +656,9 @@ export async function registerRoutes(
   // GET /api/convenios - List convenios
   app.get("/api/convenios", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { activeOnly } = req.query;
-      const conveniosList = await storage.getConvenios(activeOnly === 'true');
+      const conveniosList = await storage.getConvenios(clinicId, activeOnly === 'true');
       res.json(conveniosList);
     } catch (error) {
       console.error("Error fetching convenios:", error);
@@ -699,7 +710,8 @@ export async function registerRoutes(
   // POST /api/convenios - Create new convenio
   app.post("/api/convenios", async (req, res) => {
     try {
-      const validatedData = insertConvenioSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertConvenioSchema.parse({ ...req.body, clinicId });
       const convenio = await storage.createConvenio(validatedData);
       emitUpdate('convenios:created');
       res.status(201).json(convenio);
@@ -773,8 +785,9 @@ export async function registerRoutes(
   // GET /api/waitlist - List waiting list entries
   app.get("/api/waitlist", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { doctorId } = req.query;
-      const entries = await storage.getWaitingList(doctorId as string | undefined);
+      const entries = await storage.getWaitingList(clinicId, doctorId as string | undefined);
       res.json(entries);
     } catch (error) {
       console.error("Error fetching waiting list:", error);
@@ -799,7 +812,8 @@ export async function registerRoutes(
   // POST /api/waitlist - Add to waiting list
   app.post("/api/waitlist", async (req, res) => {
     try {
-      const validatedData = insertWaitingListSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertWaitingListSchema.parse({ ...req.body, clinicId });
       const entry = await storage.createWaitingListEntry(validatedData);
       emitUpdate('waitlist:created');
       res.status(201).json(entry);
@@ -847,7 +861,8 @@ export async function registerRoutes(
   // GET /api/waitlist/notifications - Get pending notifications
   app.get("/api/waitlist/notifications", async (req, res) => {
     try {
-      const notifications = await storage.getPendingNotifications();
+      const clinicId = req.session.user?.clinicId;
+      const notifications = await storage.getPendingNotifications(clinicId);
       res.json(notifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);
@@ -920,12 +935,13 @@ export async function registerRoutes(
   // GET /api/clients - Search clients by name or phone
   app.get("/api/clients", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const { search } = req.query;
       if (search && typeof search === 'string') {
-        const clients = await storage.searchClients(search);
+        const clients = await storage.searchClients(clinicId, search);
         return res.json(clients);
       }
-      const clients = await storage.getClients();
+      const clients = await storage.getClients(clinicId);
       res.json(clients);
     } catch (error) {
       console.error("Error fetching clients:", error);
@@ -965,7 +981,8 @@ export async function registerRoutes(
   // POST /api/clients - Create new client
   app.post("/api/clients", async (req, res) => {
     try {
-      const validatedData = insertClientSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertClientSchema.parse({ ...req.body, clinicId });
       const client = await storage.createClient(validatedData);
       emitUpdate('clients:created');
       res.status(201).json(client);

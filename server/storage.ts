@@ -68,7 +68,7 @@ export interface IStorage {
   updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
   
   // Appointment methods
-  getAppointments(date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
+  getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
@@ -76,7 +76,7 @@ export interface IStorage {
   markNoShowAppointments(minutesOverdue: number): Promise<number>;
 
   // Team member methods
-  getTeamMembers(activeOnly?: boolean): Promise<TeamMember[]>;
+  getTeamMembers(clinicId?: string, activeOnly?: boolean): Promise<TeamMember[]>;
   getTeamMember(id: string): Promise<TeamMember | undefined>;
   getTeamMemberByUsername(username: string): Promise<TeamMember | undefined>;
   createTeamMember(member: InsertTeamMember): Promise<TeamMember>;
@@ -84,14 +84,14 @@ export interface IStorage {
   deleteTeamMember(id: string): Promise<boolean>;
 
   // Work schedule preset methods
-  getWorkSchedulePresets(): Promise<WorkSchedulePreset[]>;
+  getWorkSchedulePresets(clinicId?: string): Promise<WorkSchedulePreset[]>;
   getWorkSchedulePreset(id: string): Promise<WorkSchedulePreset | undefined>;
   createWorkSchedulePreset(preset: InsertWorkSchedulePreset): Promise<WorkSchedulePreset>;
   updateWorkSchedulePreset(id: string, preset: Partial<InsertWorkSchedulePreset>): Promise<WorkSchedulePreset | undefined>;
   deleteWorkSchedulePreset(id: string): Promise<boolean>;
 
   // Convenio methods
-  getConvenios(activeOnly?: boolean): Promise<Convenio[]>;
+  getConvenios(clinicId?: string, activeOnly?: boolean): Promise<Convenio[]>;
   getConvenio(id: string): Promise<Convenio | undefined>;
   createConvenio(convenio: InsertConvenio): Promise<Convenio>;
   updateConvenio(id: string, convenio: Partial<InsertConvenio>): Promise<Convenio | undefined>;
@@ -100,14 +100,14 @@ export interface IStorage {
   getConvenioAppointments(convenioId: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
 
   // Waiting List methods
-  getWaitingList(doctorId?: string): Promise<WaitingList[]>;
+  getWaitingList(clinicId?: string, doctorId?: string): Promise<WaitingList[]>;
   getWaitingListEntry(id: string): Promise<WaitingList | undefined>;
   createWaitingListEntry(entry: InsertWaitingList): Promise<WaitingList>;
   updateWaitingListEntry(id: string, entry: Partial<InsertWaitingList>): Promise<WaitingList | undefined>;
   deleteWaitingListEntry(id: string): Promise<boolean>;
 
   // Waitlist Notification methods  
-  getPendingNotifications(): Promise<WaitlistNotification[]>;
+  getPendingNotifications(clinicId?: string): Promise<WaitlistNotification[]>;
   getNotification(id: string): Promise<WaitlistNotification | undefined>;
   createNotification(notification: InsertWaitlistNotification): Promise<WaitlistNotification>;
   updateNotification(id: string, notification: Partial<WaitlistNotification>): Promise<WaitlistNotification | undefined>;
@@ -119,9 +119,9 @@ export interface IStorage {
   checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void>;
 
   // Client methods
-  getClients(): Promise<Client[]>;
+  getClients(clinicId?: string): Promise<Client[]>;
   getClient(id: string): Promise<Client | undefined>;
-  searchClients(query: string): Promise<Client[]>;
+  searchClients(clinicId?: string, query?: string): Promise<Client[]>;
   findClientByNameOrPhone(name: string, phone?: string): Promise<Client | undefined>;
   createClient(client: InsertClient): Promise<Client>;
   updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
@@ -280,10 +280,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Appointment methods
-  async getAppointments(date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]> {
+  async getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]> {
     let query = db.select().from(appointments);
     
     const conditions = [];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
     if (date) {
       conditions.push(eq(appointments.date, date));
     }
@@ -365,9 +368,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Team member methods
-  async getTeamMembers(activeOnly?: boolean): Promise<TeamMember[]> {
+  async getTeamMembers(clinicId?: string, activeOnly?: boolean): Promise<TeamMember[]> {
+    const conditions = [];
+    if (clinicId) {
+      conditions.push(eq(teamMembers.clinicId, clinicId));
+    }
     if (activeOnly) {
-      return await db.select().from(teamMembers).where(eq(teamMembers.isActive, true));
+      conditions.push(eq(teamMembers.isActive, true));
+    }
+    if (conditions.length > 0) {
+      return await db.select().from(teamMembers).where(and(...conditions));
     }
     return await db.select().from(teamMembers);
   }
@@ -402,7 +412,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Work schedule preset methods
-  async getWorkSchedulePresets(): Promise<WorkSchedulePreset[]> {
+  async getWorkSchedulePresets(clinicId?: string): Promise<WorkSchedulePreset[]> {
+    if (clinicId) {
+      return await db.select().from(workSchedulePresets).where(eq(workSchedulePresets.clinicId, clinicId));
+    }
     return await db.select().from(workSchedulePresets);
   }
 
@@ -431,9 +444,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Convenio methods
-  async getConvenios(activeOnly?: boolean): Promise<Convenio[]> {
+  async getConvenios(clinicId?: string, activeOnly?: boolean): Promise<Convenio[]> {
+    const conditions = [];
+    if (clinicId) {
+      conditions.push(eq(convenios.clinicId, clinicId));
+    }
     if (activeOnly) {
-      return await db.select().from(convenios).where(eq(convenios.isActive, true));
+      conditions.push(eq(convenios.isActive, true));
+    }
+    if (conditions.length > 0) {
+      return await db.select().from(convenios).where(and(...conditions));
     }
     return await db.select().from(convenios);
   }
@@ -495,18 +515,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Waiting List methods
-  async getWaitingList(doctorId?: string): Promise<WaitingList[]> {
+  async getWaitingList(clinicId?: string, doctorId?: string): Promise<WaitingList[]> {
+    const conditions = [eq(waitingList.status, 'waiting')];
+    if (clinicId) {
+      conditions.push(eq(waitingList.clinicId, clinicId));
+    }
     if (doctorId) {
-      return await db
-        .select()
-        .from(waitingList)
-        .where(and(eq(waitingList.doctorId, doctorId), eq(waitingList.status, 'waiting')))
-        .orderBy(asc(waitingList.createdAt));
+      conditions.push(eq(waitingList.doctorId, doctorId));
     }
     return await db
       .select()
       .from(waitingList)
-      .where(eq(waitingList.status, 'waiting'))
+      .where(and(...conditions))
       .orderBy(asc(waitingList.createdAt));
   }
 
@@ -535,11 +555,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Waitlist Notification methods
-  async getPendingNotifications(): Promise<WaitlistNotification[]> {
+  async getPendingNotifications(clinicId?: string): Promise<WaitlistNotification[]> {
+    const conditions = [eq(waitlistNotifications.status, 'pending')];
+    if (clinicId) {
+      conditions.push(eq(waitlistNotifications.clinicId, clinicId));
+    }
     return await db
       .select()
       .from(waitlistNotifications)
-      .where(eq(waitlistNotifications.status, 'pending'))
+      .where(and(...conditions))
       .orderBy(asc(waitlistNotifications.createdAt));
   }
 
@@ -708,7 +732,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Client methods
-  async getClients(): Promise<Client[]> {
+  async getClients(clinicId?: string): Promise<Client[]> {
+    if (clinicId) {
+      return await db.select().from(clients).where(eq(clients.clinicId, clinicId)).orderBy(asc(clients.fullName));
+    }
     return await db.select().from(clients).orderBy(asc(clients.fullName));
   }
 
@@ -717,25 +744,32 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async searchClients(query: string): Promise<Client[]> {
+  async searchClients(clinicId?: string, query?: string): Promise<Client[]> {
     if (!query || query.length < 2) return [];
     
     const normalizedQuery = query.replace(/\D/g, '');
     const isPhoneSearch = normalizedQuery.length >= 4;
     
+    const conditions = [];
+    if (clinicId) {
+      conditions.push(eq(clients.clinicId, clinicId));
+    }
+    
     if (isPhoneSearch) {
+      conditions.push(ilike(clients.phoneDigits, `%${normalizedQuery}%`));
       return await db
         .select()
         .from(clients)
-        .where(ilike(clients.phoneDigits, `%${normalizedQuery}%`))
+        .where(and(...conditions))
         .orderBy(asc(clients.fullName))
         .limit(10);
     }
     
+    conditions.push(ilike(clients.fullName, `%${query}%`));
     return await db
       .select()
       .from(clients)
-      .where(ilike(clients.fullName, `%${query}%`))
+      .where(and(...conditions))
       .orderBy(asc(clients.fullName))
       .limit(10);
   }
