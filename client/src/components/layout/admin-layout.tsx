@@ -85,7 +85,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const { moduleWaitlist } = useClinicModules();
 
   // Fetch waitlist notifications
-  const { data: notifications = [] } = useQuery<WaitlistNotification[]>({
+  const { data: allNotifications = [] } = useQuery<WaitlistNotification[]>({
     queryKey: ['waitlist-notifications'],
     queryFn: async () => {
       const response = await fetch('/api/waitlist/notifications');
@@ -95,6 +95,19 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     refetchInterval: 30000,
     enabled: moduleWaitlist && user?.role !== 'master',
   });
+
+  // Show only one notification per patient (waitingListId), the earliest available slot
+  const notifications = useMemo(() => {
+    const seen = new Set<string>();
+    return allNotifications.filter(n => {
+      if (seen.has(n.waitingListId)) return false;
+      seen.add(n.waitingListId);
+      return true;
+    });
+  }, [allNotifications]);
+
+  // Count unique patients for badge
+  const notificationCount = notifications.length;
 
   const confirmMutation = useMutation({
     mutationFn: async (id: string) => {
