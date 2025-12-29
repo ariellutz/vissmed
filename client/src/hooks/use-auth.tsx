@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 
 type User = {
   id: string;
@@ -146,6 +147,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
+      // Clear ALL cached data to prevent cross-tenant data leaks
+      queryClient.clear();
       setUser(null);
       setLocation("/auth");
     }
