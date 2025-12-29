@@ -8,6 +8,8 @@ type User = {
   role: "admin" | "user" | "master" | "doctor" | "recepcao" | "gerente";
   name: string;
   teamMemberId?: string;
+  avatar?: string;
+  clinicName?: string;
 };
 
 type AuthContextType = {
@@ -16,6 +18,7 @@ type AuthContextType = {
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
   register: (username: string, password: string, name: string) => Promise<void>;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -43,6 +46,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error("Auth check failed:", error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const refreshUser = async () => {
+    try {
+      const response = await fetch("/api/auth/me", {
+        credentials: "include",
+      });
+      if (response.ok) {
+        const userData = await response.json();
+        setUser(userData);
+      }
+    } catch (error) {
+      console.error("Refresh user failed:", error);
     }
   };
 
@@ -127,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout, register }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, register, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

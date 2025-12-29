@@ -70,6 +70,24 @@ export async function registerRoutes(
     if (!req.session.user) {
       return res.status(401).json({ error: "Não autenticado" });
     }
+    
+    // For admin/master users, fetch avatar and clinicName from database
+    const userRole = req.session.user.role;
+    if (['admin', 'master'].includes(userRole)) {
+      try {
+        const user = await storage.getUser(req.session.user.id);
+        if (user) {
+          return res.json({
+            ...req.session.user,
+            avatar: user.avatar || undefined,
+            clinicName: user.clinicName || undefined
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    }
+    
     res.json(req.session.user);
   });
 

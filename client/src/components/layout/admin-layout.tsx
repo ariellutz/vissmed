@@ -18,6 +18,10 @@ import {
   Lock,
   Eye,
   EyeOff,
+  Upload,
+  Building2,
+  Crown,
+  Check,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -48,7 +52,7 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const isMobile = useIsMobile();
   const [location, setLocation] = useLocation();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -62,7 +66,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [adminName, setAdminName] = useState(user?.name || '');
+  const [adminClinicName, setAdminClinicName] = useState('');
+  const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -114,7 +121,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       const response = await fetch('/api/user/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: adminName.trim() }),
+        body: JSON.stringify({ 
+          name: adminName.trim(),
+          clinicName: adminClinicName.trim() 
+        }),
       });
 
       const data = await response.json();
@@ -124,7 +134,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       toast.success('Perfil atualizado com sucesso!');
       setAdminProfileModalOpen(false);
-      window.location.reload();
+      await refreshUser();
     } catch (error: any) {
       toast.error(error.message || 'Erro ao atualizar perfil');
     } finally {
@@ -132,9 +142,50 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     }
   };
 
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione uma imagem');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      formData.append('avatar', file);
+
+      const response = await fetch('/api/user/avatar', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao fazer upload do avatar');
+      }
+
+      setAdminAvatar(data.avatar);
+      await refreshUser();
+      toast.success('Foto de perfil atualizada!');
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao fazer upload');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   const handleOpenProfileModal = () => {
     if (['admin', 'master'].includes(user?.role || '')) {
       setAdminName(user?.name || '');
+      setAdminClinicName(user?.clinicName || '');
+      setAdminAvatar(user?.avatar || null);
       setAdminProfileModalOpen(true);
     } else {
       setProfileModalOpen(true);
@@ -161,7 +212,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     return null;
   }, [user, teamMembers]);
 
-  const userAvatar = teamMember?.avatar || '';
+  const userAvatar = useMemo(() => {
+    if (['admin', 'master'].includes(user?.role || '')) {
+      return user?.avatar || '';
+    }
+    return teamMember?.avatar || '';
+  }, [user, teamMember]);
 
   const WEEKDAY_LABELS: Record<string, string> = {
     'mon': 'Segunda',
@@ -385,9 +441,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 setAdminProfileModalOpen(open);
                 if (!open) {
                     setAdminName(user?.name || '');
+                    setAdminClinicName('');
                 }
             }}>
-                <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden">
+                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-y-auto">
                     <div className="flex flex-col">
                         <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 rounded-t-3xl">
                             <div className="flex items-center gap-3">
@@ -396,16 +453,35 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                 </div>
                                 <div>
                                     <h2 className="text-xl font-bold text-white">Editar Perfil</h2>
-                                    <p className="text-white/80 text-sm">Atualize suas informações</p>
+                                    <p className="text-white/80 text-sm">Atualize suas informações e da clínica</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="p-6 space-y-4">
-                            <div className="flex justify-center mb-4">
-                                <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 text-2xl font-bold">
-                                    {adminName?.charAt(0)?.toUpperCase() || user?.name?.charAt(0) || 'A'}
+                        <div className="p-6 space-y-5">
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="relative">
+                                    <Avatar className="h-24 w-24 ring-4 ring-slate-100">
+                                        <AvatarImage src={adminAvatar || userAvatar} className="object-cover" />
+                                        <AvatarFallback className="bg-slate-200 text-slate-600 text-2xl font-bold">
+                                            {adminName?.charAt(0)?.toUpperCase() || user?.name?.charAt(0) || 'A'}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#17a2b8] hover:bg-[#138496] flex items-center justify-center cursor-pointer shadow-lg transition-colors">
+                                        <Upload className="h-4 w-4 text-white" />
+                                        <input
+                                            id="avatar-upload"
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handleAvatarUpload}
+                                            disabled={isUploadingAvatar}
+                                        />
+                                    </label>
                                 </div>
+                                <p className="text-xs text-slate-500">
+                                    {isUploadingAvatar ? 'Enviando...' : 'Clique no ícone para alterar a foto'}
+                                </p>
                             </div>
 
                             <div className="space-y-2">
@@ -418,6 +494,21 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     value={adminName}
                                     onChange={(e) => setAdminName(e.target.value)}
                                     placeholder="Digite seu nome"
+                                    className="rounded-full"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="clinicName" className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                    <Building2 className="h-4 w-4 text-slate-400" />
+                                    Nome da Clínica
+                                </Label>
+                                <Input
+                                    id="clinicName"
+                                    type="text"
+                                    value={adminClinicName}
+                                    onChange={(e) => setAdminClinicName(e.target.value)}
+                                    placeholder="Digite o nome da clínica"
                                     className="rounded-full"
                                 />
                             </div>
@@ -445,6 +536,27 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     disabled
                                     className="rounded-full bg-slate-50 text-slate-500"
                                 />
+                            </div>
+
+                            <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
+                                <div className="flex items-center gap-2 mb-3">
+                                    <Crown className="h-5 w-5 text-amber-500" />
+                                    <span className="font-semibold text-slate-800">Plano Premium</span>
+                                </div>
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <Check className="h-4 w-4 text-[#17a2b8]" />
+                                        <span className="text-sm text-slate-600">Lista de Espera Inteligente</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Check className="h-4 w-4 text-[#17a2b8]" />
+                                        <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-2 border-t border-amber-200/50 mt-2">
+                                        <span className="text-sm font-medium text-slate-700">Créditos:</span>
+                                        <span className="text-sm text-[#17a2b8] font-semibold">250 Mensal</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
