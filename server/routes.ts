@@ -90,7 +90,8 @@ export async function registerRoutes(
           return res.json({
             ...req.session.user,
             avatar: user.avatar || undefined,
-            clinicName: user.clinicName || undefined
+            clinicName: user.clinicName || undefined,
+            clinicId: user.clinicId || undefined
           });
         }
       } catch (error) {
