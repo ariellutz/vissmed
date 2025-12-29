@@ -52,6 +52,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const isMobile = useIsMobile();
   const [location, setLocation] = useLocation();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [adminProfileModalOpen, setAdminProfileModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -60,6 +61,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [adminName, setAdminName] = useState(user?.name || '');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -97,6 +100,44 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       toast.error(error.message || 'Erro ao alterar senha');
     } finally {
       setIsChangingPassword(false);
+    }
+  };
+
+  const handleSaveAdminProfile = async () => {
+    if (!adminName || adminName.trim().length < 2) {
+      toast.error('Nome deve ter pelo menos 2 caracteres');
+      return;
+    }
+
+    setIsSavingProfile(true);
+    try {
+      const response = await fetch('/api/user/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: adminName.trim() }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao atualizar perfil');
+      }
+
+      toast.success('Perfil atualizado com sucesso!');
+      setAdminProfileModalOpen(false);
+      window.location.reload();
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao atualizar perfil');
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handleOpenProfileModal = () => {
+    if (['admin', 'master'].includes(user?.role || '')) {
+      setAdminName(user?.name || '');
+      setAdminProfileModalOpen(true);
+    } else {
+      setProfileModalOpen(true);
     }
   };
 
@@ -203,8 +244,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                 <Button 
                                     variant="ghost" 
                                     className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-                                    onClick={() => setProfileModalOpen(true)}
-                                    disabled={!['doctor', 'recepcao', 'gerente'].includes(user?.role || '')}
+                                    onClick={handleOpenProfileModal}
                                 >
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
@@ -340,6 +380,94 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 </DialogContent>
             </Dialog>
 
+            {/* Admin Profile Edit Modal */}
+            <Dialog open={adminProfileModalOpen} onOpenChange={(open) => {
+                setAdminProfileModalOpen(open);
+                if (!open) {
+                    setAdminName(user?.name || '');
+                }
+            }}>
+                <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden">
+                    <div className="flex flex-col">
+                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 rounded-t-3xl">
+                            <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                    <UserIcon className="h-6 w-6 text-white" />
+                                </div>
+                                <div>
+                                    <h2 className="text-xl font-bold text-white">Editar Perfil</h2>
+                                    <p className="text-white/80 text-sm">Atualize suas informações</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-6 space-y-4">
+                            <div className="flex justify-center mb-4">
+                                <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 text-2xl font-bold">
+                                    {adminName?.charAt(0)?.toUpperCase() || user?.name?.charAt(0) || 'A'}
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="adminName" className="text-sm font-medium text-slate-700">
+                                    Nome Completo
+                                </Label>
+                                <Input
+                                    id="adminName"
+                                    type="text"
+                                    value={adminName}
+                                    onChange={(e) => setAdminName(e.target.value)}
+                                    placeholder="Digite seu nome"
+                                    className="rounded-full"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label className="text-sm font-medium text-slate-700">
+                                    Usuário
+                                </Label>
+                                <Input
+                                    type="text"
+                                    value={user?.username || ''}
+                                    disabled
+                                    className="rounded-full bg-slate-50 text-slate-500"
+                                />
+                                <p className="text-xs text-slate-500">O nome de usuário não pode ser alterado</p>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label className="text-sm font-medium text-slate-700">
+                                    Tipo de Conta
+                                </Label>
+                                <Input
+                                    type="text"
+                                    value={user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : 'Usuário'}
+                                    disabled
+                                    className="rounded-full bg-slate-50 text-slate-500"
+                                />
+                            </div>
+                        </div>
+
+                        <DialogFooter className="flex gap-3 sm:flex-row p-6 pt-0">
+                            <Button
+                                variant="outline"
+                                className="flex-1 rounded-full"
+                                onClick={() => setAdminProfileModalOpen(false)}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button
+                                className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                                onClick={handleSaveAdminProfile}
+                                disabled={isSavingProfile}
+                            >
+                                {isSavingProfile ? 'Salvando...' : 'Salvar'}
+                            </Button>
+                        </DialogFooter>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
             {/* Mobile User Menu - Full Side Sheet */}
             {isMobile && (
                 <Sheet>
@@ -376,8 +504,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                 <Button 
                                     variant="ghost" 
                                     className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-                                    onClick={() => setProfileModalOpen(true)}
-                                    disabled={!['doctor', 'recepcao', 'gerente'].includes(user?.role || '')}
+                                    onClick={handleOpenProfileModal}
                                 >
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil

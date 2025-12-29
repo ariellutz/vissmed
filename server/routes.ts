@@ -169,6 +169,41 @@ export async function registerRoutes(
     }
   });
 
+  // PUT /api/user/profile - Update admin/master user profile
+  app.put("/api/user/profile", async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const { name } = req.body;
+      if (!name || name.trim().length < 2) {
+        return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
+      }
+
+      const userId = req.session.user.id;
+      const userRole = req.session.user.role;
+
+      // Only allow admin/master to update their profile through this endpoint
+      if (!['admin', 'master'].includes(userRole)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      const updatedUser = await storage.updateUser(userId, { name: name.trim() });
+      if (!updatedUser) {
+        return res.status(404).json({ error: "Usuário não encontrado" });
+      }
+
+      // Update session with new name
+      req.session.user.name = updatedUser.name;
+
+      res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role } });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ error: "Erro ao atualizar perfil" });
+    }
+  });
+
   // Appointment Routes
   
   // GET /api/appointments - List appointments with optional filters
