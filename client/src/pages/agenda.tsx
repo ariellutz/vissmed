@@ -2803,11 +2803,15 @@ export default function AgendaPage() {
 
   const appointmentCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
-    allAppointments.forEach(apt => {
+    // Filter by logged doctor if user is a doctor
+    const aptsToCount = user?.role === 'doctor' && loggedDoctorName 
+      ? allAppointments.filter(apt => apt.doctor === loggedDoctorName)
+      : allAppointments;
+    aptsToCount.forEach(apt => {
       counts[apt.date] = (counts[apt.date] || 0) + 1;
     });
     return counts;
-  }, [allAppointments]);
+  }, [allAppointments, user?.role, loggedDoctorName]);
 
   React.useEffect(() => {
     if (view === 'day' && !isLoading && dayViewRef.current) {
@@ -3131,9 +3135,17 @@ _Clínica Vissmed_`;
     setNewDialogOpen(true);
   };
 
-  const todayCount = todayAppointments.length;
-  const confirmedCount = todayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin').length;
-  const completedCount = todayAppointments.filter(a => a.status === 'completed').length;
+  // Filter today appointments by logged doctor if user is a doctor
+  const filteredTodayAppointments = React.useMemo(() => {
+    if (user?.role === 'doctor' && loggedDoctorName) {
+      return todayAppointments.filter(apt => apt.doctor === loggedDoctorName);
+    }
+    return todayAppointments;
+  }, [todayAppointments, user?.role, loggedDoctorName]);
+
+  const todayCount = filteredTodayAppointments.length;
+  const confirmedCount = filteredTodayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin').length;
+  const completedCount = filteredTodayAppointments.filter(a => a.status === 'completed').length;
 
   return (
     <AdminLayout>
@@ -3173,13 +3185,13 @@ _Clínica Vissmed_`;
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
                     <XCircle className="h-4 w-4 text-red-500" />
-                    Cancelados - {todayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
+                    Cancelados - {filteredTodayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
                  </h3>
                  <div className="max-h-40 overflow-y-auto divide-y divide-slate-200">
-                   {todayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
+                   {filteredTodayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
                      <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
                    ) : (
-                     todayAppointments
+                     filteredTodayAppointments
                        .filter(apt => apt.status === 'cancelled' || apt.status === 'no-show')
                        .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
                        .map(apt => (
