@@ -9,6 +9,7 @@ import cron from "node-cron";
 import { storage } from "./storage";
 import { Pool } from "pg";
 import { seedMedications } from "./seed-medications";
+import { seedDefaultUsers } from "./seed-users";
 
 const app = express();
 const httpServer = createServer(app);
@@ -161,6 +162,13 @@ app.use((req, res, next) => {
         log('Medications database initialized', 'seed');
       } catch (error) {
         log(`Error seeding medications: ${error}`, 'seed');
+      }
+      
+      try {
+        await seedDefaultUsers();
+        log('Default users initialized', 'seed');
+      } catch (error) {
+        log(`Error seeding default users: ${error}`, 'seed');
       }
       
       const runNoShowCheck = async () => {
