@@ -1301,7 +1301,32 @@ function TeamMemberDialog({
               </Button>
             </DialogClose>
             <Button 
-              type="submit" 
+              type="button" 
+              onClick={(e) => {
+                e.preventDefault();
+                const data: Partial<InsertTeamMember> = {
+                  name: formData.name,
+                  email: formData.email || null,
+                  phone: formData.phone || null,
+                  role: selectedProfessionalType,
+                  specialties: isMedico ? formData.specialties : [],
+                  specialtyDurations: isMedico ? JSON.stringify(formData.specialtyDurations) : '{}',
+                  crm: isMedico ? (formData.crm || null) : null,
+                  consultationPrice: isMedico ? formData.consultationPrice : '0',
+                  clinicPercentage: isMedico ? formData.clinicPercentage : '0',
+                  color: formData.color,
+                  isActive: formData.isActive,
+                  workDays: formData.workDays,
+                  workHoursStart: formData.workHoursStart,
+                  workHoursEnd: formData.workHoursEnd,
+                  notes: formData.notes || null,
+                  avatar: formData.avatar || null,
+                  hasLogin: formData.hasLogin,
+                  username: formData.hasLogin ? formData.username || null : null,
+                  password: formData.hasLogin && formData.password ? formData.password : undefined,
+                };
+                onSave(data);
+              }}
               className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
               disabled={
                 isPending || 
