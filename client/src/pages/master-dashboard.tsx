@@ -88,6 +88,27 @@ export default function MasterDashboard() {
     enterprise: { credits: 800, price: "150.00" },
   };
 
+  const formatCNPJ = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 14);
+    return digits
+      .replace(/(\d{2})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1/$2')
+      .replace(/(\d{4})(\d)/, '$1-$2');
+  };
+
+  const formatPhone = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+    if (digits.length <= 10) {
+      return digits
+        .replace(/(\d{2})(\d)/, '($1) $2')
+        .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+    return digits
+      .replace(/(\d{2})(\d)/, '($1) $2')
+      .replace(/(\d{5})(\d)/, '$1-$2');
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     cnpj: "",
@@ -505,7 +526,8 @@ export default function MasterDashboard() {
                     <Input
                       id="cnpj"
                       value={formData.cnpj}
-                      onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, cnpj: formatCNPJ(e.target.value) })}
+                      placeholder="00.000.000/0000-00"
                       required
                       data-testid="input-clinic-cnpj"
                     />
@@ -526,7 +548,8 @@ export default function MasterDashboard() {
                     <Input
                       id="phone"
                       value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
+                      placeholder="(00) 00000-0000"
                       required
                       data-testid="input-clinic-phone"
                     />
@@ -699,7 +722,8 @@ export default function MasterDashboard() {
                       <Input
                         id="edit-cnpj"
                         value={editFormData.cnpj}
-                        onChange={(e) => setEditFormData({ ...editFormData, cnpj: e.target.value })}
+                        onChange={(e) => setEditFormData({ ...editFormData, cnpj: formatCNPJ(e.target.value) })}
+                        placeholder="00.000.000/0000-00"
                         required
                         data-testid="input-edit-clinic-cnpj"
                       />
@@ -720,7 +744,8 @@ export default function MasterDashboard() {
                       <Input
                         id="edit-phone"
                         value={editFormData.phone}
-                        onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                        onChange={(e) => setEditFormData({ ...editFormData, phone: formatPhone(e.target.value) })}
+                        placeholder="(00) 00000-0000"
                         required
                         data-testid="input-edit-clinic-phone"
                       />
