@@ -81,6 +81,7 @@ export default function MasterDashboard() {
   });
   const [isResettingAdminPassword, setIsResettingAdminPassword] = useState(false);
   const [isEnteringClinic, setIsEnteringClinic] = useState(false);
+  const [clinicAdminName, setClinicAdminName] = useState("");
   const [editFormData, setEditFormData] = useState({
     name: "",
     cnpj: "",
@@ -242,6 +243,7 @@ export default function MasterDashboard() {
 
   const handleOpenEditModal = async (clinic: Clinic) => {
     setSelectedClinic(clinic);
+    setClinicAdminName("");
     try {
       const response = await fetch(`/api/master/clinics/${clinic.id}`, {
         credentials: "include",
@@ -261,6 +263,9 @@ export default function MasterDashboard() {
           monthlyCredits: data.monthlyCredits || 150,
           monthlyPrice: data.monthlyPrice || "59.90",
         });
+        if (data.admins && data.admins.length > 0) {
+          setClinicAdminName(data.admins[0].name || "");
+        }
         setIsEditModalOpen(true);
       }
     } catch (error) {
@@ -908,6 +913,16 @@ export default function MasterDashboard() {
                         onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
                         required
                         data-testid="input-edit-clinic-address"
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="edit-admin">Administrador</Label>
+                      <Input
+                        id="edit-admin"
+                        value={clinicAdminName || "Não definido"}
+                        disabled
+                        className="bg-slate-50"
+                        data-testid="input-edit-clinic-admin"
                       />
                     </div>
                     <div className="space-y-2">
