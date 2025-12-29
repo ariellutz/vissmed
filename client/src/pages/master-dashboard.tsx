@@ -12,6 +12,16 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Table,
   TableBody,
   TableCell,
@@ -27,7 +37,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 interface Clinic {
   id: number;
@@ -53,6 +64,23 @@ export default function MasterDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [editFormData, setEditFormData] = useState({
+    name: "",
+    cnpj: "",
+    email: "",
+    phone: "",
+    address: "",
+    plan: "basic" as "basic" | "premium" | "enterprise",
+    status: "active" as "active" | "suspended" | "cancelled",
+    moduleWaitlist: true,
+    moduleAiTranscription: true,
+    monthlyCredits: 150,
+    monthlyPrice: "59.90",
+  });
 
   const planDefaults = {
     basic: { credits: 150, price: "59.90" },
@@ -170,6 +198,113 @@ export default function MasterDashboard() {
 
   const handleLogout = () => {
     logout();
+  };
+
+  const handleOpenEditModal = async (clinic: Clinic) => {
+    setSelectedClinic(clinic);
+    try {
+      const response = await fetch(`/api/master/clinics/${clinic.id}`, {
+        credentials: "include",
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setEditFormData({
+          name: data.name || "",
+          cnpj: data.cnpj || "",
+          email: data.email || "",
+          phone: data.phone || "",
+          address: data.address || "",
+          plan: data.planTier || "basic",
+          status: data.status || "active",
+          moduleWaitlist: data.moduleWaitlist ?? true,
+          moduleAiTranscription: data.moduleAiTranscription ?? true,
+          monthlyCredits: data.monthlyCredits || 150,
+          monthlyPrice: data.monthlyPrice || "59.90",
+        });
+        setIsEditModalOpen(true);
+      }
+    } catch (error) {
+      console.error("Erro ao buscar dados da clínica:", error);
+      toast.error("Erro ao carregar dados da clínica");
+    }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedClinic) return;
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(`/api/master/clinics/${selectedClinic.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          name: editFormData.name,
+          cnpj: editFormData.cnpj,
+          email: editFormData.email,
+          phone: editFormData.phone,
+          address: editFormData.address,
+          planTier: editFormData.plan,
+          status: editFormData.status,
+          moduleWaitlist: editFormData.moduleWaitlist,
+          moduleAiTranscription: editFormData.moduleAiTranscription,
+          monthlyCredits: editFormData.monthlyCredits,
+          monthlyPrice: editFormData.monthlyPrice,
+        }),
+      });
+
+      if (response.ok) {
+        toast.success("Clínica atualizada com sucesso!");
+        setIsEditModalOpen(false);
+        fetchClinics();
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Erro ao atualizar clínica");
+      }
+    } catch (error) {
+      console.error("Erro ao atualizar clínica:", error);
+      toast.error("Erro ao atualizar clínica");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteClinic = async () => {
+    if (!selectedClinic) return;
+    setIsDeleting(true);
+
+    try {
+      const response = await fetch(`/api/master/clinics/${selectedClinic.id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        toast.success("Clínica excluída com sucesso!");
+        setIsDeleteDialogOpen(false);
+        setIsEditModalOpen(false);
+        fetchClinics();
+      } else {
+        const error = await response.json();
+        toast.error(error.error || "Erro ao excluir clínica");
+      }
+    } catch (error) {
+      console.error("Erro ao excluir clínica:", error);
+      toast.error("Erro ao excluir clínica");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleEditPlanChange = (value: "basic" | "premium" | "enterprise") => {
+    const defaults = planDefaults[value];
+    setEditFormData({
+      ...editFormData,
+      plan: value,
+      monthlyCredits: defaults.credits,
+      monthlyPrice: defaults.price,
+    });
   };
 
   const getStatusBadge = (status: string) => {
@@ -331,6 +466,7 @@ export default function MasterDashboard() {
                         variant="outline"
                         size="sm"
                         className="rounded-full"
+                        onClick={() => handleOpenEditModal(clinic)}
                         data-testid={`button-edit-clinic-${clinic.id}`}
                       >
                         Editar
@@ -535,6 +671,230 @@ export default function MasterDashboard() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Edit Clinic Modal */}
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col" data-testid="modal-edit-clinic">
+          <DialogHeader className="shrink-0">
+            <DialogTitle>Editar Clínica</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+              <div className="grid gap-6 py-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-name">Nome da Clínica</Label>
+                      <Input
+                        id="edit-name"
+                        value={editFormData.name}
+                        onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                        required
+                        data-testid="input-edit-clinic-name"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-cnpj">CNPJ</Label>
+                      <Input
+                        id="edit-cnpj"
+                        value={editFormData.cnpj}
+                        onChange={(e) => setEditFormData({ ...editFormData, cnpj: e.target.value })}
+                        required
+                        data-testid="input-edit-clinic-cnpj"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-email">Email</Label>
+                      <Input
+                        id="edit-email"
+                        type="email"
+                        value={editFormData.email}
+                        onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                        required
+                        data-testid="input-edit-clinic-email"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-phone">Telefone</Label>
+                      <Input
+                        id="edit-phone"
+                        value={editFormData.phone}
+                        onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                        required
+                        data-testid="input-edit-clinic-phone"
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="edit-address">Endereço</Label>
+                      <Input
+                        id="edit-address"
+                        value={editFormData.address}
+                        onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
+                        required
+                        data-testid="input-edit-clinic-address"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-plan">Plano</Label>
+                      <Select
+                        value={editFormData.plan}
+                        onValueChange={handleEditPlanChange}
+                      >
+                        <SelectTrigger data-testid="select-edit-clinic-plan">
+                          <SelectValue placeholder="Selecione o plano" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="basic">Básico - R$ 59,90/mês</SelectItem>
+                          <SelectItem value="premium">Premium - R$ 89,90/mês</SelectItem>
+                          <SelectItem value="enterprise">Enterprise - R$ 150,00/mês</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-status">Status</Label>
+                      <Select
+                        value={editFormData.status}
+                        onValueChange={(value: "active" | "suspended" | "cancelled") => setEditFormData({ ...editFormData, status: value })}
+                      >
+                        <SelectTrigger data-testid="select-edit-clinic-status">
+                          <SelectValue placeholder="Selecione o status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="active">Ativa</SelectItem>
+                          <SelectItem value="suspended">Suspensa</SelectItem>
+                          <SelectItem value="cancelled">Cancelada</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Módulos do Plano</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="edit-moduleWaitlist"
+                        checked={editFormData.moduleWaitlist}
+                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleWaitlist: !!checked })}
+                        data-testid="checkbox-edit-module-waitlist"
+                      />
+                      <Label htmlFor="edit-moduleWaitlist" className="text-sm font-normal cursor-pointer">
+                        Lista de Espera Inteligente
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="edit-moduleAiTranscription"
+                        checked={editFormData.moduleAiTranscription}
+                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleAiTranscription: !!checked })}
+                        data-testid="checkbox-edit-module-ai"
+                      />
+                      <Label htmlFor="edit-moduleAiTranscription" className="text-sm font-normal cursor-pointer">
+                        Consulta transcrita por IA
+                      </Label>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-monthlyCredits">Créditos Mensais</Label>
+                        <Input
+                          id="edit-monthlyCredits"
+                          type="number"
+                          value={editFormData.monthlyCredits}
+                          onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })}
+                          data-testid="input-edit-monthly-credits"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-monthlyPrice">Valor Mensal (R$)</Label>
+                        <Input
+                          id="edit-monthlyPrice"
+                          type="text"
+                          value={editFormData.monthlyPrice}
+                          onChange={(e) => setEditFormData({ ...editFormData, monthlyPrice: e.target.value })}
+                          data-testid="input-edit-monthly-price"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+                  <h3 className="text-sm font-semibold text-red-700 mb-2">Zona de Perigo</h3>
+                  <p className="text-xs text-red-600 mb-3">Esta ação não pode ser desfeita. Todos os dados da clínica serão excluídos permanentemente.</p>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="rounded-full"
+                    onClick={() => setIsDeleteDialogOpen(true)}
+                    data-testid="button-delete-clinic"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Excluir Clínica
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter className="shrink-0 pt-4 border-t mt-4 flex gap-3 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditModalOpen(false)}
+                className="flex-1 rounded-full"
+                data-testid="button-edit-cancel"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1 rounded-full"
+                data-testid="button-edit-submit"
+              >
+                {isSubmitting ? "Salvando..." : "Salvar Alterações"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir a clínica <strong>{selectedClinic?.name}</strong>?
+              <br /><br />
+              Esta ação é irreversível e todos os dados serão perdidos permanentemente, incluindo:
+              <ul className="list-disc list-inside mt-2 text-left">
+                <li>Pacientes e prontuários</li>
+                <li>Agendamentos</li>
+                <li>Equipe médica</li>
+                <li>Configurações</li>
+              </ul>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+            <AlertDialogCancel 
+              className="flex-1 rounded-full"
+              data-testid="button-delete-cancel"
+            >
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteClinic}
+              disabled={isDeleting}
+              className="flex-1 rounded-full bg-red-600 hover:bg-red-700"
+              data-testid="button-delete-confirm"
+            >
+              {isDeleting ? "Excluindo..." : "Sim, Excluir"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
