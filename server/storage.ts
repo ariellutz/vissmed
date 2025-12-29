@@ -580,6 +580,22 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async notificationExists(waitingListId: string, date: string, time: string): Promise<boolean> {
+    const result = await db
+      .select({ id: waitlistNotifications.id })
+      .from(waitlistNotifications)
+      .where(
+        and(
+          eq(waitlistNotifications.waitingListId, waitingListId),
+          eq(waitlistNotifications.availableDate, date),
+          eq(waitlistNotifications.availableTime, time),
+          eq(waitlistNotifications.status, 'pending')
+        )
+      )
+      .limit(1);
+    return result.length > 0;
+  }
+
   async createNotification(notification: InsertWaitlistNotification): Promise<WaitlistNotification> {
     const result = await db.insert(waitlistNotifications).values(notification).returning();
     return result[0];

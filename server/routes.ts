@@ -880,7 +880,6 @@ export async function registerRoutes(
   // POST /api/waitlist/notifications/sync - Create notifications for entries with availability
   app.post("/api/waitlist/notifications/sync", async (req, res) => {
     try {
-      const clinicId = req.session.user?.clinicId;
       const { availabilities } = req.body; // Array of { waitlistId, date, time, doctorId, doctorName }
       
       if (!Array.isArray(availabilities)) {
@@ -893,13 +892,8 @@ export async function registerRoutes(
         const entry = await storage.getWaitingListEntry(avail.waitlistId);
         if (!entry || entry.status !== 'waiting') continue;
         
-        // Check if notification already exists for this slot
-        const existingNotifications = await storage.getPendingNotifications(clinicId);
-        const exists = existingNotifications.some(n => 
-          n.waitingListId === avail.waitlistId && 
-          n.availableDate === avail.date && 
-          n.availableTime === avail.time
-        );
+        // Check if notification already exists for this exact slot (any status)
+        const exists = await storage.notificationExists(avail.waitlistId, avail.date, avail.time);
         
         if (!exists) {
           const notification = await storage.createNotification({
