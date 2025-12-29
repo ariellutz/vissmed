@@ -2115,8 +2115,8 @@ export default function EquipePage() {
           {/* Desktop Header */}
           <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Stethoscope className="h-6 w-6 text-[#17a2b8]" />
-              Equipe Médica
+              <Users className="h-6 w-6 text-[#17a2b8]" />
+              Equipe
             </h1>
 
             <div className="flex items-center gap-3">
@@ -2158,8 +2158,8 @@ export default function EquipePage() {
           <div className="md:hidden p-3 space-y-3">
             <div className="flex items-center justify-between">
               <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <Stethoscope className="h-5 w-5 text-[#17a2b8]" />
-                Equipe Médica
+                <Users className="h-5 w-5 text-[#17a2b8]" />
+                Equipe
               </h1>
               <Button
                 onClick={handleOpenNewProfessionalModal}
