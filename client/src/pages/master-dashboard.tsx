@@ -247,7 +247,7 @@ export default function MasterDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-total">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-100 rounded-full">
+              <div className="p-3">
                 <Building2 className="w-6 h-6 text-blue-600" />
               </div>
               <div>
@@ -261,7 +261,7 @@ export default function MasterDashboard() {
 
           <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-active">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-green-100 rounded-full">
+              <div className="p-3">
                 <Users className="w-6 h-6 text-green-600" />
               </div>
               <div>
@@ -275,7 +275,7 @@ export default function MasterDashboard() {
 
           <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-suspended">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-yellow-100 rounded-full">
+              <div className="p-3">
                 <AlertCircle className="w-6 h-6 text-yellow-600" />
               </div>
               <div>
