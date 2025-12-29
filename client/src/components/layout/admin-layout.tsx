@@ -569,7 +569,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             </div>
                         </div>
 
-                        <DialogFooter className="shrink-0 flex gap-3 sm:flex-row p-6 border-t bg-white">
+                        <DialogFooter className="shrink-0 flex gap-3 sm:flex-row p-6 border-t bg-white rounded-b-3xl">
                             <Button
                                 variant="outline"
                                 className="flex-1 rounded-full"
