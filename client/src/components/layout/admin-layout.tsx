@@ -22,6 +22,7 @@ import {
   Building2,
   Crown,
   Check,
+  Stethoscope,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -40,12 +41,20 @@ import {
   SheetDescription,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { TeamMember } from "@shared/schema";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import type { TeamMember, WaitlistNotification } from "@shared/schema";
+import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -72,6 +81,52 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const { moduleWaitlist } = useClinicModules();
+
+  // Fetch waitlist notifications
+  const { data: notifications = [] } = useQuery<WaitlistNotification[]>({
+    queryKey: ['waitlist-notifications'],
+    queryFn: async () => {
+      const response = await fetch('/api/waitlist/notifications');
+      if (!response.ok) throw new Error('Failed to fetch notifications');
+      return response.json();
+    },
+    refetchInterval: 30000,
+    enabled: moduleWaitlist && user?.role !== 'master',
+  });
+
+  const confirmMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/waitlist/notifications/${id}/confirm`, {
+        method: 'POST',
+      });
+      if (!response.ok) throw new Error('Failed to confirm');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['waitlist-notifications'] });
+    }
+  });
+
+  const dismissMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/waitlist/notifications/${id}/dismiss`, {
+        method: 'POST',
+      });
+      if (!response.ok) throw new Error('Failed to dismiss');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['waitlist-notifications'] });
+    }
+  });
+
+  const formatWhatsAppLink = (phone: string) => {
+    const cleaned = phone.replace(/\D/g, '');
+    const formatted = cleaned.startsWith('55') ? cleaned : `55${cleaned}`;
+    return `https://wa.me/${formatted}`;
+  };
 
   // Fetch global clinic settings (clinic name)
   const { data: clinicSettings } = useQuery({
@@ -278,10 +333,92 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-background" />
-            </Button>
+            {/* Notification Bell with Popover */}
+            <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground relative">
+                    <Bell className="h-5 w-5" />
+                    {notifications.length > 0 && (
+                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse px-1">
+                        {notifications.length}
+                      </span>
+                    )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0 rounded-2xl shadow-2xl overflow-hidden" align="end">
+                <div className="p-4 bg-gradient-to-r from-[#17a2b8] to-[#138496] text-white">
+                  <h3 className="font-bold flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    Oportunidades de Encaixe
+                  </h3>
+                  <p className="text-xs text-white/80 mt-1">
+                    Pacientes aguardando por horários
+                  </p>
+                </div>
+                {notifications.length === 0 ? (
+                  <div className="p-6 text-center text-slate-500">
+                    <Bell className="h-8 w-8 mx-auto mb-2 text-slate-300" />
+                    <p className="text-sm">Nenhuma notificação</p>
+                  </div>
+                ) : (
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifications.map((notification) => (
+                      <div 
+                        key={notification.id} 
+                        className="p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 rounded-lg bg-cyan-100 text-[#17a2b8]">
+                            <Stethoscope className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-slate-800 text-sm truncate">
+                              {notification.patientName}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {notification.doctorName}
+                            </p>
+                            <p className="text-xs text-[#17a2b8] font-medium mt-1">
+                              {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
+                            </p>
+                            <a 
+                              href={formatWhatsAppLink(notification.contactPhone)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 mt-1"
+                            >
+                              <Phone className="h-3 w-3" />
+                              {notification.contactPhone}
+                            </a>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 mt-3">
+                          <Button
+                            size="sm"
+                            onClick={() => confirmMutation.mutate(notification.id)}
+                            disabled={confirmMutation.isPending}
+                            className="flex-1 h-8 text-xs bg-green-500 hover:bg-green-600 text-white rounded-full"
+                          >
+                            <Check className="h-3 w-3 mr-1" />
+                            Agendado
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => dismissMutation.mutate(notification.id)}
+                            disabled={dismissMutation.isPending}
+                            className="flex-1 h-8 text-xs rounded-full"
+                          >
+                            <X className="h-3 w-3 mr-1" />
+                            Dispensar
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
 
             {globalClinicName && (
               <span className="hidden md:block text-sm font-bold text-[#17a2b8] ml-2">

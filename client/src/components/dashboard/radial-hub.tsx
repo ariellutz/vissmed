@@ -16,25 +16,13 @@ import {
   ClipboardList,
   ChevronLeft,
   ChevronRight,
-  Bell,
-  Phone,
-  X,
-  Check,
-  Clock,
   LayoutDashboard,
   Gauge
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
-import { useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import type { WaitlistNotification } from "@shared/schema";
 import radialHubBg from "@assets/417214515_fb463481-61a6-4dde-9787-66a180fa208c_1766767495595.jpg";
 import { useAuth } from "@/hooks/use-auth";
-import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 // Hexagonal Grid Concept based on image
 const hexModules = [
@@ -116,12 +104,9 @@ const disperseDirections = [
 export function RadialHub() {
   const [activeModule, setActiveModule] = useState<string | null>(null);
   const [, setLocation] = useLocation();
-  const [showNotifications, setShowNotifications] = useState(false);
   const [isDispersing, setIsDispersing] = useState(false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
-  const queryClient = useQueryClient();
   const { user } = useAuth();
-  const { moduleWaitlist } = useClinicModules();
 
   // Role-based module access
   // doctor (medico): Agenda, Prontuário, Pacientes (own data only)
@@ -143,42 +128,6 @@ export function RadialHub() {
   const allowedModuleIds = getAllowedModules();
   const filteredModules = hexModules.filter(m => allowedModuleIds.includes(m.id));
 
-  const { data: notifications = [] } = useQuery<WaitlistNotification[]>({
-    queryKey: ['waitlist-notifications'],
-    queryFn: async () => {
-      const response = await fetch('/api/waitlist/notifications');
-      if (!response.ok) throw new Error('Failed to fetch notifications');
-      return response.json();
-    },
-    refetchInterval: 30000, // Refetch every 30 seconds
-  });
-
-  const confirmMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await fetch(`/api/waitlist/notifications/${id}/confirm`, {
-        method: 'POST',
-      });
-      if (!response.ok) throw new Error('Failed to confirm');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['waitlist-notifications'] });
-    }
-  });
-
-  const dismissMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await fetch(`/api/waitlist/notifications/${id}/dismiss`, {
-        method: 'POST',
-      });
-      if (!response.ok) throw new Error('Failed to dismiss');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['waitlist-notifications'] });
-    }
-  });
-
   const handleNavigate = (path: string, triggerDispersion = false) => {
     if (isDispersing || pendingPath) return;
     
@@ -191,12 +140,6 @@ export function RadialHub() {
     } else {
       setLocation(path);
     }
-  };
-
-  const formatWhatsAppLink = (phone: string) => {
-    const cleaned = phone.replace(/\D/g, '');
-    const formatted = cleaned.startsWith('55') ? cleaned : `55${cleaned}`;
-    return `https://wa.me/${formatted}`;
   };
 
   return (
@@ -212,99 +155,6 @@ export function RadialHub() {
         {/* Digital Grid Overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] z-10 pointer-events-none" />
       </div>
-
-      {/* Notification Bell - Fixed Position */}
-      {moduleWaitlist && notifications.length > 0 && (
-        <div className="absolute top-4 right-4 z-50">
-          <motion.button
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            onClick={() => setShowNotifications(!showNotifications)}
-            className="relative p-3 bg-amber-500 hover:bg-amber-400 text-white rounded-full shadow-lg shadow-amber-500/30 transition-colors"
-          >
-            <Bell className="h-6 w-6" />
-            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
-              {notifications.length}
-            </span>
-          </motion.button>
-          
-          <AnimatePresence>
-            {showNotifications && (
-              <motion.div
-                initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                className="absolute top-14 right-0 w-80 bg-white rounded-2xl shadow-2xl overflow-hidden"
-              >
-                <div className="p-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
-                  <h3 className="font-bold flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
-                    Oportunidades de Encaixe
-                  </h3>
-                  <p className="text-xs text-amber-100 mt-1">
-                    Pacientes aguardando por horários
-                  </p>
-                </div>
-                <div className="max-h-80 overflow-y-auto">
-                  {notifications.map((notification) => (
-                    <div 
-                      key={notification.id} 
-                      className="p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-cyan-100 text-[#17a2b8]">
-                          <Stethoscope className="h-4 w-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-slate-800 text-sm truncate">
-                            {notification.patientName}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {notification.doctorName}
-                          </p>
-                          <p className="text-xs text-[#17a2b8] font-medium mt-1">
-                            {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
-                          </p>
-                          <a 
-                            href={formatWhatsAppLink(notification.contactPhone)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 mt-1"
-                          >
-                            <Phone className="h-3 w-3" />
-                            {notification.contactPhone}
-                          </a>
-                        </div>
-                      </div>
-                      <div className="flex gap-2 mt-3">
-                        <Button
-                          size="sm"
-                          onClick={() => confirmMutation.mutate(notification.id)}
-                          disabled={confirmMutation.isPending}
-                          className="flex-1 h-8 text-xs bg-green-500 hover:bg-green-600 text-white rounded-full"
-                        >
-                          <Check className="h-3 w-3 mr-1" />
-                          Agendado
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => dismissMutation.mutate(notification.id)}
-                          disabled={dismissMutation.isPending}
-                          className="flex-1 h-8 text-xs rounded-full"
-                        >
-                          <X className="h-3 w-3 mr-1" />
-                          Dispensar
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
 
       <div className="relative z-20 flex flex-col items-center justify-center w-full h-full">
         
