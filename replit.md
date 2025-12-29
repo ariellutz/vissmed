@@ -48,8 +48,11 @@ Preferred communication style: Simple, everyday language.
 - **Migrations**: Managed via drizzle-kit with `db:push` command
 
 ### Authentication
-- **Current State**: Mock authentication implemented in `use-auth.tsx`
-- **Session Storage**: connect-pg-simple available for PostgreSQL session storage
+- **Users Table**: Admin users stored in `users` table with bcrypt-hashed passwords
+- **Doctor Login**: Team members with `hasLogin=true` can authenticate using credentials stored in `teamMembers` table
+- **Roles**: Supports 4 roles: `master`, `admin`, `user`, `doctor`
+- **Doctor Access Restrictions**: Doctors only see Agenda, Prontuário, and Pacientes modules
+- **Session Storage**: Express session with PostgreSQL via connect-pg-simple
 - **Pattern**: Context-based auth provider with protected routes
 
 ### Key Design Patterns
