@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 type User = {
   id: string;
   username: string;
-  role: "admin" | "user" | "master" | "doctor";
+  role: "admin" | "user" | "master" | "doctor" | "recepcao" | "gerente";
   name: string;
   teamMemberId?: string;
 };

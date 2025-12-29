@@ -32,26 +32,29 @@ export async function registerRoutes(
         return res.json({ id: user.id, username: user.username, name: user.name, role: user.role });
       }
       
-      // If not found in users, check teamMembers table for doctor login
+      // If not found in users, check teamMembers table for staff login
       const teamMember = await storage.getTeamMemberByUsername(username);
       if (teamMember && teamMember.hasLogin && teamMember.password) {
         const validPassword = await bcrypt.compare(password, teamMember.password);
         if (!validPassword) {
           return res.status(401).json({ error: "Usuário ou senha incorretos" });
         }
+        // Map teamMember.role to session role
+        // medico -> doctor, recepcao -> recepcao, gerente -> gerente
+        const sessionRole = teamMember.role === 'medico' ? 'doctor' : teamMember.role;
         req.session.userId = teamMember.id;
         req.session.user = { 
           id: teamMember.id, 
           username: teamMember.username!, 
           name: teamMember.name, 
-          role: 'doctor',
+          role: sessionRole || 'doctor',
           teamMemberId: teamMember.id
         };
         return res.json({ 
           id: teamMember.id, 
           username: teamMember.username, 
           name: teamMember.name, 
-          role: 'doctor',
+          role: sessionRole || 'doctor',
           teamMemberId: teamMember.id
         });
       }
@@ -129,8 +132,9 @@ export async function registerRoutes(
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
-      // Check if user is a doctor (from teamMembers table) or admin (from users table)
-      if (userRole === 'doctor') {
+      // Check if user is from teamMembers table (doctor, recepcao, gerente) or users table (admin, master)
+      const teamMemberRoles = ['doctor', 'recepcao', 'gerente'];
+      if (teamMemberRoles.includes(userRole)) {
         const teamMember = await storage.getTeamMember(userId);
         if (!teamMember || !teamMember.password) {
           return res.status(404).json({ error: "Usuário não encontrado" });

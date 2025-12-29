@@ -121,10 +121,25 @@ export function RadialHub() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const doctorAllowedModules = ["agenda", "prontuario", "pacientes"];
-  const filteredModules = user?.role === "doctor" 
-    ? hexModules.filter(m => doctorAllowedModules.includes(m.id))
-    : hexModules;
+  // Role-based module access
+  // doctor (medico): Agenda, Prontuário, Pacientes (own data only)
+  // recepcao: Agenda (all doctors), Pacientes, Convênios
+  // gerente: Full access to all modules
+  // admin/master: Full access
+  const getAllowedModules = () => {
+    const role = user?.role;
+    if (role === 'doctor') {
+      return ["agenda", "prontuario", "pacientes"];
+    }
+    if (role === 'recepcao') {
+      return ["agenda", "pacientes", "convenios"];
+    }
+    // gerente, admin, master have full access
+    return hexModules.map(m => m.id);
+  };
+
+  const allowedModuleIds = getAllowedModules();
+  const filteredModules = hexModules.filter(m => allowedModuleIds.includes(m.id));
 
   const { data: notifications = [] } = useQuery<WaitlistNotification[]>({
     queryKey: ['waitlist-notifications'],
