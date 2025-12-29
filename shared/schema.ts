@@ -48,6 +48,7 @@ export type User = typeof users.$inferSelect;
 
 export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   clientId: varchar("client_id"), // Reference to clients table
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone"),
@@ -80,6 +81,7 @@ export type Appointment = typeof appointments.$inferSelect;
 
 export const teamMembers = pgTable("team_members", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   name: text("name").notNull(),
   email: text("email"),
   phone: text("phone"),
@@ -112,6 +114,7 @@ export type TeamMember = typeof teamMembers.$inferSelect;
 
 export const workSchedulePresets = pgTable("work_schedule_presets", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   name: text("name").notNull(),
   workDays: text("work_days").array(),
   workHoursStart: text("work_hours_start").notNull().default('08:00'),
@@ -129,6 +132,7 @@ export type WorkSchedulePreset = typeof workSchedulePresets.$inferSelect;
 
 export const convenios = pgTable("convenios", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   name: text("name").notNull(),
   code: text("code"), // Internal code for the convenio
   discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
@@ -152,6 +156,7 @@ export type Convenio = typeof convenios.$inferSelect;
 // Waiting List for patients who want appointments when no slots are available
 export const waitingList = pgTable("waiting_list", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   patientName: text("patient_name").notNull(),
   contactPhone: text("contact_phone").notNull(),
   contactEmail: text("contact_email"),
@@ -179,6 +184,7 @@ export type WaitingList = typeof waitingList.$inferSelect;
 // Notifications for waitlist when slots become available
 export const waitlistNotifications = pgTable("waitlist_notifications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   waitingListId: varchar("waiting_list_id").notNull(),
   patientName: text("patient_name").notNull(),
   contactPhone: text("contact_phone").notNull(),
@@ -204,6 +210,7 @@ export type WaitlistNotification = typeof waitlistNotifications.$inferSelect;
 // Clients/Patients registry for tracking returning patients
 export const clients = pgTable("clients", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
   fullName: text("full_name").notNull(),
   phone: text("phone"),
   phoneDigits: text("phone_digits"), // Normalized phone for search (digits only)
