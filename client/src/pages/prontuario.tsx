@@ -4969,7 +4969,7 @@ export default function ProntuarioPage() {
                       </span>
                     )}
                     <span className="text-slate-300">|</span>
-                    <span className="text-xs font-medium text-[#17a2b8]">
+                    <span className="text-xs font-medium">
                       {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                     </span>
                     {(() => {
@@ -4981,14 +4981,14 @@ export default function ProntuarioPage() {
                       const lastVisit = clientAppointments[0];
                       if (lastVisit) {
                         return (
-                          <span className="flex items-center gap-1 text-slate-400">
+                          <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             Última consulta: {format(parseISO(lastVisit.date), "dd/MM/yyyy", { locale: ptBR })}
                           </span>
                         );
                       }
                       return (
-                        <span className="text-amber-500 text-[10px]">Primeira consulta</span>
+                        <span className="text-[10px]">Primeira consulta</span>
                       );
                     })()}
                   </div>
