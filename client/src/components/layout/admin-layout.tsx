@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useQuery } from "@tanstack/react-query";
+import type { TeamMember } from "@shared/schema";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -34,6 +36,26 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout } = useAuth();
   const isMobile = useIsMobile();
   const [location, setLocation] = useLocation();
+
+  // Fetch team members to get doctor's avatar
+  const { data: teamMembers = [] } = useQuery<TeamMember[]>({
+    queryKey: ['team'],
+    queryFn: async () => {
+      const response = await fetch('/api/team');
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: user?.role === 'doctor' && !!user?.teamMemberId,
+  });
+
+  // Get user's avatar (from teamMember if doctor)
+  const userAvatar = useMemo(() => {
+    if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0) {
+      const doctorMember = teamMembers.find(m => m.id === user.teamMemberId);
+      return doctorMember?.avatar || '';
+    }
+    return '';
+  }, [user, teamMembers]);
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden flex flex-col">
@@ -76,7 +98,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <DialogTrigger asChild>
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
                             <Avatar className="h-full w-full">
-                                <AvatarImage src="" />
+                                <AvatarImage src={userAvatar} />
                                 <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
                                     {user?.name?.charAt(0) || "A"}
                                 </AvatarFallback>
@@ -89,7 +111,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                              <div className="p-8 pb-8 bg-slate-50 border-b border-border relative flex flex-col items-center justify-center">
                                 <div className="relative z-10 flex flex-col items-center text-center">
                                     <Avatar className="h-24 w-24 mb-4 shadow-md ring-4 ring-white">
-                                        <AvatarImage src="" />
+                                        <AvatarImage src={userAvatar} />
                                         <AvatarFallback className="bg-slate-200 text-slate-700 text-3xl font-bold">
                                             {user?.name?.charAt(0) || "A"}
                                         </AvatarFallback>
@@ -135,7 +157,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <SheetTrigger asChild>
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
                             <Avatar className="h-full w-full">
-                                <AvatarImage src="" />
+                                <AvatarImage src={userAvatar} />
                                 <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
                                     {user?.name?.charAt(0) || "A"}
                                 </AvatarFallback>
@@ -148,7 +170,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                              <div className="p-8 pb-8 bg-slate-50 border-b border-border relative">
                                 <div className="relative z-10 flex flex-col items-center text-center">
                                     <Avatar className="h-20 w-20 mb-3 shadow-md ring-2 ring-white">
-                                        <AvatarImage src="" />
+                                        <AvatarImage src={userAvatar} />
                                         <AvatarFallback className="bg-slate-200 text-slate-700 text-2xl font-bold">
                                             {user?.name?.charAt(0) || "A"}
                                         </AvatarFallback>
