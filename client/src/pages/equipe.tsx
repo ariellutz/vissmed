@@ -291,7 +291,7 @@ function TeamMemberCard({
         )}
 
         {(member.role === 'recepcao' || member.role === 'gerente') && (
-          <div className="bg-slate-50 rounded-xl p-4 mb-4">
+          <div className="mb-4">
             <div className="flex items-center gap-2 text-slate-500 text-xs mb-3">
               <Calendar className="h-3.5 w-3.5" />
               Dias de trabalho
@@ -303,10 +303,10 @@ function TeamMemberCard({
                   <span 
                     key={day.value}
                     className={cn(
-                      "text-xs font-medium px-2.5 py-1 rounded-full",
+                      "text-xs font-medium",
                       isActive 
-                        ? "bg-[#17a2b8] text-white" 
-                        : "bg-slate-200 text-slate-400"
+                        ? "text-[#17a2b8]" 
+                        : "text-slate-300"
                     )}
                   >
                     {day.label}
