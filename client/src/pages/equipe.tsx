@@ -162,6 +162,22 @@ const ROLE_DESCRIPTIONS: Record<ProfessionalType, string> = {
   gerente: 'Acesso completo ao sistema'
 };
 
+function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 11);
+  if (digits.length <= 2) return digits.length ? `(${digits}` : '';
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+function formatCRM(value: string): string {
+  const cleaned = value.replace(/[^0-9a-zA-Z]/g, '').toUpperCase();
+  const numbers = cleaned.replace(/[^0-9]/g, '').slice(0, 6);
+  const letters = cleaned.replace(/[^A-Z]/g, '').slice(0, 2);
+  if (numbers.length === 0) return '';
+  if (letters.length === 0) return numbers;
+  return `${numbers}-${letters}`;
+}
+
 function TeamMemberCard({ 
   member, 
   onEdit, 
@@ -967,7 +983,7 @@ function TeamMemberDialog({
                       <Input
                         id="crm"
                         value={formData.crm}
-                        onChange={(e) => setFormData(prev => ({ ...prev, crm: e.target.value }))}
+                        onChange={(e) => setFormData(prev => ({ ...prev, crm: formatCRM(e.target.value) }))}
                         placeholder="12345-SP"
                         className="h-11 rounded-full border-slate-200"
                         data-testid="input-crm"
@@ -998,7 +1014,7 @@ function TeamMemberDialog({
                   <Input
                     id="phone"
                     value={formData.phone}
-                    onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                    onChange={(e) => setFormData(prev => ({ ...prev, phone: formatPhone(e.target.value) }))}
                     placeholder="(11) 99999-9999"
                     className="h-11 rounded-full border-slate-200"
                     data-testid="input-phone"

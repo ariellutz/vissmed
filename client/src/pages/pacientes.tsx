@@ -132,6 +132,13 @@ function formatPhone(phone: string): string {
   return phone;
 }
 
+function formatPhoneInput(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 11);
+  if (digits.length <= 2) return digits.length ? `(${digits}` : '';
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
 export default function Pacientes() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -790,7 +797,7 @@ export default function Pacientes() {
                     <Label>Telefone</Label>
                     <Input
                       value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, phone: formatPhoneInput(e.target.value) })}
                       className="rounded-full"
                       placeholder="(11) 99999-9999"
                       data-testid="input-phone"
@@ -990,7 +997,7 @@ export default function Pacientes() {
                     <Label>Telefone</Label>
                     <Input
                       value={formData.emergencyContactPhone}
-                      onChange={(e) => setFormData({ ...formData, emergencyContactPhone: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, emergencyContactPhone: formatPhoneInput(e.target.value) })}
                       className="rounded-full"
                       placeholder="(11) 99999-9999"
                     />
@@ -1218,7 +1225,7 @@ export default function Pacientes() {
                               <Label>Telefone</Label>
                               <Input
                                 value={formData.phone}
-                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                onChange={(e) => setFormData({ ...formData, phone: formatPhoneInput(e.target.value) })}
                                 className="rounded-full"
                               />
                             </div>
@@ -1407,7 +1414,7 @@ export default function Pacientes() {
                               <Label>Telefone</Label>
                               <Input
                                 value={formData.emergencyContactPhone}
-                                onChange={(e) => setFormData({ ...formData, emergencyContactPhone: e.target.value })}
+                                onChange={(e) => setFormData({ ...formData, emergencyContactPhone: formatPhoneInput(e.target.value) })}
                                 className="rounded-full"
                                 placeholder="(11) 99999-9999"
                               />
