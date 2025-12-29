@@ -5042,15 +5042,15 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                 </TabsList>
                 {activeTab === 'atendimento' && (
-                  <div className="flex-1 px-3 py-3 space-y-1 border-t-2 border-slate-300 bg-white/50">
+                  <div className="flex-1 px-3 py-3 space-y-0 border-t-2 border-slate-300">
                     <p className="text-[10px] text-[#17a2b8] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
                     <button
                       onClick={() => setProntuarioSubMenu('vitais')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'vitais' 
-                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "text-[#17a2b8] font-semibold" 
+                          : "text-slate-600 hover:text-[#17a2b8]"
                       )}
                       data-testid="submenu-vitais"
                     >
@@ -5060,10 +5060,10 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('anamnese')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'anamnese' 
-                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "text-[#17a2b8] font-semibold" 
+                          : "text-slate-600 hover:text-[#17a2b8]"
                       )}
                       data-testid="submenu-anamnese"
                     >
@@ -5073,10 +5073,10 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('diagnostico')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'diagnostico' 
-                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "text-[#17a2b8] font-semibold" 
+                          : "text-slate-600 hover:text-[#17a2b8]"
                       )}
                       data-testid="submenu-diagnostico"
                     >
@@ -5086,10 +5086,10 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('prescricoes')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'prescricoes' 
-                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "text-[#17a2b8] font-semibold" 
+                          : "text-slate-600 hover:text-[#17a2b8]"
                       )}
                       data-testid="submenu-prescricoes"
                     >
@@ -5099,10 +5099,10 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('retorno')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'retorno' 
-                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "text-[#17a2b8] font-semibold" 
+                          : "text-slate-600 hover:text-[#17a2b8]"
                       )}
                       data-testid="submenu-retorno"
                     >
@@ -5112,10 +5112,10 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('atestado')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all",
                         prontuarioSubMenu === 'atestado' 
-                          ? "bg-[#17a2b8]/10 text-[#17a2b8] border-l-2 border-[#17a2b8]" 
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "text-[#17a2b8] font-semibold" 
+                          : "text-slate-600 hover:text-[#17a2b8]"
                       )}
                       data-testid="submenu-atestado"
                     >
