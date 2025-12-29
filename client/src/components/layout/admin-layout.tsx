@@ -182,14 +182,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <div className="flex flex-col">
                         {/* Header with photo */}
                         <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16 rounded-t-3xl">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full"
-                                onClick={() => setProfileModalOpen(false)}
-                            >
-                                <X className="h-5 w-5" />
-                            </Button>
                         </div>
                         
                         {/* Avatar overlapping header */}
