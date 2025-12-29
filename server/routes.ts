@@ -238,9 +238,10 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Usuário não encontrado" });
       }
 
-      // Update session with new name and username
+      // Update session with new data
       req.session.user.name = updatedUser.name;
       req.session.user.username = updatedUser.username;
+      (req.session.user as any).clinicName = updatedUser.clinicName;
 
       res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role, avatar: updatedUser.avatar, clinicName: updatedUser.clinicName } });
     } catch (error) {

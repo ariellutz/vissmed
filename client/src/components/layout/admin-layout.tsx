@@ -449,7 +449,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 if (!open) {
                     setAdminName(user?.name || '');
                     setAdminUsername(user?.username || '');
-                    setAdminClinicName('');
+                    setAdminClinicName(user?.clinicName || '');
                 }
             }}>
                 <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden">
