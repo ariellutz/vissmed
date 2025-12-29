@@ -269,6 +269,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 <span className="absolute top-2 right-2 h-2 w-2 bg-destructive rounded-full border-2 border-background" />
             </Button>
 
+            {user?.clinicName && (
+              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#17a2b8]/10 rounded-full ml-1">
+                <Building2 className="h-4 w-4 text-[#17a2b8]" />
+                <span className="text-sm font-semibold text-[#17a2b8]">{user.clinicName}</span>
+              </div>
+            )}
+
             <div className="h-8 w-px bg-border/50 mx-0.5" />
 
             {/* Desktop User Menu - Modal */}
