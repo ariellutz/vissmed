@@ -2794,11 +2794,11 @@ function AttendanceTab({
                       <img 
                         src={doctor.avatar} 
                         alt={doctor.name} 
-                        className="h-6 w-6 rounded-full object-cover border border-purple-200"
+                        className="h-12 w-12 rounded-full object-cover border-2 border-purple-300 shadow-sm"
                       />
                     ) : (
-                      <div className="h-6 w-6 rounded-full bg-purple-100 flex items-center justify-center">
-                        <span className="text-xs font-medium text-purple-600">
+                      <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center border-2 border-purple-300 shadow-sm">
+                        <span className="text-base font-semibold text-purple-600">
                           {doctor.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                         </span>
                       </div>
