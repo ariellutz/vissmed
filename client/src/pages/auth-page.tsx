@@ -191,12 +191,9 @@ export default function AuthPage() {
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <button 
-                onClick={() => setMasterModalOpen(true)}
-                className="bg-background px-2 text-muted-foreground hover:text-[#17a2b8] transition-colors cursor-pointer"
-              >
+              <span className="bg-background px-2 text-muted-foreground">
                 Vissmed Health Tech
-              </button>
+              </span>
             </div>
           </div>
         </div>
