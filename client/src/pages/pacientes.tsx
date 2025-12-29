@@ -155,6 +155,12 @@ function formatRG(value: string): string {
   return `${cleaned.slice(0, 2)}.${cleaned.slice(2, 5)}.${cleaned.slice(5, 8)}-${cleaned.slice(8)}`;
 }
 
+function formatCEP(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 5) return digits;
+  return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+}
+
 export default function Pacientes() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -935,7 +941,7 @@ export default function Pacientes() {
                       <Label>CEP</Label>
                       <Input
                         value={formData.zipCode}
-                        onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, zipCode: formatCEP(e.target.value) })}
                         className="rounded-full"
                         placeholder="00000-000"
                       />
@@ -1402,7 +1408,7 @@ export default function Pacientes() {
                                 <Label>CEP</Label>
                                 <Input
                                   value={formData.zipCode}
-                                  onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
+                                  onChange={(e) => setFormData({ ...formData, zipCode: formatCEP(e.target.value) })}
                                   className="rounded-full"
                                   placeholder="00000-000"
                                 />
