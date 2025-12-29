@@ -340,10 +340,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
             {/* Profile Details Modal */}
             <Dialog open={profileModalOpen} onOpenChange={setProfileModalOpen}>
-                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden">
+                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
                     <div className="flex flex-col">
                         {/* Header with photo */}
-                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16 rounded-t-3xl">
+                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16">
                         </div>
                         
                         {/* Avatar overlapping header */}
@@ -665,9 +665,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     setConfirmPassword('');
                 }
             }}>
-                <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden">
+                <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
                     <div className="flex flex-col">
-                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 rounded-t-3xl">
+                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
                                     <Lock className="h-6 w-6 text-white" />
