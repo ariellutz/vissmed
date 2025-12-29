@@ -9,13 +9,13 @@ export async function seedDefaultUsers() {
   try {
     const masterPassword = await bcrypt.hash("456456", 10);
 
-    // Remove admin user that was created without a clinic (cleanup from previous seed)
+    // Remove ALL admin users that were created without a clinic (cleanup)
     const deleteResult = await pool.query(
-      "DELETE FROM users WHERE username = $1 AND role = $2 AND clinic_id IS NULL",
-      ["admin", "admin"]
+      "DELETE FROM users WHERE role = $1 AND clinic_id IS NULL",
+      ["admin"]
     );
     if (deleteResult.rowCount && deleteResult.rowCount > 0) {
-      console.log("Removed orphan admin user (no clinic)");
+      console.log(`Removed ${deleteResult.rowCount} orphan admin user(s) (no clinic)`);
     }
 
     const checkMaster = await pool.query(
