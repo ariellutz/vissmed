@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,6 +46,7 @@ interface ClinicStats {
 }
 
 export default function MasterDashboard() {
+  const { logout } = useAuth();
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [stats, setStats] = useState<ClinicStats>({ total: 0, active: 0, suspended: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -66,7 +68,9 @@ export default function MasterDashboard() {
   const fetchClinics = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch("/api/master/clinics");
+      const response = await fetch("/api/master/clinics", {
+        credentials: "include",
+      });
       if (response.ok) {
         const data = await response.json();
         setClinics(data);
@@ -91,10 +95,26 @@ export default function MasterDashboard() {
     setIsSubmitting(true);
 
     try {
+      const payload = {
+        clinic: {
+          name: formData.name,
+          cnpj: formData.cnpj,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          planTier: formData.plan,
+        },
+        admin: {
+          name: formData.adminName,
+          username: formData.adminUsername,
+          password: formData.adminPassword,
+        },
+      };
       const response = await fetch("/api/master/clinics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        credentials: "include",
+        body: JSON.stringify(payload),
       });
 
       if (response.ok) {
@@ -120,7 +140,7 @@ export default function MasterDashboard() {
   };
 
   const handleLogout = () => {
-    window.location.href = "/auth";
+    logout();
   };
 
   const getStatusBadge = (status: string) => {
