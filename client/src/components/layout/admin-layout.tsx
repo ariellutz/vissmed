@@ -98,7 +98,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <DialogTrigger asChild>
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
                             <Avatar className="h-full w-full">
-                                <AvatarImage src={userAvatar} />
+                                <AvatarImage src={userAvatar} className="object-cover" />
                                 <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
                                     {user?.name?.charAt(0) || "A"}
                                 </AvatarFallback>
@@ -111,7 +111,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                              <div className="p-8 pb-8 bg-slate-50 border-b border-border relative flex flex-col items-center justify-center">
                                 <div className="relative z-10 flex flex-col items-center text-center">
                                     <Avatar className="h-24 w-24 mb-4 shadow-md ring-4 ring-white">
-                                        <AvatarImage src={userAvatar} />
+                                        <AvatarImage src={userAvatar} className="object-cover" />
                                         <AvatarFallback className="bg-slate-200 text-slate-700 text-3xl font-bold">
                                             {user?.name?.charAt(0) || "A"}
                                         </AvatarFallback>
@@ -157,7 +157,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <SheetTrigger asChild>
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
                             <Avatar className="h-full w-full">
-                                <AvatarImage src={userAvatar} />
+                                <AvatarImage src={userAvatar} className="object-cover" />
                                 <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
                                     {user?.name?.charAt(0) || "A"}
                                 </AvatarFallback>
@@ -170,7 +170,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                              <div className="p-8 pb-8 bg-slate-50 border-b border-border relative">
                                 <div className="relative z-10 flex flex-col items-center text-center">
                                     <Avatar className="h-20 w-20 mb-3 shadow-md ring-2 ring-white">
-                                        <AvatarImage src={userAvatar} />
+                                        <AvatarImage src={userAvatar} className="object-cover" />
                                         <AvatarFallback className="bg-slate-200 text-slate-700 text-2xl font-bold">
                                             {user?.name?.charAt(0) || "A"}
                                         </AvatarFallback>
