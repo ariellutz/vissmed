@@ -560,11 +560,22 @@ export class DatabaseStorage implements IStorage {
     if (clinicId) {
       conditions.push(eq(waitlistNotifications.clinicId, clinicId));
     }
-    return await db
+    const results = await db
       .select()
       .from(waitlistNotifications)
       .where(and(...conditions))
       .orderBy(asc(waitlistNotifications.createdAt));
+    
+    // Filter out notifications with past dates/times
+    const now = new Date();
+    const today = now.toISOString().split('T')[0]; // YYYY-MM-DD
+    const currentTime = now.toTimeString().slice(0, 5); // HH:mm
+    
+    return results.filter(notification => {
+      if (notification.availableDate > today) return true; // Future date
+      if (notification.availableDate === today && notification.availableTime >= currentTime) return true; // Today, future time
+      return false; // Past date/time
+    });
   }
 
   async getNotification(id: string): Promise<WaitlistNotification | undefined> {
