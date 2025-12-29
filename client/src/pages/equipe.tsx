@@ -297,11 +297,7 @@ function TeamMemberCard({
                 className="w-16 h-16 rounded-full flex items-center justify-center"
                 style={{ backgroundColor: `${member.color || '#17a2b8'}20` }}
               >
-                {member.role === 'recepcao' ? (
-                  <Phone className="h-8 w-8" style={{ color: member.color || '#17a2b8' }} />
-                ) : (
-                  <Building2 className="h-8 w-8" style={{ color: member.color || '#17a2b8' }} />
-                )}
+                <Users className="h-8 w-8" style={{ color: member.color || '#17a2b8' }} />
               </div>
             </div>
             <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
