@@ -3908,6 +3908,14 @@ _Clínica Vissmed_`;
                                                        {apt.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                                                      </span>
                                                    </div>
+                                                   {apt.paymentStatus === 'paid' && apt.paymentAmount && (
+                                                     <div className="flex items-center gap-2">
+                                                       <span className="text-slate-400">Valor Pago:</span>
+                                                       <span className="text-green-600 font-medium">
+                                                         R$ {Number(apt.paymentAmount).toFixed(2).replace('.', ',')}
+                                                       </span>
+                                                     </div>
+                                                   )}
                                                    <div className="flex items-center gap-2">
                                                      <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-medium", status.bg, status.color)}>
                                                        {status.label}
