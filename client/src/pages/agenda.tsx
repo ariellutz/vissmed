@@ -3442,6 +3442,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
+                           {user?.role !== 'doctor' && (
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3461,6 +3462,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
+                           )}
                        </div>
                    </div>
 
@@ -3609,6 +3611,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
+                           {user?.role !== 'doctor' && (
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -3628,6 +3631,7 @@ _Clínica Vissmed_`;
                                </span>
                              )}
                            </Button>
+                           )}
                        </div>
                        <Button 
                          onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
