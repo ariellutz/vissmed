@@ -309,9 +309,9 @@ export function RadialHub() {
         {/* Desktop Hex Grid */}
         <div className="hidden md:flex relative flex-col items-center gap-2 scale-110 md:scale-125">
              
-             {user?.role === "doctor" ? (
+             {filteredModules.length <= 3 ? (
                <>
-                 {/* Doctor View - Single Row with 3 modules */}
+                 {/* Restricted View - Single Row (doctor, recepcao with 3 modules) */}
                  <div className="flex gap-4">
                     {filteredModules.map((module, index) => (
                       <HexagonButton 
@@ -328,23 +328,26 @@ export function RadialHub() {
                </>
              ) : (
                <>
+                 {/* Full Access View - Hexagonal Grid (gerente, admin, master) */}
                  {/* Row 1 */}
                  <div className="flex gap-4 mb-[-2rem]">
-                    <HexagonButton module={hexModules[0]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={0} />
-                    <HexagonButton module={hexModules[1]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={1} />
+                    {filteredModules.slice(0, 2).map((module, index) => (
+                      <HexagonButton key={module.id} module={module} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={index} />
+                    ))}
                  </div>
 
                  {/* Row 2 */}
                  <div className="flex gap-4 mb-[-2rem]">
-                    <HexagonButton module={hexModules[2]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={2} />
-                    <HexagonButton module={hexModules[3]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isCenter isDispersing={isDispersing} disperseIndex={3} />
-                    <HexagonButton module={hexModules[4]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={4} />
+                    {filteredModules.slice(2, 5).map((module, index) => (
+                      <HexagonButton key={module.id} module={module} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isCenter={index === 1} isDispersing={isDispersing} disperseIndex={index + 2} />
+                    ))}
                  </div>
 
                  {/* Row 3 */}
                  <div className="flex gap-4">
-                    <HexagonButton module={hexModules[5]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={5} />
-                    <HexagonButton module={hexModules[6]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={6} />
+                    {filteredModules.slice(5, 7).map((module, index) => (
+                      <HexagonButton key={module.id} module={module} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={index + 5} />
+                    ))}
                  </div>
                </>
              )}
