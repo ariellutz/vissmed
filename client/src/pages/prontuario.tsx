@@ -3751,7 +3751,7 @@ function AttendanceTab({
                 </div>
               )}
               {validatedMedicationName && validatedMedicationName !== newMedicationData.name && (
-                <div className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center gap-2 p-2">
                   <Sparkles className="h-4 w-4 text-green-600" />
                   <span className="text-sm text-green-700">
                     Sugestão da IA: <strong>{validatedMedicationName}</strong>
