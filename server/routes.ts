@@ -314,6 +314,12 @@ export async function registerRoutes(
       }
       if (clinicName !== undefined) {
         updateData.clinicName = clinicName.trim();
+        
+        // Also update the clinic name in the clinics table
+        const user = await storage.getUser(userId);
+        if (user?.clinicId) {
+          await storage.updateClinic(user.clinicId, { name: clinicName.trim() });
+        }
       }
 
       const updatedUser = await storage.updateUser(userId, updateData);
