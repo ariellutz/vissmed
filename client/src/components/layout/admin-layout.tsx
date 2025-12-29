@@ -452,9 +452,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     setAdminClinicName('');
                 }
             }}>
-                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-y-auto">
-                    <div className="flex flex-col">
-                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 rounded-t-3xl">
+                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden">
+                    <div className="flex flex-col h-full max-h-[90vh]">
+                        <div className="shrink-0 relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 rounded-t-3xl">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
                                     <UserIcon className="h-6 w-6 text-white" />
@@ -466,7 +466,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             </div>
                         </div>
 
-                        <div className="p-6 space-y-5">
+                        <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
                             <div className="flex flex-col items-center gap-3">
                                 <div className="relative">
                                     <Avatar className="h-24 w-24 ring-4 ring-slate-100">
@@ -569,7 +569,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             </div>
                         </div>
 
-                        <DialogFooter className="flex gap-3 sm:flex-row p-6 pt-0">
+                        <DialogFooter className="shrink-0 flex gap-3 sm:flex-row p-6 border-t bg-white">
                             <Button
                                 variant="outline"
                                 className="flex-1 rounded-full"
