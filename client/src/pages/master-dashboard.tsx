@@ -574,9 +574,9 @@ export default function MasterDashboard() {
                         <SelectValue placeholder="Selecione o plano" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="basic" data-testid="select-item-basic">Básico - R$ 59,90/mês</SelectItem>
-                        <SelectItem value="premium" data-testid="select-item-premium">Premium - R$ 89,90/mês</SelectItem>
-                        <SelectItem value="enterprise" data-testid="select-item-enterprise">Enterprise - R$ 150,00/mês</SelectItem>
+                        <SelectItem value="basic" data-testid="select-item-basic">Básico</SelectItem>
+                        <SelectItem value="premium" data-testid="select-item-premium">Premium</SelectItem>
+                        <SelectItem value="enterprise" data-testid="select-item-enterprise">Enterprise</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -770,9 +770,9 @@ export default function MasterDashboard() {
                           <SelectValue placeholder="Selecione o plano" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="basic">Básico - R$ 59,90/mês</SelectItem>
-                          <SelectItem value="premium">Premium - R$ 89,90/mês</SelectItem>
-                          <SelectItem value="enterprise">Enterprise - R$ 150,00/mês</SelectItem>
+                          <SelectItem value="basic">Básico</SelectItem>
+                          <SelectItem value="premium">Premium</SelectItem>
+                          <SelectItem value="enterprise">Enterprise</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
