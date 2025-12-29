@@ -386,7 +386,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                               {notification.patientName}
                             </p>
                             <p className="text-xs text-slate-500">
-                              {notification.doctorName}
+                              {notification.doctorName} {notification.specialty && `• ${notification.specialty}`}
                             </p>
                             <p className="text-xs text-[#17a2b8] font-medium mt-1">
                               {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
