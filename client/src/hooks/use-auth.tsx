@@ -5,8 +5,9 @@ import { useToast } from "@/hooks/use-toast";
 type User = {
   id: string;
   username: string;
-  role: "admin" | "user" | "master";
+  role: "admin" | "user" | "master" | "doctor";
   name: string;
+  teamMemberId?: string;
 };
 
 type AuthContextType = {

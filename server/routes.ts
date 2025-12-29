@@ -19,17 +19,44 @@ export async function registerRoutes(
       if (!username || !password) {
         return res.status(400).json({ error: "Usuário e senha são obrigatórios" });
       }
+      
+      // First try to find user in users table
       const user = await storage.getUserByUsername(username);
-      if (!user) {
-        return res.status(401).json({ error: "Usuário ou senha incorretos" });
+      if (user) {
+        const validPassword = await bcrypt.compare(password, user.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Usuário ou senha incorretos" });
+        }
+        req.session.userId = user.id;
+        req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
+        return res.json({ id: user.id, username: user.username, name: user.name, role: user.role });
       }
-      const validPassword = await bcrypt.compare(password, user.password);
-      if (!validPassword) {
-        return res.status(401).json({ error: "Usuário ou senha incorretos" });
+      
+      // If not found in users, check teamMembers table for doctor login
+      const teamMember = await storage.getTeamMemberByUsername(username);
+      if (teamMember && teamMember.hasLogin && teamMember.password) {
+        const validPassword = await bcrypt.compare(password, teamMember.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Usuário ou senha incorretos" });
+        }
+        req.session.userId = teamMember.id;
+        req.session.user = { 
+          id: teamMember.id, 
+          username: teamMember.username!, 
+          name: teamMember.name, 
+          role: 'doctor',
+          teamMemberId: teamMember.id
+        };
+        return res.json({ 
+          id: teamMember.id, 
+          username: teamMember.username, 
+          name: teamMember.name, 
+          role: 'doctor',
+          teamMemberId: teamMember.id
+        });
       }
-      req.session.userId = user.id;
-      req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
-      res.json({ id: user.id, username: user.username, name: user.name, role: user.role });
+      
+      return res.status(401).json({ error: "Usuário ou senha incorretos" });
     } catch (error) {
       console.error("Error during login:", error);
       res.status(500).json({ error: "Erro ao fazer login" });
@@ -228,6 +255,12 @@ export async function registerRoutes(
   app.post("/api/team", async (req, res) => {
     try {
       const validatedData = insertTeamMemberSchema.parse(req.body);
+      
+      // Hash password if hasLogin is true and password is provided
+      if (validatedData.hasLogin && validatedData.password) {
+        validatedData.password = await bcrypt.hash(validatedData.password, 10);
+      }
+      
       const member = await storage.createTeamMember(validatedData);
       emitUpdate('team:created');
       res.status(201).json(member);
@@ -245,6 +278,18 @@ export async function registerRoutes(
     try {
       const partialSchema = insertTeamMemberSchema.partial();
       const validatedData = partialSchema.parse(req.body);
+      
+      // Hash password if provided
+      if (validatedData.password) {
+        validatedData.password = await bcrypt.hash(validatedData.password, 10);
+      }
+      
+      // If hasLogin is false, clear username and password
+      if (validatedData.hasLogin === false) {
+        validatedData.username = null;
+        validatedData.password = null;
+      }
+      
       const member = await storage.updateTeamMember(req.params.id, validatedData);
       if (!member) {
         return res.status(404).json({ error: "Team member not found" });

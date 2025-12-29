@@ -67,6 +67,9 @@ export const teamMembers = pgTable("team_members", {
   workHoursStart: text("work_hours_start").default('08:00'),
   workHoursEnd: text("work_hours_end").default('18:00'),
   notes: text("notes"),
+  username: text("username"), // Login username for doctor access
+  password: text("password"), // Hashed password for doctor login
+  hasLogin: boolean("has_login").default(false), // Whether this team member can login
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

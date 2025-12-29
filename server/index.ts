@@ -74,6 +74,7 @@ declare module "express-session" {
       username: string;
       name: string;
       role: string;
+      teamMemberId?: string;
     };
   }
 }

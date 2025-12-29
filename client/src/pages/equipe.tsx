@@ -117,6 +117,10 @@ interface TeamMemberFormData {
   workHoursEnd: string;
   notes: string;
   avatar: string;
+  username: string;
+  password: string;
+  confirmPassword: string;
+  hasLogin: boolean;
 }
 
 const initialFormData: TeamMemberFormData = {
@@ -135,6 +139,10 @@ const initialFormData: TeamMemberFormData = {
   workHoursEnd: "18:00",
   notes: "",
   avatar: "",
+  username: "",
+  password: "",
+  confirmPassword: "",
+  hasLogin: false,
 };
 
 function TeamMemberCard({ 
@@ -367,6 +375,10 @@ function TeamMemberDialog({
       workHoursEnd: m.workHoursEnd || "18:00",
       notes: m.notes || "",
       avatar: m.avatar || "",
+      username: m.username || "",
+      password: "",
+      confirmPassword: "",
+      hasLogin: m.hasLogin || false,
     };
   };
 
@@ -566,9 +578,10 @@ function TeamMemberDialog({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
+    
+    const data: Partial<InsertTeamMember> = {
       name: formData.name,
       email: formData.email || null,
       phone: formData.phone || null,
@@ -584,7 +597,12 @@ function TeamMemberDialog({
       workHoursEnd: formData.workHoursEnd,
       notes: formData.notes || null,
       avatar: formData.avatar || null,
-    });
+      hasLogin: formData.hasLogin,
+      username: formData.hasLogin ? formData.username || null : null,
+      password: formData.hasLogin && formData.password ? formData.password : undefined,
+    };
+    
+    onSave(data);
   };
 
   const handleSpecialtyClick = (spec: string) => {
@@ -1095,6 +1113,79 @@ function TeamMemberDialog({
                 />
               </div>
 
+              <div className="border-t border-slate-300 pt-5">
+                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <UserCircle className="h-4 w-4 text-[#17a2b8]" />
+                  Acesso ao Sistema
+                </h3>
+
+                <div className="flex items-center justify-between bg-slate-50 rounded-2xl p-4 mb-4">
+                  <div>
+                    <div className="font-medium text-slate-900">Permitir acesso ao sistema</div>
+                    <div className="text-xs text-slate-500">O profissional poderá fazer login no sistema</div>
+                  </div>
+                  <Switch
+                    checked={formData.hasLogin}
+                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, hasLogin: checked }))}
+                    data-testid="switch-has-login"
+                  />
+                </div>
+
+                {formData.hasLogin && (
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="username" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        Nome de Usuário *
+                      </Label>
+                      <Input
+                        id="username"
+                        value={formData.username}
+                        onChange={(e) => setFormData(prev => ({ ...prev, username: e.target.value }))}
+                        placeholder="usuario.medico"
+                        className="h-11 rounded-full border-slate-200"
+                        required={formData.hasLogin}
+                        data-testid="input-username"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="password" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        Senha {!member ? '*' : ''}
+                      </Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        value={formData.password}
+                        onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                        placeholder={member ? "Deixe em branco para manter a senha atual" : "Digite a senha"}
+                        className="h-11 rounded-full border-slate-200"
+                        required={formData.hasLogin && !member}
+                        data-testid="input-password"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="confirmPassword" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        Confirmar Senha {!member ? '*' : ''}
+                      </Label>
+                      <Input
+                        id="confirmPassword"
+                        type="password"
+                        value={formData.confirmPassword}
+                        onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                        placeholder="Confirme a senha"
+                        className="h-11 rounded-full border-slate-200"
+                        required={formData.hasLogin && !member}
+                        data-testid="input-confirm-password"
+                      />
+                      {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                        <p className="text-red-500 text-xs mt-1">As senhas não coincidem</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="flex items-center justify-between bg-slate-50 rounded-2xl p-4">
                 <div>
                   <div className="font-medium text-slate-900">Profissional ativo</div>
@@ -1118,7 +1209,14 @@ function TeamMemberDialog({
             <Button 
               type="submit" 
               className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
-              disabled={isPending || !formData.name || formData.specialties.length === 0}
+              disabled={
+                isPending || 
+                !formData.name || 
+                formData.specialties.length === 0 ||
+                (formData.hasLogin && !formData.username) ||
+                (formData.hasLogin && !member && !formData.password) ||
+                (formData.hasLogin && !!formData.password && formData.password !== formData.confirmPassword)
+              }
               data-testid="button-save-member"
             >
               {isPending ? 'Salvando...' : (member ? 'Salvar Alterações' : 'Cadastrar')}

@@ -74,6 +74,7 @@ export interface IStorage {
   // Team member methods
   getTeamMembers(activeOnly?: boolean): Promise<TeamMember[]>;
   getTeamMember(id: string): Promise<TeamMember | undefined>;
+  getTeamMemberByUsername(username: string): Promise<TeamMember | undefined>;
   createTeamMember(member: InsertTeamMember): Promise<TeamMember>;
   updateTeamMember(id: string, member: Partial<InsertTeamMember>): Promise<TeamMember | undefined>;
   deleteTeamMember(id: string): Promise<boolean>;
@@ -356,6 +357,11 @@ export class DatabaseStorage implements IStorage {
 
   async getTeamMember(id: string): Promise<TeamMember | undefined> {
     const result = await db.select().from(teamMembers).where(eq(teamMembers.id, id));
+    return result[0];
+  }
+
+  async getTeamMemberByUsername(username: string): Promise<TeamMember | undefined> {
+    const result = await db.select().from(teamMembers).where(eq(teamMembers.username, username));
     return result[0];
   }
 
