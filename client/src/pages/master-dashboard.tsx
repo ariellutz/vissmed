@@ -439,12 +439,12 @@ export default function MasterDashboard() {
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="flex gap-3 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-full"
+                className="flex-1 rounded-full"
                 data-testid="button-cancel"
               >
                 Cancelar
@@ -452,7 +452,7 @@ export default function MasterDashboard() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-full"
+                className="flex-1 rounded-full"
                 data-testid="button-submit-clinic"
               >
                 {isSubmitting ? "Criando..." : "Criar Clínica"}
