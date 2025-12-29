@@ -995,7 +995,7 @@ export default function MasterDashboard() {
                   </div>
                 </div>
 
-                <div className="p-4">
+                <div className="p-4 border-t border-slate-200">
                   <h3 className="text-sm font-semibold text-teal-700 mb-2">Acesso à Clínica</h3>
                   <p className="text-xs text-slate-500 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
                   <Button
@@ -1010,7 +1010,7 @@ export default function MasterDashboard() {
                   </Button>
                 </div>
 
-                <div className="p-4">
+                <div className="p-4 border-t border-slate-200">
                   <h3 className="text-sm font-semibold text-amber-700 mb-3">Alterar Senha do Administrador</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
@@ -1049,7 +1049,7 @@ export default function MasterDashboard() {
                   </Button>
                 </div>
 
-                <div className="p-4">
+                <div className="p-4 border-t border-slate-200">
                   <h3 className="text-sm font-semibold text-red-700 mb-2">Zona de Perigo</h3>
                   <p className="text-xs text-slate-500 mb-3">Esta ação não pode ser desfeita. Todos os dados da clínica serão excluídos permanentemente.</p>
                   <Button
