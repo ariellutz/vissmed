@@ -2582,11 +2582,11 @@ function AttendanceTab({
   return (
     <>
       <div className="space-y-6 pb-4">
-        <div className="flex items-center gap-3 pb-4 border-b">
+        <div className="flex items-center justify-between pb-4 border-b">
           {isCompleted ? (
             <span className="text-sm font-medium text-emerald-600">Finalizado</span>
           ) : isInProgress ? (
-            <div className="flex items-center gap-2">
+            <>
               <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
               {attendanceTimer > 0 && (
                 <span className="font-mono text-lg font-bold bg-slate-100 px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center gap-2">
@@ -2594,7 +2594,7 @@ function AttendanceTab({
                   {formatAttendanceTime(attendanceTimer)}
                 </span>
               )}
-            </div>
+            </>
           ) : (
             <span className="text-sm font-medium text-slate-500">Aguardando</span>
           )}
