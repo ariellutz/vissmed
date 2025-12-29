@@ -2405,10 +2405,17 @@ function AttendanceTab({
   const handleApplyToForm = async () => {
     if (!aiResults) return;
     
+    const currentPrescriptions = formData.prescriptions || '';
+    const suggestedPrescriptions = aiResults.suggestedPrescriptions || '';
+    const combinedPrescriptions = currentPrescriptions 
+      ? (suggestedPrescriptions ? `${currentPrescriptions}\n${suggestedPrescriptions}` : currentPrescriptions)
+      : suggestedPrescriptions;
+    
     const newData: Partial<AttendanceFormData> = {
       mainComplaint: aiResults.mainComplaint || formData.mainComplaint,
       diagnosis: aiResults.suggestedDiagnosis || formData.diagnosis,
       treatmentPlan: aiResults.suggestedTreatment || formData.treatmentPlan,
+      prescriptions: combinedPrescriptions || formData.prescriptions,
     };
     
     if (onApplyAISuggestions) {
@@ -3709,6 +3716,16 @@ function AttendanceTab({
                       <div className="space-y-1">
                         <Label className="text-xs font-semibold text-slate-600">Tratamento Sugerido</Label>
                         <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.suggestedTreatment}</p>
+                      </div>
+                    )}
+                    
+                    {aiResults.suggestedPrescriptions && (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+                          <Pill className="h-3 w-3" />
+                          Prescrição Sugerida
+                        </Label>
+                        <p className="text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap">{aiResults.suggestedPrescriptions}</p>
                       </div>
                     )}
                   </CardContent>

@@ -1403,7 +1403,8 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "main_complaint": "A queixa principal do paciente",
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
-  "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados"
+  "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
+  "suggested_prescriptions": "Com base no diagnóstico sugerido, liste medicamentos que podem ser considerados para prescrição. Para cada medicamento, inclua: nome comercial ou genérico, concentração sugerida, posologia (dose e frequência), e duração do tratamento. Formato: '- Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Se não houver indicação clara para medicamentos, retorne string vazia."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
@@ -1440,6 +1441,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         symptoms: analysisData.symptoms || null,
         suggestedDiagnosis: analysisData.suggested_diagnosis || null,
         suggestedTreatment: analysisData.suggested_treatment || null,
+        suggestedPrescriptions: analysisData.suggested_prescriptions || null,
         status: 'completed',
       });
 
@@ -1511,7 +1513,8 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "main_complaint": "A queixa principal do paciente",
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
-  "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados"
+  "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
+  "suggested_prescriptions": "Com base no diagnóstico sugerido, liste medicamentos que podem ser considerados para prescrição. Para cada medicamento, inclua: nome comercial ou genérico, concentração sugerida, posologia (dose e frequência), e duração do tratamento. Formato: '- Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Se não houver indicação clara para medicamentos, retorne string vazia."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
@@ -1544,6 +1547,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         symptoms: analysisData.symptoms || null,
         suggestedDiagnosis: analysisData.suggested_diagnosis || null,
         suggestedTreatment: analysisData.suggested_treatment || null,
+        suggestedPrescriptions: analysisData.suggested_prescriptions || null,
         status: 'completed',
       });
 
