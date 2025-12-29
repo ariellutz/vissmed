@@ -204,7 +204,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     variant="ghost" 
                                     className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
                                     onClick={() => setProfileModalOpen(true)}
-                                    disabled={user?.role !== 'doctor'}
+                                    disabled={!['doctor', 'recepcao', 'gerente'].includes(user?.role || '')}
                                 >
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
@@ -260,7 +260,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                         <div className="p-6 pt-4 text-center">
                             <h2 className="text-xl font-bold text-slate-900 mb-1">{teamMember?.name || user?.name}</h2>
                             <p className="text-[#17a2b8] font-medium text-sm mb-4">
-                                {teamMember?.specialties?.join(', ') || 'Médico'}
+                                {teamMember?.specialties?.length 
+                                  ? teamMember.specialties.join(', ') 
+                                  : teamMember?.role === 'recepcao' 
+                                    ? 'Recepção' 
+                                    : teamMember?.role === 'gerente' 
+                                      ? 'Gerente' 
+                                      : 'Médico'}
                             </p>
 
                             {/* Contact Info */}
@@ -371,7 +377,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     variant="ghost" 
                                     className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
                                     onClick={() => setProfileModalOpen(true)}
-                                    disabled={user?.role !== 'doctor'}
+                                    disabled={!['doctor', 'recepcao', 'gerente'].includes(user?.role || '')}
                                 >
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
