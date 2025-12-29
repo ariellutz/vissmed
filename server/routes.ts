@@ -29,7 +29,14 @@ export async function registerRoutes(
         }
         req.session.userId = user.id;
         req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
-        return res.json({ id: user.id, username: user.username, name: user.name, role: user.role });
+        return res.json({ 
+          id: user.id, 
+          username: user.username, 
+          name: user.name, 
+          role: user.role,
+          avatar: user.avatar || undefined,
+          clinicName: user.clinicName || undefined
+        });
       }
       
       // If not found in users, check teamMembers table for staff login
