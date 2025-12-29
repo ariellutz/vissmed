@@ -9,12 +9,20 @@ import {
   Bell,
   Search,
   ArrowLeft,
+  Mail,
+  Phone,
+  Briefcase,
+  Calendar,
+  Clock,
+  X,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Sheet,
@@ -36,6 +44,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout } = useAuth();
   const isMobile = useIsMobile();
   const [location, setLocation] = useLocation();
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   // Fetch team members to get doctor's avatar
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
@@ -48,14 +57,25 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     enabled: user?.role === 'doctor' && !!user?.teamMemberId,
   });
 
-  // Get user's avatar (from teamMember if doctor)
-  const userAvatar = useMemo(() => {
+  // Get user's avatar and full data (from teamMember if doctor)
+  const doctorMember = useMemo(() => {
     if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0) {
-      const doctorMember = teamMembers.find(m => m.id === user.teamMemberId);
-      return doctorMember?.avatar || '';
+      return teamMembers.find(m => m.id === user.teamMemberId) || null;
     }
-    return '';
+    return null;
   }, [user, teamMembers]);
+
+  const userAvatar = doctorMember?.avatar || '';
+
+  const WEEKDAY_LABELS: Record<string, string> = {
+    'monday': 'Segunda',
+    'tuesday': 'Terça',
+    'wednesday': 'Quarta',
+    'thursday': 'Quinta',
+    'friday': 'Sexta',
+    'saturday': 'Sábado',
+    'sunday': 'Domingo',
+  };
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden flex flex-col">
@@ -125,7 +145,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                              {/* Menu Items */}
                              <div className="flex-1 px-6 py-6 flex flex-col gap-2">
-                                <Button variant="ghost" className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors">
+                                <Button 
+                                    variant="ghost" 
+                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                    onClick={() => setProfileModalOpen(true)}
+                                    disabled={user?.role !== 'doctor'}
+                                >
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
                                 </Button>
@@ -150,6 +175,100 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     </DialogContent>
                 </Dialog>
             )}
+
+            {/* Profile Details Modal */}
+            <Dialog open={profileModalOpen} onOpenChange={setProfileModalOpen}>
+                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden">
+                    <div className="flex flex-col">
+                        {/* Header with photo */}
+                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16 rounded-t-3xl">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full"
+                                onClick={() => setProfileModalOpen(false)}
+                            >
+                                <X className="h-5 w-5" />
+                            </Button>
+                        </div>
+                        
+                        {/* Avatar overlapping header */}
+                        <div className="relative -mt-12 flex justify-center">
+                            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg bg-white">
+                                {doctorMember?.avatar ? (
+                                    <img src={doctorMember.avatar} alt={doctorMember.name} className="w-full h-full object-cover" />
+                                ) : (
+                                    <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-600 text-2xl font-bold">
+                                        {doctorMember?.name?.split(' ').slice(0, 2).map(n => n[0]).join('') || user?.name?.charAt(0)}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Profile Info */}
+                        <div className="p-6 pt-4 text-center">
+                            <h2 className="text-xl font-bold text-slate-900 mb-1">{doctorMember?.name || user?.name}</h2>
+                            <p className="text-[#17a2b8] font-medium text-sm mb-4">
+                                {doctorMember?.specialties?.join(', ') || 'Médico'}
+                            </p>
+
+                            {/* Contact Info */}
+                            <div className="space-y-3 text-left bg-slate-50 rounded-xl p-4 mb-4">
+                                {doctorMember?.email && (
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
+                                            <Mail className="h-4 w-4 text-[#17a2b8]" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-slate-500">E-mail</p>
+                                            <p className="text-sm text-slate-900">{doctorMember.email}</p>
+                                        </div>
+                                    </div>
+                                )}
+                                {doctorMember?.phone && (
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
+                                            <Phone className="h-4 w-4 text-[#17a2b8]" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-slate-500">Telefone</p>
+                                            <p className="text-sm text-slate-900">{doctorMember.phone}</p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Work Schedule */}
+                            {doctorMember?.workDays && doctorMember.workDays.length > 0 && (
+                                <div className="text-left bg-slate-50 rounded-xl p-4 mb-4">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                                        <span className="text-sm font-medium text-slate-700">Dias de Atendimento</span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {doctorMember.workDays.map(day => (
+                                            <span key={day} className="px-3 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium">
+                                                {WEEKDAY_LABELS[day] || day}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="p-6 pt-0">
+                            <Button
+                                variant="outline"
+                                className="w-full rounded-full"
+                                onClick={() => setProfileModalOpen(false)}
+                            >
+                                Fechar
+                            </Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {/* Mobile User Menu - Full Side Sheet */}
             {isMobile && (
@@ -184,7 +303,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                              {/* Menu Items */}
                              <div className="flex-1 px-4 py-6 flex flex-col gap-2">
-                                <Button variant="ghost" className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors">
+                                <Button 
+                                    variant="ghost" 
+                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                    onClick={() => setProfileModalOpen(true)}
+                                    disabled={user?.role !== 'doctor'}
+                                >
                                     <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                     Perfil
                                 </Button>
