@@ -31,6 +31,8 @@ import {
   type RecordingCredits,
   type Medication,
   type InsertMedication,
+  type Clinic,
+  type InsertClinic,
   users,
   appointments,
   teamMembers,
@@ -45,7 +47,8 @@ import {
   consultationRecordings,
   doctorBreaks,
   recordingCredits,
-  medications
+  medications,
+  clinics
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -240,6 +243,14 @@ export interface IStorage {
       exam: number;
     };
   }>;
+
+  // Clinic methods (Master Admin)
+  getClinics(): Promise<Clinic[]>;
+  getClinic(id: string): Promise<Clinic | undefined>;
+  createClinic(clinic: InsertClinic): Promise<Clinic>;
+  updateClinic(id: string, data: Partial<InsertClinic>): Promise<Clinic | undefined>;
+  deleteClinic(id: string): Promise<boolean>;
+  getClinicAdmins(clinicId: string): Promise<User[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1466,6 +1477,42 @@ export class DatabaseStorage implements IStorage {
       .update(medications)
       .set({ usageCount: sql`${medications.usageCount} + 1` })
       .where(eq(medications.id, id));
+  }
+
+  // Clinic methods (Master Admin)
+  async getClinics(): Promise<Clinic[]> {
+    return await db.select().from(clinics).orderBy(desc(clinics.createdAt));
+  }
+
+  async getClinic(id: string): Promise<Clinic | undefined> {
+    const result = await db.select().from(clinics).where(eq(clinics.id, id));
+    return result[0];
+  }
+
+  async createClinic(insertClinic: InsertClinic): Promise<Clinic> {
+    const result = await db.insert(clinics).values(insertClinic).returning();
+    return result[0];
+  }
+
+  async updateClinic(id: string, updateData: Partial<InsertClinic>): Promise<Clinic | undefined> {
+    const result = await db
+      .update(clinics)
+      .set(updateData)
+      .where(eq(clinics.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteClinic(id: string): Promise<boolean> {
+    const result = await db.delete(clinics).where(eq(clinics.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getClinicAdmins(clinicId: string): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(and(eq(users.clinicId, clinicId), eq(users.role, 'admin')));
   }
 }
 

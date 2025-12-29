@@ -37,12 +37,17 @@ import PacientesPage from "@/pages/pacientes";
 import ProntuarioPage from "@/pages/prontuario";
 import FinanceiroPage from "@/pages/financeiro";
 import DashboardStatsPage from "@/pages/dashboard";
+import MasterDashboard from "@/pages/master-dashboard";
 
 function Router() {
   const { user } = useAuth();
 
   return (
     <Switch>
+      <Route path="/master/dashboard">
+        <MasterDashboard />
+      </Route>
+
       <Route path="/auth">
         {user ? <Redirect to="/dashboard" /> : <AuthPage />}
       </Route>
