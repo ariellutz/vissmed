@@ -96,7 +96,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     </Avatar>
                                     <h2 className="text-xl font-bold text-slate-900 mb-1">{user?.name}</h2>
                                     <p className="text-slate-500 font-medium text-xs tracking-wide uppercase">
-                                        {user?.role === 'admin' ? 'Administrador' : 'Usuário'}
+                                        {user?.role === 'admin' ? 'Administrador' : user?.role === 'doctor' ? 'Médico' : 'Usuário'}
                                     </p>
                                 </div>
                              </div>
@@ -155,7 +155,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     </Avatar>
                                     <h2 className="text-lg font-bold text-slate-900 mb-0.5">{user?.name}</h2>
                                     <p className="text-slate-500 font-medium text-[10px] tracking-wide uppercase">
-                                        {user?.role === 'admin' ? 'Administrador' : 'Usuário'}
+                                        {user?.role === 'admin' ? 'Administrador' : user?.role === 'doctor' ? 'Médico' : 'Usuário'}
                                     </p>
                                 </div>
                              </div>

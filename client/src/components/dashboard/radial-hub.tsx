@@ -33,6 +33,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { WaitlistNotification } from "@shared/schema";
 import radialHubBg from "@assets/417214515_fb463481-61a6-4dde-9787-66a180fa208c_1766767495595.jpg";
+import { useAuth } from "@/hooks/use-auth";
 
 // Hexagonal Grid Concept based on image
 const hexModules = [
@@ -118,6 +119,12 @@ export function RadialHub() {
   const [isDispersing, setIsDispersing] = useState(false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  const doctorAllowedModules = ["agenda", "prontuario", "pacientes"];
+  const filteredModules = user?.role === "doctor" 
+    ? hexModules.filter(m => doctorAllowedModules.includes(m.id))
+    : hexModules;
 
   const { data: notifications = [] } = useQuery<WaitlistNotification[]>({
     queryKey: ['waitlist-notifications'],
@@ -287,24 +294,45 @@ export function RadialHub() {
         {/* Desktop Hex Grid */}
         <div className="hidden md:flex relative flex-col items-center gap-2 scale-110 md:scale-125">
              
-             {/* Row 1 */}
-             <div className="flex gap-4 mb-[-2rem]">
-                <HexagonButton module={hexModules[0]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={0} />
-                <HexagonButton module={hexModules[1]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={1} />
-             </div>
+             {user?.role === "doctor" ? (
+               <>
+                 {/* Doctor View - Single Row with 3 modules */}
+                 <div className="flex gap-4">
+                    {filteredModules.map((module, index) => (
+                      <HexagonButton 
+                        key={module.id} 
+                        module={module} 
+                        active={activeModule} 
+                        setActive={setActiveModule} 
+                        onClick={handleNavigate} 
+                        isDispersing={isDispersing} 
+                        disperseIndex={index} 
+                      />
+                    ))}
+                 </div>
+               </>
+             ) : (
+               <>
+                 {/* Row 1 */}
+                 <div className="flex gap-4 mb-[-2rem]">
+                    <HexagonButton module={hexModules[0]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={0} />
+                    <HexagonButton module={hexModules[1]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={1} />
+                 </div>
 
-             {/* Row 2 */}
-             <div className="flex gap-4 mb-[-2rem]">
-                <HexagonButton module={hexModules[2]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={2} />
-                <HexagonButton module={hexModules[3]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isCenter isDispersing={isDispersing} disperseIndex={3} />
-                <HexagonButton module={hexModules[4]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={4} />
-             </div>
+                 {/* Row 2 */}
+                 <div className="flex gap-4 mb-[-2rem]">
+                    <HexagonButton module={hexModules[2]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={2} />
+                    <HexagonButton module={hexModules[3]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isCenter isDispersing={isDispersing} disperseIndex={3} />
+                    <HexagonButton module={hexModules[4]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={4} />
+                 </div>
 
-             {/* Row 3 */}
-             <div className="flex gap-4">
-                <HexagonButton module={hexModules[5]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={5} />
-                <HexagonButton module={hexModules[6]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={6} />
-             </div>
+                 {/* Row 3 */}
+                 <div className="flex gap-4">
+                    <HexagonButton module={hexModules[5]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={5} />
+                    <HexagonButton module={hexModules[6]} active={activeModule} setActive={setActiveModule} onClick={handleNavigate} isDispersing={isDispersing} disperseIndex={6} />
+                 </div>
+               </>
+             )}
 
         </div>
 
@@ -324,7 +352,7 @@ export function RadialHub() {
              </div>
 
              {/* Fixed Bottom Menu Carousel */}
-             <MobileMenuCarousel modules={hexModules} onNavigate={handleNavigate} />
+             <MobileMenuCarousel modules={filteredModules} onNavigate={handleNavigate} />
         </div>
 
 
@@ -351,12 +379,14 @@ function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModule
 
     return (
         <div className="pointer-events-auto bg-cyan-950/90 backdrop-blur-xl border-t border-cyan-500/30 pb-6 pt-4 px-2 flex items-center gap-2">
-            <button 
-                onClick={prevPage}
-                className="p-2 text-white active:scale-95 transition-transform"
-            >
-                <ChevronLeft className="w-6 h-6" />
-            </button>
+            {totalPages > 1 && (
+              <button 
+                  onClick={prevPage}
+                  className="p-2 text-white active:scale-95 transition-transform"
+              >
+                  <ChevronLeft className="w-6 h-6" />
+              </button>
+            )}
 
             <div className="flex-1 flex justify-center gap-3 px-2 overflow-hidden">
                 <AnimatePresence mode="wait">
@@ -375,12 +405,14 @@ function MobileMenuCarousel({ modules, onNavigate }: { modules: typeof hexModule
                 </AnimatePresence>
             </div>
 
-            <button 
-                onClick={nextPage}
-                className="p-2 text-white active:scale-95 transition-transform"
-            >
-                <ChevronRight className="w-6 h-6" />
-            </button>
+            {totalPages > 1 && (
+              <button 
+                  onClick={nextPage}
+                  className="p-2 text-white active:scale-95 transition-transform"
+              >
+                  <ChevronRight className="w-6 h-6" />
+              </button>
+            )}
         </div>
     );
 }
