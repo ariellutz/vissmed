@@ -215,9 +215,14 @@ function AppointmentCard({
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative grid grid-cols-[55px_100px_minmax(0,1fr)_75px_100px_70px_50px_130px] items-center gap-3 px-3 py-2 rounded-lg transition-all hover:shadow-md bg-white cursor-pointer overflow-hidden border border-slate-100",
-          status.bg,
-          appointment.status === 'in-progress' && "cosmic-glow-effect"
+          "group relative grid grid-cols-[55px_100px_minmax(0,1fr)_75px_100px_70px_50px_130px] items-center gap-3 px-3 py-2 rounded-lg transition-all hover:shadow-md cursor-pointer overflow-hidden border border-slate-100",
+          appointment.status === 'scheduled' && "bg-blue-100",
+          appointment.status === 'confirmed' && "bg-purple-100",
+          appointment.status === 'checkin' && "bg-green-100",
+          appointment.status === 'in-progress' && "bg-amber-100 cosmic-glow-effect",
+          appointment.status === 'completed' && "bg-slate-200",
+          appointment.status === 'cancelled' && "bg-red-100",
+          appointment.status === 'no-show' && "bg-orange-100"
         )}
         data-testid={`card-appointment-${appointment.id}`}
       >
@@ -3707,9 +3712,13 @@ _Clínica Vissmed_`;
                                                  <div 
                                                    className={cn(
                                                      "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow relative overflow-visible",
-                                                     status.bg,
-                                                     status.borderColor,
-                                                     apt.status === 'in-progress' && "cosmic-glow-effect"
+                                                     apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
+                                                     apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
+                                                     apt.status === 'checkin' && "bg-green-100 border-l-green-600",
+                                                     apt.status === 'in-progress' && "bg-amber-100 border-l-amber-500 cosmic-glow-effect",
+                                                     apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
+                                                     apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
+                                                     apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
                                                    )}
                                                    onClick={() => setWeekEditAppointment(apt)}
                                                  >
