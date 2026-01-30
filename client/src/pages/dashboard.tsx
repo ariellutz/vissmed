@@ -1055,7 +1055,7 @@ export default function DashboardPage() {
         </div>
       </div>
       {/* Footer */}
-      <div className="bg-white/70 backdrop-blur-md py-3 px-6 border-t border-slate-200">
+      <div className="bg-white/70 backdrop-blur-md py-3 px-6 border-t border-slate-300">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span className="text-xs text-[#4a9f91] font-medium">
             Vissmed - Painel de Gestão
