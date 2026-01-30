@@ -73,7 +73,7 @@ export default function AuthPage() {
         <div className="relative z-10 text-white max-w-lg px-12">
             <h1 className="font-heading text-5xl font-bold mb-6 leading-tight">
                 Gestao medica <br/>
-                <span className="text-cyan-200">reimaginada.</span>
+                <span className="text-[#f8fafc]">reimaginada.</span>
             </h1>
             <p className="text-lg text-slate-200 leading-relaxed">
                 Simplifique o dia a dia da sua clinica com a Vissmed. 
@@ -148,7 +148,6 @@ export default function AuthPage() {
           </div>
         </div>
       </div>
-
       {/* Master Login Modal */}
       <Dialog open={masterModalOpen} onOpenChange={(open) => {
         setMasterModalOpen(open);
