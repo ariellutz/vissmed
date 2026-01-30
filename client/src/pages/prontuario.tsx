@@ -5476,7 +5476,7 @@ export default function ProntuarioPage() {
             </DialogHeader>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex overflow-hidden min-h-0">
-              <div className="w-44 shrink-0 border-r-2 border-slate-400 bg-slate-50 flex flex-col">
+              <div className="w-44 shrink-0 border-r border-slate-400 bg-slate-50 flex flex-col">
                 <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-0">
                   <TabsTrigger
                     value="dados"
@@ -5512,7 +5512,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                 </TabsList>
                 {activeTab === 'atendimento' && (
-                  <div className="flex-1 px-3 py-3 space-y-0 border-t-2 border-slate-400">
+                  <div className="flex-1 px-3 py-3 space-y-0 border-t border-slate-400">
                     <p className="text-[10px] text-[#4a9f91] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
                     <button
                       onClick={() => setProntuarioSubMenu('vitais')}
