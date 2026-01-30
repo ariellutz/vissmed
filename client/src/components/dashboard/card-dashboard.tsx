@@ -75,7 +75,7 @@ function CardDashboard() {
   const row2Cards = navigationCards.filter((card) => card.row === 2);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#3cb3a0] via-[#2d9d8a] to-[#268577] flex flex-col items-center pt-24 px-6">
+    <div className="min-h-screen bg-[#3aad99] flex flex-col items-center pt-20 px-6">
       <h1 className="text-white text-3xl font-medium mb-8 tracking-wide">
         Acessos
       </h1>

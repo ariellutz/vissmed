@@ -338,12 +338,12 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           )}
           {/* Glass Header */}
           <header className={cn(
-            "fixed top-0 left-0 right-0 h-20 z-50 px-4 md:px-8 flex items-center justify-between",
+            "fixed top-0 left-0 right-0 h-16 z-50 px-6 md:px-10 flex items-center justify-between border-b",
             transparentHeader 
-              ? "bg-gradient-to-r from-[#17a2b8] to-[#138496]" 
-              : "bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm"
+              ? "bg-[#3aad99] border-[#2d9d8a]" 
+              : "bg-white/95 backdrop-blur-sm border-gray-200 shadow-sm"
           )}>
-            {/* Logo Area or Back Button */}
+            {/* Logo Area */}
             <div className="flex items-center gap-4">
                 {location !== "/dashboard" && (
                     <Button 
@@ -360,18 +360,16 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                 )}
-                 <img 
-                   src="/assets/vissmed-logo.png" 
-                   alt="Vissmed" 
-                   className={cn(
-                     "h-5 md:h-6 w-auto object-contain",
-                     transparentHeader && "brightness-0 invert"
-                   )} 
-                 />
+                <span className={cn(
+                  "text-xl font-bold tracking-wide",
+                  transparentHeader ? "text-white" : "text-[#17a2b8]"
+                )}>
+                  Vissmed
+                </span>
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-3">
                 {/* Notification Bell with Popover */}
                 <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                   <PopoverTrigger asChild>
@@ -459,13 +457,14 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                   </PopoverContent>
                 </Popover>
 
-                {globalClinicName && (
-                  <span className="hidden md:block text-sm font-bold ml-2 text-[#ffffff]">
-                    {globalClinicName}
+                {(globalClinicName || transparentHeader) && (
+                  <span className={cn(
+                    "hidden md:block text-sm font-medium",
+                    transparentHeader ? "text-white" : "text-slate-700"
+                  )}>
+                    {globalClinicName || "Vissmed"}
                   </span>
                 )}
-
-                <div className="h-8 w-px bg-border/50 mx-0.5" />
 
                 {/* Desktop User Menu - Modal */}
                 {!isMobile && (
