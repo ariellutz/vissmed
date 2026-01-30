@@ -5936,9 +5936,6 @@ export default function ProntuarioPage() {
                 <Coffee className="h-5 w-5 text-amber-500" />
                 Programar Pausas
               </DialogTitle>
-              <DialogDescription>
-                Adicione uma ou mais pausas na agenda
-              </DialogDescription>
             </DialogHeader>
             <div className="flex-1 overflow-y-auto space-y-4 py-4">
               {user?.role !== 'doctor' && (
