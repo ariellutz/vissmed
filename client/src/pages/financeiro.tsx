@@ -367,300 +367,328 @@ export default function FinanceiroPage() {
   return (
     <AdminLayout>
       <ScrollArea className="h-[calc(100vh-5rem)]">
-        <div className="p-3 md:p-6 max-w-7xl mx-auto pt-20 pb-12">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-            <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
-              <Wallet className="h-6 w-6 text-[#4a9f91]" />
-              Financeiro
-            </h1>
+        <div className="p-4 md:p-8 max-w-7xl mx-auto pt-20 pb-12">
+          {/* Header com título e filtros */}
+          <div className="flex flex-col gap-6 mb-8">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
+                <Wallet className="h-6 w-6 text-[#4a9f91]" />
+                Financeiro
+              </h1>
 
-            <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
-              <Button
-                variant={periodFilter === "hoje" ? "default" : "ghost"}
-                size="sm"
-                className={`rounded-full px-4 ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                onClick={() => setPeriodFilter("hoje")}
-                data-testid="button-filter-hoje"
-              >
-                Hoje
-              </Button>
-              <Button
-                variant={periodFilter === "semana" ? "default" : "ghost"}
-                size="sm"
-                className={`rounded-full px-4 ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                onClick={() => setPeriodFilter("semana")}
-                data-testid="button-filter-semana"
-              >
-                Semana
-              </Button>
-              <Button
-                variant={periodFilter === "mes" ? "default" : "ghost"}
-                size="sm"
-                className={`rounded-full px-4 ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                onClick={() => setPeriodFilter("mes")}
-                data-testid="button-filter-mes"
-              >
-                Mês
-              </Button>
-              <Button
-                variant={periodFilter === "custom" ? "default" : "ghost"}
-                size="sm"
-                className={`rounded-full px-4 ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                onClick={() => setPeriodFilter("custom")}
-                data-testid="button-filter-custom"
-              >
-                <CalendarIcon className="h-4 w-4 mr-1" />
-                Período
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full px-4"
-                onClick={handleExportPDF}
-                data-testid="button-export-pdf"
-              >
-                <Download className="h-4 w-4 mr-1" />
-                Exportar PDF
-              </Button>
+              <div className="flex items-center gap-3">
+                <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
+                  <Button
+                    variant={periodFilter === "hoje" ? "default" : "ghost"}
+                    size="sm"
+                    className={`rounded-full px-4 ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    onClick={() => setPeriodFilter("hoje")}
+                    data-testid="button-filter-hoje"
+                  >
+                    Hoje
+                  </Button>
+                  <Button
+                    variant={periodFilter === "semana" ? "default" : "ghost"}
+                    size="sm"
+                    className={`rounded-full px-4 ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    onClick={() => setPeriodFilter("semana")}
+                    data-testid="button-filter-semana"
+                  >
+                    Semana
+                  </Button>
+                  <Button
+                    variant={periodFilter === "mes" ? "default" : "ghost"}
+                    size="sm"
+                    className={`rounded-full px-4 ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    onClick={() => setPeriodFilter("mes")}
+                    data-testid="button-filter-mes"
+                  >
+                    Mês
+                  </Button>
+                  <Button
+                    variant={periodFilter === "custom" ? "default" : "ghost"}
+                    size="sm"
+                    className={`rounded-full px-4 ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    onClick={() => setPeriodFilter("custom")}
+                    data-testid="button-filter-custom"
+                  >
+                    <CalendarIcon className="h-4 w-4 mr-1" />
+                    Período
+                  </Button>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full px-4 border-slate-300"
+                  onClick={handleExportPDF}
+                  data-testid="button-export-pdf"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar PDF
+                </Button>
+              </div>
             </div>
+
+            {periodFilter === "custom" && (
+              <div className="flex flex-wrap gap-4 items-center">
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium text-slate-600">De:</label>
+                  <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-40 rounded-full border-slate-300 justify-start text-left font-normal",
+                          !customStartDate && "text-muted-foreground"
+                        )}
+                        data-testid="input-custom-start-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {customStartDate ? formatDateBR(customStartDate) : "Selecione"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={customStartDate}
+                        onSelect={(date) => {
+                          setCustomStartDate(date);
+                          setStartDateOpen(false);
+                        }}
+                        locale={ptBR}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium text-slate-600">Até:</label>
+                  <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-40 rounded-full border-slate-300 justify-start text-left font-normal",
+                          !customEndDate && "text-muted-foreground"
+                        )}
+                        data-testid="input-custom-end-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {customEndDate ? formatDateBR(customEndDate) : "Selecione"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={customEndDate}
+                        onSelect={(date) => {
+                          setCustomEndDate(date);
+                          setEndDateOpen(false);
+                        }}
+                        locale={ptBR}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+            )}
           </div>
 
-          {periodFilter === "custom" && (
-            <div className="flex flex-wrap gap-4 items-center py-3 mb-4">
-              <div className="flex items-center gap-2">
-                <label className="text-sm font-semibold text-slate-800">De:</label>
-                <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-40 rounded-full border-slate-400 justify-start text-left font-normal",
-                        !customStartDate && "text-muted-foreground"
-                      )}
-                      data-testid="input-custom-start-date"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {customStartDate ? formatDateBR(customStartDate) : "Selecione"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarComponent
-                      mode="single"
-                      selected={customStartDate}
-                      onSelect={(date) => {
-                        setCustomStartDate(date);
-                        setStartDateOpen(false);
-                      }}
-                      locale={ptBR}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
+          {/* KPIs principais em cards minimalistas */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-receita-total">
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className="h-5 w-5 text-[#4a9f91]" />
+                <span className="text-sm text-slate-500">Receita Total</span>
               </div>
-              <div className="flex items-center gap-2">
-                <label className="text-sm font-semibold text-slate-800">Até:</label>
-                <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-40 rounded-full border-slate-400 justify-start text-left font-normal",
-                        !customEndDate && "text-muted-foreground"
-                      )}
-                      data-testid="input-custom-end-date"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {customEndDate ? formatDateBR(customEndDate) : "Selecione"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarComponent
-                      mode="single"
-                      selected={customEndDate}
-                      onSelect={(date) => {
-                        setCustomEndDate(date);
-                        setEndDateOpen(false);
-                      }}
-                      locale={ptBR}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-            </div>
-          )}
-
-          {/* Stats inline */}
-          <div className="flex flex-wrap items-center gap-6 py-4 border-b border-slate-400 mb-6">
-            <div className="flex items-center gap-2" data-testid="card-receita-total">
-              <TrendingUp className="h-5 w-5 text-[#4a9f91]" />
-              <span className="text-sm font-semibold text-slate-800">Receita Total:</span>
               {loadingSummary ? (
-                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-8 w-28" />
               ) : (
-                <span className="text-lg font-bold text-slate-900" data-testid="text-receita-total">
+                <span className="text-2xl font-bold text-slate-900" data-testid="text-receita-total">
                   {formatCurrency(summary?.totalRevenue || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400">•</span>
-            <div className="flex items-center gap-2" data-testid="card-repasse-medicos">
-              <Users className="h-5 w-5 text-[#4a9f91]" />
-              <span className="text-sm font-semibold text-slate-800">Repasse Médicos:</span>
+
+            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-repasse-medicos">
+              <div className="flex items-center gap-2 mb-2">
+                <Users className="h-5 w-5 text-[#4a9f91]" />
+                <span className="text-sm text-slate-500">Repasse Médicos</span>
+              </div>
               {loadingDoctors ? (
-                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-8 w-28" />
               ) : (
-                <span className="text-lg font-bold text-slate-900" data-testid="text-repasse-medicos">
+                <span className="text-2xl font-bold text-slate-900" data-testid="text-repasse-medicos">
                   {formatCurrency(totalDoctorPayout)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400">•</span>
-            <div className="flex items-center gap-2" data-testid="card-receita-clinica">
-              <Building2 className="h-5 w-5 text-[#4a9f91]" />
-              <span className="text-sm font-semibold text-slate-800">Receita Clínica:</span>
+
+            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-receita-clinica">
+              <div className="flex items-center gap-2 mb-2">
+                <Building2 className="h-5 w-5 text-[#4a9f91]" />
+                <span className="text-sm text-slate-500">Receita Clínica</span>
+              </div>
               {loadingDoctors ? (
-                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-8 w-28" />
               ) : (
-                <span className="text-lg font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
+                <span className="text-2xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
                   {formatCurrency(totalClinicShare)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400">•</span>
-            <div className="flex items-center gap-2" data-testid="card-ticket-medio">
-              <Receipt className="h-5 w-5 text-[#4a9f91]" />
-              <span className="text-sm font-semibold text-slate-800">Ticket Médio:</span>
+
+            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-ticket-medio">
+              <div className="flex items-center gap-2 mb-2">
+                <Receipt className="h-5 w-5 text-[#4a9f91]" />
+                <span className="text-sm text-slate-500">Ticket Médio</span>
+              </div>
               {loadingSummary ? (
-                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-8 w-28" />
               ) : (
-                <span className="text-lg font-bold text-slate-900" data-testid="text-ticket-medio">
+                <span className="text-2xl font-bold text-slate-900" data-testid="text-ticket-medio">
                   {formatCurrency(summary?.averageTicket || 0)}
                 </span>
               )}
             </div>
           </div>
 
-          {/* Taxas inline */}
-          <div className="flex flex-wrap items-center gap-6 py-3 mb-6" data-testid="taxas-container">
-            <div className="flex items-center gap-2" data-testid="taxa-conclusao">
-              <CheckCircle className="h-5 w-5 text-emerald-600" />
-              <span className="text-sm font-semibold text-slate-800">Taxa de Conclusão:</span>
-              {loadingSummary ? (
-                <Skeleton className="h-6 w-16" />
-              ) : (
-                <span className="text-lg font-bold text-emerald-700" data-testid="text-taxa-conclusao">
-                  {formatPercent(summary?.completionRate || 0)}
-                </span>
-              )}
+          {/* Taxas de desempenho */}
+          <div className="flex flex-wrap gap-6 mb-8 p-4 border border-slate-200 rounded-2xl" data-testid="taxas-container">
+            <div className="flex items-center gap-3" data-testid="taxa-conclusao">
+              <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
+                <CheckCircle className="h-5 w-5 text-emerald-600" />
+              </div>
+              <div>
+                <span className="text-xs text-slate-500 block">Conclusão</span>
+                {loadingSummary ? (
+                  <Skeleton className="h-5 w-12" />
+                ) : (
+                  <span className="text-lg font-bold text-emerald-600" data-testid="text-taxa-conclusao">
+                    {formatPercent(summary?.completionRate || 0)}
+                  </span>
+                )}
+              </div>
             </div>
-            <span className="text-slate-400">•</span>
-            <div className="flex items-center gap-2" data-testid="taxa-cancelamento">
-              <XCircle className="h-5 w-5 text-red-600" />
-              <span className="text-sm font-semibold text-slate-800">Taxa de Cancelamento:</span>
-              {loadingSummary ? (
-                <Skeleton className="h-6 w-16" />
-              ) : (
-                <span className="text-lg font-bold text-red-700" data-testid="text-taxa-cancelamento">
-                  {formatPercent(summary?.cancellationRate || 0)}
-                </span>
-              )}
+            <div className="w-px h-12 bg-slate-200" />
+            <div className="flex items-center gap-3" data-testid="taxa-cancelamento">
+              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
+                <XCircle className="h-5 w-5 text-red-500" />
+              </div>
+              <div>
+                <span className="text-xs text-slate-500 block">Cancelamento</span>
+                {loadingSummary ? (
+                  <Skeleton className="h-5 w-12" />
+                ) : (
+                  <span className="text-lg font-bold text-red-600" data-testid="text-taxa-cancelamento">
+                    {formatPercent(summary?.cancellationRate || 0)}
+                  </span>
+                )}
+              </div>
             </div>
-            <span className="text-slate-400">•</span>
-            <div className="flex items-center gap-2" data-testid="taxa-noshow">
-              <AlertCircle className="h-5 w-5 text-amber-600" />
-              <span className="text-sm font-semibold text-slate-800">Taxa de No-Show:</span>
-              {loadingSummary ? (
-                <Skeleton className="h-6 w-16" />
-              ) : (
-                <span className="text-lg font-bold text-amber-700" data-testid="text-taxa-noshow">
-                  {formatPercent(summary?.noShowRate || 0)}
-                </span>
-              )}
+            <div className="w-px h-12 bg-slate-200" />
+            <div className="flex items-center gap-3" data-testid="taxa-noshow">
+              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
+                <AlertCircle className="h-5 w-5 text-amber-500" />
+              </div>
+              <div>
+                <span className="text-xs text-slate-500 block">No-Show</span>
+                {loadingSummary ? (
+                  <Skeleton className="h-5 w-12" />
+                ) : (
+                  <span className="text-lg font-bold text-amber-600" data-testid="text-taxa-noshow">
+                    {formatPercent(summary?.noShowRate || 0)}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Receita por Médico - List style */}
-          <div className="mb-6" data-testid="card-receita-por-medico">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">Receita por Médico</h2>
+          {/* Receita por Médico */}
+          <div className="mb-8 border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-medico">
+            <div className="px-5 py-4 border-b border-slate-200">
+              <h2 className="text-lg font-bold text-slate-800">Receita por Médico</h2>
+            </div>
             {loadingDoctors ? (
-              <div className="space-y-3">
+              <div className="p-5 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-14 w-full rounded-xl" />
                 ))}
               </div>
             ) : sortedDoctorRevenue.length === 0 ? (
-              <p className="text-slate-800 font-medium py-6">Nenhum dado encontrado para o período selecionado</p>
+              <div className="p-8 text-center text-slate-500">Nenhum dado encontrado para o período selecionado</div>
             ) : (
-              <div className="border border-slate-400">
-                {/* Header */}
-                <div className="grid grid-cols-6 gap-4 px-4 py-3 border-b border-slate-400 bg-slate-50">
-                  <span className="text-sm font-bold text-slate-900">Médico</span>
-                  <span className="text-sm font-bold text-slate-900 text-center">Atend.</span>
-                  <span className="text-sm font-bold text-slate-900 text-right">Receita Bruta</span>
-                  <span className="text-sm font-bold text-slate-900 text-center">Repasse (%)</span>
-                  <span className="text-sm font-bold text-slate-900 text-right">Repasse (R$)</span>
-                  <span className="text-sm font-bold text-slate-900 text-right">Receita Clínica</span>
-                </div>
-                {/* Rows */}
+              <div className="divide-y divide-slate-100">
                 {sortedDoctorRevenue.map((doctor, index) => (
                   <div 
                     key={`${doctor.doctorName}-${index}`} 
-                    className={`grid grid-cols-6 gap-4 px-4 py-3 items-center ${index < sortedDoctorRevenue.length - 1 ? 'border-b border-slate-400' : ''}`}
+                    className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition-colors"
                     data-testid={`row-doctor-${index}`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       <div 
-                        className="w-8 h-8 flex items-center justify-center text-white text-xs font-bold !rounded-none"
+                        className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
                         style={{ backgroundColor: "#4a9f91" }}
                       >
                         {doctor.doctorName.split(" ").slice(0, 2).map(n => n[0]).join("")}
                       </div>
-                      <span className="font-semibold text-slate-900">{doctor.doctorName}</span>
+                      <div>
+                        <span className="font-semibold text-slate-900 block">{doctor.doctorName}</span>
+                        <span className="text-sm text-slate-500">{doctor.appointmentCount} atendimentos</span>
+                      </div>
                     </div>
-                    <span className="text-center font-medium text-slate-800">{doctor.appointmentCount}</span>
-                    <span className="text-right font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
-                    <span className="text-center font-medium text-slate-800">{formatPercent(100 - doctor.clinicPercentage)}</span>
-                    <span className="text-right font-medium text-slate-800">{formatCurrency(doctor.doctorPayout)}</span>
-                    <span className="text-right font-bold text-[#4a9f91]">{formatCurrency(doctor.clinicShare)}</span>
+                    <div className="flex items-center gap-8 text-right">
+                      <div>
+                        <span className="text-xs text-slate-500 block">Receita Bruta</span>
+                        <span className="font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
+                      </div>
+                      <div>
+                        <span className="text-xs text-slate-500 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
+                        <span className="font-medium text-slate-700">{formatCurrency(doctor.doctorPayout)}</span>
+                      </div>
+                      <div>
+                        <span className="text-xs text-slate-500 block">Clínica</span>
+                        <span className="font-bold text-[#4a9f91]">{formatCurrency(doctor.clinicShare)}</span>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Two columns: Convênio e Tipo de Pagamento */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Grid com Convênios e Pagamentos */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             {/* Receita por Convênio */}
-            <div data-testid="card-receita-por-convenio">
-              <h2 className="text-lg font-bold text-slate-900 mb-4">Receita por Convênio</h2>
+            <div className="border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-convenio">
+              <div className="px-5 py-4 border-b border-slate-200">
+                <h2 className="text-lg font-bold text-slate-800">Receita por Convênio</h2>
+              </div>
               {loadingConvenios ? (
-                <div className="space-y-3">
+                <div className="p-5 space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-10 w-full" />
+                    <Skeleton key={i} className="h-12 w-full rounded-xl" />
                   ))}
                 </div>
               ) : convenioRevenue.length === 0 ? (
-                <p className="text-slate-800 font-medium py-6">Nenhum dado encontrado</p>
+                <div className="p-8 text-center text-slate-500">Nenhum dado encontrado</div>
               ) : (
-                <div className="border border-slate-400">
-                  <div className="grid grid-cols-4 gap-2 px-4 py-2 border-b border-slate-400 bg-slate-50">
-                    <span className="text-sm font-bold text-slate-900">Convênio</span>
-                    <span className="text-sm font-bold text-slate-900 text-center">Atend.</span>
-                    <span className="text-sm font-bold text-slate-900 text-right">Receita</span>
-                    <span className="text-sm font-bold text-slate-900 text-right">Ticket</span>
-                  </div>
+                <div className="divide-y divide-slate-100">
                   {convenioRevenue.map((convenio, index) => (
                     <div 
                       key={convenio.convenioId || `particular-${index}`} 
-                      className={`grid grid-cols-4 gap-2 px-4 py-2 ${index < convenioRevenue.length - 1 ? 'border-b border-slate-400' : ''}`}
+                      className="flex items-center justify-between px-5 py-3"
                       data-testid={`row-convenio-${convenio.convenioId || 'particular'}`}
                     >
-                      <span className="font-semibold text-slate-900">{convenio.convenioName}</span>
-                      <span className="text-center font-medium text-slate-800">{convenio.appointmentCount}</span>
-                      <span className="text-right font-semibold text-slate-900">{formatCurrency(convenio.totalRevenue)}</span>
-                      <span className="text-right font-medium text-slate-800">{formatCurrency(convenio.averageTicket)}</span>
+                      <div>
+                        <span className="font-medium text-slate-900">{convenio.convenioName}</span>
+                        <span className="text-sm text-slate-500 ml-2">{convenio.appointmentCount} atend.</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-bold text-slate-900">{formatCurrency(convenio.totalRevenue)}</span>
+                        <span className="text-sm text-slate-500 ml-2">ticket {formatCurrency(convenio.averageTicket)}</span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -668,33 +696,37 @@ export default function FinanceiroPage() {
             </div>
 
             {/* Receita por Tipo de Pagamento */}
-            <div data-testid="card-receita-por-pagamento">
-              <h2 className="text-lg font-bold text-slate-900 mb-4">Receita por Tipo de Pagamento</h2>
+            <div className="border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-pagamento">
+              <div className="px-5 py-4 border-b border-slate-200">
+                <h2 className="text-lg font-bold text-slate-800">Tipo de Pagamento</h2>
+              </div>
               {loadingPaymentTypes ? (
-                <div className="space-y-3">
+                <div className="p-5 space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-10 w-full" />
+                    <Skeleton key={i} className="h-12 w-full rounded-xl" />
                   ))}
                 </div>
               ) : paymentTypeRevenue.length === 0 ? (
-                <p className="text-slate-800 font-medium py-6">Nenhum dado encontrado</p>
+                <div className="p-8 text-center text-slate-500">Nenhum dado encontrado</div>
               ) : (
-                <div className="border border-slate-400">
-                  {paymentTypeRevenue.map((payment, index) => {
+                <div className="p-5 space-y-4">
+                  {paymentTypeRevenue.map((payment) => {
                     const percentage = (payment.revenue / totalPaymentRevenue) * 100;
+                    const color = paymentTypeColors[payment.paymentType] || "#6b7280";
                     return (
-                      <div 
-                        key={payment.paymentType} 
-                        className={`px-4 py-3 ${index < paymentTypeRevenue.length - 1 ? 'border-b border-slate-400' : ''}`}
-                        data-testid={`row-payment-${payment.paymentType}`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-slate-900">{payment.label}</span>
-                          <div className="flex items-center gap-4">
-                            <span className="text-sm font-medium text-slate-800">{payment.count}x</span>
+                      <div key={payment.paymentType} data-testid={`row-payment-${payment.paymentType}`}>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-slate-900">{payment.label}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm text-slate-500">{payment.count}x</span>
                             <span className="font-bold text-slate-900">{formatCurrency(payment.revenue)}</span>
-                            <span className="text-sm font-medium text-slate-600">{formatPercent(percentage)}</span>
                           </div>
+                        </div>
+                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full rounded-full transition-all"
+                            style={{ width: `${percentage}%`, backgroundColor: color }}
+                          />
                         </div>
                       </div>
                     );
@@ -705,28 +737,31 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Receita por Tipo de Atendimento */}
-          <div data-testid="card-receita-por-tipo">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">Receita por Tipo de Atendimento</h2>
+          <div className="border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-tipo">
+            <div className="px-5 py-4 border-b border-slate-200">
+              <h2 className="text-lg font-bold text-slate-800">Tipo de Atendimento</h2>
+            </div>
             {loadingAppointmentTypes ? (
-              <div className="flex gap-6">
+              <div className="p-5 flex gap-4">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-16 w-32" />
+                  <Skeleton key={i} className="h-20 w-40 rounded-xl" />
                 ))}
               </div>
             ) : appointmentTypeRevenue.length === 0 ? (
-              <p className="text-slate-800 font-medium py-6">Nenhum dado encontrado</p>
+              <div className="p-8 text-center text-slate-500">Nenhum dado encontrado</div>
             ) : (
-              <div className="flex flex-wrap gap-6">
+              <div className="p-5 flex flex-wrap gap-4">
                 {appointmentTypeRevenue.map((type) => (
                   <div 
                     key={type.type}
-                    className="flex items-center gap-3 border border-slate-400 px-4 py-3"
+                    className="flex-1 min-w-[140px] p-4 bg-slate-50 rounded-xl"
                     data-testid={`card-appointment-type-${type.type}`}
                   >
-                    <span className="font-semibold text-slate-900">{type.label}:</span>
-                    <span className="font-bold text-slate-900">{type.count}</span>
-                    <span className="text-slate-400">•</span>
-                    <span className="font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
+                    <span className="text-sm text-slate-500 block mb-1">{type.label}</span>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-slate-900">{type.count}</span>
+                      <span className="text-lg font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
+                    </div>
                   </div>
                 ))}
               </div>
