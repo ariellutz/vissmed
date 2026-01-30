@@ -3185,15 +3185,15 @@ _Clínica Vissmed_`;
         <div className="hidden md:flex w-80 bg-white border-r border-slate-300 flex-col h-full overflow-hidden shrink-0">
            <div className="p-4 space-y-4 overflow-y-auto flex-1">
               <div className="grid grid-cols-3 gap-1.5 text-center">
-                <div className="bg-slate-50 rounded-xl p-2 border border-slate-100 min-w-0">
+                <div className="rounded-xl p-2 border border-slate-100 min-w-0">
                   <div className="text-xl font-bold text-slate-800">{todayCount}</div>
                   <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Hoje</div>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-2 border border-slate-100 min-w-0">
+                <div className="rounded-xl p-2 border border-slate-100 min-w-0">
                   <div className="text-xl font-bold text-slate-800">{confirmedCount}</div>
                   <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Conf.</div>
                 </div>
-                <div className="bg-slate-50 rounded-xl p-2 border border-slate-100 min-w-0">
+                <div className="rounded-xl p-2 border border-slate-100 min-w-0">
                   <div className="text-xl font-bold text-slate-800">{completedCount}</div>
                   <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Finaliz.</div>
                 </div>
