@@ -1586,39 +1586,30 @@ export default function Pacientes() {
                             <div className="space-y-4">
                               <div>
                                 <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-2">Alergias</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {selectedClient.allergies && selectedClient.allergies.length > 0 ? (
-                                    selectedClient.allergies.map((a, i) => (
-                                      <span key={i} className="text-[12px] text-red-600 bg-red-50 px-2 py-0.5 rounded-full">{a}</span>
-                                    ))
-                                  ) : (
-                                    <span className="text-[13px] text-slate-400">Nenhuma</span>
-                                  )}
-                                </div>
+                                <p className="text-[13px] text-red-600">
+                                  {selectedClient.allergies && selectedClient.allergies.length > 0 
+                                    ? selectedClient.allergies.join(', ')
+                                    : <span className="text-slate-400">Nenhuma</span>
+                                  }
+                                </p>
                               </div>
                               <div>
                                 <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-2">Condições Crônicas</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 ? (
-                                    selectedClient.chronicConditions.map((c, i) => (
-                                      <span key={i} className="text-[12px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">{c}</span>
-                                    ))
-                                  ) : (
-                                    <span className="text-[13px] text-slate-400">Nenhuma</span>
-                                  )}
-                                </div>
+                                <p className="text-[13px] text-amber-600">
+                                  {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 
+                                    ? selectedClient.chronicConditions.join(', ')
+                                    : <span className="text-slate-400">Nenhuma</span>
+                                  }
+                                </p>
                               </div>
                               <div>
                                 <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-2">Medicamentos em Uso</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {selectedClient.medications && selectedClient.medications.length > 0 ? (
-                                    selectedClient.medications.map((m, i) => (
-                                      <span key={i} className="text-[12px] text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">{m}</span>
-                                    ))
-                                  ) : (
-                                    <span className="text-[13px] text-slate-400">Nenhum</span>
-                                  )}
-                                </div>
+                                <p className="text-[13px] text-purple-600">
+                                  {selectedClient.medications && selectedClient.medications.length > 0 
+                                    ? selectedClient.medications.join(', ')
+                                    : <span className="text-slate-400">Nenhum</span>
+                                  }
+                                </p>
                               </div>
                             </div>
                           </div>
@@ -1639,8 +1630,8 @@ export default function Pacientes() {
                 {activeTab === "historico" && (
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-slate-800">Histórico de Consultas</h3>
-                      <span className="text-base font-medium text-[#4a9f91]">
+                      <p className="text-[11px] text-slate-400 uppercase tracking-wide">Histórico de Consultas</p>
+                      <span className="text-[13px] font-medium text-[#4a9f91]">
                         {clientAppointments.length} consulta{clientAppointments.length !== 1 ? 's' : ''}
                       </span>
                     </div>
@@ -1676,15 +1667,15 @@ export default function Pacientes() {
                               >
                                 <div className="flex items-start justify-between">
                                   <div>
-                                    <p className="font-medium text-slate-800">
+                                    <p className="text-[13px] font-medium text-slate-800">
                                       {formatBrazilianDate(apt.date)} às {apt.time}
                                     </p>
-                                    <p className="text-sm text-slate-500">
+                                    <p className="text-[13px] text-slate-500">
                                       {apt.doctor} - {apt.specialty || apt.type}
                                     </p>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <span className="text-xs text-slate-400">
+                                    <span className="text-[11px] text-slate-400">
                                       {apt.status === 'completed' ? 'Concluída' :
                                        apt.status === 'cancelled' ? 'Cancelada' :
                                        apt.status === 'no-show' ? 'Não Compareceu' :
@@ -1698,7 +1689,7 @@ export default function Pacientes() {
                                   </div>
                                 </div>
                                 {apt.notes && (
-                                  <p className="text-sm text-slate-500 mt-2 pt-2 border-t border-slate-100">
+                                  <p className="text-[13px] text-slate-500 mt-2 pt-2 border-t border-slate-300">
                                     {apt.notes}
                                   </p>
                                 )}
@@ -1714,7 +1705,7 @@ export default function Pacientes() {
                 {activeTab === "notas" && (
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-slate-800">Notas Clínicas</h3>
+                      <p className="text-[11px] text-slate-400 uppercase tracking-wide">Notas Clínicas</p>
                       <div className="flex items-center gap-2">
                         <Popover>
                           <PopoverTrigger asChild>
@@ -1781,23 +1772,18 @@ export default function Pacientes() {
                           const noteType = NOTE_TYPES.find(t => t.value === note.type) || NOTE_TYPES[0];
                           const NoteIcon = noteType.icon;
                           return (
-                            <div key={note.id} className="bg-white rounded-xl border border-slate-300 p-4">
+                            <div key={note.id} className="border-b border-slate-300 pb-4 last:border-b-0">
                               <div className="flex items-start justify-between">
-                                <div className="flex items-start gap-3">
-                                  <div className={cn("p-2 rounded-full", noteType.color)}>
-                                    <NoteIcon className="h-4 w-4" />
+                                <div>
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <p className="text-[13px] font-medium text-slate-800">{note.title || noteType.label}</p>
+                                    <span className="text-[11px] text-slate-400">{noteType.label}</span>
                                   </div>
-                                  <div>
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <h4 className="font-medium text-slate-800">{note.title || noteType.label}</h4>
-                                      <span className="text-xs text-slate-500">{noteType.label}</span>
-                                    </div>
-                                    <p className="text-sm text-slate-600 whitespace-pre-wrap">{note.content}</p>
-                                    <p className="text-xs text-slate-400 mt-2">
-                                      {note.doctorName && `${note.doctorName} • `}
-                                      {format(new Date(note.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
-                                    </p>
-                                  </div>
+                                  <p className="text-[13px] text-slate-600 whitespace-pre-wrap">{note.content}</p>
+                                  <p className="text-[11px] text-slate-400 mt-2">
+                                    {note.doctorName && `${note.doctorName} • `}
+                                    {format(new Date(note.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                                  </p>
                                 </div>
                                 <Button 
                                   variant="ghost" 
