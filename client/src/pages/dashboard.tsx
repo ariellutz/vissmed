@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Zap
 } from "lucide-react";
+import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
 interface DashboardStats {
   appointments: {
@@ -1074,6 +1075,7 @@ export default function DashboardPage() {
           <span className="text-xs text-white font-medium">
             Vissmed - Painel de Gestão
           </span>
+          <img src={vissmedLogoWhite} alt="Vissmed" className="h-6" />
           <span className="text-xs text-white font-medium">
             www.vissmed.com.br
           </span>
