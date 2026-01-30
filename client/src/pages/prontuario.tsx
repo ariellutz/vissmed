@@ -5202,7 +5202,7 @@ export default function ProntuarioPage() {
                             isActive && "text-purple-600",
                             isWaiting && "text-emerald-600"
                           )}>
-                            {isActive ? <Clock className="h-8 w-8" /> : <MapPin className="h-8 w-8" />}
+                            {isActive ? <Clock className="h-10 w-10" /> : <MapPin className="h-10 w-10" />}
                           </div>
                           <div>
                             <h3 className={cn(
