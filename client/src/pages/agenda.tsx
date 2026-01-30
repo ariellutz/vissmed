@@ -3207,7 +3207,7 @@ _Clínica Vissmed_`;
 
               <Button 
                 onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
-                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-12 text-base font-semibold border-0"
+                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-12 text-[14px] font-semibold border-0"
                 data-testid="button-new-appointment"
               >
                 <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
