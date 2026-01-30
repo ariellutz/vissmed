@@ -16,7 +16,7 @@ import {
   RefreshCw,
   Activity,
   TrendingUp,
-  Zap
+  Coins
 } from "lucide-react";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
@@ -1049,7 +1049,7 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
                   </div>
-                  <Zap className="h-5 w-5 text-purple-400 mt-0.5" />
+                  <Coins className="h-5 w-5 text-purple-400 mt-0.5" />
                 </div>
               </motion.div>
             </>
