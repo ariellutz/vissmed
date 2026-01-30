@@ -2232,7 +2232,7 @@ export default function EquipePage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 bg-white border-b border-slate-400">
+        <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 bg-white">
           <div className="text-xs md:text-sm text-slate-500">
             {filteredMembers.length} {filteredMembers.length === 1 ? 'profissional' : 'profissionais'}
           </div>
