@@ -673,7 +673,7 @@ export default function FinanceiroPage() {
             </div>
 
             {/* Receita por Tipo de Pagamento */}
-            <div data-testid="card-receita-por-pagamento">
+            <div data-testid="card-receita-por-pagamento" className="lg:border-l lg:border-slate-300 lg:pl-12">
               <h2 className="text-lg font-bold text-slate-800 mb-4">Tipo de Pagamento</h2>
               {loadingPaymentTypes ? (
                 <div className="space-y-3">
