@@ -5630,7 +5630,7 @@ export default function ProntuarioPage() {
               </div>
             </Tabs>
 
-            <div className="px-6 py-4 bg-white shrink-0">
+            <div className="px-6 py-4 bg-white shrink-0 border-t border-slate-400">
               <div className="flex gap-3">
                   {selectedAppointment?.status === 'checkin' && (
                     <Button
