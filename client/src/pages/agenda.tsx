@@ -1169,1418 +1169,1417 @@ function NewAppointmentDialog({
 
   return (
     <>
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0 [&>button]:hidden">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0 bg-[#4a9f91] rounded-t-lg">
-          <DialogTitle className="text-white">Novo Agendamento</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Especialidade *</Label>
-                <Select 
-                  value={formData.specialty} 
-                  onValueChange={(value) => {
-                    // If locked doctor, just update specialty and duration
-                    if (lockedDoctorName) {
-                      const lockedDoctor = activeTeamMembers.find(m => m.name === lockedDoctorName);
-                      if (lockedDoctor) {
-                        const basePrice = lockedDoctor.consultationPrice ? parseFloat(lockedDoctor.consultationPrice) : 0;
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0 [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0 bg-[#4a9f91] rounded-t-lg">
+            <DialogTitle className="text-white">Novo Agendamento</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Especialidade *</Label>
+                  <Select 
+                    value={formData.specialty} 
+                    onValueChange={(value) => {
+                      // If locked doctor, just update specialty and duration
+                      if (lockedDoctorName) {
+                        const lockedDoctor = activeTeamMembers.find(m => m.name === lockedDoctorName);
+                        if (lockedDoctor) {
+                          const basePrice = lockedDoctor.consultationPrice ? parseFloat(lockedDoctor.consultationPrice) : 0;
+                          let duration = 30;
+                          if (lockedDoctor.specialtyDurations) {
+                            try {
+                              const durations = JSON.parse(lockedDoctor.specialtyDurations);
+                              if (durations[value]) duration = durations[value];
+                            } catch (e) {}
+                          }
+                          setFormData({ 
+                            ...formData, 
+                            specialty: value,
+                            doctor: lockedDoctor.name,
+                            duration,
+                            paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                          });
+                          setCandidateDoctors([lockedDoctor]);
+                        }
+                        return;
+                      }
+                      
+                      // Find doctors that have this specialty
+                      const doctors = activeTeamMembers.filter(m => m.specialties?.includes(value));
+                      
+                      if (doctors.length === 0) {
+                        setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
+                        setCandidateDoctors([]);
+                      } else if (doctors.length === 1) {
+                        // Auto-select if only one doctor
+                        const doctor = doctors[0];
+                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
                         let duration = 30;
-                        if (lockedDoctor.specialtyDurations) {
+                        if (doctor?.specialtyDurations) {
                           try {
-                            const durations = JSON.parse(lockedDoctor.specialtyDurations);
+                            const durations = JSON.parse(doctor.specialtyDurations);
                             if (durations[value]) duration = durations[value];
                           } catch (e) {}
                         }
                         setFormData({ 
                           ...formData, 
                           specialty: value,
-                          doctor: lockedDoctor.name,
+                          doctor: doctor.name, 
                           duration,
                           paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
                         });
-                        setCandidateDoctors([lockedDoctor]);
+                        setCandidateDoctors(doctors);
+                      } else {
+                        // Multiple doctors - open modal to choose
+                        setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
+                        setCandidateDoctors(doctors);
+                        setDoctorPickerOpen(true);
                       }
-                      return;
-                    }
-                    
-                    // Find doctors that have this specialty
-                    const doctors = activeTeamMembers.filter(m => m.specialties?.includes(value));
-                    
-                    if (doctors.length === 0) {
-                      setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
-                      setCandidateDoctors([]);
-                    } else if (doctors.length === 1) {
-                      // Auto-select if only one doctor
-                      const doctor = doctors[0];
-                      const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                      let duration = 30;
-                      if (doctor?.specialtyDurations) {
-                        try {
-                          const durations = JSON.parse(doctor.specialtyDurations);
-                          if (durations[value]) duration = durations[value];
-                        } catch (e) {}
-                      }
-                      setFormData({ 
-                        ...formData, 
-                        specialty: value,
-                        doctor: doctor.name, 
-                        duration,
-                        paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
-                      });
-                      setCandidateDoctors(doctors);
-                    } else {
-                      // Multiple doctors - open modal to choose
-                      setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
-                      setCandidateDoctors(doctors);
-                      setDoctorPickerOpen(true);
-                    }
-                  }}
-                >
-                  <SelectTrigger data-testid="select-specialty">
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {uniqueSpecialties.map((spec) => (
-                      <SelectItem key={spec} value={spec}>{spec}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Doutor(a)</Label>
-                {formData.doctor ? (
-                  <div className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50">
-                    <Avatar className="h-8 w-8">
-                      {selectedDoctor?.avatar && (
-                        <AvatarImage src={selectedDoctor.avatar} alt={formData.doctor} />
-                      )}
-                      <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
-                        {formData.doctor.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="flex-1 text-sm font-medium truncate">{formData.doctor}</span>
-                    {candidateDoctors.length > 1 && !lockedDoctorName && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDoctorPickerOpen(true)}
-                        className="h-7 px-2 text-[#4a9f91] hover:bg-[#4a9f91]/10"
-                      >
-                        Trocar
-                      </Button>
-                    )}
-                  </div>
-                ) : (
-                  <Input
-                    value=""
-                    readOnly
-                    className="bg-slate-50"
-                    placeholder={formData.specialty ? "Selecione o especialista" : "Aguardando"}
-                  />
-                )}
-              </div>
-            </div>
-
-            <Dialog open={doctorPickerOpen} onOpenChange={setDoctorPickerOpen}>
-              <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
-                <DialogHeader className="p-6 pb-4 border-b">
-                  <DialogTitle>Especialidade</DialogTitle>
-                  <p className="text-sm text-slate-500 mt-1">
-                    {formData.specialty}
-                  </p>
-                </DialogHeader>
-                <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
-                  {candidateDoctors.map((doctor) => {
-                    let durationForSpec = 30;
-                    if (doctor?.specialtyDurations && formData.specialty) {
-                      try {
-                        const durations = JSON.parse(doctor.specialtyDurations);
-                        if (durations[formData.specialty]) durationForSpec = durations[formData.specialty];
-                      } catch (e) {}
-                    }
-                    return (
-                      <button
-                        key={doctor.id}
-                        type="button"
-                        onClick={() => {
-                          const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                          setFormData({ 
-                            ...formData, 
-                            doctor: doctor.name, 
-                            duration: durationForSpec,
-                            paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
-                          });
-                          setDoctorPickerOpen(false);
-                        }}
-                        className={cn(
-                          "w-full p-3 text-left rounded-xl border-2 transition-colors flex items-center gap-3",
-                          formData.doctor === doctor.name 
-                            ? "border-[#4a9f91] bg-[#4a9f91]/5" 
-                            : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5"
-                        )}
-                      >
-                        <Avatar className="h-10 w-10">
-                          {doctor.avatar && (
-                            <AvatarImage src={doctor.avatar} alt={doctor.name} />
-                          )}
-                          <AvatarFallback className="bg-[#4a9f91] text-white">
-                            {doctor.name.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-slate-800">{doctor.name}</p>
-                          <p className="text-xs text-slate-500">Consulta: {durationForSpec} min</p>
-                        </div>
-                        {formData.doctor === doctor.name && (
-                          <Check className="h-5 w-5 text-[#4a9f91]" />
-                        )}
-                      </button>
-                    );
-                  })}
+                    }}
+                  >
+                    <SelectTrigger data-testid="select-specialty">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {uniqueSpecialties.map((spec) => (
+                        <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-                <DialogFooter className="p-4 pt-0">
-                  <Button 
-                    type="button"
-                    variant="outline" 
-                    onClick={() => setDoctorPickerOpen(false)}
-                    className="w-full rounded-full"
-                  >
-                    Cancelar
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <div className="space-y-2">
-              <Label htmlFor="patientName" className="flex items-center justify-between">
-                <span>Nome do Paciente *</span>
-                {selectedClient && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setHistoryModalOpen(true)}
-                    className="h-6 px-2 text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
-                    data-testid="button-view-history"
-                  >
-                    <History className="h-4 w-4 mr-1" />
-                    Histórico
-                  </Button>
-                )}
-              </Label>
-              <div className="relative">
-                <Input
-                  id="patientName"
-                  value={formData.patientName}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setFormData({ ...formData, patientName: value });
-                    setClientSearchQuery(value);
-                    setShowClientSuggestions(true);
-                    if (!value) {
-                      setSelectedClient(null);
-                    }
-                  }}
-                  onFocus={() => {
-                    if (clientSearchQuery.length >= 2) {
-                      setShowClientSuggestions(true);
-                    }
-                  }}
-                  onBlur={() => {
-                    setTimeout(() => setShowClientSuggestions(false), 200);
-                  }}
-                  placeholder="Digite o nome ou telefone do paciente"
-                  required
-                  data-testid="input-patient-name"
-                />
-                {showClientSuggestions && clientSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                    {clientSuggestions.map((client) => (
-                      <button
-                        key={client.id}
-                        type="button"
-                        onClick={() => {
-                          const clientAge = client.birthDate ? 
-                            Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
-                          setFormData({
-                            ...formData,
-                            patientName: client.fullName,
-                            patientPhone: client.phone || '',
-                            patientAge: clientAge?.toString() || '',
-                          });
-                          setSelectedClient(client);
-                          setClientSearchQuery(client.fullName);
-                          setShowClientSuggestions(false);
-                        }}
-                        className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
-                        data-testid={`client-suggestion-${client.id}`}
-                      >
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
-                            {client.fullName.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
-                          <p className="text-sm text-slate-500">
-                            {client.phone && <span>{client.phone}</span>}
-                            {client.birthDate && (() => {
-                              const age = Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-                              return <span> - {age} anos</span>;
-                            })()}
-                          </p>
-                        </div>
-                        <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
-                          Já é Cliente
-                        </Badge>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {selectedClient && (
-                <p className="text-xs text-[#4a9f91]">
-                  Paciente já cadastrado - dados preenchidos automaticamente
-                </p>
-              )}
-            </div>
-            
-            <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
-              <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-                  <DialogTitle className="flex items-center gap-2">
-                    <History className="h-5 w-5 text-[#4a9f91]" />
-                    Histórico de Consultas
-                  </DialogTitle>
-                  <p className="text-sm text-slate-500 mt-1">
-                    {selectedClient?.fullName}
-                  </p>
-                </DialogHeader>
-                <div className="flex-1 overflow-y-auto px-6 py-4">
-                  {clientHistory.length === 0 ? (
-                    <div className="text-center py-8 text-slate-500">
-                      <History className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                      <p>Nenhuma consulta anterior encontrada</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {/* Estatísticas de Comparecimento */}
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                          <p className="text-xl font-bold text-slate-700">
-                            {clientHistory.filter(a => a.status === 'completed').length}
-                          </p>
-                          <p className="text-xs text-slate-500">Realizadas</p>
-                        </div>
-                        <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                          <p className="text-xl font-bold text-slate-700">
-                            {clientHistory.filter(a => a.status === 'no-show').length}
-                          </p>
-                          <p className="text-xs text-slate-500">Faltas</p>
-                        </div>
-                        <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                          <p className="text-xl font-bold text-slate-700">
-                            {clientHistory.filter(a => a.status === 'cancelled').length}
-                          </p>
-                          <p className="text-xs text-slate-500">Canceladas</p>
-                        </div>
-                      </div>
-                      
-                      {/* Lista de Consultas */}
-                      <div className="divide-y divide-slate-300">
-                        {clientHistory.map((apt) => {
-                          const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                          return (
-                            <div key={apt.id} className="py-2 first:pt-0">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <div className={cn("w-1.5 h-1.5 rounded-full", aptStatus.borderColor?.replace('border-l-', 'bg-'))} />
-                                  <span className="text-xs text-slate-600">
-                                    {apt.date.split('-').reverse().join('/')} - {apt.time}
-                                  </span>
-                                </div>
-                                <span className={cn("text-[10px]", aptStatus.color)}>
-                                  {aptStatus.label}
-                                </span>
-                              </div>
-                              <p className="text-xs text-slate-500 ml-3.5">{apt.doctor} • {apt.specialty || apt.type}</p>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <DialogFooter className="p-4 border-t">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setHistoryModalOpen(false)}
-                    className="w-full rounded-full"
-                  >
-                    Fechar
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="patientPhone">WhatsApp</Label>
-                <Input
-                  id="patientPhone"
-                  value={formData.patientPhone || ''}
-                  onChange={(e) => {
-                    let value = e.target.value.replace(/\D/g, '');
-                    if (value.length <= 11) {
-                      if (value.length > 2) {
-                        value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
-                      }
-                      if (value.length > 10) {
-                        value = value.slice(0, 10) + '-' + value.slice(10);
-                      }
-                    }
-                    setFormData({ ...formData, patientPhone: value });
-                  }}
-                  placeholder="(00) 00000-0000"
-                  data-testid="input-patient-phone"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="patientAge">Idade</Label>
-                <Input
-                  id="patientAge"
-                  type="number"
-                  min="0"
-                  max="150"
-                  value={formData.patientAge || ''}
-                  onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
-                  placeholder="Idade"
-                  data-testid="input-patient-age"
-                />
-              </div>
-            </div>
-
-            {formData.doctor && (
-              <div className="space-y-2">
-                <Label>Data e Horário *</Label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    // Use Brazil timezone and find first valid work day
-                    const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
-                    const brazilDate = new Date(nowBrazil);
-                    const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-                    
-                    // Find first valid work day from today (or today if it's a work day)
-                    let targetDate = new Date(brazilDate);
-                    if (selectedDoctor?.workDays?.length) {
-                      for (let i = 0; i < 7; i++) {
-                        const dayName = dayMap[targetDate.getDay()];
-                        if (selectedDoctor.workDays.includes(dayName)) {
-                          break;
-                        }
-                        targetDate.setDate(targetDate.getDate() + 1);
-                      }
-                    }
-                    
-                    setSlotPickerDate(format(targetDate, 'yyyy-MM-dd'));
-                    setSlotPickerOpen(true);
-                  }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors text-left"
-                  data-testid="button-open-slot-picker"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#4a9f91]/10">
-                      <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-slate-800">
-                        {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR }) : 'Selecione a data'}
-                      </p>
-                      <p className="text-sm text-slate-500">
-                        {formData.time ? `${formData.time}Hrs` : 'Selecione o horário'}
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="h-5 w-5 text-slate-400" />
-                </button>
-              </div>
-            )}
-
-            <Dialog open={slotPickerOpen} onOpenChange={setSlotPickerOpen}>
-              <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-                  <DialogTitle className="flex items-center gap-2">
-                    <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
-                    Selecionar Horário
-                  </DialogTitle>
-                  <p className="text-sm text-slate-500 mt-1">
-                    {selectedDoctor?.name} - {formData.specialty}
-                  </p>
-                </DialogHeader>
-                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-                  <div className="space-y-2">
-                    <Label>Data</Label>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => {
-                          if (!selectedDoctor?.workDays?.length) return;
-                          const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-                          let currentDate = new Date(slotPickerDate + 'T12:00:00');
-                          // Find previous valid work day (max 7 days back)
-                          for (let i = 0; i < 7; i++) {
-                            currentDate.setDate(currentDate.getDate() - 1);
-                            const dayName = dayMap[currentDate.getDay()];
-                            if (selectedDoctor.workDays.includes(dayName)) {
-                              setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
-                              break;
-                            }
-                          }
-                        }}
-                        className="rounded-full h-10 w-10 shrink-0"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <div className="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium">
-                        {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
-                        <span className="text-xs text-slate-500 ml-2">
-                          ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
-                        </span>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => {
-                          if (!selectedDoctor?.workDays?.length) return;
-                          const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-                          let currentDate = new Date(slotPickerDate + 'T12:00:00');
-                          // Find next valid work day (max 7 days forward)
-                          for (let i = 0; i < 7; i++) {
-                            currentDate.setDate(currentDate.getDate() + 1);
-                            const dayName = dayMap[currentDate.getDay()];
-                            if (selectedDoctor.workDays.includes(dayName)) {
-                              setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
-                              break;
-                            }
-                          }
-                        }}
-                        className="rounded-full h-10 w-10 shrink-0"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  {isLoadingAvailability ? (
-                    <div className="flex items-center justify-center py-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4a9f91]"></div>
-                    </div>
-                  ) : availability.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Clock className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-                      <p className="text-slate-500">Nenhum horário disponível para esta data</p>
-                      {moduleWaitlist && (
+                <div className="space-y-2">
+                  <Label>Doutor(a)</Label>
+                  {formData.doctor ? (
+                    <div className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50">
+                      <Avatar className="h-8 w-8">
+                        {selectedDoctor?.avatar && (
+                          <AvatarImage src={selectedDoctor.avatar} alt={formData.doctor} />
+                        )}
+                        <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
+                          {formData.doctor.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="flex-1 text-sm font-medium truncate">{formData.doctor}</span>
+                      {candidateDoctors.length > 1 && !lockedDoctorName && (
                         <Button
                           type="button"
-                          variant="outline"
-                          onClick={() => {
-                            setSlotPickerOpen(false);
-                            setWaitlistModalOpen(true);
-                          }}
-                          className="mt-4 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDoctorPickerOpen(true)}
+                          className="h-7 px-2 text-[#4a9f91] hover:bg-[#4a9f91]/10"
                         >
-                          <Users className="h-4 w-4 mr-2" />
-                          Entrar na Lista de Espera
+                          Trocar
                         </Button>
                       )}
                     </div>
                   ) : (
-                    <>
-                      <div className="space-y-2">
-                        <Label className="flex items-center justify-between">
-                          <span>Horários Disponíveis</span>
-                          <span className="text-xs text-green-600 font-normal">{availableSlots.length} disponíveis</span>
-                        </Label>
-                        
-                        {/* Botão "Próximo Disponível" - mostra o primeiro slot disponível */}
-                        {(() => {
-                          if (availableSlots.length === 0) return null;
-                          
-                          // Pegar horário atual de Brasília
-                          const nowBrazil = getBrazilTime();
-                          const nowHour = nowBrazil.getHours();
-                          const nowMin = nowBrazil.getMinutes();
-                          const currentTime = `${String(nowHour).padStart(2, '0')}:${String(nowMin).padStart(2, '0')}`;
-                          
-                          // Se for hoje, encontrar o primeiro slot >= hora atual
-                          // Se não for hoje, pegar o primeiro slot disponível
-                          let nextSlot = availableSlots[0];
-                          
-                          if (isTodaySelected) {
-                            const futureSlot = availableSlots.find(slot => slot.time >= currentTime);
-                            if (futureSlot) {
-                              nextSlot = futureSlot;
-                            } else {
-                              // Não há slots disponíveis após a hora atual hoje
-                              return null;
-                            }
-                          }
-                          
-                          const isNow = isTodaySelected && nextSlot.time <= currentTime;
-                          const buttonLabel = isTodaySelected ? 'Próximo Disponível' : 'Primeiro Disponível';
-                          
-                          return (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormData({ ...formData, date: slotPickerDate, time: nextSlot.time });
-                                setSlotPickerOpen(false);
-                              }}
-                              className="w-full p-3 rounded-xl border-2 border-[#4a9f91] bg-[#4a9f91]/10 hover:bg-[#4a9f91]/20 transition-all flex items-center justify-center gap-2 mb-3"
-                            >
-                              <PlayCircle className="h-5 w-5 text-[#4a9f91]" />
-                              <span className="font-semibold text-[#4a9f91]">{buttonLabel}</span>
-                              <span className="text-sm text-[#5cc4b3]">({nextSlot.time}Hrs)</span>
-                            </button>
-                          );
-                        })()}
-                        
-                        {availableSlots.length === 0 ? (
-                          <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
-                            <AlertCircle className="h-8 w-8 text-amber-500 mx-auto mb-2" />
-                            <p className="text-sm text-amber-700 font-medium">Todos os horários estão ocupados</p>
-                            {moduleWaitlist && (
-                              <>
-                                <p className="text-xs text-amber-600 mt-1">Entre na lista de espera para ser notificado</p>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  onClick={() => {
-                                    setSlotPickerOpen(false);
-                                    setWaitlistModalOpen(true);
-                                  }}
-                                  className="mt-3 rounded-full border-amber-500 text-amber-600 hover:bg-amber-50"
-                                >
-                                  <Users className="h-4 w-4 mr-2" />
-                                  Lista de Espera
-                                </Button>
-                              </>
+                    <Input
+                      value=""
+                      readOnly
+                      className="bg-slate-50"
+                      placeholder={formData.specialty ? "Selecione o especialista" : "Aguardando"}
+                    />
+                  )}
+                </div>
+              </div>
+
+              <Dialog open={doctorPickerOpen} onOpenChange={setDoctorPickerOpen}>
+                <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
+                  <DialogHeader className="p-6 pb-4 border-b">
+                    <DialogTitle>Especialidade</DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1">
+                      {formData.specialty}
+                    </p>
+                  </DialogHeader>
+                  <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
+                    {candidateDoctors.map((doctor) => {
+                      let durationForSpec = 30;
+                      if (doctor?.specialtyDurations && formData.specialty) {
+                        try {
+                          const durations = JSON.parse(doctor.specialtyDurations);
+                          if (durations[formData.specialty]) durationForSpec = durations[formData.specialty];
+                        } catch (e) {}
+                      }
+                      return (
+                        <button
+                          key={doctor.id}
+                          type="button"
+                          onClick={() => {
+                            const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                            setFormData({ 
+                              ...formData, 
+                              doctor: doctor.name, 
+                              duration: durationForSpec,
+                              paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                            });
+                            setDoctorPickerOpen(false);
+                          }}
+                          className={cn(
+                            "w-full p-3 text-left rounded-xl border-2 transition-colors flex items-center gap-3",
+                            formData.doctor === doctor.name 
+                              ? "border-[#4a9f91] bg-[#4a9f91]/5" 
+                              : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5"
+                          )}
+                        >
+                          <Avatar className="h-10 w-10">
+                            {doctor.avatar && (
+                              <AvatarImage src={doctor.avatar} alt={doctor.name} />
                             )}
+                            <AvatarFallback className="bg-[#4a9f91] text-white">
+                              {doctor.name.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-slate-800">{doctor.name}</p>
+                            <p className="text-xs text-slate-500">Consulta: {durationForSpec} min</p>
                           </div>
-                        ) : (
-                          <div className="grid grid-cols-4 gap-2">
-                            {availableSlots.map((slot) => (
+                          {formData.doctor === doctor.name && (
+                            <Check className="h-5 w-5 text-[#4a9f91]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <DialogFooter className="p-4 pt-0">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setDoctorPickerOpen(false)}
+                      className="w-full rounded-full"
+                    >
+                      Cancelar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <div className="space-y-2">
+                <Label htmlFor="patientName" className="flex items-center justify-between">
+                  <span>Nome do Paciente *</span>
+                  {selectedClient && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setHistoryModalOpen(true)}
+                      className="h-6 px-2 text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
+                      data-testid="button-view-history"
+                    >
+                      <History className="h-4 w-4 mr-1" />
+                      Histórico
+                    </Button>
+                  )}
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="patientName"
+                    value={formData.patientName}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setFormData({ ...formData, patientName: value });
+                      setClientSearchQuery(value);
+                      setShowClientSuggestions(true);
+                      if (!value) {
+                        setSelectedClient(null);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (clientSearchQuery.length >= 2) {
+                        setShowClientSuggestions(true);
+                      }
+                    }}
+                    onBlur={() => {
+                      setTimeout(() => setShowClientSuggestions(false), 200);
+                    }}
+                    placeholder="Digite o nome ou telefone do paciente"
+                    required
+                    data-testid="input-patient-name"
+                  />
+                  {showClientSuggestions && clientSuggestions.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
+                      {clientSuggestions.map((client) => (
+                        <button
+                          key={client.id}
+                          type="button"
+                          onClick={() => {
+                            const clientAge = client.birthDate ? 
+                              Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
+                            setFormData({
+                              ...formData,
+                              patientName: client.fullName,
+                              patientPhone: client.phone || '',
+                              patientAge: clientAge?.toString() || '',
+                            });
+                            setSelectedClient(client);
+                            setClientSearchQuery(client.fullName);
+                            setShowClientSuggestions(false);
+                          }}
+                          className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                          data-testid={`client-suggestion-${client.id}`}
+                        >
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
+                              {client.fullName.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
+                            <p className="text-sm text-slate-500">
+                              {client.phone && <span>{client.phone}</span>}
+                              {client.birthDate && (() => {
+                                const age = Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+                                return <span> - {age} anos</span>;
+                              })()}
+                            </p>
+                          </div>
+                          <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
+                            Já é Cliente
+                          </Badge>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {selectedClient && (
+                  <p className="text-xs text-[#4a9f91]">
+                    Paciente já cadastrado - dados preenchidos automaticamente
+                  </p>
+                )}
+              </div>
+              
+              <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
+                <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+                  <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                    <DialogTitle className="flex items-center gap-2">
+                      <History className="h-5 w-5 text-[#4a9f91]" />
+                      Histórico de Consultas
+                    </DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1">
+                      {selectedClient?.fullName}
+                    </p>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto px-6 py-4">
+                    {clientHistory.length === 0 ? (
+                      <div className="text-center py-8 text-slate-500">
+                        <History className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                        <p>Nenhuma consulta anterior encontrada</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {/* Estatísticas de Comparecimento */}
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                            <p className="text-xl font-bold text-slate-700">
+                              {clientHistory.filter(a => a.status === 'completed').length}
+                            </p>
+                            <p className="text-xs text-slate-500">Realizadas</p>
+                          </div>
+                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                            <p className="text-xl font-bold text-slate-700">
+                              {clientHistory.filter(a => a.status === 'no-show').length}
+                            </p>
+                            <p className="text-xs text-slate-500">Faltas</p>
+                          </div>
+                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                            <p className="text-xl font-bold text-slate-700">
+                              {clientHistory.filter(a => a.status === 'cancelled').length}
+                            </p>
+                            <p className="text-xs text-slate-500">Canceladas</p>
+                          </div>
+                        </div>
+                        
+                        {/* Lista de Consultas */}
+                        <div className="divide-y divide-slate-300">
+                          {clientHistory.map((apt) => {
+                            const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                            return (
+                              <div key={apt.id} className="py-2 first:pt-0">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <div className={cn("w-1.5 h-1.5 rounded-full", aptStatus.borderColor?.replace('border-l-', 'bg-'))} />
+                                    <span className="text-xs text-slate-600">
+                                      {apt.date.split('-').reverse().join('/')} - {apt.time}
+                                    </span>
+                                  </div>
+                                  <span className={cn("text-[10px]", aptStatus.color)}>
+                                    {aptStatus.label}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-500 ml-3.5">{apt.doctor} • {apt.specialty || apt.type}</p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <DialogFooter className="p-4 border-t">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setHistoryModalOpen(false)}
+                      className="w-full rounded-full"
+                    >
+                      Fechar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="patientPhone">WhatsApp</Label>
+                  <Input
+                    id="patientPhone"
+                    value={formData.patientPhone || ''}
+                    onChange={(e) => {
+                      let value = e.target.value.replace(/\D/g, '');
+                      if (value.length <= 11) {
+                        if (value.length > 2) {
+                          value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+                        }
+                        if (value.length > 10) {
+                          value = value.slice(0, 10) + '-' + value.slice(10);
+                        }
+                      }
+                      setFormData({ ...formData, patientPhone: value });
+                    }}
+                    placeholder="(00) 00000-0000"
+                    data-testid="input-patient-phone"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="patientAge">Idade</Label>
+                  <Input
+                    id="patientAge"
+                    type="number"
+                    min="0"
+                    max="150"
+                    value={formData.patientAge || ''}
+                    onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
+                    placeholder="Idade"
+                    data-testid="input-patient-age"
+                  />
+                </div>
+              </div>
+
+              {formData.doctor && (
+                <div className="space-y-2">
+                  <Label>Data e Horário *</Label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // Use Brazil timezone and find first valid work day
+                      const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+                      const brazilDate = new Date(nowBrazil);
+                      const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                      
+                      // Find first valid work day from today (or today if it's a work day)
+                      let targetDate = new Date(brazilDate);
+                      if (selectedDoctor?.workDays?.length) {
+                        for (let i = 0; i < 7; i++) {
+                          const dayName = dayMap[targetDate.getDay()];
+                          if (selectedDoctor.workDays.includes(dayName)) {
+                            break;
+                          }
+                          targetDate.setDate(targetDate.getDate() + 1);
+                        }
+                      }
+                      
+                      setSlotPickerDate(format(targetDate, 'yyyy-MM-dd'));
+                      setSlotPickerOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors text-left"
+                    data-testid="button-open-slot-picker"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-[#4a9f91]/10">
+                        <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-slate-800">
+                          {formData.date ? format(new Date(formData.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR }) : 'Selecione a data'}
+                        </p>
+                        <p className="text-sm text-slate-500">
+                          {formData.time ? `${formData.time}Hrs` : 'Selecione o horário'}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-slate-400" />
+                  </button>
+                </div>
+              )}
+
+              <Dialog open={slotPickerOpen} onOpenChange={setSlotPickerOpen}>
+                <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+                  <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                    <DialogTitle className="flex items-center gap-2">
+                      <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
+                      Selecionar Horário
+                    </DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1">
+                      {selectedDoctor?.name} - {formData.specialty}
+                    </p>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                    <div className="space-y-2">
+                      <Label>Data</Label>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => {
+                            if (!selectedDoctor?.workDays?.length) return;
+                            const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                            let currentDate = new Date(slotPickerDate + 'T12:00:00');
+                            // Find previous valid work day (max 7 days back)
+                            for (let i = 0; i < 7; i++) {
+                              currentDate.setDate(currentDate.getDate() - 1);
+                              const dayName = dayMap[currentDate.getDay()];
+                              if (selectedDoctor.workDays.includes(dayName)) {
+                                setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                                break;
+                              }
+                            }
+                          }}
+                          className="rounded-full h-10 w-10 shrink-0"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </Button>
+                        <div className="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium">
+                          {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                          <span className="text-xs text-slate-500 ml-2">
+                            ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                          </span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => {
+                            if (!selectedDoctor?.workDays?.length) return;
+                            const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                            let currentDate = new Date(slotPickerDate + 'T12:00:00');
+                            // Find next valid work day (max 7 days forward)
+                            for (let i = 0; i < 7; i++) {
+                              currentDate.setDate(currentDate.getDate() + 1);
+                              const dayName = dayMap[currentDate.getDay()];
+                              if (selectedDoctor.workDays.includes(dayName)) {
+                                setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                                break;
+                              }
+                            }
+                          }}
+                          className="rounded-full h-10 w-10 shrink-0"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    {isLoadingAvailability ? (
+                      <div className="flex items-center justify-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4a9f91]"></div>
+                      </div>
+                    ) : availability.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Clock className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+                        <p className="text-slate-500">Nenhum horário disponível para esta data</p>
+                        {moduleWaitlist && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              setSlotPickerOpen(false);
+                              setWaitlistModalOpen(true);
+                            }}
+                            className="mt-4 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
+                          >
+                            <Users className="h-4 w-4 mr-2" />
+                            Entrar na Lista de Espera
+                          </Button>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="space-y-2">
+                          <Label className="flex items-center justify-between">
+                            <span>Horários Disponíveis</span>
+                            <span className="text-xs text-green-600 font-normal">{availableSlots.length} disponíveis</span>
+                          </Label>
+                          
+                          {/* Botão "Próximo Disponível" - mostra o primeiro slot disponível */}
+                          {(() => {
+                            if (availableSlots.length === 0) return null;
+                            
+                            // Pegar horário atual de Brasília
+                            const nowBrazil = getBrazilTime();
+                            const nowHour = nowBrazil.getHours();
+                            const nowMin = nowBrazil.getMinutes();
+                            const currentTime = `${String(nowHour).padStart(2, '0')}:${String(nowMin).padStart(2, '0')}`;
+                            
+                            // Se for hoje, encontrar o primeiro slot >= hora atual
+                            // Se não for hoje, pegar o primeiro slot disponível
+                            let nextSlot = availableSlots[0];
+                            
+                            if (isTodaySelected) {
+                              const futureSlot = availableSlots.find(slot => slot.time >= currentTime);
+                              if (futureSlot) {
+                                nextSlot = futureSlot;
+                              } else {
+                                // Não há slots disponíveis após a hora atual hoje
+                                return null;
+                              }
+                            }
+                            
+                            const isNow = isTodaySelected && nextSlot.time <= currentTime;
+                            const buttonLabel = isTodaySelected ? 'Próximo Disponível' : 'Primeiro Disponível';
+                            
+                            return (
                               <button
-                                key={slot.time}
                                 type="button"
                                 onClick={() => {
-                                  setFormData({ ...formData, date: slotPickerDate, time: slot.time });
+                                  setFormData({ ...formData, date: slotPickerDate, time: nextSlot.time });
                                   setSlotPickerOpen(false);
                                 }}
-                                className={cn(
-                                  "p-2 rounded-lg border-2 text-sm font-medium transition-all",
-                                  formData.date === slotPickerDate && formData.time === slot.time
-                                    ? "border-[#4a9f91] bg-[#4a9f91] text-white"
-                                    : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 text-slate-700"
-                                )}
-                                data-testid={`slot-${slot.time}`}
+                                className="w-full p-3 rounded-xl border-2 border-[#4a9f91] bg-[#4a9f91]/10 hover:bg-[#4a9f91]/20 transition-all flex items-center justify-center gap-2 mb-3"
                               >
-                                {slot.time}Hrs
+                                <PlayCircle className="h-5 w-5 text-[#4a9f91]" />
+                                <span className="font-semibold text-[#4a9f91]">{buttonLabel}</span>
+                                <span className="text-sm text-[#5cc4b3]">({nextSlot.time}Hrs)</span>
+                              </button>
+                            );
+                          })()}
+                          
+                          {availableSlots.length === 0 ? (
+                            <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
+                              <AlertCircle className="h-8 w-8 text-amber-500 mx-auto mb-2" />
+                              <p className="text-sm text-amber-700 font-medium">Todos os horários estão ocupados</p>
+                              {moduleWaitlist && (
+                                <>
+                                  <p className="text-xs text-amber-600 mt-1">Entre na lista de espera para ser notificado</p>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => {
+                                      setSlotPickerOpen(false);
+                                      setWaitlistModalOpen(true);
+                                    }}
+                                    className="mt-3 rounded-full border-amber-500 text-amber-600 hover:bg-amber-50"
+                                  >
+                                    <Users className="h-4 w-4 mr-2" />
+                                    Lista de Espera
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-4 gap-2">
+                              {availableSlots.map((slot) => (
+                                <button
+                                  key={slot.time}
+                                  type="button"
+                                  onClick={() => {
+                                    setFormData({ ...formData, date: slotPickerDate, time: slot.time });
+                                    setSlotPickerOpen(false);
+                                  }}
+                                  className={cn(
+                                    "p-2 rounded-lg border-2 text-sm font-medium transition-all",
+                                    formData.date === slotPickerDate && formData.time === slot.time
+                                      ? "border-[#4a9f91] bg-[#4a9f91] text-white"
+                                      : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 text-slate-700"
+                                  )}
+                                  data-testid={`slot-${slot.time}`}
+                                >
+                                  {slot.time}Hrs
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        
+                        {moduleWaitlist && (
+                          <div className="pt-2 border-t">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => {
+                                setSlotPickerOpen(false);
+                                setWaitlistModalOpen(true);
+                              }}
+                              className="w-full text-slate-600 hover:text-[#4a9f91] hover:bg-[#4a9f91]/5"
+                            >
+                              <Users className="h-4 w-4 mr-2" />
+                              Prefere outro horário? Entre na lista de espera
+                            </Button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <DialogFooter className="px-6 py-4 border-t shrink-0">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setSlotPickerOpen(false)}
+                      className="w-full rounded-full"
+                    >
+                      Fechar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
+                <DialogContent className="sm:max-w-[450px] max-h-[85vh] flex flex-col p-0">
+                  <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                    <DialogTitle className="flex items-center gap-2">
+                      <Users className="h-5 w-5 text-[#4a9f91]" />
+                      Lista de Espera
+                    </DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1">
+                      Você será notificado quando um horário estiver disponível
+                    </p>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                    <div className="space-y-2">
+                      <Label>Preferência de Atendimento</Label>
+                      <div className="grid grid-cols-1 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setWaitlistAcceptAnyDoctor(false)}
+                          className={cn(
+                            "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                            !waitlistAcceptAnyDoctor 
+                              ? "border-[#4a9f91] bg-cyan-50" 
+                              : "border-slate-200 hover:border-slate-300"
+                          )}
+                        >
+                          <div className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                            !waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
+                          )}>
+                            {!waitlistAcceptAnyDoctor && (
+                              <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-slate-800 text-sm">{selectedDoctor?.name}</p>
+                            <p className="text-xs text-slate-500">Somente este médico</p>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setWaitlistAcceptAnyDoctor(true)}
+                          className={cn(
+                            "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                            waitlistAcceptAnyDoctor 
+                              ? "border-[#4a9f91] bg-cyan-50" 
+                              : "border-slate-200 hover:border-slate-300"
+                          )}
+                        >
+                          <div className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                            waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
+                          )}>
+                            {waitlistAcceptAnyDoctor && (
+                              <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-slate-800 text-sm">Qualquer {formData.specialty || 'especialista'}</p>
+                            <p className="text-xs text-slate-500">Aceito outro médico da mesma especialidade</p>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label className="flex items-center gap-2">
+                        Nome do Paciente *
+                        {waitlistSelectedClient && (
+                          <Badge variant="secondary" className="text-xs bg-transparent text-[#4a9f91] border-0">
+                            <Users className="h-3 w-3 mr-1" />
+                            Cliente Cadastrado
+                          </Badge>
+                        )}
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          value={formData.patientName}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setFormData({ ...formData, patientName: value });
+                            setClientSearchQuery(value);
+                            setShowWaitlistClientSuggestions(true);
+                            if (!value) {
+                              setWaitlistSelectedClient(null);
+                            }
+                          }}
+                          onFocus={() => {
+                            if (clientSearchQuery.length >= 2) {
+                              setShowWaitlistClientSuggestions(true);
+                            }
+                          }}
+                          onBlur={() => {
+                            setTimeout(() => setShowWaitlistClientSuggestions(false), 200);
+                          }}
+                          placeholder="Digite o nome ou telefone do paciente"
+                          className="rounded-xl"
+                        />
+                        {showWaitlistClientSuggestions && clientSuggestions.length > 0 && (
+                          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
+                            {clientSuggestions.map((client) => (
+                              <button
+                                key={client.id}
+                                type="button"
+                                onClick={() => {
+                                  setFormData({ ...formData, patientName: client.fullName });
+                                  setWaitlistContactPhone(client.phone || '');
+                                  setWaitlistSelectedClient(client);
+                                  setClientSearchQuery(client.fullName);
+                                  setShowWaitlistClientSuggestions(false);
+                                }}
+                                className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                              >
+                                <Avatar className="h-8 w-8">
+                                  <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
+                                    {client.fullName.charAt(0).toUpperCase()}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
+                                  <p className="text-sm text-slate-500">
+                                    {client.phone && <span>{client.phone}</span>}
+                                  </p>
+                                </div>
+                                <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
+                                  Já é Cliente
+                                </Badge>
                               </button>
                             ))}
                           </div>
                         )}
                       </div>
-                      
-                      {moduleWaitlist && (
-                        <div className="pt-2 border-t">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => {
-                              setSlotPickerOpen(false);
-                              setWaitlistModalOpen(true);
-                            }}
-                            className="w-full text-slate-600 hover:text-[#4a9f91] hover:bg-[#4a9f91]/5"
-                          >
-                            <Users className="h-4 w-4 mr-2" />
-                            Prefere outro horário? Entre na lista de espera
-                          </Button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-                <DialogFooter className="px-6 py-4 border-t shrink-0">
-                  <Button 
-                    type="button"
-                    variant="outline" 
-                    onClick={() => setSlotPickerOpen(false)}
-                    className="w-full rounded-full"
-                  >
-                    Fechar
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
-              <DialogContent className="sm:max-w-[450px] max-h-[85vh] flex flex-col p-0">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-                  <DialogTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-[#4a9f91]" />
-                    Lista de Espera
-                  </DialogTitle>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Você será notificado quando um horário estiver disponível
-                  </p>
-                </DialogHeader>
-                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-                  <div className="space-y-2">
-                    <Label>Preferência de Atendimento</Label>
-                    <div className="grid grid-cols-1 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setWaitlistAcceptAnyDoctor(false)}
-                        className={cn(
-                          "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
-                          !waitlistAcceptAnyDoctor 
-                            ? "border-[#4a9f91] bg-cyan-50" 
-                            : "border-slate-200 hover:border-slate-300"
-                        )}
-                      >
-                        <div className={cn(
-                          "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
-                          !waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
-                        )}>
-                          {!waitlistAcceptAnyDoctor && (
-                            <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-slate-800 text-sm">{selectedDoctor?.name}</p>
-                          <p className="text-xs text-slate-500">Somente este médico</p>
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setWaitlistAcceptAnyDoctor(true)}
-                        className={cn(
-                          "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
-                          waitlistAcceptAnyDoctor 
-                            ? "border-[#4a9f91] bg-cyan-50" 
-                            : "border-slate-200 hover:border-slate-300"
-                        )}
-                      >
-                        <div className={cn(
-                          "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
-                          waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
-                        )}>
-                          {waitlistAcceptAnyDoctor && (
-                            <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-slate-800 text-sm">Qualquer {formData.specialty || 'especialista'}</p>
-                          <p className="text-xs text-slate-500">Aceito outro médico da mesma especialidade</p>
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-2">
-                      Nome do Paciente *
                       {waitlistSelectedClient && (
-                        <Badge variant="secondary" className="text-xs bg-transparent text-[#4a9f91] border-0">
-                          <Users className="h-3 w-3 mr-1" />
-                          Cliente Cadastrado
-                        </Badge>
+                        <p className="text-xs text-[#4a9f91]">
+                          Telefone preenchido automaticamente do cadastro
+                        </p>
                       )}
-                    </Label>
-                    <div className="relative">
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label>Telefone para Contato (WhatsApp) *</Label>
                       <Input
-                        value={formData.patientName}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          setFormData({ ...formData, patientName: value });
-                          setClientSearchQuery(value);
-                          setShowWaitlistClientSuggestions(true);
-                          if (!value) {
-                            setWaitlistSelectedClient(null);
-                          }
-                        }}
-                        onFocus={() => {
-                          if (clientSearchQuery.length >= 2) {
-                            setShowWaitlistClientSuggestions(true);
-                          }
-                        }}
-                        onBlur={() => {
-                          setTimeout(() => setShowWaitlistClientSuggestions(false), 200);
-                        }}
-                        placeholder="Digite o nome ou telefone do paciente"
+                        value={waitlistContactPhone}
+                        onChange={(e) => setWaitlistContactPhone(e.target.value)}
+                        placeholder="(00) 00000-0000"
                         className="rounded-xl"
                       />
-                      {showWaitlistClientSuggestions && clientSuggestions.length > 0 && (
-                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                          {clientSuggestions.map((client) => (
-                            <button
-                              key={client.id}
-                              type="button"
-                              onClick={() => {
-                                setFormData({ ...formData, patientName: client.fullName });
-                                setWaitlistContactPhone(client.phone || '');
-                                setWaitlistSelectedClient(client);
-                                setClientSearchQuery(client.fullName);
-                                setShowWaitlistClientSuggestions(false);
-                              }}
-                              className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
-                            >
-                              <Avatar className="h-8 w-8">
-                                <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
-                                  {client.fullName.charAt(0).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1 min-w-0">
-                                <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
-                                <p className="text-sm text-slate-500">
-                                  {client.phone && <span>{client.phone}</span>}
-                                </p>
-                              </div>
-                              <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
-                                Já é Cliente
-                              </Badge>
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
-                    {waitlistSelectedClient && (
-                      <p className="text-xs text-[#4a9f91]">
-                        Telefone preenchido automaticamente do cadastro
-                      </p>
-                    )}
+                    
+                    <div className="space-y-2">
+                      <Label>Dias da Semana</Label>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { key: 'todos', label: 'Todos' },
+                          { key: 'segunda', label: 'Seg' },
+                          { key: 'terca', label: 'Ter' },
+                          { key: 'quarta', label: 'Qua' },
+                          { key: 'quinta', label: 'Qui' },
+                          { key: 'sexta', label: 'Sex' },
+                          { key: 'sabado', label: 'Sáb' },
+                          { key: 'domingo', label: 'Dom' },
+                        ].map((day) => (
+                          <button
+                            key={day.key}
+                            type="button"
+                            onClick={() => {
+                              if (day.key === 'todos') {
+                                setWaitlistPreferredWeekdays(['todos']);
+                              } else {
+                                const newDays = waitlistPreferredWeekdays.filter(d => d !== 'todos');
+                                if (newDays.includes(day.key)) {
+                                  const filtered = newDays.filter(d => d !== day.key);
+                                  setWaitlistPreferredWeekdays(filtered.length > 0 ? filtered : ['todos']);
+                                } else {
+                                  setWaitlistPreferredWeekdays([...newDays, day.key]);
+                                }
+                              }
+                            }}
+                            className={cn(
+                              "px-3 py-1.5 rounded-full text-sm font-medium transition-all border-2",
+                              (day.key === 'todos' && waitlistPreferredWeekdays.includes('todos')) ||
+                              (day.key !== 'todos' && waitlistPreferredWeekdays.includes(day.key))
+                                ? "border-[#4a9f91] bg-[#4a9f91] text-white"
+                                : "border-slate-200 text-slate-600 hover:border-[#4a9f91] hover:text-[#4a9f91]"
+                            )}
+                          >
+                            {day.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label>Horário de Preferência</Label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs text-slate-500">A partir de</Label>
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              value={waitlistPreferredTimeStart || ''}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/[^0-9]/g, '');
+                                if (value.length <= 4) {
+                                  const hours = value.slice(0, 2);
+                                  const mins = value.slice(2, 4);
+                                  if (value.length <= 2) {
+                                    setWaitlistPreferredTimeStart(value);
+                                  } else {
+                                    setWaitlistPreferredTimeStart(`${hours}:${mins}`);
+                                  }
+                                }
+                              }}
+                              placeholder="00:00"
+                              className="rounded-xl"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-slate-500">Até</Label>
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              value={waitlistPreferredTimeEnd || ''}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/[^0-9]/g, '');
+                                if (value.length <= 4) {
+                                  const hours = value.slice(0, 2);
+                                  const mins = value.slice(2, 4);
+                                  if (value.length <= 2) {
+                                    setWaitlistPreferredTimeEnd(value);
+                                  } else {
+                                    setWaitlistPreferredTimeEnd(`${hours}:${mins}`);
+                                  }
+                                }
+                              }}
+                              placeholder="00:00"
+                              className="rounded-xl"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label>Telefone para Contato (WhatsApp) *</Label>
-                    <Input
-                      value={waitlistContactPhone}
-                      onChange={(e) => setWaitlistContactPhone(e.target.value)}
-                      placeholder="(00) 00000-0000"
-                      className="rounded-xl"
-                    />
+                  <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setWaitlistModalOpen(false)}
+                      className="rounded-full w-full"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      type="button"
+                      onClick={() => {
+                        if (!formData.patientName.trim()) {
+                          toast({ title: "Erro", description: "Nome do paciente é obrigatório", variant: "destructive" });
+                          return;
+                        }
+                        if (!waitlistContactPhone.trim()) {
+                          toast({ title: "Erro", description: "Telefone é obrigatório", variant: "destructive" });
+                          return;
+                        }
+                        if (!selectedDoctor) return;
+                        
+                        waitlistMutation.mutate({
+                          patientName: formData.patientName,
+                          contactPhone: waitlistContactPhone,
+                          doctorId: selectedDoctor.id,
+                          doctorName: selectedDoctor.name,
+                          specialty: formData.specialty || undefined,
+                          acceptAnyDoctor: waitlistAcceptAnyDoctor,
+                          preferredDates: [slotPickerDate],
+                          preferredWeekdays: waitlistPreferredWeekdays.includes('todos') ? undefined : waitlistPreferredWeekdays,
+                          preferredTimeStart: waitlistPreferredTimeStart,
+                          preferredTimeEnd: waitlistPreferredTimeEnd,
+                        });
+                      }}
+                      disabled={waitlistMutation.isPending}
+                      className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
+                    >
+                      {waitlistMutation.isPending ? 'Salvando...' : 'Adicionar à Lista'}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={waitlistSuccessModalOpen} onOpenChange={setWaitlistSuccessModalOpen}>
+                <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+                  <div className="p-8 text-center">
+                    <div className="w-16 h-16 rounded-full bg-[#4a9f91]/10 flex items-center justify-center mx-auto mb-4">
+                      <CheckCircle2 className="h-8 w-8 text-[#4a9f91]" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-slate-800 mb-2">Sucesso!</h3>
+                    <p className="text-slate-600 mb-6">
+                      Paciente adicionado à lista de espera. Você será notificado quando um horário estiver disponível.
+                    </p>
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        setWaitlistSuccessModalOpen(false);
+                        onOpenChange(false);
+                      }}
+                      className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                    >
+                      Sair
+                    </Button>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label>Dias da Semana</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        { key: 'todos', label: 'Todos' },
-                        { key: 'segunda', label: 'Seg' },
-                        { key: 'terca', label: 'Ter' },
-                        { key: 'quarta', label: 'Qua' },
-                        { key: 'quinta', label: 'Qui' },
-                        { key: 'sexta', label: 'Sex' },
-                        { key: 'sabado', label: 'Sáb' },
-                        { key: 'domingo', label: 'Dom' },
-                      ].map((day) => (
+                </DialogContent>
+              </Dialog>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Tipo de Atendimento</Label>
+                  <Select value={formData.type} onValueChange={(value: AppointmentType) => setFormData({ ...formData, type: value })}>
+                    <SelectTrigger data-testid="select-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="consultation">Consulta</SelectItem>
+                      <SelectItem value="exam">Exame</SelectItem>
+                      <SelectItem value="follow-up">Retorno</SelectItem>
+                      <SelectItem value="emergency">Emergência</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Duração (minutos)</Label>
+                  <Input
+                    value={`${formData.duration} min`}
+                    readOnly
+                    className="bg-slate-50"
+                    data-testid="input-duration"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Tipo de Pagamento</Label>
+                  <Select 
+                    value={formData.paymentType} 
+                    onValueChange={(value: PaymentType) => {
+                      if (value === 'convenio') {
+                        setConvenioModalOpen(true);
+                      } else {
+                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                        setFormData({ 
+                          ...formData, 
+                          paymentType: value, 
+                          convenioId: undefined, 
+                          convenioName: undefined,
+                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : formData.paymentAmount
+                        });
+                      }
+                    }}
+                  >
+                    <SelectTrigger data-testid="select-payment-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="particular">Particular</SelectItem>
+                      <SelectItem value="convenio">Convênio</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Convênio</Label>
+                  <Input
+                    value={formData.convenioName || ''}
+                    readOnly
+                    className="bg-slate-50"
+                    placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
+                  />
+                </div>
+              </div>
+
+              <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
+                <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+                  <DialogHeader className="p-6 pb-4 border-b">
+                    <DialogTitle>Selecionar Convênio</DialogTitle>
+                  </DialogHeader>
+                  <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
+                    {activeConvenios.length === 0 ? (
+                      <p className="text-sm text-slate-500 text-center py-4">Nenhum convênio cadastrado</p>
+                    ) : (
+                      activeConvenios.map((convenio) => (
                         <button
-                          key={day.key}
+                          key={convenio.id}
                           type="button"
                           onClick={() => {
-                            if (day.key === 'todos') {
-                              setWaitlistPreferredWeekdays(['todos']);
-                            } else {
-                              const newDays = waitlistPreferredWeekdays.filter(d => d !== 'todos');
-                              if (newDays.includes(day.key)) {
-                                const filtered = newDays.filter(d => d !== day.key);
-                                setWaitlistPreferredWeekdays(filtered.length > 0 ? filtered : ['todos']);
-                              } else {
-                                setWaitlistPreferredWeekdays([...newDays, day.key]);
-                              }
-                            }
+                            const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                            const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                            const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
+                            const discountedPrice = basePrice * (1 - discountPct / 100);
+                            const isFullDiscount = discountPct >= 100;
+                            setFormData({ 
+                              ...formData, 
+                              paymentType: 'convenio', 
+                              convenioId: convenio.id as unknown as number, 
+                              convenioName: convenio.name,
+                              paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount,
+                              paymentStatus: isFullDiscount ? 'paid' : formData.paymentStatus,
+                              paymentMethod: isFullDiscount ? undefined : formData.paymentMethod
+                            });
+                            setConvenioModalOpen(false);
                           }}
-                          className={cn(
-                            "px-3 py-1.5 rounded-full text-sm font-medium transition-all border-2",
-                            (day.key === 'todos' && waitlistPreferredWeekdays.includes('todos')) ||
-                            (day.key !== 'todos' && waitlistPreferredWeekdays.includes(day.key))
-                              ? "border-[#4a9f91] bg-[#4a9f91] text-white"
-                              : "border-slate-200 text-slate-600 hover:border-[#4a9f91] hover:text-[#4a9f91]"
-                          )}
+                          className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
                         >
-                          {day.label}
+                          <span className="font-medium text-slate-800">{convenio.name}</span>
+                          {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
+                            <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
+                          )}
                         </button>
-                      ))}
-                    </div>
+                      ))
+                    )}
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label>Horário de Preferência</Label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label className="text-xs text-slate-500">A partir de</Label>
-                        <div className="relative">
-                          <Input
-                            type="text"
-                            value={waitlistPreferredTimeStart || ''}
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/[^0-9]/g, '');
-                              if (value.length <= 4) {
-                                const hours = value.slice(0, 2);
-                                const mins = value.slice(2, 4);
-                                if (value.length <= 2) {
-                                  setWaitlistPreferredTimeStart(value);
-                                } else {
-                                  setWaitlistPreferredTimeStart(`${hours}:${mins}`);
-                                }
-                              }
-                            }}
-                            placeholder="00:00"
-                            className="rounded-xl"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-slate-500">Até</Label>
-                        <div className="relative">
-                          <Input
-                            type="text"
-                            value={waitlistPreferredTimeEnd || ''}
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/[^0-9]/g, '');
-                              if (value.length <= 4) {
-                                const hours = value.slice(0, 2);
-                                const mins = value.slice(2, 4);
-                                if (value.length <= 2) {
-                                  setWaitlistPreferredTimeEnd(value);
-                                } else {
-                                  setWaitlistPreferredTimeEnd(`${hours}:${mins}`);
-                                }
-                              }
-                            }}
-                            placeholder="00:00"
-                            className="rounded-xl"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <DialogFooter className="p-4 pt-0">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setConvenioModalOpen(false)}
+                      className="w-full rounded-full"
+                    >
+                      Cancelar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Valor Original (R$)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                    <Input
+                      value={(() => {
+                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                        return basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : '';
+                      })()}
+                      readOnly
+                      className="pl-10 bg-slate-50"
+                      placeholder="0,00"
+                    />
                   </div>
                 </div>
-                <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
-                  <Button 
-                    type="button"
-                    variant="outline" 
-                    onClick={() => setWaitlistModalOpen(false)}
-                    className="rounded-full w-full"
-                  >
-                    Cancelar
-                  </Button>
-                  <Button 
-                    type="button"
-                    onClick={() => {
-                      if (!formData.patientName.trim()) {
-                        toast({ title: "Erro", description: "Nome do paciente é obrigatório", variant: "destructive" });
-                        return;
-                      }
-                      if (!waitlistContactPhone.trim()) {
-                        toast({ title: "Erro", description: "Telefone é obrigatório", variant: "destructive" });
-                        return;
-                      }
-                      if (!selectedDoctor) return;
-                      
-                      waitlistMutation.mutate({
-                        patientName: formData.patientName,
-                        contactPhone: waitlistContactPhone,
-                        doctorId: selectedDoctor.id,
-                        doctorName: selectedDoctor.name,
-                        specialty: formData.specialty || undefined,
-                        acceptAnyDoctor: waitlistAcceptAnyDoctor,
-                        preferredDates: [slotPickerDate],
-                        preferredWeekdays: waitlistPreferredWeekdays.includes('todos') ? undefined : waitlistPreferredWeekdays,
-                        preferredTimeStart: waitlistPreferredTimeStart,
-                        preferredTimeEnd: waitlistPreferredTimeEnd,
-                      });
-                    }}
-                    disabled={waitlistMutation.isPending}
-                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
-                  >
-                    {waitlistMutation.isPending ? 'Salvando...' : 'Adicionar à Lista'}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <Dialog open={waitlistSuccessModalOpen} onOpenChange={setWaitlistSuccessModalOpen}>
-              <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
-                <div className="p-8 text-center">
-                  <div className="w-16 h-16 rounded-full bg-[#4a9f91]/10 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle2 className="h-8 w-8 text-[#4a9f91]" />
+                <div className="space-y-2">
+                  <Label>Valor Final (R$)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                    <Input
+                      value={formData.paymentAmount || ''}
+                      onChange={(e) => setFormData({ ...formData, paymentAmount: formatCurrencyInput(e.target.value) })}
+                      className="pl-10"
+                      placeholder="0,00"
+                      data-testid="input-payment-amount"
+                    />
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-800 mb-2">Sucesso!</h3>
-                  <p className="text-slate-600 mb-6">
-                    Paciente adicionado à lista de espera. Você será notificado quando um horário estiver disponível.
-                  </p>
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setWaitlistSuccessModalOpen(false);
-                      onOpenChange(false);
-                    }}
-                    className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
-                  >
-                    Sair
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Tipo de Atendimento</Label>
-                <Select value={formData.type} onValueChange={(value: AppointmentType) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger data-testid="select-type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="consultation">Consulta</SelectItem>
-                    <SelectItem value="exam">Exame</SelectItem>
-                    <SelectItem value="follow-up">Retorno</SelectItem>
-                    <SelectItem value="emergency">Emergência</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Duração (minutos)</Label>
-                <Input
-                  value={`${formData.duration} min`}
-                  readOnly
-                  className="bg-slate-50"
-                  data-testid="input-duration"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Tipo de Pagamento</Label>
-                <Select 
-                  value={formData.paymentType} 
-                  onValueChange={(value: PaymentType) => {
-                    if (value === 'convenio') {
-                      setConvenioModalOpen(true);
-                    } else {
-                      const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                      const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                      setFormData({ 
-                        ...formData, 
-                        paymentType: value, 
-                        convenioId: undefined, 
-                        convenioName: undefined,
-                        paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : formData.paymentAmount
-                      });
-                    }
-                  }}
-                >
-                  <SelectTrigger data-testid="select-payment-type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="particular">Particular</SelectItem>
-                    <SelectItem value="convenio">Convênio</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Convênio</Label>
-                <Input
-                  value={formData.convenioName || ''}
-                  readOnly
-                  className="bg-slate-50"
-                  placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
-                />
-              </div>
-            </div>
-
-            <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
-              <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
-                <DialogHeader className="p-6 pb-4 border-b">
-                  <DialogTitle>Selecionar Convênio</DialogTitle>
-                </DialogHeader>
-                <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
-                  {activeConvenios.length === 0 ? (
-                    <p className="text-sm text-slate-500 text-center py-4">Nenhum convênio cadastrado</p>
-                  ) : (
-                    activeConvenios.map((convenio) => (
-                      <button
-                        key={convenio.id}
-                        type="button"
-                        onClick={() => {
-                          const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                          const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                          const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
-                          const discountedPrice = basePrice * (1 - discountPct / 100);
-                          const isFullDiscount = discountPct >= 100;
-                          setFormData({ 
-                            ...formData, 
-                            paymentType: 'convenio', 
-                            convenioId: convenio.id as unknown as number, 
-                            convenioName: convenio.name,
-                            paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount,
-                            paymentStatus: isFullDiscount ? 'paid' : formData.paymentStatus,
-                            paymentMethod: isFullDiscount ? undefined : formData.paymentMethod
-                          });
-                          setConvenioModalOpen(false);
-                        }}
-                        className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
-                      >
-                        <span className="font-medium text-slate-800">{convenio.name}</span>
-                        {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
-                          <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
-                        )}
-                      </button>
-                    ))
+                  {formData.paymentType === 'convenio' && formData.convenioName && (
+                    <p className="text-xs text-green-600">
+                      Desconto {activeConvenios.find(c => c.name === formData.convenioName)?.discountPercentage || 0}% aplicado
+                    </p>
                   )}
                 </div>
-                <DialogFooter className="p-4 pt-0">
-                  <Button 
-                    type="button"
-                    variant="outline" 
-                    onClick={() => setConvenioModalOpen(false)}
-                    className="w-full rounded-full"
-                  >
-                    Cancelar
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Valor Original (R$)</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
-                  <Input
-                    value={(() => {
-                      const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                      const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                      return basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : '';
-                    })()}
-                    readOnly
-                    className="pl-10 bg-slate-50"
-                    placeholder="0,00"
-                  />
-                </div>
               </div>
-              <div className="space-y-2">
-                <Label>Valor Final (R$)</Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
-                  <Input
-                    value={formData.paymentAmount || ''}
-                    onChange={(e) => setFormData({ ...formData, paymentAmount: formatCurrencyInput(e.target.value) })}
-                    className="pl-10"
-                    placeholder="0,00"
-                    data-testid="input-payment-amount"
-                  />
-                </div>
-                {formData.paymentType === 'convenio' && formData.convenioName && (
-                  <p className="text-xs text-green-600">
-                    Desconto {activeConvenios.find(c => c.name === formData.convenioName)?.discountPercentage || 0}% aplicado
-                  </p>
-                )}
-              </div>
-            </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-sm font-medium">Registrar Pagamento</Label>
-                  <p className="text-xs text-slate-500">Opcional - registre o pagamento agora</p>
-                </div>
-                {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
-                  <div className="flex items-center gap-2">
-                    <div className="text-right">
-                      <p className="text-xs text-green-600 font-medium">Pago</p>
-                      <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-sm font-medium">Registrar Pagamento</Label>
+                    <p className="text-xs text-slate-500">Opcional - registre o pagamento agora</p>
+                  </div>
+                  {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
+                    <div className="flex items-center gap-2">
+                      <div className="text-right">
+                        <p className="text-xs text-green-600 font-medium">Pago</p>
+                        <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFormData({ ...formData, paymentStatus: 'pending', paymentMethod: undefined })}
+                        className="rounded-full text-xs h-8"
+                      >
+                        Cancelar
+                      </Button>
                     </div>
+                  ) : (
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => setFormData({ ...formData, paymentStatus: 'pending', paymentMethod: undefined })}
-                      className="rounded-full text-xs h-8"
+                      onClick={() => {
+                        setTempPaymentMethod('dinheiro');
+                        setTempReceivedAmount('');
+                        setPaymentModalOpen(true);
+                      }}
+                      className="rounded-full text-xs h-8 border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
+                    >
+                      <Wallet className="h-3 w-3 mr-1" />
+                      Pagar Agora
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
+                <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
+                  <DialogHeader className="p-6 pb-4 border-b">
+                    <DialogTitle>Registrar Pagamento</DialogTitle>
+                  </DialogHeader>
+                  <div className="p-6 space-y-4">
+                    <div className="space-y-2">
+                      <Label>Valor a Pagar</Label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
+                        <Input
+                          value={formData.paymentAmount || ''}
+                          readOnly
+                          className="pl-10 text-lg font-semibold bg-slate-50"
+                        />
+                      </div>
+                    </div>
+
+                    {tempPaymentMethod === 'dinheiro' && (
+                      <>
+                        <div className="space-y-2">
+                          <Label>Valor Recebido</Label>
+                          <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
+                            <Input
+                              value={tempReceivedAmount}
+                              onChange={(e) => setTempReceivedAmount(formatCurrencyInput(e.target.value))}
+                              className="pl-10 text-lg"
+                              placeholder="0,00"
+                            />
+                          </div>
+                        </div>
+                        {tempReceivedAmount && parseFloat(parseCurrencyToNumber(tempReceivedAmount)) >= parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) && (
+                          <div className="space-y-2">
+                            <Label>Troco (R$)</Label>
+                            <Input
+                              type="text"
+                              value={(parseFloat(parseCurrencyToNumber(tempReceivedAmount)) - parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0'))).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              readOnly
+                              className="text-lg font-semibold bg-slate-50"
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+                    <div className="space-y-2">
+                      <Label>Forma de Pagamento</Label>
+                      <div className="grid grid-cols-1 gap-2">
+                        {Object.entries(PAYMENT_METHOD_CONFIG).map(([key, config]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              setTempPaymentMethod(key as PaymentMethodType);
+                              if (key !== 'dinheiro') {
+                                setTempReceivedAmount('');
+                              }
+                            }}
+                            className={cn(
+                              "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                              tempPaymentMethod === key 
+                                ? "border-[#4a9f91] bg-cyan-50 text-[#4a9f91]" 
+                                : "border-slate-200 hover:border-slate-300"
+                            )}
+                          >
+                            <div className={cn(
+                              "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                              tempPaymentMethod === key ? "border-[#4a9f91]" : "border-slate-300"
+                            )}>
+                              {tempPaymentMethod === key && (
+                                <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
+                              )}
+                            </div>
+                            <span className="font-medium">{config.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setPaymentModalOpen(false)} 
+                      className="rounded-full w-full"
                     >
                       Cancelar
                     </Button>
-                  </div>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setTempPaymentMethod('dinheiro');
-                      setTempReceivedAmount('');
-                      setPaymentModalOpen(true);
-                    }}
-                    className="rounded-full text-xs h-8 border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
-                  >
-                    <Wallet className="h-3 w-3 mr-1" />
-                    Pagar Agora
-                  </Button>
-                )}
+                    <Button 
+                      type="button"
+                      onClick={() => {
+                        setFormData({ 
+                          ...formData, 
+                          paymentStatus: 'paid', 
+                          paymentMethod: tempPaymentMethod
+                        });
+                        setPaymentModalOpen(false);
+                      }}
+                      className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
+                    >
+                      Confirmar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <div className="space-y-2">
+                <Label htmlFor="notes">Observações</Label>
+                <Textarea
+                  id="notes"
+                  value={formData.notes}
+                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                  placeholder="Adicione observações sobre a consulta..."
+                  rows={3}
+                  data-testid="input-notes"
+                />
               </div>
             </div>
 
-            <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
-              <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
-                <DialogHeader className="p-6 pb-4 border-b">
-                  <DialogTitle>Registrar Pagamento</DialogTitle>
-                </DialogHeader>
-                <div className="p-6 space-y-4">
-                  <div className="space-y-2">
-                    <Label>Valor a Pagar</Label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
-                      <Input
-                        value={formData.paymentAmount || ''}
-                        readOnly
-                        className="pl-10 text-lg font-semibold bg-slate-50"
-                      />
-                    </div>
-                  </div>
-
-                  {tempPaymentMethod === 'dinheiro' && (
-                    <>
-                      <div className="space-y-2">
-                        <Label>Valor Recebido</Label>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
-                          <Input
-                            value={tempReceivedAmount}
-                            onChange={(e) => setTempReceivedAmount(formatCurrencyInput(e.target.value))}
-                            className="pl-10 text-lg"
-                            placeholder="0,00"
-                          />
-                        </div>
-                      </div>
-                      {tempReceivedAmount && parseFloat(parseCurrencyToNumber(tempReceivedAmount)) >= parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) && (
-                        <div className="space-y-2">
-                          <Label>Troco (R$)</Label>
-                          <Input
-                            type="text"
-                            value={(parseFloat(parseCurrencyToNumber(tempReceivedAmount)) - parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0'))).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                            readOnly
-                            className="text-lg font-semibold bg-slate-50"
-                          />
-                        </div>
-                      )}
-                    </>
-                  )}
-                  <div className="space-y-2">
-                    <Label>Forma de Pagamento</Label>
-                    <div className="grid grid-cols-1 gap-2">
-                      {Object.entries(PAYMENT_METHOD_CONFIG).map(([key, config]) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => {
-                            setTempPaymentMethod(key as PaymentMethodType);
-                            if (key !== 'dinheiro') {
-                              setTempReceivedAmount('');
-                            }
-                          }}
-                          className={cn(
-                            "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
-                            tempPaymentMethod === key 
-                              ? "border-[#4a9f91] bg-cyan-50 text-[#4a9f91]" 
-                              : "border-slate-200 hover:border-slate-300"
-                          )}
-                        >
-                          <div className={cn(
-                            "w-4 h-4 rounded-full border-2 flex items-center justify-center",
-                            tempPaymentMethod === key ? "border-[#4a9f91]" : "border-slate-300"
-                          )}>
-                            {tempPaymentMethod === key && (
-                              <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
-                            )}
-                          </div>
-                          <span className="font-medium">{config.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
-                  <Button 
-                    type="button"
-                    variant="outline" 
-                    onClick={() => setPaymentModalOpen(false)} 
-                    className="rounded-full w-full"
-                  >
-                    Cancelar
-                  </Button>
-                  <Button 
-                    type="button"
-                    onClick={() => {
-                      setFormData({ 
-                        ...formData, 
-                        paymentStatus: 'paid', 
-                        paymentMethod: tempPaymentMethod
-                      });
-                      setPaymentModalOpen(false);
-                    }}
-                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
-                  >
-                    Confirmar
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <div className="space-y-2">
-              <Label htmlFor="notes">Observações</Label>
-              <Textarea
-                id="notes"
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                placeholder="Adicione observações sobre a consulta..."
-                rows={3}
-                data-testid="input-notes"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-full w-full">
-              Cancelar
-            </Button>
-            <Button 
-              type="submit" 
-              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full" 
-              disabled={createMutation.isPending} 
-              data-testid="button-save-appointment"
-            >
-              {createMutation.isPending ? 'Salvando...' : 'Criar Agendamento'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-
-    {/* Success Modal with Animation */}
-    <Dialog open={appointmentSuccessModalOpen} onOpenChange={setAppointmentSuccessModalOpen}>
-      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden [&>button]:hidden">
-        <div className="relative">
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
-            className="bg-gradient-to-br from-[#4a9f91] to-[#5cc4b3] p-8 flex flex-col items-center justify-center"
-          >
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.3 }}
-              className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-xl mb-4"
-            >
-              <motion.div
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.5, delay: 0.5 }}
+            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-full w-full">
+                Cancelar
+              </Button>
+              <Button 
+                type="submit" 
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full" 
+                disabled={createMutation.isPending} 
+                data-testid="button-save-appointment"
               >
-                <CheckCircle2 className="w-12 h-12 text-[#4a9f91]" />
-              </motion.div>
-            </motion.div>
-            <motion.h3
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="text-2xl font-bold text-white text-center"
-            >
-              Agendamento Criado!
-            </motion.h3>
-            <motion.p
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="text-white/90 text-center mt-2"
-            >
-              O horário foi reservado com sucesso
-            </motion.p>
-          </motion.div>
-          
-          {createdAppointmentInfo && (
+                {createMutation.isPending ? 'Salvando...' : 'Criar Agendamento'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      {/* Success Modal with Animation */}
+      <Dialog open={appointmentSuccessModalOpen} onOpenChange={setAppointmentSuccessModalOpen}>
+        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden [&>button]:hidden">
+          <div className="relative">
             <motion.div
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="p-6 bg-white"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
+              className="bg-gradient-to-br from-[#4a9f91] to-[#5cc4b3] p-8 flex flex-col items-center justify-center"
             >
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-slate-600">
-                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
-                    <Users className="w-5 h-5 text-slate-500" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-400">Paciente</p>
-                    <p className="font-medium text-slate-700">{createdAppointmentInfo.patientName}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-slate-600">
-                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
-                    <CalendarIcon className="w-5 h-5 text-slate-500" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-400">Data e Horário</p>
-                    <p className="font-medium text-slate-700">
-                      {format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })} às {createdAppointmentInfo.time}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-slate-600">
-                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
-                    <Stethoscope className="w-5 h-5 text-slate-500" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-400">Profissional</p>
-                    <p className="font-medium text-slate-700">{createdAppointmentInfo.doctor}</p>
-                  </div>
-                </div>
-              </div>
-              
               <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.3 }}
+                className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-xl mb-4"
+              >
+                <motion.div
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.5, delay: 0.5 }}
+                >
+                  <CheckCircle2 className="w-12 h-12 text-[#4a9f91]" />
+                </motion.div>
+              </motion.div>
+              <motion.h3
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.8 }}
-                className="mt-6"
+                transition={{ delay: 0.4 }}
+                className="text-2xl font-bold text-white text-center"
               >
-                <Button
-                  onClick={() => {
-                    setAppointmentSuccessModalOpen(false);
-                    setCreatedAppointmentInfo(null);
-                  }}
-                  className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-12 text-base font-medium"
-                >
-                  Fechar
-                </Button>
-              </motion.div>
+                Agendamento Criado!
+              </motion.h3>
+              <motion.p
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="text-white/90 text-center mt-2"
+              >
+                O horário foi reservado com sucesso
+              </motion.p>
             </motion.div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
-  </>
+            
+            {createdAppointmentInfo && (
+              <motion.div
+                initial={{ y: 30, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="p-6 bg-white"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
+                      <Users className="w-5 h-5 text-slate-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400">Paciente</p>
+                      <p className="font-medium text-slate-700">{createdAppointmentInfo.patientName}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
+                      <CalendarIcon className="w-5 h-5 text-slate-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400">Data e Horário</p>
+                      <p className="font-medium text-slate-700">
+                        {format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })} às {createdAppointmentInfo.time}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
+                      <Stethoscope className="w-5 h-5 text-slate-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400">Profissional</p>
+                      <p className="font-medium text-slate-700">{createdAppointmentInfo.doctor}</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <motion.div
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.8 }}
+                  className="mt-6"
+                >
+                  <Button
+                    onClick={() => {
+                      setAppointmentSuccessModalOpen(false);
+                      setCreatedAppointmentInfo(null);
+                    }}
+                    className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-12 text-base font-medium"
+                  >
+                    Fechar
+                  </Button>
+                </motion.div>
+              </motion.div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -3214,7 +3213,7 @@ _Clínica Vissmed_`;
               </Button>
 
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                 <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
+                 <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-[#1d293d]">
                     <XCircle className="h-4 w-4 text-red-500" />
                     Cancelados - {filteredTodayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
                  </h3>
