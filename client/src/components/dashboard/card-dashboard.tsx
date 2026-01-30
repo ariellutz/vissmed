@@ -150,7 +150,7 @@ export function CardDashboard() {
   const row3Modules = filteredModules.filter((m) => m.row === 3);
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-[#17a2b8] to-[#138496] p-4 md:p-8 pt-24 md:pt-28">
+    <div className="min-h-screen w-full bg-gradient-to-br from-[#17a2b8] to-[#138496] p-4 md:p-6 pt-6 md:pt-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col gap-4 md:gap-6">
           {row1Modules.length > 0 && (
