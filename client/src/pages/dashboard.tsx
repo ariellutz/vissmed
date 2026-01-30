@@ -1075,7 +1075,7 @@ export default function DashboardPage() {
           <span className="text-xs text-[#4a9f91] font-medium">
             Vissmed - Painel de Gestão
           </span>
-          <img src={vissmedLogoWhite} alt="Vissmed" className="h-6 brightness-0 opacity-70" />
+          <img src={vissmedLogoWhite} alt="Vissmed" className="h-4 brightness-0 opacity-70" />
           <span className="text-xs text-[#4a9f91] font-medium">
             www.vissmed.com.br
           </span>
