@@ -3997,7 +3997,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
                   className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
                   data-testid={`document-${doc.id}`}
                 >
-                  <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border">
+                  <div className="h-10 w-10 flex items-center justify-center">
                     <FileText className="h-5 w-5 text-slate-400" />
                   </div>
                   <div className="flex-1 min-w-0">
