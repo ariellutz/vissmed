@@ -985,7 +985,7 @@ export default function DashboardPage() {
           ) : (
             <>
               <motion.div
-                className="rounded-xl border border-slate-200 p-4"
+                className="p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.8 }}
@@ -998,14 +998,12 @@ export default function DashboardPage() {
                       <AnimatedNumber value={stats?.appointments.total || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-pink-500/20">
-                    <Calendar className="h-5 w-5 text-pink-400" />
-                  </div>
+                  <Calendar className="h-5 w-5 text-pink-400" />
                 </div>
               </motion.div>
 
               <motion.div
-                className="rounded-xl border border-slate-200 p-4"
+                className="p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.9 }}
@@ -1018,14 +1016,12 @@ export default function DashboardPage() {
                       <AnimatedNumber value={stats?.patients.total || 0} duration={1.5} delay={shouldAnimate ? 1.1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#4a9f91]/20">
-                    <Users className="h-5 w-5 text-[#4a9f91]" />
-                  </div>
+                  <Users className="h-5 w-5 text-[#4a9f91]" />
                 </div>
               </motion.div>
 
               <motion.div
-                className="rounded-xl border border-slate-200 p-4"
+                className="p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 1.0 }}
@@ -1039,14 +1035,12 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-[#5cc4b3]">{(stats?.patients.activeRate || 0).toFixed(0)}% do total</span>
                   </div>
-                  <div className="p-2 rounded-lg bg-cyan-500/20">
-                    <UserCheck className="h-5 w-5 text-cyan-400" />
-                  </div>
+                  <UserCheck className="h-5 w-5 text-cyan-400" />
                 </div>
               </motion.div>
 
               <motion.div
-                className="rounded-xl border border-slate-200 p-4"
+                className="p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 1.1 }}
@@ -1060,9 +1054,7 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
                   </div>
-                  <div className="p-2 rounded-lg bg-purple-500/20">
-                    <Zap className="h-5 w-5 text-purple-400" />
-                  </div>
+                  <Zap className="h-5 w-5 text-purple-400" />
                 </div>
               </motion.div>
             </>
