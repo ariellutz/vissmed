@@ -1093,27 +1093,25 @@ export default function Pacientes() {
 
       {/* Patient Detail Panel */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-4xl h-[95vh] overflow-hidden flex flex-col p-0" hideCloseButton>
+        <DialogContent className="max-w-4xl h-[95vh] overflow-hidden flex flex-col p-0 rounded-2xl" hideCloseButton>
           {selectedClient && (
             <>
               {/* Header */}
-              <div className="shrink-0 bg-slate-50 border-b p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-1">
-                      <h2 className="text-xl font-semibold text-slate-800">{selectedClient.fullName}</h2>
-                      {selectedClient.tags && selectedClient.tags.length > 0 && (
-                        <>
-                          <span className="text-slate-300">|</span>
-                          {selectedClient.tags.map((tag, i) => (
-                            <span key={tag} className="text-[#4a9f91] text-sm">
-                              {tag}{i < selectedClient.tags!.length - 1 && <span className="ml-2 text-slate-300">•</span>}
-                            </span>
-                          ))}
-                        </>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-4 text-slate-500 text-sm">
+              <div className="shrink-0 border-b border-slate-200 px-6 py-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <h2 className="text-lg font-semibold text-slate-800">{selectedClient.fullName}</h2>
+                    {selectedClient.tags && selectedClient.tags.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <div className="w-px h-4 bg-slate-200" />
+                        {selectedClient.tags.map((tag, i) => (
+                          <span key={tag} className="text-[#4a9f91] text-xs font-medium">
+                            {tag}{i < selectedClient.tags!.length - 1 && <span className="mx-1 text-slate-300">•</span>}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="hidden md:flex items-center gap-4 text-slate-400 text-xs">
                       {selectedClient.phone && (
                         <span className="flex items-center gap-1">
                           <Phone className="h-3 w-3" />
@@ -1134,14 +1132,14 @@ export default function Pacientes() {
                       )}
                     </div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     {editMode ? (
                       <>
                         <Button 
-                          variant="outline" 
+                          variant="ghost" 
                           size="sm"
                           onClick={() => { setEditMode(false); populateFormFromClient(selectedClient); }}
-                          className="rounded-full border-slate-200 text-slate-600 hover:bg-slate-100"
+                          className="rounded-full text-slate-500 hover:text-slate-700 h-8 px-3 text-xs"
                         >
                           Cancelar
                         </Button>
@@ -1149,9 +1147,8 @@ export default function Pacientes() {
                           size="sm"
                           onClick={handleSaveEdit}
                           disabled={updateClientMutation.isPending}
-                          className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                          className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white h-8 px-4 text-xs border-0"
                         >
-                          <Save className="h-4 w-4 mr-1" />
                           Salvar
                         </Button>
                       </>
@@ -1159,9 +1156,8 @@ export default function Pacientes() {
                       <Button 
                         size="sm"
                         onClick={() => setEditMode(true)}
-                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white h-8 px-4 text-xs border-0"
                       >
-                        <Edit2 className="h-4 w-4 mr-1" />
                         Editar
                       </Button>
                     ) : null}
@@ -1170,23 +1166,42 @@ export default function Pacientes() {
               </div>
 
               {/* Tabs */}
-              <div className="shrink-0 border-b bg-white">
-                <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="bg-transparent h-12 px-6 gap-2">
-                    <TabsTrigger value="dados" className="rounded-full data-[state=active]:bg-[#4a9f91]/10 data-[state=active]:text-[#4a9f91]">
-                      <UserCircle className="h-4 w-4 mr-2" />
-                      Dados
-                    </TabsTrigger>
-                    <TabsTrigger value="historico" className="rounded-full data-[state=active]:bg-[#4a9f91]/10 data-[state=active]:text-[#4a9f91]">
-                      <History className="h-4 w-4 mr-2" />
-                      Histórico
-                    </TabsTrigger>
-                    <TabsTrigger value="notas" className="rounded-full data-[state=active]:bg-[#4a9f91]/10 data-[state=active]:text-[#4a9f91]">
-                      <FileText className="h-4 w-4 mr-2" />
-                      Notas Clínicas
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
+              <div className="shrink-0 border-b border-slate-200 px-6">
+                <div className="flex items-center gap-1 -mb-px">
+                  <button
+                    onClick={() => setActiveTab("dados")}
+                    className={cn(
+                      "px-4 py-3 text-xs font-medium border-b-2 transition-colors",
+                      activeTab === "dados" 
+                        ? "border-[#4a9f91] text-[#4a9f91]" 
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    Dados
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("historico")}
+                    className={cn(
+                      "px-4 py-3 text-xs font-medium border-b-2 transition-colors",
+                      activeTab === "historico" 
+                        ? "border-[#4a9f91] text-[#4a9f91]" 
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    Histórico
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("notas")}
+                    className={cn(
+                      "px-4 py-3 text-xs font-medium border-b-2 transition-colors",
+                      activeTab === "notas" 
+                        ? "border-[#4a9f91] text-[#4a9f91]" 
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    Notas Clínicas
+                  </button>
+                </div>
               </div>
 
               <ScrollArea className="flex-1 overflow-y-auto">
@@ -1196,11 +1211,8 @@ export default function Pacientes() {
                       /* Edit Form */
                       <div className="space-y-6">
                         {/* Personal Info */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                            <UserCircle className="h-4 w-4" />
-                            Dados Pessoais
-                          </h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Dados Pessoais</h3>
                           <div className="grid grid-cols-2 gap-4">
                             <div className="col-span-2">
                               <Label>Nome Completo</Label>
@@ -1290,11 +1302,8 @@ export default function Pacientes() {
                         </div>
 
                         {/* Medical Info */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                            <Heart className="h-4 w-4" />
-                            Informações Médicas
-                          </h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Informações Médicas</h3>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <Label>Tipo Sanguíneo</Label>
@@ -1338,11 +1347,8 @@ export default function Pacientes() {
                         </div>
 
                         {/* Address */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            Endereço
-                          </h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Endereço</h3>
                           <div className="grid grid-cols-2 gap-4">
                             <div className="col-span-2">
                               <Label>Endereço</Label>
@@ -1385,11 +1391,8 @@ export default function Pacientes() {
                         </div>
 
                         {/* Emergency Contact */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                            <AlertTriangle className="h-4 w-4" />
-                            Contato de Emergência
-                          </h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-red-500 uppercase tracking-wider mb-4">Contato de Emergência</h3>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <Label>Nome</Label>
@@ -1412,11 +1415,8 @@ export default function Pacientes() {
                         </div>
 
                         {/* Convenio & Preferences */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                            <CreditCard className="h-4 w-4" />
-                            Convênio e Preferências
-                          </h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Convênio e Preferências</h3>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <Label>Convênio</Label>
@@ -1458,8 +1458,8 @@ export default function Pacientes() {
                         </div>
 
                         {/* Status & Tags */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3">Status e Tags</h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Status e Tags</h3>
                           <div className="space-y-4">
                             <div>
                               <Label>Status</Label>
@@ -1496,8 +1496,8 @@ export default function Pacientes() {
                         </div>
 
                         {/* Notes */}
-                        <div className="bg-slate-50 rounded-2xl p-4">
-                          <h3 className="text-sm font-semibold text-slate-700 mb-3">Observações Gerais</h3>
+                        <div>
+                          <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Observações</h3>
                           <Textarea
                             value={formData.notes}
                             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -1508,95 +1508,76 @@ export default function Pacientes() {
                       </div>
                     ) : (
                       /* View Mode */
-                      <div className="grid grid-cols-2 gap-6">
+                      <div className="grid grid-cols-2 gap-8">
                         {/* Left Column */}
-                        <div className="space-y-4">
-                          {/* Personal Info Card */}
-                          <div className="bg-slate-50 rounded-2xl p-4">
-                            <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                              <UserCircle className="h-4 w-4 text-[#4a9f91]" />
-                              Dados Pessoais
-                            </h3>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
-                                <span className="text-slate-500">Nome</span>
-                                <span className="font-medium">{selectedClient.fullName}</span>
-                              </div>
-                              <div className="flex justify-between">
+                        <div className="space-y-6">
+                          {/* Personal Info */}
+                          <div>
+                            <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">Dados Pessoais</h3>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Telefone</span>
-                                <span className="font-medium">{selectedClient.phone ? formatPhone(selectedClient.phone) : '-'}</span>
+                                <span className="text-slate-800">{selectedClient.phone ? formatPhone(selectedClient.phone) : '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Email</span>
-                                <span className="font-medium">{selectedClient.email || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.email || '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Nascimento</span>
-                                <span className="font-medium">
+                                <span className="text-slate-800">
                                   {selectedClient.birthDate ? formatBrazilianDate(selectedClient.birthDate) : '-'}
                                 </span>
                               </div>
-                              <div className="flex justify-between">
-                                <span className="text-slate-500">Idade</span>
-                                <span className="font-medium">
-                                  {selectedClient.birthDate ? `${calculateAge(selectedClient.birthDate)} anos` : '-'}
-                                </span>
-                              </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Sexo</span>
-                                <span className="font-medium">{GENDERS.find(g => g.value === selectedClient.gender)?.label || '-'}</span>
+                                <span className="text-slate-800">{GENDERS.find(g => g.value === selectedClient.gender)?.label || '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">CPF</span>
-                                <span className="font-medium">{selectedClient.cpf || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.cpf || '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">RG</span>
-                                <span className="font-medium">{selectedClient.rg || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.rg || '-'}</span>
                               </div>
                             </div>
                           </div>
 
-                          {/* Address Card */}
-                          <div className="bg-slate-50 rounded-2xl p-4">
-                            <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-[#4a9f91]" />
-                              Endereço
-                            </h3>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
+                          {/* Address */}
+                          <div>
+                            <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">Endereço</h3>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Endereço</span>
-                                <span className="font-medium">{selectedClient.address || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.address || '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Cidade/Estado</span>
-                                <span className="font-medium">
+                                <span className="text-slate-800">
                                   {selectedClient.city || selectedClient.state 
                                     ? `${selectedClient.city || ''}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`
                                     : '-'}
                                 </span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">CEP</span>
-                                <span className="font-medium">{selectedClient.zipCode || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.zipCode || '-'}</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Emergency Contact */}
-                          <div className="bg-red-50 rounded-2xl p-4 border border-red-100">
-                            <h3 className="text-sm font-semibold text-red-700 mb-3 flex items-center gap-2">
-                              <AlertTriangle className="h-4 w-4" />
-                              Contato de Emergência
-                            </h3>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
+                          <div>
+                            <h3 className="text-xs font-medium text-red-500 uppercase tracking-wider mb-3">Contato de Emergência</h3>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Nome</span>
-                                <span className="font-medium">{selectedClient.emergencyContactName || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.emergencyContactName || '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Telefone</span>
-                                <span className="font-medium">
+                                <span className="text-slate-800">
                                   {selectedClient.emergencyContactPhone ? formatPhone(selectedClient.emergencyContactPhone) : '-'}
                                 </span>
                               </div>
@@ -1605,27 +1586,24 @@ export default function Pacientes() {
                         </div>
 
                         {/* Right Column */}
-                        <div className="space-y-4">
-                          {/* Medical Info Card */}
-                          <div className="bg-rose-50 rounded-2xl p-4 border border-rose-100">
-                            <h3 className="text-sm font-semibold text-rose-700 mb-3 flex items-center gap-2">
-                              <Heart className="h-4 w-4" />
-                              Informações Médicas
-                            </h3>
+                        <div className="space-y-6">
+                          {/* Medical Info */}
+                          <div>
+                            <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">Informações Médicas</h3>
                             <div className="space-y-3">
-                              <div className="flex items-center gap-2">
-                                <DropletIcon className="h-4 w-4 text-red-500" />
-                                <span className="text-sm">Tipo sanguíneo: <strong>{selectedClient.bloodType || '-'}</strong></span>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-slate-500">Tipo sanguíneo</span>
+                                <span className="text-slate-800 font-medium">{selectedClient.bloodType || '-'}</span>
                               </div>
                               <div>
                                 <p className="text-xs text-slate-500 mb-1">Alergias</p>
                                 <div className="flex flex-wrap gap-2">
                                   {selectedClient.allergies && selectedClient.allergies.length > 0 ? (
                                     selectedClient.allergies.map((a, i) => (
-                                      <span key={i} className="text-sm text-red-600">{a}</span>
+                                      <span key={i} className="text-sm text-red-600">{a}{i < selectedClient.allergies!.length - 1 ? ',' : ''}</span>
                                     ))
                                   ) : (
-                                    <span className="text-sm text-slate-400">Nenhuma registrada</span>
+                                    <span className="text-sm text-slate-400">-</span>
                                   )}
                                 </div>
                               </div>
@@ -1634,10 +1612,10 @@ export default function Pacientes() {
                                 <div className="flex flex-wrap gap-2">
                                   {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 ? (
                                     selectedClient.chronicConditions.map((c, i) => (
-                                      <span key={i} className="text-sm text-amber-600">{c}</span>
+                                      <span key={i} className="text-sm text-amber-600">{c}{i < selectedClient.chronicConditions!.length - 1 ? ',' : ''}</span>
                                     ))
                                   ) : (
-                                    <span className="text-sm text-slate-400">Nenhuma registrada</span>
+                                    <span className="text-sm text-slate-400">-</span>
                                   )}
                                 </div>
                               </div>
@@ -1646,45 +1624,39 @@ export default function Pacientes() {
                                 <div className="flex flex-wrap gap-2">
                                   {selectedClient.medications && selectedClient.medications.length > 0 ? (
                                     selectedClient.medications.map((m, i) => (
-                                      <span key={i} className="text-sm text-purple-600 flex items-center gap-1">
-                                        <Pill className="h-3 w-3" />
-                                        {m}
-                                      </span>
+                                      <span key={i} className="text-sm text-purple-600">{m}{i < selectedClient.medications!.length - 1 ? ',' : ''}</span>
                                     ))
                                   ) : (
-                                    <span className="text-sm text-slate-400">Nenhum registrado</span>
+                                    <span className="text-sm text-slate-400">-</span>
                                   )}
                                 </div>
                               </div>
                             </div>
                           </div>
 
-                          {/* Convenio Card */}
-                          <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
-                            <h3 className="text-sm font-semibold text-purple-700 mb-3 flex items-center gap-2">
-                              <CreditCard className="h-4 w-4" />
-                              Convênio e Preferências
-                            </h3>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
+                          {/* Convenio */}
+                          <div>
+                            <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">Convênio</h3>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Convênio</span>
-                                <span className="font-medium">{getConvenio(selectedClient.convenioId)?.name || '-'}</span>
+                                <span className="text-slate-800">{getConvenio(selectedClient.convenioId)?.name || 'Particular'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Carteirinha</span>
-                                <span className="font-medium">{selectedClient.convenioNumber || '-'}</span>
+                                <span className="text-slate-800">{selectedClient.convenioNumber || '-'}</span>
                               </div>
-                              <div className="flex justify-between">
+                              <div className="flex justify-between text-sm">
                                 <span className="text-slate-500">Médico Preferido</span>
-                                <span className="font-medium">{getPreferredDoctor(selectedClient.preferredDoctorId)?.name || '-'}</span>
+                                <span className="text-slate-800">{getPreferredDoctor(selectedClient.preferredDoctorId)?.name || '-'}</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Notes */}
-                          <div className="bg-slate-50 rounded-2xl p-4">
-                            <h3 className="text-sm font-semibold text-slate-700 mb-2">Observações</h3>
-                            <p className="text-sm text-slate-600 whitespace-pre-wrap">{selectedClient.notes || 'Nenhuma observação registrada.'}</p>
+                          <div>
+                            <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">Observações</h3>
+                            <p className="text-sm text-slate-600 whitespace-pre-wrap">{selectedClient.notes || '-'}</p>
                           </div>
                         </div>
                       </div>
