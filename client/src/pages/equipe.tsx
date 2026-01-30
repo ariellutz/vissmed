@@ -2198,8 +2198,8 @@ export default function EquipePage() {
         <div className="border-b border-border bg-white sticky top-0 z-20">
           {/* Desktop Header */}
           <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
-            <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Users className="h-6 w-6 text-[#4a9f91]" />
+            <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
+              <Users className="h-6 w-6" />
               Equipe
             </h1>
 
@@ -2241,8 +2241,8 @@ export default function EquipePage() {
           {/* Mobile Header */}
           <div className="md:hidden p-3 space-y-3">
             <div className="flex items-center justify-between">
-              <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#4a9f91]" />
+              <h1 className="text-lg font-bold text-[#5e6776] flex items-center gap-2">
+                <Users className="h-5 w-5" />
                 Equipe
               </h1>
               <Button
@@ -2296,47 +2296,24 @@ export default function EquipePage() {
           
           {/* Stats grid - always visible on desktop, toggle on mobile */}
           <div className={cn(
-            "p-3 md:p-6 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4",
-            !statsExpanded && "hidden md:grid"
+            "p-3 md:p-6 flex items-center gap-6 flex-wrap",
+            !statsExpanded && "hidden md:flex"
           )}>
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
-                <Users className="h-3.5 w-3.5 md:h-4 md:w-4" />
-                <span className="text-[10px] md:text-xs font-medium">Total</span>
-              </div>
-              <div className="text-2xl md:text-3xl font-bold text-slate-900">{teamMembers.length}</div>
-              <div className="text-[10px] md:text-xs text-slate-500">profissionais</div>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500 text-xs">Total:</span>
+              <span className="font-semibold text-slate-700">{teamMembers.length}</span>
             </div>
-            
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
-                <BadgeCheck className="h-3.5 w-3.5 md:h-4 md:w-4" />
-                <span className="text-[10px] md:text-xs font-medium">Ativos</span>
-              </div>
-              <div className="text-2xl md:text-3xl font-bold text-slate-900">{activeCount}</div>
-              <div className="text-[10px] md:text-xs text-slate-500">em atendimento</div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600 text-xs">{activeCount} ativos</span>
             </div>
-            
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
-                <Stethoscope className="h-3.5 w-3.5 md:h-4 md:w-4" />
-                <span className="text-[10px] md:text-xs font-medium">Especialidades</span>
-              </div>
-              <div className="text-2xl md:text-3xl font-bold text-slate-900">
-                {new Set(teamMembers.flatMap(m => m.specialties || [])).size}
-              </div>
-              <div className="text-[10px] md:text-xs text-slate-500">diferentes</div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600 text-xs">{new Set(teamMembers.flatMap(m => m.specialties || [])).size} especialidades</span>
             </div>
-            
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
-                <TrendingUp className="h-3.5 w-3.5 md:h-4 md:w-4" />
-                <span className="text-[10px] md:text-xs font-medium">Receita</span>
-              </div>
-              <div className="text-2xl md:text-3xl font-bold text-slate-900">
-                R$ {totalRevenue.toFixed(0)}
-              </div>
-              <div className="text-[10px] md:text-xs text-slate-500">para clínica</div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600 text-xs">R$ {totalRevenue.toFixed(0)} receita clínica</span>
             </div>
           </div>
         </div>
