@@ -1249,7 +1249,7 @@ function HistoryTab({
       <div className="flex flex-col h-full min-h-0">
         <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-400">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <CalendarIcon className="h-4 w-4" />
                 Consultas Anteriores ({patientAppointments.length})
@@ -1316,7 +1316,7 @@ function HistoryTab({
             )}
 
             {notes.length > 0 && (
-              <div className="pt-4 border-t mt-4">
+              <div className="pt-4 border-t border-slate-400 mt-4">
                 <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-3">
                   <FileText className="h-4 w-4" />
                   Anotações Recentes
@@ -1348,7 +1348,7 @@ function HistoryTab({
           </div>
         </div>
 
-        <div className="shrink-0 bg-white py-3 px-6 border-t">
+        <div className="shrink-0 bg-white py-3 px-6 border-t border-slate-400">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <FileText className="h-4 w-4" />
