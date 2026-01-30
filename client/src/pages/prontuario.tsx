@@ -5417,7 +5417,7 @@ export default function ProntuarioPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-[#3d8a7e] shrink-0 bg-[#4a9f91]">
+            <DialogHeader className="px-6 pt-6 pb-4 shrink-0 bg-[#4a9f91]">
               <DialogTitle>
                 <div className="flex items-center gap-3">
                   <span className="text-white">{selectedAppointment?.patientName}</span>
@@ -5630,7 +5630,7 @@ export default function ProntuarioPage() {
               </div>
             </Tabs>
 
-            <div className="px-6 py-4 border-t-2 border-slate-300 bg-white shrink-0">
+            <div className="px-6 py-4 bg-white shrink-0">
               <div className="flex gap-3">
                   {selectedAppointment?.status === 'checkin' && (
                     <Button
