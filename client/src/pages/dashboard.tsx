@@ -1027,7 +1027,7 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 1.0 }}
                 data-testid="stat-active-patients"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Pacientes Ativos</span>
                     <div className="text-2xl font-bold text-slate-800 mt-1">
@@ -1035,7 +1035,7 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-[#5cc4b3]">{(stats?.patients.activeRate || 0).toFixed(0)}% do total</span>
                   </div>
-                  <UserCheck className="h-5 w-5 text-cyan-400" />
+                  <UserCheck className="h-5 w-5 text-cyan-400 mt-0.5" />
                 </div>
               </motion.div>
 
@@ -1046,7 +1046,7 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 1.1 }}
                 data-testid="stat-ai-credits"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Créditos IA</span>
                     <div className="text-2xl font-bold text-slate-800 mt-1">
@@ -1054,7 +1054,7 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
                   </div>
-                  <Zap className="h-5 w-5 text-purple-400" />
+                  <Zap className="h-5 w-5 text-purple-400 mt-0.5" />
                 </div>
               </motion.div>
             </>
