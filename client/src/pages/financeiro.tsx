@@ -496,68 +496,55 @@ export default function FinanceiroPage() {
           </div>
 
           {/* KPIs principais */}
-          <div className="flex flex-wrap items-center gap-8 mb-8 py-4 border-b border-slate-400">
-            <div className="flex items-center gap-3" data-testid="card-receita-total">
-              <TrendingUp className="h-6 w-6 text-[#4a9f91]" />
-              <div>
-                <span className="text-sm font-medium text-slate-600 block">Receita Total</span>
-                {loadingSummary ? (
-                  <Skeleton className="h-7 w-28" />
-                ) : (
-                  <span className="text-xl font-bold text-slate-900" data-testid="text-receita-total">
-                    {formatCurrency(summary?.totalRevenue || 0)}
-                  </span>
-                )}
-              </div>
+          <div className="flex flex-wrap items-center gap-6 mb-8 py-4 border-b border-slate-400">
+            <div data-testid="card-receita-total">
+              <span className="text-sm font-medium text-slate-600 block">Receita Total</span>
+              {loadingSummary ? (
+                <Skeleton className="h-7 w-28" />
+              ) : (
+                <span className="text-xl font-bold text-slate-900" data-testid="text-receita-total">
+                  {formatCurrency(summary?.totalRevenue || 0)}
+                </span>
+              )}
             </div>
-
-            <div className="flex items-center gap-3" data-testid="card-repasse-medicos">
-              <Users className="h-6 w-6 text-[#4a9f91]" />
-              <div>
-                <span className="text-sm font-medium text-slate-600 block">Repasse Médicos</span>
-                {loadingDoctors ? (
-                  <Skeleton className="h-7 w-28" />
-                ) : (
-                  <span className="text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
-                    {formatCurrency(totalDoctorPayout)}
-                  </span>
-                )}
-              </div>
+            <span className="text-slate-400 text-xl">|</span>
+            <div data-testid="card-repasse-medicos">
+              <span className="text-sm font-medium text-slate-600 block">Repasse Médicos</span>
+              {loadingDoctors ? (
+                <Skeleton className="h-7 w-28" />
+              ) : (
+                <span className="text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
+                  {formatCurrency(totalDoctorPayout)}
+                </span>
+              )}
             </div>
-
-            <div className="flex items-center gap-3" data-testid="card-receita-clinica">
-              <Building2 className="h-6 w-6 text-[#4a9f91]" />
-              <div>
-                <span className="text-sm font-medium text-slate-600 block">Receita Clínica</span>
-                {loadingDoctors ? (
-                  <Skeleton className="h-7 w-28" />
-                ) : (
-                  <span className="text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
-                    {formatCurrency(totalClinicShare)}
-                  </span>
-                )}
-              </div>
+            <span className="text-slate-400 text-xl">|</span>
+            <div data-testid="card-receita-clinica">
+              <span className="text-sm font-medium text-slate-600 block">Receita Clínica</span>
+              {loadingDoctors ? (
+                <Skeleton className="h-7 w-28" />
+              ) : (
+                <span className="text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
+                  {formatCurrency(totalClinicShare)}
+                </span>
+              )}
             </div>
-
-            <div className="flex items-center gap-3" data-testid="card-ticket-medio">
-              <Receipt className="h-6 w-6 text-[#4a9f91]" />
-              <div>
-                <span className="text-sm font-medium text-slate-600 block">Ticket Médio</span>
-                {loadingSummary ? (
-                  <Skeleton className="h-7 w-28" />
-                ) : (
-                  <span className="text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
-                    {formatCurrency(summary?.averageTicket || 0)}
-                  </span>
-                )}
-              </div>
+            <span className="text-slate-400 text-xl">|</span>
+            <div data-testid="card-ticket-medio">
+              <span className="text-sm font-medium text-slate-600 block">Ticket Médio</span>
+              {loadingSummary ? (
+                <Skeleton className="h-7 w-28" />
+              ) : (
+                <span className="text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
+                  {formatCurrency(summary?.averageTicket || 0)}
+                </span>
+              )}
             </div>
           </div>
 
           {/* Taxas de desempenho */}
-          <div className="flex flex-wrap items-center gap-8 mb-8" data-testid="taxas-container">
+          <div className="flex flex-wrap items-center gap-6 mb-8" data-testid="taxas-container">
             <div className="flex items-center gap-2" data-testid="taxa-conclusao">
-              <CheckCircle className="h-5 w-5 text-emerald-600" />
               <span className="text-sm font-medium text-slate-600">Conclusão:</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
@@ -567,8 +554,8 @@ export default function FinanceiroPage() {
                 </span>
               )}
             </div>
+            <span className="text-slate-400 text-xl">|</span>
             <div className="flex items-center gap-2" data-testid="taxa-cancelamento">
-              <XCircle className="h-5 w-5 text-red-500" />
               <span className="text-sm font-medium text-slate-600">Cancelamento:</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
@@ -578,8 +565,8 @@ export default function FinanceiroPage() {
                 </span>
               )}
             </div>
+            <span className="text-slate-400 text-xl">|</span>
             <div className="flex items-center gap-2" data-testid="taxa-noshow">
-              <AlertCircle className="h-5 w-5 text-amber-500" />
               <span className="text-sm font-medium text-slate-600">No-Show:</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
