@@ -1515,29 +1515,29 @@ export default function Pacientes() {
                           <div>
                             <h3 className="text-[12px] font-medium text-slate-400 uppercase tracking-wider mb-3">Dados Pessoais</h3>
                             <div className="space-y-2">
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Telefone</span>
                                 <span className="text-slate-800">{selectedClient.phone ? formatPhone(selectedClient.phone) : '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Email</span>
                                 <span className="text-slate-800">{selectedClient.email || '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Nascimento</span>
                                 <span className="text-slate-800">
                                   {selectedClient.birthDate ? formatBrazilianDate(selectedClient.birthDate) : '-'}
                                 </span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Sexo</span>
                                 <span className="text-slate-800">{GENDERS.find(g => g.value === selectedClient.gender)?.label || '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">CPF</span>
                                 <span className="text-slate-800">{selectedClient.cpf || '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">RG</span>
                                 <span className="text-slate-800">{selectedClient.rg || '-'}</span>
                               </div>
@@ -1548,11 +1548,11 @@ export default function Pacientes() {
                           <div>
                             <h3 className="text-[12px] font-medium text-slate-400 uppercase tracking-wider mb-3">Endereço</h3>
                             <div className="space-y-2">
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Endereço</span>
                                 <span className="text-slate-800">{selectedClient.address || '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Cidade/Estado</span>
                                 <span className="text-slate-800">
                                   {selectedClient.city || selectedClient.state 
@@ -1560,7 +1560,7 @@ export default function Pacientes() {
                                     : '-'}
                                 </span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">CEP</span>
                                 <span className="text-slate-800">{selectedClient.zipCode || '-'}</span>
                               </div>
@@ -1571,11 +1571,11 @@ export default function Pacientes() {
                           <div>
                             <h3 className="text-[12px] font-medium text-red-500 uppercase tracking-wider mb-3">Contato de Emergência</h3>
                             <div className="space-y-2">
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Nome</span>
                                 <span className="text-slate-800">{selectedClient.emergencyContactName || '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Telefone</span>
                                 <span className="text-slate-800">
                                   {selectedClient.emergencyContactPhone ? formatPhone(selectedClient.emergencyContactPhone) : '-'}
@@ -1591,7 +1591,7 @@ export default function Pacientes() {
                           <div>
                             <h3 className="text-[12px] font-medium text-slate-400 uppercase tracking-wider mb-3">Informações Médicas</h3>
                             <div className="space-y-3">
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Tipo sanguíneo</span>
                                 <span className="text-slate-800 font-medium">{selectedClient.bloodType || '-'}</span>
                               </div>
@@ -1600,10 +1600,10 @@ export default function Pacientes() {
                                 <div className="flex flex-wrap gap-2">
                                   {selectedClient.allergies && selectedClient.allergies.length > 0 ? (
                                     selectedClient.allergies.map((a, i) => (
-                                      <span key={i} className="text-[14px] text-red-600">{a}{i < selectedClient.allergies!.length - 1 ? ',' : ''}</span>
+                                      <span key={i} className="text-[12px] text-red-600">{a}{i < selectedClient.allergies!.length - 1 ? ',' : ''}</span>
                                     ))
                                   ) : (
-                                    <span className="text-[14px] text-slate-400">-</span>
+                                    <span className="text-[12px] text-slate-400">-</span>
                                   )}
                                 </div>
                               </div>
@@ -1612,10 +1612,10 @@ export default function Pacientes() {
                                 <div className="flex flex-wrap gap-2">
                                   {selectedClient.chronicConditions && selectedClient.chronicConditions.length > 0 ? (
                                     selectedClient.chronicConditions.map((c, i) => (
-                                      <span key={i} className="text-[14px] text-amber-600">{c}{i < selectedClient.chronicConditions!.length - 1 ? ',' : ''}</span>
+                                      <span key={i} className="text-[12px] text-amber-600">{c}{i < selectedClient.chronicConditions!.length - 1 ? ',' : ''}</span>
                                     ))
                                   ) : (
-                                    <span className="text-[14px] text-slate-400">-</span>
+                                    <span className="text-[12px] text-slate-400">-</span>
                                   )}
                                 </div>
                               </div>
@@ -1624,10 +1624,10 @@ export default function Pacientes() {
                                 <div className="flex flex-wrap gap-2">
                                   {selectedClient.medications && selectedClient.medications.length > 0 ? (
                                     selectedClient.medications.map((m, i) => (
-                                      <span key={i} className="text-[14px] text-purple-600">{m}{i < selectedClient.medications!.length - 1 ? ',' : ''}</span>
+                                      <span key={i} className="text-[12px] text-purple-600">{m}{i < selectedClient.medications!.length - 1 ? ',' : ''}</span>
                                     ))
                                   ) : (
-                                    <span className="text-[14px] text-slate-400">-</span>
+                                    <span className="text-[12px] text-slate-400">-</span>
                                   )}
                                 </div>
                               </div>
@@ -1638,15 +1638,15 @@ export default function Pacientes() {
                           <div>
                             <h3 className="text-[12px] font-medium text-slate-400 uppercase tracking-wider mb-3">Convênio</h3>
                             <div className="space-y-2">
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Convênio</span>
                                 <span className="text-slate-800">{getConvenio(selectedClient.convenioId)?.name || 'Particular'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Carteirinha</span>
                                 <span className="text-slate-800">{selectedClient.convenioNumber || '-'}</span>
                               </div>
-                              <div className="flex justify-between text-[14px]">
+                              <div className="flex justify-between text-[12px]">
                                 <span className="text-slate-500">Médico Preferido</span>
                                 <span className="text-slate-800">{getPreferredDoctor(selectedClient.preferredDoctorId)?.name || '-'}</span>
                               </div>
@@ -1656,7 +1656,7 @@ export default function Pacientes() {
                           {/* Notes */}
                           <div>
                             <h3 className="text-[12px] font-medium text-slate-400 uppercase tracking-wider mb-3">Observações</h3>
-                            <p className="text-[14px] text-slate-600 whitespace-pre-wrap">{selectedClient.notes || '-'}</p>
+                            <p className="text-[12px] text-slate-600 whitespace-pre-wrap">{selectedClient.notes || '-'}</p>
                           </div>
                         </div>
                       </div>
