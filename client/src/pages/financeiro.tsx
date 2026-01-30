@@ -48,6 +48,7 @@ interface FinanceSummary {
 
 interface DoctorRevenue {
   doctorName: string;
+  profileImage: string | null;
   totalRevenue: number;
   appointmentCount: number;
   clinicPercentage: number;
@@ -598,12 +599,20 @@ export default function FinanceiroPage() {
                     data-testid={`row-doctor-${index}`}
                   >
                     <div className="flex items-center gap-4">
-                      <div 
-                        className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
-                        style={{ backgroundColor: "#4a9f91" }}
-                      >
-                        {doctor.doctorName.split(" ").slice(0, 2).map(n => n[0]).join("")}
-                      </div>
+                      {doctor.profileImage ? (
+                        <img 
+                          src={doctor.profileImage} 
+                          alt={doctor.doctorName}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div 
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
+                          style={{ backgroundColor: "#4a9f91" }}
+                        >
+                          {doctor.doctorName.split(" ").slice(0, 2).map(n => n[0]).join("")}
+                        </div>
+                      )}
                       <div>
                         <span className="font-semibold text-slate-900 block">{doctor.doctorName}</span>
                         <span className="text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>

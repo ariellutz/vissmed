@@ -182,6 +182,7 @@ export interface IStorage {
   }>;
   getRevenueByDoctor(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     doctorName: string;
+    profileImage: string | null;
     totalRevenue: number;
     appointmentCount: number;
     clinicPercentage: number;
@@ -1139,6 +1140,7 @@ export class DatabaseStorage implements IStorage {
 
   async getRevenueByDoctor(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     doctorName: string;
+    profileImage: string | null;
     totalRevenue: number;
     appointmentCount: number;
     clinicPercentage: number;
@@ -1174,6 +1176,7 @@ export class DatabaseStorage implements IStorage {
     
     const result: {
       doctorName: string;
+      profileImage: string | null;
       totalRevenue: number;
       appointmentCount: number;
       clinicPercentage: number;
@@ -1191,6 +1194,7 @@ export class DatabaseStorage implements IStorage {
       
       result.push({
         doctorName,
+        profileImage: teamMember?.avatar || null,
         totalRevenue: data.revenue,
         appointmentCount: data.count,
         clinicPercentage,
