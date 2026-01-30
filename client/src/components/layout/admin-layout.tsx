@@ -337,12 +337,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
             </div>
           )}
           {/* Glass Header */}
-          <header className={cn(
-            "fixed top-0 left-0 right-0 z-50 px-6 md:px-8 flex items-center justify-between",
-            transparentHeader 
-              ? "h-12 bg-[#4a9f91] border-b border-[#3d8a7d]" 
-              : "h-16 bg-[#4a9f91] border-b border-[#3d8a7d]"
-          )}>
+          <header className="fixed top-0 left-0 right-0 z-50 h-16 px-8 md:px-12 flex items-center justify-between bg-[#4a9f91] border-b border-[#3d8a7d]">
             {/* Logo Area */}
             <div className="flex items-center gap-4">
                 {location !== "/dashboard" && (
