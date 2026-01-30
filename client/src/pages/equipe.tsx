@@ -2109,7 +2109,7 @@ export default function EquipePage() {
   return (
     <AdminLayout>
       <div className="flex flex-col h-[calc(100dvh-5rem)] bg-slate-50/50 overflow-hidden">
-        <div className="border-b border-border bg-white sticky top-0 z-20">
+        <div className="border-b border-slate-400 bg-white sticky top-0 z-20">
           {/* Desktop Header */}
           <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
             <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
@@ -2195,7 +2195,7 @@ export default function EquipePage() {
         </div>
 
         {/* Stats Section - Desktop always visible, Mobile collapsible */}
-        <div className="border-b border-border bg-white">
+        <div className="border-b border-slate-400 bg-white">
           {/* Mobile: Collapsible header */}
           <button 
             className="md:hidden flex items-center justify-between w-full px-3 py-2 text-left"
@@ -2232,7 +2232,7 @@ export default function EquipePage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 bg-white border-b border-border">
+        <div className="flex items-center justify-between px-3 md:px-6 py-2 md:py-3 bg-white border-b border-slate-400">
           <div className="text-xs md:text-sm text-slate-500">
             {filteredMembers.length} {filteredMembers.length === 1 ? 'profissional' : 'profissionais'}
           </div>
