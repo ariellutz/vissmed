@@ -643,7 +643,7 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Grid com Convênios e Pagamentos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-8 mt-12">
             {/* Receita por Convênio */}
             <div data-testid="card-receita-por-convenio">
               <h2 className="text-lg font-bold text-slate-800 mb-4">Receita por Convênio</h2>
