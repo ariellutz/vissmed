@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   LogOut,
   Settings,
@@ -58,9 +59,10 @@ import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
+  transparentHeader?: boolean;
 }
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
+export default function AdminLayout({ children, transparentHeader = false }: AdminLayoutProps) {
   const { user, logout, refreshUser } = useAuth();
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
@@ -325,16 +327,23 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-x-hidden flex flex-col">
-      {/* Background Ambient Layer */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-         <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent" />
-         <div className="absolute -top-[20%] -right-[10%] w-[50vw] h-[50vw] rounded-full bg-primary/5 blur-[120px]" />
-         <div className="absolute top-[40%] -left-[10%] w-[40vw] h-[40vw] rounded-full bg-secondary/5 blur-[100px]" />
-      </div>
+    <div className={cn("min-h-screen relative overflow-x-hidden flex flex-col", transparentHeader ? "bg-transparent" : "bg-background")}>
+      {/* Background Ambient Layer - only show if not transparent */}
+      {!transparentHeader && (
+        <div className="fixed inset-0 pointer-events-none z-0">
+           <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent" />
+           <div className="absolute -top-[20%] -right-[10%] w-[50vw] h-[50vw] rounded-full bg-primary/5 blur-[120px]" />
+           <div className="absolute top-[40%] -left-[10%] w-[40vw] h-[40vw] rounded-full bg-secondary/5 blur-[100px]" />
+        </div>
+      )}
 
       {/* Glass Header */}
-      <header className="fixed top-0 left-0 right-0 h-20 z-50 px-8 flex items-center justify-between bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+      <header className={cn(
+        "fixed top-0 left-0 right-0 h-20 z-50 px-4 md:px-8 flex items-center justify-between",
+        transparentHeader 
+          ? "bg-gradient-to-r from-[#17a2b8] to-[#138496]" 
+          : "bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm"
+      )}>
         {/* Logo Area or Back Button */}
         <div className="flex items-center gap-4">
             {location !== "/dashboard" && (
@@ -342,12 +351,24 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     variant="secondary" 
                     size="icon" 
                     onClick={() => setLocation("/dashboard")}
-                    className="rounded-full bg-white/80 hover:bg-white text-cyan-700 shadow-sm mr-2 border border-cyan-100"
+                    className={cn(
+                      "rounded-full shadow-sm mr-2",
+                      transparentHeader 
+                        ? "bg-white/20 hover:bg-white/30 text-white border-white/30" 
+                        : "bg-white/80 hover:bg-white text-cyan-700 border border-cyan-100"
+                    )}
                 >
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
             )}
-             <img src="/assets/vissmed-logo.png" alt="Vissmed" className="h-5 md:h-6 w-auto object-contain" />
+             <img 
+               src="/assets/vissmed-logo.png" 
+               alt="Vissmed" 
+               className={cn(
+                 "h-5 md:h-6 w-auto object-contain",
+                 transparentHeader && "brightness-0 invert"
+               )} 
+             />
         </div>
 
         {/* Right Actions */}
@@ -355,7 +376,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             {/* Notification Bell with Popover */}
             <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/50 text-muted-foreground relative">
+                <Button variant="ghost" size="icon" className={cn(
+                  "rounded-full relative",
+                  transparentHeader ? "hover:bg-white/20 text-white" : "hover:bg-white/50 text-muted-foreground"
+                )}>
                     <Bell className="h-5 w-5" />
                     {notifications.length > 0 && (
                       <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse px-1">
