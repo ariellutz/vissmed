@@ -1070,9 +1070,12 @@ export default function DashboardPage() {
       </div>
       {/* Fixed Footer */}
       <div className="fixed bottom-0 left-0 right-0 bg-[#4a9f91] py-3 px-6 z-50">
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span className="text-xs text-white font-medium">
             Vissmed - Painel de Gestão
+          </span>
+          <span className="text-xs text-white font-medium">
+            www.vissmed.com.br
           </span>
         </div>
       </div>
