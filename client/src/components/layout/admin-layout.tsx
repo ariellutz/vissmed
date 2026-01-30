@@ -327,661 +327,659 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   };
 
   return (
-    <div className={cn("min-h-screen relative overflow-x-hidden flex flex-col", transparentHeader ? "bg-transparent" : "bg-background")}>
-      {/* Background Ambient Layer - only show if not transparent */}
-      {!transparentHeader && (
-        <div className="fixed inset-0 pointer-events-none z-0">
-           <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent" />
-           <div className="absolute -top-[20%] -right-[10%] w-[50vw] h-[50vw] rounded-full bg-primary/5 blur-[120px]" />
-           <div className="absolute top-[40%] -left-[10%] w-[40vw] h-[40vw] rounded-full bg-secondary/5 blur-[100px]" />
-        </div>
-      )}
-
-      {/* Glass Header */}
-      <header className={cn(
-        "fixed top-0 left-0 right-0 h-20 z-50 px-4 md:px-8 flex items-center justify-between",
-        transparentHeader 
-          ? "bg-gradient-to-r from-[#17a2b8] to-[#138496]" 
-          : "bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm"
-      )}>
-        {/* Logo Area or Back Button */}
-        <div className="flex items-center gap-4">
-            {location !== "/dashboard" && (
-                <Button 
-                    variant="secondary" 
-                    size="icon" 
-                    onClick={() => setLocation("/dashboard")}
-                    className={cn(
-                      "rounded-full shadow-sm mr-2",
-                      transparentHeader 
-                        ? "bg-white/20 hover:bg-white/30 text-white border-white/30" 
-                        : "bg-white/80 hover:bg-white text-cyan-700 border border-cyan-100"
-                    )}
-                >
-                    <ArrowLeft className="h-5 w-5" />
-                </Button>
-            )}
-             <img 
-               src="/assets/vissmed-logo.png" 
-               alt="Vissmed" 
-               className={cn(
-                 "h-5 md:h-6 w-auto object-contain",
-                 transparentHeader && "brightness-0 invert"
-               )} 
-             />
-        </div>
-
-        {/* Right Actions */}
-        <div className="flex items-center gap-1">
-            {/* Notification Bell with Popover */}
-            <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className={cn(
-                  "rounded-full relative",
-                  transparentHeader ? "hover:bg-white/20 text-white" : "hover:bg-white/50 text-muted-foreground"
-                )}>
-                    <Bell className="h-5 w-5" />
-                    {notifications.length > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse px-1">
-                        {notifications.length}
-                      </span>
-                    )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80 p-0 rounded-2xl shadow-2xl overflow-hidden" align="end">
-                <div className="p-4 bg-gradient-to-r from-[#17a2b8] to-[#138496] text-white">
-                  <h3 className="font-bold flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
-                    Oportunidades de Encaixe
-                  </h3>
-                </div>
-                {notifications.length === 0 ? (
-                  <div className="p-6 text-center text-slate-500">
-                    <Bell className="h-8 w-8 mx-auto mb-2 text-slate-300" />
-                    <p className="text-sm">Nenhuma notificação</p>
-                  </div>
-                ) : (
-                  <div className="max-h-80 overflow-y-auto">
-                    {notifications.map((notification) => (
-                      <div 
-                        key={notification.id} 
-                        className="p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors"
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className="p-2 rounded-lg bg-cyan-100 text-[#17a2b8]">
-                            <Stethoscope className="h-4 w-4" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-slate-800 text-sm truncate">
-                              {notification.patientName}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {notification.doctorName} {notification.specialty && `• ${notification.specialty}`}
-                            </p>
-                            <p className="text-xs text-[#17a2b8] font-medium mt-1">
-                              {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
-                            </p>
-                            <a 
-                              href={formatWhatsAppLink(notification.contactPhone)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 mt-1"
-                            >
-                              <Phone className="h-3 w-3" />
-                              {notification.contactPhone}
-                            </a>
-                          </div>
-                        </div>
-                        <div className="flex gap-2 mt-3">
-                          <Button
-                            size="sm"
-                            onClick={() => confirmMutation.mutate(notification.id)}
-                            disabled={confirmMutation.isPending}
-                            className="flex-1 h-8 text-xs bg-green-500 hover:bg-green-600 text-white rounded-full"
-                          >
-                            <Check className="h-3 w-3 mr-1" />
-                            Agendado
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => dismissMutation.mutate(notification.id)}
-                            disabled={dismissMutation.isPending}
-                            className="flex-1 h-8 text-xs rounded-full"
-                          >
-                            <X className="h-3 w-3 mr-1" />
-                            Dispensar
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+      <div className={cn("min-h-screen relative overflow-x-hidden flex flex-col", transparentHeader ? "bg-transparent" : "bg-background")}>
+          {/* Background Ambient Layer - only show if not transparent */}
+          {!transparentHeader && (
+            <div className="fixed inset-0 pointer-events-none z-0">
+               <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-primary/5 to-transparent" />
+               <div className="absolute -top-[20%] -right-[10%] w-[50vw] h-[50vw] rounded-full bg-primary/5 blur-[120px]" />
+               <div className="absolute top-[40%] -left-[10%] w-[40vw] h-[40vw] rounded-full bg-secondary/5 blur-[100px]" />
+            </div>
+          )}
+          {/* Glass Header */}
+          <header className={cn(
+            "fixed top-0 left-0 right-0 h-20 z-50 px-4 md:px-8 flex items-center justify-between",
+            transparentHeader 
+              ? "bg-gradient-to-r from-[#17a2b8] to-[#138496]" 
+              : "bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm"
+          )}>
+            {/* Logo Area or Back Button */}
+            <div className="flex items-center gap-4">
+                {location !== "/dashboard" && (
+                    <Button 
+                        variant="secondary" 
+                        size="icon" 
+                        onClick={() => setLocation("/dashboard")}
+                        className={cn(
+                          "rounded-full shadow-sm mr-2",
+                          transparentHeader 
+                            ? "bg-white/20 hover:bg-white/30 text-white border-white/30" 
+                            : "bg-white/80 hover:bg-white text-cyan-700 border border-cyan-100"
+                        )}
+                    >
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
                 )}
-              </PopoverContent>
-            </Popover>
+                 <img 
+                   src="/assets/vissmed-logo.png" 
+                   alt="Vissmed" 
+                   className={cn(
+                     "h-5 md:h-6 w-auto object-contain",
+                     transparentHeader && "brightness-0 invert"
+                   )} 
+                 />
+            </div>
 
-            {globalClinicName && (
-              <span className="hidden md:block text-sm font-bold text-[#17a2b8] ml-2">
-                {globalClinicName}
-              </span>
-            )}
+            {/* Right Actions */}
+            <div className="flex items-center gap-1">
+                {/* Notification Bell with Popover */}
+                <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className={cn(
+                      "rounded-full relative",
+                      transparentHeader ? "hover:bg-white/20 text-white" : "hover:bg-white/50 text-muted-foreground"
+                    )}>
+                        <Bell className="h-5 w-5" />
+                        {notifications.length > 0 && (
+                          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse px-1">
+                            {notifications.length}
+                          </span>
+                        )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80 p-0 rounded-2xl shadow-2xl overflow-hidden" align="end">
+                    <div className="p-4 bg-gradient-to-r from-[#17a2b8] to-[#138496] text-white">
+                      <h3 className="font-bold flex items-center gap-2">
+                        <Clock className="h-5 w-5" />
+                        Oportunidades de Encaixe
+                      </h3>
+                    </div>
+                    {notifications.length === 0 ? (
+                      <div className="p-6 text-center text-slate-500">
+                        <Bell className="h-8 w-8 mx-auto mb-2 text-slate-300" />
+                        <p className="text-sm">Nenhuma notificação</p>
+                      </div>
+                    ) : (
+                      <div className="max-h-80 overflow-y-auto">
+                        {notifications.map((notification) => (
+                          <div 
+                            key={notification.id} 
+                            className="p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors"
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className="p-2 rounded-lg bg-cyan-100 text-[#17a2b8]">
+                                <Stethoscope className="h-4 w-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-semibold text-slate-800 text-sm truncate">
+                                  {notification.patientName}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  {notification.doctorName} {notification.specialty && `• ${notification.specialty}`}
+                                </p>
+                                <p className="text-xs text-[#17a2b8] font-medium mt-1">
+                                  {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
+                                </p>
+                                <a 
+                                  href={formatWhatsAppLink(notification.contactPhone)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 mt-1"
+                                >
+                                  <Phone className="h-3 w-3" />
+                                  {notification.contactPhone}
+                                </a>
+                              </div>
+                            </div>
+                            <div className="flex gap-2 mt-3">
+                              <Button
+                                size="sm"
+                                onClick={() => confirmMutation.mutate(notification.id)}
+                                disabled={confirmMutation.isPending}
+                                className="flex-1 h-8 text-xs bg-green-500 hover:bg-green-600 text-white rounded-full"
+                              >
+                                <Check className="h-3 w-3 mr-1" />
+                                Agendado
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => dismissMutation.mutate(notification.id)}
+                                disabled={dismissMutation.isPending}
+                                className="flex-1 h-8 text-xs rounded-full"
+                              >
+                                <X className="h-3 w-3 mr-1" />
+                                Dispensar
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </PopoverContent>
+                </Popover>
 
-            <div className="h-8 w-px bg-border/50 mx-0.5" />
+                {globalClinicName && (
+                  <span className="hidden md:block text-sm font-bold ml-2 text-[#ffffff]">
+                    {globalClinicName}
+                  </span>
+                )}
 
-            {/* Desktop User Menu - Modal */}
-            {!isMobile && (
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
-                            <Avatar className="h-full w-full">
-                                <AvatarImage src={userAvatar} className="object-cover" />
-                                <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
-                                    {user?.name?.charAt(0) || "A"}
-                                </AvatarFallback>
-                            </Avatar>
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent className="w-[400px] p-0 gap-0 overflow-hidden bg-white border-0 shadow-2xl rounded-3xl">
-                         <div className="flex flex-col h-full text-foreground">
-                             {/* Modal Header Profile Section */}
-                             <div className="p-8 pb-8 bg-slate-50 border-b border-border relative flex flex-col items-center justify-center">
-                                <div className="relative z-10 flex flex-col items-center text-center">
-                                    <Avatar className="h-24 w-24 mb-4 shadow-md ring-4 ring-white">
-                                        <AvatarImage src={userAvatar} className="object-cover" />
-                                        <AvatarFallback className="bg-slate-200 text-slate-700 text-3xl font-bold">
-                                            {user?.name?.charAt(0) || "A"}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <h2 className="text-xl font-bold text-slate-900 mb-1">{user?.name}</h2>
-                                    <p className="text-slate-500 font-medium text-xs tracking-wide uppercase">
-                                        {user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : user?.role === 'doctor' ? 'Médico' : user?.role === 'recepcao' ? 'Recepção' : user?.role === 'gerente' ? 'Gerente' : 'Usuário'}
-                                    </p>
+                <div className="h-8 w-px bg-border/50 mx-0.5" />
+
+                {/* Desktop User Menu - Modal */}
+                {!isMobile && (
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
+                                <Avatar className="h-full w-full">
+                                    <AvatarImage src={userAvatar} className="object-cover" />
+                                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
+                                        {user?.name?.charAt(0) || "A"}
+                                    </AvatarFallback>
+                                </Avatar>
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="w-[400px] p-0 gap-0 overflow-hidden bg-white border-0 shadow-2xl rounded-3xl">
+                             <div className="flex flex-col h-full text-foreground">
+                                 {/* Modal Header Profile Section */}
+                                 <div className="p-8 pb-8 bg-slate-50 border-b border-border relative flex flex-col items-center justify-center">
+                                    <div className="relative z-10 flex flex-col items-center text-center">
+                                        <Avatar className="h-24 w-24 mb-4 shadow-md ring-4 ring-white">
+                                            <AvatarImage src={userAvatar} className="object-cover" />
+                                            <AvatarFallback className="bg-slate-200 text-slate-700 text-3xl font-bold">
+                                                {user?.name?.charAt(0) || "A"}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <h2 className="text-xl font-bold text-slate-900 mb-1">{user?.name}</h2>
+                                        <p className="text-slate-500 font-medium text-xs tracking-wide uppercase">
+                                            {user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : user?.role === 'doctor' ? 'Médico' : user?.role === 'recepcao' ? 'Recepção' : user?.role === 'gerente' ? 'Gerente' : 'Usuário'}
+                                        </p>
+                                    </div>
+                                 </div>
+
+                                 {/* Menu Items */}
+                                 <div className="flex-1 px-6 py-6 flex flex-col gap-2">
+                                    <Button 
+                                        variant="ghost" 
+                                        className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                        onClick={handleOpenProfileModal}
+                                    >
+                                        <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
+                                        Perfil
+                                    </Button>
+                                    <Button 
+                                        variant="ghost" 
+                                        className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                        onClick={() => setSettingsModalOpen(true)}
+                                    >
+                                        <Settings className="h-4 w-4 mr-3 text-slate-400" />
+                                        Configurações
+                                    </Button>
+                                 </div>
+
+                                 {/* Logout Footer */}
+                                 <div className="p-6 border-t border-border bg-slate-50/50">
+                                    <Button 
+                                        variant="outline" 
+                                        className="w-full h-11 text-sm font-semibold border-slate-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 rounded-full"
+                                        onClick={logout}
+                                    >
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        Sair do Sistema
+                                    </Button>
+                                 </div>
+                             </div>
+                        </DialogContent>
+                    </Dialog>
+                )}
+
+                {/* Profile Details Modal */}
+                <Dialog open={profileModalOpen} onOpenChange={setProfileModalOpen}>
+                    <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
+                        <div className="flex flex-col">
+                            {/* Header with photo */}
+                            <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16">
+                            </div>
+                            
+                            {/* Avatar overlapping header */}
+                            <div className="relative -mt-12 flex justify-center">
+                                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg bg-white">
+                                    {teamMember?.avatar ? (
+                                        <img src={teamMember.avatar} alt={teamMember.name} className="w-full h-full object-cover" />
+                                    ) : (
+                                        <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-600 text-2xl font-bold">
+                                            {teamMember?.name?.split(' ').slice(0, 2).map(n => n[0]).join('') || user?.name?.charAt(0)}
+                                        </div>
+                                    )}
                                 </div>
-                             </div>
+                            </div>
 
-                             {/* Menu Items */}
-                             <div className="flex-1 px-6 py-6 flex flex-col gap-2">
-                                <Button 
-                                    variant="ghost" 
-                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-                                    onClick={handleOpenProfileModal}
-                                >
-                                    <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
-                                    Perfil
-                                </Button>
-                                <Button 
-                                    variant="ghost" 
-                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-                                    onClick={() => setSettingsModalOpen(true)}
-                                >
-                                    <Settings className="h-4 w-4 mr-3 text-slate-400" />
-                                    Configurações
-                                </Button>
-                             </div>
+                            {/* Profile Info */}
+                            <div className="p-6 pt-4 text-center">
+                                <h2 className="text-xl font-bold text-slate-900 mb-1">{teamMember?.name || user?.name}</h2>
+                                <p className="text-[#17a2b8] font-medium text-sm mb-4">
+                                    {teamMember?.specialties?.length 
+                                      ? teamMember.specialties.join(', ') 
+                                      : teamMember?.role === 'recepcao' 
+                                        ? 'Recepção' 
+                                        : teamMember?.role === 'gerente' 
+                                          ? 'Gerente' 
+                                          : 'Médico'}
+                                </p>
 
-                             {/* Logout Footer */}
-                             <div className="p-6 border-t border-border bg-slate-50/50">
-                                <Button 
-                                    variant="outline" 
-                                    className="w-full h-11 text-sm font-semibold border-slate-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 rounded-full"
-                                    onClick={logout}
+                                {/* Contact Info */}
+                                <div className="space-y-3 text-left bg-slate-50 rounded-xl p-4 mb-4">
+                                    {teamMember?.email && (
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
+                                                <Mail className="h-4 w-4 text-[#17a2b8]" />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs text-slate-500">E-mail</p>
+                                                <p className="text-sm text-slate-900">{teamMember.email}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {teamMember?.phone && (
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
+                                                <Phone className="h-4 w-4 text-[#17a2b8]" />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs text-slate-500">Telefone</p>
+                                                <p className="text-sm text-slate-900">{teamMember.phone}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Work Schedule */}
+                                {teamMember?.workDays && teamMember.workDays.length > 0 && (
+                                    <div className="text-left bg-slate-50 rounded-xl p-4 mb-4">
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                                            <span className="text-sm font-medium text-slate-700">Dias de Atendimento</span>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {teamMember.workDays.map(day => (
+                                                <span key={day} className="px-3 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium">
+                                                    {WEEKDAY_LABELS[day] || day}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Work Hours */}
+                                {teamMember?.workHoursStart && teamMember?.workHoursEnd && (
+                                    <div className="text-left bg-slate-50 rounded-xl p-4">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <Clock className="h-4 w-4 text-[#17a2b8]" />
+                                            <span className="text-sm font-medium text-slate-700">Horário de Trabalho</span>
+                                        </div>
+                                        <p className="text-sm text-slate-600 ml-6">
+                                            {teamMember.workHoursStart} às {teamMember.workHoursEnd}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Footer */}
+                            <div className="p-6 pt-0">
+                                <Button
+                                    variant="outline"
+                                    className="w-full rounded-full"
+                                    onClick={() => setProfileModalOpen(false)}
                                 >
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    Sair do Sistema
+                                    Fechar
                                 </Button>
-                             </div>
-                         </div>
+                            </div>
+                        </div>
                     </DialogContent>
                 </Dialog>
-            )}
 
-            {/* Profile Details Modal */}
-            <Dialog open={profileModalOpen} onOpenChange={setProfileModalOpen}>
-                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
-                    <div className="flex flex-col">
-                        {/* Header with photo */}
-                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16">
-                        </div>
-                        
-                        {/* Avatar overlapping header */}
-                        <div className="relative -mt-12 flex justify-center">
-                            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg bg-white">
-                                {teamMember?.avatar ? (
-                                    <img src={teamMember.avatar} alt={teamMember.name} className="w-full h-full object-cover" />
-                                ) : (
-                                    <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-600 text-2xl font-bold">
-                                        {teamMember?.name?.split(' ').slice(0, 2).map(n => n[0]).join('') || user?.name?.charAt(0)}
+                {/* Admin Profile Edit Modal */}
+                <Dialog open={adminProfileModalOpen} onOpenChange={(open) => {
+                    setAdminProfileModalOpen(open);
+                    if (!open) {
+                        setAdminName(user?.name || '');
+                        setAdminUsername(user?.username || '');
+                        setAdminClinicName(user?.clinicName || '');
+                    }
+                }}>
+                    <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden gap-0 border-0">
+                        <div className="flex flex-col h-full max-h-[90vh]">
+                            <div className="shrink-0 relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                        <UserIcon className="h-6 w-6 text-white" />
                                     </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Profile Info */}
-                        <div className="p-6 pt-4 text-center">
-                            <h2 className="text-xl font-bold text-slate-900 mb-1">{teamMember?.name || user?.name}</h2>
-                            <p className="text-[#17a2b8] font-medium text-sm mb-4">
-                                {teamMember?.specialties?.length 
-                                  ? teamMember.specialties.join(', ') 
-                                  : teamMember?.role === 'recepcao' 
-                                    ? 'Recepção' 
-                                    : teamMember?.role === 'gerente' 
-                                      ? 'Gerente' 
-                                      : 'Médico'}
-                            </p>
-
-                            {/* Contact Info */}
-                            <div className="space-y-3 text-left bg-slate-50 rounded-xl p-4 mb-4">
-                                {teamMember?.email && (
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                                            <Mail className="h-4 w-4 text-[#17a2b8]" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-slate-500">E-mail</p>
-                                            <p className="text-sm text-slate-900">{teamMember.email}</p>
-                                        </div>
-                                    </div>
-                                )}
-                                {teamMember?.phone && (
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                                            <Phone className="h-4 w-4 text-[#17a2b8]" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-slate-500">Telefone</p>
-                                            <p className="text-sm text-slate-900">{teamMember.phone}</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Work Schedule */}
-                            {teamMember?.workDays && teamMember.workDays.length > 0 && (
-                                <div className="text-left bg-slate-50 rounded-xl p-4 mb-4">
-                                    <div className="flex items-center gap-2 mb-3">
-                                        <Calendar className="h-4 w-4 text-[#17a2b8]" />
-                                        <span className="text-sm font-medium text-slate-700">Dias de Atendimento</span>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {teamMember.workDays.map(day => (
-                                            <span key={day} className="px-3 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium">
-                                                {WEEKDAY_LABELS[day] || day}
-                                            </span>
-                                        ))}
+                                    <div>
+                                        <h2 className="text-xl font-bold text-white">Editar Perfil</h2>
+                                        <p className="text-white/80 text-sm">Atualize suas informações e da clínica</p>
                                     </div>
                                 </div>
-                            )}
+                            </div>
 
-                            {/* Work Hours */}
-                            {teamMember?.workHoursStart && teamMember?.workHoursEnd && (
-                                <div className="text-left bg-slate-50 rounded-xl p-4">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <Clock className="h-4 w-4 text-[#17a2b8]" />
-                                        <span className="text-sm font-medium text-slate-700">Horário de Trabalho</span>
+                            <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="relative">
+                                        <Avatar className="h-24 w-24 ring-4 ring-slate-100">
+                                            <AvatarImage src={adminAvatar || userAvatar} className="object-cover" />
+                                            <AvatarFallback className="bg-slate-200 text-slate-600 text-2xl font-bold">
+                                                {adminName?.charAt(0)?.toUpperCase() || user?.name?.charAt(0) || 'A'}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#17a2b8] hover:bg-[#138496] flex items-center justify-center cursor-pointer shadow-lg transition-colors">
+                                            <Upload className="h-4 w-4 text-white" />
+                                            <input
+                                                id="avatar-upload"
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={handleAvatarUpload}
+                                                disabled={isUploadingAvatar}
+                                            />
+                                        </label>
                                     </div>
-                                    <p className="text-sm text-slate-600 ml-6">
-                                        {teamMember.workHoursStart} às {teamMember.workHoursEnd}
+                                    <p className="text-xs text-slate-500">
+                                        {isUploadingAvatar ? 'Enviando...' : 'Clique no ícone para alterar a foto'}
                                     </p>
                                 </div>
-                            )}
-                        </div>
 
-                        {/* Footer */}
-                        <div className="p-6 pt-0">
-                            <Button
-                                variant="outline"
-                                className="w-full rounded-full"
-                                onClick={() => setProfileModalOpen(false)}
-                            >
-                                Fechar
-                            </Button>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-            {/* Admin Profile Edit Modal */}
-            <Dialog open={adminProfileModalOpen} onOpenChange={(open) => {
-                setAdminProfileModalOpen(open);
-                if (!open) {
-                    setAdminName(user?.name || '');
-                    setAdminUsername(user?.username || '');
-                    setAdminClinicName(user?.clinicName || '');
-                }
-            }}>
-                <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden gap-0 border-0">
-                    <div className="flex flex-col h-full max-h-[90vh]">
-                        <div className="shrink-0 relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                                    <UserIcon className="h-6 w-6 text-white" />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-bold text-white">Editar Perfil</h2>
-                                    <p className="text-white/80 text-sm">Atualize suas informações e da clínica</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
-                            <div className="flex flex-col items-center gap-3">
-                                <div className="relative">
-                                    <Avatar className="h-24 w-24 ring-4 ring-slate-100">
-                                        <AvatarImage src={adminAvatar || userAvatar} className="object-cover" />
-                                        <AvatarFallback className="bg-slate-200 text-slate-600 text-2xl font-bold">
-                                            {adminName?.charAt(0)?.toUpperCase() || user?.name?.charAt(0) || 'A'}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#17a2b8] hover:bg-[#138496] flex items-center justify-center cursor-pointer shadow-lg transition-colors">
-                                        <Upload className="h-4 w-4 text-white" />
-                                        <input
-                                            id="avatar-upload"
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            onChange={handleAvatarUpload}
-                                            disabled={isUploadingAvatar}
-                                        />
-                                    </label>
-                                </div>
-                                <p className="text-xs text-slate-500">
-                                    {isUploadingAvatar ? 'Enviando...' : 'Clique no ícone para alterar a foto'}
-                                </p>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="adminName" className="text-sm font-medium text-slate-700">
-                                    Nome Completo
-                                </Label>
-                                <Input
-                                    id="adminName"
-                                    type="text"
-                                    value={adminName}
-                                    onChange={(e) => setAdminName(e.target.value)}
-                                    placeholder="Digite seu nome"
-                                    className="rounded-full"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="clinicName" className="text-sm font-medium text-slate-700 flex items-center gap-2">
-                                    <Building2 className="h-4 w-4 text-slate-400" />
-                                    Nome da Clínica
-                                </Label>
-                                <Input
-                                    id="clinicName"
-                                    type="text"
-                                    value={adminClinicName}
-                                    onChange={(e) => setAdminClinicName(e.target.value)}
-                                    placeholder="Digite o nome da clínica"
-                                    className="rounded-full"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="adminUsername" className="text-sm font-medium text-slate-700">
-                                    Usuário
-                                </Label>
-                                <Input
-                                    id="adminUsername"
-                                    type="text"
-                                    value={adminUsername}
-                                    onChange={(e) => setAdminUsername(e.target.value)}
-                                    placeholder="Digite o nome de usuário"
-                                    className="rounded-full"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium text-slate-700">
-                                    Tipo de Conta
-                                </Label>
-                                <Input
-                                    type="text"
-                                    value={user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : 'Usuário'}
-                                    disabled
-                                    className="rounded-full bg-slate-50 text-slate-500"
-                                />
-                            </div>
-
-                            <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
-                                <div className="flex items-center gap-2 mb-3">
-                                    <Crown className="h-5 w-5 text-amber-500" />
-                                    <span className="font-semibold text-slate-800">Plano {planLabels[clinicPlanTier] || 'Básico'}</span>
-                                </div>
                                 <div className="space-y-2">
-                                    {moduleWaitlist && (
-                                        <div className="flex items-center gap-2">
-                                            <Check className="h-4 w-4 text-[#17a2b8]" />
-                                            <span className="text-sm text-slate-600">Lista de Espera Inteligente</span>
-                                        </div>
-                                    )}
-                                    {moduleAiTranscription && (
-                                        <div className="flex items-center gap-2">
-                                            <Check className="h-4 w-4 text-[#17a2b8]" />
-                                            <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        <DialogFooter className="shrink-0 flex gap-3 sm:flex-row p-6 border-t bg-white">
-                            <Button
-                                variant="outline"
-                                className="flex-1 rounded-full"
-                                onClick={() => setAdminProfileModalOpen(false)}
-                            >
-                                Cancelar
-                            </Button>
-                            <Button
-                                className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
-                                onClick={handleSaveAdminProfile}
-                                disabled={isSavingProfile}
-                            >
-                                {isSavingProfile ? 'Salvando...' : 'Salvar'}
-                            </Button>
-                        </DialogFooter>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-            {/* Mobile User Menu - Full Side Sheet */}
-            {isMobile && (
-                <Sheet>
-                    <SheetTrigger asChild>
-                        <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
-                            <Avatar className="h-full w-full">
-                                <AvatarImage src={userAvatar} className="object-cover" />
-                                <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
-                                    {user?.name?.charAt(0) || "A"}
-                                </AvatarFallback>
-                            </Avatar>
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="right" className="w-[75%] sm:w-[400px] p-0 border-l border-border bg-white shadow-2xl">
-                         <div className="flex flex-col h-full text-foreground">
-                             {/* Sheet Header Profile Section */}
-                             <div className="p-8 pb-8 bg-slate-50 border-b border-border relative">
-                                <div className="relative z-10 flex flex-col items-center text-center">
-                                    <Avatar className="h-20 w-20 mb-3 shadow-md ring-2 ring-white">
-                                        <AvatarImage src={userAvatar} className="object-cover" />
-                                        <AvatarFallback className="bg-slate-200 text-slate-700 text-2xl font-bold">
-                                            {user?.name?.charAt(0) || "A"}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <h2 className="text-lg font-bold text-slate-900 mb-0.5">{user?.name}</h2>
-                                    <p className="text-slate-500 font-medium text-[10px] tracking-wide uppercase">
-                                        {user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : user?.role === 'doctor' ? 'Médico' : user?.role === 'recepcao' ? 'Recepção' : user?.role === 'gerente' ? 'Gerente' : 'Usuário'}
-                                    </p>
-                                </div>
-                             </div>
-
-                             {/* Menu Items */}
-                             <div className="flex-1 px-4 py-6 flex flex-col gap-2">
-                                <Button 
-                                    variant="ghost" 
-                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-                                    onClick={handleOpenProfileModal}
-                                >
-                                    <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
-                                    Perfil
-                                </Button>
-                                <Button 
-                                    variant="ghost" 
-                                    className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-                                    onClick={() => setSettingsModalOpen(true)}
-                                >
-                                    <Settings className="h-4 w-4 mr-3 text-slate-400" />
-                                    Configurações
-                                </Button>
-                             </div>
-
-                             {/* Logout Footer */}
-                             <div className="p-6 border-t border-border bg-slate-50/50">
-                                <Button 
-                                    variant="outline" 
-                                    className="w-full h-10 text-sm font-semibold border-slate-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 rounded-full"
-                                    onClick={logout}
-                                >
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    Sair do Sistema
-                                </Button>
-                             </div>
-                         </div>
-                    </SheetContent>
-                </Sheet>
-            )}
-
-            {/* Settings Modal - Change Password */}
-            <Dialog open={settingsModalOpen} onOpenChange={(open) => {
-                setSettingsModalOpen(open);
-                if (!open) {
-                    setCurrentPassword('');
-                    setNewPassword('');
-                    setConfirmPassword('');
-                }
-            }}>
-                <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
-                    <div className="flex flex-col">
-                        <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                                    <Lock className="h-6 w-6 text-white" />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-bold text-white">Alterar Senha</h2>
-                                    <p className="text-white/80 text-sm">Atualize sua senha de acesso</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="p-6 space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="currentPassword" className="text-sm font-medium text-slate-700">
-                                    Senha Atual
-                                </Label>
-                                <div className="relative">
+                                    <Label htmlFor="adminName" className="text-sm font-medium text-slate-700">
+                                        Nome Completo
+                                    </Label>
                                     <Input
-                                        id="currentPassword"
-                                        type={showCurrentPassword ? 'text' : 'password'}
-                                        value={currentPassword}
-                                        onChange={(e) => setCurrentPassword(e.target.value)}
-                                        placeholder="Digite sua senha atual"
-                                        className="pr-10 rounded-full"
+                                        id="adminName"
+                                        type="text"
+                                        value={adminName}
+                                        onChange={(e) => setAdminName(e.target.value)}
+                                        placeholder="Digite seu nome"
+                                        className="rounded-full"
                                     />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
-                                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                                    >
-                                        {showCurrentPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
-                                    </Button>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="clinicName" className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                        <Building2 className="h-4 w-4 text-slate-400" />
+                                        Nome da Clínica
+                                    </Label>
+                                    <Input
+                                        id="clinicName"
+                                        type="text"
+                                        value={adminClinicName}
+                                        onChange={(e) => setAdminClinicName(e.target.value)}
+                                        placeholder="Digite o nome da clínica"
+                                        className="rounded-full"
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="adminUsername" className="text-sm font-medium text-slate-700">
+                                        Usuário
+                                    </Label>
+                                    <Input
+                                        id="adminUsername"
+                                        type="text"
+                                        value={adminUsername}
+                                        onChange={(e) => setAdminUsername(e.target.value)}
+                                        placeholder="Digite o nome de usuário"
+                                        className="rounded-full"
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-sm font-medium text-slate-700">
+                                        Tipo de Conta
+                                    </Label>
+                                    <Input
+                                        type="text"
+                                        value={user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : 'Usuário'}
+                                        disabled
+                                        className="rounded-full bg-slate-50 text-slate-500"
+                                    />
+                                </div>
+
+                                <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <Crown className="h-5 w-5 text-amber-500" />
+                                        <span className="font-semibold text-slate-800">Plano {planLabels[clinicPlanTier] || 'Básico'}</span>
+                                    </div>
+                                    <div className="space-y-2">
+                                        {moduleWaitlist && (
+                                            <div className="flex items-center gap-2">
+                                                <Check className="h-4 w-4 text-[#17a2b8]" />
+                                                <span className="text-sm text-slate-600">Lista de Espera Inteligente</span>
+                                            </div>
+                                        )}
+                                        {moduleAiTranscription && (
+                                            <div className="flex items-center gap-2">
+                                                <Check className="h-4 w-4 text-[#17a2b8]" />
+                                                <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="newPassword" className="text-sm font-medium text-slate-700">
-                                    Nova Senha
-                                </Label>
-                                <div className="relative">
-                                    <Input
-                                        id="newPassword"
-                                        type={showNewPassword ? 'text' : 'password'}
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        placeholder="Digite a nova senha"
-                                        className="pr-10 rounded-full"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
-                                        onClick={() => setShowNewPassword(!showNewPassword)}
-                                    >
-                                        {showNewPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
-                                    </Button>
-                                </div>
-                                <p className="text-xs text-slate-500">Mínimo de 6 caracteres</p>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="confirmPassword" className="text-sm font-medium text-slate-700">
-                                    Confirmar Nova Senha
-                                </Label>
-                                <div className="relative">
-                                    <Input
-                                        id="confirmPassword"
-                                        type={showConfirmPassword ? 'text' : 'password'}
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                        placeholder="Confirme a nova senha"
-                                        className="pr-10 rounded-full"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
-                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    >
-                                        {showConfirmPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
-                                    </Button>
-                                </div>
-                            </div>
+                            <DialogFooter className="shrink-0 flex gap-3 sm:flex-row p-6 border-t bg-white">
+                                <Button
+                                    variant="outline"
+                                    className="flex-1 rounded-full"
+                                    onClick={() => setAdminProfileModalOpen(false)}
+                                >
+                                    Cancelar
+                                </Button>
+                                <Button
+                                    className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                                    onClick={handleSaveAdminProfile}
+                                    disabled={isSavingProfile}
+                                >
+                                    {isSavingProfile ? 'Salvando...' : 'Salvar'}
+                                </Button>
+                            </DialogFooter>
                         </div>
+                    </DialogContent>
+                </Dialog>
 
-                        <DialogFooter className="flex gap-3 sm:flex-row p-6 pt-0">
-                            <Button
-                                variant="outline"
-                                className="flex-1 rounded-full"
-                                onClick={() => setSettingsModalOpen(false)}
-                            >
-                                Cancelar
+                {/* Mobile User Menu - Full Side Sheet */}
+                {isMobile && (
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
+                                <Avatar className="h-full w-full">
+                                    <AvatarImage src={userAvatar} className="object-cover" />
+                                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
+                                        {user?.name?.charAt(0) || "A"}
+                                    </AvatarFallback>
+                                </Avatar>
                             </Button>
-                            <Button
-                                className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
-                                onClick={handleChangePassword}
-                                disabled={isChangingPassword}
-                            >
-                                {isChangingPassword ? 'Alterando...' : 'Alterar Senha'}
-                            </Button>
-                        </DialogFooter>
-                    </div>
-                </DialogContent>
-            </Dialog>
-        </div>
-      </header>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="w-[75%] sm:w-[400px] p-0 border-l border-border bg-white shadow-2xl">
+                             <div className="flex flex-col h-full text-foreground">
+                                 {/* Sheet Header Profile Section */}
+                                 <div className="p-8 pb-8 bg-slate-50 border-b border-border relative">
+                                    <div className="relative z-10 flex flex-col items-center text-center">
+                                        <Avatar className="h-20 w-20 mb-3 shadow-md ring-2 ring-white">
+                                            <AvatarImage src={userAvatar} className="object-cover" />
+                                            <AvatarFallback className="bg-slate-200 text-slate-700 text-2xl font-bold">
+                                                {user?.name?.charAt(0) || "A"}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <h2 className="text-lg font-bold text-slate-900 mb-0.5">{user?.name}</h2>
+                                        <p className="text-slate-500 font-medium text-[10px] tracking-wide uppercase">
+                                            {user?.role === 'admin' ? 'Administrador' : user?.role === 'master' ? 'Master' : user?.role === 'doctor' ? 'Médico' : user?.role === 'recepcao' ? 'Recepção' : user?.role === 'gerente' ? 'Gerente' : 'Usuário'}
+                                        </p>
+                                    </div>
+                                 </div>
 
-      {/* Main Content Area */}
-      <main className="flex-1 relative z-10 pt-20">
-        <div className="w-full min-h-full animate-in fade-in duration-700">
-            {children}
-        </div>
-      </main>
-    </div>
+                                 {/* Menu Items */}
+                                 <div className="flex-1 px-4 py-6 flex flex-col gap-2">
+                                    <Button 
+                                        variant="ghost" 
+                                        className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                        onClick={handleOpenProfileModal}
+                                    >
+                                        <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
+                                        Perfil
+                                    </Button>
+                                    <Button 
+                                        variant="ghost" 
+                                        className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
+                                        onClick={() => setSettingsModalOpen(true)}
+                                    >
+                                        <Settings className="h-4 w-4 mr-3 text-slate-400" />
+                                        Configurações
+                                    </Button>
+                                 </div>
+
+                                 {/* Logout Footer */}
+                                 <div className="p-6 border-t border-border bg-slate-50/50">
+                                    <Button 
+                                        variant="outline" 
+                                        className="w-full h-10 text-sm font-semibold border-slate-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 rounded-full"
+                                        onClick={logout}
+                                    >
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        Sair do Sistema
+                                    </Button>
+                                 </div>
+                             </div>
+                        </SheetContent>
+                    </Sheet>
+                )}
+
+                {/* Settings Modal - Change Password */}
+                <Dialog open={settingsModalOpen} onOpenChange={(open) => {
+                    setSettingsModalOpen(open);
+                    if (!open) {
+                        setCurrentPassword('');
+                        setNewPassword('');
+                        setConfirmPassword('');
+                    }
+                }}>
+                    <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
+                        <div className="flex flex-col">
+                            <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                        <Lock className="h-6 w-6 text-white" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-xl font-bold text-white">Alterar Senha</h2>
+                                        <p className="text-white/80 text-sm">Atualize sua senha de acesso</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="p-6 space-y-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="currentPassword" className="text-sm font-medium text-slate-700">
+                                        Senha Atual
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="currentPassword"
+                                            type={showCurrentPassword ? 'text' : 'password'}
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            placeholder="Digite sua senha atual"
+                                            className="pr-10 rounded-full"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                                            onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                        >
+                                            {showCurrentPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="newPassword" className="text-sm font-medium text-slate-700">
+                                        Nova Senha
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="newPassword"
+                                            type={showNewPassword ? 'text' : 'password'}
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            placeholder="Digite a nova senha"
+                                            className="pr-10 rounded-full"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                                            onClick={() => setShowNewPassword(!showNewPassword)}
+                                        >
+                                            {showNewPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                                        </Button>
+                                    </div>
+                                    <p className="text-xs text-slate-500">Mínimo de 6 caracteres</p>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="confirmPassword" className="text-sm font-medium text-slate-700">
+                                        Confirmar Nova Senha
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="confirmPassword"
+                                            type={showConfirmPassword ? 'text' : 'password'}
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            placeholder="Confirme a nova senha"
+                                            className="pr-10 rounded-full"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        >
+                                            {showConfirmPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <DialogFooter className="flex gap-3 sm:flex-row p-6 pt-0">
+                                <Button
+                                    variant="outline"
+                                    className="flex-1 rounded-full"
+                                    onClick={() => setSettingsModalOpen(false)}
+                                >
+                                    Cancelar
+                                </Button>
+                                <Button
+                                    className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                                    onClick={handleChangePassword}
+                                    disabled={isChangingPassword}
+                                >
+                                    {isChangingPassword ? 'Alterando...' : 'Alterar Senha'}
+                                </Button>
+                            </DialogFooter>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+            </div>
+          </header>
+          {/* Main Content Area */}
+          <main className="flex-1 relative z-10 pt-20">
+            <div className="w-full min-h-full animate-in fade-in duration-700">
+                {children}
+            </div>
+          </main>
+      </div>
   );
 }
