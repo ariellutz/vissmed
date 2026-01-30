@@ -506,137 +506,104 @@ export default function Pacientes() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-full bg-gradient-to-br from-slate-50 to-slate-100/50">
+      <div className="flex flex-col h-full bg-white">
         {/* Header */}
-        <div className="flex-shrink-0 bg-white border-b border-slate-200 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-800">Pacientes</h1>
-              <p className="text-sm text-slate-500 mt-1">Gestão completa de prontuários e histórico</p>
+        <div className="flex-shrink-0 border-b border-slate-200">
+          {/* Top Row - Title and Action */}
+          <div className="flex items-center justify-between px-6 py-4">
+            <div className="flex items-center gap-8">
+              <h1 className="text-lg font-semibold text-slate-800">Pacientes</h1>
+              
+              {/* Inline Stats */}
+              <div className="hidden md:flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-slate-800">{kpis.total}</span>
+                  <span className="text-xs text-slate-400">Total</span>
+                </div>
+                <div className="w-px h-4 bg-slate-200" />
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-emerald-600">{kpis.active}</span>
+                  <span className="text-xs text-slate-400">Ativos</span>
+                </div>
+                <div className="w-px h-4 bg-slate-200" />
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-[#4a9f91]">{kpis.newThisMonth}</span>
+                  <span className="text-xs text-slate-400">Este mês</span>
+                </div>
+                <div className="w-px h-4 bg-slate-200" />
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-slate-600">{kpis.withConvenio}</span>
+                  <span className="text-xs text-slate-400">Convênio</span>
+                </div>
+              </div>
             </div>
+            
             <Button 
               onClick={handleOpenCreate}
-              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full px-6 gap-2"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-9 px-5 text-[13px] font-medium border-0"
               data-testid="button-add-patient"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 mr-1.5" />
               Novo Paciente
             </Button>
           </div>
 
-          {/* KPI Cards */}
-          <div className="grid grid-cols-4 gap-4 mb-6">
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
-            >
-              <div className="flex items-center gap-3">
-                <div className="bg-slate-200 rounded-full p-2">
-                  <Users className="h-5 w-5 text-slate-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-800">{kpis.total}</p>
-                  <p className="text-xs text-slate-500">Total de Pacientes</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
-            >
-              <div className="flex items-center gap-3">
-                <div className="bg-slate-200 rounded-full p-2">
-                  <UserCheck className="h-5 w-5 text-slate-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-800">{kpis.active}</p>
-                  <p className="text-xs text-slate-500">Pacientes Ativos</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
-            >
-              <div className="flex items-center gap-3">
-                <div className="bg-slate-200 rounded-full p-2">
-                  <TrendingUp className="h-5 w-5 text-slate-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-800">{kpis.newThisMonth}</p>
-                  <p className="text-xs text-slate-500">Novos este Mês</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="bg-slate-50 rounded-2xl p-4 border border-slate-200"
-            >
-              <div className="flex items-center gap-3">
-                <div className="bg-slate-200 rounded-full p-2">
-                  <CreditCard className="h-5 w-5 text-slate-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-800">{kpis.withConvenio}</p>
-                  <p className="text-xs text-slate-500">Com Convênio</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Search and Filters */}
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          {/* Bottom Row - Search and Filters */}
+          <div className="flex items-center gap-3 px-6 pb-4">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar por nome, telefone, CPF ou email..."
-                className="pl-10 rounded-full border-slate-200"
+                placeholder="Buscar paciente..."
+                className="pl-9 h-9 rounded-full border-slate-200 bg-slate-50 text-sm"
                 data-testid="input-search-patients"
               />
             </div>
             
-            <Tabs value={statusFilter} onValueChange={setStatusFilter} className="bg-white rounded-full border border-slate-200">
-              <TabsList className="bg-transparent p-1 gap-1">
-                <TabsTrigger 
-                  value="all" 
-                  className="rounded-full data-[state=active]:bg-[#4a9f91] data-[state=active]:text-white"
-                  data-testid="filter-all"
-                >
-                  Todos
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="active" 
-                  className="rounded-full data-[state=active]:bg-emerald-500 data-[state=active]:text-white"
-                  data-testid="filter-active"
-                >
-                  Ativos
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="inactive" 
-                  className="rounded-full data-[state=active]:bg-slate-500 data-[state=active]:text-white"
-                  data-testid="filter-inactive"
-                >
-                  Inativos
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <div className="flex items-center bg-slate-100 rounded-full p-1">
+              <button
+                onClick={() => setStatusFilter('all')}
+                className={cn(
+                  "px-3 h-7 rounded-full text-xs font-medium transition-all",
+                  statusFilter === 'all' 
+                    ? "bg-white shadow-sm text-slate-900" 
+                    : "text-slate-500 hover:text-slate-700"
+                )}
+                data-testid="filter-all"
+              >
+                Todos
+              </button>
+              <button
+                onClick={() => setStatusFilter('active')}
+                className={cn(
+                  "px-3 h-7 rounded-full text-xs font-medium transition-all",
+                  statusFilter === 'active' 
+                    ? "bg-white shadow-sm text-slate-900" 
+                    : "text-slate-500 hover:text-slate-700"
+                )}
+                data-testid="filter-active"
+              >
+                Ativos
+              </button>
+              <button
+                onClick={() => setStatusFilter('inactive')}
+                className={cn(
+                  "px-3 h-7 rounded-full text-xs font-medium transition-all",
+                  statusFilter === 'inactive' 
+                    ? "bg-white shadow-sm text-slate-900" 
+                    : "text-slate-500 hover:text-slate-700"
+                )}
+                data-testid="filter-inactive"
+              >
+                Inativos
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Patient List */}
-        <ScrollArea className="flex-1 p-6">
+        <ScrollArea className="flex-1 px-6 py-4">
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#4a9f91]"></div>
