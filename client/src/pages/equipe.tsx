@@ -205,7 +205,7 @@ function TeamMemberCard({
       exit={{ opacity: 0 }}
       whileHover={{ x: 4 }}
       className={cn(
-        "flex items-center justify-between p-4 cursor-pointer transition-all hover:bg-slate-50 border-b border-slate-200",
+        "flex items-center justify-between p-4 cursor-pointer transition-all hover:bg-slate-50 border-b border-slate-400",
         !member.isActive && "opacity-50"
       )}
       onClick={onEdit}
