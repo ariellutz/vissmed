@@ -277,8 +277,8 @@ export default function ConveniosPage() {
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
-                <ShieldCheck className="w-8 h-8 text-[#4a9f91]" />
+              <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
+                <ShieldCheck className="h-6 w-6 text-[#4a9f91]" />
                 Convênios
               </h1>
             </div>

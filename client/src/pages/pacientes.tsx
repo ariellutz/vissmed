@@ -512,7 +512,10 @@ export default function Pacientes() {
           {/* Top Row - Title and Action */}
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-8">
-              <h1 className="text-lg font-semibold text-slate-800">Pacientes</h1>
+              <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
+                <Users className="h-6 w-6 text-[#4a9f91]" />
+                Pacientes
+              </h1>
               
               {/* Inline Stats */}
               <div className="hidden md:flex items-center gap-6">

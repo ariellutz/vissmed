@@ -370,12 +370,10 @@ export default function FinanceiroPage() {
         <div className="p-3 md:p-6 max-w-7xl mx-auto pt-20 pb-12">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-            <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
               <Wallet className="h-6 w-6 text-[#4a9f91]" />
-              <h1 className="text-xl font-bold text-slate-900" data-testid="text-page-title">
-                Financeiro
-              </h1>
-            </div>
+              Financeiro
+            </h1>
 
             <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
               <Button
