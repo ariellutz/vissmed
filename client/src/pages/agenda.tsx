@@ -626,7 +626,7 @@ function TimeSlot({
         </span>
       </div>
       
-      <div className="flex-1 border-t border-slate-300 py-1 pl-2 relative">
+      <div className="flex-1 border-t border-slate-100 py-1 pl-2 relative">
         <div className="absolute top-0 left-0 right-0 h-px bg-cyan-100 opacity-0 group-hover:opacity-100 transition-opacity" />
         
         {showCurrentTimeLine && currentMinuteOffset !== undefined && (
@@ -3764,7 +3764,7 @@ _Clínica Vissmed_`;
                    ) : (
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
-                         <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 shrink-0">
+                         <div className="grid grid-cols-8 border-b border-slate-200 bg-white z-10 shrink-0">
                            <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1">
                             <span>Hora</span>
                             <Clock className="h-3.5 w-3.5" />
@@ -3773,7 +3773,7 @@ _Clínica Vissmed_`;
                              <div 
                                key={day.toISOString()} 
                                className={cn(
-                                 "p-2 text-center border-l border-slate-300",
+                                 "p-2 text-center border-l border-slate-200",
                                  isToday(day) && "bg-cyan-50"
                                )}
                              >
@@ -3792,7 +3792,7 @@ _Clínica Vissmed_`;
                              </div>
                            ))}
                          </div>
-                         <div ref={weekViewRef} className="divide-y divide-slate-300 overflow-y-auto flex-1">
+                         <div ref={weekViewRef} className="divide-y divide-slate-100 overflow-y-auto flex-1">
                            {hours.map((hour) => {
                              const now = new Date();
                              const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
@@ -3801,7 +3801,7 @@ _Clínica Vissmed_`;
                              
                              return (
                                <div key={hour} className="grid grid-cols-8 min-h-[70px] relative" data-testid={`week-timeslot-${hour}`}>
-                                 <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3" data-testid={`week-time-label-${hour}`}>
+                                 <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-100" data-testid={`week-time-label-${hour}`}>
                                    {hour}
                                  </div>
                                  {weekDays.map((day) => {
@@ -3811,7 +3811,7 @@ _Clínica Vissmed_`;
                                      <div 
                                        key={day.toISOString()} 
                                        className={cn(
-                                         "p-1 border-l border-slate-300 min-h-[70px] relative group/cell",
+                                         "p-1 border-l border-slate-100 min-h-[70px] relative group/cell",
                                          isTodayColumn && "bg-cyan-50/30"
                                        )}
                                      >
