@@ -508,7 +508,7 @@ export default function Pacientes() {
     <AdminLayout>
       <div className="flex flex-col h-full bg-white">
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-slate-200">
+        <div className="flex-shrink-0 border-b border-slate-300">
           {/* Top Row - Title and Action */}
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-8">
@@ -556,7 +556,7 @@ export default function Pacientes() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar paciente..."
-                className="pl-9 h-9 rounded-full border-slate-200 bg-slate-50 text-sm"
+                className="pl-9 h-9 rounded-full border-slate-300 bg-slate-50 text-sm"
                 data-testid="input-search-patients"
               />
             </div>
@@ -1097,7 +1097,7 @@ export default function Pacientes() {
           {selectedClient && (
             <>
               {/* Header */}
-              <div className="shrink-0 border-b border-slate-200 px-6 py-4">
+              <div className="shrink-0 border-b border-slate-300 px-6 py-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <h2 className="text-lg font-semibold text-slate-800">{selectedClient.fullName}</h2>
@@ -1166,7 +1166,7 @@ export default function Pacientes() {
               </div>
 
               {/* Tabs */}
-              <div className="shrink-0 border-b border-slate-200 px-6">
+              <div className="shrink-0 border-b border-slate-300 px-6">
                 <div className="flex items-center gap-1 -mb-px">
                   <button
                     onClick={() => setActiveTab("dados")}
@@ -1692,7 +1692,7 @@ export default function Pacientes() {
                               )} />
                               <div 
                                 className={cn(
-                                  "bg-white rounded-xl border border-slate-200 p-4 hover:shadow-sm transition-shadow",
+                                  "bg-white rounded-xl border border-slate-300 p-4 hover:shadow-sm transition-shadow",
                                   apt.status === 'completed' && "cursor-pointer hover:border-[#4a9f91]"
                                 )}
                                 onClick={() => {
@@ -1809,7 +1809,7 @@ export default function Pacientes() {
                           const noteType = NOTE_TYPES.find(t => t.value === note.type) || NOTE_TYPES[0];
                           const NoteIcon = noteType.icon;
                           return (
-                            <div key={note.id} className="bg-white rounded-xl border border-slate-200 p-4">
+                            <div key={note.id} className="bg-white rounded-xl border border-slate-300 p-4">
                               <div className="flex items-start justify-between">
                                 <div className="flex items-start gap-3">
                                   <div className={cn("p-2 rounded-full", noteType.color)}>
