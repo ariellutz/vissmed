@@ -3066,11 +3066,10 @@ function AttendanceTab({
                     {recordingCredits?.credits ?? 0} créditos
                   </span>
                   <Button
-                    variant="ghost"
                     size="sm"
                     onClick={() => setRecordingModalOpen(true)}
                     disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
-                    className="text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10 rounded-full"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-md"
                     data-testid="btn-gravar-consulta"
                   >
                     <Mic className="h-4 w-4 mr-1" />
