@@ -495,135 +495,119 @@ export default function FinanceiroPage() {
             )}
           </div>
 
-          {/* KPIs principais em cards minimalistas */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-receita-total">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-[#4a9f91]" />
-                <span className="text-sm text-slate-500">Receita Total</span>
+          {/* KPIs principais */}
+          <div className="flex flex-wrap items-center gap-8 mb-8 py-4 border-b border-slate-400">
+            <div className="flex items-center gap-3" data-testid="card-receita-total">
+              <TrendingUp className="h-6 w-6 text-[#4a9f91]" />
+              <div>
+                <span className="text-sm font-medium text-slate-600 block">Receita Total</span>
+                {loadingSummary ? (
+                  <Skeleton className="h-7 w-28" />
+                ) : (
+                  <span className="text-xl font-bold text-slate-900" data-testid="text-receita-total">
+                    {formatCurrency(summary?.totalRevenue || 0)}
+                  </span>
+                )}
               </div>
-              {loadingSummary ? (
-                <Skeleton className="h-8 w-28" />
-              ) : (
-                <span className="text-2xl font-bold text-slate-900" data-testid="text-receita-total">
-                  {formatCurrency(summary?.totalRevenue || 0)}
-                </span>
-              )}
             </div>
 
-            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-repasse-medicos">
-              <div className="flex items-center gap-2 mb-2">
-                <Users className="h-5 w-5 text-[#4a9f91]" />
-                <span className="text-sm text-slate-500">Repasse Médicos</span>
+            <div className="flex items-center gap-3" data-testid="card-repasse-medicos">
+              <Users className="h-6 w-6 text-[#4a9f91]" />
+              <div>
+                <span className="text-sm font-medium text-slate-600 block">Repasse Médicos</span>
+                {loadingDoctors ? (
+                  <Skeleton className="h-7 w-28" />
+                ) : (
+                  <span className="text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
+                    {formatCurrency(totalDoctorPayout)}
+                  </span>
+                )}
               </div>
-              {loadingDoctors ? (
-                <Skeleton className="h-8 w-28" />
-              ) : (
-                <span className="text-2xl font-bold text-slate-900" data-testid="text-repasse-medicos">
-                  {formatCurrency(totalDoctorPayout)}
-                </span>
-              )}
             </div>
 
-            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-receita-clinica">
-              <div className="flex items-center gap-2 mb-2">
-                <Building2 className="h-5 w-5 text-[#4a9f91]" />
-                <span className="text-sm text-slate-500">Receita Clínica</span>
+            <div className="flex items-center gap-3" data-testid="card-receita-clinica">
+              <Building2 className="h-6 w-6 text-[#4a9f91]" />
+              <div>
+                <span className="text-sm font-medium text-slate-600 block">Receita Clínica</span>
+                {loadingDoctors ? (
+                  <Skeleton className="h-7 w-28" />
+                ) : (
+                  <span className="text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
+                    {formatCurrency(totalClinicShare)}
+                  </span>
+                )}
               </div>
-              {loadingDoctors ? (
-                <Skeleton className="h-8 w-28" />
-              ) : (
-                <span className="text-2xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
-                  {formatCurrency(totalClinicShare)}
-                </span>
-              )}
             </div>
 
-            <div className="p-5 border border-slate-200 rounded-2xl" data-testid="card-ticket-medio">
-              <div className="flex items-center gap-2 mb-2">
-                <Receipt className="h-5 w-5 text-[#4a9f91]" />
-                <span className="text-sm text-slate-500">Ticket Médio</span>
+            <div className="flex items-center gap-3" data-testid="card-ticket-medio">
+              <Receipt className="h-6 w-6 text-[#4a9f91]" />
+              <div>
+                <span className="text-sm font-medium text-slate-600 block">Ticket Médio</span>
+                {loadingSummary ? (
+                  <Skeleton className="h-7 w-28" />
+                ) : (
+                  <span className="text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
+                    {formatCurrency(summary?.averageTicket || 0)}
+                  </span>
+                )}
               </div>
-              {loadingSummary ? (
-                <Skeleton className="h-8 w-28" />
-              ) : (
-                <span className="text-2xl font-bold text-slate-900" data-testid="text-ticket-medio">
-                  {formatCurrency(summary?.averageTicket || 0)}
-                </span>
-              )}
             </div>
           </div>
 
           {/* Taxas de desempenho */}
-          <div className="flex flex-wrap gap-6 mb-8 p-4 border border-slate-200 rounded-2xl" data-testid="taxas-container">
-            <div className="flex items-center gap-3" data-testid="taxa-conclusao">
-              <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
-                <CheckCircle className="h-5 w-5 text-emerald-600" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-500 block">Conclusão</span>
-                {loadingSummary ? (
-                  <Skeleton className="h-5 w-12" />
-                ) : (
-                  <span className="text-lg font-bold text-emerald-600" data-testid="text-taxa-conclusao">
-                    {formatPercent(summary?.completionRate || 0)}
-                  </span>
-                )}
-              </div>
+          <div className="flex flex-wrap items-center gap-8 mb-8" data-testid="taxas-container">
+            <div className="flex items-center gap-2" data-testid="taxa-conclusao">
+              <CheckCircle className="h-5 w-5 text-emerald-600" />
+              <span className="text-sm font-medium text-slate-600">Conclusão:</span>
+              {loadingSummary ? (
+                <Skeleton className="h-5 w-12" />
+              ) : (
+                <span className="text-lg font-bold text-emerald-600" data-testid="text-taxa-conclusao">
+                  {formatPercent(summary?.completionRate || 0)}
+                </span>
+              )}
             </div>
-            <div className="w-px h-12 bg-slate-200" />
-            <div className="flex items-center gap-3" data-testid="taxa-cancelamento">
-              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
-                <XCircle className="h-5 w-5 text-red-500" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-500 block">Cancelamento</span>
-                {loadingSummary ? (
-                  <Skeleton className="h-5 w-12" />
-                ) : (
-                  <span className="text-lg font-bold text-red-600" data-testid="text-taxa-cancelamento">
-                    {formatPercent(summary?.cancellationRate || 0)}
-                  </span>
-                )}
-              </div>
+            <div className="flex items-center gap-2" data-testid="taxa-cancelamento">
+              <XCircle className="h-5 w-5 text-red-500" />
+              <span className="text-sm font-medium text-slate-600">Cancelamento:</span>
+              {loadingSummary ? (
+                <Skeleton className="h-5 w-12" />
+              ) : (
+                <span className="text-lg font-bold text-red-600" data-testid="text-taxa-cancelamento">
+                  {formatPercent(summary?.cancellationRate || 0)}
+                </span>
+              )}
             </div>
-            <div className="w-px h-12 bg-slate-200" />
-            <div className="flex items-center gap-3" data-testid="taxa-noshow">
-              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
-                <AlertCircle className="h-5 w-5 text-amber-500" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-500 block">No-Show</span>
-                {loadingSummary ? (
-                  <Skeleton className="h-5 w-12" />
-                ) : (
-                  <span className="text-lg font-bold text-amber-600" data-testid="text-taxa-noshow">
-                    {formatPercent(summary?.noShowRate || 0)}
-                  </span>
-                )}
-              </div>
+            <div className="flex items-center gap-2" data-testid="taxa-noshow">
+              <AlertCircle className="h-5 w-5 text-amber-500" />
+              <span className="text-sm font-medium text-slate-600">No-Show:</span>
+              {loadingSummary ? (
+                <Skeleton className="h-5 w-12" />
+              ) : (
+                <span className="text-lg font-bold text-amber-600" data-testid="text-taxa-noshow">
+                  {formatPercent(summary?.noShowRate || 0)}
+                </span>
+              )}
             </div>
           </div>
 
           {/* Receita por Médico */}
-          <div className="mb-8 border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-medico">
-            <div className="px-5 py-4 border-b border-slate-200">
-              <h2 className="text-lg font-bold text-slate-800">Receita por Médico</h2>
-            </div>
+          <div className="mb-8" data-testid="card-receita-por-medico">
+            <h2 className="text-lg font-bold text-slate-800 mb-4">Receita por Médico</h2>
             {loadingDoctors ? (
-              <div className="p-5 space-y-3">
+              <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                  <Skeleton key={i} className="h-14 w-full" />
                 ))}
               </div>
             ) : sortedDoctorRevenue.length === 0 ? (
-              <div className="p-8 text-center text-slate-500">Nenhum dado encontrado para o período selecionado</div>
+              <p className="text-slate-600 py-6">Nenhum dado encontrado para o período selecionado</p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="border-t border-slate-400">
                 {sortedDoctorRevenue.map((doctor, index) => (
                   <div 
                     key={`${doctor.doctorName}-${index}`} 
-                    className="flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-between py-4 border-b border-slate-400"
                     data-testid={`row-doctor-${index}`}
                   >
                     <div className="flex items-center gap-4">
@@ -635,20 +619,20 @@ export default function FinanceiroPage() {
                       </div>
                       <div>
                         <span className="font-semibold text-slate-900 block">{doctor.doctorName}</span>
-                        <span className="text-sm text-slate-500">{doctor.appointmentCount} atendimentos</span>
+                        <span className="text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-8 text-right">
                       <div>
-                        <span className="text-xs text-slate-500 block">Receita Bruta</span>
+                        <span className="text-xs text-slate-600 block">Receita Bruta</span>
                         <span className="font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
                       </div>
                       <div>
-                        <span className="text-xs text-slate-500 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
-                        <span className="font-medium text-slate-700">{formatCurrency(doctor.doctorPayout)}</span>
+                        <span className="text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
+                        <span className="font-medium text-slate-800">{formatCurrency(doctor.doctorPayout)}</span>
                       </div>
                       <div>
-                        <span className="text-xs text-slate-500 block">Clínica</span>
+                        <span className="text-xs text-slate-600 block">Clínica</span>
                         <span className="font-bold text-[#4a9f91]">{formatCurrency(doctor.clinicShare)}</span>
                       </div>
                     </div>
@@ -659,35 +643,32 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Grid com Convênios e Pagamentos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-8">
             {/* Receita por Convênio */}
-            <div className="border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-convenio">
-              <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="text-lg font-bold text-slate-800">Receita por Convênio</h2>
-              </div>
+            <div data-testid="card-receita-por-convenio">
+              <h2 className="text-lg font-bold text-slate-800 mb-4">Receita por Convênio</h2>
               {loadingConvenios ? (
-                <div className="p-5 space-y-3">
+                <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-12 w-full rounded-xl" />
+                    <Skeleton key={i} className="h-10 w-full" />
                   ))}
                 </div>
               ) : convenioRevenue.length === 0 ? (
-                <div className="p-8 text-center text-slate-500">Nenhum dado encontrado</div>
+                <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="border-t border-slate-400">
                   {convenioRevenue.map((convenio, index) => (
                     <div 
                       key={convenio.convenioId || `particular-${index}`} 
-                      className="flex items-center justify-between px-5 py-3"
+                      className="flex items-center justify-between py-3 border-b border-slate-400"
                       data-testid={`row-convenio-${convenio.convenioId || 'particular'}`}
                     >
                       <div>
-                        <span className="font-medium text-slate-900">{convenio.convenioName}</span>
-                        <span className="text-sm text-slate-500 ml-2">{convenio.appointmentCount} atend.</span>
+                        <span className="font-semibold text-slate-900">{convenio.convenioName}</span>
+                        <span className="text-sm text-slate-600 ml-2">• {convenio.appointmentCount} atend.</span>
                       </div>
                       <div className="text-right">
                         <span className="font-bold text-slate-900">{formatCurrency(convenio.totalRevenue)}</span>
-                        <span className="text-sm text-slate-500 ml-2">ticket {formatCurrency(convenio.averageTicket)}</span>
                       </div>
                     </div>
                   ))}
@@ -696,37 +677,33 @@ export default function FinanceiroPage() {
             </div>
 
             {/* Receita por Tipo de Pagamento */}
-            <div className="border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-pagamento">
-              <div className="px-5 py-4 border-b border-slate-200">
-                <h2 className="text-lg font-bold text-slate-800">Tipo de Pagamento</h2>
-              </div>
+            <div data-testid="card-receita-por-pagamento">
+              <h2 className="text-lg font-bold text-slate-800 mb-4">Tipo de Pagamento</h2>
               {loadingPaymentTypes ? (
-                <div className="p-5 space-y-3">
+                <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-12 w-full rounded-xl" />
+                    <Skeleton key={i} className="h-10 w-full" />
                   ))}
                 </div>
               ) : paymentTypeRevenue.length === 0 ? (
-                <div className="p-8 text-center text-slate-500">Nenhum dado encontrado</div>
+                <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
               ) : (
-                <div className="p-5 space-y-4">
+                <div className="border-t border-slate-400">
                   {paymentTypeRevenue.map((payment) => {
                     const percentage = (payment.revenue / totalPaymentRevenue) * 100;
-                    const color = paymentTypeColors[payment.paymentType] || "#6b7280";
                     return (
-                      <div key={payment.paymentType} data-testid={`row-payment-${payment.paymentType}`}>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium text-slate-900">{payment.label}</span>
-                          <div className="flex items-center gap-3">
-                            <span className="text-sm text-slate-500">{payment.count}x</span>
-                            <span className="font-bold text-slate-900">{formatCurrency(payment.revenue)}</span>
-                          </div>
+                      <div 
+                        key={payment.paymentType} 
+                        className="flex items-center justify-between py-3 border-b border-slate-400"
+                        data-testid={`row-payment-${payment.paymentType}`}
+                      >
+                        <div>
+                          <span className="font-semibold text-slate-900">{payment.label}</span>
+                          <span className="text-sm text-slate-600 ml-2">• {payment.count}x</span>
                         </div>
-                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div 
-                            className="h-full rounded-full transition-all"
-                            style={{ width: `${percentage}%`, backgroundColor: color }}
-                          />
+                        <div className="text-right">
+                          <span className="font-bold text-slate-900">{formatCurrency(payment.revenue)}</span>
+                          <span className="text-sm text-slate-600 ml-2">({formatPercent(percentage)})</span>
                         </div>
                       </div>
                     );
@@ -737,31 +714,27 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Receita por Tipo de Atendimento */}
-          <div className="border border-slate-200 rounded-2xl overflow-hidden" data-testid="card-receita-por-tipo">
-            <div className="px-5 py-4 border-b border-slate-200">
-              <h2 className="text-lg font-bold text-slate-800">Tipo de Atendimento</h2>
-            </div>
+          <div data-testid="card-receita-por-tipo">
+            <h2 className="text-lg font-bold text-slate-800 mb-4">Tipo de Atendimento</h2>
             {loadingAppointmentTypes ? (
-              <div className="p-5 flex gap-4">
+              <div className="flex gap-8">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-20 w-40 rounded-xl" />
+                  <Skeleton key={i} className="h-16 w-40" />
                 ))}
               </div>
             ) : appointmentTypeRevenue.length === 0 ? (
-              <div className="p-8 text-center text-slate-500">Nenhum dado encontrado</div>
+              <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
             ) : (
-              <div className="p-5 flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-8">
                 {appointmentTypeRevenue.map((type) => (
                   <div 
                     key={type.type}
-                    className="flex-1 min-w-[140px] p-4 bg-slate-50 rounded-xl"
+                    className="flex items-center gap-4"
                     data-testid={`card-appointment-type-${type.type}`}
                   >
-                    <span className="text-sm text-slate-500 block mb-1">{type.label}</span>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-slate-900">{type.count}</span>
-                      <span className="text-lg font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
-                    </div>
+                    <span className="font-semibold text-slate-800">{type.label}:</span>
+                    <span className="text-xl font-bold text-slate-900">{type.count}</span>
+                    <span className="text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
                   </div>
                 ))}
               </div>
