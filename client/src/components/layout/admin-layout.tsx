@@ -338,10 +338,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           )}
           {/* Glass Header */}
           <header className={cn(
-            "fixed top-0 left-0 right-0 h-14 z-50 px-6 md:px-8 flex items-center justify-between",
+            "fixed top-0 left-0 right-0 z-50 px-6 md:px-8 flex items-center justify-between",
             transparentHeader 
-              ? "bg-transparent" 
-              : "bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm"
+              ? "h-12 bg-[#4a9f91] border-b border-[#3d8a7d]" 
+              : "h-16 bg-[#4a9f91] border-b border-[#3d8a7d]"
           )}>
             {/* Logo Area */}
             <div className="flex items-center gap-4">
@@ -350,20 +350,12 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         variant="secondary" 
                         size="icon" 
                         onClick={() => setLocation("/dashboard")}
-                        className={cn(
-                          "rounded-full shadow-sm mr-2",
-                          transparentHeader 
-                            ? "bg-white/20 hover:bg-white/30 text-white border-white/30" 
-                            : "bg-white/80 hover:bg-white text-cyan-700 border border-cyan-100"
-                        )}
+                        className="rounded-full shadow-sm mr-2 bg-white/20 hover:bg-white/30 text-white border-white/30"
                     >
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                 )}
-                <span className={cn(
-                  "text-2xl font-bold",
-                  transparentHeader ? "text-white" : "text-[#17a2b8]"
-                )}>
+                <span className="text-xl font-bold text-white">
                   Vissmed
                 </span>
             </div>
@@ -373,10 +365,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                 {/* Notification Bell with Popover */}
                 <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" size="icon" className={cn(
-                      "rounded-full relative",
-                      transparentHeader ? "hover:bg-white/20 text-white" : "hover:bg-white/50 text-muted-foreground"
-                    )}>
+                    <Button variant="ghost" size="icon" className="rounded-full relative hover:bg-white/20 text-white">
                         <Bell className="h-5 w-5" />
                         {notifications.length > 0 && (
                           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse px-1">
@@ -457,10 +446,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                   </PopoverContent>
                 </Popover>
 
-                <span className={cn(
-                    "hidden md:block text-base font-medium",
-                    transparentHeader ? "text-white" : "text-slate-700"
-                  )}>
+                <span className="hidden md:block text-base font-medium text-white">
                     {globalClinicName || "Vissmed"}
                   </span>
 

@@ -75,13 +75,13 @@ function CardDashboard() {
   const row2Cards = navigationCards.filter((card) => card.row === 2);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#3cb3a0] via-[#3aad99] to-[#2d9d8a] flex flex-col items-center pt-24 px-6">
-      <h1 className="text-white text-2xl font-normal mb-10 tracking-wide">
+    <div className="min-h-screen bg-[#4a9f91] flex flex-col items-center pt-20 px-8">
+      <h1 className="text-white text-2xl font-normal mb-6">
         Acessos
       </h1>
 
-      <div className="w-full max-w-4xl space-y-4">
-        <div className="grid grid-cols-4 gap-4">
+      <div className="w-full max-w-3xl space-y-3">
+        <div className="grid grid-cols-4 gap-3">
           {row1Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -92,7 +92,7 @@ function CardDashboard() {
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-4 max-w-[75%] mx-auto">
+        <div className="grid grid-cols-3 gap-3 max-w-[75%] mx-auto">
           {row2Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -130,20 +130,20 @@ function NavigationCard({ card, index, onClick }: NavigationCardProps) {
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
       className={`
-        aspect-square rounded-2xl cursor-pointer
-        flex flex-col items-center justify-center gap-3
-        transition-all duration-200 hover:scale-105 hover:shadow-lg
+        aspect-square rounded-xl cursor-pointer
+        flex flex-col items-center justify-center gap-2
+        transition-all duration-200 hover:scale-105
         ${
           card.highlighted
-            ? "bg-[#4fc9b5] shadow-md"
-            : "bg-[#3aad99]/60 hover:bg-[#3aad99]/80"
+            ? "bg-[#5cc4b3]"
+            : "bg-[#3d8f82]"
         }
       `}
     >
-      <div className="w-12 h-12 flex items-center justify-center">
-        <Icon className="w-10 h-10 text-white stroke-[1.5]" />
+      <div className="w-10 h-10 flex items-center justify-center">
+        <Icon className="w-8 h-8 text-white stroke-[1.5]" />
       </div>
-      <span className="text-white text-base font-medium">{card.label}</span>
+      <span className="text-white text-sm font-medium">{card.label}</span>
     </motion.div>
   );
 }
