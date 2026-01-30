@@ -5679,7 +5679,7 @@ export default function ProntuarioPage() {
                       <Button
                         onClick={handleFinishAttendance}
                         disabled={updateRecordMutation.isPending || !hasSavedProgress}
-                        className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full disabled:opacity-50"
+                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50"
                         data-testid="btn-finish-attendance"
                       >
                         <CheckCircle2 className="h-4 w-4 mr-2" />
