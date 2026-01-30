@@ -1545,7 +1545,7 @@ export default function Pacientes() {
                           </div>
                         </div>
 
-                        <div className="border-t border-slate-200 pt-5">
+                        <div className="border-t border-slate-300 pt-5">
                           <div className="grid grid-cols-2 gap-8">
                             {/* Left - Address & Emergency */}
                             <div className="space-y-5">
@@ -1626,7 +1626,7 @@ export default function Pacientes() {
 
                         {/* Notes */}
                         {selectedClient.notes && (
-                          <div className="border-t border-slate-200 pt-5">
+                          <div className="border-t border-slate-300 pt-5">
                             <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-2">Observações</p>
                             <p className="text-[13px] text-slate-600 whitespace-pre-wrap leading-relaxed">{selectedClient.notes}</p>
                           </div>
