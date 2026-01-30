@@ -3888,6 +3888,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
   const [newDocType, setNewDocType] = useState("exam");
   const [newDocDescription, setNewDocDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [documentFilter, setDocumentFilter] = useState<string>("all");
 
   const { data: documents = [] } = useQuery<MedicalDocument[]>({
     queryKey: ["/api/medical-documents", clientId],
@@ -3977,20 +3978,41 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
   return (
     <div className="flex flex-col h-full min-h-0">
       <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
-        <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-4">
-          <FileText className="h-4 w-4" />
-          Documentos ({documents.length})
-        </h4>
+        <div className="flex items-center justify-between mb-4">
+          <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Documentos ({documents.length})
+          </h4>
+          <Select value={documentFilter} onValueChange={setDocumentFilter}>
+            <SelectTrigger className="w-[140px] h-8 text-xs rounded-full" data-testid="select-document-filter">
+              <SelectValue placeholder="Todos" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="prontuario">Prontuário</SelectItem>
+              <SelectItem value="certificate">Atestado</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        {documents.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-slate-400">
-            <FileText className="h-10 w-10 mb-2 opacity-50" />
-            <p className="text-sm">Nenhum documento</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {documents.map((doc) => {
-              const docType = DOCUMENT_TYPES[doc.type] || DOCUMENT_TYPES['other'];
+        {(() => {
+          const filteredDocuments = documentFilter === 'all' 
+            ? documents 
+            : documents.filter(doc => doc.type === documentFilter || (documentFilter === 'certificate' && doc.type === 'atestado'));
+          
+          if (filteredDocuments.length === 0) {
+            return (
+              <div className="flex flex-col items-center justify-center py-8 text-slate-400">
+                <FileText className="h-10 w-10 mb-2 opacity-50" />
+                <p className="text-sm">{documentFilter === 'all' ? 'Nenhum documento' : 'Nenhum documento encontrado'}</p>
+              </div>
+            );
+          }
+          
+          return (
+            <div className="space-y-2">
+              {filteredDocuments.map((doc) => {
+                const docType = DOCUMENT_TYPES[doc.type] || DOCUMENT_TYPES['other'];
               return (
                 <div
                   key={doc.id}
@@ -4045,12 +4067,13 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
                   </div>
                 </div>
               );
-            })}
-          </div>
-        )}
+              })}
+            </div>
+          );
+        })()}
       </div>
 
-      <div className="shrink-0 bg-white py-3 px-6 border-t">
+      <div className="shrink-0 bg-white py-3 px-6 border-t border-slate-400">
         <Button
           onClick={() => setUploadDialogOpen(true)}
           disabled={!isEditable}
