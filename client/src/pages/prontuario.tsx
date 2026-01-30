@@ -5098,10 +5098,39 @@ export default function ProntuarioPage() {
               Fila de Atendimento
             </h1>
           </div>
+        </motion.div>
+
+        <div className="flex items-center justify-between mb-6 text-xs flex-wrap gap-4">
+          <div className="flex items-center gap-6 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">Total:</span>
+              <span className="font-semibold text-slate-700">{totalActive}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600">{groupedAppointments['in-progress'].length} em atendimento</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600">{groupedAppointments['checkin'].length} aguardando</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600">{groupedAppointments['completed'].length} finalizados</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600">{groupedAppointments['no-show'].length} não compareceu</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="text-slate-600">{groupedAppointments['cancelled'].length} cancelados</span>
+            </div>
+          </div>
           <div className="flex items-center gap-3">
             {isAdminOrMaster && (
               <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
-                <SelectTrigger className="w-[200px] rounded-full border-slate-200" data-testid="select-doctor-filter">
+                <SelectTrigger className="w-[180px] h-8 text-xs rounded-full border-slate-200" data-testid="select-doctor-filter">
                   <SelectValue placeholder="Todos os médicos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -5114,8 +5143,8 @@ export default function ProntuarioPage() {
             )}
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="rounded-full border-slate-200 gap-2" data-testid="btn-date-picker">
-                  <CalendarIcon className="h-4 w-4" />
+                <Button variant="outline" className="h-8 text-xs rounded-full border-slate-200 gap-2" data-testid="btn-date-picker">
+                  <CalendarIcon className="h-3 w-3" />
                   {format(selectedDate, "dd/MM/yyyy")}
                 </Button>
               </PopoverTrigger>
@@ -5123,33 +5152,6 @@ export default function ProntuarioPage() {
                 <Calendar mode="single" selected={selectedDate} onSelect={(d) => d && setSelectedDate(d)} locale={ptBR} data-testid="calendar-picker" />
               </PopoverContent>
             </Popover>
-          </div>
-        </motion.div>
-
-        <div className="flex items-center gap-6 mb-6 text-xs flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500">Total:</span>
-            <span className="font-semibold text-slate-700">{totalActive}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-slate-400" />
-            <span className="text-slate-600">{groupedAppointments['in-progress'].length} em atendimento</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-slate-400" />
-            <span className="text-slate-600">{groupedAppointments['checkin'].length} aguardando</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-slate-400" />
-            <span className="text-slate-600">{groupedAppointments['completed'].length} finalizados</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-slate-400" />
-            <span className="text-slate-600">{groupedAppointments['no-show'].length} não compareceu</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-slate-400" />
-            <span className="text-slate-600">{groupedAppointments['cancelled'].length} cancelados</span>
           </div>
         </div>
 
