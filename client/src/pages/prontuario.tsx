@@ -2791,7 +2791,7 @@ function AttendanceTab({
   return (
     <>
       <div className="space-y-6 pb-4">
-        <div className="flex items-center justify-between pb-4 border-b">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-400">
           {isCompleted ? (
             <span className="text-sm font-medium text-emerald-600">Finalizado</span>
           ) : isInProgress ? (
