@@ -4,7 +4,6 @@ import {
   Calendar,
   Users,
   ClipboardList,
-  LayoutGrid,
   MonitorCheck,
   UserCheck,
   Shield,
@@ -36,13 +35,6 @@ const navigationCards = [
   },
   {
     id: "dashboard",
-    label: "Dashboard",
-    icon: LayoutGrid,
-    path: "/dashboard/estatisticas",
-    row: 1,
-  },
-  {
-    id: "dashboard2",
     label: "Dashboard",
     icon: MonitorCheck,
     path: "/dashboard/estatisticas",
@@ -78,7 +70,7 @@ function CardDashboard() {
     <div className="min-h-screen bg-[#4a9f91] flex flex-col items-center pt-8 px-8">
       <h1 className="text-white text-2xl font-normal mb-6">...</h1>
       <div className="w-full max-w-3xl space-y-3">
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
