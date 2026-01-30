@@ -5341,21 +5341,20 @@ export default function ProntuarioPage() {
                           <div className="rounded-full flex items-center justify-center font-semibold w-8 h-8 text-sm bg-slate-100 text-slate-600">
                             {apt.patientName.charAt(0)}
                           </div>
-                          <div>
+                          <div className="flex items-center gap-2">
                             <h3 className="font-medium text-xs text-slate-800">
                               {apt.patientName}
                             </h3>
-                            <div className="flex items-center gap-2 text-slate-500 text-xs">
-                              <span>{apt.time}</span>
-                              <span>•</span>
-                              <span>{apt.specialty || apt.type}</span>
-                              {apt.doctor && (
-                                <>
-                                  <span>•</span>
-                                  <span>{apt.doctor}</span>
-                                </>
-                              )}
-                            </div>
+                            <span className="text-slate-300">•</span>
+                            <span className="text-slate-500 text-xs">{apt.time}</span>
+                            <span className="text-slate-300">•</span>
+                            <span className="text-slate-500 text-xs">{apt.specialty || apt.type}</span>
+                            {apt.doctor && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="text-slate-500 text-xs">{apt.doctor}</span>
+                              </>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
