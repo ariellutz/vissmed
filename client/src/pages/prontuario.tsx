@@ -5620,65 +5620,72 @@ export default function ProntuarioPage() {
               </div>
             </Tabs>
 
-            {selectedAppointment && (
-              <div className="px-6 py-4 border-t-2 border-slate-300 bg-white shrink-0">
-                <div className="flex gap-3">
-                    {selectedAppointment.status === 'checkin' && (
+            <div className="px-6 py-4 border-t-2 border-slate-300 bg-white shrink-0">
+              <div className="flex gap-3">
+                  {selectedAppointment?.status === 'checkin' && (
+                    <Button
+                      onClick={handleStartAttendance}
+                      disabled={createRecordMutation.isPending}
+                      className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                      data-testid="btn-start-attendance"
+                    >
+                      <PlayCircle className="h-4 w-4 mr-2" />
+                      Iniciar Atendimento
+                    </Button>
+                  )}
+                  {selectedAppointment?.status === 'in-progress' && (
+                    <>
                       <Button
-                        onClick={handleStartAttendance}
-                        disabled={createRecordMutation.isPending}
-                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
-                        data-testid="btn-start-attendance"
+                        variant="outline"
+                        onClick={handleSaveProgress}
+                        disabled={saveButtonState !== 'idle'}
+                        className={cn(
+                          "flex-1 rounded-full border-slate-400 relative overflow-hidden",
+                          saveButtonState === 'saved' ? "text-white border-emerald-500" : "text-slate-600 hover:bg-slate-50"
+                        )}
+                        data-testid="btn-save-progress"
                       >
-                        <PlayCircle className="h-4 w-4 mr-2" />
-                        Iniciar Atendimento
+                        <motion.div
+                          className="absolute inset-0 bg-emerald-500"
+                          initial={{ scaleX: 0 }}
+                          animate={{
+                            scaleX: saveButtonState === 'saving' ? 1 : saveButtonState === 'saved' ? 1 : 0,
+                          }}
+                          transition={{ 
+                            duration: saveButtonState === 'saving' ? 0.6 : 0.3,
+                            ease: "easeInOut"
+                          }}
+                          style={{ transformOrigin: 'left' }}
+                        />
+                        <span className="relative z-10 flex items-center gap-2">
+                          {saveButtonState === 'saved' && <CheckCircle2 className="h-4 w-4" />}
+                          {saveButtonState === 'idle' && 'Salvar Progresso'}
+                          {saveButtonState === 'saving' && 'Salvando...'}
+                          {saveButtonState === 'saved' && 'Salvo!'}
+                        </span>
                       </Button>
-                    )}
-                    {selectedAppointment.status === 'in-progress' && (
-                      <>
-                        <Button
-                          variant="outline"
-                          onClick={handleSaveProgress}
-                          disabled={saveButtonState !== 'idle'}
-                          className={cn(
-                            "flex-1 rounded-full border-slate-400 relative overflow-hidden",
-                            saveButtonState === 'saved' ? "text-white border-emerald-500" : "text-slate-600 hover:bg-slate-50"
-                          )}
-                          data-testid="btn-save-progress"
-                        >
-                          <motion.div
-                            className="absolute inset-0 bg-emerald-500"
-                            initial={{ scaleX: 0 }}
-                            animate={{
-                              scaleX: saveButtonState === 'saving' ? 1 : saveButtonState === 'saved' ? 1 : 0,
-                            }}
-                            transition={{ 
-                              duration: saveButtonState === 'saving' ? 0.6 : 0.3,
-                              ease: "easeInOut"
-                            }}
-                            style={{ transformOrigin: 'left' }}
-                          />
-                          <span className="relative z-10 flex items-center gap-2">
-                            {saveButtonState === 'saved' && <CheckCircle2 className="h-4 w-4" />}
-                            {saveButtonState === 'idle' && 'Salvar Progresso'}
-                            {saveButtonState === 'saving' && 'Salvando...'}
-                            {saveButtonState === 'saved' && 'Salvo!'}
-                          </span>
-                        </Button>
-                        <Button
-                          onClick={handleFinishAttendance}
-                          disabled={updateRecordMutation.isPending || !hasSavedProgress}
-                          className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full disabled:opacity-50"
-                          data-testid="btn-finish-attendance"
-                        >
-                          <CheckCircle2 className="h-4 w-4 mr-2" />
-                          Finalizar Atendimento
-                        </Button>
-                      </>
-                    )}
-                </div>
+                      <Button
+                        onClick={handleFinishAttendance}
+                        disabled={updateRecordMutation.isPending || !hasSavedProgress}
+                        className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full disabled:opacity-50"
+                        data-testid="btn-finish-attendance"
+                      >
+                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        Finalizar Atendimento
+                      </Button>
+                    </>
+                  )}
+                  {(!selectedAppointment || (selectedAppointment.status !== 'checkin' && selectedAppointment.status !== 'in-progress')) && (
+                    <Button
+                      onClick={() => setRecordModalOpen(false)}
+                      className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                      data-testid="btn-close-modal"
+                    >
+                      Fechar
+                    </Button>
+                  )}
               </div>
-            )}
+            </div>
           </DialogContent>
         </Dialog>
 
