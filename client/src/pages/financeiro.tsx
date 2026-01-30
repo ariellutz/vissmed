@@ -381,7 +381,7 @@ export default function FinanceiroPage() {
               <Button
                 variant={periodFilter === "hoje" ? "default" : "ghost"}
                 size="sm"
-                className={`rounded-full ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                className={`rounded-full px-4 ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                 onClick={() => setPeriodFilter("hoje")}
                 data-testid="button-filter-hoje"
               >
@@ -390,7 +390,7 @@ export default function FinanceiroPage() {
               <Button
                 variant={periodFilter === "semana" ? "default" : "ghost"}
                 size="sm"
-                className={`rounded-full ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                className={`rounded-full px-4 ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                 onClick={() => setPeriodFilter("semana")}
                 data-testid="button-filter-semana"
               >
@@ -399,7 +399,7 @@ export default function FinanceiroPage() {
               <Button
                 variant={periodFilter === "mes" ? "default" : "ghost"}
                 size="sm"
-                className={`rounded-full ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                className={`rounded-full px-4 ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                 onClick={() => setPeriodFilter("mes")}
                 data-testid="button-filter-mes"
               >
@@ -408,7 +408,7 @@ export default function FinanceiroPage() {
               <Button
                 variant={periodFilter === "custom" ? "default" : "ghost"}
                 size="sm"
-                className={`rounded-full ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                className={`rounded-full px-4 ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                 onClick={() => setPeriodFilter("custom")}
                 data-testid="button-filter-custom"
               >
@@ -418,7 +418,7 @@ export default function FinanceiroPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="rounded-full"
+                className="rounded-full px-4"
                 onClick={handleExportPDF}
                 data-testid="button-export-pdf"
               >
