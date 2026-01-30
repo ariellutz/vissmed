@@ -649,7 +649,7 @@ export default function Pacientes() {
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ delay: index * 0.03 }}
                       onClick={() => handleOpenDetail(client)}
-                      className="py-3 px-2 hover:bg-slate-50 transition-all cursor-pointer group border-b border-slate-100 last:border-b-0"
+                      className="py-3 px-2 hover:bg-slate-50 transition-all cursor-pointer group border-b border-slate-300 last:border-b-0"
                       data-testid={`patient-card-${client.id}`}
                     >
                       <div className="flex items-center gap-3">
