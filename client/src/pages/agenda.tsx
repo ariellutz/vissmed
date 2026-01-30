@@ -3764,35 +3764,36 @@ _Clínica Vissmed_`;
                    ) : (
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
-                         <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 shrink-0" style={{ scrollbarGutter: 'stable' }}>
-                           <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1">
-                            <span>Hora</span>
-                            <Clock className="h-3.5 w-3.5" />
-                          </div>
-                           {weekDays.map((day, index) => (
-                             <div 
-                               key={day.toISOString()} 
-                               className={cn(
-                                 "p-2 text-center border-l border-slate-300",
-                                 isToday(day) && "bg-cyan-50"
-                               )}
-                             >
-                               <div className="text-[10px] text-slate-400 uppercase">
-                                 {format(day, 'EEE', { locale: ptBR })}
+                         <div ref={weekViewRef} className="overflow-y-auto flex-1">
+                           <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 sticky top-0">
+                             <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 bg-white">
+                              <span>Hora</span>
+                              <Clock className="h-3.5 w-3.5" />
+                            </div>
+                             {weekDays.map((day, index) => (
+                               <div 
+                                 key={day.toISOString()} 
+                                 className={cn(
+                                   "p-2 text-center border-l border-slate-300",
+                                   isToday(day) ? "bg-cyan-50" : "bg-white"
+                                 )}
+                               >
+                                 <div className="text-[10px] text-slate-400 uppercase">
+                                   {format(day, 'EEE', { locale: ptBR })}
+                                 </div>
+                                 <div className={cn(
+                                   "text-sm font-bold",
+                                   isToday(day) ? "text-cyan-600" : "text-slate-700"
+                                 )}>
+                                   {format(day, 'd')}
+                                 </div>
+                                 <div className="text-[10px] text-slate-400">
+                                   {getWeekAppointmentsForDay(day).length} ag.
+                                 </div>
                                </div>
-                               <div className={cn(
-                                 "text-sm font-bold",
-                                 isToday(day) ? "text-cyan-600" : "text-slate-700"
-                               )}>
-                                 {format(day, 'd')}
-                               </div>
-                               <div className="text-[10px] text-slate-400">
-                                 {getWeekAppointmentsForDay(day).length} ag.
-                               </div>
-                             </div>
-                           ))}
-                         </div>
-                         <div ref={weekViewRef} className="divide-y divide-slate-300 overflow-y-auto flex-1" style={{ scrollbarGutter: 'stable' }}>
+                             ))}
+                           </div>
+                           <div className="divide-y divide-slate-300">
                            {hours.map((hour) => {
                              const now = new Date();
                              const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
@@ -3950,6 +3951,7 @@ _Clínica Vissmed_`;
                                </div>
                              );
                            })}
+                           </div>
                          </div>
                        </div>
                      </div>
