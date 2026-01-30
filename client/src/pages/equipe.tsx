@@ -2214,20 +2214,20 @@ export default function EquipePage() {
             !statsExpanded && "hidden md:flex"
           )}>
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 text-xs">Total:</span>
-              <span className="font-semibold text-slate-700">{teamMembers.length}</span>
+              <span className="text-slate-400 text-xs">Total:</span>
+              <span className="font-semibold text-slate-500">{teamMembers.length}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-slate-400" />
-              <span className="text-slate-600 text-xs">{activeCount} ativos</span>
+              <span className="h-2 w-2 rounded-full bg-slate-300" />
+              <span className="text-slate-400 text-xs">{activeCount} ativos</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-slate-400" />
-              <span className="text-slate-600 text-xs">{new Set(teamMembers.flatMap(m => m.specialties || [])).size} especialidades</span>
+              <span className="h-2 w-2 rounded-full bg-slate-300" />
+              <span className="text-slate-400 text-xs">{new Set(teamMembers.flatMap(m => m.specialties || [])).size} especialidades</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-slate-400" />
-              <span className="text-slate-600 text-xs">R$ {totalRevenue.toFixed(0)} receita clínica</span>
+              <span className="h-2 w-2 rounded-full bg-slate-300" />
+              <span className="text-slate-400 text-xs">R$ {totalRevenue.toFixed(0)} receita clínica</span>
             </div>
           </div>
         </div>
