@@ -377,62 +377,59 @@ export default function FinanceiroPage() {
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex gap-1 border border-slate-400 p-1 !rounded-none">
-                <Button
-                  variant={periodFilter === "hoje" ? "default" : "ghost"}
-                  size="sm"
-                  className={`!rounded-none ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                  onClick={() => setPeriodFilter("hoje")}
-                  data-testid="button-filter-hoje"
-                >
-                  Hoje
-                </Button>
-                <Button
-                  variant={periodFilter === "semana" ? "default" : "ghost"}
-                  size="sm"
-                  className={`!rounded-none ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                  onClick={() => setPeriodFilter("semana")}
-                  data-testid="button-filter-semana"
-                >
-                  Semana
-                </Button>
-                <Button
-                  variant={periodFilter === "mes" ? "default" : "ghost"}
-                  size="sm"
-                  className={`!rounded-none ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                  onClick={() => setPeriodFilter("mes")}
-                  data-testid="button-filter-mes"
-                >
-                  Mês
-                </Button>
-                <Button
-                  variant={periodFilter === "custom" ? "default" : "ghost"}
-                  size="sm"
-                  className={`!rounded-none ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                  onClick={() => setPeriodFilter("custom")}
-                  data-testid="button-filter-custom"
-                >
-                  <CalendarIcon className="h-4 w-4 mr-1" />
-                  Período
-                </Button>
-              </div>
-
+            <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
               <Button
-                variant="outline"
+                variant={periodFilter === "hoje" ? "default" : "ghost"}
                 size="sm"
-                className="!rounded-none border-slate-400"
+                className={`rounded-full ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                onClick={() => setPeriodFilter("hoje")}
+                data-testid="button-filter-hoje"
+              >
+                Hoje
+              </Button>
+              <Button
+                variant={periodFilter === "semana" ? "default" : "ghost"}
+                size="sm"
+                className={`rounded-full ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                onClick={() => setPeriodFilter("semana")}
+                data-testid="button-filter-semana"
+              >
+                Semana
+              </Button>
+              <Button
+                variant={periodFilter === "mes" ? "default" : "ghost"}
+                size="sm"
+                className={`rounded-full ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                onClick={() => setPeriodFilter("mes")}
+                data-testid="button-filter-mes"
+              >
+                Mês
+              </Button>
+              <Button
+                variant={periodFilter === "custom" ? "default" : "ghost"}
+                size="sm"
+                className={`rounded-full ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                onClick={() => setPeriodFilter("custom")}
+                data-testid="button-filter-custom"
+              >
+                <CalendarIcon className="h-4 w-4 mr-1" />
+                Período
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full"
                 onClick={handleExportPDF}
                 data-testid="button-export-pdf"
               >
-                <Download className="h-4 w-4 mr-2" />
+                <Download className="h-4 w-4 mr-1" />
                 Exportar PDF
               </Button>
             </div>
           </div>
 
           {periodFilter === "custom" && (
-            <div className="flex flex-wrap gap-4 items-center border border-slate-400 p-4 mb-6">
+            <div className="flex flex-wrap gap-4 items-center py-3 mb-4">
               <div className="flex items-center gap-2">
                 <label className="text-sm font-semibold text-slate-800">De:</label>
                 <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
@@ -440,7 +437,7 @@ export default function FinanceiroPage() {
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-40 !rounded-none border-slate-400 justify-start text-left font-normal",
+                        "w-40 rounded-full border-slate-400 justify-start text-left font-normal",
                         !customStartDate && "text-muted-foreground"
                       )}
                       data-testid="input-custom-start-date"
@@ -470,7 +467,7 @@ export default function FinanceiroPage() {
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-40 !rounded-none border-slate-400 justify-start text-left font-normal",
+                        "w-40 rounded-full border-slate-400 justify-start text-left font-normal",
                         !customEndDate && "text-muted-foreground"
                       )}
                       data-testid="input-custom-end-date"
