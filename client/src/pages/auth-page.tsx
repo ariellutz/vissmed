@@ -66,7 +66,7 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen w-full flex bg-background">
-      <div className="hidden lg:flex w-1/2 bg-[#17a2b8] relative overflow-hidden items-center justify-center">
+      <div className="hidden lg:flex w-1/2 bg-[#4a9f91] relative overflow-hidden items-center justify-center">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
         <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent"></div>
         
@@ -106,7 +106,7 @@ export default function AuthPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                     <Label htmlFor="password">Senha</Label>
-                    <a href="#" className="text-xs text-[#17a2b8] font-medium hover:underline">Esqueceu a senha?</a>
+                    <a href="#" className="text-xs text-[#4a9f91] font-medium hover:underline">Esqueceu a senha?</a>
                 </div>
                 <Input
                   id="password"
@@ -122,7 +122,7 @@ export default function AuthPage() {
 
             <Button 
                 type="submit" 
-                className="w-full h-11 text-base font-medium shadow-lg shadow-[#17a2b8]/20 transition-all hover:shadow-[#17a2b8]/30 rounded-full bg-[#17a2b8] hover:bg-[#138496]" 
+                className="w-full h-11 text-base font-medium shadow-lg shadow-[#4a9f91]/20 transition-all hover:shadow-[#4a9f91]/30 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" 
                 disabled={isLoading}
             >
               {isLoading ? (

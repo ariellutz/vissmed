@@ -369,7 +369,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-80 p-0 rounded-2xl shadow-2xl overflow-hidden" align="end">
-                    <div className="p-4 bg-gradient-to-r from-[#17a2b8] to-[#138496] text-white">
+                    <div className="p-4 bg-gradient-to-r from-[#4a9f91] to-[#5cc4b3] text-white">
                       <h3 className="font-bold flex items-center gap-2">
                         <Clock className="h-5 w-5" />
                         Oportunidades de Encaixe
@@ -388,7 +388,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                             className="p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors"
                           >
                             <div className="flex items-start gap-3">
-                              <div className="p-2 rounded-lg bg-cyan-100 text-[#17a2b8]">
+                              <div className="p-2 rounded-lg bg-cyan-100 text-[#4a9f91]">
                                 <Stethoscope className="h-4 w-4" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -398,7 +398,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 <p className="text-xs text-slate-500">
                                   {notification.doctorName} {notification.specialty && `• ${notification.specialty}`}
                                 </p>
-                                <p className="text-xs text-[#17a2b8] font-medium mt-1">
+                                <p className="text-xs text-[#4a9f91] font-medium mt-1">
                                   {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
                                 </p>
                                 <a 
@@ -516,7 +516,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                     <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
                         <div className="flex flex-col">
                             {/* Header with photo */}
-                            <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6 pb-16">
+                            <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#5cc4b3] p-6 pb-16">
                             </div>
                             
                             {/* Avatar overlapping header */}
@@ -535,7 +535,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                             {/* Profile Info */}
                             <div className="p-6 pt-4 text-center">
                                 <h2 className="text-xl font-bold text-slate-900 mb-1">{teamMember?.name || user?.name}</h2>
-                                <p className="text-[#17a2b8] font-medium text-sm mb-4">
+                                <p className="text-[#4a9f91] font-medium text-sm mb-4">
                                     {teamMember?.specialties?.length 
                                       ? teamMember.specialties.join(', ') 
                                       : teamMember?.role === 'recepcao' 
@@ -549,8 +549,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 <div className="space-y-3 text-left bg-slate-50 rounded-xl p-4 mb-4">
                                     {teamMember?.email && (
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                                                <Mail className="h-4 w-4 text-[#17a2b8]" />
+                                            <div className="w-8 h-8 rounded-full bg-[#4a9f91]/10 flex items-center justify-center">
+                                                <Mail className="h-4 w-4 text-[#4a9f91]" />
                                             </div>
                                             <div>
                                                 <p className="text-xs text-slate-500">E-mail</p>
@@ -560,8 +560,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     )}
                                     {teamMember?.phone && (
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                                                <Phone className="h-4 w-4 text-[#17a2b8]" />
+                                            <div className="w-8 h-8 rounded-full bg-[#4a9f91]/10 flex items-center justify-center">
+                                                <Phone className="h-4 w-4 text-[#4a9f91]" />
                                             </div>
                                             <div>
                                                 <p className="text-xs text-slate-500">Telefone</p>
@@ -575,12 +575,12 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 {teamMember?.workDays && teamMember.workDays.length > 0 && (
                                     <div className="text-left bg-slate-50 rounded-xl p-4 mb-4">
                                         <div className="flex items-center gap-2 mb-3">
-                                            <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                                            <Calendar className="h-4 w-4 text-[#4a9f91]" />
                                             <span className="text-sm font-medium text-slate-700">Dias de Atendimento</span>
                                         </div>
                                         <div className="flex flex-wrap gap-2">
                                             {teamMember.workDays.map(day => (
-                                                <span key={day} className="px-3 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium">
+                                                <span key={day} className="px-3 py-1 bg-[#4a9f91]/10 text-[#4a9f91] rounded-full text-xs font-medium">
                                                     {WEEKDAY_LABELS[day] || day}
                                                 </span>
                                             ))}
@@ -592,7 +592,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 {teamMember?.workHoursStart && teamMember?.workHoursEnd && (
                                     <div className="text-left bg-slate-50 rounded-xl p-4">
                                         <div className="flex items-center gap-2 mb-2">
-                                            <Clock className="h-4 w-4 text-[#17a2b8]" />
+                                            <Clock className="h-4 w-4 text-[#4a9f91]" />
                                             <span className="text-sm font-medium text-slate-700">Horário de Trabalho</span>
                                         </div>
                                         <p className="text-sm text-slate-600 ml-6">
@@ -627,7 +627,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                 }}>
                     <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden max-h-[90vh] overflow-hidden gap-0 border-0">
                         <div className="flex flex-col h-full max-h-[90vh]">
-                            <div className="shrink-0 relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
+                            <div className="shrink-0 relative bg-gradient-to-br from-[#4a9f91] to-[#5cc4b3] p-6">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
                                         <UserIcon className="h-6 w-6 text-white" />
@@ -648,7 +648,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                                 {adminName?.charAt(0)?.toUpperCase() || user?.name?.charAt(0) || 'A'}
                                             </AvatarFallback>
                                         </Avatar>
-                                        <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#17a2b8] hover:bg-[#138496] flex items-center justify-center cursor-pointer shadow-lg transition-colors">
+                                        <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] flex items-center justify-center cursor-pointer shadow-lg transition-colors">
                                             <Upload className="h-4 w-4 text-white" />
                                             <input
                                                 id="avatar-upload"
@@ -728,13 +728,13 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     <div className="space-y-2">
                                         {moduleWaitlist && (
                                             <div className="flex items-center gap-2">
-                                                <Check className="h-4 w-4 text-[#17a2b8]" />
+                                                <Check className="h-4 w-4 text-[#4a9f91]" />
                                                 <span className="text-sm text-slate-600">Lista de Espera Inteligente</span>
                                             </div>
                                         )}
                                         {moduleAiTranscription && (
                                             <div className="flex items-center gap-2">
-                                                <Check className="h-4 w-4 text-[#17a2b8]" />
+                                                <Check className="h-4 w-4 text-[#4a9f91]" />
                                                 <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
                                             </div>
                                         )}
@@ -751,7 +751,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     Cancelar
                                 </Button>
                                 <Button
-                                    className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                                    className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
                                     onClick={handleSaveAdminProfile}
                                     disabled={isSavingProfile}
                                 >
@@ -840,7 +840,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                 }}>
                     <DialogContent className="sm:max-w-[450px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
                         <div className="flex flex-col">
-                            <div className="relative bg-gradient-to-br from-[#17a2b8] to-[#138496] p-6">
+                            <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#5cc4b3] p-6">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
                                         <Lock className="h-6 w-6 text-white" />
@@ -939,7 +939,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     Cancelar
                                 </Button>
                                 <Button
-                                    className="flex-1 rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                                    className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
                                     onClick={handleChangePassword}
                                     disabled={isChangingPassword}
                                 >

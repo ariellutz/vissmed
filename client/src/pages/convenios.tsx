@@ -278,14 +278,14 @@ export default function ConveniosPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
-                <ShieldCheck className="w-8 h-8 text-[#17a2b8]" />
+                <ShieldCheck className="w-8 h-8 text-[#4a9f91]" />
                 Convênios
               </h1>
             </div>
             
             <Button
               onClick={handleOpenCreateModal}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full px-6"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full px-6"
               data-testid="button-add-convenio"
             >
               <Plus className="w-4 h-4 mr-2" />
@@ -297,11 +297,11 @@ export default function ConveniosPage() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white border border-[#17a2b8]/20 rounded-2xl p-6 shadow-sm"
+              className="bg-white border border-[#4a9f91]/20 rounded-2xl p-6 shadow-sm"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                  <ShieldCheck className="w-6 h-6 text-[#17a2b8]" />
+                <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center">
+                  <ShieldCheck className="w-6 h-6 text-[#4a9f91]" />
                 </div>
                 <div>
                   <p className="text-gray-500 text-sm">Total de Convênios</p>
@@ -316,11 +316,11 @@ export default function ConveniosPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-white border border-[#17a2b8]/20 rounded-2xl p-6 shadow-sm"
+              className="bg-white border border-[#4a9f91]/20 rounded-2xl p-6 shadow-sm"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                  <Check className="w-6 h-6 text-[#17a2b8]" />
+                <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center">
+                  <Check className="w-6 h-6 text-[#4a9f91]" />
                 </div>
                 <div>
                   <p className="text-gray-500 text-sm">Ativos</p>
@@ -335,11 +335,11 @@ export default function ConveniosPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white border border-[#17a2b8]/20 rounded-2xl p-6 shadow-sm"
+              className="bg-white border border-[#4a9f91]/20 rounded-2xl p-6 shadow-sm"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center">
-                  <X className="w-6 h-6 text-[#17a2b8]" />
+                <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center">
+                  <X className="w-6 h-6 text-[#4a9f91]" />
                 </div>
                 <div>
                   <p className="text-gray-500 text-sm">Inativos</p>
@@ -359,7 +359,7 @@ export default function ConveniosPage() {
                   placeholder="Buscar convênios..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-gray-50 border-gray-300 text-gray-800 placeholder:text-gray-400 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                  className="pl-10 bg-gray-50 border-gray-300 text-gray-800 placeholder:text-gray-400 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                   data-testid="input-search-convenios"
                 />
               </div>
@@ -367,7 +367,7 @@ export default function ConveniosPage() {
 
             {isLoading ? (
               <div className="flex items-center justify-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#17a2b8]" />
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#4a9f91]" />
               </div>
             ) : filteredConvenios.length === 0 ? (
               <div className="text-center py-20">
@@ -389,7 +389,7 @@ export default function ConveniosPage() {
                       transition={{ delay: index * 0.05 }}
                       onClick={() => handleOpenUsageModal(convenio)}
                       className={cn(
-                        "relative bg-white border rounded-2xl p-5 group hover:border-[#17a2b8] hover:shadow-md transition-all duration-300 cursor-pointer",
+                        "relative bg-white border rounded-2xl p-5 group hover:border-[#4a9f91] hover:shadow-md transition-all duration-300 cursor-pointer",
                         convenio.isActive ? "border-gray-200" : "border-gray-200 opacity-75"
                       )}
                       data-testid={`card-convenio-${convenio.id}`}
@@ -438,13 +438,13 @@ export default function ConveniosPage() {
                         <div
                           className={cn(
                             "w-14 h-14 rounded-2xl flex items-center justify-center shrink-0",
-                            convenio.isActive ? "bg-[#17a2b8]/10" : "bg-gray-100"
+                            convenio.isActive ? "bg-[#4a9f91]/10" : "bg-gray-100"
                           )}
                         >
                           <ShieldCheck
                             className={cn(
                               "w-7 h-7",
-                              convenio.isActive ? "text-[#17a2b8]" : "text-gray-400"
+                              convenio.isActive ? "text-[#4a9f91]" : "text-gray-400"
                             )}
                           />
                         </div>
@@ -467,7 +467,7 @@ export default function ConveniosPage() {
                             <Percent className="w-4 h-4" />
                             Desconto
                           </span>
-                          <span className="text-[#17a2b8] font-bold text-lg" data-testid={`text-discount-convenio-${convenio.id}`}>
+                          <span className="text-[#4a9f91] font-bold text-lg" data-testid={`text-discount-convenio-${convenio.id}`}>
                             {convenio.discountPercentage}%
                           </span>
                         </div>
@@ -509,7 +509,7 @@ export default function ConveniosPage() {
         <DialogContent className="bg-white border-gray-200 text-gray-800 max-w-2xl max-h-[90vh] flex flex-col p-0">
           <DialogHeader className="p-6 pb-4 border-b border-gray-200 shrink-0">
             <DialogTitle className="text-xl font-bold flex items-center gap-2 text-gray-800">
-              <ShieldCheck className="w-6 h-6 text-[#17a2b8]" />
+              <ShieldCheck className="w-6 h-6 text-[#4a9f91]" />
               {selectedConvenio ? "Editar Convênio" : "Novo Convênio"}
             </DialogTitle>
           </DialogHeader>
@@ -526,7 +526,7 @@ export default function ConveniosPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Ex: Unimed, Bradesco Saúde..."
-                    className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                    className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                     data-testid="input-convenio-name"
                   />
                 </div>
@@ -540,7 +540,7 @@ export default function ConveniosPage() {
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                     placeholder="Código interno"
-                    className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                    className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                     data-testid="input-convenio-code"
                   />
                 </div>
@@ -558,7 +558,7 @@ export default function ConveniosPage() {
                     value={formData.discountPercentage}
                     onChange={(e) => setFormData({ ...formData, discountPercentage: e.target.value })}
                     placeholder="0"
-                    className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                    className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                     data-testid="input-convenio-discount"
                   />
                 </div>
@@ -576,7 +576,7 @@ export default function ConveniosPage() {
                       value={formData.contactName}
                       onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                       placeholder="Nome do responsável"
-                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                       data-testid="input-convenio-contact-name"
                     />
                   </div>
@@ -590,7 +590,7 @@ export default function ConveniosPage() {
                       value={formData.contactPhone}
                       onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
                       placeholder="(00) 00000-0000"
-                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                       data-testid="input-convenio-contact-phone"
                     />
                   </div>
@@ -605,7 +605,7 @@ export default function ConveniosPage() {
                       value={formData.contactEmail}
                       onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
                       placeholder="contato@convenio.com.br"
-                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                       data-testid="input-convenio-contact-email"
                     />
                   </div>
@@ -619,7 +619,7 @@ export default function ConveniosPage() {
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                       placeholder="Endereço completo"
-                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                      className="bg-gray-50 border-gray-300 text-gray-800 rounded-full focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                       data-testid="input-convenio-address"
                     />
                   </div>
@@ -636,7 +636,7 @@ export default function ConveniosPage() {
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Informações adicionais sobre o convênio..."
                   rows={3}
-                  className="bg-gray-50 border-gray-300 text-gray-800 rounded-xl focus:border-[#17a2b8] focus:ring-[#17a2b8]"
+                  className="bg-gray-50 border-gray-300 text-gray-800 rounded-xl focus:border-[#4a9f91] focus:ring-[#4a9f91]"
                   data-testid="input-convenio-notes"
                 />
               </div>
@@ -663,7 +663,7 @@ export default function ConveniosPage() {
                 <Switch
                   checked={formData.isActive}
                   onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-                  className="data-[state=checked]:bg-[#17a2b8]"
+                  className="data-[state=checked]:bg-[#4a9f91]"
                   data-testid="switch-convenio-active"
                 />
               </div>
@@ -683,7 +683,7 @@ export default function ConveniosPage() {
             <Button
               onClick={handleSubmit}
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               data-testid="button-save-convenio"
             >
               {(createMutation.isPending || updateMutation.isPending) ? (
@@ -742,7 +742,7 @@ export default function ConveniosPage() {
         <DialogContent className="bg-white border-gray-200 text-gray-800 max-w-2xl max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="p-6 pb-4 border-b border-gray-200 shrink-0">
             <DialogTitle className="text-xl font-bold flex items-center gap-2 text-gray-800">
-              <ClipboardList className="w-6 h-6 text-[#17a2b8]" />
+              <ClipboardList className="w-6 h-6 text-[#4a9f91]" />
               Atendimentos - {selectedConvenio?.name}
             </DialogTitle>
             <DialogDescription>
@@ -829,7 +829,7 @@ export default function ConveniosPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
                 onClick={() => {
                   if (!selectedConvenio || convenioAppointments.length === 0) return;
                   
@@ -921,7 +921,7 @@ export default function ConveniosPage() {
             <div className="p-6">
               {loadingAppointments ? (
                 <div className="flex items-center justify-center py-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#17a2b8]" />
+                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#4a9f91]" />
                 </div>
               ) : convenioAppointments.length === 0 ? (
                 <div className="text-center py-10">
@@ -947,7 +947,7 @@ export default function ConveniosPage() {
                     
                     return (
                       <>
-                        <div className="p-4 bg-[#17a2b8]/10 rounded-xl border border-[#17a2b8]/20 mb-4">
+                        <div className="p-4 bg-[#4a9f91]/10 rounded-xl border border-[#4a9f91]/20 mb-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <p className="text-xs text-gray-500">Atendimentos</p>
@@ -955,7 +955,7 @@ export default function ConveniosPage() {
                             </div>
                             <div>
                               <p className="text-xs text-gray-500">Desconto do Convênio</p>
-                              <p className="text-lg font-bold text-[#17a2b8]">{discountPct}%</p>
+                              <p className="text-lg font-bold text-[#4a9f91]">{discountPct}%</p>
                             </div>
                             <div>
                               <p className="text-xs text-gray-500">Total coberto pelo convênio</p>
@@ -1040,7 +1040,7 @@ export default function ConveniosPage() {
                 handleCloseUsageModal();
                 if (selectedConvenio) handleOpenEditModal(selectedConvenio);
               }}
-              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               data-testid="button-edit-from-usage"
             >
               Editar Convênio

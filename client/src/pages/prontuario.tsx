@@ -207,7 +207,7 @@ function AppointmentCard({
       onClick={onClick}
       className={cn(
         "group relative flex items-center gap-3 p-4 transition-all hover:bg-slate-50 cursor-pointer border-b border-slate-200",
-        appointment.status === 'in-progress' && "border-l-4 border-l-[#17a2b8] border-b-2 border-b-slate-300"
+        appointment.status === 'in-progress' && "border-l-4 border-l-[#4a9f91] border-b-2 border-b-slate-300"
       )}
       data-testid={`card-appointment-${appointment.id}`}
     >
@@ -237,7 +237,7 @@ function AppointmentCard({
           {appointment.specialty && (
             <>
               <span className="text-slate-300">|</span>
-              <span className="text-xs text-[#17a2b8] font-medium">{appointment.specialty}</span>
+              <span className="text-xs text-[#4a9f91] font-medium">{appointment.specialty}</span>
             </>
           )}
         </div>
@@ -541,7 +541,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
           </span>
           <Button
             onClick={handleOpenEdit}
-            className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+            className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
             data-testid="btn-edit-patient"
           >
             <Pencil className="h-4 w-4 mr-2" />
@@ -554,7 +554,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
         <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
-              <User className="h-5 w-5 text-[#17a2b8]" />
+              <User className="h-5 w-5 text-[#4a9f91]" />
               Editar Dados do Paciente
             </DialogTitle>
           </DialogHeader>
@@ -874,7 +874,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
             <Button
               onClick={handleSaveEdit}
               disabled={!editForm.fullName.trim() || updateClientMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
               data-testid="btn-save-patient"
             >
               Salvar
@@ -1231,7 +1231,7 @@ function HistoryTab({
   const getHealthBarColor = (score: number, status: string) => {
     if (status === 'critical') return 'bg-gradient-to-r from-red-500 to-red-600';
     if (score >= 90) return 'bg-gradient-to-r from-emerald-400 to-emerald-500';
-    if (score >= 70) return 'bg-gradient-to-r from-[#17a2b8] to-[#138496]';
+    if (score >= 70) return 'bg-gradient-to-r from-[#4a9f91] to-[#5cc4b3]';
     return 'bg-gradient-to-r from-amber-400 to-amber-500';
   };
 
@@ -1306,7 +1306,7 @@ function HistoryTab({
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAllAppointments(!showAllAppointments)}
-                    className="w-full mt-2 text-[#17a2b8] hover:text-[#138496] hover:bg-slate-50 rounded-full"
+                    className="w-full mt-2 text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-slate-50 rounded-full"
                     data-testid="btn-toggle-appointments"
                   >
                     {showAllAppointments ? "Ver menos" : `Ver mais (${patientAppointments.length - 10} restantes)`}
@@ -1356,7 +1356,7 @@ function HistoryTab({
             </h4>
             <Button
               onClick={() => setNoteModalOpen(true)}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               data-testid="btn-add-note"
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -1369,7 +1369,7 @@ function HistoryTab({
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-[#17a2b8]" />
+              <FileText className="h-5 w-5 text-[#4a9f91]" />
               Nova Anotação Clínica
             </DialogTitle>
           </DialogHeader>
@@ -1419,7 +1419,7 @@ function HistoryTab({
             <Button
               onClick={handleCreateNote}
               disabled={!newNote.content.trim() || createNoteMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               data-testid="btn-save-note"
             >
               Salvar Anotação
@@ -1432,7 +1432,7 @@ function HistoryTab({
         <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col">
           <DialogHeader className="shrink-0">
             <DialogTitle className="flex items-center gap-2">
-              <History className="h-5 w-5 text-[#17a2b8]" />
+              <History className="h-5 w-5 text-[#4a9f91]" />
               Detalhes do Atendimento
             </DialogTitle>
             <DialogDescription>
@@ -1514,7 +1514,7 @@ function HistoryTab({
                         <div className="flex items-center justify-between mb-3">
                           <div>
                             <h5 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                              <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                              <Stethoscope className="h-4 w-4 text-[#4a9f91]" />
                               Avaliação dos Sinais Vitais
                             </h5>
                             <p className="text-[10px] text-slate-500 mt-0.5 ml-6">
@@ -1525,7 +1525,7 @@ function HistoryTab({
                             "text-xs font-medium px-2 py-1 rounded-full",
                             historyVitalSignsAnalysis.overallStatus === 'critical' && "bg-red-100 text-red-700",
                             historyVitalSignsAnalysis.overallStatus === 'attention' && "bg-amber-100 text-amber-700",
-                            historyVitalSignsAnalysis.overallStatus === 'good' && "bg-[#17a2b8]/10 text-[#17a2b8]",
+                            historyVitalSignsAnalysis.overallStatus === 'good' && "bg-[#4a9f91]/10 text-[#4a9f91]",
                             historyVitalSignsAnalysis.overallStatus === 'excellent' && "bg-emerald-100 text-emerald-700",
                           )}>
                             {historyVitalSignsAnalysis.overallStatus === 'critical' && 'Atenção Imediata / Risco Elevado'}
@@ -2783,7 +2783,7 @@ function AttendanceTab({
   const getHealthBarColor = (score: number, status: string) => {
     if (status === 'critical') return 'bg-gradient-to-r from-red-500 to-red-600';
     if (score >= 90) return 'bg-gradient-to-r from-emerald-400 to-emerald-500';
-    if (score >= 70) return 'bg-gradient-to-r from-[#17a2b8] to-teal-500';
+    if (score >= 70) return 'bg-gradient-to-r from-[#4a9f91] to-teal-500';
     if (score >= 50) return 'bg-gradient-to-r from-amber-400 to-amber-500';
     return 'bg-gradient-to-r from-orange-500 to-red-500';
   };
@@ -2940,7 +2940,7 @@ function AttendanceTab({
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <h5 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                      <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                      <Stethoscope className="h-4 w-4 text-[#4a9f91]" />
                       Avaliação dos Sinais Vitais
                     </h5>
                     <p className="text-[10px] text-slate-500 mt-0.5 ml-6">
@@ -2951,7 +2951,7 @@ function AttendanceTab({
                     "text-xs font-medium",
                     analyzeVitalSigns.overallStatus === 'critical' && "text-red-600",
                     analyzeVitalSigns.overallStatus === 'attention' && "text-amber-600",
-                    analyzeVitalSigns.overallStatus === 'good' && "text-[#17a2b8]",
+                    analyzeVitalSigns.overallStatus === 'good' && "text-[#4a9f91]",
                     analyzeVitalSigns.overallStatus === 'excellent' && "text-emerald-600",
                   )}>
                     {analyzeVitalSigns.overallStatus === 'critical' && 'Atenção Imediata / Risco Elevado'}
@@ -3070,7 +3070,7 @@ function AttendanceTab({
                     size="sm"
                     onClick={() => setRecordingModalOpen(true)}
                     disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
-                    className="text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10 rounded-full"
+                    className="text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10 rounded-full"
                     data-testid="btn-gravar-consulta"
                   >
                     <Mic className="h-4 w-4 mr-1" />
@@ -3206,7 +3206,7 @@ function AttendanceTab({
                             <button
                               type="button"
                               onClick={handleOpenAddMedicationModal}
-                              className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center gap-2 border-t border-slate-100 text-[#17a2b8]"
+                              className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center gap-2 border-t border-slate-100 text-[#4a9f91]"
                               data-testid="btn-add-new-medication"
                             >
                               <Plus className="h-4 w-4" />
@@ -3228,7 +3228,7 @@ function AttendanceTab({
                                 <button
                                   type="button"
                                   onClick={handleQuickAddMedication}
-                                  className="w-full text-left px-3 py-2 text-sm hover:bg-[#17a2b8]/10 transition-colors flex items-center gap-2 rounded-lg text-[#17a2b8] font-medium"
+                                  className="w-full text-left px-3 py-2 text-sm hover:bg-[#4a9f91]/10 transition-colors flex items-center gap-2 rounded-lg text-[#4a9f91] font-medium"
                                   data-testid="btn-quick-add-medication"
                                 >
                                   <Sparkles className="h-4 w-4" />
@@ -3239,7 +3239,7 @@ function AttendanceTab({
                               <button
                                 type="button"
                                 onClick={handleQuickAddMedication}
-                                className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center gap-2 rounded-lg text-[#17a2b8]"
+                                className="w-full text-left px-3 py-2 text-sm hover:bg-slate-100 transition-colors flex items-center gap-2 rounded-lg text-[#4a9f91]"
                                 data-testid="btn-add-new-medication-empty"
                               >
                                 <Plus className="h-4 w-4" />
@@ -3408,7 +3408,7 @@ function AttendanceTab({
               <Button
                 onClick={generateAtestadoPDF}
                 disabled={!isEditable || !client}
-                className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                 data-testid="btn-gerar-atestado"
               >
                 <Download className="h-4 w-4 mr-2" />
@@ -3426,7 +3426,7 @@ function AttendanceTab({
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+              <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
               Agendar Retorno
             </DialogTitle>
           </DialogHeader>
@@ -3476,7 +3476,7 @@ function AttendanceTab({
               <Label>Horários Disponíveis</Label>
               {loadingAvailability ? (
                 <div className="flex items-center justify-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#17a2b8]" />
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#4a9f91]" />
                 </div>
               ) : availableSlots.length === 0 ? (
                 <div className="text-center py-4 text-slate-400 text-sm">
@@ -3493,7 +3493,7 @@ function AttendanceTab({
                       className={cn(
                         "rounded-full text-xs",
                         returnTime === slot.time 
-                          ? "bg-[#17a2b8] hover:bg-[#138496] text-white" 
+                          ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
                           : "border-slate-200 text-slate-600 hover:bg-slate-50"
                       )}
                       data-testid={`slot-${slot.time}`}
@@ -3516,7 +3516,7 @@ function AttendanceTab({
                   className={cn(
                     "flex-1 rounded-full",
                     returnPaymentType === 'exempt'
-                      ? "bg-[#17a2b8] hover:bg-[#138496] text-white"
+                      ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
                       : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   )}
                   data-testid="btn-exempt"
@@ -3531,7 +3531,7 @@ function AttendanceTab({
                   className={cn(
                     "flex-1 rounded-full",
                     returnPaymentType === 'charged'
-                      ? "bg-[#17a2b8] hover:bg-[#138496] text-white"
+                      ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
                       : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   )}
                   data-testid="btn-charged"
@@ -3552,7 +3552,7 @@ function AttendanceTab({
             <Button
               onClick={handleScheduleReturn}
               disabled={!returnDate || !returnTime || createReturnMutation.isPending}
-              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               data-testid="btn-confirm-return"
             >
               Agendar Retorno
@@ -3574,7 +3574,7 @@ function AttendanceTab({
         <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
-              <Mic className="h-5 w-5 text-[#17a2b8]" />
+              <Mic className="h-5 w-5 text-[#4a9f91]" />
               Gravar Consulta
             </DialogTitle>
             <DialogDescription>
@@ -3590,7 +3590,7 @@ function AttendanceTab({
                   {!isRecording && !audioUrl && (
                     <Button
                       onClick={startRecording}
-                      className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                      className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                       data-testid="btn-start-recording"
                     >
                       <Mic className="h-4 w-4 mr-2" />
@@ -3653,7 +3653,7 @@ function AttendanceTab({
                   
                   {isProcessingAI && (
                     <div className="flex flex-col items-center justify-center py-8 space-y-4">
-                      <Loader2 className="h-8 w-8 text-[#17a2b8] animate-spin" />
+                      <Loader2 className="h-8 w-8 text-[#4a9f91] animate-spin" />
                       <span className="text-sm font-medium text-slate-600">
                         Transcrevendo e analisando com IA...
                       </span>
@@ -3677,9 +3677,9 @@ function AttendanceTab({
               )}
 
               {aiResults && (
-                <Card className="border-[#17a2b8]/20">
+                <Card className="border-[#4a9f91]/20">
                   <CardContent className="p-4 space-y-4">
-                    <div className="flex items-center gap-2 text-[#17a2b8] font-semibold">
+                    <div className="flex items-center gap-2 text-[#4a9f91] font-semibold">
                       <Brain className="h-5 w-5" />
                       Análise de IA
                     </div>
@@ -3751,7 +3751,7 @@ function AttendanceTab({
                 <Button
                   onClick={handleApplyToForm}
                   disabled={isApplyingSuggestions}
-                  className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                   data-testid="btn-aplicar-prontuario"
                 >
                   {isApplyingSuggestions ? 'Salvando...' : 'Aplicar ao Prontuário'}
@@ -3766,7 +3766,7 @@ function AttendanceTab({
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Pill className="h-5 w-5 text-[#17a2b8]" />
+              <Pill className="h-5 w-5 text-[#4a9f91]" />
               Adicionar Novo Medicamento
             </DialogTitle>
             <DialogDescription>
@@ -3865,7 +3865,7 @@ function AttendanceTab({
               <Button
                 onClick={handleSaveNewMedication}
                 disabled={!newMedicationData.name && !validatedMedicationName}
-                className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                 data-testid="btn-save-new-medication"
               >
                 Adicionar Medicamento
@@ -4055,7 +4055,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
         <Button
           onClick={() => setUploadDialogOpen(true)}
           disabled={!isEditable}
-          className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full disabled:opacity-50"
+          className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50"
           data-testid="btn-upload-document"
         >
           <Upload className="h-4 w-4 mr-2" />
@@ -4142,7 +4142,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
             <Button
               onClick={handleUpload}
               disabled={!selectedFile || !newDocName || uploadMutation.isPending}
-              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               data-testid="btn-confirm-upload"
             >
               Enviar
@@ -5126,7 +5126,7 @@ export default function ProntuarioPage() {
 
         {loadingAppointments ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin h-10 w-10 border-4 border-[#17a2b8] border-t-transparent rounded-full" />
+            <div className="animate-spin h-10 w-10 border-4 border-[#4a9f91] border-t-transparent rounded-full" />
           </div>
         ) : doctorAppointments.length === 0 ? (
           <motion.div 
@@ -5216,9 +5216,9 @@ export default function ProntuarioPage() {
                   >
                     <span className={cn(
                       "w-4 h-4 rounded-full border-2 flex items-center justify-center",
-                      secondaryFilter === 'all' ? "border-[#17a2b8]" : "border-slate-300"
+                      secondaryFilter === 'all' ? "border-[#4a9f91]" : "border-slate-300"
                     )}>
-                      {secondaryFilter === 'all' && <span className="w-2 h-2 rounded-full bg-[#17a2b8]" />}
+                      {secondaryFilter === 'all' && <span className="w-2 h-2 rounded-full bg-[#4a9f91]" />}
                     </span>
                     Todos
                   </button>
@@ -5470,7 +5470,7 @@ export default function ProntuarioPage() {
                 <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-0">
                   <TabsTrigger
                     value="dados"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-200 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#17a2b8] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-200 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-dados"
                   >
                     <User className="h-4 w-4 mr-2 transition-all" />
@@ -5478,7 +5478,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                   <TabsTrigger
                     value="historico"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-200 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#17a2b8] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-200 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-historico"
                   >
                     <Clock className="h-4 w-4 mr-2 transition-all" />
@@ -5486,7 +5486,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                   <TabsTrigger
                     value="atendimento"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-200 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#17a2b8] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-200 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-atendimento"
                   >
                     <FileText className="h-4 w-4 mr-2 transition-all" />
@@ -5494,7 +5494,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                   <TabsTrigger
                     value="documentos"
-                    className="w-full justify-start px-3 py-2.5 text-sm rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#17a2b8] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#17a2b8] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-documentos"
                   >
                     <FolderOpen className="h-4 w-4 mr-2 transition-all" />
@@ -5503,14 +5503,14 @@ export default function ProntuarioPage() {
                 </TabsList>
                 {activeTab === 'atendimento' && (
                   <div className="flex-1 px-3 py-3 space-y-0 border-t-2 border-slate-300">
-                    <p className="text-[10px] text-[#17a2b8] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
+                    <p className="text-[10px] text-[#4a9f91] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
                     <button
                       onClick={() => setProntuarioSubMenu('vitais')}
                       className={cn(
                         "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'vitais' 
-                          ? "text-[#17a2b8] font-semibold" 
-                          : "text-slate-600 hover:text-[#17a2b8]"
+                          ? "text-[#4a9f91] font-semibold" 
+                          : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-vitais"
                     >
@@ -5522,8 +5522,8 @@ export default function ProntuarioPage() {
                       className={cn(
                         "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'anamnese' 
-                          ? "text-[#17a2b8] font-semibold" 
-                          : "text-slate-600 hover:text-[#17a2b8]"
+                          ? "text-[#4a9f91] font-semibold" 
+                          : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-anamnese"
                     >
@@ -5535,8 +5535,8 @@ export default function ProntuarioPage() {
                       className={cn(
                         "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'diagnostico' 
-                          ? "text-[#17a2b8] font-semibold" 
-                          : "text-slate-600 hover:text-[#17a2b8]"
+                          ? "text-[#4a9f91] font-semibold" 
+                          : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-diagnostico"
                     >
@@ -5548,8 +5548,8 @@ export default function ProntuarioPage() {
                       className={cn(
                         "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'prescricoes' 
-                          ? "text-[#17a2b8] font-semibold" 
-                          : "text-slate-600 hover:text-[#17a2b8]"
+                          ? "text-[#4a9f91] font-semibold" 
+                          : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-prescricoes"
                     >
@@ -5561,8 +5561,8 @@ export default function ProntuarioPage() {
                       className={cn(
                         "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'retorno' 
-                          ? "text-[#17a2b8] font-semibold" 
-                          : "text-slate-600 hover:text-[#17a2b8]"
+                          ? "text-[#4a9f91] font-semibold" 
+                          : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-retorno"
                     >
@@ -5574,8 +5574,8 @@ export default function ProntuarioPage() {
                       className={cn(
                         "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all",
                         prontuarioSubMenu === 'atestado' 
-                          ? "text-[#17a2b8] font-semibold" 
-                          : "text-slate-600 hover:text-[#17a2b8]"
+                          ? "text-[#4a9f91] font-semibold" 
+                          : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-atestado"
                     >
@@ -5627,7 +5627,7 @@ export default function ProntuarioPage() {
                       <Button
                         onClick={handleStartAttendance}
                         disabled={createRecordMutation.isPending}
-                        className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                         data-testid="btn-start-attendance"
                       >
                         <PlayCircle className="h-4 w-4 mr-2" />
@@ -5707,7 +5707,7 @@ export default function ProntuarioPage() {
             queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
             setRevenueModalOpen(true);
           }}
-          className="fixed bottom-6 right-6 w-14 h-14 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full shadow-lg flex items-center justify-center z-50"
+          className="fixed bottom-6 right-6 w-14 h-14 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-lg flex items-center justify-center z-50"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           data-testid="btn-revenue-float"
@@ -5720,7 +5720,7 @@ export default function ProntuarioPage() {
           <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0 space-y-4">
               <DialogTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5 text-[#17a2b8]" />
+                <DollarSign className="h-5 w-5 text-[#4a9f91]" />
                 Receitas
               </DialogTitle>
               <Select value={revenuePeriod} onValueChange={setRevenuePeriod}>
@@ -5787,7 +5787,7 @@ export default function ProntuarioPage() {
                   <>
                     <div className="p-4">
                       <p className="text-sm text-slate-500 mb-1">{getPeriodLabel()}</p>
-                      <p className="text-3xl font-bold text-[#17a2b8]">
+                      <p className="text-3xl font-bold text-[#4a9f91]">
                         R$ {totalDoctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
                       <p className="text-xs text-slate-400 mt-1">Líquido a receber após desconto da clínica</p>
@@ -5866,7 +5866,7 @@ export default function ProntuarioPage() {
             <DialogFooter className="px-6 py-4 border-t shrink-0">
               <Button 
                 onClick={() => setRevenueModalOpen(false)} 
-                className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               >
                 Fechar
               </Button>
@@ -6125,7 +6125,7 @@ export default function ProntuarioPage() {
                         {format(parseISO(apt.date), "dd/MM/yyyy", { locale: ptBR })} às {apt.time}
                       </div>
                       {apt.specialty && (
-                        <div className="text-xs text-[#17a2b8] mt-1">{apt.specialty}</div>
+                        <div className="text-xs text-[#4a9f91] mt-1">{apt.specialty}</div>
                       )}
                     </div>
                   </div>
@@ -6171,7 +6171,7 @@ export default function ProntuarioPage() {
               <Button
                 onClick={handleConfirmConflictResolution}
                 disabled={conflictingAppointments.length > 0}
-                className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               >
                 Confirmar
               </Button>

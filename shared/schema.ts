@@ -91,7 +91,7 @@ export const teamMembers = pgTable("team_members", {
   crm: text("crm"), // Medical license number
   consultationPrice: decimal("consultation_price", { precision: 10, scale: 2 }).notNull().default('0'),
   clinicPercentage: decimal("clinic_percentage", { precision: 5, scale: 2 }).notNull().default('30'),
-  color: text("color").notNull().default('#17a2b8'),
+  color: text("color").notNull().default('#4a9f91'),
   avatar: text("avatar"),
   isActive: boolean("is_active").notNull().default(true),
   workDays: text("work_days").array(), // Array of days: ['mon', 'tue', 'wed', 'thu', 'fri']

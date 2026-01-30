@@ -9,7 +9,7 @@ Vissmed is a medical clinic management platform built for Brazilian healthcare p
 Preferred communication style: Simple, everyday language.
 
 ### Design Preferences
-- **Primary Brand Color**: #17a2b8 (teal), hover: #138496
+- **Primary Brand Color**: #4a9f91 (teal), hover: #5cc4b3
 - **Buttons**: All buttons use `rounded-full` styling
 - **Status Badges**: Text-only without backgrounds or borders
 - **Dates**: Brazilian format (dd/MM/yyyy) with ptBR locale

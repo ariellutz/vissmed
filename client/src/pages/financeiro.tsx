@@ -236,7 +236,7 @@ export default function FinanceiroPage() {
   }, [doctorRevenue]);
 
   const paymentTypeColors: Record<string, string> = {
-    particular: "#17a2b8",
+    particular: "#4a9f91",
     convenio: "#f59e0b",
   };
 
@@ -370,8 +370,8 @@ export default function FinanceiroPage() {
         <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 pt-24 pb-12">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-full bg-[#17a2b8]/10">
-                <Wallet className="h-6 w-6 text-[#17a2b8]" />
+              <div className="p-3 rounded-full bg-[#4a9f91]/10">
+                <Wallet className="h-6 w-6 text-[#4a9f91]" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-slate-900" data-testid="text-page-title">
@@ -385,7 +385,7 @@ export default function FinanceiroPage() {
                 <Button
                   variant={periodFilter === "hoje" ? "default" : "ghost"}
                   size="sm"
-                  className={`rounded-full ${periodFilter === "hoje" ? "bg-[#17a2b8] hover:bg-[#138496]" : ""}`}
+                  className={`rounded-full ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                   onClick={() => setPeriodFilter("hoje")}
                   data-testid="button-filter-hoje"
                 >
@@ -394,7 +394,7 @@ export default function FinanceiroPage() {
                 <Button
                   variant={periodFilter === "semana" ? "default" : "ghost"}
                   size="sm"
-                  className={`rounded-full ${periodFilter === "semana" ? "bg-[#17a2b8] hover:bg-[#138496]" : ""}`}
+                  className={`rounded-full ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                   onClick={() => setPeriodFilter("semana")}
                   data-testid="button-filter-semana"
                 >
@@ -403,7 +403,7 @@ export default function FinanceiroPage() {
                 <Button
                   variant={periodFilter === "mes" ? "default" : "ghost"}
                   size="sm"
-                  className={`rounded-full ${periodFilter === "mes" ? "bg-[#17a2b8] hover:bg-[#138496]" : ""}`}
+                  className={`rounded-full ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                   onClick={() => setPeriodFilter("mes")}
                   data-testid="button-filter-mes"
                 >
@@ -412,7 +412,7 @@ export default function FinanceiroPage() {
                 <Button
                   variant={periodFilter === "custom" ? "default" : "ghost"}
                   size="sm"
-                  className={`rounded-full ${periodFilter === "custom" ? "bg-[#17a2b8] hover:bg-[#138496]" : ""}`}
+                  className={`rounded-full ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                   onClick={() => setPeriodFilter("custom")}
                   data-testid="button-filter-custom"
                 >
@@ -504,7 +504,7 @@ export default function FinanceiroPage() {
               <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-slate-600">Receita Total</span>
-                  <TrendingUp className="h-5 w-5 text-[#17a2b8]" />
+                  <TrendingUp className="h-5 w-5 text-[#4a9f91]" />
                 </div>
                 {loadingSummary ? (
                   <Skeleton className="h-8 w-32" />
@@ -521,7 +521,7 @@ export default function FinanceiroPage() {
               <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-slate-600">Repasse Médicos</span>
-                  <Users className="h-5 w-5 text-[#17a2b8]" />
+                  <Users className="h-5 w-5 text-[#4a9f91]" />
                 </div>
                 {loadingDoctors ? (
                   <Skeleton className="h-8 w-32" />
@@ -538,12 +538,12 @@ export default function FinanceiroPage() {
               <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-slate-600">Receita Clínica</span>
-                  <Building2 className="h-5 w-5 text-[#17a2b8]" />
+                  <Building2 className="h-5 w-5 text-[#4a9f91]" />
                 </div>
                 {loadingDoctors ? (
                   <Skeleton className="h-8 w-32" />
                 ) : (
-                  <div className="text-2xl font-bold text-[#17a2b8]" data-testid="text-receita-clinica">
+                  <div className="text-2xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
                     {formatCurrency(totalClinicShare)}
                   </div>
                 )}
@@ -555,7 +555,7 @@ export default function FinanceiroPage() {
               <div className="relative bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-white/50 shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-slate-600">Ticket Médio</span>
-                  <Receipt className="h-5 w-5 text-[#17a2b8]" />
+                  <Receipt className="h-5 w-5 text-[#4a9f91]" />
                 </div>
                 {loadingSummary ? (
                   <Skeleton className="h-8 w-32" />
@@ -644,7 +644,7 @@ export default function FinanceiroPage() {
                             <div className="flex items-center gap-3">
                               <div 
                                 className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
-                                style={{ backgroundColor: "#17a2b8" }}
+                                style={{ backgroundColor: "#4a9f91" }}
                               >
                                 {doctor.doctorName.split(" ").slice(0, 2).map(n => n[0]).join("")}
                               </div>
@@ -657,7 +657,7 @@ export default function FinanceiroPage() {
                               <span className="font-medium text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
                               <div className="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
                                 <div 
-                                  className="h-full bg-[#17a2b8] rounded-full transition-all"
+                                  className="h-full bg-[#4a9f91] rounded-full transition-all"
                                   style={{ width: `${(doctor.totalRevenue / maxDoctorRevenue) * 100}%` }}
                                 />
                               </div>
@@ -669,7 +669,7 @@ export default function FinanceiroPage() {
                           <td className="text-right py-3 px-2 text-slate-700">
                             {formatCurrency(doctor.doctorPayout)}
                           </td>
-                          <td className="text-right py-3 px-2 font-medium text-[#17a2b8]">
+                          <td className="text-right py-3 px-2 font-medium text-[#4a9f91]">
                             {formatCurrency(doctor.clinicShare)}
                           </td>
                         </tr>
@@ -799,7 +799,7 @@ export default function FinanceiroPage() {
                     >
                       <div className="text-sm text-slate-600 mb-1">{type.label}</div>
                       <div className="text-2xl font-bold text-slate-900">{type.count}</div>
-                      <div className="text-lg font-semibold text-[#17a2b8]">
+                      <div className="text-lg font-semibold text-[#4a9f91]">
                         {formatCurrency(type.revenue)}
                       </div>
                     </div>

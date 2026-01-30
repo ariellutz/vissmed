@@ -1015,7 +1015,7 @@ export default function MasterDashboard() {
                   <p className="text-xs text-slate-500 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
                   <Button
                     type="button"
-                    className="rounded-full bg-[#17a2b8] hover:bg-[#138496]"
+                    className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
                     onClick={handleEnterClinic}
                     disabled={isEnteringClinic}
                     data-testid="button-enter-clinic"

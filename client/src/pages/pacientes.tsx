@@ -516,7 +516,7 @@ export default function Pacientes() {
             </div>
             <Button 
               onClick={handleOpenCreate}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full px-6 gap-2"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full px-6 gap-2"
               data-testid="button-add-patient"
             >
               <Plus className="h-4 w-4" />
@@ -611,7 +611,7 @@ export default function Pacientes() {
               <TabsList className="bg-transparent p-1 gap-1">
                 <TabsTrigger 
                   value="all" 
-                  className="rounded-full data-[state=active]:bg-[#17a2b8] data-[state=active]:text-white"
+                  className="rounded-full data-[state=active]:bg-[#4a9f91] data-[state=active]:text-white"
                   data-testid="filter-all"
                 >
                   Todos
@@ -639,7 +639,7 @@ export default function Pacientes() {
         <ScrollArea className="flex-1 p-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#17a2b8]"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#4a9f91]"></div>
             </div>
           ) : filteredClients.length === 0 ? (
             <div className="text-center py-20">
@@ -650,7 +650,7 @@ export default function Pacientes() {
               </p>
               <Button 
                 onClick={handleOpenCreate}
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Cadastrar Paciente
@@ -687,7 +687,7 @@ export default function Pacientes() {
                     >
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-[#17a2b8] text-white text-xs font-medium">
+                          <AvatarFallback className="bg-[#4a9f91] text-white text-xs font-medium">
                             {client.fullName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -702,7 +702,7 @@ export default function Pacientes() {
                               <>
                                 <span className="text-slate-300">|</span>
                                 {client.tags.map((tag, i) => (
-                                  <span key={tag} className="text-[10px] text-[#17a2b8]">
+                                  <span key={tag} className="text-[10px] text-[#4a9f91]">
                                     {tag}{i < client.tags!.length - 1 && <span className="mx-1 text-slate-300">•</span>}
                                   </span>
                                 ))}
@@ -775,7 +775,7 @@ export default function Pacientes() {
                           </DropdownMenu>
                         </div>
                         
-                        <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-[#17a2b8] transition-colors" />
+                        <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-[#4a9f91] transition-colors" />
                       </div>
                     </motion.div>
                   );
@@ -791,7 +791,7 @@ export default function Pacientes() {
         <DialogContent className="max-w-2xl h-[90vh] overflow-hidden flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
-              <UserCircle className="h-5 w-5 text-[#17a2b8]" />
+              <UserCircle className="h-5 w-5 text-[#4a9f91]" />
               Novo Paciente
             </DialogTitle>
           </DialogHeader>
@@ -1084,8 +1084,8 @@ export default function Pacientes() {
                       className={cn(
                         "cursor-pointer transition-all",
                         formData.tags.includes(tag) 
-                          ? "bg-[#17a2b8] hover:bg-[#138496] text-white" 
-                          : "hover:border-[#17a2b8]/50"
+                          ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
+                          : "hover:border-[#4a9f91]/50"
                       )}
                       onClick={() => toggleTag(tag)}
                     >
@@ -1115,7 +1115,7 @@ export default function Pacientes() {
             <Button 
               onClick={handleSubmitCreate}
               disabled={createClientMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full gap-2"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full gap-2"
             >
               <Save className="h-4 w-4" />
               Cadastrar Paciente
@@ -1139,7 +1139,7 @@ export default function Pacientes() {
                         <>
                           <span className="text-slate-300">|</span>
                           {selectedClient.tags.map((tag, i) => (
-                            <span key={tag} className="text-[#17a2b8] text-sm">
+                            <span key={tag} className="text-[#4a9f91] text-sm">
                               {tag}{i < selectedClient.tags!.length - 1 && <span className="ml-2 text-slate-300">•</span>}
                             </span>
                           ))}
@@ -1182,7 +1182,7 @@ export default function Pacientes() {
                           size="sm"
                           onClick={handleSaveEdit}
                           disabled={updateClientMutation.isPending}
-                          className="rounded-full bg-[#17a2b8] hover:bg-[#138496] text-white"
+                          className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
                         >
                           <Save className="h-4 w-4 mr-1" />
                           Salvar
@@ -1192,7 +1192,7 @@ export default function Pacientes() {
                       <Button 
                         size="sm"
                         onClick={() => setEditMode(true)}
-                        className="rounded-full bg-[#17a2b8] hover:bg-[#138496] text-white"
+                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
                       >
                         <Edit2 className="h-4 w-4 mr-1" />
                         Editar
@@ -1206,15 +1206,15 @@ export default function Pacientes() {
               <div className="shrink-0 border-b bg-white">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="bg-transparent h-12 px-6 gap-2">
-                    <TabsTrigger value="dados" className="rounded-full data-[state=active]:bg-[#17a2b8]/10 data-[state=active]:text-[#17a2b8]">
+                    <TabsTrigger value="dados" className="rounded-full data-[state=active]:bg-[#4a9f91]/10 data-[state=active]:text-[#4a9f91]">
                       <UserCircle className="h-4 w-4 mr-2" />
                       Dados
                     </TabsTrigger>
-                    <TabsTrigger value="historico" className="rounded-full data-[state=active]:bg-[#17a2b8]/10 data-[state=active]:text-[#17a2b8]">
+                    <TabsTrigger value="historico" className="rounded-full data-[state=active]:bg-[#4a9f91]/10 data-[state=active]:text-[#4a9f91]">
                       <History className="h-4 w-4 mr-2" />
                       Histórico
                     </TabsTrigger>
-                    <TabsTrigger value="notas" className="rounded-full data-[state=active]:bg-[#17a2b8]/10 data-[state=active]:text-[#17a2b8]">
+                    <TabsTrigger value="notas" className="rounded-full data-[state=active]:bg-[#4a9f91]/10 data-[state=active]:text-[#4a9f91]">
                       <FileText className="h-4 w-4 mr-2" />
                       Notas Clínicas
                     </TabsTrigger>
@@ -1518,7 +1518,7 @@ export default function Pacientes() {
                                     <Checkbox
                                       checked={formData.tags.includes(tag)}
                                       onCheckedChange={() => toggleTag(tag)}
-                                      className="h-4 w-4 rounded-full border-slate-300 data-[state=checked]:bg-[#17a2b8] data-[state=checked]:border-[#17a2b8]"
+                                      className="h-4 w-4 rounded-full border-slate-300 data-[state=checked]:bg-[#4a9f91] data-[state=checked]:border-[#4a9f91]"
                                     />
                                     <span className="text-sm text-slate-700">{tag}</span>
                                   </label>
@@ -1547,7 +1547,7 @@ export default function Pacientes() {
                           {/* Personal Info Card */}
                           <div className="bg-slate-50 rounded-2xl p-4">
                             <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                              <UserCircle className="h-4 w-4 text-[#17a2b8]" />
+                              <UserCircle className="h-4 w-4 text-[#4a9f91]" />
                               Dados Pessoais
                             </h3>
                             <div className="space-y-2 text-sm">
@@ -1593,7 +1593,7 @@ export default function Pacientes() {
                           {/* Address Card */}
                           <div className="bg-slate-50 rounded-2xl p-4">
                             <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-[#17a2b8]" />
+                              <MapPin className="h-4 w-4 text-[#4a9f91]" />
                               Endereço
                             </h3>
                             <div className="space-y-2 text-sm">
@@ -1729,7 +1729,7 @@ export default function Pacientes() {
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-semibold text-slate-800">Histórico de Consultas</h3>
-                      <span className="text-base font-medium text-[#17a2b8]">
+                      <span className="text-base font-medium text-[#4a9f91]">
                         {clientAppointments.length} consulta{clientAppointments.length !== 1 ? 's' : ''}
                       </span>
                     </div>
@@ -1749,12 +1749,12 @@ export default function Pacientes() {
                                 "absolute left-4 w-4 h-4 rounded-full border-2 bg-white",
                                 apt.status === 'completed' ? "border-emerald-500" :
                                 apt.status === 'cancelled' ? "border-red-500" :
-                                apt.status === 'no-show' ? "border-amber-500" : "border-[#17a2b8]"
+                                apt.status === 'no-show' ? "border-amber-500" : "border-[#4a9f91]"
                               )} />
                               <div 
                                 className={cn(
                                   "bg-white rounded-xl border border-slate-200 p-4 hover:shadow-sm transition-shadow",
-                                  apt.status === 'completed' && "cursor-pointer hover:border-[#17a2b8]"
+                                  apt.status === 'completed' && "cursor-pointer hover:border-[#4a9f91]"
                                 )}
                                 onClick={() => {
                                   if (apt.status === 'completed') {
@@ -1810,7 +1810,7 @@ export default function Pacientes() {
                             <Button 
                               variant="ghost" 
                               size="icon"
-                              className="rounded-full text-slate-500 hover:text-[#17a2b8]"
+                              className="rounded-full text-slate-500 hover:text-[#4a9f91]"
                             >
                               <Filter className="h-4 w-4" />
                             </Button>
@@ -1834,7 +1834,7 @@ export default function Pacientes() {
                         </Popover>
                         <Button 
                           onClick={() => setNoteDialogOpen(true)}
-                          className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full gap-2"
+                          className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full gap-2"
                           size="sm"
                         >
                           <Plus className="h-4 w-4" />
@@ -1930,7 +1930,7 @@ export default function Pacientes() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-[#17a2b8]" />
+              <FileText className="h-5 w-5 text-[#4a9f91]" />
               Nova Nota Clínica
             </DialogTitle>
           </DialogHeader>
@@ -1987,7 +1987,7 @@ export default function Pacientes() {
                 });
               }}
               disabled={!newNoteContent.trim() || createNoteMutation.isPending}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
             >
               Salvar Nota
             </Button>
@@ -2063,7 +2063,7 @@ export default function Pacientes() {
         <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-hidden flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-[#17a2b8]" />
+              <FileText className="h-5 w-5 text-[#4a9f91]" />
               Prontuário do Atendimento
             </DialogTitle>
             {selectedAppointmentForProntuario && (
@@ -2079,7 +2079,7 @@ export default function Pacientes() {
                 {/* Sinais Vitais */}
                 <div>
                   <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-[#17a2b8]" />
+                    <Activity className="h-4 w-4 text-[#4a9f91]" />
                     Sinais Vitais
                   </h4>
                   <div className="grid grid-cols-3 gap-3">
@@ -2148,7 +2148,7 @@ export default function Pacientes() {
                 {selectedAttendanceRecord.diagnosis && (
                   <div>
                     <h4 className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                      <Stethoscope className="h-4 w-4 text-[#17a2b8]" />
+                      <Stethoscope className="h-4 w-4 text-[#4a9f91]" />
                       Diagnóstico
                     </h4>
                     <p className="text-sm text-slate-600 bg-blue-50 rounded-lg p-3 whitespace-pre-wrap">{selectedAttendanceRecord.diagnosis}</p>
@@ -2181,7 +2181,7 @@ export default function Pacientes() {
 
                 {selectedAttendanceRecord.returnDate && (
                   <div className="flex items-center gap-2 text-sm text-slate-600">
-                    <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                    <Calendar className="h-4 w-4 text-[#4a9f91]" />
                     <span>Retorno: {formatBrazilianDate(selectedAttendanceRecord.returnDate)}</span>
                   </div>
                 )}
@@ -2388,14 +2388,14 @@ export default function Pacientes() {
                 doc.save(`prontuario_${selectedClient.fullName?.replace(/\s+/g, '_') || 'paciente'}_${format(new Date(), 'ddMMyyyy')}.pdf`);
               }}
               disabled={!selectedAttendanceRecord}
-              className="flex-1 rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+              className="flex-1 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
             >
               <Download className="w-4 h-4 mr-2" />
               Baixar PDF
             </Button>
             <Button 
               onClick={() => setProntuarioModalOpen(false)}
-              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
             >
               Fechar
             </Button>

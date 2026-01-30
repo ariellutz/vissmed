@@ -80,7 +80,7 @@ const SPECIALTIES = [
 ];
 
 const COLORS = [
-  "#17a2b8", // teal (primary)
+  "#4a9f91", // teal (primary)
   "#2563eb", // blue
   "#7c3aed", // violet
   "#db2777", // pink
@@ -134,7 +134,7 @@ const initialFormData: TeamMemberFormData = {
   crm: "",
   consultationPrice: "150.00",
   clinicPercentage: "30",
-  color: "#17a2b8",
+  color: "#4a9f91",
   isActive: true,
   workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   workHoursStart: "08:00",
@@ -215,7 +215,7 @@ function TeamMemberCard({
           <div className="flex items-center gap-3">
             <div 
               className="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg overflow-hidden"
-              style={{ backgroundColor: member.color || '#17a2b8' }}>
+              style={{ backgroundColor: member.color || '#4a9f91' }}>
               {member.avatar ? (
                 <img src={member.avatar} alt={member.name} className="w-full h-full object-cover" />
               ) : (
@@ -282,7 +282,7 @@ function TeamMemberCard({
                   <Building2 className="h-3.5 w-3.5" />
                   Clínica
                 </div>
-                <div className="text-lg font-bold" style={{ color: member.color || '#17a2b8' }}>
+                <div className="text-lg font-bold" style={{ color: member.color || '#4a9f91' }}>
                   {clinicPercentage}%
                 </div>
               </div>
@@ -297,7 +297,7 @@ function TeamMemberCard({
                 <div className="text-slate-300">|</div>
                 <div className="text-right">
                   <div className="text-slate-500 text-xs">Clínica recebe</div>
-                  <div className="font-bold" style={{ color: member.color || '#17a2b8' }}>
+                  <div className="font-bold" style={{ color: member.color || '#4a9f91' }}>
                     R$ {clinicRevenue.toFixed(2)}
                   </div>
                 </div>
@@ -311,9 +311,9 @@ function TeamMemberCard({
             <div className="flex flex-col items-center justify-center py-6">
               <div 
                 className="w-16 h-16 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: `${member.color || '#17a2b8'}20` }}
+                style={{ backgroundColor: `${member.color || '#4a9f91'}20` }}
               >
-                <Users className="h-8 w-8" style={{ color: member.color || '#17a2b8' }} />
+                <Users className="h-8 w-8" style={{ color: member.color || '#4a9f91' }} />
               </div>
             </div>
             <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
@@ -329,7 +329,7 @@ function TeamMemberCard({
                     className={cn(
                       "text-xs font-medium",
                       isActive 
-                        ? "text-[#17a2b8]" 
+                        ? "text-[#4a9f91]" 
                         : "text-slate-300"
                     )}
                   >
@@ -349,7 +349,7 @@ function TeamMemberCard({
                 <span 
                   key={day}
                   className="text-xs font-medium"
-                  style={{ color: member.color || '#17a2b8' }}
+                  style={{ color: member.color || '#4a9f91' }}
                 >
                   {dayLabel}
                 </span>
@@ -446,7 +446,7 @@ function TeamMemberDialog({
       crm: m.crm || "",
       consultationPrice: m.consultationPrice || "150.00",
       clinicPercentage: m.clinicPercentage || "30",
-      color: m.color || "#17a2b8",
+      color: m.color || "#4a9f91",
       isActive: m.isActive,
       workDays: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'],
       workHoursStart: m.workHoursStart || "08:00",
@@ -771,11 +771,11 @@ function TeamMemberDialog({
           <div className="p-6 pb-4 shrink-0 border-b border-slate-300">
             <DialogTitle className="flex items-center gap-2">
               {selectedProfessionalType === 'medico' ? (
-                <Stethoscope className="h-5 w-5 text-[#17a2b8]" />
+                <Stethoscope className="h-5 w-5 text-[#4a9f91]" />
               ) : selectedProfessionalType === 'recepcao' ? (
-                <Users className="h-5 w-5 text-[#17a2b8]" />
+                <Users className="h-5 w-5 text-[#4a9f91]" />
               ) : (
-                <Building2 className="h-5 w-5 text-[#17a2b8]" />
+                <Building2 className="h-5 w-5 text-[#4a9f91]" />
               )}
               {getDialogTitle()}
             </DialogTitle>
@@ -839,7 +839,7 @@ function TeamMemberDialog({
                         <Button
                           type="button"
                           onClick={capturePhoto}
-                          className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 px-4 text-sm"
+                          className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-9 px-4 text-sm"
                           data-testid="button-capture-photo"
                         >
                           <Check className="h-4 w-4 mr-1.5" />
@@ -933,7 +933,7 @@ function TeamMemberDialog({
                               >
                                 <Checkbox
                                   checked={formData.specialties.includes(spec)}
-                                  className="data-[state=checked]:bg-[#17a2b8] data-[state=checked]:border-[#17a2b8]"
+                                  className="data-[state=checked]:bg-[#4a9f91] data-[state=checked]:border-[#4a9f91]"
                                 />
                                 <span className="text-sm">{spec}</span>
                               </div>
@@ -946,12 +946,12 @@ function TeamMemberDialog({
                           {formData.specialties.map(spec => (
                             <span
                               key={spec}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#17a2b8]/10 text-[#17a2b8] rounded-full text-xs font-medium cursor-pointer hover:bg-[#17a2b8]/20 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#4a9f91]/10 text-[#4a9f91] rounded-full text-xs font-medium cursor-pointer hover:bg-[#4a9f91]/20 transition-colors"
                               onClick={() => handleEditDuration(spec)}
                               data-testid={`tag-specialty-${spec}`}
                             >
                               {spec}
-                              <span className="text-[#17a2b8]/70 ml-0.5">
+                              <span className="text-[#4a9f91]/70 ml-0.5">
                                 ({formData.specialtyDurations[spec] || 30} min)
                               </span>
                               <button
@@ -966,7 +966,7 @@ function TeamMemberDialog({
                                     )
                                   }));
                                 }}
-                                className="hover:bg-[#17a2b8]/30 rounded-full p-0.5 ml-1"
+                                className="hover:bg-[#4a9f91]/30 rounded-full p-0.5 ml-1"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -1025,7 +1025,7 @@ function TeamMemberDialog({
               {isMedico && (
                 <div className="border-t border-slate-300 pt-5">
                   <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-[#17a2b8]" />
+                    <TrendingUp className="h-4 w-4 text-[#4a9f91]" />
                     Configuração Financeira
                   </h3>
                   
@@ -1072,7 +1072,7 @@ function TeamMemberDialog({
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-r from-[#17a2b8]/10 to-[#17a2b8]/5 rounded-2xl p-4">
+                  <div className="bg-gradient-to-r from-[#4a9f91]/10 to-[#4a9f91]/5 rounded-2xl p-4">
                     <div className="text-xs text-slate-500 mb-2">Simulação por consulta:</div>
                     <div className="flex items-center justify-between">
                       <div>
@@ -1082,7 +1082,7 @@ function TeamMemberDialog({
                       <div className="h-8 w-px bg-slate-200" />
                       <div className="text-right">
                         <div className="text-xs text-slate-500">Clínica</div>
-                        <div className="text-xl font-bold text-[#17a2b8]">R$ {clinicRevenue.toFixed(2)}</div>
+                        <div className="text-xl font-bold text-[#4a9f91]">R$ {clinicRevenue.toFixed(2)}</div>
                       </div>
                     </div>
                   </div>
@@ -1091,7 +1091,7 @@ function TeamMemberDialog({
 
               <div className="border-t border-slate-300 pt-5">
                 <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#17a2b8]" />
+                  <Calendar className="h-4 w-4 text-[#4a9f91]" />
                   Disponibilidade
                 </h3>
 
@@ -1108,7 +1108,7 @@ function TeamMemberDialog({
                         className={cn(
                           "px-4 py-2 rounded-full text-sm font-medium transition-all",
                           formData.workDays.includes(day.value)
-                            ? "bg-[#17a2b8] text-white shadow-md"
+                            ? "bg-[#4a9f91] text-white shadow-md"
                             : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                         )}
                         data-testid={`toggle-day-${day.value}`}
@@ -1185,7 +1185,7 @@ function TeamMemberDialog({
                           data-testid={`preset-${preset.id}`}
                         >
                           <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-[#17a2b8]" />
+                            <Clock className="h-4 w-4 text-[#4a9f91]" />
                             <span className="text-sm font-medium text-slate-700">{preset.name}</span>
                           </div>
                           <button
@@ -1221,7 +1221,7 @@ function TeamMemberDialog({
 
               <div className="border-t border-slate-300 pt-5">
                 <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <UserCircle className="h-4 w-4 text-[#17a2b8]" />
+                  <UserCircle className="h-4 w-4 text-[#4a9f91]" />
                   Acesso ao Sistema
                 </h3>
 
@@ -1339,7 +1339,7 @@ function TeamMemberDialog({
                 };
                 onSave(data);
               }}
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
               disabled={
                 isPending || 
                 !formData.name || 
@@ -1358,7 +1358,7 @@ function TeamMemberDialog({
         <Dialog open={durationModalOpen} onOpenChange={setDurationModalOpen}>
           <DialogContent className="sm:max-w-[400px] rounded-3xl [&>button]:hidden">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-[#17a2b8]">
+              <DialogTitle className="flex items-center gap-2 text-[#4a9f91]">
                 <Clock className="h-5 w-5" />
                 Tempo de Atendimento
               </DialogTitle>
@@ -1405,7 +1405,7 @@ function TeamMemberDialog({
                     variant={tempDuration === time ? "default" : "outline"}
                     className={cn(
                       "rounded-full px-4 h-9",
-                      tempDuration === time && "bg-[#17a2b8] hover:bg-[#138496]"
+                      tempDuration === time && "bg-[#4a9f91] hover:bg-[#5cc4b3]"
                     )}
                     onClick={() => setTempDuration(time)}
                   >
@@ -1429,7 +1429,7 @@ function TeamMemberDialog({
               <Button 
                 type="button"
                 onClick={formData.specialties.includes(selectedSpecialtyForDuration) ? handleUpdateDuration : handleSaveDuration}
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
                 data-testid="button-save-duration"
               >
                 Salvar
@@ -1708,7 +1708,7 @@ function DoctorPauseDialog({
           <div className="flex items-center gap-3 mb-4 pb-4 border-b">
             <div 
               className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold overflow-hidden"
-              style={{ backgroundColor: member?.color || '#17a2b8' }}
+              style={{ backgroundColor: member?.color || '#4a9f91' }}
             >
               {member?.avatar ? (
                 <img src={member.avatar} alt={member?.name} className="w-full h-full object-cover" />
@@ -1724,7 +1724,7 @@ function DoctorPauseDialog({
               <Button
                 onClick={() => setShowForm(true)}
                 size="sm"
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                 data-testid="button-add-pause"
               >
                 <Plus className="h-4 w-4 mr-1" />
@@ -1817,7 +1817,7 @@ function DoctorPauseDialog({
                 <Button
                   onClick={handleCreate}
                   disabled={createMutation.isPending || checkingConflicts || pauseDates.length === 0}
-                  className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                   data-testid="button-save-pause"
                 >
                   {checkingConflicts ? 'Verificando conflitos...' : createMutation.isPending ? 'Salvando...' : `Salvar Pausa${pauseDates.length > 1 ? 's' : ''}`}
@@ -1900,7 +1900,7 @@ function DoctorPauseDialog({
                       {format(parse(apt.date, 'yyyy-MM-dd', new Date()), 'dd/MM/yyyy', { locale: ptBR })} às {apt.time}
                     </div>
                     {apt.specialty && (
-                      <div className="text-xs text-[#17a2b8] mt-1">{apt.specialty}</div>
+                      <div className="text-xs text-[#4a9f91] mt-1">{apt.specialty}</div>
                     )}
                   </div>
                 </div>
@@ -1946,7 +1946,7 @@ function DoctorPauseDialog({
             <Button
               onClick={handleConfirmConflictResolution}
               disabled={conflictingAppointments.length > 0}
-              className="flex-1 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
             >
               Confirmar
             </Button>
@@ -2199,7 +2199,7 @@ export default function EquipePage() {
           {/* Desktop Header */}
           <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Users className="h-6 w-6 text-[#17a2b8]" />
+              <Users className="h-6 w-6 text-[#4a9f91]" />
               Equipe
             </h1>
 
@@ -2229,7 +2229,7 @@ export default function EquipePage() {
               
               <Button
                 onClick={handleOpenNewProfessionalModal}
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-10 px-5"
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-10 px-5"
                 data-testid="button-add-member"
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -2242,12 +2242,12 @@ export default function EquipePage() {
           <div className="md:hidden p-3 space-y-3">
             <div className="flex items-center justify-between">
               <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#17a2b8]" />
+                <Users className="h-5 w-5 text-[#4a9f91]" />
                 Equipe
               </h1>
               <Button
                 onClick={handleOpenNewProfessionalModal}
-                className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-9 px-4 text-sm"
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-9 px-4 text-sm"
                 data-testid="button-add-member-mobile"
               >
                 <Plus className="h-4 w-4 mr-1" />
@@ -2299,8 +2299,8 @@ export default function EquipePage() {
             "p-3 md:p-6 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4",
             !statsExpanded && "hidden md:grid"
           )}>
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
                 <Users className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span className="text-[10px] md:text-xs font-medium">Total</span>
               </div>
@@ -2308,8 +2308,8 @@ export default function EquipePage() {
               <div className="text-[10px] md:text-xs text-slate-500">profissionais</div>
             </div>
             
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
                 <BadgeCheck className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span className="text-[10px] md:text-xs font-medium">Ativos</span>
               </div>
@@ -2317,8 +2317,8 @@ export default function EquipePage() {
               <div className="text-[10px] md:text-xs text-slate-500">em atendimento</div>
             </div>
             
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
                 <Stethoscope className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span className="text-[10px] md:text-xs font-medium">Especialidades</span>
               </div>
@@ -2328,8 +2328,8 @@ export default function EquipePage() {
               <div className="text-[10px] md:text-xs text-slate-500">diferentes</div>
             </div>
             
-            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#17a2b8]/20 bg-white">
-              <div className="flex items-center gap-1.5 md:gap-2 text-[#17a2b8] mb-0.5 md:mb-1">
+            <div className="rounded-xl md:rounded-2xl p-3 md:p-4 border border-[#4a9f91]/20 bg-white">
+              <div className="flex items-center gap-1.5 md:gap-2 text-[#4a9f91] mb-0.5 md:mb-1">
                 <TrendingUp className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span className="text-[10px] md:text-xs font-medium">Receita</span>
               </div>
@@ -2377,7 +2377,7 @@ export default function EquipePage() {
                 {!searchQuery && (
                   <Button
                     onClick={handleOpenNewProfessionalModal}
-                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full text-sm"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-sm"
                     data-testid="button-add-first-member"
                   >
                     <Plus className="h-4 w-4 mr-2" />
@@ -2411,7 +2411,7 @@ export default function EquipePage() {
         <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden">
           <div className="p-6 pb-4 border-b border-slate-300">
             <DialogTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-[#17a2b8]" />
+              <Users className="h-5 w-5 text-[#4a9f91]" />
               Selecionar Tipo de Profissional
             </DialogTitle>
             <p className="text-sm text-slate-500 mt-1">
@@ -2422,11 +2422,11 @@ export default function EquipePage() {
             <button
               type="button"
               onClick={() => handleSelectProfessionalType('medico')}
-              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-all flex items-center gap-4 text-left group"
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all flex items-center gap-4 text-left group"
               data-testid="select-type-medico"
             >
-              <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors">
-                <Stethoscope className="h-6 w-6 text-[#17a2b8]" />
+              <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center group-hover:bg-[#4a9f91]/20 transition-colors">
+                <Stethoscope className="h-6 w-6 text-[#4a9f91]" />
               </div>
               <div className="flex-1">
                 <div className="font-semibold text-slate-900">{ROLE_LABELS.medico}</div>
@@ -2437,11 +2437,11 @@ export default function EquipePage() {
             <button
               type="button"
               onClick={() => handleSelectProfessionalType('recepcao')}
-              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-all flex items-center gap-4 text-left group"
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all flex items-center gap-4 text-left group"
               data-testid="select-type-recepcao"
             >
-              <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors">
-                <Users className="h-6 w-6 text-[#17a2b8]" />
+              <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center group-hover:bg-[#4a9f91]/20 transition-colors">
+                <Users className="h-6 w-6 text-[#4a9f91]" />
               </div>
               <div className="flex-1">
                 <div className="font-semibold text-slate-900">{ROLE_LABELS.recepcao}</div>
@@ -2452,11 +2452,11 @@ export default function EquipePage() {
             <button
               type="button"
               onClick={() => handleSelectProfessionalType('gerente')}
-              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-all flex items-center gap-4 text-left group"
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all flex items-center gap-4 text-left group"
               data-testid="select-type-gerente"
             >
-              <div className="w-12 h-12 rounded-full bg-[#17a2b8]/10 flex items-center justify-center group-hover:bg-[#17a2b8]/20 transition-colors">
-                <Building2 className="h-6 w-6 text-[#17a2b8]" />
+              <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center group-hover:bg-[#4a9f91]/20 transition-colors">
+                <Building2 className="h-6 w-6 text-[#4a9f91]" />
               </div>
               <div className="flex-1">
                 <div className="font-semibold text-slate-900">{ROLE_LABELS.gerente}</div>

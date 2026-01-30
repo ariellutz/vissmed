@@ -276,7 +276,7 @@ function AppointmentCard({
         </div>
         
         {/* Coluna 5: Especialidade */}
-        <span className="text-[10px] font-medium text-[#17a2b8] truncate min-w-0 overflow-hidden">
+        <span className="text-[10px] font-medium text-[#4a9f91] truncate min-w-0 overflow-hidden">
           {appointment.specialty || '-'}
         </span>
         
@@ -510,16 +510,16 @@ function AppointmentCard({
                           className={cn(
                             "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
                             tempPaymentMethod === key 
-                              ? "border-[#17a2b8] bg-cyan-50 text-[#17a2b8]" 
+                              ? "border-[#4a9f91] bg-cyan-50 text-[#4a9f91]" 
                               : "border-slate-200 hover:border-slate-300"
                           )}
                         >
                           <div className={cn(
                             "w-4 h-4 rounded-full border-2 flex items-center justify-center",
-                            tempPaymentMethod === key ? "border-[#17a2b8]" : "border-slate-300"
+                            tempPaymentMethod === key ? "border-[#4a9f91]" : "border-slate-300"
                           )}>
                             {tempPaymentMethod === key && (
-                              <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                              <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
                             )}
                           </div>
                           <span className="font-medium">{config.label}</span>
@@ -550,7 +550,7 @@ function AppointmentCard({
                       });
                       setPaymentModalOpen(false);
                     }}
-                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
                     disabled={!tempPaymentAmount || parseFloat(parseCurrencyToNumber(tempPaymentAmount)) <= 0}
                   >
                     Confirmar
@@ -578,7 +578,7 @@ function AppointmentCard({
           ) : (
             <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
               <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
-              <Button onClick={handleSaveEdit} className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full">Salvar</Button>
+              <Button onClick={handleSaveEdit} className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full">Salvar</Button>
             </DialogFooter>
           )}
         </DialogContent>
@@ -647,10 +647,10 @@ function TimeSlot({
           ))}
           {!isPastTime && (
             <div 
-              className="w-full rounded-full hover:bg-[#17a2b8]/5 transition-colors flex items-center justify-center cursor-pointer border border-dashed border-slate-200 hover:border-[#17a2b8] py-2 mt-1"
+              className="w-full rounded-full hover:bg-[#4a9f91]/5 transition-colors flex items-center justify-center cursor-pointer border border-dashed border-slate-200 hover:border-[#4a9f91] py-2 mt-1"
               onClick={() => onQuickAdd(time)}
             >
-              <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#17a2b8]">
+              <Button variant="ghost" size="sm" className="text-slate-400 hover:text-[#4a9f91]">
                 <Plus className="h-4 w-4 mr-1" /> Agendar
               </Button>
             </div>
@@ -725,7 +725,7 @@ function MiniCalendar({
               onClick={() => onDateSelect(day)}
               className={cn(
                 "h-8 w-8 flex items-center justify-center rounded-full cursor-pointer transition-colors text-slate-600 relative",
-                isSelected && "bg-[#17a2b8] text-white hover:bg-[#138496] shadow-md",
+                isSelected && "bg-[#4a9f91] text-white hover:bg-[#5cc4b3] shadow-md",
                 !isSelected && isTodayDate && "ring-2 ring-cyan-300",
                 !isSelected && "hover:bg-slate-100"
               )}
@@ -733,7 +733,7 @@ function MiniCalendar({
             >
               {format(day, 'd')}
               {count > 0 && !isSelected && (
-                <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#17a2b8]" />
+                <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#4a9f91]" />
               )}
             </button>
           );
@@ -1257,7 +1257,7 @@ function NewAppointmentDialog({
                       {selectedDoctor?.avatar && (
                         <AvatarImage src={selectedDoctor.avatar} alt={formData.doctor} />
                       )}
-                      <AvatarFallback className="bg-[#17a2b8] text-white text-sm">
+                      <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
                         {formData.doctor.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -1268,7 +1268,7 @@ function NewAppointmentDialog({
                         variant="ghost"
                         size="sm"
                         onClick={() => setDoctorPickerOpen(true)}
-                        className="h-7 px-2 text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                        className="h-7 px-2 text-[#4a9f91] hover:bg-[#4a9f91]/10"
                       >
                         Trocar
                       </Button>
@@ -1319,15 +1319,15 @@ function NewAppointmentDialog({
                         className={cn(
                           "w-full p-3 text-left rounded-xl border-2 transition-colors flex items-center gap-3",
                           formData.doctor === doctor.name 
-                            ? "border-[#17a2b8] bg-[#17a2b8]/5" 
-                            : "border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5"
+                            ? "border-[#4a9f91] bg-[#4a9f91]/5" 
+                            : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5"
                         )}
                       >
                         <Avatar className="h-10 w-10">
                           {doctor.avatar && (
                             <AvatarImage src={doctor.avatar} alt={doctor.name} />
                           )}
-                          <AvatarFallback className="bg-[#17a2b8] text-white">
+                          <AvatarFallback className="bg-[#4a9f91] text-white">
                             {doctor.name.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -1336,7 +1336,7 @@ function NewAppointmentDialog({
                           <p className="text-xs text-slate-500">Consulta: {durationForSpec} min</p>
                         </div>
                         {formData.doctor === doctor.name && (
-                          <Check className="h-5 w-5 text-[#17a2b8]" />
+                          <Check className="h-5 w-5 text-[#4a9f91]" />
                         )}
                       </button>
                     );
@@ -1364,7 +1364,7 @@ function NewAppointmentDialog({
                     variant="ghost"
                     size="sm"
                     onClick={() => setHistoryModalOpen(true)}
-                    className="h-6 px-2 text-[#17a2b8] hover:text-[#138496] hover:bg-[#17a2b8]/10"
+                    className="h-6 px-2 text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
                     data-testid="button-view-history"
                   >
                     <History className="h-4 w-4 mr-1" />
@@ -1416,11 +1416,11 @@ function NewAppointmentDialog({
                           setClientSearchQuery(client.fullName);
                           setShowClientSuggestions(false);
                         }}
-                        className="w-full p-3 text-left hover:bg-[#17a2b8]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                        className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
                         data-testid={`client-suggestion-${client.id}`}
                       >
                         <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-[#17a2b8] text-white text-sm">
+                          <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
                             {client.fullName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -1434,7 +1434,7 @@ function NewAppointmentDialog({
                             })()}
                           </p>
                         </div>
-                        <Badge variant="secondary" className="shrink-0 border-0 text-[#17a2b8] bg-transparent">
+                        <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
                           Já é Cliente
                         </Badge>
                       </button>
@@ -1443,7 +1443,7 @@ function NewAppointmentDialog({
                 )}
               </div>
               {selectedClient && (
-                <p className="text-xs text-[#17a2b8]">
+                <p className="text-xs text-[#4a9f91]">
                   Paciente já cadastrado - dados preenchidos automaticamente
                 </p>
               )}
@@ -1453,7 +1453,7 @@ function NewAppointmentDialog({
               <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
                 <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
                   <DialogTitle className="flex items-center gap-2">
-                    <History className="h-5 w-5 text-[#17a2b8]" />
+                    <History className="h-5 w-5 text-[#4a9f91]" />
                     Histórico de Consultas
                   </DialogTitle>
                   <p className="text-sm text-slate-500 mt-1">
@@ -1591,12 +1591,12 @@ function NewAppointmentDialog({
                     setSlotPickerDate(format(targetDate, 'yyyy-MM-dd'));
                     setSlotPickerOpen(true);
                   }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors text-left"
+                  className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors text-left"
                   data-testid="button-open-slot-picker"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-[#17a2b8]/10">
-                      <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+                    <div className="p-2 rounded-lg bg-[#4a9f91]/10">
+                      <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
                     </div>
                     <div>
                       <p className="font-medium text-slate-800">
@@ -1616,7 +1616,7 @@ function NewAppointmentDialog({
               <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
                 <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
                   <DialogTitle className="flex items-center gap-2">
-                    <CalendarIcon className="h-5 w-5 text-[#17a2b8]" />
+                    <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
                     Selecionar Horário
                   </DialogTitle>
                   <p className="text-sm text-slate-500 mt-1">
@@ -1682,7 +1682,7 @@ function NewAppointmentDialog({
                   
                   {isLoadingAvailability ? (
                     <div className="flex items-center justify-center py-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#17a2b8]"></div>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4a9f91]"></div>
                     </div>
                   ) : availability.length === 0 ? (
                     <div className="text-center py-8">
@@ -1696,7 +1696,7 @@ function NewAppointmentDialog({
                             setSlotPickerOpen(false);
                             setWaitlistModalOpen(true);
                           }}
-                          className="mt-4 rounded-full border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                          className="mt-4 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
                         >
                           <Users className="h-4 w-4 mr-2" />
                           Entrar na Lista de Espera
@@ -1745,11 +1745,11 @@ function NewAppointmentDialog({
                                 setFormData({ ...formData, date: slotPickerDate, time: nextSlot.time });
                                 setSlotPickerOpen(false);
                               }}
-                              className="w-full p-3 rounded-xl border-2 border-[#17a2b8] bg-[#17a2b8]/10 hover:bg-[#17a2b8]/20 transition-all flex items-center justify-center gap-2 mb-3"
+                              className="w-full p-3 rounded-xl border-2 border-[#4a9f91] bg-[#4a9f91]/10 hover:bg-[#4a9f91]/20 transition-all flex items-center justify-center gap-2 mb-3"
                             >
-                              <PlayCircle className="h-5 w-5 text-[#17a2b8]" />
-                              <span className="font-semibold text-[#17a2b8]">{buttonLabel}</span>
-                              <span className="text-sm text-[#138496]">({nextSlot.time}Hrs)</span>
+                              <PlayCircle className="h-5 w-5 text-[#4a9f91]" />
+                              <span className="font-semibold text-[#4a9f91]">{buttonLabel}</span>
+                              <span className="text-sm text-[#5cc4b3]">({nextSlot.time}Hrs)</span>
                             </button>
                           );
                         })()}
@@ -1789,8 +1789,8 @@ function NewAppointmentDialog({
                                 className={cn(
                                   "p-2 rounded-lg border-2 text-sm font-medium transition-all",
                                   formData.date === slotPickerDate && formData.time === slot.time
-                                    ? "border-[#17a2b8] bg-[#17a2b8] text-white"
-                                    : "border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 text-slate-700"
+                                    ? "border-[#4a9f91] bg-[#4a9f91] text-white"
+                                    : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 text-slate-700"
                                 )}
                                 data-testid={`slot-${slot.time}`}
                               >
@@ -1810,7 +1810,7 @@ function NewAppointmentDialog({
                               setSlotPickerOpen(false);
                               setWaitlistModalOpen(true);
                             }}
-                            className="w-full text-slate-600 hover:text-[#17a2b8] hover:bg-[#17a2b8]/5"
+                            className="w-full text-slate-600 hover:text-[#4a9f91] hover:bg-[#4a9f91]/5"
                           >
                             <Users className="h-4 w-4 mr-2" />
                             Prefere outro horário? Entre na lista de espera
@@ -1837,7 +1837,7 @@ function NewAppointmentDialog({
               <DialogContent className="sm:max-w-[450px] max-h-[85vh] flex flex-col p-0">
                 <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
                   <DialogTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-[#17a2b8]" />
+                    <Users className="h-5 w-5 text-[#4a9f91]" />
                     Lista de Espera
                   </DialogTitle>
                   <p className="text-sm text-slate-500 mt-1">
@@ -1854,16 +1854,16 @@ function NewAppointmentDialog({
                         className={cn(
                           "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
                           !waitlistAcceptAnyDoctor 
-                            ? "border-[#17a2b8] bg-cyan-50" 
+                            ? "border-[#4a9f91] bg-cyan-50" 
                             : "border-slate-200 hover:border-slate-300"
                         )}
                       >
                         <div className={cn(
                           "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
-                          !waitlistAcceptAnyDoctor ? "border-[#17a2b8]" : "border-slate-300"
+                          !waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
                         )}>
                           {!waitlistAcceptAnyDoctor && (
-                            <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                            <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -1877,16 +1877,16 @@ function NewAppointmentDialog({
                         className={cn(
                           "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
                           waitlistAcceptAnyDoctor 
-                            ? "border-[#17a2b8] bg-cyan-50" 
+                            ? "border-[#4a9f91] bg-cyan-50" 
                             : "border-slate-200 hover:border-slate-300"
                         )}
                       >
                         <div className={cn(
                           "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
-                          waitlistAcceptAnyDoctor ? "border-[#17a2b8]" : "border-slate-300"
+                          waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
                         )}>
                           {waitlistAcceptAnyDoctor && (
-                            <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                            <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -1901,7 +1901,7 @@ function NewAppointmentDialog({
                     <Label className="flex items-center gap-2">
                       Nome do Paciente *
                       {waitlistSelectedClient && (
-                        <Badge variant="secondary" className="text-xs bg-transparent text-[#17a2b8] border-0">
+                        <Badge variant="secondary" className="text-xs bg-transparent text-[#4a9f91] border-0">
                           <Users className="h-3 w-3 mr-1" />
                           Cliente Cadastrado
                         </Badge>
@@ -1943,10 +1943,10 @@ function NewAppointmentDialog({
                                 setClientSearchQuery(client.fullName);
                                 setShowWaitlistClientSuggestions(false);
                               }}
-                              className="w-full p-3 text-left hover:bg-[#17a2b8]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                              className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
                             >
                               <Avatar className="h-8 w-8">
-                                <AvatarFallback className="bg-[#17a2b8] text-white text-sm">
+                                <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
                                   {client.fullName.charAt(0).toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
@@ -1956,7 +1956,7 @@ function NewAppointmentDialog({
                                   {client.phone && <span>{client.phone}</span>}
                                 </p>
                               </div>
-                              <Badge variant="secondary" className="shrink-0 border-0 text-[#17a2b8] bg-transparent">
+                              <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
                                 Já é Cliente
                               </Badge>
                             </button>
@@ -1965,7 +1965,7 @@ function NewAppointmentDialog({
                       )}
                     </div>
                     {waitlistSelectedClient && (
-                      <p className="text-xs text-[#17a2b8]">
+                      <p className="text-xs text-[#4a9f91]">
                         Telefone preenchido automaticamente do cadastro
                       </p>
                     )}
@@ -2014,8 +2014,8 @@ function NewAppointmentDialog({
                             "px-3 py-1.5 rounded-full text-sm font-medium transition-all border-2",
                             (day.key === 'todos' && waitlistPreferredWeekdays.includes('todos')) ||
                             (day.key !== 'todos' && waitlistPreferredWeekdays.includes(day.key))
-                              ? "border-[#17a2b8] bg-[#17a2b8] text-white"
-                              : "border-slate-200 text-slate-600 hover:border-[#17a2b8] hover:text-[#17a2b8]"
+                              ? "border-[#4a9f91] bg-[#4a9f91] text-white"
+                              : "border-slate-200 text-slate-600 hover:border-[#4a9f91] hover:text-[#4a9f91]"
                           )}
                         >
                           {day.label}
@@ -2112,7 +2112,7 @@ function NewAppointmentDialog({
                       });
                     }}
                     disabled={waitlistMutation.isPending}
-                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
                   >
                     {waitlistMutation.isPending ? 'Salvando...' : 'Adicionar à Lista'}
                   </Button>
@@ -2123,8 +2123,8 @@ function NewAppointmentDialog({
             <Dialog open={waitlistSuccessModalOpen} onOpenChange={setWaitlistSuccessModalOpen}>
               <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
                 <div className="p-8 text-center">
-                  <div className="w-16 h-16 rounded-full bg-[#17a2b8]/10 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle2 className="h-8 w-8 text-[#17a2b8]" />
+                  <div className="w-16 h-16 rounded-full bg-[#4a9f91]/10 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="h-8 w-8 text-[#4a9f91]" />
                   </div>
                   <h3 className="text-xl font-semibold text-slate-800 mb-2">Sucesso!</h3>
                   <p className="text-slate-600 mb-6">
@@ -2136,7 +2136,7 @@ function NewAppointmentDialog({
                       setWaitlistSuccessModalOpen(false);
                       onOpenChange(false);
                     }}
-                    className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                    className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                   >
                     Sair
                   </Button>
@@ -2241,7 +2241,7 @@ function NewAppointmentDialog({
                           });
                           setConvenioModalOpen(false);
                         }}
-                        className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#17a2b8] hover:bg-[#17a2b8]/5 transition-colors"
+                        className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
                       >
                         <span className="font-medium text-slate-800">{convenio.name}</span>
                         {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
@@ -2333,7 +2333,7 @@ function NewAppointmentDialog({
                       setTempReceivedAmount('');
                       setPaymentModalOpen(true);
                     }}
-                    className="rounded-full text-xs h-8 border-[#17a2b8] text-[#17a2b8] hover:bg-[#17a2b8]/10"
+                    className="rounded-full text-xs h-8 border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
                   >
                     <Wallet className="h-3 w-3 mr-1" />
                     Pagar Agora
@@ -2403,16 +2403,16 @@ function NewAppointmentDialog({
                           className={cn(
                             "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
                             tempPaymentMethod === key 
-                              ? "border-[#17a2b8] bg-cyan-50 text-[#17a2b8]" 
+                              ? "border-[#4a9f91] bg-cyan-50 text-[#4a9f91]" 
                               : "border-slate-200 hover:border-slate-300"
                           )}
                         >
                           <div className={cn(
                             "w-4 h-4 rounded-full border-2 flex items-center justify-center",
-                            tempPaymentMethod === key ? "border-[#17a2b8]" : "border-slate-300"
+                            tempPaymentMethod === key ? "border-[#4a9f91]" : "border-slate-300"
                           )}>
                             {tempPaymentMethod === key && (
-                              <div className="w-2 h-2 rounded-full bg-[#17a2b8]" />
+                              <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
                             )}
                           </div>
                           <span className="font-medium">{config.label}</span>
@@ -2440,7 +2440,7 @@ function NewAppointmentDialog({
                       });
                       setPaymentModalOpen(false);
                     }}
-                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
                   >
                     Confirmar
                   </Button>
@@ -2467,7 +2467,7 @@ function NewAppointmentDialog({
             </Button>
             <Button 
               type="submit" 
-              className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full w-full" 
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full" 
               disabled={createMutation.isPending} 
               data-testid="button-save-appointment"
             >
@@ -2486,7 +2486,7 @@ function NewAppointmentDialog({
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
-            className="bg-gradient-to-br from-[#17a2b8] to-[#138496] p-8 flex flex-col items-center justify-center"
+            className="bg-gradient-to-br from-[#4a9f91] to-[#5cc4b3] p-8 flex flex-col items-center justify-center"
           >
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
@@ -2499,7 +2499,7 @@ function NewAppointmentDialog({
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.5, delay: 0.5 }}
               >
-                <CheckCircle2 className="w-12 h-12 text-[#17a2b8]" />
+                <CheckCircle2 className="w-12 h-12 text-[#4a9f91]" />
               </motion.div>
             </motion.div>
             <motion.h3
@@ -2570,7 +2570,7 @@ function NewAppointmentDialog({
                     setAppointmentSuccessModalOpen(false);
                     setCreatedAppointmentInfo(null);
                   }}
-                  className="w-full bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-12 text-base font-medium"
+                  className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-12 text-base font-medium"
                 >
                   Fechar
                 </Button>
@@ -3277,7 +3277,7 @@ _Clínica Vissmed_`;
                           ) : null}
                           <AvatarFallback 
                             className="text-white font-bold text-xs"
-                            style={{ backgroundColor: doc.color || '#17a2b8' }}
+                            style={{ backgroundColor: doc.color || '#4a9f91' }}
                           >
                             {doc.name.split(' ').slice(0, 2).map(n => n[0]).join('')}
                           </AvatarFallback>
@@ -3299,7 +3299,7 @@ _Clínica Vissmed_`;
                       Fechar
                     </Button>
                     <Button 
-                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                      className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                       onClick={() => { setSelectedDoctors([]); setDoctorModalOpen(false); }}
                     >
                       Limpar Filtros
@@ -3354,7 +3354,7 @@ _Clínica Vissmed_`;
                       Fechar
                     </Button>
                     <Button 
-                      className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                      className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                       onClick={() => { setSelectedStatuses([]); setStatusFilterModalOpen(false); }}
                     >
                       Limpar Filtros
@@ -3678,7 +3678,7 @@ _Clínica Vissmed_`;
                        </div>
                        <Button 
                          onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
-                         className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full h-8 px-4 text-xs"
+                         className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-8 px-4 text-xs"
                          data-testid="button-new-appointment-mobile"
                        >
                          <Plus className="h-4 w-4 mr-1" />
@@ -3815,7 +3815,7 @@ _Clínica Vissmed_`;
                                            setQuickAddTime(hour);
                                            setNewDialogOpen(true);
                                          }}
-                                         className="absolute top-1 right-1 w-5 h-5 bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity z-10 shadow-sm"
+                                         className="absolute top-1 right-1 w-5 h-5 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity z-10 shadow-sm"
                                          data-testid={`button-quick-add-week-${format(day, 'yyyy-MM-dd')}-${hour}`}
                                        >
                                          <Plus className="h-3 w-3" />
@@ -4049,7 +4049,7 @@ _Clínica Vissmed_`;
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="w-6 h-6 bg-[#17a2b8] text-white rounded-full flex items-center justify-center text-xs font-bold">
+                            <span className="w-6 h-6 bg-[#4a9f91] text-white rounded-full flex items-center justify-center text-xs font-bold">
                               {index + 1}
                             </span>
                             <span className="font-semibold text-slate-800 truncate">{entry.patientName}</span>
@@ -4060,7 +4060,7 @@ _Clínica Vissmed_`;
                               <span>{entry.doctorName}</span>
                               {entry.specialty && <span className="text-slate-400">• {entry.specialty}</span>}
                               {entry.acceptAnyDoctor && (
-                                <span className="text-xs text-[#17a2b8]">Aceita outros</span>
+                                <span className="text-xs text-[#4a9f91]">Aceita outros</span>
                               )}
                             </div>
                             <div className="flex items-center gap-2">
@@ -4277,7 +4277,7 @@ _Clínica Vissmed_`;
                         });
                       }
                     }}
-                    className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                     disabled={scheduleFromWaitlistMutation.isPending}
                     data-testid="button-confirm-schedule-waitlist"
                   >
@@ -4483,7 +4483,7 @@ _Clínica Vissmed_`;
                       setWeekEditAppointment(null);
                     }
                   }}
-                  className="bg-[#17a2b8] hover:bg-[#138496] text-white rounded-full"
+                  className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                 >
                   Salvar
                 </Button>
