@@ -3765,7 +3765,7 @@ _Clínica Vissmed_`;
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
                          <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 shrink-0">
-                           <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1">
+                           <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 border-r border-slate-300">
                             <span>Hora</span>
                             <Clock className="h-3.5 w-3.5" />
                           </div>
