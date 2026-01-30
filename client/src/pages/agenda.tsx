@@ -3765,11 +3765,11 @@ _Clínica Vissmed_`;
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
                          <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 shrink-0">
-                           <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 border-r border-slate-300">
+                           <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1">
                             <span>Hora</span>
                             <Clock className="h-3.5 w-3.5" />
                           </div>
-                           {weekDays.map((day) => (
+                           {weekDays.map((day, index) => (
                              <div 
                                key={day.toISOString()} 
                                className={cn(
@@ -3801,7 +3801,7 @@ _Clínica Vissmed_`;
                              
                              return (
                                <div key={hour} className="grid grid-cols-8 min-h-[70px] relative" data-testid={`week-timeslot-${hour}`}>
-                                 <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-300" data-testid={`week-time-label-${hour}`}>
+                                 <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3" data-testid={`week-time-label-${hour}`}>
                                    {hour}
                                  </div>
                                  {weekDays.map((day) => {
