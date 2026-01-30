@@ -104,7 +104,7 @@ function CardDashboard() {
         </div>
       </div>
 
-      <footer className="mt-auto py-6 text-center text-white/70 text-sm">
+      <footer className="fixed bottom-0 left-0 right-0 py-4 text-center text-white/70 text-sm">
         Vissmed - Sistema de Gestão de Clínicas
       </footer>
     </div>
