@@ -5341,12 +5341,15 @@ export default function ProntuarioPage() {
         )}
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className={cn(
-            "flex flex-col p-0 overflow-hidden transition-all duration-300",
-            selectedAppointment?.status === 'in-progress' 
-              ? "w-screen h-screen max-w-none max-h-none rounded-none sm:max-w-none" 
-              : "sm:max-w-[700px] max-h-[90vh]"
-          )}>
+          <DialogContent 
+            className={cn(
+              "flex flex-col p-0 overflow-hidden transition-all duration-300",
+              selectedAppointment?.status === 'in-progress' 
+                ? "w-screen h-screen max-w-none max-h-none rounded-none sm:max-w-none" 
+                : "sm:max-w-[700px] max-h-[90vh]"
+            )}
+            hideCloseButton
+          >
             <AnimatePresence>
               {showFinishAnimation && (
                 <motion.div
@@ -5677,7 +5680,7 @@ export default function ProntuarioPage() {
                   )}
                   {(!selectedAppointment || (selectedAppointment.status !== 'checkin' && selectedAppointment.status !== 'in-progress')) && (
                     <Button
-                      onClick={() => setRecordModalOpen(false)}
+                      onClick={() => setDialogOpen(false)}
                       className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                       data-testid="btn-close-modal"
                     >
