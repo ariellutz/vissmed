@@ -710,7 +710,7 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Receita por Tipo de Atendimento */}
-          <div data-testid="card-receita-por-tipo" className="mt-8">
+          <div data-testid="card-receita-por-tipo" className="mt-[50px] mb-[50px]">
             <h2 className="text-lg font-bold text-slate-800 mb-4">Tipo de Atendimento</h2>
             {loadingAppointmentTypes ? (
               <div className="flex gap-8">
