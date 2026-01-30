@@ -991,14 +991,14 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 0.8 }}
                 data-testid="stat-total-appointments"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Total Agendamentos</span>
                     <div className="text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.appointments.total || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
-                  <Calendar className="h-5 w-5 text-pink-400" />
+                  <Calendar className="h-5 w-5 text-pink-400 mt-0.5" />
                 </div>
               </motion.div>
 
@@ -1009,14 +1009,14 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 0.9 }}
                 data-testid="stat-total-patients"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Total Pacientes</span>
                     <div className="text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.patients.total || 0} duration={1.5} delay={shouldAnimate ? 1.1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
-                  <Users className="h-5 w-5 text-[#4a9f91]" />
+                  <Users className="h-5 w-5 text-[#4a9f91] mt-0.5" />
                 </div>
               </motion.div>
 
