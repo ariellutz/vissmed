@@ -1152,15 +1152,15 @@ export default function Pacientes() {
                           Salvar
                         </Button>
                       </>
-                    ) : activeTab === "dados" ? (
+                    ) : (
                       <Button 
                         size="sm"
-                        onClick={() => setEditMode(true)}
-                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white h-8 px-4 text-xs border-0"
+                        onClick={() => { setActiveTab("dados"); setEditMode(true); }}
+                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white h-8 px-8 text-xs border-0"
                       >
                         Editar
                       </Button>
-                    ) : null}
+                    )}
                   </div>
                 </div>
               </div>
