@@ -337,8 +337,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
             </div>
           )}
           {/* Glass Header */}
-          <header className="fixed top-0 left-0 right-0 z-50 h-20 bg-[#4a9f91] border-b border-[#3d8a7d]">
-            <div className="h-full max-w-4xl mx-auto px-6 flex items-center justify-between">
+          <header className="fixed top-0 left-0 right-0 z-50 h-20 px-8 md:px-12 flex items-center justify-between bg-[#4a9f91] border-b border-[#3d8a7d]">
             {/* Logo Area */}
             <div className="flex items-center gap-4">
                 {location !== "/dashboard" && (
@@ -951,7 +950,6 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         </div>
                     </DialogContent>
                 </Dialog>
-            </div>
             </div>
           </header>
           {/* Main Content Area */}
