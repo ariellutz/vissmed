@@ -699,7 +699,7 @@ export default function DashboardPage() {
 
   return (
     <AdminLayout>
-      <div className="p-4 md:p-6 max-w-7xl mx-auto pt-[60px] pb-[60px]">
+      <div className="p-4 md:p-6 max-w-7xl mx-auto">
         {isLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 justify-items-center mb-6">
             {[...Array(4)].map((_, i) => (
@@ -1061,8 +1061,8 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
-      {/* Fixed Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/70 backdrop-blur-md py-3 px-6 z-50 border-t border-slate-200">
+      {/* Footer */}
+      <div className="bg-white/70 backdrop-blur-md py-3 px-6 border-t border-slate-200">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span className="text-xs text-[#4a9f91] font-medium">
             Vissmed - Painel de Gestão
