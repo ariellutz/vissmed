@@ -3184,14 +3184,6 @@ _Clínica Vissmed_`;
         
         <div className="hidden md:flex w-80 bg-white border-r border-border flex-col h-full overflow-hidden shrink-0">
            <div className="p-4 space-y-4 overflow-y-auto flex-1">
-              <Button 
-                onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
-                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white shadow-lg shadow-[#4a9f91]/30 rounded-full h-12 text-base font-semibold"
-                data-testid="button-new-appointment"
-              >
-                <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
-              </Button>
-
               <div className="grid grid-cols-3 gap-1.5 text-center">
                 <div className="bg-slate-50 rounded-xl p-2 border border-slate-100 min-w-0">
                   <div className="text-xl font-bold text-slate-800">{todayCount}</div>
@@ -3212,6 +3204,14 @@ _Clínica Vissmed_`;
                 onDateSelect={setDate}
                 appointmentCounts={appointmentCounts}
               />
+
+              <Button 
+                onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
+                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white shadow-lg shadow-[#4a9f91]/30 rounded-full h-12 text-base font-semibold"
+                data-testid="button-new-appointment"
+              >
+                <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
+              </Button>
 
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
