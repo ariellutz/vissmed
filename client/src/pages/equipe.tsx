@@ -224,37 +224,37 @@ function TeamMemberCard({
         </div>
         
         <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
-          <h3 className="font-medium text-sm text-slate-800">{member.name}</h3>
-          <span className="text-slate-400">•</span>
-          <span className="text-slate-700 text-xs">
+          <h3 className="font-semibold text-sm text-slate-900">{member.name}</h3>
+          <span className="text-slate-500">•</span>
+          <span className="text-slate-800 text-xs font-medium">
             {member.role === 'recepcao' ? 'Recepção' : 
              member.role === 'gerente' ? 'Gerente' : 
              member.specialties?.join(', ') || 'Médico'}
           </span>
           {member.role !== 'recepcao' && member.role !== 'gerente' && (
             <>
-              <span className="text-slate-400">•</span>
-              <span className="text-slate-700 text-xs">R$ {consultationPrice.toFixed(0)}</span>
-              <span className="text-slate-400">•</span>
-              <span className="text-[#4a9f91] text-xs font-medium">{clinicPercentage}%</span>
+              <span className="text-slate-500">•</span>
+              <span className="text-slate-800 text-xs font-medium">R$ {consultationPrice.toFixed(0)}</span>
+              <span className="text-slate-500">•</span>
+              <span className="text-[#4a9f91] text-xs font-semibold">{clinicPercentage}%</span>
             </>
           )}
           {member.workHoursStart && member.workHoursEnd && (
             <>
-              <span className="text-slate-400">•</span>
-              <span className="text-slate-700 text-xs">{member.workHoursStart} - {member.workHoursEnd}</span>
+              <span className="text-slate-500">•</span>
+              <span className="text-slate-800 text-xs font-medium">{member.workHoursStart} - {member.workHoursEnd}</span>
             </>
           )}
           {member.phone && (
             <>
-              <span className="text-slate-400">•</span>
-              <span className="text-slate-700 text-xs">{member.phone}</span>
+              <span className="text-slate-500">•</span>
+              <span className="text-slate-800 text-xs font-medium">{member.phone}</span>
             </>
           )}
           {!member.isActive && (
             <>
-              <span className="text-slate-400">•</span>
-              <span className="text-amber-600 text-xs">Inativo</span>
+              <span className="text-slate-500">•</span>
+              <span className="text-amber-600 text-xs font-medium">Inativo</span>
             </>
           )}
         </div>
