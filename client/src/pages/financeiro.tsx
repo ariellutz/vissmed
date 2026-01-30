@@ -497,7 +497,7 @@ export default function FinanceiroPage() {
           </div>
 
           {/* KPIs principais */}
-          <div className="flex flex-wrap items-center gap-6 mb-8 py-4 border-b border-slate-200">
+          <div className="flex flex-wrap items-center gap-6 mb-8 py-4 border-b border-slate-300">
             <div data-testid="card-receita-total">
               <span className="text-sm font-medium text-slate-600 block">Receita Total</span>
               {loadingSummary ? (
@@ -591,11 +591,11 @@ export default function FinanceiroPage() {
             ) : sortedDoctorRevenue.length === 0 ? (
               <p className="text-slate-600 py-6">Nenhum dado encontrado para o período selecionado</p>
             ) : (
-              <div className="border-t border-slate-200">
+              <div className="border-t border-slate-300">
                 {sortedDoctorRevenue.map((doctor, index) => (
                   <div 
                     key={`${doctor.doctorName}-${index}`} 
-                    className="flex items-center justify-between py-4 border-b border-slate-200"
+                    className="flex items-center justify-between py-4 border-b border-slate-300"
                     data-testid={`row-doctor-${index}`}
                   >
                     <div className="flex items-center gap-4">
@@ -652,11 +652,11 @@ export default function FinanceiroPage() {
               ) : convenioRevenue.length === 0 ? (
                 <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
               ) : (
-                <div className="border-t border-slate-200">
+                <div className="border-t border-slate-300">
                   {convenioRevenue.map((convenio, index) => (
                     <div 
                       key={convenio.convenioId || `particular-${index}`} 
-                      className="flex items-center justify-between py-3 border-b border-slate-200"
+                      className="flex items-center justify-between py-3 border-b border-slate-300"
                       data-testid={`row-convenio-${convenio.convenioId || 'particular'}`}
                     >
                       <div>
@@ -684,13 +684,13 @@ export default function FinanceiroPage() {
               ) : paymentTypeRevenue.length === 0 ? (
                 <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
               ) : (
-                <div className="border-t border-slate-200">
+                <div className="border-t border-slate-300">
                   {paymentTypeRevenue.map((payment) => {
                     const percentage = (payment.revenue / totalPaymentRevenue) * 100;
                     return (
                       <div 
                         key={payment.paymentType} 
-                        className="flex items-center justify-between py-3 border-b border-slate-200"
+                        className="flex items-center justify-between py-3 border-b border-slate-300"
                         data-testid={`row-payment-${payment.paymentType}`}
                       >
                         <div>
