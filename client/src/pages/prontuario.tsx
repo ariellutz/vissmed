@@ -5480,7 +5480,7 @@ export default function ProntuarioPage() {
                 <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-0">
                   <TabsTrigger
                     value="dados"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-400 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-dados"
                   >
                     <User className="h-4 w-4 mr-2 transition-all" />
@@ -5488,7 +5488,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                   <TabsTrigger
                     value="historico"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-400 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-historico"
                   >
                     <Clock className="h-4 w-4 mr-2 transition-all" />
@@ -5496,7 +5496,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                   <TabsTrigger
                     value="atendimento"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-400 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-atendimento"
                   >
                     <FileText className="h-4 w-4 mr-2 transition-all" />
@@ -5504,7 +5504,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                   <TabsTrigger
                     value="documentos"
-                    className="w-full justify-start px-3 py-2.5 text-sm border-b border-slate-400 rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
+                    className="w-full justify-start px-3 py-2.5 text-sm rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#4a9f91] data-[state=active]:font-semibold data-[state=active]:shadow-none text-slate-600 hover:text-[#4a9f91] [&[data-state=active]_svg]:h-5 [&[data-state=active]_svg]:w-5"
                     data-testid="tab-documentos"
                   >
                     <FolderOpen className="h-4 w-4 mr-2 transition-all" />
