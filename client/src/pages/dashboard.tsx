@@ -916,9 +916,7 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center gap-3">
-                    <div className="p-3 rounded-full bg-[#4a9f91]/20">
-                      <Calendar className="h-5 w-5 text-[#4a9f91]" />
-                    </div>
+                    <Calendar className="h-5 w-5 text-[#4a9f91]" />
                     <div>
                       <span className="text-slate-500 text-sm">Slots Agendados</span>
                       <div className="text-xl font-bold text-slate-800">
