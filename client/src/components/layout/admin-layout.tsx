@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
+import logoVissmed from "@/assets/images/logo-vissmed.png";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -350,9 +351,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                 )}
-                <span className="text-xl font-bold text-white">
-                  Vissmed
-                </span>
+                <img src={logoVissmed} alt="Vissmed" className="h-10" />
             </div>
 
             {/* Right Actions */}
