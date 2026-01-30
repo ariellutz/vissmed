@@ -5930,7 +5930,7 @@ export default function ProntuarioPage() {
             setSelectedBreakDoctor('');
           }
         }}>
-          <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col">
+          <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col [&>button]:hidden">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Coffee className="h-5 w-5 text-amber-500" />
