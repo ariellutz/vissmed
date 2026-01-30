@@ -129,16 +129,7 @@ function NavigationCard({ card, index, onClick }: NavigationCardProps) {
       transition={{ delay: index * 0.05, duration: 0.3 }}
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
-      className={`
-        aspect-square rounded-xl cursor-pointer
-        flex flex-col items-center justify-center gap-2
-        transition-all duration-200 hover:scale-105
-        ${
-          card.highlighted
-            ? "bg-[#5cc4b3]"
-            : "bg-[#3d8f82]"
-        }
-      `}
+      className="aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:scale-105 hover:bg-[#5cc4b3] bg-[#3d8f82]"
     >
       <div className="w-10 h-10 flex items-center justify-center">
         <Icon className="w-8 h-8 text-white stroke-[1.5]" />
