@@ -338,10 +338,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           )}
           {/* Glass Header */}
           <header className={cn(
-            "fixed top-0 left-0 right-0 h-16 z-50 px-6 md:px-10 flex items-center justify-between border-b",
+            "fixed top-0 left-0 right-0 h-14 z-50 px-6 md:px-8 flex items-center justify-between",
             transparentHeader 
-              ? "bg-[#3aad99] border-[#2d9d8a]" 
-              : "bg-white/95 backdrop-blur-sm border-gray-200 shadow-sm"
+              ? "bg-transparent" 
+              : "bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm"
           )}>
             {/* Logo Area */}
             <div className="flex items-center gap-4">
@@ -361,7 +361,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                     </Button>
                 )}
                 <span className={cn(
-                  "text-xl font-bold tracking-wide",
+                  "text-2xl font-bold",
                   transparentHeader ? "text-white" : "text-[#17a2b8]"
                 )}>
                   Vissmed
@@ -369,7 +369,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
                 {/* Notification Bell with Popover */}
                 <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                   <PopoverTrigger asChild>
@@ -457,23 +457,21 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                   </PopoverContent>
                 </Popover>
 
-                {(globalClinicName || transparentHeader) && (
-                  <span className={cn(
-                    "hidden md:block text-sm font-medium",
+                <span className={cn(
+                    "hidden md:block text-base font-medium",
                     transparentHeader ? "text-white" : "text-slate-700"
                   )}>
                     {globalClinicName || "Vissmed"}
                   </span>
-                )}
 
                 {/* Desktop User Menu - Modal */}
                 {!isMobile && (
                     <Dialog>
                         <DialogTrigger asChild>
-                            <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-transparent hover:ring-primary/20 transition-all">
+                            <Button variant="ghost" className="relative h-11 w-11 rounded-full p-0 overflow-hidden ring-2 ring-white/50 hover:ring-white transition-all">
                                 <Avatar className="h-full w-full">
                                     <AvatarImage src={userAvatar} className="object-cover" />
-                                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-white font-bold">
+                                    <AvatarFallback className="bg-gradient-to-br from-teal-400 to-teal-600 text-white font-bold">
                                         {user?.name?.charAt(0) || "A"}
                                     </AvatarFallback>
                                 </Avatar>
