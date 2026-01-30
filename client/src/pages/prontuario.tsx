@@ -4199,6 +4199,11 @@ export default function ProntuarioPage() {
   const [attendanceDuration, setAttendanceDuration] = useState<number>(0);
   const [saveButtonState, setSaveButtonState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [hasSavedProgress, setHasSavedProgress] = useState(false);
+  const [lastSavedFormData, setLastSavedFormData] = useState<AttendanceFormData>(initialAttendanceForm);
+  
+  const hasUnsavedChanges = useMemo(() => {
+    return JSON.stringify(attendanceFormData) !== JSON.stringify(lastSavedFormData);
+  }, [attendanceFormData, lastSavedFormData]);
   const [showFinishAnimation, setShowFinishAnimation] = useState(false);
   const [secondaryFilter, setSecondaryFilter] = useState<string>('all');
   const [revenueModalOpen, setRevenueModalOpen] = useState(false);
@@ -4372,7 +4377,7 @@ export default function ProntuarioPage() {
   useEffect(() => {
     if (existingRecord && dialogOpen) {
       setAttendanceId(existingRecord.id);
-      setAttendanceFormData({
+      const loadedFormData = {
         bloodPressure: existingRecord.bloodPressure || '',
         heartRate: existingRecord.heartRate?.toString() || '',
         temperature: existingRecord.temperature?.toString() || '',
@@ -4388,7 +4393,9 @@ export default function ProntuarioPage() {
         examRequests: existingRecord.examRequests || '',
         returnDate: existingRecord.returnDate || '',
         observations: existingRecord.observations || '',
-      });
+      };
+      setAttendanceFormData(loadedFormData);
+      setLastSavedFormData(loadedFormData);
     }
   }, [existingRecord, dialogOpen]);
 
@@ -4676,6 +4683,7 @@ export default function ProntuarioPage() {
     setSelectedAppointment(appointment);
     setActiveTab("atendimento");
     setAttendanceFormData(initialAttendanceForm);
+    setLastSavedFormData(initialAttendanceForm);
     setAttendanceId(null);
     setHasSavedProgress(false);
     setDialogOpen(true);
@@ -4730,6 +4738,7 @@ export default function ProntuarioPage() {
     const onSaveSuccess = () => {
       setSaveButtonState('saved');
       setHasSavedProgress(true);
+      setLastSavedFormData({ ...attendanceFormData });
       setTimeout(() => {
         setSaveButtonState('idle');
       }, 1500);
@@ -5637,12 +5646,14 @@ export default function ProntuarioPage() {
                   {selectedAppointment?.status === 'in-progress' && (
                     <>
                       <Button
-                        variant="outline"
+                        variant={hasUnsavedChanges && saveButtonState === 'idle' ? "default" : "outline"}
                         onClick={handleSaveProgress}
-                        disabled={saveButtonState !== 'idle'}
+                        disabled={saveButtonState !== 'idle' || !hasUnsavedChanges}
                         className={cn(
-                          "flex-1 rounded-full border-slate-400 relative overflow-hidden",
-                          saveButtonState === 'saved' ? "text-white border-emerald-500" : "text-slate-600 hover:bg-slate-50"
+                          "flex-1 rounded-full relative overflow-hidden",
+                          saveButtonState === 'saved' ? "text-white border-emerald-500" : 
+                          hasUnsavedChanges && saveButtonState === 'idle' ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white shadow-md" :
+                          "text-slate-400 border-slate-300 hover:bg-slate-50"
                         )}
                         data-testid="btn-save-progress"
                       >
