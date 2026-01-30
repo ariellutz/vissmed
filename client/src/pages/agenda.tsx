@@ -3764,7 +3764,7 @@ _Clínica Vissmed_`;
                    ) : (
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
-                         <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 shrink-0">
+                         <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 shrink-0" style={{ scrollbarGutter: 'stable' }}>
                            <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1">
                             <span>Hora</span>
                             <Clock className="h-3.5 w-3.5" />
@@ -3792,7 +3792,7 @@ _Clínica Vissmed_`;
                              </div>
                            ))}
                          </div>
-                         <div ref={weekViewRef} className="divide-y divide-slate-300 overflow-y-auto flex-1">
+                         <div ref={weekViewRef} className="divide-y divide-slate-300 overflow-y-auto flex-1" style={{ scrollbarGutter: 'stable' }}>
                            {hours.map((hour) => {
                              const now = new Date();
                              const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
