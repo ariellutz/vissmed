@@ -5411,10 +5411,9 @@ export default function ProntuarioPage() {
             </AnimatePresence>
             <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-[#3d8a7e] shrink-0 bg-[#4a9f91]">
               <DialogTitle>
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-white">{selectedAppointment?.patientName}</span>
-                  </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-white">{selectedAppointment?.patientName}</span>
+                  <span className="text-white/50">|</span>
                   <div className="flex items-center gap-2 text-xs font-normal text-white/80">
                     {selectedClient?.birthDate && (
                       <>
