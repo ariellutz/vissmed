@@ -5517,7 +5517,7 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('vitais')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-400",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'vitais' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
@@ -5530,7 +5530,7 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('anamnese')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-400",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'anamnese' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
@@ -5543,7 +5543,7 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('diagnostico')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-400",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'diagnostico' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
@@ -5556,7 +5556,7 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('prescricoes')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-400",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'prescricoes' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
@@ -5569,7 +5569,7 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('retorno')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-400",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'retorno' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
@@ -5582,7 +5582,7 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('atestado')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-400",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'atestado' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
