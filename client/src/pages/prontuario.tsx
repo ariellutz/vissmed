@@ -3585,7 +3585,7 @@ function AttendanceTab({
               <div className="space-y-3">
                 <Label className="text-sm font-medium">Gravação de Áudio</Label>
                 
-                <div className="border rounded-xl p-4 bg-slate-50">
+                <div className="rounded-xl p-4 bg-slate-50">
                   {!isRecording && !audioUrl && (
                     <Button
                       onClick={startRecording}
