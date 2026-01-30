@@ -258,12 +258,7 @@ function HorizontalBarChart({ data, animate = true }: HorizontalBarChartProps) {
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div 
-                className="p-1.5 rounded-lg"
-                style={{ backgroundColor: `${item.color}20` }}
-              >
-                <div style={{ color: item.color }}>{item.icon}</div>
-              </div>
+              <div style={{ color: item.color }}>{item.icon}</div>
               <span className="text-sm text-slate-600 font-medium">{item.label}</span>
             </div>
             <span className="text-lg font-bold text-slate-800">
