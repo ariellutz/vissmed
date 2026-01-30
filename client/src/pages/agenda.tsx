@@ -3424,9 +3424,9 @@ _Clínica Vissmed_`;
                            </Button>
                            <Button 
                              variant="outline" 
-                             size="sm" 
+                             size="icon" 
                              className={cn(
-                               "h-8 w-16 rounded-full text-xs shrink-0 transition-all",
+                               "h-8 w-8 rounded-full shrink-0 transition-all",
                                showCurrentTimeLine 
                                  ? "border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200 ring-offset-1" 
                                  : "border-slate-200"
@@ -3443,7 +3443,10 @@ _Clínica Vissmed_`;
                              }}
                              data-testid="button-now"
                            >
-                               Agora
+                               <div className="flex items-center">
+                                 <div className="w-2 h-2 rounded-full bg-red-500" />
+                                 <div className="w-3 h-0.5 bg-red-500" />
+                               </div>
                            </Button>
                            {user?.role !== 'doctor' && (
                            <Button 
@@ -3593,9 +3596,9 @@ _Clínica Vissmed_`;
                            </Button>
                            <Button 
                              variant="outline" 
-                             size="sm" 
+                             size="icon" 
                              className={cn(
-                               "h-8 px-3 rounded-full text-xs transition-all",
+                               "h-8 w-8 rounded-full transition-all",
                                showCurrentTimeLine 
                                  ? "border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200 ring-offset-1" 
                                  : "border-slate-200"
@@ -3612,7 +3615,10 @@ _Clínica Vissmed_`;
                              }}
                              data-testid="button-now-mobile"
                            >
-                               Agora
+                               <div className="flex items-center">
+                                 <div className="w-2 h-2 rounded-full bg-red-500" />
+                                 <div className="w-3 h-0.5 bg-red-500" />
+                               </div>
                            </Button>
                            {user?.role !== 'doctor' && (
                            <Button 
