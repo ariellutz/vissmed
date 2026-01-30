@@ -698,7 +698,7 @@ export default function DashboardPage() {
 
   return (
     <AdminLayout>
-      <div className="p-4 md:p-6 max-w-7xl mx-auto">
+      <div className="p-4 md:p-6 max-w-7xl mx-auto pb-20">
         {isLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 justify-items-center mb-6">
             {[...Array(4)].map((_, i) => (
