@@ -765,7 +765,7 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
           <motion.div
-            className="rounded-2xl border border-slate-200 p-5"
+            className="rounded-2xl border border-slate-300 p-5"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
@@ -787,7 +787,7 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-200 p-5"
+            className="rounded-2xl border border-slate-300 p-5"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
@@ -831,7 +831,7 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-200 p-5"
+            className="rounded-2xl border border-slate-300 p-5"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
