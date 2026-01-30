@@ -1170,7 +1170,7 @@ function NewAppointmentDialog({
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+      <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0 [&>button]:hidden">
         <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0 bg-[#4a9f91] rounded-t-lg">
           <DialogTitle className="text-white">Novo Agendamento</DialogTitle>
         </DialogHeader>
