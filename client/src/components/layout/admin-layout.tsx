@@ -351,7 +351,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                 )}
-                <img src={logoVissmed} alt="Vissmed" className="h-10" />
+                <img src={logoVissmed} alt="Vissmed" className="h-8" />
             </div>
 
             {/* Right Actions */}
