@@ -677,7 +677,7 @@ export default function Pacientes() {
                             )}
                           </div>
                           
-                          <div className="flex items-center gap-3 text-xs text-slate-400">
+                          <div className="flex items-center gap-3 text-xs text-slate-500">
                             {client.phone && (
                               <span className="flex items-center gap-1">
                                 <Phone className="h-2.5 w-2.5" />
