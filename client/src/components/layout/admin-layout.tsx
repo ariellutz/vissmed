@@ -359,7 +359,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                 {/* Notification Bell with Popover */}
                 <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" className="rounded-full relative hover:bg-white/20 text-white h-12 w-12 p-0 [&_svg]:!h-9 [&_svg]:!w-9">
+                    <Button variant="ghost" className="rounded-full relative hover:bg-white/20 text-white h-10 w-10 p-0 [&_svg]:!h-6 [&_svg]:!w-6">
                         <Bell />
                         {notifications.length > 0 && (
                           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse px-1">

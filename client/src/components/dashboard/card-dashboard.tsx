@@ -76,10 +76,7 @@ function CardDashboard() {
 
   return (
     <div className="min-h-screen bg-[#4a9f91] flex flex-col items-center pt-8 px-8">
-      <h1 className="text-white text-2xl font-normal mb-6">
-        Acessos
-      </h1>
-
+      <h1 className="text-white text-2xl font-normal mb-6">...</h1>
       <div className="w-full max-w-3xl space-y-3">
         <div className="grid grid-cols-4 gap-3">
           {row1Cards.map((card, index) => (
@@ -103,7 +100,6 @@ function CardDashboard() {
           ))}
         </div>
       </div>
-
       <footer className="fixed bottom-0 left-0 right-0 py-4 text-center text-white/70 text-sm">
         Vissmed - Sistema de Gestão de Clínicas
       </footer>
