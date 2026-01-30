@@ -1068,6 +1068,14 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+      {/* Fixed Footer */}
+      <div className="shrink-0 bg-white py-3 px-6 border-t border-slate-200">
+        <div className="flex items-center justify-center">
+          <span className="text-xs text-slate-500">
+            Vissmed - Painel de Gestão
+          </span>
+        </div>
+      </div>
     </AdminLayout>
   );
 }
