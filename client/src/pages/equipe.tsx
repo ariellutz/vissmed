@@ -205,7 +205,7 @@ function TeamMemberCard({
       exit={{ opacity: 0 }}
       whileHover={{ x: 4 }}
       className={cn(
-        "flex items-center justify-between p-4 cursor-pointer transition-all hover:bg-slate-50 border-b border-slate-400",
+        "flex items-center justify-between p-4 cursor-pointer transition-all hover:bg-slate-50 border-b border-slate-200",
         !member.isActive && "opacity-50"
       )}
       onClick={onEdit}
@@ -682,7 +682,7 @@ function TeamMemberDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] rounded-3xl p-0 flex flex-col max-h-[90vh] [&>button]:hidden">
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-          <div className="p-6 pb-4 shrink-0 border-b border-slate-400">
+          <div className="p-6 pb-4 shrink-0 border-b border-slate-200">
             <DialogTitle className="flex items-center gap-2">
               {selectedProfessionalType === 'medico' ? (
                 <Stethoscope className="h-5 w-5 text-[#4a9f91]" />
@@ -698,7 +698,7 @@ function TeamMemberDialog({
           <div className="flex-1 overflow-y-auto px-6 py-4">
             <div className="space-y-5">
               {/* Photo Upload Section */}
-              <div className="border-b border-slate-400 pb-5">
+              <div className="border-b border-slate-200 pb-5">
                 <Label className="text-slate-700 text-sm font-medium mb-3 block">
                   Foto de Perfil
                 </Label>
@@ -715,7 +715,7 @@ function TeamMemberDialog({
                 <div className="flex items-center gap-4">
                   {/* Avatar Preview or Camera */}
                   <div className="flex items-center gap-2">
-                    <div className="w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center">
+                    <div className="w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center">
                       {showCamera ? (
                         <video
                           ref={videoRef}
@@ -937,7 +937,7 @@ function TeamMemberDialog({
               </div>
 
               {isMedico && (
-                <div className="border-t border-slate-400 pt-5">
+                <div className="border-t border-slate-200 pt-5">
                   <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
                     <TrendingUp className="h-4 w-4 text-[#4a9f91]" />
                     Configuração Financeira
@@ -1003,7 +1003,7 @@ function TeamMemberDialog({
                 </div>
               )}
 
-              <div className="border-t border-slate-400 pt-5">
+              <div className="border-t border-slate-200 pt-5">
                 <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-[#4a9f91]" />
                   Disponibilidade
@@ -1133,7 +1133,7 @@ function TeamMemberDialog({
                 />
               </div>
 
-              <div className="border-t border-slate-400 pt-5">
+              <div className="border-t border-slate-200 pt-5">
                 <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
                   <UserCircle className="h-4 w-4 text-[#4a9f91]" />
                   Acesso ao Sistema
@@ -1220,7 +1220,7 @@ function TeamMemberDialog({
             </div>
           </div>
 
-          <div className="p-4 border-t border-slate-400 shrink-0 grid grid-cols-2 gap-3">
+          <div className="p-4 border-t border-slate-200 shrink-0 grid grid-cols-2 gap-3">
             <DialogClose asChild>
               <Button type="button" variant="outline" className="rounded-full w-full">
                 Cancelar
@@ -2109,7 +2109,7 @@ export default function EquipePage() {
   return (
     <AdminLayout>
       <div className="flex flex-col h-[calc(100dvh-5rem)] bg-slate-50/50 overflow-hidden">
-        <div className="border-b border-slate-400 bg-white sticky top-0 z-20">
+        <div className="border-b border-slate-200 bg-white sticky top-0 z-20">
           {/* Desktop Header */}
           <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
             <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
@@ -2195,7 +2195,7 @@ export default function EquipePage() {
         </div>
 
         {/* Stats Section - Desktop always visible, Mobile collapsible */}
-        <div className="border-b border-slate-400 bg-white">
+        <div className="border-b border-slate-200 bg-white">
           {/* Mobile: Collapsible header */}
           <button 
             className="md:hidden flex items-center justify-between w-full px-3 py-2 text-left"
@@ -2300,7 +2300,7 @@ export default function EquipePage() {
       {/* Type Selection Modal */}
       <Dialog open={typeSelectionOpen} onOpenChange={setTypeSelectionOpen}>
         <DialogContent className="sm:max-w-[500px] rounded-3xl p-0 [&>button]:hidden">
-          <div className="p-6 pb-4 border-b border-slate-400">
+          <div className="p-6 pb-4 border-b border-slate-200">
             <DialogTitle className="flex items-center gap-2">
               <Users className="h-5 w-5 text-[#4a9f91]" />
               Selecionar Tipo de Profissional
@@ -2355,7 +2355,7 @@ export default function EquipePage() {
               </div>
             </button>
           </div>
-          <div className="p-4 border-t border-slate-400">
+          <div className="p-4 border-t border-slate-200">
             <DialogClose asChild>
               <Button variant="outline" className="rounded-full w-full">
                 Cancelar
