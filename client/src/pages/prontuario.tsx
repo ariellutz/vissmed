@@ -5508,79 +5508,79 @@ export default function ProntuarioPage() {
                     <button
                       onClick={() => setProntuarioSubMenu('vitais')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'vitais' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-vitais"
                     >
-                      <Activity className="h-3.5 w-3.5" />
+                      <Activity className="h-4 w-4" />
                       Sinais Vitais
                     </button>
                     <button
                       onClick={() => setProntuarioSubMenu('anamnese')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'anamnese' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-anamnese"
                     >
-                      <Stethoscope className="h-3.5 w-3.5" />
+                      <Stethoscope className="h-4 w-4" />
                       Anamnese
                     </button>
                     <button
                       onClick={() => setProntuarioSubMenu('diagnostico')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'diagnostico' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-diagnostico"
                     >
-                      <ClipboardList className="h-3.5 w-3.5" />
+                      <ClipboardList className="h-4 w-4" />
                       Diagnóstico
                     </button>
                     <button
                       onClick={() => setProntuarioSubMenu('prescricoes')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'prescricoes' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-prescricoes"
                     >
-                      <Pill className="h-3.5 w-3.5" />
+                      <Pill className="h-4 w-4" />
                       Prescrições
                     </button>
                     <button
                       onClick={() => setProntuarioSubMenu('retorno')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all border-b border-slate-200",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all border-b border-slate-200",
                         prontuarioSubMenu === 'retorno' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-retorno"
                     >
-                      <CalendarIcon className="h-3.5 w-3.5" />
+                      <CalendarIcon className="h-4 w-4" />
                       Retorno
                     </button>
                     <button
                       onClick={() => setProntuarioSubMenu('atestado')}
                       className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-xs transition-all",
+                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
                         prontuarioSubMenu === 'atestado' 
                           ? "text-[#4a9f91] font-semibold" 
                           : "text-slate-600 hover:text-[#4a9f91]"
                       )}
                       data-testid="submenu-atestado"
                     >
-                      <FileText className="h-3.5 w-3.5" />
+                      <FileText className="h-4 w-4" />
                       Atestado
                     </button>
                   </div>
