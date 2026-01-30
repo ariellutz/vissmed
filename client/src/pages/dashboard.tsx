@@ -914,7 +914,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="flex items-center justify-between p-4">
                   <div className="flex items-center gap-3">
                     <Calendar className="h-5 w-5 text-[#4a9f91]" />
                     <div>
