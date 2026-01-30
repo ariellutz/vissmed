@@ -103,6 +103,10 @@ function CardDashboard() {
           ))}
         </div>
       </div>
+
+      <footer className="mt-auto py-6 text-center text-white/70 text-sm">
+        Vissmed - Sistema de Gestão de Clínicas
+      </footer>
     </div>
   );
 }
