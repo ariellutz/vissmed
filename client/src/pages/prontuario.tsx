@@ -5406,13 +5406,13 @@ export default function ProntuarioPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-slate-300 shrink-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-[#3d8a7e] shrink-0 bg-[#4a9f91]">
               <DialogTitle>
                 <div className="flex flex-col gap-1">
                   <div className="flex items-baseline gap-2">
-                    <span>{selectedAppointment?.patientName}</span>
+                    <span className="text-white">{selectedAppointment?.patientName}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-normal text-slate-500">
+                  <div className="flex items-center gap-2 text-xs font-normal text-white/80">
                     {selectedClient?.birthDate && (
                       <>
                         <span className="flex items-center gap-1">
@@ -5428,13 +5428,13 @@ export default function ProntuarioPage() {
                             return `${age} anos`;
                           })()}
                         </span>
-                        <span className="text-slate-300">|</span>
+                        <span className="text-white/50">|</span>
                       </>
                     )}
                     <span className="text-xs font-medium">
                       {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                     </span>
-                    <span className="text-slate-300">|</span>
+                    <span className="text-white/50">|</span>
                     {(() => {
                       const clientAppointments = appointments.filter(
                         apt => apt.clientId === selectedAppointment?.clientId && 
@@ -5456,7 +5456,7 @@ export default function ProntuarioPage() {
                     })()}
                     {selectedAppointment?.specialty && (
                       <>
-                        <span className="text-slate-300">|</span>
+                        <span className="text-white/50">|</span>
                         <span className="font-medium">{selectedAppointment.specialty}</span>
                       </>
                     )}
