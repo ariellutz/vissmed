@@ -392,7 +392,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       <div className="flex flex-col h-full min-h-0">
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="space-y-6 px-6 pt-4 pb-4">
-          <div className="pb-4 border-b">
+          <div className="pb-4 border-b border-slate-400">
             <h3 className="text-lg font-bold text-slate-800">{client.fullName}</h3>
             {age && <p className="text-sm text-slate-500">{age} anos</p>}
             {client.status && (
@@ -460,7 +460,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t">
+          <div className="space-y-3 pt-4 border-t border-slate-400">
             <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
               <Heart className="h-4 w-4" />
               Informações Médicas
@@ -490,7 +490,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
           </div>
 
           {(client.emergencyContactName || client.emergencyContactPhone) && (
-            <div className="space-y-3 pt-4 border-t">
+            <div className="space-y-3 pt-4 border-t border-slate-400">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <AlertCircle className="h-4 w-4" />
                 Contato de Emergência
@@ -503,7 +503,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
           )}
 
           {(client.convenioId || client.convenioNumber || client.preferredDoctorId) && (
-            <div className="space-y-3 pt-4 border-t">
+            <div className="space-y-3 pt-4 border-t border-slate-400">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <FileText className="h-4 w-4" />
                 Convênio e Preferências
@@ -530,7 +530,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
         </div>
       </div>
       
-      <div className="shrink-0 bg-white py-3 px-6 border-t">
+      <div className="shrink-0 bg-white py-3 px-6 border-t border-slate-400">
         <div className="flex items-center justify-between">
           <span className="text-xs text-slate-400">
             {client.updatedAt ? (
@@ -552,7 +552,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       </div>
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
-          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-400 shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <User className="h-5 w-5 text-[#4a9f91]" />
               Editar Dados do Paciente
@@ -697,7 +697,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 </div>
               </div>
               
-              <div className="pt-4 border-t">
+              <div className="pt-4 border-t border-slate-400">
                 <h4 className="text-sm font-semibold text-slate-700 mb-3">Endereço</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2 col-span-2">
@@ -739,7 +739,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 </div>
               </div>
               
-              <div className="pt-4 border-t">
+              <div className="pt-4 border-t border-slate-400">
                 <h4 className="text-sm font-semibold text-slate-700 mb-3">Informações Médicas</h4>
                 <div className="grid grid-cols-1 gap-4">
                   <div className="space-y-2">
@@ -772,7 +772,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 </div>
               </div>
               
-              <div className="pt-4 border-t">
+              <div className="pt-4 border-t border-slate-400">
                 <h4 className="text-sm font-semibold text-slate-700 mb-3">Contato de Emergência</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -810,7 +810,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 </div>
               </div>
               
-              <div className="pt-4 border-t">
+              <div className="pt-4 border-t border-slate-400">
                 <h4 className="text-sm font-semibold text-slate-700 mb-3">Convênio e Preferências</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -863,7 +863,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
               </div>
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t shrink-0 grid grid-cols-2 gap-3">
+          <DialogFooter className="px-6 py-4 border-t border-slate-400 shrink-0 grid grid-cols-2 gap-3">
             <Button
               variant="outline"
               onClick={() => setEditModalOpen(false)}
