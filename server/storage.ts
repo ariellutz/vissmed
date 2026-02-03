@@ -1044,44 +1044,38 @@ export class DatabaseStorage implements IStorage {
     const now = new Date();
     const currentMonthYear = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     
-    let result = await db
+    // Calculate credits based on actual recordings this month
+    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const monthEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    
+    const monthRecordings = await db
       .select()
-      .from(recordingCredits)
-      .where(eq(recordingCredits.monthYear, currentMonthYear));
+      .from(consultationRecordings)
+      .where(
+        and(
+          gte(consultationRecordings.createdAt, new Date(monthStart)),
+          lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
+        )
+      );
     
-    if (result.length === 0) {
-      // Create new credits for current month
-      const newCredits = await db
-        .insert(recordingCredits)
-        .values({ credits: 250, monthYear: currentMonthYear })
-        .returning();
-      return newCredits[0];
-    }
+    const maxCredits = 250;
+    const usedCredits = monthRecordings.length;
+    const remainingCredits = Math.max(0, maxCredits - usedCredits);
     
-    return result[0];
+    return {
+      id: 1,
+      credits: remainingCredits,
+      monthYear: currentMonthYear,
+      createdAt: now,
+      updatedAt: now
+    };
   }
 
   async useRecordingCredit(): Promise<RecordingCredits | undefined> {
-    const now = new Date();
-    const currentMonthYear = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    
-    // Ensure credits row exists for current month
-    await this.getRecordingCredits();
-    
-    // Atomic decrement: only update if credits > 0
-    const result = await db
-      .update(recordingCredits)
-      .set({ 
-        credits: sql`${recordingCredits.credits} - 1`,
-        updatedAt: new Date()
-      })
-      .where(and(
-        eq(recordingCredits.monthYear, currentMonthYear),
-        sql`${recordingCredits.credits} > 0`
-      ))
-      .returning();
-    
-    return result[0];
+    // Credits are now calculated based on actual recordings count
+    // This method just returns the current credits after a recording is created
+    return await this.getRecordingCredits();
   }
 
   // Financial methods
@@ -1452,14 +1446,22 @@ export class DatabaseStorage implements IStorage {
     const totalBreaks = monthBreaks.length;
     const activeBreaks = monthBreaks.filter(b => b.isActive === true).length;
 
-    const allRecordings = await db.select().from(consultationRecordings);
-    const totalRecordings = allRecordings.length;
+    // Count recordings for current month
+    const monthRecordings = await db
+      .select()
+      .from(consultationRecordings)
+      .where(
+        and(
+          gte(consultationRecordings.createdAt, new Date(monthStart)),
+          lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
+        )
+      );
+    const totalRecordings = monthRecordings.length;
 
-    // Get current month's recording credits correctly
-    const currentCredits = await this.getRecordingCredits();
+    // Calculate credits based on actual recordings this month
     const maxCredits = 250; // Fixed monthly limit
-    const credits = currentCredits?.credits ?? 250; // Remaining credits
-    const usedCredits = maxCredits - credits;
+    const usedCredits = totalRecordings;
+    const credits = Math.max(0, maxCredits - usedCredits); // Remaining credits
     const usageRate = (usedCredits / maxCredits) * 100;
 
     const doctorConditions = [eq(teamMembers.isActive, true)];
