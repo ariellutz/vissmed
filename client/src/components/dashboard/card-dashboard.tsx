@@ -7,8 +7,11 @@ import {
   MonitorCheck,
   UserCheck,
   Shield,
+  Lock,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 
 const navigationCards = [
   {
@@ -56,10 +59,27 @@ const navigationCards = [
   },
 ];
 
+const rolePermissions: Record<string, string[]> = {
+  doctor: ["prontuario", "pacientes"],
+  recepcao: ["agenda", "pacientes", "equipe"],
+  gerente: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
+  admin: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
+  master: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
+  user: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
+};
+
 function CardDashboard() {
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  
+  const userRole = user?.role || "user";
+  const allowedMenus = rolePermissions[userRole] || [];
 
-  const handleCardClick = (path: string) => {
+  const handleCardClick = (cardId: string, path: string) => {
+    if (!allowedMenus.includes(cardId)) {
+      toast.error("Você não tem permissão para acessar este módulo");
+      return;
+    }
     setLocation(path);
   };
 
@@ -76,7 +96,8 @@ function CardDashboard() {
               key={card.id}
               card={card}
               index={index}
-              onClick={() => handleCardClick(card.path)}
+              onClick={() => handleCardClick(card.id, card.path)}
+              isLocked={!allowedMenus.includes(card.id)}
             />
           ))}
         </div>
@@ -87,7 +108,8 @@ function CardDashboard() {
               key={card.id}
               card={card}
               index={index + 4}
-              onClick={() => handleCardClick(card.path)}
+              onClick={() => handleCardClick(card.id, card.path)}
+              isLocked={!allowedMenus.includes(card.id)}
             />
           ))}
         </div>
@@ -112,9 +134,10 @@ interface NavigationCardProps {
   };
   index: number;
   onClick: () => void;
+  isLocked?: boolean;
 }
 
-function NavigationCard({ card, index, onClick }: NavigationCardProps) {
+function NavigationCard({ card, index, onClick, isLocked = false }: NavigationCardProps) {
   const Icon = card.icon;
 
   return (
@@ -124,12 +147,21 @@ function NavigationCard({ card, index, onClick }: NavigationCardProps) {
       transition={{ delay: index * 0.05, duration: 0.3 }}
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
-      className="aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:scale-105 hover:bg-[#5cc4b3] bg-[#3d8f82]"
+      className={`aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative ${
+        isLocked 
+          ? "bg-[#3d8f82]/60 hover:bg-[#3d8f82]/70" 
+          : "hover:scale-105 hover:bg-[#5cc4b3] bg-[#3d8f82]"
+      }`}
     >
+      {isLocked && (
+        <div className="absolute top-2 right-2">
+          <Lock className="w-4 h-4 text-white/70" />
+        </div>
+      )}
       <div className="w-10 h-10 flex items-center justify-center">
-        <Icon className="w-8 h-8 text-white stroke-[1.5]" />
+        <Icon className={`w-8 h-8 stroke-[1.5] ${isLocked ? "text-white/50" : "text-white"}`} />
       </div>
-      <span className="text-white text-sm font-medium">{card.label}</span>
+      <span className={`text-sm font-medium ${isLocked ? "text-white/50" : "text-white"}`}>{card.label}</span>
     </motion.div>
   );
 }
