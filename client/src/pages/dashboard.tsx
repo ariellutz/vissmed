@@ -846,8 +846,8 @@ export default function DashboardPage() {
             ) : (
               <div className="flex flex-col items-center">
                 <GaugeChart
-                  value={stats?.aiUsage.credits || 0}
-                  maxValue={stats?.aiUsage.maxCredits || 100}
+                  value={(stats?.aiUsage.maxCredits || 0) - (stats?.aiUsage.credits || 0)}
+                  maxValue={stats?.aiUsage.maxCredits || 250}
                   label="Créditos Usados"
                   color="#8b5cf6"
                   animate={shouldAnimate}
@@ -862,7 +862,7 @@ export default function DashboardPage() {
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-500">Restante</span>
                     <span className="text-[#5cc4b3] font-medium">
-                      <AnimatedNumber value={(stats?.aiUsage.maxCredits || 0) - (stats?.aiUsage.credits || 0)} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
+                      <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </span>
                   </div>
                 </div>
@@ -1043,7 +1043,7 @@ export default function DashboardPage() {
                   <div>
                     <span className="text-xs text-slate-500">Créditos IA</span>
                     <div className="text-2xl font-bold text-slate-800 mt-1">
-                      <AnimatedNumber value={(stats?.aiUsage.maxCredits || 0) - (stats?.aiUsage.credits || 0)} duration={1.5} delay={shouldAnimate ? 1.3 : 0} animate={shouldAnimate} />
+                      <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1.3 : 0} animate={shouldAnimate} />
                     </div>
                     <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
                   </div>
