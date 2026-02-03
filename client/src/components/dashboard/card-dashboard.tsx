@@ -62,7 +62,7 @@ const navigationCards = [
 const rolePermissions: Record<string, string[]> = {
   doctor: ["prontuario", "pacientes"],
   recepcao: ["agenda", "pacientes", "equipe"],
-  gerente: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
+  gerente: ["agenda", "pacientes", "dashboard", "equipe", "financeiro"],
   admin: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
   master: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
   user: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
