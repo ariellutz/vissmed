@@ -918,11 +918,12 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-3">
                     <Calendar className="h-5 w-5 text-[#4a9f91]" />
                     <div>
-                      <span className="text-slate-500 text-sm">Slots Agendados</span>
+                      <span className="text-slate-500 text-sm">Slots Agendados Hoje</span>
                       <div className="text-xl font-bold text-slate-800">
                         <AnimatedNumber value={stats?.scheduleOccupancy.scheduled || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
                         <span className="text-slate-500 text-sm font-normal"> / {stats?.scheduleOccupancy.totalSlots || 0}</span>
                       </div>
+                      <span className="text-[10px] text-slate-400">20 slots/dia por médico</span>
                     </div>
                   </div>
                   <div className="text-right">
