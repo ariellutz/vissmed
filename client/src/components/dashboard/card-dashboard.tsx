@@ -98,6 +98,7 @@ function CardDashboard() {
       }}
     >
       <div className="w-full max-w-3xl space-y-3">
+        <div className="text-center text-white/50 text-2xl tracking-[0.5em] mb-2">...</div>
         <div className="grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
             <NavigationCard
@@ -121,6 +122,7 @@ function CardDashboard() {
             />
           ))}
         </div>
+        <div className="text-center text-white/50 text-2xl tracking-[0.5em] mt-2">...</div>
       </div>
       <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9]">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
