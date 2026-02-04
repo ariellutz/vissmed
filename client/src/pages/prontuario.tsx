@@ -2676,21 +2676,15 @@ function AttendanceTab({
       
       // Endereço (obrigatório para controle especial, receita B e A)
       if (config.requiresEnderecoPatient) {
-        const enderecoRua = [
+        const enderecoCompleto = [
           client.address,
-          client.addressNumber ? `Nº ${client.addressNumber}` : null
-        ].filter(Boolean).join(', ') || '-';
-        const enderecoCidade = [
+          client.addressNumber ? `Nº ${client.addressNumber}` : null,
           client.city,
           client.state,
           client.zipCode ? `CEP: ${client.zipCode}` : null
-        ].filter(Boolean).join(' - ') || '';
-        doc.text(`Endereço: ${enderecoRua}`, margin, y);
-        y += 5;
-        if (enderecoCidade) {
-          doc.text(enderecoCidade, margin + 18, y);
-          y += 6;
-        }
+        ].filter(Boolean).join(' - ') || '-';
+        doc.text(`Endereço: ${enderecoCompleto}`, margin, y);
+        y += 6;
       }
       
       y += 6;
