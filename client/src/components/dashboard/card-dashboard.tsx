@@ -89,7 +89,7 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 flex flex-col items-center justify-center px-8 overflow-hidden"
+      className="fixed inset-0 top-20 bottom-0 flex items-center justify-center px-8 overflow-hidden"
       style={{ 
         backgroundImage: `url(${bgDashboard})`,
         backgroundSize: 'cover',
@@ -97,7 +97,6 @@ function CardDashboard() {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      <h1 className="text-white text-2xl font-normal mb-6">...</h1>
       <div className="w-full max-w-3xl space-y-3">
         <div className="grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
