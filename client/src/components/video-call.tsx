@@ -61,6 +61,7 @@ interface VideoCallProps {
   clientId?: string;
   onClose: () => void;
   externalPrescriptions?: string;
+  onExpandChange?: (expanded: boolean) => void;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -118,7 +119,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions, onExpandChange }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -178,6 +179,11 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
+
+  // Notify parent when video call starts (expanded by default)
+  useEffect(() => {
+    onExpandChange?.(true);
+  }, []);
 
   useEffect(() => {
     if (!appointmentId) return;
@@ -909,7 +915,9 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
 
   const toggleExpand = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsExpanded(!isExpanded);
+    const newExpanded = !isExpanded;
+    setIsExpanded(newExpanded);
+    onExpandChange?.(newExpanded);
   };
 
   const endCall = async () => {

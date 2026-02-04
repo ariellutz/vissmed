@@ -7619,9 +7619,15 @@ export default function ProntuarioPage() {
             patientName={selectedAppointment.patientName}
             appointmentId={selectedAppointment.id}
             clientId={selectedAppointment.clientId || undefined}
-            onClose={() => setVideoCallActive(false)}
+            onClose={() => {
+              setVideoCallActive(false);
+              setDialogOpen(true);
+            }}
             onOpenPrescriptionModal={() => setVideoPrescricaoModalOpen(true)}
             externalPrescriptions={attendanceFormData.prescriptions}
+            onExpandChange={(expanded) => {
+              setDialogOpen(!expanded);
+            }}
           />
         )}
       </div>
