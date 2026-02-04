@@ -29,6 +29,9 @@ import {
   MessageCircle,
   Check,
   DollarSign,
+  Video,
+  Copy,
+  Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -202,6 +205,8 @@ function AppointmentCard({
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [tempPaymentAmount, setTempPaymentAmount] = useState('');
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
+  const [telemedicineShareModalOpen, setTelemedicineShareModalOpen] = useState(false);
+  const { toast } = useToast();
 
   const handleSaveEdit = () => {
     const updateData = {
@@ -243,10 +248,24 @@ function AppointmentCard({
           </div>
         )}
         
-        {/* Coluna 1: Horário + Pagamento */}
+        {/* Coluna 1: Horário + Pagamento + Telemedicina */}
         <div className="flex items-center gap-1 min-w-0 overflow-hidden whitespace-nowrap">
           <span className="text-xs font-bold text-slate-600">{appointment.time}</span>
           <DollarSign className={cn("h-3 w-3 shrink-0", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+          {appointment.attendanceType === 'telemedicina' && appointment.telemedicineRoomId && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setTelemedicineShareModalOpen(true);
+              }}
+              className="p-0.5 rounded hover:bg-[#4a9f91]/20 transition-colors"
+              title="Compartilhar link de telemedicina"
+              data-testid="btn-telemedicine-share"
+            >
+              <Video className="h-3.5 w-3.5 text-[#4a9f91]" />
+            </button>
+          )}
         </div>
         
         {/* Coluna 2: Status */}
@@ -587,6 +606,86 @@ function AppointmentCard({
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Modal de Compartilhamento de Telemedicina */}
+      <Dialog open={telemedicineShareModalOpen} onOpenChange={setTelemedicineShareModalOpen}>
+        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b bg-gradient-to-r from-[#4a9f91] to-[#5cc4b3]">
+            <DialogTitle className="text-white flex items-center gap-2">
+              <Video className="h-5 w-5" />
+              Link da Videochamada
+            </DialogTitle>
+          </DialogHeader>
+          <div className="p-6 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-slate-600">Paciente</Label>
+              <p className="font-medium text-slate-800">{appointment.patientName}</p>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-slate-600">Data e Horário</Label>
+              <p className="font-medium text-slate-800">
+                {format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR })} às {appointment.time}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-slate-600">Link de Acesso</Label>
+              <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                <p className="text-xs text-slate-600 break-all font-mono">
+                  {`https://meet.jit.si/${appointment.telemedicineRoomId}`}
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
+                onClick={() => {
+                  navigator.clipboard.writeText(`https://meet.jit.si/${appointment.telemedicineRoomId}`);
+                  toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                }}
+                data-testid="btn-copy-link-card"
+              >
+                <Copy className="w-4 h-4 mr-2" />
+                Copiar Link
+              </Button>
+              {appointment.patientPhone && (
+                <Button
+                  type="button"
+                  className="flex-1 rounded-full bg-green-500 hover:bg-green-600 text-white"
+                  onClick={() => {
+                    const phone = appointment.patientPhone?.replace(/\D/g, '');
+                    const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                    const message = encodeURIComponent(
+                      `Olá ${appointment.patientName}! 👋\n\n` +
+                      `Sua consulta por telemedicina está agendada para:\n` +
+                      `📅 ${dateFormatted} às ${appointment.time}\n` +
+                      `👨‍⚕️ ${appointment.doctor}\n\n` +
+                      `📹 Link da videochamada:\n` +
+                      `https://meet.jit.si/${appointment.telemedicineRoomId}\n\n` +
+                      `Acesse o link no horário agendado para iniciar a consulta.`
+                    );
+                    window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                  }}
+                  data-testid="btn-whatsapp-card"
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  WhatsApp
+                </Button>
+              )}
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => setTelemedicineShareModalOpen(false)}
+              className="w-full rounded-full"
+            >
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -840,7 +939,15 @@ function NewAppointmentDialog({
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [waitlistSuccessModalOpen, setWaitlistSuccessModalOpen] = useState(false);
   const [appointmentSuccessModalOpen, setAppointmentSuccessModalOpen] = useState(false);
-  const [createdAppointmentInfo, setCreatedAppointmentInfo] = useState<{ patientName: string; date: string; time: string; doctor: string } | null>(null);
+  const [createdAppointmentInfo, setCreatedAppointmentInfo] = useState<{ 
+    patientName: string; 
+    date: string; 
+    time: string; 
+    doctor: string;
+    attendanceType?: string;
+    telemedicineRoomId?: string;
+    patientPhone?: string;
+  } | null>(null);
   
   const [clientSearchQuery, setClientSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -1073,11 +1180,16 @@ function NewAppointmentDialog({
         }
       }
       
+      const telemedicineRoomId = data.attendanceType === 'telemedicina' 
+        ? `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+        : null;
+      
       const appointmentData = {
         ...data,
         clientId,
         patientAge: data.patientAge ? parseInt(data.patientAge) : null,
         paymentAmount: data.paymentAmount ? parseCurrencyToNumber(data.paymentAmount) : null,
+        telemedicineRoomId,
       };
       
       const response = await fetch('/api/appointments', {
@@ -1091,7 +1203,7 @@ function NewAppointmentDialog({
       }
       return response.json();
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (createdAppointment, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       setCreatedAppointmentInfo({
@@ -1099,6 +1211,9 @@ function NewAppointmentDialog({
         date: variables.date,
         time: variables.time,
         doctor: variables.doctor,
+        attendanceType: variables.attendanceType,
+        telemedicineRoomId: createdAppointment.telemedicineRoomId || undefined,
+        patientPhone: variables.patientPhone,
       });
       setAppointmentSuccessModalOpen(true);
       onOpenChange(false);
@@ -2607,6 +2722,61 @@ function NewAppointmentDialog({
                       <p className="font-medium text-slate-700">{createdAppointmentInfo.doctor}</p>
                     </div>
                   </div>
+                  
+                  {createdAppointmentInfo.attendanceType === 'telemedicina' && createdAppointmentInfo.telemedicineRoomId && (
+                    <div className="mt-4 p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl border border-[#4a9f91]/20">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Video className="w-5 h-5 text-[#4a9f91]" />
+                        <span className="font-medium text-slate-700">Link da Videochamada</span>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 mb-3 border border-slate-200">
+                        <p className="text-xs text-slate-600 break-all font-mono">
+                          {`https://meet.jit.si/${createdAppointmentInfo.telemedicineRoomId}`}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
+                          onClick={() => {
+                            navigator.clipboard.writeText(`https://meet.jit.si/${createdAppointmentInfo.telemedicineRoomId}`);
+                            toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                          }}
+                          data-testid="btn-copy-telemedicine-link"
+                        >
+                          <Copy className="w-4 h-4 mr-1" />
+                          Copiar
+                        </Button>
+                        {createdAppointmentInfo.patientPhone && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="flex-1 rounded-full bg-green-500 hover:bg-green-600 text-white"
+                            onClick={() => {
+                              const phone = createdAppointmentInfo.patientPhone?.replace(/\D/g, '');
+                              const dateFormatted = format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                              const message = encodeURIComponent(
+                                `Olá ${createdAppointmentInfo.patientName}! 👋\n\n` +
+                                `Sua consulta por telemedicina está agendada para:\n` +
+                                `📅 ${dateFormatted} às ${createdAppointmentInfo.time}\n` +
+                                `👨‍⚕️ ${createdAppointmentInfo.doctor}\n\n` +
+                                `📹 Link da videochamada:\n` +
+                                `https://meet.jit.si/${createdAppointmentInfo.telemedicineRoomId}\n\n` +
+                                `Acesse o link no horário agendado para iniciar a consulta.`
+                              );
+                              window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                            }}
+                            data-testid="btn-share-whatsapp"
+                          >
+                            <MessageCircle className="w-4 h-4 mr-1" />
+                            WhatsApp
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 
                 <motion.div
