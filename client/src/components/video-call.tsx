@@ -53,6 +53,18 @@ interface ConsultationRecording {
   aiTreatmentPlan?: string;
 }
 
+interface VideoCallFormData {
+  mainComplaint: string;
+  historyPresentIllness: string;
+  physicalExamination: string;
+  diagnosis: string;
+  treatmentPlan: string;
+  prescriptions: string;
+  examRequests: string;
+  returnDate: string;
+  observations: string;
+}
+
 interface VideoCallProps {
   roomId: string;
   patientName: string;
@@ -62,6 +74,8 @@ interface VideoCallProps {
   onClose: () => void;
   externalPrescriptions?: string;
   onExpandChange?: (expanded: boolean) => void;
+  onFormDataChange?: (data: VideoCallFormData) => void;
+  initialFormData?: VideoCallFormData;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -119,7 +133,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions, onExpandChange }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -148,15 +162,15 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
   const [formData, setFormData] = useState<MedicalFormData>({
-    mainComplaint: '',
-    historyPresentIllness: '',
-    physicalExamination: '',
-    diagnosis: '',
-    treatmentPlan: '',
-    prescriptions: '',
-    examRequests: '',
-    returnDate: '',
-    observations: '',
+    mainComplaint: initialFormData?.mainComplaint || '',
+    historyPresentIllness: initialFormData?.historyPresentIllness || '',
+    physicalExamination: initialFormData?.physicalExamination || '',
+    diagnosis: initialFormData?.diagnosis || '',
+    treatmentPlan: initialFormData?.treatmentPlan || '',
+    prescriptions: initialFormData?.prescriptions || '',
+    examRequests: initialFormData?.examRequests || '',
+    returnDate: initialFormData?.returnDate || '',
+    observations: initialFormData?.observations || '',
     certificateText: '',
     certificateDays: '',
     certificateReason: '',
@@ -590,7 +604,22 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   }, [attendanceRecordId, formData, toast]);
 
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      // Sync with parent component
+      onFormDataChange?.({
+        mainComplaint: newData.mainComplaint,
+        historyPresentIllness: newData.historyPresentIllness,
+        physicalExamination: newData.physicalExamination,
+        diagnosis: newData.diagnosis,
+        treatmentPlan: newData.treatmentPlan,
+        prescriptions: newData.prescriptions,
+        examRequests: newData.examRequests,
+        returnDate: newData.returnDate,
+        observations: newData.observations,
+      });
+      return newData;
+    });
     
     if (autoSaveTimeoutRef.current) {
       clearTimeout(autoSaveTimeoutRef.current);
@@ -598,7 +627,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     autoSaveTimeoutRef.current = setTimeout(() => {
       saveFormData();
     }, 2000);
-  }, [saveFormData]);
+  }, [saveFormData, onFormDataChange]);
 
   useEffect(() => {
     return () => {

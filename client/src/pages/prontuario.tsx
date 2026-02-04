@@ -7628,6 +7628,31 @@ export default function ProntuarioPage() {
             onExpandChange={(expanded) => {
               setDialogOpen(!expanded);
             }}
+            initialFormData={{
+              mainComplaint: attendanceFormData.mainComplaint,
+              historyPresentIllness: attendanceFormData.historyPresentIllness,
+              physicalExamination: attendanceFormData.physicalExamination,
+              diagnosis: attendanceFormData.diagnosis,
+              treatmentPlan: attendanceFormData.treatmentPlan,
+              prescriptions: attendanceFormData.prescriptions,
+              examRequests: attendanceFormData.examRequests,
+              returnDate: attendanceFormData.returnDate,
+              observations: attendanceFormData.observations,
+            }}
+            onFormDataChange={(data) => {
+              setAttendanceFormData(prev => ({
+                ...prev,
+                mainComplaint: data.mainComplaint,
+                historyPresentIllness: data.historyPresentIllness,
+                physicalExamination: data.physicalExamination,
+                diagnosis: data.diagnosis,
+                treatmentPlan: data.treatmentPlan,
+                prescriptions: data.prescriptions,
+                examRequests: data.examRequests,
+                returnDate: data.returnDate,
+                observations: data.observations,
+              }));
+            }}
           />
         )}
       </div>
