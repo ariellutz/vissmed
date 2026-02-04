@@ -653,7 +653,7 @@ function AppointmentCard({
               {appointment.patientPhone && (
                 <Button
                   type="button"
-                  className="flex-1 rounded-full bg-green-500 hover:bg-green-600 text-white"
+                  className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
                   onClick={() => {
                     const phone = appointment.patientPhone?.replace(/\D/g, '');
                     const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
@@ -2751,7 +2751,7 @@ function NewAppointmentDialog({
                           <Button
                             type="button"
                             size="sm"
-                            className="flex-1 rounded-full bg-green-500 hover:bg-green-600 text-white"
+                            className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
                             onClick={() => {
                               const phone = createdAppointmentInfo.patientPhone?.replace(/\D/g, '');
                               const dateFormatted = format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
@@ -4948,7 +4948,7 @@ _Clínica Vissmed_`;
                         <Button
                           type="button"
                           size="sm"
-                          className="flex-1 rounded-full bg-green-500 hover:bg-green-600 text-white"
+                          className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
                           onClick={() => {
                             const phone = weekEditAppointment.patientPhone?.replace(/\D/g, '');
                             const dateFormatted = format(new Date(weekEditAppointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
