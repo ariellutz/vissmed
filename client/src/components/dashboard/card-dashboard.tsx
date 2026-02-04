@@ -12,6 +12,7 @@ import {
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import bgDashboard from "@/assets/bg-dashboard.jpg";
 
 const navigationCards = [
   {
@@ -87,7 +88,15 @@ function CardDashboard() {
   const row2Cards = navigationCards.filter((card) => card.row === 2);
 
   return (
-    <div className="min-h-screen bg-[#4a9f91] flex flex-col items-center pt-8 px-8">
+    <div 
+      className="min-h-screen flex flex-col items-center pt-8 px-8"
+      style={{ 
+        backgroundImage: `url(${bgDashboard})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat'
+      }}
+    >
       <h1 className="text-white text-2xl font-normal mb-6">...</h1>
       <div className="w-full max-w-3xl space-y-3">
         <div className="grid grid-cols-3 gap-3">
@@ -147,11 +156,7 @@ function NavigationCard({ card, index, onClick, isLocked = false }: NavigationCa
       transition={{ delay: index * 0.05, duration: 0.3 }}
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
-      className={`aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative ${
-        isLocked 
-          ? "bg-[#3d8f82]/60 hover:bg-[#3d8f82]/70" 
-          : "hover:scale-105 hover:bg-[#5cc4b3] bg-[#3d8f82]"
-      }`}
+      className="aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative hover:scale-105 hover:bg-[#5cc4b3] bg-[#004c48]"
     >
       {isLocked && (
         <div className="absolute top-2 right-2">
