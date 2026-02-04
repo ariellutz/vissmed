@@ -52,7 +52,7 @@ const ICE_SERVERS: RTCConfiguration = {
 };
 
 export default function VideoCall({ roomId, patientName, onClose }: VideoCallProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
