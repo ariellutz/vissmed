@@ -7339,12 +7339,12 @@ export default function ProntuarioPage() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             className={cn(
-              "fixed z-50 bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30",
+              "fixed bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30",
               videoCallExpanded 
                 ? "inset-4" 
                 : "bottom-6 right-6 w-80 h-56"
             )}
-            style={{ transition: 'all 0.3s ease-in-out' }}
+            style={{ zIndex: 9999, transition: 'all 0.3s ease-in-out' }}
           >
             {/* Header */}
             <div className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-3 py-2">
