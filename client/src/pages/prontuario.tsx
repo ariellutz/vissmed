@@ -4131,7 +4131,7 @@ function AttendanceTab({
                                 const reader = new FileReader();
                                 reader.onload = async () => {
                                   const base64 = (reader.result as string).split(',')[1];
-                                  await fetch('/api/medical-documents', {
+                                  const res = await fetch('/api/medical-documents', {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
@@ -4149,7 +4149,12 @@ function AttendanceTab({
                                       documentDate: format(new Date(), 'yyyy-MM-dd'),
                                     }),
                                   });
-                                  toast({ title: 'Áudio salvo', description: 'Gravação salva nos documentos do paciente.' });
+                                  if (res.ok) {
+                                    toast({ title: 'Áudio salvo', description: 'Gravação salva nos documentos do paciente.' });
+                                    queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
+                                  } else {
+                                    toast({ variant: 'destructive', title: 'Erro ao salvar', description: 'Não foi possível salvar a gravação.' });
+                                  }
                                 };
                                 reader.readAsDataURL(audioBlob);
                               } catch (error) {
