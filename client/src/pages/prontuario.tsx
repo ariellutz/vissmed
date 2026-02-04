@@ -2296,6 +2296,9 @@ function AttendanceTab({
   const [atestadoDias, setAtestadoDias] = useState<string>('1');
   const [atestadoCID, setAtestadoCID] = useState<string>('');
   const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+  const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
+  const [atestadoHoraInicio, setAtestadoHoraInicio] = useState<string>('');
+  const [atestadoHoraFim, setAtestadoHoraFim] = useState<string>('');
   
   const generateAtestadoPDF = async () => {
     if (!client) {
@@ -2313,9 +2316,12 @@ function AttendanceTab({
     const margin = 20;
     let y = 40;
     
+    const isComparecimento = atestadoTipo === 'comparecimento';
+    const titulo = isComparecimento ? "ATESTADO DE COMPARECIMENTO" : "ATESTADO MÉDICO";
+    
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text("ATESTADO MÉDICO", pageWidth / 2, y, { align: "center" });
+    doc.text(titulo, pageWidth / 2, y, { align: "center" });
     y += 20;
     
     doc.setDrawColor(0);
@@ -2344,13 +2350,23 @@ function AttendanceTab({
     const genderPrefix = client.gender === 'female' ? 'a' : 'o';
     const genderTitle = client.gender === 'female' ? 'a' : 'o';
     
-    const mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} (${days === 1 ? 'um' : days <= 10 ? ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][days] : days}) dia${days > 1 ? 's' : ''}, a partir de ${startDate}, por motivos de saúde.`;
+    let mainText: string;
+    if (isComparecimento) {
+      const horaTexto = atestadoHoraInicio && atestadoHoraFim 
+        ? `das ${atestadoHoraInicio} às ${atestadoHoraFim}`
+        : atestadoHoraInicio 
+          ? `às ${atestadoHoraInicio}`
+          : '';
+      mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${startDate}${horaTexto ? ` ${horaTexto}` : ''}, para consulta médica.`;
+    } else {
+      mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} (${days === 1 ? 'um' : days <= 10 ? ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][days] : days}) dia${days > 1 ? 's' : ''}, a partir de ${startDate}, por motivos de saúde.`;
+    }
     
     const splitText = doc.splitTextToSize(mainText, pageWidth - margin * 2);
     doc.text(splitText, margin, y);
     y += splitText.length * 7 + 10;
     
-    if (atestadoCID.trim()) {
+    if (!isComparecimento && atestadoCID.trim()) {
       doc.text(`CID: ${atestadoCID}`, margin, y);
       y += 10;
     }
@@ -2382,10 +2398,19 @@ function AttendanceTab({
     doc.setFont("helvetica", "italic");
     doc.text("Este atestado é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
     
-    const fileName = `atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+    const tipoArquivo = isComparecimento ? 'comparecimento' : 'atestado';
+    const fileName = `${tipoArquivo}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
     doc.save(fileName);
     
     const pdfBase64 = doc.output('datauristring').split(',')[1];
+    
+    const docName = isComparecimento 
+      ? `Atestado de Comparecimento - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`
+      : `Atestado Médico - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`;
+    
+    const docDescription = isComparecimento
+      ? `Comparecimento em ${startDate}${atestadoHoraInicio ? ` às ${atestadoHoraInicio}` : ''}`
+      : `Atestado de ${days} dia${days > 1 ? 's' : ''} a partir de ${startDate}${atestadoCID ? ` - CID: ${atestadoCID}` : ''}`;
     
     try {
       await fetch("/api/medical-documents", {
@@ -2394,9 +2419,9 @@ function AttendanceTab({
         body: JSON.stringify({
           clientId: client.id,
           appointmentId: appointment.id,
-          name: `Atestado Médico - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`,
+          name: docName,
           type: "atestado",
-          description: `Atestado de ${days} dia${days > 1 ? 's' : ''} a partir de ${startDate}${atestadoCID ? ` - CID: ${atestadoCID}` : ''}`,
+          description: docDescription,
           fileName,
           mimeType: "application/pdf",
           fileData: pdfBase64,
@@ -3678,58 +3703,143 @@ function AttendanceTab({
           <div className="pt-4">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <FileText className="h-4 w-4" />
-              Atestado Médico
+              {atestadoTipo === 'comparecimento' ? 'Atestado de Comparecimento' : 'Atestado Médico'}
             </h4>
             <div className="space-y-4">
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={atestadoTipo === 'afastamento' ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setAtestadoTipo('afastamento')}
+                  disabled={!isEditable}
+                  className={cn(
+                    "flex-1 rounded-full",
+                    atestadoTipo === 'afastamento'
+                      ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  )}
+                  data-testid="btn-tipo-afastamento"
+                >
+                  Afastamento
+                </Button>
+                <Button
+                  type="button"
+                  variant={atestadoTipo === 'comparecimento' ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setAtestadoTipo('comparecimento')}
+                  disabled={!isEditable}
+                  className={cn(
+                    "flex-1 rounded-full",
+                    atestadoTipo === 'comparecimento'
+                      ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  )}
+                  data-testid="btn-tipo-comparecimento"
+                >
+                  Comparecimento
+                </Button>
+              </div>
+              
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <p className="text-sm text-slate-600 mb-4">
-                  Preencha os dados abaixo para gerar o atestado médico do paciente.
+                  {atestadoTipo === 'comparecimento' 
+                    ? 'Preencha os dados abaixo para gerar o atestado de comparecimento do paciente.'
+                    : 'Preencha os dados abaixo para gerar o atestado médico do paciente.'}
                 </p>
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between min-h-[24px]">
-                        <Label className="text-xs">Dias de Afastamento</Label>
+                  {atestadoTipo === 'afastamento' ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between min-h-[24px]">
+                            <Label className="text-xs">Dias de Afastamento</Label>
+                          </div>
+                          <Input
+                            type="number"
+                            min="1"
+                            max="365"
+                            placeholder="1"
+                            value={atestadoDias}
+                            onChange={(e) => setAtestadoDias(e.target.value)}
+                            disabled={!isEditable}
+                            className="rounded-full h-9"
+                            data-testid="input-atestado-dias"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between min-h-[24px]">
+                            <Label className="text-xs">Data de Início</Label>
+                          </div>
+                          <Input
+                            type="date"
+                            value={atestadoDataInicio}
+                            onChange={(e) => setAtestadoDataInicio(e.target.value)}
+                            disabled={!isEditable}
+                            className="rounded-full h-9"
+                            data-testid="input-atestado-data"
+                          />
+                        </div>
                       </div>
-                      <Input
-                        type="number"
-                        min="1"
-                        max="365"
-                        placeholder="1"
-                        value={atestadoDias}
-                        onChange={(e) => setAtestadoDias(e.target.value)}
-                        disabled={!isEditable}
-                        className="rounded-full h-9"
-                        data-testid="input-atestado-dias"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between min-h-[24px]">
-                        <Label className="text-xs">Data de Início</Label>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between min-h-[24px]">
+                          <Label className="text-xs">CID (opcional)</Label>
+                        </div>
+                        <Input
+                          placeholder="Ex: J11 - Influenza"
+                          value={atestadoCID}
+                          onChange={(e) => setAtestadoCID(e.target.value)}
+                          disabled={!isEditable}
+                          className="rounded-full h-9"
+                          data-testid="input-atestado-cid"
+                        />
                       </div>
-                      <Input
-                        type="date"
-                        value={atestadoDataInicio}
-                        onChange={(e) => setAtestadoDataInicio(e.target.value)}
-                        disabled={!isEditable}
-                        className="rounded-full h-9"
-                        data-testid="input-atestado-data"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between min-h-[24px]">
-                      <Label className="text-xs">CID (opcional)</Label>
-                    </div>
-                    <Input
-                      placeholder="Ex: J11 - Influenza"
-                      value={atestadoCID}
-                      onChange={(e) => setAtestadoCID(e.target.value)}
-                      disabled={!isEditable}
-                      className="rounded-full h-9"
-                      data-testid="input-atestado-cid"
-                    />
-                  </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between min-h-[24px]">
+                          <Label className="text-xs">Data do Comparecimento</Label>
+                        </div>
+                        <Input
+                          type="date"
+                          value={atestadoDataInicio}
+                          onChange={(e) => setAtestadoDataInicio(e.target.value)}
+                          disabled={!isEditable}
+                          className="rounded-full h-9"
+                          data-testid="input-atestado-data-comparecimento"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between min-h-[24px]">
+                            <Label className="text-xs">Hora Início</Label>
+                          </div>
+                          <Input
+                            type="time"
+                            value={atestadoHoraInicio}
+                            onChange={(e) => setAtestadoHoraInicio(e.target.value)}
+                            disabled={!isEditable}
+                            className="rounded-full h-9"
+                            data-testid="input-atestado-hora-inicio"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between min-h-[24px]">
+                            <Label className="text-xs">Hora Fim (opcional)</Label>
+                          </div>
+                          <Input
+                            type="time"
+                            value={atestadoHoraFim}
+                            onChange={(e) => setAtestadoHoraFim(e.target.value)}
+                            disabled={!isEditable}
+                            className="rounded-full h-9"
+                            data-testid="input-atestado-hora-fim"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
               
@@ -3738,13 +3848,23 @@ function AttendanceTab({
                 <div className="text-xs text-slate-600 space-y-2">
                   <p><strong>Paciente:</strong> {client?.fullName || appointment.patientName || '-'}</p>
                   <p><strong>CPF:</strong> {client?.cpf || '-'}</p>
-                  <p className="italic">
-                    "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
-                    necessita de afastamento de suas atividades por {atestadoDias || '1'} dia{parseInt(atestadoDias || '1') > 1 ? 's' : ''}, 
-                    a partir de {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}, 
-                    por motivos de saúde."
-                  </p>
-                  {atestadoCID && <p><strong>CID:</strong> {atestadoCID}</p>}
+                  {atestadoTipo === 'comparecimento' ? (
+                    <p className="italic">
+                      "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
+                      compareceu a esta unidade de saúde no dia {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}
+                      {atestadoHoraInicio && atestadoHoraFim ? ` das ${atestadoHoraInicio} às ${atestadoHoraFim}` : atestadoHoraInicio ? ` às ${atestadoHoraInicio}` : ''}, para consulta médica."
+                    </p>
+                  ) : (
+                    <>
+                      <p className="italic">
+                        "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
+                        necessita de afastamento de suas atividades por {atestadoDias || '1'} dia{parseInt(atestadoDias || '1') > 1 ? 's' : ''}, 
+                        a partir de {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}, 
+                        por motivos de saúde."
+                      </p>
+                      {atestadoCID && <p><strong>CID:</strong> {atestadoCID}</p>}
+                    </>
+                  )}
                   <p><strong>Médico(a):</strong> {appointment.doctor || '-'}</p>
                 </div>
               </div>
@@ -3756,7 +3876,7 @@ function AttendanceTab({
                 data-testid="btn-gerar-atestado"
               >
                 <Download className="h-4 w-4 mr-2" />
-                Gerar Atestado PDF
+                {atestadoTipo === 'comparecimento' ? 'Gerar Atestado de Comparecimento' : 'Gerar Atestado Médico'}
               </Button>
               
               <p className="text-[10px] text-slate-400 text-center italic">
