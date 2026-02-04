@@ -6769,7 +6769,7 @@ export default function ProntuarioPage() {
                   )}
                   {selectedAppointment?.status === 'in-progress' && (
                     <>
-                      {selectedAppointment?.attendanceType === 'telemedicina' && (
+                      {selectedAppointment?.attendanceType === 'telemedicina' && !videoCallActive && (
                         <Button
                           onClick={() => setVideoCallActive(true)}
                           className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
