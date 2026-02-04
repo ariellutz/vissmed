@@ -352,10 +352,17 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
 
   const portalTarget = document.getElementById('video-call-root') || document.body;
 
+  const stopPropagation = (e: React.MouseEvent | React.PointerEvent) => {
+    e.stopPropagation();
+  };
+
   return createPortal(
     <div
       className="video-call-window bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30"
       style={containerStyle}
+      onClick={stopPropagation}
+      onMouseDown={stopPropagation}
+      onPointerDown={stopPropagation}
     >
       <div className="relative w-full h-full">
         <video
