@@ -338,7 +338,15 @@
   }
 }
 
-/* When video call is active, disable pointer events on dialog overlays */
-body.video-call-active .dialog-overlay {
-  pointer-events: none !important;
+/* Video call container - highest z-index layer */
+#video-call-root {
+  position: relative;
+  z-index: 2147483647;
+  pointer-events: none;
+}
+
+/* Video call window wrapper - ensures it's always on top and interactive */
+.video-call-window {
+  pointer-events: auto !important;
+  isolation: isolate !important;
 }

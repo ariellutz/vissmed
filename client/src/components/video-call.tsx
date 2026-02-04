@@ -336,6 +336,8 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         width: 'auto',
         height: 'auto',
         zIndex: 2147483647,
+        pointerEvents: 'auto',
+        isolation: 'isolate',
       }
     : {
         position: 'fixed',
@@ -344,11 +346,15 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         width: 400,
         height: 300,
         zIndex: 2147483647,
+        pointerEvents: 'auto',
+        isolation: 'isolate',
       };
+
+  const portalTarget = document.getElementById('video-call-root') || document.body;
 
   return createPortal(
     <div
-      className="bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30"
+      className="video-call-window bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30"
       style={containerStyle}
     >
       <div className="relative w-full h-full">
@@ -471,6 +477,6 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         </div>
       </div>
     </div>,
-    document.body
+    portalTarget
   );
 }
