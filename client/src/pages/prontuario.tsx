@@ -6775,12 +6775,7 @@ export default function ProntuarioPage() {
                     <>
                       {selectedAppointment?.attendanceType === 'telemedicina' && (
                         <Button
-                          onClick={() => {
-                            console.log('Button clicked - setting videoCallActive to true');
-                            console.log('selectedAppointment:', selectedAppointment);
-                            console.log('telemedicineRoomId:', selectedAppointment?.telemedicineRoomId);
-                            setVideoCallActive(true);
-                          }}
+                          onClick={() => setVideoCallActive(true)}
                           className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                           data-testid="btn-start-videocall"
                         >
@@ -7341,19 +7336,32 @@ export default function ProntuarioPage() {
         {/* Video Call Floating Window for Telemedicine - Using Portal to render outside of any modal containers */}
         {videoCallActive && selectedAppointment && createPortal(
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            className={cn(
-              "fixed bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30",
-              videoCallExpanded 
-                ? "inset-4" 
-                : "bottom-6 right-6 w-80 h-56"
-            )}
-            style={{ zIndex: 9999, transition: 'all 0.3s ease-in-out' }}
+            drag={!videoCallExpanded}
+            dragMomentum={false}
+            dragElastic={0}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1,
+              top: videoCallExpanded ? 16 : undefined,
+              left: videoCallExpanded ? 16 : undefined,
+              right: videoCallExpanded ? 16 : undefined,
+              bottom: videoCallExpanded ? 16 : undefined,
+              width: videoCallExpanded ? 'calc(100% - 32px)' : 320,
+              height: videoCallExpanded ? 'calc(100% - 32px)' : 224,
+            }}
+            className="fixed bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30 cursor-move"
+            style={{ 
+              zIndex: 9999,
+              bottom: videoCallExpanded ? undefined : 24,
+              right: videoCallExpanded ? undefined : 24,
+            }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
-            {/* Header */}
-            <div className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-3 py-2">
+            {/* Header - drag handle */}
+            <div 
+              className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-3 py-2 cursor-move"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
@@ -7363,8 +7371,11 @@ export default function ProntuarioPage() {
                 </div>
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => setVideoCallExpanded(!videoCallExpanded)}
-                    className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setVideoCallExpanded(!videoCallExpanded);
+                    }}
+                    className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
                     title={videoCallExpanded ? "Minimizar" : "Expandir"}
                     data-testid="btn-toggle-videocall-size"
                   >
@@ -7375,11 +7386,12 @@ export default function ProntuarioPage() {
                     )}
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setVideoCallActive(false);
                       setVideoCallExpanded(false);
                     }}
-                    className="p-1.5 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors"
+                    className="p-1.5 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors cursor-pointer"
                     title="Encerrar chamada"
                     data-testid="btn-end-videocall"
                   >
@@ -7391,8 +7403,8 @@ export default function ProntuarioPage() {
             
             {/* Video iframe */}
             <iframe
-              src={`https://meet.jit.si/${selectedAppointment.telemedicineRoomId}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&config.disableDeepLinking=true&config.hideConferenceSubject=true&config.hideConferenceTimer=true&config.toolbarButtons=["microphone","camera","hangup"]&config.notifications=[]&interfaceConfig.TOOLBAR_ALWAYS_VISIBLE=false&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false&interfaceConfig.DEFAULT_BACKGROUND="#1e293b"&interfaceConfig.DISABLE_JOIN_LEAVE_NOTIFICATIONS=true&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.HIDE_INVITE_MORE_HEADER=true&interfaceConfig.DEFAULT_LANGUAGE="pt"`}
-              className="w-full h-full border-0"
+              src={`https://meet.jit.si/${selectedAppointment.telemedicineRoomId}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&config.disableDeepLinking=true&config.hideConferenceSubject=true&config.hideConferenceTimer=true&config.toolbarButtons=["microphone","camera","hangup"]&config.notifications=[]&config.brandingRoomAlias=vissmed&interfaceConfig.TOOLBAR_ALWAYS_VISIBLE=false&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false&interfaceConfig.SHOW_BRAND_WATERMARK=false&interfaceConfig.BRAND_WATERMARK_LINK=&interfaceConfig.DEFAULT_BACKGROUND="#1e293b"&interfaceConfig.DISABLE_JOIN_LEAVE_NOTIFICATIONS=true&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.HIDE_INVITE_MORE_HEADER=true&interfaceConfig.DEFAULT_LANGUAGE="pt"&interfaceConfig.SHOW_POWERED_BY=false&interfaceConfig.SHOW_PROMOTIONAL_CLOSE_PAGE=false`}
+              className="w-full h-full border-0 pointer-events-auto"
               allow="camera; microphone; fullscreen; display-capture; autoplay"
               data-testid="iframe-jitsi-videocall"
             />
