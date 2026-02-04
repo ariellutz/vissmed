@@ -12,7 +12,7 @@ import {
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import bgDashboard from "@/assets/bg-dashboard.jpg";
+import bgDashboard from "@/assets/bg-dashboard-optimized.jpg";
 
 const navigationCards = [
   {
