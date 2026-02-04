@@ -62,6 +62,7 @@ export const appointments = pgTable("appointments", {
   time: text("time").notNull(), // HH:mm
   duration: integer("duration").notNull().default(30),
   type: text("type").notNull(), // consultation, exam, follow-up, emergency
+  attendanceType: text("attendance_type").default('presencial'), // presencial or telemedicina
   status: text("status").notNull().default('scheduled'), // scheduled, confirmed, checkin, in-progress, completed, cancelled, no-show
   notes: text("notes"),
   doctor: text("doctor").notNull(),
@@ -72,6 +73,7 @@ export const appointments = pgTable("appointments", {
   paymentAmount: decimal("payment_amount", { precision: 10, scale: 2 }),
   convenioId: varchar("convenio_id"), // Reference to convenios table when paymentType is convenio
   convenioNumber: text("convenio_number"), // Patient's convenio card number
+  telemedicineRoomId: text("telemedicine_room_id"), // Unique room ID for video call
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -100,6 +102,8 @@ export const teamMembers = pgTable("team_members", {
   color: text("color").notNull().default('#4a9f91'),
   avatar: text("avatar"),
   isActive: boolean("is_active").notNull().default(true),
+  attendsInPerson: boolean("attends_in_person").notNull().default(true), // Atende presencial
+  attendsTelemedicine: boolean("attends_telemedicine").notNull().default(false), // Atende telemedicina
   workDays: text("work_days").array(), // Array of days: ['mon', 'tue', 'wed', 'thu', 'fri']
   workHoursStart: text("work_hours_start").default('08:00'),
   workHoursEnd: text("work_hours_end").default('18:00'),
