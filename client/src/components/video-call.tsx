@@ -20,11 +20,15 @@ interface VideoCallProps {
   onClose: () => void;
 }
 
-const ICE_SERVERS = {
+const ICE_SERVERS: RTCConfiguration = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:stun3.l.google.com:19302" },
+    { urls: "stun:stun4.l.google.com:19302" },
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
   ],
 };
 
@@ -34,7 +38,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
-  const [connectionStatus, setConnectionStatus] = useState("Conectando...");
+  const [connectionStatus, setConnectionStatus] = useState("Iniciando câmera...");
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -42,8 +46,30 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const localStreamRef = useRef<MediaStream | null>(null);
   const socketRef = useRef<Socket | null>(null);
   const userIdRef = useRef<string>(`user_${Math.random().toString(36).substr(2, 9)}`);
+  const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
+  const isReadyRef = useRef<boolean>(false);
+  const pendingUserConnectedRef = useRef<string | null>(null);
+
+  const flushIceCandidates = useCallback(async () => {
+    if (!peerConnectionRef.current || !peerConnectionRef.current.remoteDescription) return;
+    
+    const candidates = iceCandidateBufferRef.current;
+    iceCandidateBufferRef.current = [];
+    
+    for (const candidate of candidates) {
+      try {
+        await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+      } catch (error) {
+        console.warn("Failed to add buffered ICE candidate:", error);
+      }
+    }
+  }, []);
 
   const createPeerConnection = useCallback(() => {
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+    }
+
     const pc = new RTCPeerConnection(ICE_SERVERS);
 
     pc.onicecandidate = (event) => {
@@ -61,110 +87,157 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     };
 
     pc.oniceconnectionstatechange = () => {
-      if (pc.iceConnectionState === "connected") {
+      const state = pc.iceConnectionState;
+      if (state === "connected" || state === "completed") {
         setIsConnected(true);
         setConnectionStatus("Conectado");
-      } else if (pc.iceConnectionState === "disconnected" || pc.iceConnectionState === "failed") {
-        setConnectionStatus("Conexão perdida");
+      } else if (state === "disconnected") {
+        setConnectionStatus("Reconectando...");
+      } else if (state === "failed") {
+        setConnectionStatus("Falha na conexão");
         setRemoteConnected(false);
       }
     };
 
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => {
+        pc.addTrack(track, localStreamRef.current!);
+      });
+    }
+
+    peerConnectionRef.current = pc;
     return pc;
   }, [roomId]);
 
-  const startCall = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
-
-      localStreamRef.current = stream;
-      if (localVideoRef.current) {
-        localVideoRef.current.srcObject = stream;
-      }
-
-      const pc = createPeerConnection();
-      peerConnectionRef.current = pc;
-
-      stream.getTracks().forEach((track) => {
-        pc.addTrack(track, stream);
-      });
-
-      setIsConnected(true);
-      setConnectionStatus("Aguardando paciente...");
-    } catch (error) {
-      console.error("Error accessing media devices:", error);
-      setConnectionStatus("Erro ao acessar câmera/microfone");
+  const handleUserConnected = useCallback(async (userId: string) => {
+    if (!isReadyRef.current || !peerConnectionRef.current) {
+      pendingUserConnectedRef.current = userId;
+      return;
     }
-  }, [createPeerConnection]);
+
+    setConnectionStatus("Paciente conectado, estabelecendo chamada...");
+    
+    try {
+      const offer = await peerConnectionRef.current.createOffer();
+      await peerConnectionRef.current.setLocalDescription(offer);
+      socketRef.current?.emit("offer", roomId, offer, userIdRef.current);
+    } catch (error) {
+      console.error("Error creating offer:", error);
+      setConnectionStatus("Erro ao criar oferta");
+    }
+  }, [roomId]);
 
   useEffect(() => {
-    const socket = io({
-      transports: ["websocket"],
-    });
-    socketRef.current = socket;
+    let mounted = true;
 
-    socket.on("connect", () => {
-      socket.emit("join-room", roomId, userIdRef.current);
-      startCall();
-    });
+    const initializeMedia = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: { echoCancellation: true, noiseSuppression: true },
+        });
 
-    socket.on("user-connected", async (userId: string) => {
-      setConnectionStatus("Paciente conectado, estabelecendo chamada...");
-      
-      if (peerConnectionRef.current) {
-        const offer = await peerConnectionRef.current.createOffer();
-        await peerConnectionRef.current.setLocalDescription(offer);
-        socket.emit("offer", roomId, offer, userIdRef.current);
-      }
-    });
-
-    socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
-      if (!peerConnectionRef.current) {
-        await startCall();
-      }
-      
-      if (peerConnectionRef.current) {
-        await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
-        const answer = await peerConnectionRef.current.createAnswer();
-        await peerConnectionRef.current.setLocalDescription(answer);
-        socket.emit("answer", roomId, answer, userIdRef.current);
-      }
-    });
-
-    socket.on("answer", async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
-      if (peerConnectionRef.current) {
-        await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
-      }
-    });
-
-    socket.on("ice-candidate", async (candidate: RTCIceCandidateInit, fromUserId: string) => {
-      if (peerConnectionRef.current) {
-        try {
-          await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-        } catch (error) {
-          console.error("Error adding ICE candidate:", error);
+        if (!mounted) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
         }
-      }
-    });
 
-    socket.on("user-disconnected", (userId: string) => {
-      setRemoteConnected(false);
-      setConnectionStatus("Paciente desconectado");
-    });
+        localStreamRef.current = stream;
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
+        }
+
+        setConnectionStatus("Conectando...");
+        
+        createPeerConnection();
+
+        const socket = io({ transports: ["websocket"] });
+        socketRef.current = socket;
+
+        socket.on("connect", () => {
+          isReadyRef.current = true;
+          socket.emit("join-room", roomId, userIdRef.current);
+          setConnectionStatus("Aguardando paciente...");
+          
+          if (pendingUserConnectedRef.current) {
+            handleUserConnected(pendingUserConnectedRef.current);
+            pendingUserConnectedRef.current = null;
+          }
+        });
+
+        socket.on("user-connected", handleUserConnected);
+
+        socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
+          if (!peerConnectionRef.current) {
+            createPeerConnection();
+          }
+          
+          if (peerConnectionRef.current) {
+            try {
+              await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
+              await flushIceCandidates();
+              
+              const answer = await peerConnectionRef.current.createAnswer();
+              await peerConnectionRef.current.setLocalDescription(answer);
+              socket.emit("answer", roomId, answer, userIdRef.current);
+            } catch (error) {
+              console.error("Error handling offer:", error);
+            }
+          }
+        });
+
+        socket.on("answer", async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
+          if (peerConnectionRef.current) {
+            try {
+              await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
+              await flushIceCandidates();
+            } catch (error) {
+              console.error("Error handling answer:", error);
+            }
+          }
+        });
+
+        socket.on("ice-candidate", async (candidate: RTCIceCandidateInit, fromUserId: string) => {
+          if (peerConnectionRef.current?.remoteDescription) {
+            try {
+              await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch (error) {
+              console.warn("Error adding ICE candidate:", error);
+            }
+          } else {
+            iceCandidateBufferRef.current.push(candidate);
+          }
+        });
+
+        socket.on("user-disconnected", (userId: string) => {
+          setRemoteConnected(false);
+          setConnectionStatus("Paciente desconectado");
+        });
+
+        setIsConnected(true);
+      } catch (error) {
+        console.error("Error accessing media devices:", error);
+        setConnectionStatus("Erro ao acessar câmera/microfone");
+      }
+    };
+
+    initializeMedia();
 
     return () => {
+      mounted = false;
+      isReadyRef.current = false;
+      
       if (localStreamRef.current) {
         localStreamRef.current.getTracks().forEach((track) => track.stop());
       }
       if (peerConnectionRef.current) {
         peerConnectionRef.current.close();
       }
-      socket.disconnect();
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+      }
     };
-  }, [roomId, startCall]);
+  }, [roomId, createPeerConnection, handleUserConnected, flushIceCandidates]);
 
   const toggleMute = () => {
     if (localStreamRef.current) {
