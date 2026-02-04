@@ -2588,9 +2588,7 @@ export default function AgendaPage() {
   const { user } = useAuth();
   const { moduleWaitlist } = useClinicModules();
   const [date, setDate] = useState<Date>(new Date());
-  const [view, setView] = useState<'day' | 'week'>('week');
-  const [calendarMode, setCalendarMode] = useState<'today' | 'month'>('today');
-  const [monthModalOpen, setMonthModalOpen] = useState(false);
+  const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDoctors, setSelectedDoctors] = useState<string[]>([]);
   const [doctorFilterLocked, setDoctorFilterLocked] = useState(false);
@@ -2707,6 +2705,43 @@ export default function AgendaPage() {
       return response.json();
     },
   });
+
+  // Month view data
+  const monthStart = startOfMonth(date);
+  const monthEnd = endOfMonth(date);
+  const monthStartStr = format(monthStart, 'yyyy-MM-dd');
+  const monthEndStr = format(monthEnd, 'yyyy-MM-dd');
+  
+  const { data: monthAppointments = [], isLoading: isLoadingMonth, error: errorMonth } = useQuery<Appointment[]>({
+    queryKey: ['appointments', 'month', monthStartStr, monthEndStr, selectedDoctors],
+    queryFn: async () => {
+      const response = await fetch(`/api/appointments`);
+      if (!response.ok) throw new Error('Failed to fetch appointments');
+      const all: Appointment[] = await response.json();
+      let filtered = all.filter(apt => apt.date >= monthStartStr && apt.date <= monthEndStr);
+      if (selectedDoctors.length > 0) {
+        filtered = filtered.filter(apt => selectedDoctors.includes(apt.doctor));
+      }
+      return filtered;
+    },
+    enabled: view === 'month',
+  });
+
+  // Get days of the month for calendar grid
+  const getMonthDays = () => {
+    const start = startOfWeek(monthStart, { weekStartsOn: 0 });
+    const end = endOfWeek(monthEnd, { weekStartsOn: 0 });
+    return eachDayOfInterval({ start, end });
+  };
+
+  const getMonthAppointmentsForDay = (day: Date) => {
+    const dayStr = format(day, 'yyyy-MM-dd');
+    let filtered = monthAppointments.filter(apt => apt.date === dayStr);
+    if (selectedStatuses.length > 0) {
+      filtered = filtered.filter(apt => selectedStatuses.includes(apt.status));
+    }
+    return filtered;
+  };
 
   const todayFormatted = format(new Date(), 'yyyy-MM-dd');
   const { data: todayAppointments = [] } = useQuery<Appointment[]>({
@@ -3396,22 +3431,24 @@ _Clínica Vissmed_`;
                              variant="outline" 
                              size="icon" 
                              className="h-8 w-8 rounded-full border-slate-200 shrink-0" 
-                             onClick={() => setDate(addDays(date, view === 'week' ? -7 : -1))}
+                             onClick={() => setDate(view === 'month' ? subMonths(date, 1) : addDays(date, view === 'week' ? -7 : -1))}
                              data-testid="button-prev-day"
                            >
                                <ChevronLeft className="h-4 w-4 text-slate-600" />
                            </Button>
                            <h2 className="font-bold text-slate-800 text-center capitalize text-[12px] w-48">
-                               {view === 'week' 
-                                 ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
-                                 : format(date, "EEE, d 'de' MMM", { locale: ptBR })
+                               {view === 'month' 
+                                 ? format(date, "MMMM yyyy", { locale: ptBR })
+                                 : view === 'week' 
+                                   ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
+                                   : format(date, "EEE, d 'de' MMM", { locale: ptBR })
                                }
                            </h2>
                            <Button 
                              variant="outline" 
                              size="icon" 
                              className="h-8 w-8 rounded-full border-slate-200 shrink-0" 
-                             onClick={() => setDate(addDays(date, view === 'week' ? 7 : 1))}
+                             onClick={() => setDate(view === 'month' ? addMonths(date, 1) : addDays(date, view === 'week' ? 7 : 1))}
                              data-testid="button-next-day"
                            >
                                <ChevronRight className="h-4 w-4 text-slate-600" />
@@ -3423,26 +3460,23 @@ _Clínica Vissmed_`;
                                  size="sm" 
                                  className="h-8 px-3 rounded-full border-slate-200 text-xs shrink-0 gap-1"
                                >
-                                 {calendarMode === 'today' ? 'Hoje' : 'Mês'}
+                                 {view === 'month' ? 'Mês' : 'Hoje'}
                                  <ChevronDown className="h-3 w-3" />
                                </Button>
                              </DropdownMenuTrigger>
                              <DropdownMenuContent align="start">
                                <DropdownMenuItem 
                                  onClick={() => {
-                                   setCalendarMode('today');
                                    setDate(new Date());
+                                   if (view === 'month') setView('week');
                                  }}
-                                 className={calendarMode === 'today' ? 'bg-slate-100' : ''}
+                                 className={view !== 'month' ? 'bg-slate-100' : ''}
                                >
                                  Hoje
                                </DropdownMenuItem>
                                <DropdownMenuItem 
-                                 onClick={() => {
-                                   setCalendarMode('month');
-                                   setMonthModalOpen(true);
-                                 }}
-                                 className={calendarMode === 'month' ? 'bg-slate-100' : ''}
+                                 onClick={() => setView('month')}
+                                 className={view === 'month' ? 'bg-slate-100' : ''}
                                >
                                  Mês
                                </DropdownMenuItem>
@@ -3568,7 +3602,7 @@ _Clínica Vissmed_`;
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                className={cn("rounded-full px-2 text-[10px] font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
                                 onClick={() => setView('week')}
                             >
                                 Semana
@@ -3576,10 +3610,18 @@ _Clínica Vissmed_`;
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                className={cn("rounded-full px-2 text-[10px] font-medium h-7", view === 'day' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
                                 onClick={() => setView('day')}
                             >
                                 Dia
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className={cn("rounded-full px-2 text-[10px] font-medium h-7", view === 'month' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('month')}
+                            >
+                                Mês
                             </Button>
                        </div>
                        
@@ -3588,21 +3630,23 @@ _Clínica Vissmed_`;
                              variant="outline" 
                              size="icon" 
                              className="h-8 w-8 rounded-full border-slate-200" 
-                             onClick={() => setDate(addDays(date, view === 'week' ? -7 : -1))}
+                             onClick={() => setDate(view === 'month' ? subMonths(date, 1) : addDays(date, view === 'week' ? -7 : -1))}
                            >
                                <ChevronLeft className="h-4 w-4 text-slate-600" />
                            </Button>
                            <h2 className="font-bold text-slate-800 text-center capitalize text-xs px-2 min-w-[100px]">
-                               {view === 'week' 
-                                 ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
-                                 : format(date, "EEE, d 'de' MMM", { locale: ptBR })
+                               {view === 'month' 
+                                 ? format(date, "MMMM yyyy", { locale: ptBR })
+                                 : view === 'week' 
+                                   ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
+                                   : format(date, "EEE, d 'de' MMM", { locale: ptBR })
                                }
                            </h2>
                            <Button 
                              variant="outline" 
                              size="icon" 
                              className="h-8 w-8 rounded-full border-slate-200" 
-                             onClick={() => setDate(addDays(date, view === 'week' ? 7 : 1))}
+                             onClick={() => setDate(view === 'month' ? addMonths(date, 1) : addDays(date, view === 'week' ? 7 : 1))}
                            >
                                <ChevronRight className="h-4 w-4 text-slate-600" />
                            </Button>
@@ -3777,7 +3821,7 @@ _Clínica Vissmed_`;
                        </div>
                      )}
                  </div>
-               ) : (
+               ) : view === 'week' ? (
                  <div className="p-4 pb-0 h-[calc(100vh-140px)] flex flex-col">
                    {isLoadingWeek ? (
                      <div className="flex items-center justify-center h-64">
@@ -3979,6 +4023,97 @@ _Clínica Vissmed_`;
                            })}
                            </div>
                          </div>
+                       </div>
+                     </div>
+                   )}
+                 </div>
+               ) : (
+                 <div className="p-4 h-full flex flex-col">
+                   {isLoadingMonth ? (
+                     <div className="flex items-center justify-center h-64">
+                       <div className="text-slate-400">Carregando calendário do mês...</div>
+                     </div>
+                   ) : errorMonth ? (
+                     <div className="flex items-center justify-center h-64">
+                       <div className="text-red-500">Erro ao carregar agendamentos. Tente novamente.</div>
+                     </div>
+                   ) : (
+                     <div className="flex flex-col h-full">
+                       <div className="grid grid-cols-7 border-b border-slate-200 bg-white">
+                         {['DOM.', 'SEG.', 'TER.', 'QUA.', 'QUI.', 'SEX.', 'SÁB.'].map((day, index) => (
+                           <div key={day} className={cn(
+                             "py-2 text-center text-xs font-medium text-slate-500",
+                             index === 5 || index === 6 ? "bg-slate-50" : ""
+                           )}>
+                             {day}
+                           </div>
+                         ))}
+                       </div>
+                       <div className="flex-1 grid grid-cols-7 auto-rows-fr border-l border-slate-200 overflow-y-auto">
+                         {getMonthDays().map((day, index) => {
+                           const dayAppts = getMonthAppointmentsForDay(day);
+                           const isCurrentMonth = day.getMonth() === date.getMonth();
+                           const isTodayDay = isToday(day);
+                           const dayOfWeek = getDay(day);
+                           const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                           
+                           return (
+                             <div 
+                               key={day.toISOString()} 
+                               className={cn(
+                                 "border-r border-b border-slate-200 min-h-[100px] p-1 flex flex-col cursor-pointer hover:bg-slate-50 transition-colors",
+                                 !isCurrentMonth && "bg-slate-100 opacity-50",
+                                 isWeekend && isCurrentMonth && "bg-slate-50",
+                                 isTodayDay && "bg-blue-50"
+                               )}
+                               onClick={() => {
+                                 setDate(day);
+                                 setView('day');
+                               }}
+                             >
+                               <div className="flex items-center justify-between mb-1">
+                                 <span className={cn(
+                                   "text-sm font-medium",
+                                   isTodayDay && "bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center",
+                                   !isTodayDay && isCurrentMonth && "text-slate-700",
+                                   !isCurrentMonth && "text-slate-400"
+                                 )}>
+                                   {format(day, 'd')}
+                                 </span>
+                                 {index < 7 && (
+                                   <span className="text-[10px] text-slate-400">
+                                     {format(day, 'MMM', { locale: ptBR })}
+                                   </span>
+                                 )}
+                               </div>
+                               <div className="flex-1 overflow-hidden space-y-0.5">
+                                 {dayAppts.slice(0, 3).map((apt) => (
+                                   <div 
+                                     key={apt.id}
+                                     className={cn(
+                                       "text-[10px] px-1.5 py-0.5 truncate",
+                                       "bg-[#4a9f91] text-white",
+                                       apt.status === 'cancelled' && "bg-red-500",
+                                       apt.status === 'no-show' && "bg-orange-500",
+                                       apt.status === 'completed' && "bg-slate-400"
+                                     )}
+                                     onClick={(e) => {
+                                       e.stopPropagation();
+                                       setWeekEditAppointment(apt);
+                                     }}
+                                   >
+                                     {apt.patientName}
+                                   </div>
+                                 ))}
+                                 {dayAppts.length > 3 && (
+                                   <div className="text-[10px] text-slate-500 px-1">
+                                     +{dayAppts.length - 3} mais
+                                   </div>
+                                 )}
+                               </div>
+                             </div>
+                           );
+                         })}
                        </div>
                      </div>
                    )}
