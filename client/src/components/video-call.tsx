@@ -27,12 +27,21 @@ import {
   Circle,
   Square,
   Download,
-  Sparkles
+  Sparkles,
+  Check
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface ConsultationRecording {
   id: string;
@@ -134,6 +143,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
+  const [prescricaoModalOpen, setPrescricaoModalOpen] = useState(false);
+  const [prescricaoTipo, setPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   
   const [formData, setFormData] = useState<MedicalFormData>({
     mainComplaint: '',
@@ -455,53 +466,118 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   };
 
   const generatePrescriptionPDF = async () => {
-    if (!clientData || !clinicSettings) {
-      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente ou clínica não disponíveis." });
+    if (!clientData) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
       return;
     }
+    
+    const PRESCRIPTION_TYPES = {
+      simples: { titulo: 'RECEITUÁRIO SIMPLES', subtitulo: 'Branca Comum', cor: 0 },
+      controle_especial: { titulo: 'RECEITA DE CONTROLE ESPECIAL', subtitulo: '2 Vias - Lista C', cor: 0 },
+      receita_b: { titulo: 'RECEITA B - PSICOTRÓPICOS', subtitulo: 'Azul - Lista B1/B2', cor: 0x3B82F6 },
+      receita_a: { titulo: 'RECEITA A - ENTORPECENTES', subtitulo: 'Amarela - Lista A1/A2/A3', cor: 0xF59E0B },
+    };
+    
+    const config = PRESCRIPTION_TYPES[prescricaoTipo];
     
     setIsGeneratingPDF(true);
     try {
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 25;
+      
+      if (prescricaoTipo === 'receita_b' || prescricaoTipo === 'receita_a') {
+        const r = (config.cor >> 16) & 255;
+        const g = (config.cor >> 8) & 255;
+        const b = config.cor & 255;
+        doc.setDrawColor(r, g, b);
+        doc.setLineWidth(3);
+        doc.rect(10, 10, pageWidth - 20, doc.internal.pageSize.getHeight() - 20);
+        doc.setLineWidth(0.5);
+      }
+      
+      if (clinicSettings) {
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text(clinicSettings.clinicName || '', pageWidth / 2, y, { align: 'center' });
+        y += 10;
+      }
       
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.text('RECEITUÁRIO SIMPLES', pageWidth / 2, 25, { align: 'center' });
+      if (prescricaoTipo === 'receita_b') {
+        doc.setTextColor(59, 130, 246);
+      } else if (prescricaoTipo === 'receita_a') {
+        doc.setTextColor(245, 158, 11);
+      }
+      doc.text(config.titulo, pageWidth / 2, y, { align: 'center' });
+      y += 6;
+      
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text(config.subtitulo, pageWidth / 2, y, { align: 'center' });
+      doc.setTextColor(0);
+      y += 12;
+      
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 10;
       
       doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      
-      let yPos = 40;
-      const margin = 20;
-      const lineHeight = 6;
-      
-      doc.text(`Paciente: ${clientData.fullName}`, margin, yPos);
-      yPos += lineHeight;
-      doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy')}`, margin, yPos);
-      yPos += lineHeight * 2;
-      
       doc.setFont('helvetica', 'bold');
-      doc.text('Prescrição:', margin, yPos);
-      yPos += lineHeight;
-      doc.setFont('helvetica', 'normal');
+      doc.text('IDENTIFICAÇÃO DO PACIENTE', margin, y);
+      y += 8;
       
-      const prescriptionLines = doc.splitTextToSize(formData.prescriptions || 'Sem prescrições', pageWidth - margin * 2);
-      prescriptionLines.forEach((line: string) => {
-        doc.text(line, margin, yPos);
-        yPos += lineHeight;
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Nome: ${(clientData.fullName || patientName).toUpperCase()}`, margin, y);
+      y += 6;
+      doc.text(`CPF: ${clientData.cpf || '-'}`, margin, y);
+      y += 10;
+      
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 10;
+      
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('PRESCRIÇÃO:', margin, y);
+      y += 10;
+      
+      doc.setFont('helvetica', 'normal');
+      const prescriptionLines = (formData.prescriptions || '').split('\n');
+      let prescNumber = 1;
+      prescriptionLines.forEach((line) => {
+        if (line.trim()) {
+          const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
+          const splitLine = doc.splitTextToSize(`${prescNumber}. ${cleanLine}`, pageWidth - margin * 2);
+          doc.text(splitLine, margin, y);
+          y += splitLine.length * 6 + 4;
+          prescNumber++;
+        }
       });
       
-      yPos += 30;
-      doc.line(pageWidth / 2 - 40, yPos, pageWidth / 2 + 40, yPos);
-      yPos += 5;
-      doc.setFontSize(9);
-      doc.text('Assinatura e Carimbo do Médico', pageWidth / 2, yPos, { align: 'center' });
+      y += 15;
+      doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy')}`, margin, y);
+      y += 25;
       
-      const fileName = `receita_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.setDrawColor(0);
+      doc.line(pageWidth / 2 - 45, y, pageWidth / 2 + 45, y);
+      y += 5;
+      doc.setFontSize(9);
+      doc.text('Assinatura e Carimbo do Médico(a)', pageWidth / 2, y, { align: 'center' });
+      
+      const tipoLabel = {
+        simples: 'simples',
+        controle_especial: 'controle_especial',
+        receita_b: 'receita_B_azul',
+        receita_a: 'receita_A_amarela'
+      };
+      
+      const fileName = `receita_${tipoLabel[prescricaoTipo]}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
       
-      toast({ title: "Sucesso", description: "Receita PDF gerada com sucesso!" });
+      toast({ title: "Sucesso", description: `${config.titulo} gerada com sucesso!` });
     } catch (error) {
       console.error('Erro ao gerar receita PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a receita PDF." });
@@ -1136,12 +1212,12 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={generatePrescriptionPDF}
-                  disabled={isGeneratingPDF || !formData.prescriptions?.trim()}
+                  onClick={() => setPrescricaoModalOpen(true)}
+                  disabled={!formData.prescriptions?.trim()}
                   className="h-6 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1 rounded-full px-3"
                 >
-                  {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-                  Baixar Receita PDF
+                  <Download className="w-3 h-3" />
+                  Gerar Receituário
                 </Button>
               </div>
               <Textarea
@@ -1469,6 +1545,159 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           </div>
         )}
       </div>
+      
+      {/* Modal de Seleção de Tipo de Receita */}
+      <Dialog open={prescricaoModalOpen} onOpenChange={setPrescricaoModalOpen}>
+        <DialogContent className="sm:max-w-[550px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#4a9f91]" />
+              Gerar Receituário
+            </DialogTitle>
+            <DialogDescription>
+              Selecione o tipo de receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-4">
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('simples')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'simples'
+                  ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                  : "border-slate-200 hover:border-slate-300 bg-white"
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'simples' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'simples' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Receita Simples</span>
+                    <span className="text-xs text-slate-600">Branca Comum</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos não controlados e tarja vermelha sem retenção
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('controle_especial')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'controle_especial'
+                  ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                  : "border-slate-200 hover:border-slate-300 bg-white"
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'controle_especial' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'controle_especial' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Controle Especial</span>
+                    <span className="text-xs text-slate-600">2 Vias</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos Lista C (antidepressivos, anticonvulsivantes)
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('receita_b')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'receita_b'
+                  ? "border-blue-600 bg-blue-50"
+                  : "border-slate-200 hover:border-blue-200 bg-white"
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'receita_b' ? "border-blue-600 bg-blue-600" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'receita_b' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Receita B</span>
+                    <span className="text-xs text-blue-700 font-medium">Azul - Psicotrópicos</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos Lista B1/B2 (benzodiazepínicos, estimulantes)
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('receita_a')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'receita_a'
+                  ? "border-amber-500 bg-amber-50"
+                  : "border-slate-200 hover:border-amber-200 bg-white"
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'receita_a' ? "border-amber-500 bg-amber-500" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'receita_a' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Receita A</span>
+                    <span className="text-xs text-amber-700 font-medium">Amarela - Entorpecentes</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos Lista A1/A2/A3 (morfina, fentanil, metadona)
+                  </p>
+                </div>
+              </div>
+            </button>
+          </div>
+          
+          <DialogFooter className="flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={() => setPrescricaoModalOpen(false)}
+              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => {
+                generatePrescriptionPDF();
+                setPrescricaoModalOpen(false);
+              }}
+              disabled={isGeneratingPDF}
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+            >
+              {isGeneratingPDF ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+              Gerar Receita PDF
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>,
     portalTarget
   );
