@@ -13,6 +13,8 @@ export const clinics = pgTable("clinics", {
   cep: text("cep"),
   address: text("address"),
   addressNumber: text("address_number"),
+  city: text("city"),
+  state: text("state"),
   planTier: text("plan_tier").notNull().default('basic'), // basic, premium, enterprise
   status: text("status").notNull().default('active'), // active, suspended, cancelled
   moduleWaitlist: boolean("module_waitlist").notNull().default(true),

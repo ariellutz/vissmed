@@ -47,6 +47,8 @@ interface Clinic {
   email: string;
   phone: string;
   address: string;
+  city: string;
+  state: string;
   planTier: "basic" | "premium" | "enterprise";
   status: "active" | "suspended" | "cancelled";
 }
@@ -88,6 +90,8 @@ export default function MasterDashboard() {
     email: "",
     phone: "",
     address: "",
+    city: "",
+    state: "",
     plan: "basic" as "basic" | "premium" | "enterprise",
     status: "active" as "active" | "suspended" | "cancelled",
     moduleWaitlist: true,
@@ -135,6 +139,8 @@ export default function MasterDashboard() {
     email: "",
     phone: "",
     address: "",
+    city: "",
+    state: "",
     plan: "basic" as "basic" | "premium" | "enterprise",
     moduleWaitlist: true,
     moduleAiTranscription: true,
@@ -192,6 +198,8 @@ export default function MasterDashboard() {
           email: formData.email,
           phone: formData.phone,
           address: formData.address,
+          city: formData.city,
+          state: formData.state,
           planTier: formData.plan,
           moduleWaitlist: formData.moduleWaitlist,
           moduleAiTranscription: formData.moduleAiTranscription,
@@ -219,6 +227,8 @@ export default function MasterDashboard() {
           email: "",
           phone: "",
           address: "",
+          city: "",
+          state: "",
           plan: "basic",
           moduleWaitlist: true,
           moduleAiTranscription: true,
@@ -256,6 +266,8 @@ export default function MasterDashboard() {
           email: data.email || "",
           phone: data.phone || "",
           address: data.address || "",
+          city: data.city || "",
+          state: data.state || "",
           plan: data.planTier || "basic",
           status: data.status || "active",
           moduleWaitlist: data.moduleWaitlist ?? true,
@@ -290,6 +302,8 @@ export default function MasterDashboard() {
           email: editFormData.email,
           phone: editFormData.phone,
           address: editFormData.address,
+          city: editFormData.city,
+          state: editFormData.state,
           planTier: editFormData.plan,
           status: editFormData.status,
           moduleWaitlist: editFormData.moduleWaitlist,
@@ -723,6 +737,28 @@ export default function MasterDashboard() {
                     />
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="city">Cidade</Label>
+                    <Input
+                      id="city"
+                      value={formData.city}
+                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                      required
+                      data-testid="input-clinic-city"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="state">Estado</Label>
+                    <Input
+                      id="state"
+                      value={formData.state}
+                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                      placeholder="RS"
+                      maxLength={2}
+                      required
+                      data-testid="input-clinic-state"
+                    />
+                  </div>
+                  <div className="space-y-2">
                     <Label htmlFor="plan">Plano</Label>
                     <Select
                       value={formData.plan}
@@ -916,6 +952,28 @@ export default function MasterDashboard() {
                         onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
                         required
                         data-testid="input-edit-clinic-address"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-city">Cidade</Label>
+                      <Input
+                        id="edit-city"
+                        value={editFormData.city}
+                        onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })}
+                        required
+                        data-testid="input-edit-clinic-city"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-state">Estado</Label>
+                      <Input
+                        id="edit-state"
+                        value={editFormData.state}
+                        onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
+                        placeholder="RS"
+                        maxLength={2}
+                        required
+                        data-testid="input-edit-clinic-state"
                       />
                     </div>
                     <div className="space-y-2 col-span-2">

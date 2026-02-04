@@ -140,10 +140,15 @@ export async function registerRoutes(
         if (clinic) {
           return res.json({ 
             clinicName: clinic.name,
+            name: clinic.name,
             planTier: clinic.planTier || 'basic',
             cep: clinic.cep || '',
             address: clinic.address || '',
-            addressNumber: clinic.addressNumber || ''
+            addressNumber: clinic.addressNumber || '',
+            city: clinic.city || '',
+            state: clinic.state || '',
+            phone: clinic.phone || '',
+            cnpj: clinic.cnpj || ''
           });
         }
       }
@@ -155,16 +160,21 @@ export async function registerRoutes(
         if (clinic) {
           return res.json({ 
             clinicName: clinic.name,
+            name: clinic.name,
             planTier: clinic.planTier || 'basic',
             cep: clinic.cep || '',
             address: clinic.address || '',
-            addressNumber: clinic.addressNumber || ''
+            addressNumber: clinic.addressNumber || '',
+            city: clinic.city || '',
+            state: clinic.state || '',
+            phone: clinic.phone || '',
+            cnpj: clinic.cnpj || ''
           });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', cep: '', address: '', addressNumber: '' });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '' });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
