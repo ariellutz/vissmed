@@ -120,10 +120,18 @@ export default function VideochamadaPage() {
   }, [roomId]);
 
   const handleUserConnected = useCallback(async (userId: string) => {
+    // Only connect with doctors (user_*), ignore other patients
+    if (!userId.startsWith("user_")) {
+      console.log("[WebRTC] Ignoring connection from non-doctor:", userId);
+      return;
+    }
+
     if (!isReadyRef.current) {
       pendingUserConnectedRef.current = userId;
       return;
     }
+
+    console.log("[WebRTC] Doctor connected, creating offer");
 
     // Always recreate peer connection for new user to ensure clean state
     iceCandidateBufferRef.current = [];
@@ -202,6 +210,14 @@ export default function VideochamadaPage() {
         socket.on("user-connected", handleUserConnected);
 
         socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
+          // Only accept offers from doctors (user_*)
+          if (!fromUserId.startsWith("user_")) {
+            console.log("[WebRTC] Ignoring offer from non-doctor:", fromUserId);
+            return;
+          }
+
+          console.log("[WebRTC] Received offer from doctor:", fromUserId);
+
           // Always recreate peer connection when receiving a new offer to ensure clean state
           iceCandidateBufferRef.current = [];
           createPeerConnection();
@@ -224,6 +240,13 @@ export default function VideochamadaPage() {
         });
 
         socket.on("answer", async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
+          // Only accept answers from doctors (user_*)
+          if (!fromUserId.startsWith("user_")) {
+            console.log("[WebRTC] Ignoring answer from non-doctor:", fromUserId);
+            return;
+          }
+
+          console.log("[WebRTC] Received answer from doctor:", fromUserId);
           if (peerConnectionRef.current) {
             try {
               await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));

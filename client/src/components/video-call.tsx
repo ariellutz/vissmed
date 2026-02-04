@@ -173,10 +173,18 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   }, [roomId]);
 
   const handleUserConnected = useCallback(async (userId: string) => {
+    // Only connect with patients (patient_*), ignore other doctors
+    if (!userId.startsWith("patient_")) {
+      console.log("[WebRTC] Ignoring connection from non-patient:", userId);
+      return;
+    }
+
     if (!isReadyRef.current) {
       pendingUserConnectedRef.current = userId;
       return;
     }
+
+    console.log("[WebRTC] Patient connected, creating offer");
 
     // Always recreate peer connection for new user to ensure clean state
     iceCandidateBufferRef.current = [];
@@ -253,6 +261,14 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         socket.on("user-connected", handleUserConnected);
 
         socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
+          // Only accept offers from patients (patient_*)
+          if (!fromUserId.startsWith("patient_")) {
+            console.log("[WebRTC] Ignoring offer from non-patient:", fromUserId);
+            return;
+          }
+
+          console.log("[WebRTC] Received offer from patient:", fromUserId);
+
           // Always recreate peer connection when receiving a new offer to ensure clean state
           iceCandidateBufferRef.current = [];
           createPeerConnection();
@@ -275,6 +291,13 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         });
 
         socket.on("answer", async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
+          // Only accept answers from patients (patient_*)
+          if (!fromUserId.startsWith("patient_")) {
+            console.log("[WebRTC] Ignoring answer from non-patient:", fromUserId);
+            return;
+          }
+
+          console.log("[WebRTC] Received answer from patient:", fromUserId);
           if (peerConnectionRef.current) {
             try {
               await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
