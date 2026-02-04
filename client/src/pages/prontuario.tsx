@@ -5320,6 +5320,7 @@ export default function ProntuarioPage() {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
   const [videoCallActive, setVideoCallActive] = useState(false);
+  const skipServerSyncRef = useRef(false);
   const [videoPrescricaoModalOpen, setVideoPrescricaoModalOpen] = useState(false);
   const [videoPrescricaoTipo, setVideoPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
@@ -5502,8 +5503,14 @@ export default function ProntuarioPage() {
   });
 
   useEffect(() => {
-    // Don't overwrite form data when video call is active - it syncs directly
+    // Don't overwrite form data when video call is active or just returned from video call
     if (existingRecord && dialogOpen && !videoCallActive) {
+      // Skip sync if we just came from video call (data is already synced)
+      if (skipServerSyncRef.current) {
+        skipServerSyncRef.current = false;
+        setAttendanceId(existingRecord.id);
+        return;
+      }
       setAttendanceId(existingRecord.id);
       const loadedFormData = {
         bloodPressure: existingRecord.bloodPressure || '',
@@ -7621,12 +7628,14 @@ export default function ProntuarioPage() {
             appointmentId={selectedAppointment.id}
             clientId={selectedAppointment.clientId || undefined}
             onClose={() => {
+              skipServerSyncRef.current = true;
               setVideoCallActive(false);
               setDialogOpen(true);
             }}
             onOpenPrescriptionModal={() => setVideoPrescricaoModalOpen(true)}
             externalPrescriptions={attendanceFormData.prescriptions}
             onExpandChange={(expanded) => {
+              skipServerSyncRef.current = true;
               setDialogOpen(!expanded);
             }}
             initialFormData={{
