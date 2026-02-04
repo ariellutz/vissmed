@@ -582,6 +582,8 @@ function TeamMemberDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('[DEBUG] formData.cpf:', formData.cpf);
+    
     const data: Partial<InsertTeamMember> = {
       name: formData.name,
       email: formData.email || null,
