@@ -83,6 +83,7 @@ export const teamMembers = pgTable("team_members", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   clinicId: varchar("clinic_id"),
   name: text("name").notNull(),
+  cpf: text("cpf"), // Brazilian CPF document
   email: text("email"),
   phone: text("phone"),
   role: text("role").notNull().default('medico'), // medico, recepcao, gerente

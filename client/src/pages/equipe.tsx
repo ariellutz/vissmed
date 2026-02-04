@@ -104,6 +104,7 @@ const WORK_DAYS = [
 
 interface TeamMemberFormData {
   name: string;
+  cpf: string;
   email: string;
   phone: string;
   specialties: string[];
@@ -127,6 +128,7 @@ interface TeamMemberFormData {
 
 const initialFormData: TeamMemberFormData = {
   name: "",
+  cpf: "",
   email: "",
   phone: "",
   specialties: [],
@@ -353,6 +355,7 @@ function TeamMemberDialog({
     }
     return {
       name: m.name,
+      cpf: m.cpf || "",
       email: m.email || "",
       phone: m.phone || "",
       specialties: m.specialties || [],
@@ -811,6 +814,28 @@ function TeamMemberDialog({
                     className="h-11 rounded-full border-slate-200"
                     required
                     data-testid="input-member-name"
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <Label htmlFor="cpf" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                    CPF
+                  </Label>
+                  <Input
+                    id="cpf"
+                    value={formData.cpf}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      let formatted = value;
+                      if (value.length > 3) formatted = value.slice(0, 3) + '.' + value.slice(3);
+                      if (value.length > 6) formatted = formatted.slice(0, 7) + '.' + value.slice(6);
+                      if (value.length > 9) formatted = formatted.slice(0, 11) + '-' + value.slice(9, 11);
+                      setFormData(prev => ({ ...prev, cpf: formatted }));
+                    }}
+                    placeholder="000.000.000-00"
+                    maxLength={14}
+                    className="h-11 rounded-full border-slate-200"
+                    data-testid="input-member-cpf"
                   />
                 </div>
 
