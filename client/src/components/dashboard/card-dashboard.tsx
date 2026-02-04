@@ -97,7 +97,7 @@ function CardDashboard() {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      <div className="w-full max-w-3xl space-y-3 -mt-16">
+      <div className="w-full max-w-3xl space-y-3">
         <div className="grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
             <NavigationCard
