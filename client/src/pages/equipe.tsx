@@ -1283,6 +1283,7 @@ function TeamMemberDialog({
                   specialties: isMedico ? formData.specialties : [],
                   specialtyDurations: isMedico ? JSON.stringify(formData.specialtyDurations) : '{}',
                   crm: isMedico ? (formData.crm || null) : null,
+                  crmUf: isMedico ? (formData.crmUf || null) : null,
                   consultationPrice: isMedico ? formData.consultationPrice : '0',
                   clinicPercentage: isMedico ? formData.clinicPercentage : '0',
                   color: formData.color,
