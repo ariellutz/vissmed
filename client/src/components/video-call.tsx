@@ -1031,15 +1031,16 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         );
       case 'prescricoes':
         return (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center justify-between mb-3">
                 <Label className="text-slate-300 text-sm">Prescrições</Label>
                 <Button
                   size="sm"
+                  variant="outline"
                   onClick={generatePrescriptionPDF}
                   disabled={isGeneratingPDF || !formData.prescriptions?.trim()}
-                  className="h-6 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1 rounded-full px-2"
+                  className="h-6 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1 rounded-full px-3"
                 >
                   {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
                   Baixar Receita PDF
@@ -1049,17 +1050,18 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 value={formData.prescriptions}
                 onChange={(e) => handleFieldChange('prescriptions', e.target.value)}
                 placeholder="Liste as prescrições médicas..."
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
+                className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
               />
             </div>
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center justify-between mb-3">
                 <Label className="text-slate-300 text-sm">Solicitação de Exames</Label>
                 <Button
                   size="sm"
+                  variant="outline"
                   onClick={generateExamRequestPDF}
                   disabled={isGeneratingPDF || !formData.examRequests?.trim()}
-                  className="h-6 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1 rounded-full px-2"
+                  className="h-6 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1 rounded-full px-3"
                 >
                   {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
                   Baixar Exames PDF
@@ -1069,7 +1071,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 value={formData.examRequests}
                 onChange={(e) => handleFieldChange('examRequests', e.target.value)}
                 placeholder="Liste os exames solicitados..."
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+                className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
               />
             </div>
           </div>
