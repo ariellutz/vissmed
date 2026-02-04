@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { io, Socket } from "socket.io-client";
 import AdminLayout from "@/components/layout/admin-layout";
 import { format, addDays, addMonths, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, getDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -2837,8 +2838,53 @@ export default function AgendaPage() {
   const [weekTempPaymentMethod, setWeekTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [weekTempPaymentAmount, setWeekTempPaymentAmount] = useState('');
   const [weekTempReceivedAmount, setWeekTempReceivedAmount] = useState('');
+  const [patientOnlineRooms, setPatientOnlineRooms] = useState<Set<string>>(new Set());
+  const patientSocketRef = useRef<Socket | null>(null);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   const weekViewRef = React.useRef<HTMLDivElement>(null);
+  
+  // Track patient presence for telemedicine appointments
+  useEffect(() => {
+    const socket = io({ transports: ["websocket"] });
+    patientSocketRef.current = socket;
+    
+    socket.on("connect", () => {
+      // Check patient status for current appointment if it's telemedicine
+      if (weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId) {
+        socket.emit("check-patient-online", weekEditAppointment.telemedicineRoomId);
+      }
+    });
+    
+    socket.on("patient-online", ({ roomId, online }: { roomId: string; online: boolean }) => {
+      setPatientOnlineRooms(prev => {
+        const newSet = new Set(prev);
+        if (online) {
+          newSet.add(roomId);
+        } else {
+          newSet.delete(roomId);
+        }
+        return newSet;
+      });
+      
+      // Auto-checkin when patient comes online
+      if (online && weekEditAppointment?.telemedicineRoomId === roomId && weekEditAppointment?.status === 'scheduled') {
+        handleUpdateAppointment(weekEditAppointment.id, { status: 'checkin' });
+        setWeekEditData(prev => prev ? { ...prev, status: 'checkin' } : null);
+        toast({ title: "Paciente Online!", description: "O status foi alterado para Check-in automaticamente" });
+      }
+    });
+    
+    return () => {
+      socket.disconnect();
+    };
+  }, [weekEditAppointment?.id, weekEditAppointment?.telemedicineRoomId, weekEditAppointment?.status, weekEditAppointment?.attendanceType]);
+  
+  // Check patient status when opening telemedicine appointment
+  useEffect(() => {
+    if (weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId && patientSocketRef.current) {
+      patientSocketRef.current.emit("check-patient-online", weekEditAppointment.telemedicineRoomId);
+    }
+  }, [weekEditAppointment?.telemedicineRoomId]);
   
   React.useEffect(() => {
     if (weekEditAppointment) {
@@ -4827,9 +4873,27 @@ _Clínica Vissmed_`;
 
                 {weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId && (
                   <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Video className="w-4 h-4 text-[#4a9f91]" />
-                      <span className="text-sm font-medium text-slate-700">Link da Videochamada</span>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Video className="w-4 h-4 text-[#4a9f91]" />
+                        <span className="text-sm font-medium text-slate-700">Link da Videochamada</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className={cn(
+                          "w-2 h-2 rounded-full",
+                          patientOnlineRooms.has(weekEditAppointment.telemedicineRoomId) 
+                            ? "bg-green-500 animate-pulse" 
+                            : "bg-slate-300"
+                        )} />
+                        <span className={cn(
+                          "text-xs font-medium",
+                          patientOnlineRooms.has(weekEditAppointment.telemedicineRoomId) 
+                            ? "text-green-600" 
+                            : "text-slate-400"
+                        )}>
+                          {patientOnlineRooms.has(weekEditAppointment.telemedicineRoomId) ? "Paciente Online" : "Aguardando paciente"}
+                        </span>
+                      </div>
                     </div>
                     <div className="flex gap-2">
                       <Button

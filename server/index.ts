@@ -54,6 +54,9 @@ export const io = new SocketIOServer(httpServer, {
 
 io.engine.use(sessionMiddleware);
 
+// Track patient presence in video call rooms
+const roomPatients: Map<string, Set<string>> = new Map();
+
 io.on("connection", (socket) => {
   log(`Socket connected: ${socket.id}`, "socket.io");
   
@@ -63,10 +66,42 @@ io.on("connection", (socket) => {
     socket.join(roomId);
     socket.to(roomId).emit("user-connected", userId);
     
+    // Track patient presence (patient IDs start with "patient_")
+    if (userId.startsWith("patient_")) {
+      if (!roomPatients.has(roomId)) {
+        roomPatients.set(roomId, new Set());
+      }
+      roomPatients.get(roomId)!.add(userId);
+      
+      // Emit patient-online event to all clients watching this room
+      io.emit("patient-online", { roomId, online: true });
+      log(`Patient ${userId} is now online in room ${roomId}`, "webrtc");
+    }
+    
     socket.on("disconnect", () => {
       socket.to(roomId).emit("user-disconnected", userId);
+      
+      // Remove patient from room tracking
+      if (userId.startsWith("patient_")) {
+        const patients = roomPatients.get(roomId);
+        if (patients) {
+          patients.delete(userId);
+          if (patients.size === 0) {
+            roomPatients.delete(roomId);
+            io.emit("patient-online", { roomId, online: false });
+          }
+        }
+      }
+      
       log(`User ${userId} left room ${roomId}`, "webrtc");
     });
+  });
+  
+  // Check if patient is online in a room
+  socket.on("check-patient-online", (roomId: string) => {
+    const patients = roomPatients.get(roomId);
+    const online = patients ? patients.size > 0 : false;
+    socket.emit("patient-online", { roomId, online });
   });
   
   socket.on("offer", (roomId: string, offer: any, fromUserId: string) => {
