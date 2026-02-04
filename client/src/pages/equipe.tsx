@@ -2055,7 +2055,7 @@ export default function EquipePage() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/team'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/team'], refetchType: 'all' });
       setDialogOpen(false);
       toast({ title: "Profissional cadastrado com sucesso!" });
     },
@@ -2075,7 +2075,7 @@ export default function EquipePage() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/team'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/team'], refetchType: 'all' });
       setDialogOpen(false);
       setEditingMember(undefined);
       toast({ title: "Profissional atualizado com sucesso!" });
@@ -2091,7 +2091,7 @@ export default function EquipePage() {
       if (!res.ok) throw new Error('Failed to delete team member');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/team'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/team'], refetchType: 'all' });
       setDeleteDialogOpen(false);
       setDeletingMember(undefined);
       toast({ title: "Profissional excluído com sucesso!" });
