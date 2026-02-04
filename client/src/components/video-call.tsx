@@ -11,7 +11,7 @@ import {
   Maximize2, 
   Minimize2,
   User,
-  Move
+  GripHorizontal
 } from "lucide-react";
 
 interface VideoCallProps {
@@ -37,9 +37,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const [isConnected, setIsConnected] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState("Iniciando câmera...");
-  const [position, setPosition] = useState({ x: window.innerWidth - 424, y: window.innerHeight - 324 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragOffset = useRef({ x: 0, y: 0 });
+  const [pos, setPos] = useState({ x: 100, y: 100 });
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -50,39 +48,42 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
   const isReadyRef = useRef<boolean>(false);
   const pendingUserConnectedRef = useRef<string | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  
+  const draggingRef = useRef(false);
+  const offsetRef = useRef({ x: 0, y: 0 });
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isExpanded) return;
     e.preventDefault();
-    setIsDragging(true);
-    dragOffset.current = {
-      x: e.clientX - position.x,
-      y: e.clientY - position.y
+    e.stopPropagation();
+    draggingRef.current = true;
+    offsetRef.current = {
+      x: e.clientX - pos.x,
+      y: e.clientY - pos.y
     };
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   };
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!isDragging || isExpanded) return;
-    const newX = Math.max(0, Math.min(window.innerWidth - 400, e.clientX - dragOffset.current.x));
-    const newY = Math.max(0, Math.min(window.innerHeight - 300, e.clientY - dragOffset.current.y));
-    setPosition({ x: newX, y: newY });
-  }, [isDragging, isExpanded]);
-
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
+  const onMouseMove = useCallback((e: MouseEvent) => {
+    if (!draggingRef.current) return;
+    const newX = Math.max(0, Math.min(window.innerWidth - 400, e.clientX - offsetRef.current.x));
+    const newY = Math.max(0, Math.min(window.innerHeight - 300, e.clientY - offsetRef.current.y));
+    setPos({ x: newX, y: newY });
   }, []);
 
+  const onMouseUp = useCallback(() => {
+    draggingRef.current = false;
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+  }, [onMouseMove]);
+
   useEffect(() => {
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-      return () => {
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
-      };
-    }
-  }, [isDragging, handleMouseMove, handleMouseUp]);
+    return () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    };
+  }, [onMouseMove, onMouseUp]);
 
   const flushIceCandidates = useCallback(async () => {
     if (!peerConnectionRef.current || !peerConnectionRef.current.remoteDescription) return;
@@ -251,7 +252,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         setIsConnected(true);
       } catch (error) {
         console.error("Error accessing media devices:", error);
-        setConnectionStatus("Erro ao acessar câmera/microfone");
+        setConnectionStatus("Erro ao acessar câmera/microfone. Verifique as permissões do navegador.");
       }
     };
 
@@ -273,7 +274,9 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     };
   }, [roomId, createPeerConnection, handleUserConnected, flushIceCandidates]);
 
-  const toggleMute = () => {
+  const toggleMute = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (localStreamRef.current) {
       const audioTrack = localStreamRef.current.getAudioTracks()[0];
       if (audioTrack) {
@@ -283,7 +286,9 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     }
   };
 
-  const toggleVideo = () => {
+  const toggleVideo = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (localStreamRef.current) {
       const videoTrack = localStreamRef.current.getVideoTracks()[0];
       if (videoTrack) {
@@ -293,7 +298,9 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     }
   };
 
-  const endCall = () => {
+  const endCall = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((track) => track.stop());
     }
@@ -306,33 +313,36 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     onClose();
   };
 
-  const toggleExpand = () => {
+  const toggleExpand = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     setIsExpanded(!isExpanded);
   };
 
+  const containerStyle: React.CSSProperties = isExpanded 
+    ? {
+        position: 'fixed',
+        top: 16,
+        left: 16,
+        right: 16,
+        bottom: 16,
+        width: 'auto',
+        height: 'auto',
+        zIndex: 99999,
+      }
+    : {
+        position: 'fixed',
+        top: pos.y,
+        left: pos.x,
+        width: 400,
+        height: 300,
+        zIndex: 99999,
+      };
+
   return createPortal(
     <div
-      ref={containerRef}
-      className={cn(
-        "fixed bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30 transition-all duration-300",
-        isDragging && "cursor-grabbing"
-      )}
-      style={{ 
-        zIndex: 99999,
-        ...(isExpanded ? {
-          top: 16,
-          left: 16,
-          right: 16,
-          bottom: 16,
-          width: 'calc(100vw - 32px)',
-          height: 'calc(100vh - 32px)',
-        } : {
-          top: position.y,
-          left: position.x,
-          width: 400,
-          height: 300,
-        })
-      }}
+      className="bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30"
+      style={containerStyle}
     >
       <div className="relative w-full h-full">
         <video
@@ -350,7 +360,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
             <div className="w-20 h-20 rounded-full bg-slate-700 flex items-center justify-center mb-4">
               <User className="w-10 h-10 text-slate-500" />
             </div>
-            <p className="text-white text-sm">{connectionStatus}</p>
+            <p className="text-white text-sm text-center px-4">{connectionStatus}</p>
           </div>
         )}
 
@@ -377,14 +387,14 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
 
         <div 
           className={cn(
-            "absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-4 py-3",
-            !isExpanded && "cursor-grab"
+            "absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-4 py-3 select-none",
+            !isExpanded && "cursor-grab active:cursor-grabbing"
           )}
-          onMouseDown={handleMouseDown}
+          onMouseDown={onMouseDown}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pointer-events-none">
             <div className="flex items-center gap-2">
-              {!isExpanded && <Move className="w-4 h-4 text-slate-400" />}
+              {!isExpanded && <GripHorizontal className="w-4 h-4 text-slate-400" />}
               <div className={cn(
                 "w-2 h-2 rounded-full animate-pulse",
                 isConnected ? "bg-green-500" : "bg-yellow-500"
@@ -393,28 +403,25 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
                 {patientName}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleExpand();
-                }}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                title={isExpanded ? "Minimizar" : "Expandir"}
-              >
-                {isExpanded ? (
-                  <Minimize2 className="h-4 w-4 text-white" />
-                ) : (
-                  <Maximize2 className="h-4 w-4 text-white" />
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={toggleExpand}
+              className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors pointer-events-auto"
+              title={isExpanded ? "Minimizar" : "Expandir"}
+            >
+              {isExpanded ? (
+                <Minimize2 className="h-4 w-4 text-white" />
+              ) : (
+                <Maximize2 className="h-4 w-4 text-white" />
+              )}
+            </button>
           </div>
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-slate-900/90 to-transparent px-4 py-3">
           <div className="flex items-center justify-center gap-3">
             <button
+              type="button"
               onClick={toggleMute}
               className={cn(
                 "p-3 rounded-full transition-colors",
@@ -430,6 +437,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
             </button>
 
             <button
+              type="button"
               onClick={toggleVideo}
               className={cn(
                 "p-3 rounded-full transition-colors",
@@ -445,6 +453,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
             </button>
 
             <button
+              type="button"
               onClick={endCall}
               className="p-3 rounded-full bg-red-500 hover:bg-red-600 transition-colors"
               title="Encerrar chamada"
