@@ -47,6 +47,8 @@ import {
   Check,
   Video,
   PhoneOff,
+  Minimize2,
+  Maximize2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5345,6 +5347,7 @@ export default function ProntuarioPage() {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
   const [videoCallActive, setVideoCallActive] = useState(false);
+  const [videoCallExpanded, setVideoCallExpanded] = useState(false);
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
     doctorId: string;
     doctorName: string;
@@ -7329,44 +7332,66 @@ export default function ProntuarioPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Video Call Modal for Telemedicine */}
-        <Dialog open={videoCallActive} onOpenChange={setVideoCallActive}>
-          <DialogContent className="max-w-[95vw] w-[95vw] h-[90vh] max-h-[90vh] p-0 flex flex-col [&>button]:hidden">
-            <DialogHeader className="px-6 py-4 border-b shrink-0 bg-slate-900">
+        {/* Video Call Floating Window for Telemedicine */}
+        {videoCallActive && selectedAppointment && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            className={cn(
+              "fixed z-50 bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30",
+              videoCallExpanded 
+                ? "inset-4" 
+                : "bottom-6 right-6 w-80 h-56"
+            )}
+            style={{ transition: 'all 0.3s ease-in-out' }}
+          >
+            {/* Header */}
+            <div className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-3 py-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#4a9f91] flex items-center justify-center">
-                    <Video className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <DialogTitle className="text-white">Videochamada</DialogTitle>
-                    <DialogDescription className="text-slate-300">
-                      {selectedAppointment?.patientName} - {selectedAppointment?.specialty || 'Consulta'}
-                    </DialogDescription>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-white text-xs font-medium truncate max-w-[120px]">
+                    {selectedAppointment.patientName}
+                  </span>
                 </div>
-                <Button
-                  onClick={() => setVideoCallActive(false)}
-                  className="bg-red-500 hover:bg-red-600 text-white rounded-full px-6"
-                  data-testid="btn-end-videocall"
-                >
-                  <PhoneOff className="h-4 w-4 mr-2" />
-                  Encerrar Chamada
-                </Button>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setVideoCallExpanded(!videoCallExpanded)}
+                    className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                    title={videoCallExpanded ? "Minimizar" : "Expandir"}
+                    data-testid="btn-toggle-videocall-size"
+                  >
+                    {videoCallExpanded ? (
+                      <Minimize2 className="h-3.5 w-3.5 text-white" />
+                    ) : (
+                      <Maximize2 className="h-3.5 w-3.5 text-white" />
+                    )}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setVideoCallActive(false);
+                      setVideoCallExpanded(false);
+                    }}
+                    className="p-1.5 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors"
+                    title="Encerrar chamada"
+                    data-testid="btn-end-videocall"
+                  >
+                    <PhoneOff className="h-3.5 w-3.5 text-white" />
+                  </button>
+                </div>
               </div>
-            </DialogHeader>
-            <div className="flex-1 min-h-0 bg-slate-900">
-              {videoCallActive && selectedAppointment && (
-                <iframe
-                  src={`https://meet.jit.si/${selectedAppointment.telemedicineRoomId}#config.prejoinPageEnabled=false`}
-                  className="w-full h-full border-0"
-                  allow="camera; microphone; fullscreen; display-capture; autoplay"
-                  data-testid="iframe-jitsi-videocall"
-                />
-              )}
             </div>
-          </DialogContent>
-        </Dialog>
+            
+            {/* Video iframe */}
+            <iframe
+              src={`https://meet.jit.si/${selectedAppointment.telemedicineRoomId}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&config.disableDeepLinking=true&config.hideConferenceSubject=true&config.hideConferenceTimer=true&config.toolbarButtons=["microphone","camera","hangup"]&config.notifications=[]&interfaceConfig.TOOLBAR_ALWAYS_VISIBLE=false&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false&interfaceConfig.DEFAULT_BACKGROUND="#1e293b"&interfaceConfig.DISABLE_JOIN_LEAVE_NOTIFICATIONS=true&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.HIDE_INVITE_MORE_HEADER=true&interfaceConfig.DEFAULT_LANGUAGE="pt"`}
+              className="w-full h-full border-0"
+              allow="camera; microphone; fullscreen; display-capture; autoplay"
+              data-testid="iframe-jitsi-videocall"
+            />
+          </motion.div>
+        )}
       </div>
     </AdminLayout>
   );
