@@ -1558,7 +1558,7 @@ function NewAppointmentDialog({
                       }
                     }}
                     onBlur={() => {
-                      setTimeout(() => setShowClientSuggestions(false), 200);
+                      setTimeout(() => setShowClientSuggestions(false), 300);
                     }}
                     placeholder="Digite o nome ou telefone do paciente"
                     required
@@ -1570,7 +1570,8 @@ function NewAppointmentDialog({
                         <button
                           key={client.id}
                           type="button"
-                          onClick={() => {
+                          onMouseDown={(e) => {
+                            e.preventDefault();
                             const clientAge = client.birthDate ? 
                               Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
                             setFormData({
@@ -2103,7 +2104,8 @@ function NewAppointmentDialog({
                               <button
                                 key={client.id}
                                 type="button"
-                                onClick={() => {
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
                                   setFormData({ ...formData, patientName: client.fullName });
                                   setWaitlistContactPhone(client.phone || '');
                                   setWaitlistSelectedClient(client);
