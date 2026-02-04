@@ -1404,7 +1404,7 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
   "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
-  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. Formato: '1. Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas. Exemplos: analgésicos para dor, antitérmicos para febre, anti-inflamatórios, etc."
+  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n), NÃO como array JSON. Exemplo correto: '1. Paracetamol 500mg - Tomar 1 comprimido a cada 6 horas por 3 dias\\n2. Ibuprofeno 400mg - Tomar 1 comprimido a cada 8 horas por 5 dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
@@ -1514,7 +1514,7 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
   "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
-  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. Formato: '1. Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas. Exemplos: analgésicos para dor, antitérmicos para febre, anti-inflamatórios, etc."
+  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n), NÃO como array JSON. Exemplo correto: '1. Paracetamol 500mg - Tomar 1 comprimido a cada 6 horas por 3 dias\\n2. Ibuprofeno 400mg - Tomar 1 comprimido a cada 8 horas por 5 dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
