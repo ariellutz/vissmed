@@ -1854,6 +1854,7 @@ function AttendanceTab({
   const [returnPaymentType, setReturnPaymentType] = useState<'charged' | 'exempt'>('exempt');
   
   const [recordingModalOpen, setRecordingModalOpen] = useState(false);
+  const [confirmCloseRecordingOpen, setConfirmCloseRecordingOpen] = useState(false);
   const [transcriptionText, setTranscriptionText] = useState('');
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
@@ -2182,7 +2183,6 @@ function AttendanceTab({
       
       setTranscriptionText(result.transcription || '');
       setAiResults(result);
-      toast({ title: "Sucesso", description: "Transcrição e análise concluídas!" });
     } catch (error: any) {
       console.error('Error processing audio:', error);
       toast({ variant: "destructive", title: "Erro", description: error.message || "Falha ao processar o áudio." });
@@ -3905,6 +3905,10 @@ function AttendanceTab({
         </DialogContent>
       </Dialog>
       <Dialog open={recordingModalOpen} onOpenChange={(open) => {
+        if (!open && (transcriptionText || aiResults)) {
+          setConfirmCloseRecordingOpen(true);
+          return;
+        }
         setRecordingModalOpen(open);
         if (!open) {
           setTranscriptionText('');
@@ -4149,17 +4153,19 @@ function AttendanceTab({
               <Button
                 variant="outline"
                 onClick={() => {
-                  setRecordingModalOpen(false);
-                  setTranscriptionText('');
-                  setAiResults(null);
-                  setSelectedAiFields({
-                    mainComplaint: true,
-                    symptoms: true,
-                    suggestedDiagnosis: true,
-                    suggestedTreatment: true,
-                    suggestedPrescriptions: true,
-                    suggestedExams: true,
-                  });
+                  if (transcriptionText || aiResults) {
+                    setConfirmCloseRecordingOpen(true);
+                  } else {
+                    setRecordingModalOpen(false);
+                    setSelectedAiFields({
+                      mainComplaint: true,
+                      symptoms: true,
+                      suggestedDiagnosis: true,
+                      suggestedTreatment: true,
+                      suggestedPrescriptions: true,
+                      suggestedExams: true,
+                    });
+                  }
                 }}
                 className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
                 data-testid="btn-cancel-recording"
@@ -4180,6 +4186,40 @@ function AttendanceTab({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={confirmCloseRecordingOpen} onOpenChange={setConfirmCloseRecordingOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Descartar transcrição?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O conteúdo transcrito e a análise de IA serão apagados permanentemente. Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+            <AlertDialogCancel className="flex-1 rounded-full">
+              Voltar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setRecordingModalOpen(false);
+                setTranscriptionText('');
+                setAiResults(null);
+                setSelectedAiFields({
+                  mainComplaint: true,
+                  symptoms: true,
+                  suggestedDiagnosis: true,
+                  suggestedTreatment: true,
+                  suggestedPrescriptions: true,
+                  suggestedExams: true,
+                });
+                setConfirmCloseRecordingOpen(false);
+              }}
+              className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-full"
+            >
+              Descartar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Dialog open={showAddMedicationModal} onOpenChange={setShowAddMedicationModal}>
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
