@@ -339,7 +339,6 @@
 }
 
 /* When video call is active, disable pointer events on dialog overlays */
-body.video-call-active [data-radix-dialog-overlay],
-body.video-call-active [data-radix-alert-dialog-overlay] {
+body.video-call-active .dialog-overlay {
   pointer-events: none !important;
 }
