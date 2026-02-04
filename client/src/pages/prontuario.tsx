@@ -1950,7 +1950,7 @@ function AttendanceTab({
   const handleSelectMedication = async (medication: Medication) => {
     const concentrationPart = medication.concentration ? ` (${medication.concentration})` : '';
     const formPart = medication.form ? ` - ${medication.form}` : '';
-    const prescriptionLine = `- ${medication.name}${concentrationPart}${formPart} - POSOLOGIA: ___\n`;
+    const prescriptionLine = `${medication.name}${concentrationPart}${formPart} - POSOLOGIA:\n`;
     
     const newPrescriptions = formData.prescriptions 
       ? formData.prescriptions + prescriptionLine 
