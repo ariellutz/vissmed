@@ -4099,22 +4099,80 @@ function AttendanceTab({
                         <span className="text-sm text-slate-500">
                           Duração: {formatDuration(recordingDuration)}
                         </span>
-                        {!aiResults && (
+                        <div className="flex gap-2">
                           <Button
-                            onClick={() => {
-                              resetRecording();
-                              setTranscriptionText('');
-                              setAiResults(null);
+                            onClick={async () => {
+                              if (!audioBlob || !client) return;
+                              
+                              const patientName = client.fullName || appointment.patientName || 'paciente';
+                              const dateStr = format(new Date(), 'ddMMyyyy_HHmmss');
+                              const fileName = `consulta_${patientName.replace(/\s+/g, '_')}_${dateStr}.mov`;
+                              
+                              // Download the file
+                              const url = URL.createObjectURL(audioBlob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = fileName;
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              URL.revokeObjectURL(url);
+                              
+                              // Save to documents
+                              try {
+                                const reader = new FileReader();
+                                reader.onload = async () => {
+                                  const base64 = (reader.result as string).split(',')[1];
+                                  await fetch('/api/medical-documents', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                      clientId: client.id,
+                                      appointmentId: appointment.id,
+                                      name: `Gravação de Consulta - ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: ptBR })}`,
+                                      type: 'audio',
+                                      description: `Áudio da consulta com duração de ${formatDuration(recordingDuration)}`,
+                                      fileName,
+                                      fileSize: audioBlob.size,
+                                      mimeType: 'video/quicktime',
+                                      fileData: base64,
+                                      doctorId: user?.id,
+                                      doctorName: appointment.doctor,
+                                      documentDate: format(new Date(), 'yyyy-MM-dd'),
+                                    }),
+                                  });
+                                  toast({ title: 'Áudio salvo', description: 'Gravação salva nos documentos do paciente.' });
+                                };
+                                reader.readAsDataURL(audioBlob);
+                              } catch (error) {
+                                console.error('Error saving audio to documents:', error);
+                              }
                             }}
                             variant="outline"
                             size="sm"
                             className="rounded-full"
-                            data-testid="btn-record-again"
+                            data-testid="btn-download-audio"
                           >
-                            <Mic className="h-4 w-4 mr-2" />
-                            Gravar Novamente
+                            <Download className="h-4 w-4 mr-2" />
+                            Baixar
                           </Button>
-                        )}
+                          {!aiResults && (
+                            <Button
+                              onClick={() => {
+                                resetRecording();
+                                setTranscriptionText('');
+                                setAiResults(null);
+                              }}
+                              variant="outline"
+                              size="sm"
+                              className="rounded-full"
+                              data-testid="btn-record-again"
+                            >
+                              <Mic className="h-4 w-4 mr-2" />
+                              Gravar Novamente
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
