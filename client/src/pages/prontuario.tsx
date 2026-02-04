@@ -1867,9 +1867,9 @@ function AttendanceTab({
   const queryClient = useQueryClient();
 
   const { data: clinicData } = useQuery<{ name: string; address: string; addressNumber: string; city: string; state: string; phone: string; cnpj: string }>({
-    queryKey: ["/api/clinic"],
+    queryKey: ["/api/clinic-settings"],
     queryFn: async () => {
-      const res = await fetch("/api/clinic");
+      const res = await fetch("/api/clinic-settings");
       if (!res.ok) return null;
       return res.json();
     },
@@ -2675,15 +2675,21 @@ function AttendanceTab({
       
       // Endereço (obrigatório para controle especial, receita B e A)
       if (config.requiresEnderecoPatient) {
-        const enderecoCompleto = [
+        const enderecoRua = [
           client.address,
-          client.addressNumber ? `Nº ${client.addressNumber}` : null,
+          client.addressNumber ? `Nº ${client.addressNumber}` : null
+        ].filter(Boolean).join(', ') || '-';
+        const enderecoCidade = [
           client.city,
           client.state,
           client.zipCode ? `CEP: ${client.zipCode}` : null
-        ].filter(Boolean).join(', ') || '-';
-        doc.text(`Endereço: ${enderecoCompleto}`, margin, y);
-        y += 6;
+        ].filter(Boolean).join(' - ') || '';
+        doc.text(`Endereço: ${enderecoRua}`, margin, y);
+        y += 5;
+        if (enderecoCidade) {
+          doc.text(enderecoCidade, margin + 18, y);
+          y += 6;
+        }
       }
       
       y += 6;
@@ -2722,7 +2728,8 @@ function AttendanceTab({
       
       // Data e Local
       const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
-      doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
+      const localClinica = clinicData?.city || '';
+      doc.text(`Local e Data: ${localClinica}${localClinica ? ', ' : ''}${currentDate}`, margin, y);
       y += 25;
       
       // Assinatura do Médico
