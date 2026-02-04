@@ -3448,7 +3448,7 @@ function AttendanceTab({
                   value={formData.treatmentPlan}
                   onChange={(e) => onFormDataChange({ ...formData, treatmentPlan: e.target.value })}
                   disabled={!isEditable}
-                  className="min-h-[60px] rounded-xl"
+                  className="min-h-[120px] rounded-xl"
                   data-testid="input-treatment"
                 />
               </div>
