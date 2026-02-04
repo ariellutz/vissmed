@@ -1,0 +1,386 @@
+import { useParams } from "wouter";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { io, Socket } from "socket.io-client";
+import { cn } from "@/lib/utils";
+import { 
+  Mic, 
+  MicOff, 
+  Video, 
+  VideoOff, 
+  PhoneOff,
+  User,
+  Loader2
+} from "lucide-react";
+
+const ICE_SERVERS: RTCConfiguration = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  ],
+};
+
+export default function VideochamadaPage() {
+  const { roomId } = useParams<{ roomId: string }>();
+  
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoOff, setIsVideoOff] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
+  const [remoteConnected, setRemoteConnected] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState("Iniciando mídia...");
+  const [hasCamera, setHasCamera] = useState(true);
+  const [callEnded, setCallEnded] = useState(false);
+
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const socketRef = useRef<Socket | null>(null);
+  const userIdRef = useRef<string>(`patient_${Math.random().toString(36).substr(2, 9)}`);
+  const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
+  const isReadyRef = useRef<boolean>(false);
+  const pendingUserConnectedRef = useRef<string | null>(null);
+
+  const flushIceCandidates = useCallback(async () => {
+    if (peerConnectionRef.current && peerConnectionRef.current.remoteDescription) {
+      for (const candidate of iceCandidateBufferRef.current) {
+        try {
+          await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (error) {
+          console.error("Error adding buffered ICE candidate:", error);
+        }
+      }
+      iceCandidateBufferRef.current = [];
+    }
+  }, []);
+
+  const createPeerConnection = useCallback(() => {
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+    }
+
+    const pc = new RTCPeerConnection(ICE_SERVERS);
+    peerConnectionRef.current = pc;
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate && socketRef.current) {
+        socketRef.current.emit("ice-candidate", roomId, event.candidate, userIdRef.current);
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+        setIsConnected(true);
+        setConnectionStatus("Conectado");
+      } else if (pc.iceConnectionState === "disconnected") {
+        setConnectionStatus("Conexão perdida, reconectando...");
+      } else if (pc.iceConnectionState === "failed") {
+        setConnectionStatus("Falha na conexão");
+      }
+    };
+
+    pc.ontrack = (event) => {
+      if (remoteVideoRef.current && event.streams[0]) {
+        remoteVideoRef.current.srcObject = event.streams[0];
+        setRemoteConnected(true);
+      }
+    };
+
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => {
+        pc.addTrack(track, localStreamRef.current!);
+      });
+    }
+
+    return pc;
+  }, [roomId]);
+
+  const handleUserConnected = useCallback(async (userId: string) => {
+    if (!isReadyRef.current) {
+      pendingUserConnectedRef.current = userId;
+      return;
+    }
+
+    if (!peerConnectionRef.current) {
+      createPeerConnection();
+    }
+
+    setConnectionStatus("Médico conectado, estabelecendo chamada...");
+    
+    try {
+      const offer = await peerConnectionRef.current!.createOffer();
+      await peerConnectionRef.current!.setLocalDescription(offer);
+      socketRef.current?.emit("offer", roomId, offer, userIdRef.current);
+    } catch (error) {
+      console.error("Error creating offer:", error);
+      setConnectionStatus("Erro ao criar oferta");
+    }
+  }, [roomId, createPeerConnection]);
+
+  useEffect(() => {
+    if (!roomId) return;
+    
+    let mounted = true;
+
+    const initializeMedia = async () => {
+      try {
+        let stream: MediaStream;
+        let cameraAvailable = true;
+        
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: { echoCancellation: true, noiseSuppression: true },
+          });
+        } catch (videoError) {
+          console.log("Camera not available, trying audio only:", videoError);
+          cameraAvailable = false;
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: false,
+            audio: { echoCancellation: true, noiseSuppression: true },
+          });
+        }
+
+        if (!mounted) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+
+        setHasCamera(cameraAvailable);
+        if (!cameraAvailable) {
+          setIsVideoOff(true);
+        }
+
+        localStreamRef.current = stream;
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
+        }
+
+        setConnectionStatus("Conectando...");
+        
+        createPeerConnection();
+
+        const socket = io({ transports: ["websocket"] });
+        socketRef.current = socket;
+
+        socket.on("connect", () => {
+          isReadyRef.current = true;
+          socket.emit("join-room", roomId, userIdRef.current);
+          setConnectionStatus("Aguardando médico...");
+          
+          if (pendingUserConnectedRef.current) {
+            handleUserConnected(pendingUserConnectedRef.current);
+            pendingUserConnectedRef.current = null;
+          }
+        });
+
+        socket.on("user-connected", handleUserConnected);
+
+        socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
+          if (!peerConnectionRef.current) {
+            createPeerConnection();
+          }
+          
+          if (peerConnectionRef.current) {
+            try {
+              await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
+              await flushIceCandidates();
+              
+              const answer = await peerConnectionRef.current.createAnswer();
+              await peerConnectionRef.current.setLocalDescription(answer);
+              socket.emit("answer", roomId, answer, userIdRef.current);
+            } catch (error) {
+              console.error("Error handling offer:", error);
+            }
+          }
+        });
+
+        socket.on("answer", async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
+          if (peerConnectionRef.current) {
+            try {
+              await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
+              await flushIceCandidates();
+            } catch (error) {
+              console.error("Error handling answer:", error);
+            }
+          }
+        });
+
+        socket.on("ice-candidate", async (candidate: RTCIceCandidateInit, fromUserId: string) => {
+          if (peerConnectionRef.current?.remoteDescription) {
+            try {
+              await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch (error) {
+              console.error("Error adding ICE candidate:", error);
+            }
+          } else {
+            iceCandidateBufferRef.current.push(candidate);
+          }
+        });
+
+        socket.on("user-disconnected", () => {
+          setRemoteConnected(false);
+          setConnectionStatus("Médico desconectou");
+        });
+
+      } catch (error) {
+        console.error("Error initializing media:", error);
+        setConnectionStatus("Erro ao acessar câmera/microfone. Verifique as permissões.");
+      }
+    };
+
+    initializeMedia();
+
+    return () => {
+      mounted = false;
+      localStreamRef.current?.getTracks().forEach(track => track.stop());
+      peerConnectionRef.current?.close();
+      socketRef.current?.disconnect();
+    };
+  }, [roomId, createPeerConnection, handleUserConnected, flushIceCandidates]);
+
+  const toggleMute = () => {
+    if (localStreamRef.current) {
+      const audioTrack = localStreamRef.current.getAudioTracks()[0];
+      if (audioTrack) {
+        audioTrack.enabled = !audioTrack.enabled;
+        setIsMuted(!audioTrack.enabled);
+      }
+    }
+  };
+
+  const toggleVideo = () => {
+    if (localStreamRef.current && hasCamera) {
+      const videoTrack = localStreamRef.current.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.enabled = !videoTrack.enabled;
+        setIsVideoOff(!videoTrack.enabled);
+      }
+    }
+  };
+
+  const endCall = () => {
+    localStreamRef.current?.getTracks().forEach(track => track.stop());
+    peerConnectionRef.current?.close();
+    socketRef.current?.disconnect();
+    setCallEnded(true);
+  };
+
+  if (callEnded) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-center text-white">
+          <PhoneOff className="w-16 h-16 mx-auto mb-4 text-red-500" />
+          <h1 className="text-2xl font-bold mb-2">Chamada encerrada</h1>
+          <p className="text-slate-400">Você pode fechar esta janela.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!roomId) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-center text-white">
+          <h1 className="text-2xl font-bold mb-2">Link inválido</h1>
+          <p className="text-slate-400">O link da videochamada está incorreto.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-900 flex flex-col">
+      <div className="flex-1 relative">
+        <video
+          ref={remoteVideoRef}
+          autoPlay
+          playsInline
+          className="w-full h-full object-cover"
+        />
+        {!remoteConnected && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
+            <Loader2 className="w-12 h-12 text-[#4a9f91] animate-spin mb-4" />
+            <p className="text-white text-lg">{connectionStatus}</p>
+          </div>
+        )}
+
+        <div className="absolute bottom-24 right-4 w-32 h-24 rounded-lg overflow-hidden bg-slate-700 shadow-lg">
+          <video
+            ref={localVideoRef}
+            autoPlay
+            playsInline
+            muted
+            className={cn(
+              "w-full h-full object-cover",
+              isVideoOff && "hidden"
+            )}
+          />
+          {isVideoOff && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-700 gap-1">
+              <User className="w-8 h-8 text-slate-500" />
+              {!hasCamera && (
+                <span className="text-[10px] text-slate-400">Sem câmera</span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="absolute top-4 left-4 bg-slate-900/80 rounded-full px-4 py-2 flex items-center gap-2">
+          <div className={cn(
+            "w-2 h-2 rounded-full animate-pulse",
+            isConnected ? "bg-green-500" : "bg-yellow-500"
+          )} />
+          <span className="text-white text-sm">{connectionStatus}</span>
+        </div>
+      </div>
+
+      <div className="bg-slate-800 px-6 py-4 flex items-center justify-center gap-4">
+        <button
+          type="button"
+          onClick={toggleMute}
+          className={cn(
+            "p-4 rounded-full transition-colors",
+            isMuted ? "bg-red-500 hover:bg-red-600" : "bg-slate-600 hover:bg-slate-500"
+          )}
+          title={isMuted ? "Ativar microfone" : "Desativar microfone"}
+        >
+          {isMuted ? (
+            <MicOff className="h-6 w-6 text-white" />
+          ) : (
+            <Mic className="h-6 w-6 text-white" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleVideo}
+          disabled={!hasCamera}
+          className={cn(
+            "p-4 rounded-full transition-colors",
+            !hasCamera ? "bg-slate-700 cursor-not-allowed opacity-50" :
+            isVideoOff ? "bg-red-500 hover:bg-red-600" : "bg-slate-600 hover:bg-slate-500"
+          )}
+          title={!hasCamera ? "Câmera não disponível" : isVideoOff ? "Ativar câmera" : "Desativar câmera"}
+        >
+          {isVideoOff ? (
+            <VideoOff className="h-6 w-6 text-white" />
+          ) : (
+            <Video className="h-6 w-6 text-white" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={endCall}
+          className="p-4 rounded-full bg-red-500 hover:bg-red-600 transition-colors"
+          title="Encerrar chamada"
+        >
+          <PhoneOff className="h-6 w-6 text-white" />
+        </button>
+      </div>
+    </div>
+  );
+}

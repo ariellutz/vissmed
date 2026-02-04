@@ -631,7 +631,7 @@ function AppointmentCard({
               <Label className="text-slate-600">Link de Acesso</Label>
               <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
                 <p className="text-xs text-slate-600 break-all font-mono">
-                  {`https://meet.jit.si/${appointment.telemedicineRoomId}`}
+                  {`${window.location.origin}/videochamada/${appointment.telemedicineRoomId}`}
                 </p>
               </div>
             </div>
@@ -641,7 +641,7 @@ function AppointmentCard({
                 variant="outline"
                 className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
                 onClick={() => {
-                  navigator.clipboard.writeText(`https://meet.jit.si/${appointment.telemedicineRoomId}`);
+                  navigator.clipboard.writeText(`${window.location.origin}/videochamada/${appointment.telemedicineRoomId}`);
                   toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
                 }}
                 data-testid="btn-copy-link-card"
@@ -662,7 +662,7 @@ function AppointmentCard({
                       `📅 ${dateFormatted} às ${appointment.time}\n` +
                       `👨‍⚕️ ${appointment.doctor}\n\n` +
                       `📹 Link da videochamada:\n` +
-                      `https://meet.jit.si/${appointment.telemedicineRoomId}\n\n` +
+                      `${window.location.origin}/videochamada/${appointment.telemedicineRoomId}\n\n` +
                       `Acesse o link no horário agendado para iniciar a consulta.`
                     );
                     window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
@@ -2736,7 +2736,7 @@ function NewAppointmentDialog({
                           size="sm"
                           className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
                           onClick={() => {
-                            navigator.clipboard.writeText(`https://meet.jit.si/${createdAppointmentInfo.telemedicineRoomId}`);
+                            navigator.clipboard.writeText(`${window.location.origin}/videochamada/${createdAppointmentInfo.telemedicineRoomId}`);
                             toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
                           }}
                           data-testid="btn-copy-telemedicine-link"
@@ -2758,7 +2758,7 @@ function NewAppointmentDialog({
                                 `📅 ${dateFormatted} às ${createdAppointmentInfo.time}\n` +
                                 `👨‍⚕️ ${createdAppointmentInfo.doctor}\n\n` +
                                 `📹 Link da videochamada:\n` +
-                                `https://meet.jit.si/${createdAppointmentInfo.telemedicineRoomId}\n\n` +
+                                `${window.location.origin}/videochamada/${createdAppointmentInfo.telemedicineRoomId}\n\n` +
                                 `Acesse o link no horário agendado para iniciar a consulta.`
                               );
                               window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
@@ -4822,6 +4822,61 @@ _Clínica Vissmed_`;
                     <span>{PAYMENT_METHOD_CONFIG[weekEditData.paymentMethod]?.label}</span>
                     <span className="text-green-400">|</span>
                     <span className="font-semibold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                  </div>
+                )}
+
+                {weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId && (
+                  <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl border border-[#4a9f91]/20">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Video className="w-4 h-4 text-[#4a9f91]" />
+                      <span className="text-sm font-medium text-slate-700">Link da Videochamada</span>
+                    </div>
+                    <div className="bg-white/60 rounded-lg p-2 mb-3 border border-slate-200">
+                      <p className="text-xs text-slate-600 break-all font-mono">
+                        {`${window.location.origin}/videochamada/${weekEditAppointment.telemedicineRoomId}`}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
+                        onClick={() => {
+                          navigator.clipboard.writeText(`${window.location.origin}/videochamada/${weekEditAppointment.telemedicineRoomId}`);
+                          toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                        }}
+                        data-testid="btn-copy-edit-telemedicine-link"
+                      >
+                        <Copy className="w-4 h-4 mr-1" />
+                        Copiar
+                      </Button>
+                      {weekEditAppointment.patientPhone && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="flex-1 rounded-full bg-green-500 hover:bg-green-600 text-white"
+                          onClick={() => {
+                            const phone = weekEditAppointment.patientPhone?.replace(/\D/g, '');
+                            const dateFormatted = format(new Date(weekEditAppointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                            const message = encodeURIComponent(
+                              `Olá ${weekEditAppointment.patientName}! 👋\n\n` +
+                              `Sua consulta por telemedicina está agendada para:\n` +
+                              `📅 ${dateFormatted} às ${weekEditAppointment.time}\n` +
+                              `👨‍⚕️ ${weekEditAppointment.doctor}\n\n` +
+                              `📹 Link da videochamada:\n` +
+                              `${window.location.origin}/videochamada/${weekEditAppointment.telemedicineRoomId}\n\n` +
+                              `Acesse o link no horário agendado para iniciar a consulta.`
+                            );
+                            window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                          }}
+                          data-testid="btn-whatsapp-edit-telemedicine"
+                        >
+                          <MessageCircle className="w-4 h-4 mr-1" />
+                          WhatsApp
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 )}
 

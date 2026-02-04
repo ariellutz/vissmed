@@ -58,6 +58,7 @@ import ProntuarioPage from "@/pages/prontuario";
 import FinanceiroPage from "@/pages/financeiro";
 import DashboardStatsPage from "@/pages/dashboard";
 import MasterDashboard from "@/pages/master-dashboard";
+import VideochamadaPage from "@/pages/videochamada";
 
 function Router() {
   const { user } = useAuth();
@@ -102,6 +103,10 @@ function Router() {
 
       <Route path="/dashboard/estatisticas">
         <ProtectedRoute component={DashboardStatsPage} />
+      </Route>
+
+      <Route path="/videochamada/:roomId">
+        <VideochamadaPage />
       </Route>
 
       <Route path="/">
