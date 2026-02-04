@@ -60,6 +60,7 @@ interface VideoCallProps {
   onOpenPrescriptionModal?: () => void;
   clientId?: string;
   onClose: () => void;
+  externalPrescriptions?: string;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -117,7 +118,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -1091,7 +1092,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   size="sm"
                   variant="outline"
                   onClick={() => onOpenPrescriptionModal?.()}
-                  disabled={!formData.prescriptions?.trim() || !onOpenPrescriptionModal}
+                  disabled={!(formData.prescriptions?.trim() || externalPrescriptions?.trim()) || !onOpenPrescriptionModal}
                   className="h-6 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1 rounded-full px-3"
                 >
                   <Download className="w-3 h-3" />
