@@ -361,6 +361,36 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
     }
   };
 
+  // Formatar Telefone com máscara (00) 00000-0000
+  const handlePhoneChange = (value: string) => {
+    let formatted = value.replace(/\D/g, '');
+    if (formatted.length > 11) formatted = formatted.slice(0, 11);
+    if (formatted.length > 6) {
+      formatted = `(${formatted.slice(0, 2)}) ${formatted.slice(2, 7)}-${formatted.slice(7)}`;
+    } else if (formatted.length > 2) {
+      formatted = `(${formatted.slice(0, 2)}) ${formatted.slice(2)}`;
+    } else if (formatted.length > 0) {
+      formatted = `(${formatted}`;
+    }
+    setAdminPhone(formatted);
+  };
+
+  // Formatar CNPJ com máscara 00.000.000/0000-00
+  const handleCnpjChange = (value: string) => {
+    let formatted = value.replace(/\D/g, '');
+    if (formatted.length > 14) formatted = formatted.slice(0, 14);
+    if (formatted.length > 12) {
+      formatted = `${formatted.slice(0, 2)}.${formatted.slice(2, 5)}.${formatted.slice(5, 8)}/${formatted.slice(8, 12)}-${formatted.slice(12)}`;
+    } else if (formatted.length > 8) {
+      formatted = `${formatted.slice(0, 2)}.${formatted.slice(2, 5)}.${formatted.slice(5, 8)}/${formatted.slice(8)}`;
+    } else if (formatted.length > 5) {
+      formatted = `${formatted.slice(0, 2)}.${formatted.slice(2, 5)}.${formatted.slice(5)}`;
+    } else if (formatted.length > 2) {
+      formatted = `${formatted.slice(0, 2)}.${formatted.slice(2)}`;
+    }
+    setAdminCnpj(formatted);
+  };
+
   // Fetch team members to get avatar for doctor, recepcao, and gerente roles
   const teamMemberRoles = ['doctor', 'recepcao', 'gerente'];
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
@@ -858,7 +888,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         id="clinicPhone"
                                         type="text"
                                         value={adminPhone}
-                                        onChange={(e) => setAdminPhone(e.target.value)}
+                                        onChange={(e) => handlePhoneChange(e.target.value)}
                                         placeholder="(00) 00000-0000"
                                         className="rounded-full"
                                     />
@@ -872,7 +902,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         id="clinicCnpj"
                                         type="text"
                                         value={adminCnpj}
-                                        onChange={(e) => setAdminCnpj(e.target.value)}
+                                        onChange={(e) => handleCnpjChange(e.target.value)}
                                         placeholder="00.000.000/0000-00"
                                         className="rounded-full"
                                     />
