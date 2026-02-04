@@ -466,7 +466,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
           autoPlay
           playsInline
           className={cn(
-            "w-full h-full object-cover bg-slate-800",
+            "w-full h-full object-contain bg-slate-800",
             !remoteConnected && "hidden"
           )}
         />
@@ -490,7 +490,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
             playsInline
             muted
             className={cn(
-              "w-full h-full object-cover",
+              "w-full h-full object-contain bg-slate-700",
               isVideoOff && "hidden"
             )}
           />
