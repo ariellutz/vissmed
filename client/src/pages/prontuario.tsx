@@ -1865,6 +1865,15 @@ function AttendanceTab({
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const { data: clinicData } = useQuery<{ name: string; address: string; addressNumber: string; city: string; state: string; phone: string; cnpj: string }>({
+    queryKey: ["/api/clinic"],
+    queryFn: async () => {
+      const res = await fetch("/api/clinic");
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
   
   const [attendanceTimer, setAttendanceTimer] = useState(0);
   const attendanceTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -2598,6 +2607,37 @@ function AttendanceTab({
         doc.setLineWidth(0.5);
       }
       
+      // Cabeçalho da Clínica
+      if (clinicData) {
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(0);
+        doc.text(clinicData.name || '', pageWidth / 2, y, { align: "center" });
+        y += 5;
+        
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+        const clinicAddress = [
+          clinicData.address,
+          clinicData.addressNumber ? `Nº ${clinicData.addressNumber}` : null,
+          clinicData.city,
+          clinicData.state
+        ].filter(Boolean).join(', ');
+        if (clinicAddress) {
+          doc.text(clinicAddress, pageWidth / 2, y, { align: "center" });
+          y += 4;
+        }
+        if (clinicData.phone) {
+          doc.text(`Tel: ${clinicData.phone}`, pageWidth / 2, y, { align: "center" });
+          y += 4;
+        }
+        if (clinicData.cnpj) {
+          doc.text(`CNPJ: ${clinicData.cnpj}`, pageWidth / 2, y, { align: "center" });
+          y += 4;
+        }
+        y += 6;
+      }
+      
       // Título
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
@@ -2635,8 +2675,14 @@ function AttendanceTab({
       
       // Endereço (obrigatório para controle especial, receita B e A)
       if (config.requiresEnderecoPatient) {
-        const endereco = client.address || '-';
-        doc.text(`Endereço: ${endereco}`, margin, y);
+        const enderecoCompleto = [
+          client.address,
+          client.addressNumber ? `Nº ${client.addressNumber}` : null,
+          client.city,
+          client.state,
+          client.zipCode ? `CEP: ${client.zipCode}` : null
+        ].filter(Boolean).join(', ') || '-';
+        doc.text(`Endereço: ${enderecoCompleto}`, margin, y);
         y += 6;
       }
       
