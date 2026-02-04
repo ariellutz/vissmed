@@ -134,6 +134,9 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [transcriptionText, setTranscriptionText] = useState('');
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
+  const [atestadoHoraInicio, setAtestadoHoraInicio] = useState('');
+  const [atestadoHoraFim, setAtestadoHoraFim] = useState('');
   
   const [formData, setFormData] = useState<MedicalFormData>({
     mainComplaint: '',
@@ -373,8 +376,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   };
 
   const generateAtestadoPDF = async () => {
-    if (!clientData || !clinicSettings) {
-      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente ou clínica não disponíveis." });
+    if (!clientData) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
       return;
     }
     
@@ -382,42 +385,73 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     try {
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 40;
       
-      doc.setFontSize(16);
+      const isComparecimento = atestadoTipo === 'comparecimento';
+      const titulo = isComparecimento ? "ATESTADO DE COMPARECIMENTO" : "ATESTADO MÉDICO";
+      
+      doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.text('ATESTADO MÉDICO', pageWidth / 2, 30, { align: 'center' });
+      doc.text(titulo, pageWidth / 2, y, { align: 'center' });
+      y += 20;
       
-      doc.setFontSize(11);
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+      
+      doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
       
-      let yPos = 50;
-      const margin = 20;
-      const lineHeight = 7;
+      doc.text(`Paciente: ${clientData.fullName || patientName}`, margin, y);
+      y += 7;
+      doc.text(`CPF: ${clientData.cpf || '-'}`, margin, y);
+      y += 15;
       
-      const atestadoText = formData.certificateText || 
-        `Atesto para os devidos fins que ${clientData.fullName}, portador(a) do CPF ${clientData.cpf || 'não informado'}, ` +
-        `esteve sob meus cuidados médicos e necessita de ${formData.certificateDays || '___'} dia(s) de afastamento ` +
-        `de suas atividades laborais${formData.certificateReason ? `, CID: ${formData.certificateReason}` : ''}.`;
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
       
-      const lines = doc.splitTextToSize(atestadoText, pageWidth - margin * 2);
-      lines.forEach((line: string) => {
-        doc.text(line, margin, yPos);
-        yPos += lineHeight;
-      });
+      const days = parseInt(formData.certificateDays) || 1;
+      const currentDate = format(new Date(), "dd/MM/yyyy");
       
-      yPos += 20;
-      doc.text(`${clinicSettings.city || 'Local'}, ${format(new Date(), "dd 'de' MMMM 'de' yyyy")}`, pageWidth / 2, yPos, { align: 'center' });
+      let mainText: string;
+      if (isComparecimento) {
+        const horaTexto = atestadoHoraInicio && atestadoHoraFim 
+          ? `das ${atestadoHoraInicio} às ${atestadoHoraFim}`
+          : atestadoHoraInicio 
+            ? `às ${atestadoHoraInicio}`
+            : '';
+        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate}${horaTexto ? ` ${horaTexto}` : ''}, para consulta médica.`;
+      } else {
+        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} necessita de afastamento de suas atividades por ${days} dia${days > 1 ? 's' : ''}, a partir de ${currentDate}, por motivos de saúde.`;
+      }
       
-      yPos += 30;
-      doc.line(pageWidth / 2 - 40, yPos, pageWidth / 2 + 40, yPos);
-      yPos += 5;
-      doc.setFontSize(10);
-      doc.text('Assinatura e Carimbo do Médico', pageWidth / 2, yPos, { align: 'center' });
+      const splitText = doc.splitTextToSize(mainText, pageWidth - margin * 2);
+      doc.text(splitText, margin, y);
+      y += splitText.length * 7 + 10;
       
-      const fileName = `atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      if (!isComparecimento && formData.certificateReason?.trim()) {
+        doc.text(`CID: ${formData.certificateReason}`, margin, y);
+        y += 10;
+      }
+      
+      y += 20;
+      
+      doc.text(`Data: ${format(new Date(), "dd/MM/yyyy")}`, margin, y);
+      y += 30;
+      
+      doc.setDrawColor(0);
+      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+      y += 5;
+      doc.setFontSize(9);
+      doc.text('Assinatura e Carimbo do Médico(a)', pageWidth / 2, y, { align: 'center' });
+      
+      const tipoLabel = isComparecimento ? 'comparecimento' : 'afastamento';
+      const fileName = `atestado_${tipoLabel}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
       
-      toast({ title: "Sucesso", description: "Atestado PDF gerado com sucesso!" });
+      toast({ title: "Sucesso", description: `Atestado de ${isComparecimento ? 'comparecimento' : 'afastamento'} gerado!` });
     } catch (error) {
       console.error('Erro ao gerar atestado PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
@@ -1110,33 +1144,95 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       case 'atestado':
         return (
           <div className="space-y-4">
-            <div>
-              <Label className="text-slate-300 text-sm">Dias de Afastamento</Label>
-              <Input
-                type="number"
-                value={formData.certificateDays}
-                onChange={(e) => handleFieldChange('certificateDays', e.target.value)}
-                placeholder="Número de dias"
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white w-32"
-              />
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setAtestadoTipo('afastamento')}
+                className={cn(
+                  "h-7 text-xs rounded-full px-3",
+                  atestadoTipo === 'afastamento' 
+                    ? "bg-white text-slate-900 border-white hover:bg-white/90" 
+                    : "bg-transparent border-white text-white hover:bg-white/10"
+                )}
+              >
+                Afastamento
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setAtestadoTipo('comparecimento')}
+                className={cn(
+                  "h-7 text-xs rounded-full px-3",
+                  atestadoTipo === 'comparecimento' 
+                    ? "bg-white text-slate-900 border-white hover:bg-white/90" 
+                    : "bg-transparent border-white text-white hover:bg-white/10"
+                )}
+              >
+                Comparecimento
+              </Button>
             </div>
-            <div>
-              <Label className="text-slate-300 text-sm">Motivo / CID</Label>
-              <Input
-                value={formData.certificateReason}
-                onChange={(e) => handleFieldChange('certificateReason', e.target.value)}
-                placeholder="CID ou motivo do afastamento"
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white"
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300 text-sm">Texto do Atestado</Label>
-              <Textarea
-                value={formData.certificateText}
-                onChange={(e) => handleFieldChange('certificateText', e.target.value)}
-                placeholder="Texto completo do atestado médico..."
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
-              />
+            
+            {atestadoTipo === 'afastamento' ? (
+              <>
+                <div className="flex gap-3">
+                  <div className="flex-1">
+                    <Label className="text-slate-300 text-sm">Dias de Afastamento</Label>
+                    <Input
+                      type="number"
+                      value={formData.certificateDays}
+                      onChange={(e) => handleFieldChange('certificateDays', e.target.value)}
+                      placeholder="Número de dias"
+                      className="mt-1 bg-slate-700/50 border-slate-600 text-white"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <Label className="text-slate-300 text-sm">CID (opcional)</Label>
+                    <Input
+                      value={formData.certificateReason}
+                      onChange={(e) => handleFieldChange('certificateReason', e.target.value)}
+                      placeholder="Ex: Z00.0"
+                      className="mt-1 bg-slate-700/50 border-slate-600 text-white"
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex gap-3">
+                  <div className="flex-1">
+                    <Label className="text-slate-300 text-sm">Hora Entrada</Label>
+                    <Input
+                      type="time"
+                      value={atestadoHoraInicio}
+                      onChange={(e) => setAtestadoHoraInicio(e.target.value)}
+                      className="mt-1 bg-slate-700/50 border-slate-600 text-white"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <Label className="text-slate-300 text-sm">Hora Saída</Label>
+                    <Input
+                      type="time"
+                      value={atestadoHoraFim}
+                      onChange={(e) => setAtestadoHoraFim(e.target.value)}
+                      className="mt-1 bg-slate-700/50 border-slate-600 text-white"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+            
+            <div className="pt-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={generateAtestadoPDF}
+                disabled={isGeneratingPDF}
+                className="h-7 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1.5 rounded-full px-3"
+              >
+                {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                {atestadoTipo === 'comparecimento' ? 'Baixar Atestado de Comparecimento' : 'Baixar Atestado Médico'}
+              </Button>
             </div>
           </div>
         );
@@ -1389,18 +1485,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                       Nova Gravação
                     </Button>
                   </div>
-                )}
-                
-                {activeTab === 'atestado' && (
-                  <Button
-                    size="sm"
-                    onClick={generateAtestadoPDF}
-                    disabled={isGeneratingPDF}
-                    className="h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 rounded-full ml-auto"
-                  >
-                    {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-                    Gerar Atestado PDF
-                  </Button>
                 )}
                 
               </div>
