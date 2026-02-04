@@ -122,7 +122,9 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     };
 
     pc.ontrack = (event) => {
+      console.log("[WebRTC] Track received:", event.track.kind, event.streams.length, "streams");
       if (remoteVideoRef.current && event.streams[0]) {
+        console.log("[WebRTC] Setting remote stream with", event.streams[0].getTracks().length, "tracks");
         remoteVideoRef.current.srcObject = event.streams[0];
         setRemoteConnected(true);
         setConnectionStatus("Conectado");
@@ -131,15 +133,33 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
 
     pc.oniceconnectionstatechange = () => {
       const state = pc.iceConnectionState;
+      console.log("[WebRTC] ICE connection state:", state);
+      
       if (state === "connected" || state === "completed") {
         setIsConnected(true);
         setConnectionStatus("Conectado");
+      } else if (state === "checking") {
+        setConnectionStatus("Verificando conexão...");
       } else if (state === "disconnected") {
         setConnectionStatus("Reconectando...");
+        // Try ICE restart after 2 seconds if still disconnected
+        setTimeout(() => {
+          if (peerConnectionRef.current?.iceConnectionState === "disconnected") {
+            console.log("[WebRTC] Attempting ICE restart");
+            peerConnectionRef.current.restartIce();
+          }
+        }, 2000);
       } else if (state === "failed") {
-        setConnectionStatus("Falha na conexão");
+        setConnectionStatus("Falha na conexão, tentando novamente...");
         setRemoteConnected(false);
+        // Attempt ICE restart on failure
+        console.log("[WebRTC] ICE failed, attempting restart");
+        pc.restartIce();
       }
+    };
+    
+    pc.onconnectionstatechange = () => {
+      console.log("[WebRTC] Connection state:", pc.connectionState);
     };
 
     if (localStreamRef.current) {

@@ -71,20 +71,42 @@ export default function VideochamadaPage() {
     };
 
     pc.oniceconnectionstatechange = () => {
-      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+      const state = pc.iceConnectionState;
+      console.log("[WebRTC] ICE connection state:", state);
+      
+      if (state === "connected" || state === "completed") {
         setIsConnected(true);
         setConnectionStatus("Conectado");
-      } else if (pc.iceConnectionState === "disconnected") {
-        setConnectionStatus("Conexão perdida, reconectando...");
-      } else if (pc.iceConnectionState === "failed") {
-        setConnectionStatus("Falha na conexão");
+      } else if (state === "checking") {
+        setConnectionStatus("Verificando conexão...");
+      } else if (state === "disconnected") {
+        setConnectionStatus("Reconectando...");
+        // Try ICE restart after 2 seconds if still disconnected
+        setTimeout(() => {
+          if (peerConnectionRef.current?.iceConnectionState === "disconnected") {
+            console.log("[WebRTC] Attempting ICE restart");
+            peerConnectionRef.current.restartIce();
+          }
+        }, 2000);
+      } else if (state === "failed") {
+        setConnectionStatus("Falha na conexão, tentando novamente...");
+        // Attempt ICE restart on failure
+        console.log("[WebRTC] ICE failed, attempting restart");
+        pc.restartIce();
       }
+    };
+    
+    pc.onconnectionstatechange = () => {
+      console.log("[WebRTC] Connection state:", pc.connectionState);
     };
 
     pc.ontrack = (event) => {
+      console.log("[WebRTC] Track received:", event.track.kind, event.streams.length, "streams");
       if (remoteVideoRef.current && event.streams[0]) {
+        console.log("[WebRTC] Setting remote stream with", event.streams[0].getTracks().length, "tracks");
         remoteVideoRef.current.srcObject = event.streams[0];
         setRemoteConnected(true);
+        setConnectionStatus("Conectado");
       }
     };
 
