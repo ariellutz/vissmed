@@ -4826,7 +4826,7 @@ _Clínica Vissmed_`;
                 )}
 
                 {weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId && (
-                  <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl border border-[#4a9f91]/20">
+                  <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl">
                     <div className="flex items-center gap-2 mb-3">
                       <Video className="w-4 h-4 text-[#4a9f91]" />
                       <span className="text-sm font-medium text-slate-700">Link da Videochamada</span>
