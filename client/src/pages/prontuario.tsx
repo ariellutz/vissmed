@@ -3512,19 +3512,17 @@ function AttendanceTab({
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs">Prescrições</Label>
-                  {formData.prescriptions?.trim() && (
-                    <Button
-                      onClick={generatePrescriptionPDF}
-                      disabled={!isEditable || !client}
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2 text-xs text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
-                      data-testid="btn-download-prescription"
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      Baixar PDF
-                    </Button>
-                  )}
+                  <Button
+                    onClick={generatePrescriptionPDF}
+                    disabled={!isEditable || !client || !formData.prescriptions?.trim()}
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-xs text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10 disabled:opacity-50"
+                    data-testid="btn-download-prescription"
+                  >
+                    <Download className="h-3 w-3 mr-1" />
+                    Baixar PDF
+                  </Button>
                 </div>
                 <Textarea
                   placeholder="Medicamentos prescritos..."
@@ -3538,19 +3536,17 @@ function AttendanceTab({
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs">Exames Solicitados</Label>
-                  {formData.examRequests?.trim() && (
-                    <Button
-                      onClick={generateExamRequestPDF}
-                      disabled={!isEditable || !client}
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2 text-xs text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
-                      data-testid="btn-download-exam-request"
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      Baixar PDF
-                    </Button>
-                  )}
+                  <Button
+                    onClick={generateExamRequestPDF}
+                    disabled={!isEditable || !client || !formData.examRequests?.trim()}
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-xs text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10 disabled:opacity-50"
+                    data-testid="btn-download-exam-request"
+                  >
+                    <Download className="h-3 w-3 mr-1" />
+                    Baixar PDF
+                  </Button>
                 </div>
                 <Textarea
                   placeholder="Exames solicitados..."
