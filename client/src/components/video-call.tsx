@@ -153,22 +153,27 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   }, [roomId]);
 
   const handleUserConnected = useCallback(async (userId: string) => {
-    if (!isReadyRef.current || !peerConnectionRef.current) {
+    if (!isReadyRef.current) {
       pendingUserConnectedRef.current = userId;
       return;
     }
 
+    // Always recreate peer connection for new user to ensure clean state
+    iceCandidateBufferRef.current = [];
+    createPeerConnection();
+
     setConnectionStatus("Paciente conectado, estabelecendo chamada...");
+    setRemoteConnected(false);
     
     try {
-      const offer = await peerConnectionRef.current.createOffer();
-      await peerConnectionRef.current.setLocalDescription(offer);
+      const offer = await peerConnectionRef.current!.createOffer();
+      await peerConnectionRef.current!.setLocalDescription(offer);
       socketRef.current?.emit("offer", roomId, offer, userIdRef.current);
     } catch (error) {
       console.error("Error creating offer:", error);
       setConnectionStatus("Erro ao criar oferta");
     }
-  }, [roomId]);
+  }, [roomId, createPeerConnection]);
 
   useEffect(() => {
     let mounted = true;
@@ -228,12 +233,14 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         socket.on("user-connected", handleUserConnected);
 
         socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
-          if (!peerConnectionRef.current) {
-            createPeerConnection();
-          }
+          // Always recreate peer connection when receiving a new offer to ensure clean state
+          iceCandidateBufferRef.current = [];
+          createPeerConnection();
+          setRemoteConnected(false);
           
           if (peerConnectionRef.current) {
             try {
+              setConnectionStatus("Recebendo chamada do paciente...");
               await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
               await flushIceCandidates();
               
@@ -242,6 +249,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
               socket.emit("answer", roomId, answer, userIdRef.current);
             } catch (error) {
               console.error("Error handling offer:", error);
+              setConnectionStatus("Erro ao receber chamada");
             }
           }
         });

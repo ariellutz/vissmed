@@ -103,11 +103,12 @@ export default function VideochamadaPage() {
       return;
     }
 
-    if (!peerConnectionRef.current) {
-      createPeerConnection();
-    }
+    // Always recreate peer connection for new user to ensure clean state
+    iceCandidateBufferRef.current = [];
+    createPeerConnection();
 
     setConnectionStatus("Médico conectado, estabelecendo chamada...");
+    setRemoteConnected(false);
     
     try {
       const offer = await peerConnectionRef.current!.createOffer();
@@ -179,12 +180,14 @@ export default function VideochamadaPage() {
         socket.on("user-connected", handleUserConnected);
 
         socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
-          if (!peerConnectionRef.current) {
-            createPeerConnection();
-          }
+          // Always recreate peer connection when receiving a new offer to ensure clean state
+          iceCandidateBufferRef.current = [];
+          createPeerConnection();
+          setRemoteConnected(false);
           
           if (peerConnectionRef.current) {
             try {
+              setConnectionStatus("Recebendo chamada do médico...");
               await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
               await flushIceCandidates();
               
@@ -193,6 +196,7 @@ export default function VideochamadaPage() {
               socket.emit("answer", roomId, answer, userIdRef.current);
             } catch (error) {
               console.error("Error handling offer:", error);
+              setConnectionStatus("Erro ao receber chamada");
             }
           }
         });
