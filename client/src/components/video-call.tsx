@@ -1015,6 +1015,77 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       case 'anamnese':
         return (
           <div className="space-y-4">
+            <div className="flex items-center gap-2 flex-wrap pb-3 border-b border-slate-700">
+              {!isRecording && !audioUrl && !isProcessingAI && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={startRecording}
+                  className="h-7 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1.5 rounded-full"
+                >
+                  <Circle className="w-3 h-3 fill-red-500 text-red-500" />
+                  Gravar Consulta
+                  {recordingCredits && (
+                    <span className="ml-1 opacity-70">({recordingCredits.credits})</span>
+                  )}
+                </Button>
+              )}
+              
+              {isRecording && (
+                <>
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/20 border border-red-500/50 rounded-full">
+                    <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                    <span className="text-red-400 text-xs font-mono">{formatDuration(recordingDuration)}</span>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={stopRecording}
+                    className="h-7 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1.5 rounded-full"
+                  >
+                    <Square className="w-3 h-3 fill-current" />
+                    Parar
+                  </Button>
+                </>
+              )}
+              
+              {isProcessingAI && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#4a9f91]/20 border border-[#4a9f91]/50 rounded-full">
+                  <Loader2 className="w-3 h-3 animate-spin text-[#4a9f91]" />
+                  <span className="text-[#4a9f91] text-xs">Processando IA...</span>
+                </div>
+              )}
+              
+              {audioUrl && !isProcessingAI && aiResults && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={applyAiSuggestions}
+                    className="h-7 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1.5 rounded-full"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Aplicar Sugestões IA
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={resetRecording}
+                    className="h-7 bg-transparent border-white text-white hover:bg-white/10 text-xs rounded-full"
+                  >
+                    Nova Gravação
+                  </Button>
+                </>
+              )}
+            </div>
+            
+            {transcriptionText && (
+              <div className="p-2 bg-slate-700/50 rounded-lg border border-slate-600">
+                <p className="text-xs text-slate-400 mb-1">Transcrição:</p>
+                <p className="text-xs text-white leading-relaxed max-h-20 overflow-y-auto">{transcriptionText}</p>
+              </div>
+            )}
+            
             <div>
               <Label className="text-slate-300 text-sm">Queixa Principal</Label>
               <Textarea
@@ -1405,77 +1476,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   <Save className="w-4 h-4" />
                 </Button>
               </div>
-            </div>
-
-            <div className="px-4 py-2 border-b border-slate-700 bg-slate-800/30">
-              <div className="flex items-center gap-2 flex-wrap">
-                {!isRecording && !audioUrl && !isProcessingAI && (
-                  <Button
-                    size="sm"
-                    onClick={startRecording}
-                    className="h-7 bg-red-600 hover:bg-red-700 text-white text-xs gap-1.5 rounded-full"
-                  >
-                    <Circle className="w-3 h-3 fill-current" />
-                    Gravar Consulta
-                    {recordingCredits && (
-                      <span className="ml-1 opacity-70">({recordingCredits.credits})</span>
-                    )}
-                  </Button>
-                )}
-                
-                {isRecording && (
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/20 border border-red-600/50 rounded-full">
-                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                      <span className="text-red-400 text-xs font-mono">{formatDuration(recordingDuration)}</span>
-                    </div>
-                    <Button
-                      size="sm"
-                      onClick={stopRecording}
-                      className="h-7 bg-slate-600 hover:bg-slate-500 text-white text-xs gap-1.5 rounded-full"
-                    >
-                      <Square className="w-3 h-3 fill-current" />
-                      Parar
-                    </Button>
-                  </div>
-                )}
-                
-                {isProcessingAI && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 bg-[#4a9f91]/20 border border-[#4a9f91]/50 rounded-full">
-                    <Loader2 className="w-3 h-3 animate-spin text-[#4a9f91]" />
-                    <span className="text-[#4a9f91] text-xs">Processando IA...</span>
-                  </div>
-                )}
-                
-                {audioUrl && !isProcessingAI && aiResults && (
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      onClick={applyAiSuggestions}
-                      className="h-7 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs gap-1.5 rounded-full"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      Aplicar Sugestões IA
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={resetRecording}
-                      className="h-7 text-slate-400 hover:text-white text-xs rounded-full"
-                    >
-                      Nova Gravação
-                    </Button>
-                  </div>
-                )}
-                
-              </div>
-              
-              {transcriptionText && (
-                <div className="mt-2 p-2 bg-slate-700/50 rounded-lg border border-slate-600">
-                  <p className="text-xs text-slate-400 mb-1">Transcrição:</p>
-                  <p className="text-xs text-white leading-relaxed max-h-20 overflow-y-auto">{transcriptionText}</p>
-                </div>
-              )}
             </div>
 
             <div className="flex border-b border-slate-700 bg-slate-800/50 overflow-x-auto">
