@@ -6603,7 +6603,10 @@ export default function ProntuarioPage() {
           </div>
         )}
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog open={dialogOpen} onOpenChange={(open) => {
+          if (!open && videoCallActive) return;
+          setDialogOpen(open);
+        }}>
           <DialogContent 
             className={cn(
               "flex flex-col p-0 overflow-hidden transition-all duration-300 !rounded-none sm:!rounded-none border-0",
