@@ -12,7 +12,6 @@ import {
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import bgDashboard from "@/assets/bg-dashboard.jpg";
 
 const navigationCards = [
   {
@@ -88,15 +87,7 @@ function CardDashboard() {
   const row2Cards = navigationCards.filter((card) => card.row === 2);
 
   return (
-    <div 
-      className="min-h-screen flex flex-col items-center pt-8 px-8"
-      style={{ 
-        backgroundImage: `url(${bgDashboard})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
-      }}
-    >
+    <div className="min-h-screen bg-[#4a9f91] flex flex-col items-center pt-8 px-8">
       <h1 className="text-white text-2xl font-normal mb-6">...</h1>
       <div className="w-full max-w-3xl space-y-3">
         <div className="grid grid-cols-3 gap-3">
