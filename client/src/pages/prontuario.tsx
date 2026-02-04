@@ -7312,6 +7312,7 @@ export default function ProntuarioPage() {
             appointmentId={selectedAppointment.id}
             clientId={selectedAppointment.clientId || undefined}
             onClose={() => setVideoCallActive(false)}
+            onOpenPrescriptionModal={() => setPrescricaoModalOpen(true)}
           />
         )}
       </div>
