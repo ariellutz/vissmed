@@ -4634,13 +4634,14 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
             Documentos ({documents.length})
           </h4>
           <Select value={documentFilter} onValueChange={setDocumentFilter}>
-            <SelectTrigger className="w-[140px] h-8 text-xs rounded-full" data-testid="select-document-filter">
+            <SelectTrigger className="w-[180px] h-8 text-xs rounded-full" data-testid="select-document-filter">
               <SelectValue placeholder="Todos" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="prontuario">Prontuário</SelectItem>
               <SelectItem value="certificate">Atestado</SelectItem>
+              <SelectItem value="audio">Gravação</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -4648,7 +4649,11 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
         {(() => {
           const filteredDocuments = documentFilter === 'all' 
             ? documents 
-            : documents.filter(doc => doc.type === documentFilter || (documentFilter === 'certificate' && doc.type === 'atestado'));
+            : documents.filter(doc => {
+                if (documentFilter === 'certificate') return doc.type === 'certificate' || doc.type === 'atestado';
+                if (documentFilter === 'audio') return doc.type === 'audio';
+                return doc.type === documentFilter;
+              });
           
           if (filteredDocuments.length === 0) {
             return (
