@@ -89,7 +89,7 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 bottom-0 flex items-center justify-center px-8 overflow-hidden"
+      className="fixed inset-0 top-20 bottom-16 flex items-center justify-center px-8 overflow-hidden"
       style={{ 
         backgroundImage: `url(${bgDashboard})`,
         backgroundSize: 'cover',
