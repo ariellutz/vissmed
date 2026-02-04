@@ -1086,19 +1086,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         return (
           <div className="space-y-6">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <Label className="text-slate-300 text-sm">Prescrições</Label>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onOpenPrescriptionModal?.()}
-                  disabled={!(formData.prescriptions?.trim() || externalPrescriptions?.trim()) || !onOpenPrescriptionModal}
-                  className="h-6 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1 rounded-full px-3"
-                >
-                  <Download className="w-3 h-3" />
-                  Gerar Receituário
-                </Button>
-              </div>
+              <Label className="text-slate-300 text-sm mb-3 block">Prescrições</Label>
               <Textarea
                 value={formData.prescriptions}
                 onChange={(e) => handleFieldChange('prescriptions', e.target.value)}
@@ -1107,19 +1095,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               />
             </div>
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <Label className="text-slate-300 text-sm">Solicitação de Exames</Label>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={generateExamRequestPDF}
-                  disabled={isGeneratingPDF || !formData.examRequests?.trim()}
-                  className="h-6 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1 rounded-full px-3"
-                >
-                  {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-                  Baixar Exames PDF
-                </Button>
-              </div>
+              <Label className="text-slate-300 text-sm mb-3 block">Solicitação de Exames</Label>
               <Textarea
                 value={formData.examRequests}
                 onChange={(e) => handleFieldChange('examRequests', e.target.value)}
