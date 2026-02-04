@@ -2866,8 +2866,9 @@ export default function AgendaPage() {
         return newSet;
       });
       
-      // Auto-checkin when patient comes online
-      if (online && weekEditAppointment?.telemedicineRoomId === roomId && weekEditAppointment?.status === 'scheduled') {
+      // Auto-checkin when patient comes online (for scheduled or confirmed appointments)
+      if (online && weekEditAppointment?.telemedicineRoomId === roomId && 
+          (weekEditAppointment?.status === 'scheduled' || weekEditAppointment?.status === 'confirmed')) {
         handleUpdateAppointment(weekEditAppointment.id, { status: 'checkin' });
         setWeekEditData(prev => prev ? { ...prev, status: 'checkin' } : null);
         toast({ title: "Paciente Online!", description: "O status foi alterado para Check-in automaticamente" });
