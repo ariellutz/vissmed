@@ -2670,7 +2670,8 @@ function AttendanceTab({
       doc.text(`Nome Completo: ${patientName.toUpperCase()}`, margin, y);
       y += 6;
       doc.text(`CPF: ${patientCPF}`, margin, y);
-      doc.text(`Data de Nascimento: ${patientBirth}`, pageWidth / 2, y);
+      y += 5;
+      doc.text(`Data de Nascimento: ${patientBirth}`, margin, y);
       y += 6;
       
       // Endereço (obrigatório para controle especial, receita B e A)
