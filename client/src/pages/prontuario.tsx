@@ -3414,7 +3414,7 @@ function AttendanceTab({
             </h4>
             <div className="space-y-3">
               <div className="space-y-1">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between min-h-[24px]">
                   <Label className="text-xs">Buscar Medicamento</Label>
                 </div>
                 <div ref={medicationSearchRef} className="relative">
@@ -3580,7 +3580,7 @@ function AttendanceTab({
             </h4>
             <div className="space-y-3">
               <div className="space-y-1">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between min-h-[24px]">
                   <Label className="text-xs">Agendar Retorno</Label>
                 </div>
                 <div className="flex items-center gap-2">
@@ -3608,7 +3608,7 @@ function AttendanceTab({
                 </div>
               </div>
               <div className="space-y-1">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between min-h-[24px]">
                   <Label className="text-xs">Observações Gerais</Label>
                 </div>
                 <Textarea
@@ -3638,7 +3638,7 @@ function AttendanceTab({
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between min-h-[24px]">
                         <Label className="text-xs">Dias de Afastamento</Label>
                       </div>
                       <Input
@@ -3654,7 +3654,7 @@ function AttendanceTab({
                       />
                     </div>
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between min-h-[24px]">
                         <Label className="text-xs">Data de Início</Label>
                       </div>
                       <Input
@@ -3668,7 +3668,7 @@ function AttendanceTab({
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between min-h-[24px]">
                       <Label className="text-xs">CID (opcional)</Label>
                     </div>
                     <Input
