@@ -3580,7 +3580,9 @@ function AttendanceTab({
             </h4>
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label className="text-xs">Agendar Retorno</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">Agendar Retorno</Label>
+                </div>
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
@@ -3606,7 +3608,9 @@ function AttendanceTab({
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Observações Gerais</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">Observações Gerais</Label>
+                </div>
                 <Textarea
                   placeholder="Observações gerais..."
                   value={formData.observations}
@@ -3634,7 +3638,9 @@ function AttendanceTab({
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs">Dias de Afastamento</Label>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs">Dias de Afastamento</Label>
+                      </div>
                       <Input
                         type="number"
                         min="1"
@@ -3648,7 +3654,9 @@ function AttendanceTab({
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Data de Início</Label>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs">Data de Início</Label>
+                      </div>
                       <Input
                         type="date"
                         value={atestadoDataInicio}
@@ -3660,7 +3668,9 @@ function AttendanceTab({
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">CID (opcional)</Label>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">CID (opcional)</Label>
+                    </div>
                     <Input
                       placeholder="Ex: J11 - Influenza"
                       value={atestadoCID}
