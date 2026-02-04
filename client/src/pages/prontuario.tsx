@@ -2497,11 +2497,15 @@ function AttendanceTab({
       doc.setFontSize(10);
       
       const prescriptionLines = formData.prescriptions.split('\n');
-      prescriptionLines.forEach((line, index) => {
+      let prescNumber = 1;
+      prescriptionLines.forEach((line) => {
         if (line.trim()) {
-          const splitLine = doc.splitTextToSize(`${index + 1}. ${line.trim()}`, pageWidth - margin * 2);
+          // Remove existing number prefix if present (e.g., "1. " or "1) ")
+          const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
+          const splitLine = doc.splitTextToSize(`${prescNumber}. ${cleanLine}`, pageWidth - margin * 2);
           doc.text(splitLine, margin, y);
           y += splitLine.length * 7 + 5;
+          prescNumber++;
         }
       });
       
@@ -2622,11 +2626,15 @@ function AttendanceTab({
       doc.setFontSize(10);
       
       const examLines = formData.examRequests.split('\n');
-      examLines.forEach((line, index) => {
+      let examNumber = 1;
+      examLines.forEach((line) => {
         if (line.trim()) {
-          const splitLine = doc.splitTextToSize(`${index + 1}. ${line.trim()}`, pageWidth - margin * 2);
+          // Remove existing number prefix if present (e.g., "1. " or "1) ")
+          const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
+          const splitLine = doc.splitTextToSize(`${examNumber}. ${cleanLine}`, pageWidth - margin * 2);
           doc.text(splitLine, margin, y);
           y += splitLine.length * 7 + 5;
+          examNumber++;
         }
       });
       
