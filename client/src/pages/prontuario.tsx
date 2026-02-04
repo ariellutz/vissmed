@@ -283,6 +283,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
     birthDate: '',
     gender: '',
     address: '',
+    addressNumber: '',
     city: '',
     state: '',
     zipCode: '',
@@ -297,6 +298,30 @@ function PatientDataTab({ client }: { client: Client | null }) {
     preferredDoctor: '',
     notes: '',
   });
+  const [cepLoading, setCepLoading] = useState(false);
+
+  const handleCepSearch = async (cep: string) => {
+    const cleanCep = cep.replace(/\D/g, '');
+    if (cleanCep.length !== 8) return;
+    
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+      const data = await res.json();
+      if (!data.erro) {
+        setEditForm(prev => ({
+          ...prev,
+          address: data.logradouro || prev.address,
+          city: data.localidade || prev.city,
+          state: data.uf || prev.state,
+        }));
+      }
+    } catch (e) {
+      // silently fail
+    } finally {
+      setCepLoading(false);
+    }
+  };
 
   const updateClientMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -329,6 +354,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       birthDate: client.birthDate ? client.birthDate.split('-').reverse().join('/') : '',
       gender: client.gender || '',
       address: client.address || '',
+      addressNumber: (client as any).addressNumber || '',
       city: client.city || '',
       state: client.state || '',
       zipCode: client.zipCode || '',
@@ -361,6 +387,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       birthDate: birthDate || null,
       gender: editForm.gender || null,
       address: editForm.address || null,
+      addressNumber: editForm.addressNumber || null,
       city: editForm.city || null,
       state: editForm.state || null,
       zipCode: editForm.zipCode || null,
@@ -701,6 +728,43 @@ function PatientDataTab({ client }: { client: Client | null }) {
               <div className="pt-4 border-t border-slate-400">
                 <h4 className="text-sm font-semibold text-slate-700 mb-3">Endereço</h4>
                 <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>CEP</Label>
+                    <div className="relative">
+                      <Input
+                        value={editForm.zipCode}
+                        onChange={(e) => {
+                          let value = e.target.value.replace(/\D/g, '');
+                          if (value.length > 8) value = value.slice(0, 8);
+                          if (value.length > 5) {
+                            value = value.slice(0, 5) + '-' + value.slice(5);
+                          }
+                          setEditForm({ ...editForm, zipCode: value });
+                          if (value.replace(/\D/g, '').length === 8) {
+                            handleCepSearch(value);
+                          }
+                        }}
+                        placeholder="00000-000"
+                        className="rounded-full"
+                        data-testid="input-edit-zipcode"
+                      />
+                      {cepLoading && (
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                          <div className="w-4 h-4 border-2 border-[#4a9f91] border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Número</Label>
+                    <Input
+                      value={editForm.addressNumber}
+                      onChange={(e) => setEditForm({ ...editForm, addressNumber: e.target.value })}
+                      placeholder="Nº"
+                      className="rounded-full"
+                      data-testid="input-edit-address-number"
+                    />
+                  </div>
                   <div className="space-y-2 col-span-2">
                     <Label>Endereço</Label>
                     <Input
@@ -726,15 +790,6 @@ function PatientDataTab({ client }: { client: Client | null }) {
                       onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
                       className="rounded-full"
                       data-testid="input-edit-state"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>CEP</Label>
-                    <Input
-                      value={editForm.zipCode}
-                      onChange={(e) => setEditForm({ ...editForm, zipCode: e.target.value })}
-                      className="rounded-full"
-                      data-testid="input-edit-zipcode"
                     />
                   </div>
                 </div>
