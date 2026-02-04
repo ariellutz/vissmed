@@ -3414,7 +3414,9 @@ function AttendanceTab({
             </h4>
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label className="text-xs">Buscar Medicamento</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">Buscar Medicamento</Label>
+                </div>
                 <div ref={medicationSearchRef} className="relative">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
