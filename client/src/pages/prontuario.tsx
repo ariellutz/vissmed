@@ -2300,6 +2300,10 @@ function AttendanceTab({
   const [atestadoHoraInicio, setAtestadoHoraInicio] = useState<string>('');
   const [atestadoHoraFim, setAtestadoHoraFim] = useState<string>('');
   
+  // Tipo de Receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
+  const [prescricaoTipo, setPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
+  const [prescricaoModalOpen, setPrescricaoModalOpen] = useState(false);
+  
   const generateAtestadoPDF = async () => {
     if (!client) {
       toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
@@ -2442,6 +2446,48 @@ function AttendanceTab({
     }
   };
 
+  // Configurações de tipos de receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
+  const PRESCRIPTION_TYPES = {
+    simples: {
+      titulo: 'RECEITUÁRIO MÉDICO',
+      subtitulo: 'Receita Simples',
+      cor: '#000000',
+      requiresCpfMedico: false,
+      requiresEnderecoPatient: false,
+      descricao: 'Medicamentos não controlados e tarja vermelha sem retenção',
+      vias: 1,
+    },
+    controle_especial: {
+      titulo: 'RECEITA DE CONTROLE ESPECIAL',
+      subtitulo: 'Em 2 (duas) vias - 1ª via: Farmácia / 2ª via: Paciente',
+      cor: '#000000',
+      requiresCpfMedico: true,
+      requiresEnderecoPatient: true,
+      descricao: 'Medicamentos Lista C (antidepressivos, anticonvulsivantes)',
+      vias: 2,
+    },
+    receita_b: {
+      titulo: 'RECEITA B',
+      subtitulo: 'NOTIFICAÇÃO DE RECEITA "B" - PSICOTRÓPICOS',
+      cor: '#1e40af', // Azul
+      requiresCpfMedico: true,
+      requiresEnderecoPatient: true,
+      descricao: 'Medicamentos Lista B1/B2 (benzodiazepínicos, estimulantes)',
+      vias: 1,
+      retencao: true,
+    },
+    receita_a: {
+      titulo: 'RECEITA A',
+      subtitulo: 'NOTIFICAÇÃO DE RECEITA "A" - ENTORPECENTES',
+      cor: '#ca8a04', // Amarelo/Dourado
+      requiresCpfMedico: true,
+      requiresEnderecoPatient: true,
+      descricao: 'Medicamentos Lista A1/A2/A3 (morfina, fentanil, metadona)',
+      vias: 1,
+      retencao: true,
+    },
+  };
+
   const generatePrescriptionPDF = async () => {
     if (!client) {
       toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
@@ -2456,41 +2502,93 @@ function AttendanceTab({
       return;
     }
     
+    const doctor = teamMembers.find(m => m.name === appointment.doctor);
+    const config = PRESCRIPTION_TYPES[prescricaoTipo];
+    
+    // Validações específicas por tipo de receita
+    if (config.requiresCpfMedico && !doctor?.cpf) {
+      toast({ 
+        variant: "destructive", 
+        title: "CPF do Médico Obrigatório", 
+        description: `Este tipo de receita (${config.subtitulo}) exige o CPF do médico. Por favor, cadastre o CPF em Equipe.` 
+      });
+      return;
+    }
+    
+    if (config.requiresEnderecoPatient && !client.address) {
+      toast({ 
+        variant: "destructive", 
+        title: "Endereço do Paciente Obrigatório", 
+        description: `Este tipo de receita exige o endereço completo do paciente.` 
+      });
+      return;
+    }
+    
     try {
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;
-      let y = 40;
+      let y = 25;
       
-      doc.setFontSize(16);
+      // Cor de fundo para receitas especiais (simulado com borda colorida)
+      if (prescricaoTipo === 'receita_b' || prescricaoTipo === 'receita_a') {
+        doc.setDrawColor(config.cor);
+        doc.setLineWidth(3);
+        doc.rect(10, 10, pageWidth - 20, doc.internal.pageSize.getHeight() - 20);
+        doc.setLineWidth(0.5);
+      }
+      
+      // Título
+      doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("RECEITUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
-      y += 20;
+      doc.setTextColor(config.cor);
+      doc.text(config.titulo, pageWidth / 2, y, { align: "center" });
+      y += 8;
+      
+      // Subtítulo
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text(config.subtitulo, pageWidth / 2, y, { align: "center" });
+      doc.setTextColor(0);
+      y += 12;
       
       doc.setDrawColor(0);
       doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
+      y += 10;
       
+      // Dados do Paciente
       doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("helvetica", "bold");
+      doc.text("IDENTIFICAÇÃO DO PACIENTE", margin, y);
+      y += 8;
       
+      doc.setFont("helvetica", "normal");
       const patientName = client.fullName || appointment.patientName || '-';
       const patientCPF = client.cpf || '-';
       const patientBirth = client.birthDate ? format(parseISO(client.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-';
       
-      doc.text(`Paciente: ${patientName}`, margin, y);
-      y += 7;
+      doc.text(`Nome Completo: ${patientName.toUpperCase()}`, margin, y);
+      y += 6;
       doc.text(`CPF: ${patientCPF}`, margin, y);
       doc.text(`Data de Nascimento: ${patientBirth}`, pageWidth / 2, y);
-      y += 15;
+      y += 6;
       
+      // Endereço (obrigatório para controle especial, receita B e A)
+      if (config.requiresEnderecoPatient) {
+        const endereco = client.address || '-';
+        doc.text(`Endereço: ${endereco}`, margin, y);
+        y += 6;
+      }
+      
+      y += 6;
       doc.setDrawColor(200);
       doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
+      y += 10;
       
+      // Prescrição
       doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
-      doc.text("Uso:", margin, y);
+      doc.text("PRESCRIÇÃO:", margin, y);
       y += 10;
       
       doc.setFont("helvetica", "normal");
@@ -2500,43 +2598,83 @@ function AttendanceTab({
       let prescNumber = 1;
       prescriptionLines.forEach((line) => {
         if (line.trim()) {
-          // Remove existing number prefix if present (e.g., "1. " or "1) ")
           const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
           const splitLine = doc.splitTextToSize(`${prescNumber}. ${cleanLine}`, pageWidth - margin * 2);
           doc.text(splitLine, margin, y);
-          y += splitLine.length * 7 + 5;
+          y += splitLine.length * 6 + 4;
           prescNumber++;
+          
+          // Verificar se precisa de nova página
+          if (y > 240) {
+            doc.addPage();
+            y = 30;
+          }
         }
       });
       
-      y += 20;
+      y += 15;
       
+      // Data e Local
       const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
       doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
-      y += 30;
+      y += 25;
       
+      // Assinatura do Médico
       doc.setDrawColor(0);
-      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+      doc.line(pageWidth / 2 - 45, y, pageWidth / 2 + 45, y);
       y += 5;
-      doc.setFontSize(9);
+      doc.setFontSize(8);
       doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
-      y += 7;
+      y += 6;
       doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
       doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
       y += 5;
       
-      const doctor = teamMembers.find(m => m.name === appointment.doctor);
-      if (doctor?.crm) {
-        doc.setFont("helvetica", "normal");
-        doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
-      }
-      y += 15;
+      // CRM
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      const crmText = doctor?.crm ? `CRM: ${doctor.crm}` : 'CRM: ___________';
+      const ufText = doctor?.crmUf ? `/${doctor.crmUf}` : '';
+      doc.text(`${crmText}${ufText}`, pageWidth / 2, y, { align: "center" });
+      y += 5;
       
+      // CPF do médico (obrigatório para receitas controladas)
+      if (config.requiresCpfMedico) {
+        const cpfMedico = doctor?.cpf || '___.___.___-__';
+        doc.text(`CPF: ${cpfMedico}`, pageWidth / 2, y, { align: "center" });
+        y += 5;
+      }
+      
+      y += 10;
+      
+      // Nota legal
       doc.setFontSize(7);
       doc.setFont("helvetica", "italic");
       doc.text("Este receituário é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
+      y += 4;
       
-      const fileName = `receituario_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      // Informação adicional para receitas controladas
+      if (config.retencao) {
+        doc.setFont("helvetica", "bold");
+        doc.text("ATENÇÃO: Esta receita deve ser retida pela farmácia.", pageWidth / 2, y, { align: "center" });
+        y += 4;
+      }
+      
+      if (config.vias === 2) {
+        doc.setFont("helvetica", "normal");
+        doc.text("1ª Via - Retida pela Farmácia | 2ª Via - Devolvida ao Paciente", pageWidth / 2, y, { align: "center" });
+      }
+      
+      // Tipo de receita para nome do arquivo
+      const tipoLabel = {
+        simples: 'simples',
+        controle_especial: 'controle_especial',
+        receita_b: 'receita_B_azul',
+        receita_a: 'receita_A_amarela'
+      };
+      
+      const fileName = `receita_${tipoLabel[prescricaoTipo]}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
       
       const pdfBase64 = doc.output('datauristring').split(',')[1];
@@ -2548,9 +2686,9 @@ function AttendanceTab({
           body: JSON.stringify({
             clientId: client.id,
             appointmentId: appointment.id,
-            name: `Receituário Médico - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`,
+            name: `${config.titulo} - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`,
             type: "receituario",
-            description: `Prescrição médica emitida em ${currentDate}`,
+            description: `${config.descricao} - emitida em ${currentDate}`,
             fileName,
             mimeType: "application/pdf",
             fileData: pdfBase64,
@@ -2564,7 +2702,8 @@ function AttendanceTab({
         console.error('Erro ao salvar receituário nos documentos:', saveError);
       }
       
-      toast({ title: "Sucesso", description: "Receituário PDF gerado e salvo nos documentos!" });
+      toast({ title: "Sucesso", description: `${config.titulo} gerada e salva nos documentos!` });
+      setPrescricaoModalOpen(false);
     } catch (error) {
       console.error('Erro ao gerar receituário PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o receituário PDF." });

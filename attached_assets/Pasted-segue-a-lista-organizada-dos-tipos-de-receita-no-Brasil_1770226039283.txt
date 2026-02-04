@@ -1,0 +1,149 @@
+segue a lista organizada dos tipos de receita no Brasil e as exigências de cada uma, conforme a Portaria SVS/MS nº 344/98 (Anvisa) e prática de farmácia 👇
+(bem no formato que costuma virar checklist de sistema/CRM médico)
+
+1️⃣ Receita Simples (Branca – comum)
+
+🔹 Usada para:
+Medicamentos não controlados e alguns de tarja vermelha sem retenção
+
+🔹 Exigências:
+
+Nome do paciente
+
+Nome do medicamento, dosagem e posologia
+
+Data da emissão
+
+Nome do médico
+
+CRM + UF
+
+Assinatura do médico
+
+❌ CPF do médico não é obrigatório
+❌ Retenção da receita não ocorre
+
+2️⃣ Receita de Controle Especial – Branca (2 vias)
+
+🔹 Usada para:
+Medicamentos da Lista C (ex.: C1, C5)
+Ex.: antidepressivos, anticonvulsivantes, alguns hormonais
+
+🔹 Exigências:
+
+Nome completo do paciente
+
+Endereço do paciente
+
+Nome do medicamento (por extenso, sem abreviação)
+
+Dosagem, forma farmacêutica e quantidade
+
+Data da emissão
+
+Nome do médico
+
+CRM + UF
+
+CPF do médico ✅
+
+Assinatura do médico
+
+📌 Receita em 2 vias
+📌 Farmácia retém 1 via
+
+3️⃣ Receita B – Azul (Psicotrópicos)
+
+🔹 Usada para:
+Medicamentos da Lista B1 e B2
+Ex.: benzodiazepínicos, estimulantes, anorexígenos
+
+🔹 Exigências:
+
+Talonário oficial numerado
+
+Nome completo e endereço do paciente
+
+Medicamento por extenso
+
+Quantidade limitada (normalmente até 30 dias)
+
+Data da emissão
+
+Nome do médico
+
+CRM + UF
+
+CPF do médico ✅
+
+Assinatura do médico
+
+📌 Retenção obrigatória da receita
+📌 Controle rígido pela vigilância sanitária
+
+4️⃣ Receita A – Amarela (Entorpecentes)
+
+🔹 Usada para:
+Medicamentos da Lista A1, A2, A3
+Ex.: morfina, fentanil, metadona
+
+🔹 Exigências (mais rigorosas):
+
+Talonário oficial fornecido pela vigilância
+
+Nome e endereço do paciente
+
+Medicamento por extenso
+
+Quantidade máxima legal
+
+Data da emissão
+
+Nome do médico
+
+CRM + UF
+
+CPF do médico ✅ (obrigatório)
+
+Assinatura do médico
+
+📌 Retenção obrigatória
+📌 Fiscalização intensa
+
+5️⃣ Receita C (variações)
+🔸 C1 – Controle especial
+
+Antidepressivos, anticonvulsivantes
+➡️ Mesmas regras da Receita de Controle Especial (2 vias)
+
+🔸 C2 – Retinoides sistêmicos
+
+Ex.: isotretinoína
+➡️ Exige:
+
+Termo de consentimento
+
+Controle rigoroso
+
+CPF do médico ✅
+
+🔸 C3 / C4 / C5
+
+Imunossupressores, anabolizantes etc.
+➡️ CPF do médico normalmente exigido
+
+6️⃣ Receita Digital / Eletrônica
+
+🔹 Permitida para vários tipos, inclusive controlados
+
+🔹 Exigências adicionais:
+
+Certificado digital ICP-Brasil
+
+Assinatura digital válida
+
+QR Code ou chave de validação
+
+CPF do médico embutido no certificado ✅
+
+📌 Farmácia valida eletronicamente
