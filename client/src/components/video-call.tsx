@@ -1102,15 +1102,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
               />
             </div>
-            <div>
-              <Label className="text-slate-300 text-sm">Exame Físico</Label>
-              <Textarea
-                value={formData.physicalExamination}
-                onChange={(e) => handleFieldChange('physicalExamination', e.target.value)}
-                placeholder="Registro do exame físico..."
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
-              />
-            </div>
           </div>
         );
       case 'diagnostico':
