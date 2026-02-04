@@ -350,20 +350,26 @@ export async function registerRoutes(
       }
       if (clinicName !== undefined) {
         updateData.clinicName = clinicName.trim();
-        
-        // Also update the clinic in the clinics table (name, cep, address)
-        const user = await storage.getUser(userId);
-        if (user?.clinicId) {
-          const clinicUpdate: { name: string; cep?: string; address?: string; addressNumber?: string } = { name: clinicName.trim() };
-          if (cep !== undefined) {
-            clinicUpdate.cep = cep.trim();
-          }
-          if (address !== undefined) {
-            clinicUpdate.address = address.trim();
-          }
-          if (addressNumber !== undefined) {
-            clinicUpdate.addressNumber = addressNumber.trim();
-          }
+      }
+      
+      // Always update the clinic in the clinics table (name, cep, address, addressNumber)
+      const user = await storage.getUser(userId);
+      if (user?.clinicId) {
+        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string } = {};
+        if (clinicName !== undefined && clinicName.trim()) {
+          clinicUpdate.name = clinicName.trim();
+        }
+        if (cep !== undefined) {
+          clinicUpdate.cep = cep.trim();
+        }
+        if (address !== undefined) {
+          clinicUpdate.address = address.trim();
+        }
+        if (addressNumber !== undefined) {
+          clinicUpdate.addressNumber = addressNumber.trim();
+        }
+        // Only update if there's something to update
+        if (Object.keys(clinicUpdate).length > 0) {
           await storage.updateClinic(user.clinicId, clinicUpdate);
         }
       }
