@@ -1404,7 +1404,7 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
   "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
-  "suggested_prescriptions": "Com base no diagnóstico sugerido, liste medicamentos que podem ser considerados para prescrição. Para cada medicamento, inclua: nome comercial ou genérico, concentração sugerida, posologia (dose e frequência), e duração do tratamento. Formato: '- Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Se não houver indicação clara para medicamentos, retorne string vazia."
+  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. Formato: '1. Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas. Exemplos: analgésicos para dor, antitérmicos para febre, anti-inflamatórios, etc."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
@@ -1514,7 +1514,7 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
   "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
-  "suggested_prescriptions": "Com base no diagnóstico sugerido, liste medicamentos que podem ser considerados para prescrição. Para cada medicamento, inclua: nome comercial ou genérico, concentração sugerida, posologia (dose e frequência), e duração do tratamento. Formato: '- Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Se não houver indicação clara para medicamentos, retorne string vazia."
+  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. Formato: '1. Medicamento XYZmg - Tomar X vez(es) ao dia por Y dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas. Exemplos: analgésicos para dor, antitérmicos para febre, anti-inflamatórios, etc."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
