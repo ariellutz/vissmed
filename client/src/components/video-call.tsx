@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { io, Socket } from "socket.io-client";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Mic, 
   MicOff, 
@@ -11,13 +12,45 @@ import {
   Maximize2, 
   Minimize2,
   User,
-  GripHorizontal
+  GripHorizontal,
+  FileText,
+  Stethoscope,
+  Pill,
+  CalendarClock,
+  FileCheck,
+  ChevronLeft,
+  ChevronRight,
+  Save,
+  Loader2
 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 interface VideoCallProps {
   roomId: string;
   patientName: string;
+  appointmentId?: string;
+  clientId?: string;
   onClose: () => void;
+}
+
+type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
+
+interface MedicalFormData {
+  mainComplaint: string;
+  historyPresentIllness: string;
+  physicalExamination: string;
+  diagnosis: string;
+  treatmentPlan: string;
+  prescriptions: string;
+  examRequests: string;
+  returnDate: string;
+  observations: string;
+  certificateText: string;
+  certificateDays: string;
+  certificateReason: string;
 }
 
 const ICE_SERVERS: RTCConfiguration = {
@@ -51,7 +84,16 @@ const ICE_SERVERS: RTCConfiguration = {
   iceCandidatePoolSize: 10,
 };
 
-export default function VideoCall({ roomId, patientName, onClose }: VideoCallProps) {
+const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
+  { id: 'anamnese', label: 'Anamnese', icon: <FileText className="w-4 h-4" /> },
+  { id: 'diagnostico', label: 'Diagnóstico', icon: <Stethoscope className="w-4 h-4" /> },
+  { id: 'prescricoes', label: 'Prescrições', icon: <Pill className="w-4 h-4" /> },
+  { id: 'retorno', label: 'Retorno', icon: <CalendarClock className="w-4 h-4" /> },
+  { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
+];
+
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose }: VideoCallProps) {
+  const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
@@ -60,6 +102,26 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const [connectionStatus, setConnectionStatus] = useState("Iniciando mídia...");
   const [pos, setPos] = useState({ x: 100, y: 100 });
   const [hasCamera, setHasCamera] = useState(true);
+  
+  const [showMedicalPanel, setShowMedicalPanel] = useState(true);
+  const [activeTab, setActiveTab] = useState<MedicalTab>('anamnese');
+  const [attendanceRecordId, setAttendanceRecordId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [formData, setFormData] = useState<MedicalFormData>({
+    mainComplaint: '',
+    historyPresentIllness: '',
+    physicalExamination: '',
+    diagnosis: '',
+    treatmentPlan: '',
+    prescriptions: '',
+    examRequests: '',
+    returnDate: '',
+    observations: '',
+    certificateText: '',
+    certificateDays: '',
+    certificateReason: '',
+  });
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -70,9 +132,104 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
   const isReadyRef = useRef<boolean>(false);
   const pendingUserConnectedRef = useRef<string | null>(null);
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (!appointmentId) return;
+
+    const fetchOrCreateAttendance = async () => {
+      try {
+        const response = await fetch(`/api/attendance-records/${appointmentId}`);
+        if (response.ok) {
+          const record = await response.json();
+          setAttendanceRecordId(record.id);
+          setFormData({
+            mainComplaint: record.mainComplaint || '',
+            historyPresentIllness: record.historyPresentIllness || '',
+            physicalExamination: record.physicalExamination || '',
+            diagnosis: record.diagnosis || '',
+            treatmentPlan: record.treatmentPlan || '',
+            prescriptions: record.prescriptions || '',
+            examRequests: record.examRequests || '',
+            returnDate: record.returnDate || '',
+            observations: record.observations || '',
+            certificateText: '',
+            certificateDays: '',
+            certificateReason: '',
+          });
+        } else if (response.status === 404) {
+          const createResponse = await fetch('/api/attendance-records', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              appointmentId,
+              clientId,
+              startedAt: new Date().toISOString(),
+            }),
+          });
+          if (createResponse.ok) {
+            const newRecord = await createResponse.json();
+            setAttendanceRecordId(newRecord.id);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching/creating attendance record:', error);
+      }
+    };
+
+    fetchOrCreateAttendance();
+  }, [appointmentId, clientId]);
+
+  const saveFormData = useCallback(async () => {
+    if (!attendanceRecordId) return;
+
+    setIsSaving(true);
+    try {
+      await fetch(`/api/attendance-records/${attendanceRecordId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mainComplaint: formData.mainComplaint,
+          historyPresentIllness: formData.historyPresentIllness,
+          physicalExamination: formData.physicalExamination,
+          diagnosis: formData.diagnosis,
+          treatmentPlan: formData.treatmentPlan,
+          prescriptions: formData.prescriptions,
+          examRequests: formData.examRequests,
+          returnDate: formData.returnDate,
+          observations: formData.observations,
+        }),
+      });
+      setLastSaved(new Date());
+    } catch (error) {
+      console.error('Error saving attendance record:', error);
+      toast({ title: "Erro ao salvar", description: "Não foi possível salvar os dados", variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  }, [attendanceRecordId, formData, toast]);
+
+  const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    
+    if (autoSaveTimeoutRef.current) {
+      clearTimeout(autoSaveTimeoutRef.current);
+    }
+    autoSaveTimeoutRef.current = setTimeout(() => {
+      saveFormData();
+    }, 2000);
+  }, [saveFormData]);
+
+  useEffect(() => {
+    return () => {
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isExpanded) return;
@@ -166,7 +323,6 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         setConnectionStatus("Verificando conexão...");
       } else if (state === "disconnected") {
         setConnectionStatus("Reconectando...");
-        // Try ICE restart after 2 seconds if still disconnected
         setTimeout(() => {
           if (peerConnectionRef.current?.iceConnectionState === "disconnected") {
             console.log("[WebRTC] Attempting ICE restart");
@@ -176,7 +332,6 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
       } else if (state === "failed") {
         setConnectionStatus("Falha na conexão, tentando novamente...");
         setRemoteConnected(false);
-        // Attempt ICE restart on failure
         console.log("[WebRTC] ICE failed, attempting restart");
         pc.restartIce();
       }
@@ -197,65 +352,113 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   }, [roomId]);
 
   const handleUserConnected = useCallback(async (userId: string) => {
-    // Only connect with patients (patient_*), ignore other doctors
-    if (!userId.startsWith("patient_")) {
-      console.log("[WebRTC] Ignoring connection from non-patient:", userId);
+    if (!userId.startsWith('patient_')) {
+      console.log("[WebRTC] Ignoring non-patient connection:", userId);
       return;
     }
 
     if (!isReadyRef.current) {
+      console.log("[WebRTC] Not ready yet, queuing user connection:", userId);
       pendingUserConnectedRef.current = userId;
       return;
     }
 
-    console.log("[WebRTC] Patient connected, creating offer");
-
-    // Always recreate peer connection for new user to ensure clean state
-    iceCandidateBufferRef.current = [];
-    createPeerConnection();
-
-    setConnectionStatus("Paciente conectado, estabelecendo chamada...");
-    setRemoteConnected(false);
+    console.log("[WebRTC] Patient connected, creating offer for:", userId);
+    
+    const pc = createPeerConnection();
     
     try {
-      const offer = await peerConnectionRef.current!.createOffer();
-      await peerConnectionRef.current!.setLocalDescription(offer);
+      const offer = await pc.createOffer({
+        offerToReceiveAudio: true,
+        offerToReceiveVideo: true,
+      });
+      await pc.setLocalDescription(offer);
       socketRef.current?.emit("offer", roomId, offer, userIdRef.current);
+      setConnectionStatus("Conectando com paciente...");
     } catch (error) {
-      console.error("Error creating offer:", error);
-      setConnectionStatus("Erro ao criar oferta");
+      console.error("[WebRTC] Error creating offer:", error);
     }
   }, [roomId, createPeerConnection]);
 
-  useEffect(() => {
-    let mounted = true;
+  const handleOffer = useCallback(async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
+    if (!fromUserId.startsWith('patient_')) {
+      console.log("[WebRTC] Ignoring offer from non-patient:", fromUserId);
+      return;
+    }
 
-    const initializeMedia = async () => {
+    console.log("[WebRTC] Received offer from patient:", fromUserId);
+    
+    const pc = createPeerConnection();
+    
+    try {
+      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      await flushIceCandidates();
+      
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socketRef.current?.emit("answer", roomId, answer, userIdRef.current);
+      setConnectionStatus("Conectando...");
+    } catch (error) {
+      console.error("[WebRTC] Error handling offer:", error);
+    }
+  }, [roomId, createPeerConnection, flushIceCandidates]);
+
+  const handleAnswer = useCallback(async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
+    if (!fromUserId.startsWith('patient_')) {
+      console.log("[WebRTC] Ignoring answer from non-patient:", fromUserId);
+      return;
+    }
+
+    console.log("[WebRTC] Received answer from patient:", fromUserId);
+    
+    if (!peerConnectionRef.current) return;
+    
+    try {
+      await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
+      await flushIceCandidates();
+    } catch (error) {
+      console.error("[WebRTC] Error handling answer:", error);
+    }
+  }, [flushIceCandidates]);
+
+  const handleIceCandidate = useCallback(async (candidate: RTCIceCandidateInit, fromUserId: string) => {
+    if (!fromUserId.startsWith('patient_')) {
+      return;
+    }
+
+    console.log("[WebRTC] Received ICE candidate from patient:", fromUserId);
+
+    if (!peerConnectionRef.current?.remoteDescription) {
+      console.log("[WebRTC] Buffering ICE candidate (no remote description yet)");
+      iceCandidateBufferRef.current.push(candidate);
+      return;
+    }
+
+    try {
+      await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (error) {
+      console.warn("[WebRTC] Error adding ICE candidate:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const initMedia = async () => {
       try {
         let stream: MediaStream;
-        let cameraAvailable = true;
         
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: { echoCancellation: true, noiseSuppression: true },
+            video: true,
+            audio: true,
           });
+          setHasCamera(true);
         } catch (videoError) {
-          console.log("Camera not available, trying audio only:", videoError);
-          cameraAvailable = false;
+          console.warn("[WebRTC] Camera not available, trying audio only:", videoError);
           stream = await navigator.mediaDevices.getUserMedia({
             video: false,
-            audio: { echoCancellation: true, noiseSuppression: true },
+            audio: true,
           });
-        }
-
-        if (!mounted) {
-          stream.getTracks().forEach(track => track.stop());
-          return;
-        }
-
-        setHasCamera(cameraAvailable);
-        if (!cameraAvailable) {
+          setHasCamera(false);
           setIsVideoOff(true);
         }
 
@@ -263,18 +466,15 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = stream;
         }
-
-        setConnectionStatus(cameraAvailable ? "Conectando..." : "Conectando (somente áudio)...");
-        
-        createPeerConnection();
+        setConnectionStatus("Aguardando paciente...");
 
         const socket = io({ transports: ["websocket"] });
         socketRef.current = socket;
 
         socket.on("connect", () => {
-          isReadyRef.current = true;
+          console.log("[Socket] Connected as:", userIdRef.current);
           socket.emit("join-room", roomId, userIdRef.current);
-          setConnectionStatus("Aguardando paciente...");
+          isReadyRef.current = true;
           
           if (pendingUserConnectedRef.current) {
             handleUserConnected(pendingUserConnectedRef.current);
@@ -283,103 +483,39 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         });
 
         socket.on("user-connected", handleUserConnected);
-
-        socket.on("offer", async (offer: RTCSessionDescriptionInit, fromUserId: string) => {
-          // Only accept offers from patients (patient_*)
-          if (!fromUserId.startsWith("patient_")) {
-            console.log("[WebRTC] Ignoring offer from non-patient:", fromUserId);
-            return;
-          }
-
-          console.log("[WebRTC] Received offer from patient:", fromUserId);
-
-          // Always recreate peer connection when receiving a new offer to ensure clean state
-          iceCandidateBufferRef.current = [];
-          createPeerConnection();
-          setRemoteConnected(false);
-          
-          if (peerConnectionRef.current) {
-            try {
-              setConnectionStatus("Recebendo chamada do paciente...");
-              await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
-              await flushIceCandidates();
-              
-              const answer = await peerConnectionRef.current.createAnswer();
-              await peerConnectionRef.current.setLocalDescription(answer);
-              socket.emit("answer", roomId, answer, userIdRef.current);
-            } catch (error) {
-              console.error("Error handling offer:", error);
-              setConnectionStatus("Erro ao receber chamada");
-            }
-          }
-        });
-
-        socket.on("answer", async (answer: RTCSessionDescriptionInit, fromUserId: string) => {
-          // Only accept answers from patients (patient_*)
-          if (!fromUserId.startsWith("patient_")) {
-            console.log("[WebRTC] Ignoring answer from non-patient:", fromUserId);
-            return;
-          }
-
-          console.log("[WebRTC] Received answer from patient:", fromUserId);
-          if (peerConnectionRef.current) {
-            try {
-              await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
-              await flushIceCandidates();
-            } catch (error) {
-              console.error("Error handling answer:", error);
-            }
-          }
-        });
-
-        socket.on("ice-candidate", async (candidate: RTCIceCandidateInit, fromUserId: string) => {
-          console.log("[WebRTC] ICE candidate received from:", fromUserId, candidate.candidate?.substring(0, 50));
-          if (peerConnectionRef.current?.remoteDescription) {
-            try {
-              await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-              console.log("[WebRTC] ICE candidate added successfully");
-            } catch (error) {
-              console.warn("Error adding ICE candidate:", error);
-            }
-          } else {
-            console.log("[WebRTC] Buffering ICE candidate (no remote description yet)");
-            iceCandidateBufferRef.current.push(candidate);
-          }
-        });
+        socket.on("offer", handleOffer);
+        socket.on("answer", handleAnswer);
+        socket.on("ice-candidate", handleIceCandidate);
 
         socket.on("user-disconnected", (userId: string) => {
-          setRemoteConnected(false);
-          setConnectionStatus("Paciente desconectado");
+          if (userId.startsWith('patient_')) {
+            console.log("[WebRTC] Patient disconnected:", userId);
+            setRemoteConnected(false);
+            setConnectionStatus("Paciente desconectou");
+          }
         });
 
-        setIsConnected(true);
       } catch (error) {
-        console.error("Error accessing media devices:", error);
-        setConnectionStatus("Erro ao acessar câmera/microfone. Verifique as permissões do navegador.");
+        console.error("[WebRTC] Error accessing media devices:", error);
+        setConnectionStatus("Erro ao acessar câmera/microfone");
       }
     };
 
-    initializeMedia();
+    initMedia();
 
     return () => {
-      mounted = false;
-      isReadyRef.current = false;
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+      saveFormData();
       
-      if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      if (peerConnectionRef.current) {
-        peerConnectionRef.current.close();
-      }
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-      }
+      localStreamRef.current?.getTracks().forEach(track => track.stop());
+      peerConnectionRef.current?.close();
+      socketRef.current?.disconnect();
     };
-  }, [roomId, createPeerConnection, handleUserConnected, flushIceCandidates]);
+  }, [roomId, handleUserConnected, handleOffer, handleAnswer, handleIceCandidate, saveFormData]);
 
-  const toggleMute = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const toggleMute = () => {
     if (localStreamRef.current) {
       const audioTrack = localStreamRef.current.getAudioTracks()[0];
       if (audioTrack) {
@@ -389,9 +525,8 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     }
   };
 
-  const toggleVideo = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const toggleVideo = () => {
+    if (!hasCamera) return;
     if (localStreamRef.current) {
       const videoTrack = localStreamRef.current.getVideoTracks()[0];
       if (videoTrack) {
@@ -401,39 +536,36 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     }
   };
 
-  const endCall = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((track) => track.stop());
-    }
-    if (peerConnectionRef.current) {
-      peerConnectionRef.current.close();
-    }
-    if (socketRef.current) {
-      socketRef.current.disconnect();
-    }
-    onClose();
-  };
-
   const toggleExpand = (e: React.MouseEvent) => {
-    e.preventDefault();
     e.stopPropagation();
     setIsExpanded(!isExpanded);
   };
 
-  const containerStyle: React.CSSProperties = isExpanded 
+  const endCall = async () => {
+    if (autoSaveTimeoutRef.current) {
+      clearTimeout(autoSaveTimeoutRef.current);
+    }
+    await saveFormData();
+    
+    localStreamRef.current?.getTracks().forEach(track => track.stop());
+    peerConnectionRef.current?.close();
+    socketRef.current?.disconnect();
+    onClose();
+  };
+
+  const containerStyle: React.CSSProperties = isExpanded
     ? {
         position: 'fixed',
-        top: 16,
-        left: 16,
-        right: 16,
-        bottom: 16,
-        width: 'auto',
-        height: 'auto',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
         zIndex: 2147483647,
         pointerEvents: 'auto',
         isolation: 'isolate',
+        borderRadius: 0,
       }
     : {
         position: 'fixed',
@@ -452,137 +584,356 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     e.stopPropagation();
   };
 
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'anamnese':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Queixa Principal</Label>
+              <Textarea
+                value={formData.mainComplaint}
+                onChange={(e) => handleFieldChange('mainComplaint', e.target.value)}
+                placeholder="Descreva a queixa principal do paciente..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">História da Doença Atual</Label>
+              <Textarea
+                value={formData.historyPresentIllness}
+                onChange={(e) => handleFieldChange('historyPresentIllness', e.target.value)}
+                placeholder="Descreva a história da doença atual..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Exame Físico</Label>
+              <Textarea
+                value={formData.physicalExamination}
+                onChange={(e) => handleFieldChange('physicalExamination', e.target.value)}
+                placeholder="Registro do exame físico..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+              />
+            </div>
+          </div>
+        );
+      case 'diagnostico':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Diagnóstico</Label>
+              <Textarea
+                value={formData.diagnosis}
+                onChange={(e) => handleFieldChange('diagnosis', e.target.value)}
+                placeholder="Diagnóstico ou hipótese diagnóstica..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[120px] resize-none"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Plano de Tratamento</Label>
+              <Textarea
+                value={formData.treatmentPlan}
+                onChange={(e) => handleFieldChange('treatmentPlan', e.target.value)}
+                placeholder="Descreva o plano de tratamento..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+              />
+            </div>
+          </div>
+        );
+      case 'prescricoes':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Prescrições</Label>
+              <Textarea
+                value={formData.prescriptions}
+                onChange={(e) => handleFieldChange('prescriptions', e.target.value)}
+                placeholder="Liste as prescrições médicas..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Solicitação de Exames</Label>
+              <Textarea
+                value={formData.examRequests}
+                onChange={(e) => handleFieldChange('examRequests', e.target.value)}
+                placeholder="Liste os exames solicitados..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+              />
+            </div>
+          </div>
+        );
+      case 'retorno':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Data de Retorno</Label>
+              <Input
+                type="date"
+                value={formData.returnDate}
+                onChange={(e) => handleFieldChange('returnDate', e.target.value)}
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Observações</Label>
+              <Textarea
+                value={formData.observations}
+                onChange={(e) => handleFieldChange('observations', e.target.value)}
+                placeholder="Observações adicionais sobre o retorno..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
+              />
+            </div>
+          </div>
+        );
+      case 'atestado':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Dias de Afastamento</Label>
+              <Input
+                type="number"
+                value={formData.certificateDays}
+                onChange={(e) => handleFieldChange('certificateDays', e.target.value)}
+                placeholder="Número de dias"
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white w-32"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Motivo / CID</Label>
+              <Input
+                value={formData.certificateReason}
+                onChange={(e) => handleFieldChange('certificateReason', e.target.value)}
+                placeholder="CID ou motivo do afastamento"
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Texto do Atestado</Label>
+              <Textarea
+                value={formData.certificateText}
+                onChange={(e) => handleFieldChange('certificateText', e.target.value)}
+                placeholder="Texto completo do atestado médico..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
+              />
+            </div>
+          </div>
+        );
+    }
+  };
+
   return createPortal(
     <div
-      className="video-call-window bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30"
+      className={cn(
+        "video-call-window bg-slate-900 shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30",
+        !isExpanded && "rounded-2xl"
+      )}
       style={containerStyle}
       onClick={stopPropagation}
       onMouseDown={stopPropagation}
       onPointerDown={stopPropagation}
     >
-      <div className="relative w-full h-full">
-        <video
-          ref={remoteVideoRef}
-          autoPlay
-          playsInline
-          className={cn(
-            "w-full h-full object-contain bg-slate-800",
-            !remoteConnected && "hidden"
-          )}
-        />
-        
-        {!remoteConnected && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
-            <div className="w-20 h-20 rounded-full bg-slate-700 flex items-center justify-center mb-4">
-              <User className="w-10 h-10 text-slate-500" />
+      <div className="relative w-full h-full flex">
+        <div className={cn(
+          "relative flex-1 flex flex-col",
+          isExpanded && showMedicalPanel && "w-1/2"
+        )}>
+          <div className="flex-1 relative">
+            <video
+              ref={remoteVideoRef}
+              autoPlay
+              playsInline
+              className={cn(
+                "w-full h-full object-contain bg-slate-800",
+                !remoteConnected && "hidden"
+              )}
+            />
+            
+            {!remoteConnected && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
+                <div className="w-20 h-20 rounded-full bg-slate-700 flex items-center justify-center mb-4">
+                  <User className="w-10 h-10 text-slate-500" />
+                </div>
+                <p className="text-white text-sm text-center px-4">{connectionStatus}</p>
+              </div>
+            )}
+
+            <div className={cn(
+              "absolute bg-slate-700 rounded-lg overflow-hidden border border-slate-600 shadow-lg",
+              isExpanded ? "bottom-20 right-4 w-48 h-36" : "bottom-14 right-2 w-24 h-20"
+            )}>
+              <video
+                ref={localVideoRef}
+                autoPlay
+                playsInline
+                muted
+                className={cn(
+                  "w-full h-full object-contain bg-slate-700",
+                  isVideoOff && "hidden"
+                )}
+              />
+              {isVideoOff && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-700 gap-2">
+                  <VideoOff className="w-6 h-6 text-slate-500" />
+                  {!hasCamera && (
+                    <span className="text-xs text-slate-400">Sem câmera</span>
+                  )}
+                </div>
+              )}
             </div>
-            <p className="text-white text-sm text-center px-4">{connectionStatus}</p>
+          </div>
+
+          <div 
+            className={cn(
+              "absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-4 py-3 select-none",
+              !isExpanded && "cursor-grab active:cursor-grabbing"
+            )}
+            onMouseDown={onMouseDown}
+          >
+            <div className="flex items-center justify-between pointer-events-none">
+              <div className="flex items-center gap-2">
+                {!isExpanded && <GripHorizontal className="w-4 h-4 text-slate-400" />}
+                <div className={cn(
+                  "w-2 h-2 rounded-full animate-pulse",
+                  isConnected ? "bg-green-500" : "bg-yellow-500"
+                )} />
+                <span className="text-white text-sm font-medium truncate max-w-[200px]">
+                  {patientName}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 pointer-events-auto">
+                {isExpanded && appointmentId && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMedicalPanel(!showMedicalPanel)}
+                    className={cn(
+                      "p-2 rounded-full transition-colors",
+                      showMedicalPanel ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : "bg-white/10 hover:bg-white/20"
+                    )}
+                    title={showMedicalPanel ? "Ocultar prontuário" : "Mostrar prontuário"}
+                  >
+                    <FileText className="h-4 w-4 text-white" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={toggleExpand}
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                  title={isExpanded ? "Minimizar" : "Expandir"}
+                >
+                  {isExpanded ? (
+                    <Minimize2 className="h-4 w-4 text-white" />
+                  ) : (
+                    <Maximize2 className="h-4 w-4 text-white" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-slate-900/90 to-transparent px-4 py-3">
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={toggleMute}
+                className={cn(
+                  "p-3 rounded-full transition-colors",
+                  isMuted ? "bg-red-500 hover:bg-red-600" : "bg-white/10 hover:bg-white/20"
+                )}
+                title={isMuted ? "Ativar microfone" : "Desativar microfone"}
+              >
+                {isMuted ? (
+                  <MicOff className="h-5 w-5 text-white" />
+                ) : (
+                  <Mic className="h-5 w-5 text-white" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleVideo}
+                disabled={!hasCamera}
+                className={cn(
+                  "p-3 rounded-full transition-colors",
+                  !hasCamera ? "bg-slate-600 cursor-not-allowed opacity-50" :
+                  isVideoOff ? "bg-red-500 hover:bg-red-600" : "bg-white/10 hover:bg-white/20"
+                )}
+                title={!hasCamera ? "Câmera não disponível" : isVideoOff ? "Ativar câmera" : "Desativar câmera"}
+              >
+                {isVideoOff ? (
+                  <VideoOff className="h-5 w-5 text-white" />
+                ) : (
+                  <Video className="h-5 w-5 text-white" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={endCall}
+                className="p-3 rounded-full bg-red-500 hover:bg-red-600 transition-colors"
+                title="Encerrar chamada"
+              >
+                <PhoneOff className="h-5 w-5 text-white" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {isExpanded && showMedicalPanel && appointmentId && (
+          <div className="w-1/2 bg-slate-800 border-l border-slate-700 flex flex-col h-full">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700 bg-slate-800/80">
+              <div className="flex items-center gap-2">
+                <Stethoscope className="w-5 h-5 text-[#4a9f91]" />
+                <span className="text-white font-medium">Prontuário</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {isSaving ? (
+                  <div className="flex items-center gap-1 text-slate-400 text-xs">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <span>Salvando...</span>
+                  </div>
+                ) : lastSaved ? (
+                  <span className="text-slate-500 text-xs">
+                    Salvo às {lastSaved.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                ) : null}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={saveFormData}
+                  disabled={isSaving}
+                  className="h-7 px-2 text-slate-400 hover:text-white hover:bg-slate-700"
+                >
+                  <Save className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex border-b border-slate-700 bg-slate-800/50 overflow-x-auto">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors",
+                    activeTab === tab.id
+                      ? "text-[#4a9f91] border-b-2 border-[#4a9f91] bg-slate-700/30"
+                      : "text-slate-400 hover:text-white hover:bg-slate-700/20"
+                  )}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4">
+              {renderTabContent()}
+            </div>
           </div>
         )}
-
-        <div className={cn(
-          "absolute bg-slate-700 rounded-lg overflow-hidden border border-slate-600 shadow-lg",
-          isExpanded ? "bottom-20 right-4 w-48 h-36" : "bottom-14 right-2 w-24 h-20"
-        )}>
-          <video
-            ref={localVideoRef}
-            autoPlay
-            playsInline
-            muted
-            className={cn(
-              "w-full h-full object-contain bg-slate-700",
-              isVideoOff && "hidden"
-            )}
-          />
-          {isVideoOff && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-700 gap-2">
-              <VideoOff className="w-6 h-6 text-slate-500" />
-              {!hasCamera && (
-                <span className="text-xs text-slate-400">Sem câmera</span>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div 
-          className={cn(
-            "absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-4 py-3 select-none",
-            !isExpanded && "cursor-grab active:cursor-grabbing"
-          )}
-          onMouseDown={onMouseDown}
-        >
-          <div className="flex items-center justify-between pointer-events-none">
-            <div className="flex items-center gap-2">
-              {!isExpanded && <GripHorizontal className="w-4 h-4 text-slate-400" />}
-              <div className={cn(
-                "w-2 h-2 rounded-full animate-pulse",
-                isConnected ? "bg-green-500" : "bg-yellow-500"
-              )} />
-              <span className="text-white text-sm font-medium truncate max-w-[200px]">
-                {patientName}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={toggleExpand}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors pointer-events-auto"
-              title={isExpanded ? "Minimizar" : "Expandir"}
-            >
-              {isExpanded ? (
-                <Minimize2 className="h-4 w-4 text-white" />
-              ) : (
-                <Maximize2 className="h-4 w-4 text-white" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-slate-900/90 to-transparent px-4 py-3">
-          <div className="flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={toggleMute}
-              className={cn(
-                "p-3 rounded-full transition-colors",
-                isMuted ? "bg-red-500 hover:bg-red-600" : "bg-white/10 hover:bg-white/20"
-              )}
-              title={isMuted ? "Ativar microfone" : "Desativar microfone"}
-            >
-              {isMuted ? (
-                <MicOff className="h-5 w-5 text-white" />
-              ) : (
-                <Mic className="h-5 w-5 text-white" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleVideo}
-              disabled={!hasCamera}
-              className={cn(
-                "p-3 rounded-full transition-colors",
-                !hasCamera ? "bg-slate-600 cursor-not-allowed opacity-50" :
-                isVideoOff ? "bg-red-500 hover:bg-red-600" : "bg-white/10 hover:bg-white/20"
-              )}
-              title={!hasCamera ? "Câmera não disponível" : isVideoOff ? "Ativar câmera" : "Desativar câmera"}
-            >
-              {isVideoOff ? (
-                <VideoOff className="h-5 w-5 text-white" />
-              ) : (
-                <Video className="h-5 w-5 text-white" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={endCall}
-              className="p-3 rounded-full bg-red-500 hover:bg-red-600 transition-colors"
-              title="Encerrar chamada"
-            >
-              <PhoneOff className="h-5 w-5 text-white" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>,
     portalTarget

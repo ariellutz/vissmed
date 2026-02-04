@@ -7334,6 +7334,8 @@ export default function ProntuarioPage() {
           <VideoCall
             roomId={selectedAppointment.telemedicineRoomId || `room_${selectedAppointment.id}`}
             patientName={selectedAppointment.patientName}
+            appointmentId={selectedAppointment.id}
+            clientId={selectedAppointment.clientId || undefined}
             onClose={() => setVideoCallActive(false)}
           />
         )}
