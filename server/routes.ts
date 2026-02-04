@@ -1404,7 +1404,8 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
   "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
-  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n), NÃO como array JSON. Exemplo correto: '1. Paracetamol 500mg - Tomar 1 comprimido a cada 6 horas por 3 dias\\n2. Ibuprofeno 400mg - Tomar 1 comprimido a cada 8 horas por 5 dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas."
+  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n), NÃO como array JSON. Exemplo correto: '1. Paracetamol 500mg - Tomar 1 comprimido a cada 6 horas por 3 dias\\n2. Ibuprofeno 400mg - Tomar 1 comprimido a cada 8 horas por 5 dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas.",
+  "suggested_exams": "Sugira exames laboratoriais ou de imagem que seriam úteis para confirmar o diagnóstico ou investigar melhor a condição. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n). Exemplo: '1. Hemograma completo\\n2. Glicemia de jejum\\n3. Raio-X de tórax'. Se não houver necessidade de exames, retorne string vazia."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
@@ -1442,6 +1443,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         suggestedDiagnosis: analysisData.suggested_diagnosis || null,
         suggestedTreatment: analysisData.suggested_treatment || null,
         suggestedPrescriptions: analysisData.suggested_prescriptions || null,
+        suggestedExams: analysisData.suggested_exams || null,
         status: 'completed',
       });
 
@@ -1514,7 +1516,8 @@ Por favor, forneça sua análise no seguinte formato JSON:
   "symptoms": "Lista dos sintomas mencionados, separados por vírgula",
   "suggested_diagnosis": "Possíveis diagnósticos baseados nos sintomas descritos",
   "suggested_treatment": "Sugestões de tratamento ou próximos passos recomendados",
-  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n), NÃO como array JSON. Exemplo correto: '1. Paracetamol 500mg - Tomar 1 comprimido a cada 6 horas por 3 dias\\n2. Ibuprofeno 400mg - Tomar 1 comprimido a cada 8 horas por 5 dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas."
+  "suggested_prescriptions": "Com base no diagnóstico e sintomas identificados, sugira medicamentos comumente prescritos para essa condição. Para cada medicamento, inclua: nome (genérico ou comercial), concentração, posologia e duração. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n), NÃO como array JSON. Exemplo correto: '1. Paracetamol 500mg - Tomar 1 comprimido a cada 6 horas por 3 dias\\n2. Ibuprofeno 400mg - Tomar 1 comprimido a cada 8 horas por 5 dias'. Sempre sugira pelo menos um medicamento sintomático quando houver queixas.",
+  "suggested_exams": "Sugira exames laboratoriais ou de imagem que seriam úteis para confirmar o diagnóstico ou investigar melhor a condição. IMPORTANTE: Retorne como STRING DE TEXTO SIMPLES com quebras de linha (\\n). Exemplo: '1. Hemograma completo\\n2. Glicemia de jejum\\n3. Raio-X de tórax'. Se não houver necessidade de exames, retorne string vazia."
 }
 
 Responda APENAS com o JSON, sem texto adicional.`;
@@ -1548,6 +1551,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         suggestedDiagnosis: analysisData.suggested_diagnosis || null,
         suggestedTreatment: analysisData.suggested_treatment || null,
         suggestedPrescriptions: analysisData.suggested_prescriptions || null,
+        suggestedExams: analysisData.suggested_exams || null,
         status: 'completed',
       });
 

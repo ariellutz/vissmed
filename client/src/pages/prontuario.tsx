@@ -1863,12 +1863,14 @@ function AttendanceTab({
     suggestedDiagnosis: boolean;
     suggestedTreatment: boolean;
     suggestedPrescriptions: boolean;
+    suggestedExams: boolean;
   }>({
     mainComplaint: true,
     symptoms: true,
     suggestedDiagnosis: true,
     suggestedTreatment: true,
     suggestedPrescriptions: true,
+    suggestedExams: true,
   });
   
   // Recording credits query
@@ -2700,6 +2702,13 @@ function AttendanceTab({
         : aiResults.suggestedPrescriptions;
     }
     
+    if (selectedAiFields.suggestedExams && aiResults.suggestedExams) {
+      const currentExams = formData.examRequests || '';
+      newData.examRequests = currentExams 
+        ? `${currentExams}\n${aiResults.suggestedExams}` 
+        : aiResults.suggestedExams;
+    }
+    
     if (onApplyAISuggestions) {
       setIsApplyingSuggestions(true);
       try {
@@ -2713,6 +2722,7 @@ function AttendanceTab({
           suggestedDiagnosis: true,
           suggestedTreatment: true,
           suggestedPrescriptions: true,
+          suggestedExams: true,
         });
       } catch (error) {
         toast({ variant: "destructive", title: "Erro", description: "Falha ao salvar os dados no prontuário." });
@@ -2733,6 +2743,7 @@ function AttendanceTab({
         suggestedDiagnosis: true,
         suggestedTreatment: true,
         suggestedPrescriptions: true,
+        suggestedExams: true,
       });
     }
   };
@@ -4109,6 +4120,25 @@ function AttendanceTab({
                         <p className={cn("text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-50")}>{aiResults.suggestedPrescriptions}</p>
                       </div>
                     )}
+                    
+                    {aiResults.suggestedExams && (
+                      <div className="space-y-1">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedAiFields.suggestedExams}
+                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedExams: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                            data-testid="checkbox-exams"
+                          />
+                          <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
+                            <FileText className="h-3 w-3" />
+                            Exames Sugeridos
+                          </Label>
+                        </label>
+                        <p className={cn("text-sm text-slate-700 bg-blue-50 p-3 rounded-lg border border-blue-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedExams && "opacity-50")}>{aiResults.suggestedExams}</p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )}
@@ -4128,6 +4158,7 @@ function AttendanceTab({
                     suggestedDiagnosis: true,
                     suggestedTreatment: true,
                     suggestedPrescriptions: true,
+                    suggestedExams: true,
                   });
                 }}
                 className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"

@@ -389,6 +389,7 @@ export const consultationRecordings = pgTable("consultation_recordings", {
   suggestedDiagnosis: text("suggested_diagnosis"),
   suggestedTreatment: text("suggested_treatment"),
   suggestedPrescriptions: text("suggested_prescriptions"),
+  suggestedExams: text("suggested_exams"),
   
   status: text("status").notNull().default("pending"),
   
