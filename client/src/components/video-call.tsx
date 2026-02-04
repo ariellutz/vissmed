@@ -328,7 +328,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         bottom: 16,
         width: 'auto',
         height: 'auto',
-        zIndex: 99999,
+        zIndex: 2147483647,
       }
     : {
         position: 'fixed',
@@ -336,7 +336,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
         left: pos.x,
         width: 400,
         height: 300,
-        zIndex: 99999,
+        zIndex: 2147483647,
       };
 
   return createPortal(
