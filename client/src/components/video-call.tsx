@@ -208,20 +208,24 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         if (response.ok) {
           const record = await response.json();
           setAttendanceRecordId(record.id);
-          setFormData({
-            mainComplaint: record.mainComplaint || '',
-            historyPresentIllness: record.historyPresentIllness || '',
-            physicalExamination: record.physicalExamination || '',
-            diagnosis: record.diagnosis || '',
-            treatmentPlan: record.treatmentPlan || '',
-            prescriptions: record.prescriptions || '',
-            examRequests: record.examRequests || '',
-            returnDate: record.returnDate || '',
-            observations: record.observations || '',
-            certificateText: '',
-            certificateDays: '',
-            certificateReason: '',
-          });
+          // Only update form data if we don't have initialFormData with actual values
+          const hasInitialData = initialFormData && Object.values(initialFormData).some(v => v && v.trim() !== '');
+          if (!hasInitialData) {
+            setFormData({
+              mainComplaint: record.mainComplaint || '',
+              historyPresentIllness: record.historyPresentIllness || '',
+              physicalExamination: record.physicalExamination || '',
+              diagnosis: record.diagnosis || '',
+              treatmentPlan: record.treatmentPlan || '',
+              prescriptions: record.prescriptions || '',
+              examRequests: record.examRequests || '',
+              returnDate: record.returnDate || '',
+              observations: record.observations || '',
+              certificateText: '',
+              certificateDays: '',
+              certificateReason: '',
+            });
+          }
         } else if (response.status === 404) {
           const createResponse = await fetch('/api/attendance-records', {
             method: 'POST',
