@@ -1857,6 +1857,19 @@ function AttendanceTab({
   const [transcriptionText, setTranscriptionText] = useState('');
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
+  const [selectedAiFields, setSelectedAiFields] = useState<{
+    mainComplaint: boolean;
+    symptoms: boolean;
+    suggestedDiagnosis: boolean;
+    suggestedTreatment: boolean;
+    suggestedPrescriptions: boolean;
+  }>({
+    mainComplaint: true,
+    symptoms: true,
+    suggestedDiagnosis: true,
+    suggestedTreatment: true,
+    suggestedPrescriptions: true,
+  });
   
   // Recording credits query
   const { data: recordingCredits, refetch: refetchCredits } = useQuery<{ credits: number }>({
@@ -2662,18 +2675,30 @@ function AttendanceTab({
   const handleApplyToForm = async () => {
     if (!aiResults) return;
     
-    const currentPrescriptions = formData.prescriptions || '';
-    const suggestedPrescriptions = aiResults.suggestedPrescriptions || '';
-    const combinedPrescriptions = currentPrescriptions 
-      ? (suggestedPrescriptions ? `${currentPrescriptions}\n${suggestedPrescriptions}` : currentPrescriptions)
-      : suggestedPrescriptions;
+    const newData: Partial<AttendanceFormData> = {};
     
-    const newData: Partial<AttendanceFormData> = {
-      mainComplaint: aiResults.mainComplaint || formData.mainComplaint,
-      diagnosis: aiResults.suggestedDiagnosis || formData.diagnosis,
-      treatmentPlan: aiResults.suggestedTreatment || formData.treatmentPlan,
-      prescriptions: combinedPrescriptions || formData.prescriptions,
-    };
+    if (selectedAiFields.mainComplaint && aiResults.mainComplaint) {
+      newData.mainComplaint = aiResults.mainComplaint;
+    }
+    
+    if (selectedAiFields.symptoms && aiResults.symptoms) {
+      newData.historyPresentIllness = aiResults.symptoms;
+    }
+    
+    if (selectedAiFields.suggestedDiagnosis && aiResults.suggestedDiagnosis) {
+      newData.diagnosis = aiResults.suggestedDiagnosis;
+    }
+    
+    if (selectedAiFields.suggestedTreatment && aiResults.suggestedTreatment) {
+      newData.treatmentPlan = aiResults.suggestedTreatment;
+    }
+    
+    if (selectedAiFields.suggestedPrescriptions && aiResults.suggestedPrescriptions) {
+      const currentPrescriptions = formData.prescriptions || '';
+      newData.prescriptions = currentPrescriptions 
+        ? `${currentPrescriptions}\n${aiResults.suggestedPrescriptions}` 
+        : aiResults.suggestedPrescriptions;
+    }
     
     if (onApplyAISuggestions) {
       setIsApplyingSuggestions(true);
@@ -2682,6 +2707,13 @@ function AttendanceTab({
         setRecordingModalOpen(false);
         setTranscriptionText('');
         setAiResults(null);
+        setSelectedAiFields({
+          mainComplaint: true,
+          symptoms: true,
+          suggestedDiagnosis: true,
+          suggestedTreatment: true,
+          suggestedPrescriptions: true,
+        });
       } catch (error) {
         toast({ variant: "destructive", title: "Erro", description: "Falha ao salvar os dados no prontuário." });
       } finally {
@@ -2695,6 +2727,13 @@ function AttendanceTab({
       setRecordingModalOpen(false);
       setTranscriptionText('');
       setAiResults(null);
+      setSelectedAiFields({
+        mainComplaint: true,
+        symptoms: true,
+        suggestedDiagnosis: true,
+        suggestedTreatment: true,
+        suggestedPrescriptions: true,
+      });
     }
   };
 
@@ -3973,9 +4012,12 @@ function AttendanceTab({
               {aiResults && (
                 <Card className="border-[#4a9f91]/20">
                   <CardContent className="p-4 space-y-4">
-                    <div className="flex items-center gap-2 text-[#4a9f91] font-semibold">
-                      <Brain className="h-5 w-5" />
-                      Análise de IA
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-[#4a9f91] font-semibold">
+                        <Brain className="h-5 w-5" />
+                        Análise de IA
+                      </div>
+                      <span className="text-xs text-slate-500">Marque os campos que deseja aplicar</span>
                     </div>
                     
                     {aiResults.aiSummary && (
@@ -3987,39 +4029,84 @@ function AttendanceTab({
                     
                     {aiResults.mainComplaint && (
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-slate-600">Queixa Principal</Label>
-                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.mainComplaint}</p>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedAiFields.mainComplaint}
+                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, mainComplaint: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            data-testid="checkbox-main-complaint"
+                          />
+                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Queixa Principal</Label>
+                        </label>
+                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.mainComplaint && "opacity-50")}>{aiResults.mainComplaint}</p>
                       </div>
                     )}
                     
                     {aiResults.symptoms && (
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-slate-600">Sintomas</Label>
-                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.symptoms}</p>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedAiFields.symptoms}
+                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, symptoms: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            data-testid="checkbox-symptoms"
+                          />
+                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Sintomas (História da Doença)</Label>
+                        </label>
+                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.symptoms && "opacity-50")}>{aiResults.symptoms}</p>
                       </div>
                     )}
                     
                     {aiResults.suggestedDiagnosis && (
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-slate-600">Diagnóstico Sugerido</Label>
-                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.suggestedDiagnosis}</p>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedAiFields.suggestedDiagnosis}
+                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedDiagnosis: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            data-testid="checkbox-diagnosis"
+                          />
+                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Diagnóstico Sugerido</Label>
+                        </label>
+                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedDiagnosis && "opacity-50")}>{aiResults.suggestedDiagnosis}</p>
                       </div>
                     )}
                     
                     {aiResults.suggestedTreatment && (
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-slate-600">Tratamento Sugerido</Label>
-                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.suggestedTreatment}</p>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedAiFields.suggestedTreatment}
+                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedTreatment: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            data-testid="checkbox-treatment"
+                          />
+                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Tratamento Sugerido</Label>
+                        </label>
+                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedTreatment && "opacity-50")}>{aiResults.suggestedTreatment}</p>
                       </div>
                     )}
                     
                     {aiResults.suggestedPrescriptions && (
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-                          <Pill className="h-3 w-3" />
-                          Prescrição Sugerida
-                        </Label>
-                        <p className="text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap">{aiResults.suggestedPrescriptions}</p>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedAiFields.suggestedPrescriptions}
+                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedPrescriptions: e.target.checked }))}
+                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            data-testid="checkbox-prescriptions"
+                          />
+                          <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
+                            <Pill className="h-3 w-3" />
+                            Prescrição Sugerida
+                          </Label>
+                        </label>
+                        <p className={cn("text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-50")}>{aiResults.suggestedPrescriptions}</p>
                       </div>
                     )}
                   </CardContent>
@@ -4035,6 +4122,13 @@ function AttendanceTab({
                   setRecordingModalOpen(false);
                   setTranscriptionText('');
                   setAiResults(null);
+                  setSelectedAiFields({
+                    mainComplaint: true,
+                    symptoms: true,
+                    suggestedDiagnosis: true,
+                    suggestedTreatment: true,
+                    suggestedPrescriptions: true,
+                  });
                 }}
                 className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
                 data-testid="btn-cancel-recording"
