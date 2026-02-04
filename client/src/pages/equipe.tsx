@@ -582,8 +582,6 @@ function TeamMemberDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('[DEBUG] formData.cpf:', formData.cpf);
-    
     const data: Partial<InsertTeamMember> = {
       name: formData.name,
       email: formData.email || null,
@@ -1280,6 +1278,7 @@ function TeamMemberDialog({
                   name: formData.name,
                   email: formData.email || null,
                   phone: formData.phone || null,
+                  cpf: formData.cpf || null,
                   role: selectedProfessionalType,
                   specialties: isMedico ? formData.specialties : [],
                   specialtyDurations: isMedico ? JSON.stringify(formData.specialtyDurations) : '{}',
