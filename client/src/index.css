@@ -342,11 +342,14 @@
 #video-call-root {
   position: relative;
   z-index: 2147483647;
-  pointer-events: none;
 }
 
 /* Video call window wrapper - ensures it's always on top and interactive */
 .video-call-window {
   pointer-events: auto !important;
   isolation: isolate !important;
+}
+
+.video-call-window * {
+  pointer-events: auto;
 }
