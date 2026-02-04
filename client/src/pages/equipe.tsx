@@ -115,6 +115,8 @@ interface TeamMemberFormData {
   clinicPercentage: string;
   color: string;
   isActive: boolean;
+  attendsInPerson: boolean;
+  attendsTelemedicine: boolean;
   workDays: string[];
   workHoursStart: string;
   workHoursEnd: string;
@@ -140,6 +142,8 @@ const initialFormData: TeamMemberFormData = {
   clinicPercentage: "30",
   color: "#4a9f91",
   isActive: true,
+  attendsInPerson: true,
+  attendsTelemedicine: false,
   workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   workHoursStart: "08:00",
   workHoursEnd: "18:00",
@@ -368,6 +372,8 @@ function TeamMemberDialog({
       clinicPercentage: m.clinicPercentage || "30",
       color: m.color || "#4a9f91",
       isActive: m.isActive,
+      attendsInPerson: m.attendsInPerson ?? true,
+      attendsTelemedicine: m.attendsTelemedicine ?? false,
       workDays: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'],
       workHoursStart: m.workHoursStart || "08:00",
       workHoursEnd: m.workHoursEnd || "18:00",
@@ -595,6 +601,8 @@ function TeamMemberDialog({
       clinicPercentage: isMedico ? formData.clinicPercentage : '0',
       color: formData.color,
       isActive: formData.isActive,
+      attendsInPerson: isMedico ? formData.attendsInPerson : true,
+      attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
       workDays: formData.workDays,
       workHoursStart: formData.workHoursStart,
       workHoursEnd: formData.workHoursEnd,
@@ -1261,6 +1269,50 @@ function TeamMemberDialog({
                   data-testid="switch-active"
                 />
               </div>
+
+              {isMedico && (
+                <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
+                  <div className="font-medium text-slate-900">Tipo de Atendimento</div>
+                  <div className="text-xs text-slate-500 mb-2">Selecione as modalidades de atendimento</div>
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="attends-in-person"
+                        checked={formData.attendsInPerson}
+                        onCheckedChange={(checked) => {
+                          if (!checked && !formData.attendsTelemedicine) {
+                            return;
+                          }
+                          setFormData(prev => ({ ...prev, attendsInPerson: !!checked }));
+                        }}
+                        data-testid="checkbox-attends-in-person"
+                      />
+                      <label htmlFor="attends-in-person" className="text-sm text-slate-700 cursor-pointer">
+                        Presencial
+                      </label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="attends-telemedicine"
+                        checked={formData.attendsTelemedicine}
+                        onCheckedChange={(checked) => {
+                          if (!checked && !formData.attendsInPerson) {
+                            return;
+                          }
+                          setFormData(prev => ({ ...prev, attendsTelemedicine: !!checked }));
+                        }}
+                        data-testid="checkbox-attends-telemedicine"
+                      />
+                      <label htmlFor="attends-telemedicine" className="text-sm text-slate-700 cursor-pointer">
+                        Telemedicina
+                      </label>
+                    </div>
+                  </div>
+                  {!formData.attendsInPerson && !formData.attendsTelemedicine && (
+                    <p className="text-xs text-red-500 mt-2">Selecione pelo menos uma modalidade</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -1288,6 +1340,8 @@ function TeamMemberDialog({
                   clinicPercentage: isMedico ? formData.clinicPercentage : '0',
                   color: formData.color,
                   isActive: formData.isActive,
+                  attendsInPerson: isMedico ? formData.attendsInPerson : true,
+                  attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
                   workDays: formData.workDays,
                   workHoursStart: formData.workHoursStart,
                   workHoursEnd: formData.workHoursEnd,
