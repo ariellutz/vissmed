@@ -3,6 +3,9 @@ import { createPortal } from "react-dom";
 import { io, Socket } from "socket.io-client";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
+import jsPDF from "jspdf";
 import { 
   Mic, 
   MicOff, 
@@ -21,12 +24,26 @@ import {
   ChevronLeft,
   ChevronRight,
   Save,
-  Loader2
+  Loader2,
+  Circle,
+  Square,
+  Download,
+  Sparkles
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+
+interface ConsultationRecording {
+  id: string;
+  transcription?: string;
+  aiSummary?: string;
+  aiMainComplaint?: string;
+  aiSymptoms?: string[];
+  aiDiagnosis?: string;
+  aiTreatmentPlan?: string;
+}
 
 interface VideoCallProps {
   roomId: string;
@@ -108,6 +125,16 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [attendanceRecordId, setAttendanceRecordId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [recordingDuration, setRecordingDuration] = useState(0);
+  const [isProcessingAI, setIsProcessingAI] = useState(false);
+  const [transcriptionText, setTranscriptionText] = useState('');
+  const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  
   const [formData, setFormData] = useState<MedicalFormData>({
     mainComplaint: '',
     historyPresentIllness: '',
@@ -133,6 +160,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const isReadyRef = useRef<boolean>(false);
   const pendingUserConnectedRef = useRef<string | null>(null);
   const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
@@ -182,6 +213,274 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
 
     fetchOrCreateAttendance();
   }, [appointmentId, clientId]);
+
+  const { data: recordingCredits, refetch: refetchCredits } = useQuery<{ credits: number }>({
+    queryKey: ['recording-credits'],
+    queryFn: async () => {
+      const res = await fetch('/api/recording-credits');
+      if (!res.ok) return { credits: 0 };
+      return res.json();
+    },
+  });
+
+  const { data: clientData } = useQuery({
+    queryKey: ['client', clientId],
+    queryFn: async () => {
+      if (!clientId) return null;
+      const res = await fetch(`/api/clients/${clientId}`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!clientId,
+  });
+
+  const { data: clinicSettings } = useQuery({
+    queryKey: ['clinic-settings'],
+    queryFn: async () => {
+      const res = await fetch('/api/clinic-settings');
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
+
+  const formatDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const startRecording = async () => {
+    if (!recordingCredits || recordingCredits.credits <= 0) {
+      toast({ 
+        variant: "destructive", 
+        title: "Sem créditos", 
+        description: "Você não possui créditos de gravação disponíveis este mês." 
+      });
+      return;
+    }
+    
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+      
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+      
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach(track => track.stop());
+        
+        const currentDuration = recordingDuration;
+        processAudioWithAI(blob, currentDuration);
+      };
+      
+      mediaRecorder.start();
+      setIsRecording(true);
+      setRecordingDuration(0);
+      
+      timerIntervalRef.current = setInterval(() => {
+        setRecordingDuration(prev => prev + 1);
+      }, 1000);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Erro", description: "Não foi possível acessar o microfone." });
+    }
+  };
+  
+  const stopRecording = async () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
+    }
+    setIsRecording(false);
+  };
+  
+  const processAudioWithAI = async (blob: Blob, duration: number) => {
+    setIsProcessingAI(true);
+    try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('audio', blob, 'recording.webm');
+      if (clientId) {
+        formDataUpload.append('clientId', clientId);
+      }
+      if (appointmentId) {
+        formDataUpload.append('appointmentId', appointmentId);
+      }
+      formDataUpload.append('duration', duration.toString());
+      
+      const response = await fetch('/api/consultation-recordings/transcribe-audio', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Falha ao processar áudio');
+      }
+      
+      const result: ConsultationRecording = await response.json();
+      
+      const creditResponse = await fetch('/api/recording-credits/use', { method: 'POST' });
+      if (creditResponse.ok) {
+        refetchCredits();
+      }
+      
+      setTranscriptionText(result.transcription || '');
+      setAiResults(result);
+      
+      toast({ title: "Sucesso", description: "Áudio processado pela IA com sucesso!" });
+    } catch (error: any) {
+      console.error('Error processing audio:', error);
+      toast({ variant: "destructive", title: "Erro", description: error.message || "Falha ao processar o áudio." });
+    } finally {
+      setIsProcessingAI(false);
+    }
+  };
+  
+  const applyAiSuggestions = () => {
+    if (!aiResults) return;
+    
+    setFormData(prev => ({
+      ...prev,
+      mainComplaint: aiResults.aiMainComplaint || prev.mainComplaint,
+      historyPresentIllness: aiResults.aiSymptoms?.join(', ') || prev.historyPresentIllness,
+      diagnosis: aiResults.aiDiagnosis || prev.diagnosis,
+      treatmentPlan: aiResults.aiTreatmentPlan || prev.treatmentPlan,
+    }));
+    
+    saveFormData();
+    toast({ title: "Aplicado", description: "Sugestões da IA aplicadas ao prontuário." });
+  };
+  
+  const resetRecording = () => {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+    }
+    setAudioBlob(null);
+    setAudioUrl(null);
+    setRecordingDuration(0);
+    setTranscriptionText('');
+    setAiResults(null);
+  };
+
+  const generateAtestadoPDF = async () => {
+    if (!clientData || !clinicSettings) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente ou clínica não disponíveis." });
+      return;
+    }
+    
+    setIsGeneratingPDF(true);
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('ATESTADO MÉDICO', pageWidth / 2, 30, { align: 'center' });
+      
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      
+      let yPos = 50;
+      const margin = 20;
+      const lineHeight = 7;
+      
+      const atestadoText = formData.certificateText || 
+        `Atesto para os devidos fins que ${clientData.fullName}, portador(a) do CPF ${clientData.cpf || 'não informado'}, ` +
+        `esteve sob meus cuidados médicos e necessita de ${formData.certificateDays || '___'} dia(s) de afastamento ` +
+        `de suas atividades laborais${formData.certificateReason ? `, CID: ${formData.certificateReason}` : ''}.`;
+      
+      const lines = doc.splitTextToSize(atestadoText, pageWidth - margin * 2);
+      lines.forEach((line: string) => {
+        doc.text(line, margin, yPos);
+        yPos += lineHeight;
+      });
+      
+      yPos += 20;
+      doc.text(`${clinicSettings.city || 'Local'}, ${format(new Date(), "dd 'de' MMMM 'de' yyyy")}`, pageWidth / 2, yPos, { align: 'center' });
+      
+      yPos += 30;
+      doc.line(pageWidth / 2 - 40, yPos, pageWidth / 2 + 40, yPos);
+      yPos += 5;
+      doc.setFontSize(10);
+      doc.text('Assinatura e Carimbo do Médico', pageWidth / 2, yPos, { align: 'center' });
+      
+      const fileName = `atestado_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+      
+      toast({ title: "Sucesso", description: "Atestado PDF gerado com sucesso!" });
+    } catch (error) {
+      console.error('Erro ao gerar atestado PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
+  const generatePrescriptionPDF = async () => {
+    if (!clientData || !clinicSettings) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente ou clínica não disponíveis." });
+      return;
+    }
+    
+    setIsGeneratingPDF(true);
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('RECEITUÁRIO SIMPLES', pageWidth / 2, 25, { align: 'center' });
+      
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      
+      let yPos = 40;
+      const margin = 20;
+      const lineHeight = 6;
+      
+      doc.text(`Paciente: ${clientData.fullName}`, margin, yPos);
+      yPos += lineHeight;
+      doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy')}`, margin, yPos);
+      yPos += lineHeight * 2;
+      
+      doc.setFont('helvetica', 'bold');
+      doc.text('Prescrição:', margin, yPos);
+      yPos += lineHeight;
+      doc.setFont('helvetica', 'normal');
+      
+      const prescriptionLines = doc.splitTextToSize(formData.prescriptions || 'Sem prescrições', pageWidth - margin * 2);
+      prescriptionLines.forEach((line: string) => {
+        doc.text(line, margin, yPos);
+        yPos += lineHeight;
+      });
+      
+      yPos += 30;
+      doc.line(pageWidth / 2 - 40, yPos, pageWidth / 2 + 40, yPos);
+      yPos += 5;
+      doc.setFontSize(9);
+      doc.text('Assinatura e Carimbo do Médico', pageWidth / 2, yPos, { align: 'center' });
+      
+      const fileName = `receita_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+      
+      toast({ title: "Sucesso", description: "Receita PDF gerada com sucesso!" });
+    } catch (error) {
+      console.error('Erro ao gerar receita PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a receita PDF." });
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
 
   const saveFormData = useCallback(async () => {
     if (!attendanceRecordId) return;
@@ -908,6 +1207,100 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   <Save className="w-4 h-4" />
                 </Button>
               </div>
+            </div>
+
+            <div className="px-4 py-2 border-b border-slate-700 bg-slate-800/30">
+              <div className="flex items-center gap-2 flex-wrap">
+                {!isRecording && !audioUrl && !isProcessingAI && (
+                  <Button
+                    size="sm"
+                    onClick={startRecording}
+                    className="h-7 bg-red-600 hover:bg-red-700 text-white text-xs gap-1.5 rounded-full"
+                  >
+                    <Circle className="w-3 h-3 fill-current" />
+                    Gravar Consulta
+                    {recordingCredits && (
+                      <span className="ml-1 opacity-70">({recordingCredits.credits})</span>
+                    )}
+                  </Button>
+                )}
+                
+                {isRecording && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/20 border border-red-600/50 rounded-full">
+                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                      <span className="text-red-400 text-xs font-mono">{formatDuration(recordingDuration)}</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={stopRecording}
+                      className="h-7 bg-slate-600 hover:bg-slate-500 text-white text-xs gap-1.5 rounded-full"
+                    >
+                      <Square className="w-3 h-3 fill-current" />
+                      Parar
+                    </Button>
+                  </div>
+                )}
+                
+                {isProcessingAI && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-[#4a9f91]/20 border border-[#4a9f91]/50 rounded-full">
+                    <Loader2 className="w-3 h-3 animate-spin text-[#4a9f91]" />
+                    <span className="text-[#4a9f91] text-xs">Processando IA...</span>
+                  </div>
+                )}
+                
+                {audioUrl && !isProcessingAI && aiResults && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={applyAiSuggestions}
+                      className="h-7 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs gap-1.5 rounded-full"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      Aplicar Sugestões IA
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={resetRecording}
+                      className="h-7 text-slate-400 hover:text-white text-xs rounded-full"
+                    >
+                      Nova Gravação
+                    </Button>
+                  </div>
+                )}
+                
+                {activeTab === 'atestado' && (
+                  <Button
+                    size="sm"
+                    onClick={generateAtestadoPDF}
+                    disabled={isGeneratingPDF}
+                    className="h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 rounded-full ml-auto"
+                  >
+                    {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                    Gerar Atestado PDF
+                  </Button>
+                )}
+                
+                {activeTab === 'prescricoes' && (
+                  <Button
+                    size="sm"
+                    onClick={generatePrescriptionPDF}
+                    disabled={isGeneratingPDF}
+                    className="h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 rounded-full ml-auto"
+                  >
+                    {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                    Gerar Receita PDF
+                  </Button>
+                )}
+              </div>
+              
+              {transcriptionText && (
+                <div className="mt-2 p-2 bg-slate-700/50 rounded-lg border border-slate-600">
+                  <p className="text-xs text-slate-400 mb-1">Transcrição:</p>
+                  <p className="text-xs text-white leading-relaxed max-h-20 overflow-y-auto">{transcriptionText}</p>
+                </div>
+              )}
             </div>
 
             <div className="flex border-b border-slate-700 bg-slate-800/50 overflow-x-auto">
