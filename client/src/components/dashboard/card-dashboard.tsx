@@ -89,7 +89,7 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 bottom-16 flex items-center justify-center px-8 overflow-hidden"
+      className="fixed inset-0 top-20 flex items-center justify-center px-8 overflow-hidden pb-16"
       style={{ 
         backgroundImage: `url(${bgDashboard})`,
         backgroundSize: 'cover',
@@ -97,7 +97,7 @@ function CardDashboard() {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      <div className="w-full max-w-3xl space-y-3">
+      <div className="w-full max-w-3xl space-y-3 -mt-16">
         <div className="grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
             <NavigationCard
