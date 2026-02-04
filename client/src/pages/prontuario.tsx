@@ -3319,7 +3319,7 @@ function AttendanceTab({
               </h4>
               {moduleAiTranscription && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-500" data-testid="text-recording-credits">
+                  <span className="text-slate-500 text-[16px]" data-testid="text-recording-credits">
                     {recordingCredits?.credits ?? 0} créditos
                   </span>
                   <Button
@@ -4055,7 +4055,6 @@ function AttendanceTab({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       <Dialog open={showAddMedicationModal} onOpenChange={setShowAddMedicationModal}>
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
