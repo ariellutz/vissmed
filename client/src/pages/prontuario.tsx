@@ -2401,6 +2401,254 @@ function AttendanceTab({
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
     }
   };
+
+  const generatePrescriptionPDF = async () => {
+    if (!client) {
+      toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
+      return;
+    }
+    if (!appointment) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhum atendimento selecionado." });
+      return;
+    }
+    if (!formData.prescriptions?.trim()) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhuma prescrição para gerar." });
+      return;
+    }
+    
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 30;
+      
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("RECEITUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
+      y += 15;
+      
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 12;
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      
+      const patientName = client.fullName || appointment.patientName || '-';
+      const patientCPF = client.cpf || '-';
+      const currentDate = format(new Date(), "dd/MM/yyyy", { locale: ptBR });
+      
+      doc.text(`Paciente: ${patientName}`, margin, y);
+      y += 6;
+      doc.text(`CPF: ${patientCPF}`, margin, y);
+      doc.text(`Data: ${currentDate}`, pageWidth - margin - 40, y);
+      y += 12;
+      
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+      
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("Uso:", margin, y);
+      y += 8;
+      
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      
+      const prescriptionLines = formData.prescriptions.split('\n');
+      prescriptionLines.forEach((line, index) => {
+        if (line.trim()) {
+          const splitLine = doc.splitTextToSize(`${index + 1}. ${line.trim()}`, pageWidth - margin * 2);
+          doc.text(splitLine, margin, y);
+          y += splitLine.length * 6 + 4;
+        }
+      });
+      
+      y += 30;
+      
+      doc.setDrawColor(0);
+      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+      y += 5;
+      doc.setFontSize(9);
+      doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+      y += 7;
+      doc.setFont("helvetica", "bold");
+      doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
+      y += 5;
+      
+      const doctor = teamMembers.find(m => m.name === appointment.doctor);
+      if (doctor?.crm) {
+        doc.setFont("helvetica", "normal");
+        doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
+      }
+      y += 15;
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "italic");
+      doc.text("Este receituário é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
+      
+      const fileName = `receituario_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+      
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
+      
+      try {
+        await fetch("/api/medical-documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientId: client.id,
+            appointmentId: appointment.id,
+            name: `Receituário Médico - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`,
+            type: "receituario",
+            description: `Prescrição médica emitida em ${currentDate}`,
+            fileName,
+            mimeType: "application/pdf",
+            fileData: pdfBase64,
+            doctorId: user?.id,
+            doctorName: appointment.doctor,
+            documentDate: format(new Date(), "yyyy-MM-dd"),
+          }),
+        });
+        queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
+      } catch (saveError) {
+        console.error('Erro ao salvar receituário nos documentos:', saveError);
+      }
+      
+      toast({ title: "Sucesso", description: "Receituário PDF gerado e salvo nos documentos!" });
+    } catch (error) {
+      console.error('Erro ao gerar receituário PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o receituário PDF." });
+    }
+  };
+
+  const generateExamRequestPDF = async () => {
+    if (!client) {
+      toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
+      return;
+    }
+    if (!appointment) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhum atendimento selecionado." });
+      return;
+    }
+    if (!formData.examRequests?.trim()) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhum exame solicitado para gerar." });
+      return;
+    }
+    
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 30;
+      
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
+      y += 15;
+      
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 12;
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      
+      const patientName = client.fullName || appointment.patientName || '-';
+      const patientCPF = client.cpf || '-';
+      const currentDate = format(new Date(), "dd/MM/yyyy", { locale: ptBR });
+      
+      doc.text(`Paciente: ${patientName}`, margin, y);
+      y += 6;
+      doc.text(`CPF: ${patientCPF}`, margin, y);
+      doc.text(`Data: ${currentDate}`, pageWidth - margin - 40, y);
+      y += 12;
+      
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+      
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("Solicito a realização dos seguintes exames:", margin, y);
+      y += 10;
+      
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      
+      const examLines = formData.examRequests.split('\n');
+      examLines.forEach((line, index) => {
+        if (line.trim()) {
+          const splitLine = doc.splitTextToSize(`${index + 1}. ${line.trim()}`, pageWidth - margin * 2);
+          doc.text(splitLine, margin, y);
+          y += splitLine.length * 6 + 4;
+        }
+      });
+      
+      y += 15;
+      
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "italic");
+      doc.text("Indicação clínica: Avaliação diagnóstica conforme anamnese.", margin, y);
+      y += 25;
+      
+      doc.setDrawColor(0);
+      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+      y += 5;
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+      y += 7;
+      doc.setFont("helvetica", "bold");
+      doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
+      y += 5;
+      
+      const doctor = teamMembers.find(m => m.name === appointment.doctor);
+      if (doctor?.crm) {
+        doc.setFont("helvetica", "normal");
+        doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
+      }
+      y += 15;
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "italic");
+      doc.text("Esta solicitação é válida apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
+      
+      const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+      
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
+      
+      try {
+        await fetch("/api/medical-documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientId: client.id,
+            appointmentId: appointment.id,
+            name: `Solicitação de Exames - ${format(new Date(), "dd/MM/yyyy", { locale: ptBR })}`,
+            type: "solicitacao_exames",
+            description: `Exames solicitados em ${currentDate}`,
+            fileName,
+            mimeType: "application/pdf",
+            fileData: pdfBase64,
+            doctorId: user?.id,
+            doctorName: appointment.doctor,
+            documentDate: format(new Date(), "yyyy-MM-dd"),
+          }),
+        });
+        queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
+      } catch (saveError) {
+        console.error('Erro ao salvar solicitação de exames nos documentos:', saveError);
+      }
+      
+      toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada e salva nos documentos!" });
+    } catch (error) {
+      console.error('Erro ao gerar solicitação de exames PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a solicitação de exames PDF." });
+    }
+  };
   
   const handleApplyToForm = async () => {
     if (!aiResults) return;
@@ -3262,7 +3510,22 @@ function AttendanceTab({
               </div>
               
               <div className="space-y-1">
-                <Label className="text-xs">Prescrições</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">Prescrições</Label>
+                  {formData.prescriptions?.trim() && (
+                    <Button
+                      onClick={generatePrescriptionPDF}
+                      disabled={!isEditable || !client}
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-xs text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
+                      data-testid="btn-download-prescription"
+                    >
+                      <Download className="h-3 w-3 mr-1" />
+                      Baixar PDF
+                    </Button>
+                  )}
+                </div>
                 <Textarea
                   placeholder="Medicamentos prescritos..."
                   value={formData.prescriptions}
@@ -3273,7 +3536,22 @@ function AttendanceTab({
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Exames Solicitados</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">Exames Solicitados</Label>
+                  {formData.examRequests?.trim() && (
+                    <Button
+                      onClick={generateExamRequestPDF}
+                      disabled={!isEditable || !client}
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-xs text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
+                      data-testid="btn-download-exam-request"
+                    >
+                      <Download className="h-3 w-3 mr-1" />
+                      Baixar PDF
+                    </Button>
+                  )}
+                </div>
                 <Textarea
                   placeholder="Exames solicitados..."
                   value={formData.examRequests}
