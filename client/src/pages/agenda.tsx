@@ -2729,11 +2729,6 @@ function NewAppointmentDialog({
                         <Video className="w-5 h-5 text-[#4a9f91]" />
                         <span className="font-medium text-slate-700">Link da Videochamada</span>
                       </div>
-                      <div className="bg-white rounded-lg p-2 mb-3 border border-slate-200">
-                        <p className="text-xs text-slate-600 break-all font-mono">
-                          {`https://meet.jit.si/${createdAppointmentInfo.telemedicineRoomId}`}
-                        </p>
-                      </div>
                       <div className="flex gap-2">
                         <Button
                           type="button"
