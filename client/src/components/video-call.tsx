@@ -36,8 +36,9 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
-  const [connectionStatus, setConnectionStatus] = useState("Iniciando câmera...");
+  const [connectionStatus, setConnectionStatus] = useState("Iniciando mídia...");
   const [pos, setPos] = useState({ x: 100, y: 100 });
+  const [hasCamera, setHasCamera] = useState(true);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -174,14 +175,31 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
 
     const initializeMedia = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: { echoCancellation: true, noiseSuppression: true },
-        });
+        let stream: MediaStream;
+        let cameraAvailable = true;
+        
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: { echoCancellation: true, noiseSuppression: true },
+          });
+        } catch (videoError) {
+          console.log("Camera not available, trying audio only:", videoError);
+          cameraAvailable = false;
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: false,
+            audio: { echoCancellation: true, noiseSuppression: true },
+          });
+        }
 
         if (!mounted) {
           stream.getTracks().forEach(track => track.stop());
           return;
+        }
+
+        setHasCamera(cameraAvailable);
+        if (!cameraAvailable) {
+          setIsVideoOff(true);
         }
 
         localStreamRef.current = stream;
@@ -189,7 +207,7 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
           localVideoRef.current.srcObject = stream;
         }
 
-        setConnectionStatus("Conectando...");
+        setConnectionStatus(cameraAvailable ? "Conectando..." : "Conectando (somente áudio)...");
         
         createPeerConnection();
 
@@ -399,8 +417,11 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
             )}
           />
           {isVideoOff && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-700">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-700 gap-2">
               <VideoOff className="w-6 h-6 text-slate-500" />
+              {!hasCamera && (
+                <span className="text-xs text-slate-400">Sem câmera</span>
+              )}
             </div>
           )}
         </div>
@@ -459,11 +480,13 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
             <button
               type="button"
               onClick={toggleVideo}
+              disabled={!hasCamera}
               className={cn(
                 "p-3 rounded-full transition-colors",
+                !hasCamera ? "bg-slate-600 cursor-not-allowed opacity-50" :
                 isVideoOff ? "bg-red-500 hover:bg-red-600" : "bg-white/10 hover:bg-white/20"
               )}
-              title={isVideoOff ? "Ativar câmera" : "Desativar câmera"}
+              title={!hasCamera ? "Câmera não disponível" : isVideoOff ? "Ativar câmera" : "Desativar câmera"}
             >
               {isVideoOff ? (
                 <VideoOff className="h-5 w-5 text-white" />
