@@ -87,7 +87,10 @@ export default function VideochamadaPage() {
 
     pc.onicecandidate = (event) => {
       if (event.candidate && socketRef.current) {
+        console.log("[WebRTC] ICE candidate generated:", event.candidate.type, event.candidate.protocol, event.candidate.address);
         socketRef.current.emit("ice-candidate", roomId, event.candidate, userIdRef.current);
+      } else if (!event.candidate) {
+        console.log("[WebRTC] ICE candidate gathering complete");
       }
     };
 
@@ -279,13 +282,16 @@ export default function VideochamadaPage() {
         });
 
         socket.on("ice-candidate", async (candidate: RTCIceCandidateInit, fromUserId: string) => {
+          console.log("[WebRTC] ICE candidate received from:", fromUserId, candidate.candidate?.substring(0, 50));
           if (peerConnectionRef.current?.remoteDescription) {
             try {
               await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+              console.log("[WebRTC] ICE candidate added successfully");
             } catch (error) {
               console.error("Error adding ICE candidate:", error);
             }
           } else {
+            console.log("[WebRTC] Buffering ICE candidate (no remote description yet)");
             iceCandidateBufferRef.current.push(candidate);
           }
         });
