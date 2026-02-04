@@ -1549,13 +1549,22 @@ export class DatabaseStorage implements IStorage {
       return await db.select().from(medications).orderBy(desc(medications.usageCount)).limit(20);
     }
     const searchTerm = `%${query}%`;
+    const prefixTerm = `${query}%`;
     return await db
       .select()
       .from(medications)
       .where(
         sql`${ilike(medications.name, searchTerm)} OR ${ilike(medications.activeIngredient, searchTerm)}`
       )
-      .orderBy(desc(medications.usageCount))
+      .orderBy(
+        sql`CASE 
+          WHEN LOWER(${medications.name}) = LOWER(${query}) THEN 0
+          WHEN LOWER(${medications.name}) LIKE LOWER(${prefixTerm}) THEN 1
+          WHEN LOWER(${medications.activeIngredient}) = LOWER(${query}) THEN 2
+          ELSE 3
+        END`,
+        desc(medications.usageCount)
+      )
       .limit(50);
   }
 
