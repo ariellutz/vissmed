@@ -4039,7 +4039,7 @@ function AttendanceTab({
       
       {/* Modal de Seleção de Tipo de Receita - Conforme Portaria SVS/MS nº 344/98 (ANVISA) */}
       <Dialog open={prescricaoModalOpen} onOpenChange={setPrescricaoModalOpen}>
-        <DialogContent className="sm:max-w-[550px]">
+        <DialogContent className="sm:max-w-[550px]" hideCloseButton>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5 text-[#4a9f91]" />
