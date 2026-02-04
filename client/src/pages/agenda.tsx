@@ -4064,7 +4064,7 @@ _Clínica Vissmed_`;
                                  "border-r border-b border-slate-200 min-h-[100px] p-1 flex flex-col cursor-pointer hover:bg-slate-50 transition-colors",
                                  !isCurrentMonth && "bg-slate-100 opacity-50",
                                  isWeekend && isCurrentMonth && "bg-slate-50",
-                                 isTodayDay && "bg-blue-50"
+                                 isTodayDay && "bg-[#4a9f91]/10"
                                )}
                                onClick={() => {
                                  setDate(day);
@@ -4074,7 +4074,7 @@ _Clínica Vissmed_`;
                                <div className="flex items-center justify-between mb-1">
                                  <span className={cn(
                                    "text-sm font-medium",
-                                   isTodayDay && "bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center",
+                                   isTodayDay && "bg-[#4a9f91] text-white rounded-full w-7 h-7 flex items-center justify-center",
                                    !isTodayDay && isCurrentMonth && "text-slate-700",
                                    !isCurrentMonth && "text-slate-400"
                                  )}>
