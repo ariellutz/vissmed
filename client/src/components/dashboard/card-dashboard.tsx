@@ -89,18 +89,16 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 flex items-center justify-center px-8 overflow-hidden pb-16 bg-[#004c48] relative"
+      className="fixed inset-0 top-20 flex items-center justify-center px-8 overflow-hidden pb-16"
       style={{ 
-        backgroundImage: `url(${bgDashboard})`,
+        backgroundImage: `linear-gradient(rgba(0, 76, 72, 0.6), rgba(0, 76, 72, 0.6)), url(${bgDashboard})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
+        backgroundRepeat: 'no-repeat',
+        backgroundColor: '#004c48'
       }}
     >
-      {/* Teal color overlay to match header */}
-      <div className="absolute inset-0 bg-[#004c48]/60 pointer-events-none" />
-      
-      <div className="w-full max-w-3xl space-y-3 relative z-10">
+      <div className="w-full max-w-3xl space-y-3">
         <div className="text-center text-white/50 text-2xl tracking-[0.5em] mb-2">...</div>
         <div className="grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
@@ -127,7 +125,7 @@ function CardDashboard() {
         </div>
         <div className="text-center text-white/50 text-2xl tracking-[0.5em] mt-2">...</div>
       </div>
-      <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9] z-10">
+      <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9]">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span>Vissmed - Sistema de Gestão de Clínicas</span>
           <span>Versão 0.5</span>
