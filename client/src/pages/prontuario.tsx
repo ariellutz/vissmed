@@ -3311,7 +3311,7 @@ function AttendanceTab({
         )}
 
         {activeSubMenu === 'anamnese' && (
-          <div className="pt-4 border-t">
+          <div className="pt-4">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <ClipboardList className="h-4 w-4" />
@@ -3374,7 +3374,7 @@ function AttendanceTab({
         )}
 
         {activeSubMenu === 'diagnostico' && (
-          <div className="pt-4 border-t">
+          <div className="pt-4">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <Stethoscope className="h-4 w-4" />
               Diagnóstico e Conduta
@@ -3407,7 +3407,7 @@ function AttendanceTab({
         )}
 
         {activeSubMenu === 'prescricoes' && (
-          <div className="pt-4 border-t">
+          <div className="pt-4">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <Pill className="h-4 w-4" />
               Prescrições e Exames
@@ -3573,7 +3573,7 @@ function AttendanceTab({
         )}
 
         {activeSubMenu === 'retorno' && (
-          <div className="pt-4 border-t">
+          <div className="pt-4">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <CalendarIcon className="h-4 w-4" />
               Retorno e Observações
@@ -3625,7 +3625,7 @@ function AttendanceTab({
         )}
 
         {activeSubMenu === 'atestado' && (
-          <div className="pt-4 border-t">
+          <div className="pt-4">
             <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
               <FileText className="h-4 w-4" />
               Atestado Médico
