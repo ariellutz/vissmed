@@ -107,12 +107,15 @@ const NOTE_TYPES: Record<string, { label: string, color: string }> = {
 };
 
 const DOCUMENT_TYPES: Record<string, { label: string }> = {
+  'prontuario': { label: 'Prontuário' },
+  'receituario': { label: 'Receituário' },
+  'solicitacao_exames': { label: 'Exame' },
+  'atestado': { label: 'Atestado' },
+  'certificate': { label: 'Atestado' },
+  'audio': { label: 'Gravação' },
   'exam': { label: 'Exame' },
   'prescription': { label: 'Receita' },
   'report': { label: 'Laudo' },
-  'certificate': { label: 'Atestado' },
-  'atestado': { label: 'Atestado' },
-  'prontuario': { label: 'Prontuário' },
   'other': { label: 'Outro' },
 };
 
@@ -5072,8 +5075,11 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="prontuario">Prontuário</SelectItem>
-              <SelectItem value="certificate">Atestado</SelectItem>
+              <SelectItem value="receituario">Receituário</SelectItem>
+              <SelectItem value="solicitacao_exames">Exame</SelectItem>
+              <SelectItem value="atestado">Atestado</SelectItem>
               <SelectItem value="audio">Gravação</SelectItem>
+              <SelectItem value="other">Outro</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -5082,8 +5088,9 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
           const filteredDocuments = documentFilter === 'all' 
             ? documents 
             : documents.filter(doc => {
-                if (documentFilter === 'certificate') return doc.type === 'certificate' || doc.type === 'atestado';
-                if (documentFilter === 'audio') return doc.type === 'audio';
+                if (documentFilter === 'atestado') return doc.type === 'certificate' || doc.type === 'atestado';
+                if (documentFilter === 'solicitacao_exames') return doc.type === 'solicitacao_exames' || doc.type === 'exam';
+                if (documentFilter === 'receituario') return doc.type === 'receituario' || doc.type === 'prescription';
                 return doc.type === documentFilter;
               });
           
