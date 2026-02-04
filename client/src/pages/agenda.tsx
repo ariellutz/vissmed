@@ -4831,11 +4831,6 @@ _Clínica Vissmed_`;
                       <Video className="w-4 h-4 text-[#4a9f91]" />
                       <span className="text-sm font-medium text-slate-700">Link da Videochamada</span>
                     </div>
-                    <div className="bg-white/60 rounded-lg p-2 mb-3 border border-slate-200">
-                      <p className="text-xs text-slate-600 break-all font-mono">
-                        {`${window.location.origin}/videochamada/${weekEditAppointment.telemedicineRoomId}`}
-                      </p>
-                    </div>
                     <div className="flex gap-2">
                       <Button
                         type="button"
