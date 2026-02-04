@@ -5,7 +5,8 @@ import { ptBR } from "date-fns/locale";
 import { 
   Calendar as CalendarIcon, 
   ChevronLeft, 
-  ChevronRight, 
+  ChevronRight,
+  ChevronDown,
   Plus, 
   Search, 
   Filter, 
@@ -2588,6 +2589,8 @@ export default function AgendaPage() {
   const { moduleWaitlist } = useClinicModules();
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week'>('week');
+  const [calendarMode, setCalendarMode] = useState<'today' | 'month'>('today');
+  const [monthModalOpen, setMonthModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDoctors, setSelectedDoctors] = useState<string[]>([]);
   const [doctorFilterLocked, setDoctorFilterLocked] = useState(false);
@@ -3413,14 +3416,38 @@ _Clínica Vissmed_`;
                            >
                                <ChevronRight className="h-4 w-4 text-slate-600" />
                            </Button>
-                           <Button 
-                             variant="outline" 
-                             size="sm" 
-                             className="h-8 w-16 rounded-full border-slate-200 text-xs shrink-0" 
-                             onClick={() => setDate(new Date())}
-                           >
-                               Hoje
-                           </Button>
+                           <DropdownMenu>
+                             <DropdownMenuTrigger asChild>
+                               <Button 
+                                 variant="outline" 
+                                 size="sm" 
+                                 className="h-8 px-3 rounded-full border-slate-200 text-xs shrink-0 gap-1"
+                               >
+                                 {calendarMode === 'today' ? 'Hoje' : 'Mês'}
+                                 <ChevronDown className="h-3 w-3" />
+                               </Button>
+                             </DropdownMenuTrigger>
+                             <DropdownMenuContent align="start">
+                               <DropdownMenuItem 
+                                 onClick={() => {
+                                   setCalendarMode('today');
+                                   setDate(new Date());
+                                 }}
+                                 className={calendarMode === 'today' ? 'bg-slate-100' : ''}
+                               >
+                                 Hoje
+                               </DropdownMenuItem>
+                               <DropdownMenuItem 
+                                 onClick={() => {
+                                   setCalendarMode('month');
+                                   setMonthModalOpen(true);
+                                 }}
+                                 className={calendarMode === 'month' ? 'bg-slate-100' : ''}
+                               >
+                                 Mês
+                               </DropdownMenuItem>
+                             </DropdownMenuContent>
+                           </DropdownMenu>
                            <Button 
                              variant="outline" 
                              size="icon" 
