@@ -193,6 +193,12 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
+  const formDataRef = useRef(formData);
+
+  // Keep formDataRef updated with latest formData
+  useEffect(() => {
+    formDataRef.current = formData;
+  }, [formData]);
 
   // Notify parent when video call starts (expanded by default)
   useEffect(() => {
@@ -581,21 +587,22 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const saveFormData = useCallback(async () => {
     if (!attendanceRecordId) return;
 
+    const currentFormData = formDataRef.current;
     setIsSaving(true);
     try {
       await fetch(`/api/attendance-records/${attendanceRecordId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mainComplaint: formData.mainComplaint,
-          historyPresentIllness: formData.historyPresentIllness,
-          physicalExamination: formData.physicalExamination,
-          diagnosis: formData.diagnosis,
-          treatmentPlan: formData.treatmentPlan,
-          prescriptions: formData.prescriptions,
-          examRequests: formData.examRequests,
-          returnDate: formData.returnDate,
-          observations: formData.observations,
+          mainComplaint: currentFormData.mainComplaint,
+          historyPresentIllness: currentFormData.historyPresentIllness,
+          physicalExamination: currentFormData.physicalExamination,
+          diagnosis: currentFormData.diagnosis,
+          treatmentPlan: currentFormData.treatmentPlan,
+          prescriptions: currentFormData.prescriptions,
+          examRequests: currentFormData.examRequests,
+          returnDate: currentFormData.returnDate,
+          observations: currentFormData.observations,
         }),
       });
       setLastSaved(new Date());
@@ -605,7 +612,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     } finally {
       setIsSaving(false);
     }
-  }, [attendanceRecordId, formData, toast]);
+  }, [attendanceRecordId, toast]);
 
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
     setFormData(prev => {
