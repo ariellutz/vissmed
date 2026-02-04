@@ -482,6 +482,95 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     }
   };
 
+  const generateExamRequestPDF = async () => {
+    if (!clientData) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
+      return;
+    }
+    if (!formData.examRequests?.trim()) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhum exame solicitado para gerar." });
+      return;
+    }
+    
+    setIsGeneratingPDF(true);
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 40;
+      
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
+      y += 20;
+      
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      
+      doc.text(`Paciente: ${clientData.fullName || patientName}`, margin, y);
+      y += 7;
+      doc.text(`CPF: ${clientData.cpf || '-'}`, margin, y);
+      y += 15;
+      
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text("Solicito a realização dos seguintes exames:", margin, y);
+      y += 10;
+      
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      
+      const examLines = formData.examRequests.split('\n');
+      let examNumber = 1;
+      examLines.forEach((line) => {
+        if (line.trim()) {
+          const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
+          const splitLine = doc.splitTextToSize(`${examNumber}. ${cleanLine}`, pageWidth - margin * 2);
+          doc.text(splitLine, margin, y);
+          y += splitLine.length * 7 + 5;
+          examNumber++;
+        }
+      });
+      
+      y += 10;
+      
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "italic");
+      doc.text("Indicação clínica: Avaliação diagnóstica conforme anamnese.", margin, y);
+      y += 20;
+      
+      const currentDate = format(new Date(), "dd/MM/yyyy");
+      doc.setFont("helvetica", "normal");
+      doc.text(`Data: ${currentDate}`, margin, y);
+      y += 30;
+      
+      doc.setDrawColor(0);
+      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+      y += 5;
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+      
+      const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+      
+      toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada com sucesso!" });
+    } catch (error) {
+      console.error('Erro ao gerar solicitação de exames PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a solicitação de exames PDF." });
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
   const saveFormData = useCallback(async () => {
     if (!attendanceRecordId) return;
 
@@ -944,7 +1033,18 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         return (
           <div className="space-y-4">
             <div>
-              <Label className="text-slate-300 text-sm">Prescrições</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label className="text-slate-300 text-sm">Prescrições</Label>
+                <Button
+                  size="sm"
+                  onClick={generatePrescriptionPDF}
+                  disabled={isGeneratingPDF || !formData.prescriptions?.trim()}
+                  className="h-6 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1 rounded-full px-2"
+                >
+                  {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                  Baixar Receita PDF
+                </Button>
+              </div>
               <Textarea
                 value={formData.prescriptions}
                 onChange={(e) => handleFieldChange('prescriptions', e.target.value)}
@@ -953,7 +1053,18 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               />
             </div>
             <div>
-              <Label className="text-slate-300 text-sm">Solicitação de Exames</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label className="text-slate-300 text-sm">Solicitação de Exames</Label>
+                <Button
+                  size="sm"
+                  onClick={generateExamRequestPDF}
+                  disabled={isGeneratingPDF || !formData.examRequests?.trim()}
+                  className="h-6 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1 rounded-full px-2"
+                >
+                  {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                  Baixar Exames PDF
+                </Button>
+              </div>
               <Textarea
                 value={formData.examRequests}
                 onChange={(e) => handleFieldChange('examRequests', e.target.value)}
@@ -1282,17 +1393,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   </Button>
                 )}
                 
-                {activeTab === 'prescricoes' && (
-                  <Button
-                    size="sm"
-                    onClick={generatePrescriptionPDF}
-                    disabled={isGeneratingPDF}
-                    className="h-7 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 rounded-full ml-auto"
-                  >
-                    {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-                    Gerar Receita PDF
-                  </Button>
-                )}
               </div>
               
               {transcriptionText && (
