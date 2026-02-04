@@ -4034,7 +4034,7 @@ function AttendanceTab({
                             type="checkbox"
                             checked={selectedAiFields.mainComplaint}
                             onChange={(e) => setSelectedAiFields(prev => ({ ...prev, mainComplaint: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
                             data-testid="checkbox-main-complaint"
                           />
                           <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Queixa Principal</Label>
@@ -4050,7 +4050,7 @@ function AttendanceTab({
                             type="checkbox"
                             checked={selectedAiFields.symptoms}
                             onChange={(e) => setSelectedAiFields(prev => ({ ...prev, symptoms: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
                             data-testid="checkbox-symptoms"
                           />
                           <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Sintomas (História da Doença)</Label>
@@ -4066,7 +4066,7 @@ function AttendanceTab({
                             type="checkbox"
                             checked={selectedAiFields.suggestedDiagnosis}
                             onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedDiagnosis: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
                             data-testid="checkbox-diagnosis"
                           />
                           <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Diagnóstico Sugerido</Label>
@@ -4082,7 +4082,7 @@ function AttendanceTab({
                             type="checkbox"
                             checked={selectedAiFields.suggestedTreatment}
                             onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedTreatment: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
                             data-testid="checkbox-treatment"
                           />
                           <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Tratamento Sugerido</Label>
@@ -4098,7 +4098,7 @@ function AttendanceTab({
                             type="checkbox"
                             checked={selectedAiFields.suggestedPrescriptions}
                             onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedPrescriptions: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
                             data-testid="checkbox-prescriptions"
                           />
                           <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
