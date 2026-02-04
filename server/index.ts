@@ -57,6 +57,32 @@ io.engine.use(sessionMiddleware);
 io.on("connection", (socket) => {
   log(`Socket connected: ${socket.id}`, "socket.io");
   
+  // WebRTC Signaling for Video Calls
+  socket.on("join-room", (roomId: string, userId: string) => {
+    log(`User ${userId} joining room ${roomId}`, "webrtc");
+    socket.join(roomId);
+    socket.to(roomId).emit("user-connected", userId);
+    
+    socket.on("disconnect", () => {
+      socket.to(roomId).emit("user-disconnected", userId);
+      log(`User ${userId} left room ${roomId}`, "webrtc");
+    });
+  });
+  
+  socket.on("offer", (roomId: string, offer: any, fromUserId: string) => {
+    log(`Offer from ${fromUserId} in room ${roomId}`, "webrtc");
+    socket.to(roomId).emit("offer", offer, fromUserId);
+  });
+  
+  socket.on("answer", (roomId: string, answer: any, fromUserId: string) => {
+    log(`Answer from ${fromUserId} in room ${roomId}`, "webrtc");
+    socket.to(roomId).emit("answer", answer, fromUserId);
+  });
+  
+  socket.on("ice-candidate", (roomId: string, candidate: any, fromUserId: string) => {
+    socket.to(roomId).emit("ice-candidate", candidate, fromUserId);
+  });
+  
   socket.on("disconnect", () => {
     log(`Socket disconnected: ${socket.id}`, "socket.io");
   });

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import AdminLayout from "@/components/layout/admin-layout";
+import VideoCall from "@/components/video-call";
 import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subMonths, eachDayOfInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -47,9 +47,6 @@ import {
   Sparkles,
   Check,
   Video,
-  PhoneOff,
-  Minimize2,
-  Maximize2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5348,7 +5345,6 @@ export default function ProntuarioPage() {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
   const [videoCallActive, setVideoCallActive] = useState(false);
-  const [videoCallExpanded, setVideoCallExpanded] = useState(false);
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
     doctorId: string;
     doctorName: string;
@@ -7333,83 +7329,13 @@ export default function ProntuarioPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Video Call Floating Window for Telemedicine - Using Portal to render outside of any modal containers */}
-        {videoCallActive && selectedAppointment && createPortal(
-          <motion.div
-            drag={!videoCallExpanded}
-            dragMomentum={false}
-            dragElastic={0}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ 
-              opacity: 1, 
-              scale: 1,
-              top: videoCallExpanded ? 16 : undefined,
-              left: videoCallExpanded ? 16 : undefined,
-              right: videoCallExpanded ? 16 : undefined,
-              bottom: videoCallExpanded ? 16 : undefined,
-              width: videoCallExpanded ? 'calc(100% - 32px)' : 320,
-              height: videoCallExpanded ? 'calc(100% - 32px)' : 224,
-            }}
-            className="fixed bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border-2 border-[#4a9f91]/30 cursor-move"
-            style={{ 
-              zIndex: 9999,
-              bottom: videoCallExpanded ? undefined : 24,
-              right: videoCallExpanded ? undefined : 24,
-            }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          >
-            {/* Header - drag handle */}
-            <div 
-              className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-slate-900/90 to-transparent px-3 py-2 cursor-move"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-white text-xs font-medium truncate max-w-[120px]">
-                    {selectedAppointment.patientName}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setVideoCallExpanded(!videoCallExpanded);
-                    }}
-                    className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
-                    title={videoCallExpanded ? "Minimizar" : "Expandir"}
-                    data-testid="btn-toggle-videocall-size"
-                  >
-                    {videoCallExpanded ? (
-                      <Minimize2 className="h-3.5 w-3.5 text-white" />
-                    ) : (
-                      <Maximize2 className="h-3.5 w-3.5 text-white" />
-                    )}
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setVideoCallActive(false);
-                      setVideoCallExpanded(false);
-                    }}
-                    className="p-1.5 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors cursor-pointer"
-                    title="Encerrar chamada"
-                    data-testid="btn-end-videocall"
-                  >
-                    <PhoneOff className="h-3.5 w-3.5 text-white" />
-                  </button>
-                </div>
-              </div>
-            </div>
-            
-            {/* Video iframe */}
-            <iframe
-              src={`https://meet.jit.si/${selectedAppointment.telemedicineRoomId}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&config.disableDeepLinking=true&config.hideConferenceSubject=true&config.hideConferenceTimer=true&config.toolbarButtons=["microphone","camera","hangup"]&config.notifications=[]&config.brandingRoomAlias=vissmed&interfaceConfig.TOOLBAR_ALWAYS_VISIBLE=false&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false&interfaceConfig.SHOW_BRAND_WATERMARK=false&interfaceConfig.BRAND_WATERMARK_LINK=&interfaceConfig.DEFAULT_BACKGROUND="#1e293b"&interfaceConfig.DISABLE_JOIN_LEAVE_NOTIFICATIONS=true&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.HIDE_INVITE_MORE_HEADER=true&interfaceConfig.DEFAULT_LANGUAGE="pt"&interfaceConfig.SHOW_POWERED_BY=false&interfaceConfig.SHOW_PROMOTIONAL_CLOSE_PAGE=false`}
-              className="w-full h-full border-0 pointer-events-auto"
-              allow="camera; microphone; fullscreen; display-capture; autoplay"
-              data-testid="iframe-jitsi-videocall"
-            />
-          </motion.div>,
-          document.body
+        {/* Video Call Component - Sistema próprio WebRTC */}
+        {videoCallActive && selectedAppointment && (
+          <VideoCall
+            roomId={selectedAppointment.telemedicineRoomId || `room_${selectedAppointment.id}`}
+            patientName={selectedAppointment.patientName}
+            onClose={() => setVideoCallActive(false)}
+          />
         )}
       </div>
     </AdminLayout>
