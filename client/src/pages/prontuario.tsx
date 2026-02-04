@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import AdminLayout from "@/components/layout/admin-layout";
 import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subMonths, eachDayOfInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -6774,7 +6775,12 @@ export default function ProntuarioPage() {
                     <>
                       {selectedAppointment?.attendanceType === 'telemedicina' && (
                         <Button
-                          onClick={() => setVideoCallActive(true)}
+                          onClick={() => {
+                            console.log('Button clicked - setting videoCallActive to true');
+                            console.log('selectedAppointment:', selectedAppointment);
+                            console.log('telemedicineRoomId:', selectedAppointment?.telemedicineRoomId);
+                            setVideoCallActive(true);
+                          }}
                           className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                           data-testid="btn-start-videocall"
                         >
@@ -7332,8 +7338,8 @@ export default function ProntuarioPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Video Call Floating Window for Telemedicine */}
-        {videoCallActive && selectedAppointment && (
+        {/* Video Call Floating Window for Telemedicine - Using Portal to render outside of any modal containers */}
+        {videoCallActive && selectedAppointment && createPortal(
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -7390,7 +7396,8 @@ export default function ProntuarioPage() {
               allow="camera; microphone; fullscreen; display-capture; autoplay"
               data-testid="iframe-jitsi-videocall"
             />
-          </motion.div>
+          </motion.div>,
+          document.body
         )}
       </div>
     </AdminLayout>
