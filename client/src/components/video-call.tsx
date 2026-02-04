@@ -194,11 +194,33 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
   const formDataRef = useRef(formData);
+  const isInternalChangeRef = useRef(false);
 
   // Keep formDataRef updated with latest formData
   useEffect(() => {
     formDataRef.current = formData;
   }, [formData]);
+
+  // Sync formData when initialFormData changes from parent (prontuário)
+  useEffect(() => {
+    if (!initialFormData || isInternalChangeRef.current) {
+      isInternalChangeRef.current = false;
+      return;
+    }
+    // Only update fields that have changed from the parent
+    setFormData(prev => ({
+      ...prev,
+      mainComplaint: initialFormData.mainComplaint ?? prev.mainComplaint,
+      historyPresentIllness: initialFormData.historyPresentIllness ?? prev.historyPresentIllness,
+      physicalExamination: initialFormData.physicalExamination ?? prev.physicalExamination,
+      diagnosis: initialFormData.diagnosis ?? prev.diagnosis,
+      treatmentPlan: initialFormData.treatmentPlan ?? prev.treatmentPlan,
+      prescriptions: initialFormData.prescriptions ?? prev.prescriptions,
+      examRequests: initialFormData.examRequests ?? prev.examRequests,
+      returnDate: initialFormData.returnDate ?? prev.returnDate,
+      observations: initialFormData.observations ?? prev.observations,
+    }));
+  }, [initialFormData?.mainComplaint, initialFormData?.historyPresentIllness, initialFormData?.physicalExamination, initialFormData?.diagnosis, initialFormData?.treatmentPlan, initialFormData?.prescriptions, initialFormData?.examRequests, initialFormData?.returnDate, initialFormData?.observations]);
 
   // Notify parent when video call starts (expanded by default)
   useEffect(() => {
@@ -617,6 +639,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
     setFormData(prev => {
       const newData = { ...prev, [field]: value };
+      // Mark as internal change to prevent sync loop
+      isInternalChangeRef.current = true;
       // Sync with parent component
       onFormDataChange?.({
         mainComplaint: newData.mainComplaint,
