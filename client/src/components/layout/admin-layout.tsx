@@ -805,7 +805,6 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         />
                                     </div>
                                 </div>
-                                <p className="text-xs text-slate-500 -mt-3">Este endereço será usado como padrão nos documentos (receitas, atestados)</p>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="adminUsername" className="text-sm font-medium text-slate-700">
