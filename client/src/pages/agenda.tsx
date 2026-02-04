@@ -2844,43 +2844,9 @@ export default function AgendaPage() {
   const patientSocketRef = useRef<Socket | null>(null);
   const dayViewRef = React.useRef<HTMLDivElement>(null);
   const weekViewRef = React.useRef<HTMLDivElement>(null);
-  
-  // Track patient presence for telemedicine appointments
-  useEffect(() => {
-    const socket = io({ transports: ["websocket"] });
-    patientSocketRef.current = socket;
-    
-    socket.on("connect", () => {
-      // Check patient status for current appointment if it's telemedicine
-      if (weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId) {
-        socket.emit("check-patient-online", weekEditAppointment.telemedicineRoomId);
-      }
-    });
-    
-    socket.on("patient-online", ({ roomId, online }: { roomId: string; online: boolean }) => {
-      setPatientOnlineRooms(prev => {
-        const newSet = new Set(prev);
-        if (online) {
-          newSet.add(roomId);
-        } else {
-          newSet.delete(roomId);
-        }
-        return newSet;
-      });
-      
-      // Auto-checkin when patient comes online (for scheduled or confirmed appointments)
-      if (online && weekEditAppointment?.telemedicineRoomId === roomId && 
-          (weekEditAppointment?.status === 'scheduled' || weekEditAppointment?.status === 'confirmed')) {
-        handleUpdateAppointment(weekEditAppointment.id, { status: 'checkin' });
-        setWeekEditData(prev => prev ? { ...prev, status: 'checkin' } : null);
-        toast({ title: "Paciente Online!", description: "O status foi alterado para Check-in automaticamente" });
-      }
-    });
-    
-    return () => {
-      socket.disconnect();
-    };
-  }, [weekEditAppointment?.id, weekEditAppointment?.telemedicineRoomId, weekEditAppointment?.status, weekEditAppointment?.attendanceType]);
+  const appointmentsRef = useRef<Appointment[]>([]);
+  const weekAppointmentsRef = useRef<Appointment[]>([]);
+  const monthAppointmentsRef = useRef<Appointment[]>([]);
   
   // Check patient status when opening telemedicine appointment
   useEffect(() => {
@@ -2991,6 +2957,71 @@ export default function AgendaPage() {
     },
     enabled: view === 'month',
   });
+
+  // Keep refs updated with latest appointments data
+  useEffect(() => {
+    appointmentsRef.current = appointments;
+  }, [appointments]);
+  
+  useEffect(() => {
+    weekAppointmentsRef.current = weekAppointments;
+  }, [weekAppointments]);
+  
+  useEffect(() => {
+    monthAppointmentsRef.current = monthAppointments;
+  }, [monthAppointments]);
+
+  // Track patient presence for telemedicine appointments
+  useEffect(() => {
+    const socket = io({ transports: ["websocket"] });
+    patientSocketRef.current = socket;
+    
+    socket.on("connect", () => {
+      // Check patient status for current appointment if it's telemedicine
+      if (weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId) {
+        socket.emit("check-patient-online", weekEditAppointment.telemedicineRoomId);
+      }
+    });
+    
+    socket.on("patient-online", ({ roomId, online }: { roomId: string; online: boolean }) => {
+      setPatientOnlineRooms(prev => {
+        const newSet = new Set(prev);
+        if (online) {
+          newSet.add(roomId);
+        } else {
+          newSet.delete(roomId);
+        }
+        return newSet;
+      });
+      
+      // Auto-checkin when patient comes online - search all appointments for matching room
+      if (online) {
+        // Check in all loaded appointments (day, week, month views) using refs
+        const allApts = [...appointmentsRef.current, ...weekAppointmentsRef.current, ...monthAppointmentsRef.current];
+        // Remove duplicates by id
+        const uniqueApts = allApts.filter((apt, index, self) => 
+          index === self.findIndex(a => a.id === apt.id)
+        );
+        const matchingAppointment = uniqueApts.find(
+          apt => apt.telemedicineRoomId === roomId && 
+                 (apt.status === 'scheduled' || apt.status === 'confirmed')
+        );
+        
+        if (matchingAppointment) {
+          handleUpdateAppointment(matchingAppointment.id, { status: 'checkin' });
+          // Update local state if this is the currently open appointment
+          if (weekEditAppointment?.id === matchingAppointment.id) {
+            setWeekEditData(prev => prev ? { ...prev, status: 'checkin' } : null);
+          }
+          toast({ title: "Paciente Online!", description: `${matchingAppointment.patientName} entrou na sala. Status alterado para Check-in.` });
+        }
+      }
+    });
+    
+    return () => {
+      socket.disconnect();
+    };
+  }, [weekEditAppointment?.id, weekEditAppointment?.telemedicineRoomId, weekEditAppointment?.attendanceType]);
 
   // Get days of the month for calendar grid
   const getMonthDays = () => {
