@@ -637,22 +637,28 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   }, [attendanceRecordId, toast]);
 
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
+    // Mark as internal change to prevent sync loop
+    isInternalChangeRef.current = true;
+    
     setFormData(prev => {
       const newData = { ...prev, [field]: value };
-      // Mark as internal change to prevent sync loop
-      isInternalChangeRef.current = true;
-      // Sync with parent component
-      onFormDataChange?.({
-        mainComplaint: newData.mainComplaint,
-        historyPresentIllness: newData.historyPresentIllness,
-        physicalExamination: newData.physicalExamination,
-        diagnosis: newData.diagnosis,
-        treatmentPlan: newData.treatmentPlan,
-        prescriptions: newData.prescriptions,
-        examRequests: newData.examRequests,
-        returnDate: newData.returnDate,
-        observations: newData.observations,
-      });
+      
+      // Use setTimeout to ensure state update completes before notifying parent
+      setTimeout(() => {
+        // Sync with parent component
+        onFormDataChange?.({
+          mainComplaint: newData.mainComplaint,
+          historyPresentIllness: newData.historyPresentIllness,
+          physicalExamination: newData.physicalExamination,
+          diagnosis: newData.diagnosis,
+          treatmentPlan: newData.treatmentPlan,
+          prescriptions: newData.prescriptions,
+          examRequests: newData.examRequests,
+          returnDate: newData.returnDate,
+          observations: newData.observations,
+        });
+      }, 0);
+      
       return newData;
     });
     
