@@ -85,6 +85,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminClinicName, setAdminClinicName] = useState('');
   const [adminCep, setAdminCep] = useState('');
   const [adminAddress, setAdminAddress] = useState('');
+  const [adminAddressNumber, setAdminAddressNumber] = useState('');
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -226,7 +227,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           username: adminUsername.trim(),
           clinicName: adminClinicName.trim(),
           cep: adminCep.trim(),
-          address: adminAddress.trim()
+          address: adminAddress.trim(),
+          addressNumber: adminAddressNumber.trim()
         }),
       });
 
@@ -292,6 +294,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminClinicName(user?.clinicName || '');
       setAdminCep(clinicSettings?.cep || '');
       setAdminAddress(clinicSettings?.address || '');
+      setAdminAddressNumber(clinicSettings?.addressNumber || '');
       setAdminAvatar(user?.avatar || null);
       setAdminProfileModalOpen(true);
     } else {
@@ -774,20 +777,35 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     <p className="text-xs text-slate-500">Digite o CEP para preencher o endereço automaticamente</p>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="clinicAddress" className="text-sm font-medium text-slate-700">
-                                        Endereço da Clínica
-                                    </Label>
-                                    <Input
-                                        id="clinicAddress"
-                                        type="text"
-                                        value={adminAddress}
-                                        onChange={(e) => setAdminAddress(e.target.value)}
-                                        placeholder="Endereço completo"
-                                        className="rounded-full"
-                                    />
-                                    <p className="text-xs text-slate-500">Este endereço será usado como padrão nos documentos (receitas, atestados)</p>
+                                <div className="grid grid-cols-3 gap-3">
+                                    <div className="col-span-2 space-y-2">
+                                        <Label htmlFor="clinicAddress" className="text-sm font-medium text-slate-700">
+                                            Endereço da Clínica
+                                        </Label>
+                                        <Input
+                                            id="clinicAddress"
+                                            type="text"
+                                            value={adminAddress}
+                                            onChange={(e) => setAdminAddress(e.target.value)}
+                                            placeholder="Rua, Bairro, Cidade - UF"
+                                            className="rounded-full"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="clinicAddressNumber" className="text-sm font-medium text-slate-700">
+                                            Número
+                                        </Label>
+                                        <Input
+                                            id="clinicAddressNumber"
+                                            type="text"
+                                            value={adminAddressNumber}
+                                            onChange={(e) => setAdminAddressNumber(e.target.value)}
+                                            placeholder="Nº"
+                                            className="rounded-full"
+                                        />
+                                    </div>
                                 </div>
+                                <p className="text-xs text-slate-500 -mt-3">Este endereço será usado como padrão nos documentos (receitas, atestados)</p>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="adminUsername" className="text-sm font-medium text-slate-700">
