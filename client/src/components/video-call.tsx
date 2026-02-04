@@ -85,6 +85,13 @@ export default function VideoCall({ roomId, patientName, onClose }: VideoCallPro
     };
   }, [onMouseMove, onMouseUp]);
 
+  useEffect(() => {
+    document.body.classList.add('video-call-active');
+    return () => {
+      document.body.classList.remove('video-call-active');
+    };
+  }, []);
+
   const flushIceCandidates = useCallback(async () => {
     if (!peerConnectionRef.current || !peerConnectionRef.current.remoteDescription) return;
     
