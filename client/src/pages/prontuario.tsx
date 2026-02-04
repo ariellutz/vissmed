@@ -5502,7 +5502,8 @@ export default function ProntuarioPage() {
   });
 
   useEffect(() => {
-    if (existingRecord && dialogOpen) {
+    // Don't overwrite form data when video call is active - it syncs directly
+    if (existingRecord && dialogOpen && !videoCallActive) {
       setAttendanceId(existingRecord.id);
       const loadedFormData = {
         bloodPressure: existingRecord.bloodPressure || '',
@@ -5524,7 +5525,7 @@ export default function ProntuarioPage() {
       setAttendanceFormData(loadedFormData);
       setLastSavedFormData(loadedFormData);
     }
-  }, [existingRecord, dialogOpen]);
+  }, [existingRecord, dialogOpen, videoCallActive]);
 
   const updateAppointmentMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<Appointment> }) => {
