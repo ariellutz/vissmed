@@ -25,6 +25,8 @@ import {
   Crown,
   Check,
   Stethoscope,
+  MapPin,
+  Loader2,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -81,6 +83,9 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminName, setAdminName] = useState(user?.name || '');
   const [adminUsername, setAdminUsername] = useState(user?.username || '');
   const [adminClinicName, setAdminClinicName] = useState('');
+  const [adminCep, setAdminCep] = useState('');
+  const [adminAddress, setAdminAddress] = useState('');
+  const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -219,7 +224,9 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
         body: JSON.stringify({ 
           name: adminName.trim(),
           username: adminUsername.trim(),
-          clinicName: adminClinicName.trim() 
+          clinicName: adminClinicName.trim(),
+          cep: adminCep.trim(),
+          address: adminAddress.trim()
         }),
       });
 
@@ -283,10 +290,58 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminName(user?.name || '');
       setAdminUsername(user?.username || '');
       setAdminClinicName(user?.clinicName || '');
+      setAdminCep(clinicSettings?.cep || '');
+      setAdminAddress(clinicSettings?.address || '');
       setAdminAvatar(user?.avatar || null);
       setAdminProfileModalOpen(true);
     } else {
       setProfileModalOpen(true);
+    }
+  };
+
+  // Função para buscar endereço pelo CEP usando ViaCEP
+  const fetchAddressFromCep = async (cep: string) => {
+    const cleanCep = cep.replace(/\D/g, '');
+    if (cleanCep.length !== 8) return;
+
+    setIsLoadingCep(true);
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+      const data = await response.json();
+      
+      if (data.erro) {
+        toast.error('CEP não encontrado');
+        return;
+      }
+
+      // Formatar endereço completo
+      const addressParts = [
+        data.logradouro,
+        data.bairro,
+        `${data.localidade} - ${data.uf}`,
+      ].filter(Boolean);
+      
+      setAdminAddress(addressParts.join(', '));
+    } catch (error) {
+      console.error('Erro ao buscar CEP:', error);
+      toast.error('Erro ao buscar endereço pelo CEP');
+    } finally {
+      setIsLoadingCep(false);
+    }
+  };
+
+  // Formatar CEP com máscara
+  const handleCepChange = (value: string) => {
+    let formatted = value.replace(/\D/g, '');
+    if (formatted.length > 8) formatted = formatted.slice(0, 8);
+    if (formatted.length > 5) {
+      formatted = formatted.slice(0, 5) + '-' + formatted.slice(5);
+    }
+    setAdminCep(formatted);
+
+    // Auto-buscar quando completar 8 dígitos
+    if (formatted.replace(/\D/g, '').length === 8) {
+      fetchAddressFromCep(formatted);
     }
   };
 
@@ -693,6 +748,45 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         placeholder="Digite o nome da clínica"
                                         className="rounded-full"
                                     />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="clinicCep" className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                        <MapPin className="h-4 w-4 text-slate-400" />
+                                        CEP
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="clinicCep"
+                                            type="text"
+                                            value={adminCep}
+                                            onChange={(e) => handleCepChange(e.target.value)}
+                                            placeholder="00000-000"
+                                            className="rounded-full"
+                                            maxLength={9}
+                                        />
+                                        {isLoadingCep && (
+                                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                <Loader2 className="h-4 w-4 text-[#4a9f91] animate-spin" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <p className="text-xs text-slate-500">Digite o CEP para preencher o endereço automaticamente</p>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="clinicAddress" className="text-sm font-medium text-slate-700">
+                                        Endereço da Clínica
+                                    </Label>
+                                    <Input
+                                        id="clinicAddress"
+                                        type="text"
+                                        value={adminAddress}
+                                        onChange={(e) => setAdminAddress(e.target.value)}
+                                        placeholder="Endereço completo"
+                                        className="rounded-full"
+                                    />
+                                    <p className="text-xs text-slate-500">Este endereço será usado como padrão nos documentos (receitas, atestados)</p>
                                 </div>
 
                                 <div className="space-y-2">

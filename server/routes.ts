@@ -140,7 +140,9 @@ export async function registerRoutes(
         if (clinic) {
           return res.json({ 
             clinicName: clinic.name,
-            planTier: clinic.planTier || 'basic'
+            planTier: clinic.planTier || 'basic',
+            cep: clinic.cep || '',
+            address: clinic.address || ''
           });
         }
       }
@@ -152,13 +154,15 @@ export async function registerRoutes(
         if (clinic) {
           return res.json({ 
             clinicName: clinic.name,
-            planTier: clinic.planTier || 'basic'
+            planTier: clinic.planTier || 'basic',
+            cep: clinic.cep || '',
+            address: clinic.address || ''
           });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic' });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', cep: '', address: '' });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
@@ -314,7 +318,7 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name, username, clinicName } = req.body;
+      const { name, username, clinicName, cep, address } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
       }
@@ -345,10 +349,17 @@ export async function registerRoutes(
       if (clinicName !== undefined) {
         updateData.clinicName = clinicName.trim();
         
-        // Also update the clinic name in the clinics table
+        // Also update the clinic in the clinics table (name, cep, address)
         const user = await storage.getUser(userId);
         if (user?.clinicId) {
-          await storage.updateClinic(user.clinicId, { name: clinicName.trim() });
+          const clinicUpdate: { name: string; cep?: string; address?: string } = { name: clinicName.trim() };
+          if (cep !== undefined) {
+            clinicUpdate.cep = cep.trim();
+          }
+          if (address !== undefined) {
+            clinicUpdate.address = address.trim();
+          }
+          await storage.updateClinic(user.clinicId, clinicUpdate);
         }
       }
 

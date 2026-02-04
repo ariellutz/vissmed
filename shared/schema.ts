@@ -10,6 +10,7 @@ export const clinics = pgTable("clinics", {
   cnpj: text("cnpj"),
   email: text("email"),
   phone: text("phone"),
+  cep: text("cep"),
   address: text("address"),
   planTier: text("plan_tier").notNull().default('basic'), // basic, premium, enterprise
   status: text("status").notNull().default('active'), // active, suspended, cancelled
