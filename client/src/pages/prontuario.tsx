@@ -45,6 +45,8 @@ import {
   Search,
   Sparkles,
   Check,
+  Video,
+  PhoneOff,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5342,6 +5344,7 @@ export default function ProntuarioPage() {
   }>>([]);
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
+  const [videoCallActive, setVideoCallActive] = useState(false);
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
     doctorId: string;
     doctorName: string;
@@ -6766,6 +6769,16 @@ export default function ProntuarioPage() {
                   )}
                   {selectedAppointment?.status === 'in-progress' && (
                     <>
+                      {selectedAppointment?.attendanceType === 'telemedicina' && (
+                        <Button
+                          onClick={() => setVideoCallActive(true)}
+                          className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                          data-testid="btn-start-videocall"
+                        >
+                          <Video className="h-4 w-4 mr-2" />
+                          Iniciar Videochamada
+                        </Button>
+                      )}
                       <Button
                         variant={hasUnsavedChanges && saveButtonState === 'idle' ? "default" : "outline"}
                         onClick={handleSaveProgress}
@@ -7313,6 +7326,45 @@ export default function ProntuarioPage() {
                 Confirmar
               </Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Video Call Modal for Telemedicine */}
+        <Dialog open={videoCallActive} onOpenChange={setVideoCallActive}>
+          <DialogContent className="max-w-[95vw] w-[95vw] h-[90vh] max-h-[90vh] p-0 flex flex-col [&>button]:hidden">
+            <DialogHeader className="px-6 py-4 border-b shrink-0 bg-slate-900">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#4a9f91] flex items-center justify-center">
+                    <Video className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <DialogTitle className="text-white">Videochamada</DialogTitle>
+                    <DialogDescription className="text-slate-300">
+                      {selectedAppointment?.patientName} - {selectedAppointment?.specialty || 'Consulta'}
+                    </DialogDescription>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => setVideoCallActive(false)}
+                  className="bg-red-500 hover:bg-red-600 text-white rounded-full px-6"
+                  data-testid="btn-end-videocall"
+                >
+                  <PhoneOff className="h-4 w-4 mr-2" />
+                  Encerrar Chamada
+                </Button>
+              </div>
+            </DialogHeader>
+            <div className="flex-1 min-h-0 bg-slate-900">
+              {videoCallActive && selectedAppointment && (
+                <iframe
+                  src={`https://meet.jit.si/vissmed-${selectedAppointment.id}#config.prejoinPageEnabled=false`}
+                  className="w-full h-full border-0"
+                  allow="camera; microphone; fullscreen; display-capture; autoplay"
+                  data-testid="iframe-jitsi-videocall"
+                />
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       </div>

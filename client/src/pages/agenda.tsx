@@ -196,6 +196,7 @@ function AppointmentCard({
     paymentMethod: appointment.paymentMethod as PaymentMethodType | undefined,
     paymentAmount: appointment.paymentAmount || undefined,
     notes: appointment.notes || '',
+    attendanceType: (appointment.attendanceType as 'presencial' | 'telemedicina') || 'presencial',
   });
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
@@ -2691,6 +2692,7 @@ export default function AgendaPage() {
         paymentMethod: weekEditAppointment.paymentMethod as PaymentMethodType | undefined,
         paymentAmount: weekEditAppointment.paymentAmount || undefined,
         notes: weekEditAppointment.notes || '',
+        attendanceType: (weekEditAppointment.attendanceType as 'presencial' | 'telemedicina') || 'presencial',
       });
     } else {
       setWeekEditData(null);
