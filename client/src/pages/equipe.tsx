@@ -2054,8 +2054,10 @@ export default function EquipePage() {
       if (!res.ok) throw new Error('Failed to create team member');
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.resetQueries({ queryKey: ['/api/team'] });
+    onSuccess: (newMember) => {
+      queryClient.setQueryData(['/api/team'], (old: TeamMember[] | undefined) => 
+        old ? [...old, newMember] : [newMember]
+      );
       setDialogOpen(false);
       toast({ title: "Profissional cadastrado com sucesso!" });
     },
@@ -2074,8 +2076,10 @@ export default function EquipePage() {
       if (!res.ok) throw new Error('Failed to update team member');
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.resetQueries({ queryKey: ['/api/team'] });
+    onSuccess: (updatedMember) => {
+      queryClient.setQueryData(['/api/team'], (old: TeamMember[] | undefined) => 
+        old ? old.map(m => m.id === updatedMember.id ? updatedMember : m) : []
+      );
       setDialogOpen(false);
       setEditingMember(undefined);
       toast({ title: "Profissional atualizado com sucesso!" });
@@ -2089,9 +2093,12 @@ export default function EquipePage() {
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/team/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Failed to delete team member');
+      return id;
     },
-    onSuccess: () => {
-      queryClient.resetQueries({ queryKey: ['/api/team'] });
+    onSuccess: (deletedId) => {
+      queryClient.setQueryData(['/api/team'], (old: TeamMember[] | undefined) => 
+        old ? old.filter(m => m.id !== deletedId) : []
+      );
       setDeleteDialogOpen(false);
       setDeletingMember(undefined);
       toast({ title: "Profissional excluído com sucesso!" });
