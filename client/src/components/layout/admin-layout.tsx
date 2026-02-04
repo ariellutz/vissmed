@@ -953,7 +953,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           </header>
           {/* Main Content Area */}
           <main className="flex-1 relative z-10 pt-20">
-            <div className="w-full min-h-full animate-in fade-in duration-700">
+            <div className={`w-full min-h-full ${transparentHeader ? '' : 'animate-in fade-in duration-700'}`}>
                 {children}
             </div>
           </main>
