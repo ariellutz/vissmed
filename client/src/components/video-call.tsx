@@ -1170,19 +1170,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 </p>
               </div>
             )}
-            
-            <div className="pt-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={generateAtestadoPDF}
-                disabled={isGeneratingPDF}
-                className="h-7 bg-transparent border-white text-white hover:bg-white/10 text-xs gap-1.5 rounded-full px-3"
-              >
-                {isGeneratingPDF ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-                {atestadoTipo === 'comparecimento' ? 'Baixar Atestado de Comparecimento' : 'Baixar Atestado Médico'}
-              </Button>
-            </div>
           </div>
         );
     }
