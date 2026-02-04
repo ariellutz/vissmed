@@ -2420,38 +2420,38 @@ function AttendanceTab({
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;
-      let y = 30;
+      let y = 40;
       
-      doc.setFontSize(14);
+      doc.setFontSize(16);
       doc.setFont("helvetica", "bold");
       doc.text("RECEITUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
-      y += 15;
+      y += 20;
       
       doc.setDrawColor(0);
       doc.line(margin, y, pageWidth - margin, y);
-      y += 12;
+      y += 15;
       
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
       
       const patientName = client.fullName || appointment.patientName || '-';
       const patientCPF = client.cpf || '-';
-      const currentDate = format(new Date(), "dd/MM/yyyy", { locale: ptBR });
+      const patientBirth = client.birthDate ? format(parseISO(client.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-';
       
       doc.text(`Paciente: ${patientName}`, margin, y);
-      y += 6;
+      y += 7;
       doc.text(`CPF: ${patientCPF}`, margin, y);
-      doc.text(`Data: ${currentDate}`, pageWidth - margin - 40, y);
-      y += 12;
+      doc.text(`Data de Nascimento: ${patientBirth}`, pageWidth / 2, y);
+      y += 15;
       
       doc.setDrawColor(200);
       doc.line(margin, y, pageWidth - margin, y);
       y += 15;
       
-      doc.setFontSize(11);
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.text("Uso:", margin, y);
-      y += 8;
+      y += 10;
       
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
@@ -2461,10 +2461,14 @@ function AttendanceTab({
         if (line.trim()) {
           const splitLine = doc.splitTextToSize(`${index + 1}. ${line.trim()}`, pageWidth - margin * 2);
           doc.text(splitLine, margin, y);
-          y += splitLine.length * 6 + 4;
+          y += splitLine.length * 7 + 5;
         }
       });
       
+      y += 20;
+      
+      const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+      doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
       y += 30;
       
       doc.setDrawColor(0);
@@ -2541,35 +2545,35 @@ function AttendanceTab({
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;
-      let y = 30;
+      let y = 40;
       
-      doc.setFontSize(14);
+      doc.setFontSize(16);
       doc.setFont("helvetica", "bold");
       doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
-      y += 15;
+      y += 20;
       
       doc.setDrawColor(0);
       doc.line(margin, y, pageWidth - margin, y);
-      y += 12;
+      y += 15;
       
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
       
       const patientName = client.fullName || appointment.patientName || '-';
       const patientCPF = client.cpf || '-';
-      const currentDate = format(new Date(), "dd/MM/yyyy", { locale: ptBR });
+      const patientBirth = client.birthDate ? format(parseISO(client.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-';
       
       doc.text(`Paciente: ${patientName}`, margin, y);
-      y += 6;
+      y += 7;
       doc.text(`CPF: ${patientCPF}`, margin, y);
-      doc.text(`Data: ${currentDate}`, pageWidth - margin - 40, y);
-      y += 12;
+      doc.text(`Data de Nascimento: ${patientBirth}`, pageWidth / 2, y);
+      y += 15;
       
       doc.setDrawColor(200);
       doc.line(margin, y, pageWidth - margin, y);
       y += 15;
       
-      doc.setFontSize(11);
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.text("Solicito a realização dos seguintes exames:", margin, y);
       y += 10;
@@ -2582,16 +2586,21 @@ function AttendanceTab({
         if (line.trim()) {
           const splitLine = doc.splitTextToSize(`${index + 1}. ${line.trim()}`, pageWidth - margin * 2);
           doc.text(splitLine, margin, y);
-          y += splitLine.length * 6 + 4;
+          y += splitLine.length * 7 + 5;
         }
       });
       
-      y += 15;
+      y += 10;
       
       doc.setFontSize(9);
       doc.setFont("helvetica", "italic");
       doc.text("Indicação clínica: Avaliação diagnóstica conforme anamnese.", margin, y);
-      y += 25;
+      y += 20;
+      
+      const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+      doc.setFont("helvetica", "normal");
+      doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
+      y += 30;
       
       doc.setDrawColor(0);
       doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
@@ -2609,7 +2618,7 @@ function AttendanceTab({
         doc.setFont("helvetica", "normal");
         doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
       }
-      y += 15;
+      y += 20;
       
       doc.setFontSize(7);
       doc.setFont("helvetica", "italic");
