@@ -586,6 +586,7 @@ function TeamMemberDialog({
       name: formData.name,
       email: formData.email || null,
       phone: formData.phone || null,
+      cpf: isMedico ? (formData.cpf || null) : null,
       role: selectedProfessionalType,
       specialties: isMedico ? formData.specialties : [],
       specialtyDurations: isMedico ? JSON.stringify(formData.specialtyDurations) : '{}',
