@@ -4090,19 +4090,20 @@ _Clínica Vissmed_`;
                                  {dayAppts.slice(0, 3).map((apt) => (
                                    <div 
                                      key={apt.id}
-                                     className={cn(
-                                       "text-[10px] px-1.5 py-0.5 truncate",
-                                       "bg-[#4a9f91] text-white",
-                                       apt.status === 'cancelled' && "bg-red-500",
-                                       apt.status === 'no-show' && "bg-orange-500",
-                                       apt.status === 'completed' && "bg-slate-400"
-                                     )}
+                                     className="text-[10px] px-1 py-0.5 truncate flex items-center gap-1 cursor-pointer hover:bg-slate-100"
                                      onClick={(e) => {
                                        e.stopPropagation();
                                        setWeekEditAppointment(apt);
                                      }}
                                    >
-                                     {apt.patientName}
+                                     <span className={cn(
+                                       "w-2 h-2 rounded-full shrink-0",
+                                       "bg-[#4a9f91]",
+                                       apt.status === 'cancelled' && "bg-red-500",
+                                       apt.status === 'no-show' && "bg-orange-500",
+                                       apt.status === 'completed' && "bg-slate-400"
+                                     )} />
+                                     <span className="truncate text-slate-700">{apt.patientName}</span>
                                    </div>
                                  ))}
                                  {dayAppts.length > 3 && (
