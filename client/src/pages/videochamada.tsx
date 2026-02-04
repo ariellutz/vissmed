@@ -17,9 +17,30 @@ const ICE_SERVERS: RTCConfiguration = {
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun2.l.google.com:19302" },
-    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "stun:stun3.l.google.com:19302" },
+    { urls: "stun:stun4.l.google.com:19302" },
+    { 
+      urls: "turn:a.relay.metered.ca:80",
+      username: "e8a4c0d6e0f7a2b1c3d4",
+      credential: "1bDc3E4f5G6h7I8j"
+    },
+    { 
+      urls: "turn:a.relay.metered.ca:80?transport=tcp",
+      username: "e8a4c0d6e0f7a2b1c3d4",
+      credential: "1bDc3E4f5G6h7I8j"
+    },
+    { 
+      urls: "turn:a.relay.metered.ca:443",
+      username: "e8a4c0d6e0f7a2b1c3d4",
+      credential: "1bDc3E4f5G6h7I8j"
+    },
+    { 
+      urls: "turns:a.relay.metered.ca:443",
+      username: "e8a4c0d6e0f7a2b1c3d4",
+      credential: "1bDc3E4f5G6h7I8j"
+    },
   ],
+  iceCandidatePoolSize: 10,
 };
 
 export default function VideochamadaPage() {
