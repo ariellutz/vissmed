@@ -161,6 +161,7 @@ interface AppointmentFormData {
   convenioId?: number;
   convenioName?: string;
   notes?: string;
+  attendanceType: 'presencial' | 'telemedicina';
 }
 
 function AppointmentCard({ 
@@ -787,23 +788,36 @@ function NewAppointmentDialog({
 
   const activeConvenios = convenios.filter(c => c.isActive);
   
-  // Get unique specialties from active team members (or just locked doctor's specialties)
+  // Filter team members by attendance type
+  const [selectedAttendanceType, setSelectedAttendanceType] = useState<'presencial' | 'telemedicina'>('presencial');
+  
+  const filteredTeamMembersByAttendance = React.useMemo(() => {
+    return activeTeamMembers.filter(m => {
+      if (selectedAttendanceType === 'presencial') {
+        return m.attendsInPerson !== false;
+      } else {
+        return m.attendsTelemedicine === true;
+      }
+    });
+  }, [activeTeamMembers, selectedAttendanceType]);
+  
+  // Get unique specialties from active team members filtered by attendance type
   const uniqueSpecialties = React.useMemo(() => {
     const specialties = new Set<string>();
     if (lockedDoctorName) {
-      const lockedDoctor = activeTeamMembers.find(m => m.name === lockedDoctorName);
+      const lockedDoctor = filteredTeamMembersByAttendance.find(m => m.name === lockedDoctorName);
       lockedDoctor?.specialties?.forEach(spec => {
         if (spec) specialties.add(spec);
       });
     } else {
-      activeTeamMembers.forEach(member => {
+      filteredTeamMembersByAttendance.forEach(member => {
         member.specialties?.forEach(spec => {
           if (spec) specialties.add(spec);
         });
       });
     }
     return Array.from(specialties).sort();
-  }, [activeTeamMembers, lockedDoctorName]);
+  }, [filteredTeamMembersByAttendance, lockedDoctorName]);
   
   const [doctorPickerOpen, setDoctorPickerOpen] = useState(false);
   const [candidateDoctors, setCandidateDoctors] = useState<TeamMember[]>([]);
@@ -868,6 +882,7 @@ function NewAppointmentDialog({
     paymentType: 'particular',
     paymentStatus: 'pending',
     notes: '',
+    attendanceType: 'presencial',
   });
 
   React.useEffect(() => {
@@ -1100,7 +1115,9 @@ function NewAppointmentDialog({
         paymentType: 'particular',
         paymentStatus: 'pending',
         notes: '',
+        attendanceType: 'presencial',
       });
+      setSelectedAttendanceType('presencial');
       setSelectedClient(null);
       setClientSearchQuery('');
       onSuccess();
@@ -1178,6 +1195,37 @@ function NewAppointmentDialog({
           </DialogHeader>
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+              <div className="space-y-2">
+                <Label>Tipo de Atendimento *</Label>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant={formData.attendanceType === 'presencial' ? 'default' : 'outline'}
+                    className={`flex-1 rounded-full ${formData.attendanceType === 'presencial' ? 'bg-[#4a9f91] hover:bg-[#5cc4b3]' : ''}`}
+                    onClick={() => {
+                      setSelectedAttendanceType('presencial');
+                      setFormData(prev => ({ ...prev, attendanceType: 'presencial', specialty: '', doctor: '' }));
+                      setCandidateDoctors([]);
+                    }}
+                    data-testid="btn-attendance-presencial"
+                  >
+                    Presencial
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={formData.attendanceType === 'telemedicina' ? 'default' : 'outline'}
+                    className={`flex-1 rounded-full ${formData.attendanceType === 'telemedicina' ? 'bg-[#4a9f91] hover:bg-[#5cc4b3]' : ''}`}
+                    onClick={() => {
+                      setSelectedAttendanceType('telemedicina');
+                      setFormData(prev => ({ ...prev, attendanceType: 'telemedicina', specialty: '', doctor: '' }));
+                      setCandidateDoctors([]);
+                    }}
+                    data-testid="btn-attendance-telemedicina"
+                  >
+                    Telemedicina
+                  </Button>
+                </div>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Especialidade *</Label>
@@ -1208,8 +1256,8 @@ function NewAppointmentDialog({
                         return;
                       }
                       
-                      // Find doctors that have this specialty
-                      const doctors = activeTeamMembers.filter(m => m.specialties?.includes(value));
+                      // Find doctors that have this specialty and match attendance type
+                      const doctors = filteredTeamMembersByAttendance.filter(m => m.specialties?.includes(value));
                       
                       if (doctors.length === 0) {
                         setFormData({ ...formData, specialty: value, doctor: '', duration: 30 });
