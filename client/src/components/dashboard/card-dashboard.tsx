@@ -157,11 +157,7 @@ function NavigationCard({ card, index, onClick, isLocked = false }: NavigationCa
       transition={{ delay: index * 0.05, duration: 0.3 }}
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
-      className={`aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative ${
-        isLocked 
-          ? "bg-[#3d8f82]/60 hover:bg-[#3d8f82]/70" 
-          : "hover:scale-105 hover:bg-[#5cc4b3] bg-[#3d8f82]"
-      }`}
+      className="aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative hover:scale-105 hover:bg-[#5cc4b3] bg-[#004c48]"
     >
       {isLocked && (
         <div className="absolute top-2 right-2">
