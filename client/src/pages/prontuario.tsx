@@ -2390,7 +2390,7 @@ function AttendanceTab({
     const isComparecimento = atestadoTipo === 'comparecimento';
     const titulo = isComparecimento ? "ATESTADO DE COMPARECIMENTO" : "ATESTADO MÉDICO";
     
-    doc.setFontSize(16);
+    doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
     doc.text(titulo, pageWidth / 2, y, { align: "center" });
     y += 20;
@@ -2452,20 +2452,23 @@ function AttendanceTab({
     doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
     y += 5;
     doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
     doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
     y += 7;
+    doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
     doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
     y += 5;
     
     const doctor = teamMembers.find(m => m.name === appointment.doctor);
     if (doctor?.crm) {
+      doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
       doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
     }
     y += 20;
     
-    doc.setFontSize(7);
+    doc.setFontSize(8);
     doc.setFont("helvetica", "italic");
     doc.text("Este atestado é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
     
@@ -2615,7 +2618,7 @@ function AttendanceTab({
         doc.text(clinicData.name || '', pageWidth / 2, y, { align: "center" });
         y += 5;
         
-        doc.setFontSize(8);
+        doc.setFontSize(9);
         doc.setFont("helvetica", "normal");
         const clinicAddress = [
           clinicData.address,
@@ -2731,17 +2734,18 @@ function AttendanceTab({
       doc.setDrawColor(0);
       doc.line(pageWidth / 2 - 45, y, pageWidth / 2 + 45, y);
       y += 5;
-      doc.setFontSize(8);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
       doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
       y += 6;
-      doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
       doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
       y += 5;
       
       // CRM
-      doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
       const crmText = doctor?.crm ? `CRM: ${doctor.crm}` : 'CRM: ___________';
       const ufText = doctor?.crmUf ? `/${doctor.crmUf}` : '';
       doc.text(`${crmText}${ufText}`, pageWidth / 2, y, { align: "center" });
@@ -2757,7 +2761,7 @@ function AttendanceTab({
       y += 10;
       
       // Nota legal
-      doc.setFontSize(7);
+      doc.setFontSize(8);
       doc.setFont("helvetica", "italic");
       doc.text("Este receituário é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
       y += 4;
@@ -2838,7 +2842,7 @@ function AttendanceTab({
       const margin = 20;
       let y = 40;
       
-      doc.setFontSize(16);
+      doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
       doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
       y += 20;
@@ -2904,18 +2908,20 @@ function AttendanceTab({
       doc.setFont("helvetica", "normal");
       doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
       y += 7;
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
       y += 5;
       
       const doctor = teamMembers.find(m => m.name === appointment.doctor);
       if (doctor?.crm) {
+        doc.setFontSize(9);
         doc.setFont("helvetica", "normal");
         doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
       }
       y += 20;
       
-      doc.setFontSize(7);
+      doc.setFontSize(8);
       doc.setFont("helvetica", "italic");
       doc.text("Esta solicitação é válida apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
       
@@ -5871,12 +5877,12 @@ export default function ProntuarioPage() {
     const margin = 20;
     let y = margin;
     
-    doc.setFontSize(11);
+    doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
     doc.text("PRONTUÁRIO MÉDICO", pageWidth / 2, y, { align: "center" });
     y += 5;
     
-    doc.setFontSize(7);
+    doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
     doc.text("Documento oficial conforme Resolução CFM nº 1.638/2002", pageWidth / 2, y, { align: "center" });
     y += 8;
@@ -5885,12 +5891,12 @@ export default function ProntuarioPage() {
     doc.line(margin, y, pageWidth - margin, y);
     y += 6;
     
-    doc.setFontSize(9);
+    doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
     doc.text("IDENTIFICAÇÃO DO PACIENTE", margin, y);
     y += 5;
     
-    doc.setFontSize(7);
+    doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.text(`Nome: ${selectedClient.fullName || '-'}`, margin, y);
     y += 4;
@@ -5911,12 +5917,12 @@ export default function ProntuarioPage() {
     doc.line(margin, y, pageWidth - margin, y);
     y += 6;
     
-    doc.setFontSize(9);
+    doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
     doc.text("DADOS DO ATENDIMENTO", margin, y);
     y += 5;
     
-    doc.setFontSize(7);
+    doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.text(`Data: ${format(parseISO(selectedAppointment.date), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
     doc.text(`Hora: ${selectedAppointment.time}`, pageWidth / 2, y);
@@ -5931,12 +5937,12 @@ export default function ProntuarioPage() {
       doc.line(margin, y, pageWidth - margin, y);
       y += 6;
       
-      doc.setFontSize(9);
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.text("SINAIS VITAIS", margin, y);
       y += 5;
       
-      doc.setFontSize(7);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
       const vitals = [
         `PA: ${attendanceFormData.bloodPressure || '-'} mmHg`,
@@ -5953,12 +5959,12 @@ export default function ProntuarioPage() {
       doc.line(margin, y, pageWidth - margin, y);
       y += 6;
       
-      doc.setFontSize(9);
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.text("ANAMNESE E EXAME CLÍNICO", margin, y);
       y += 5;
       
-      doc.setFontSize(7);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "bold");
       doc.text("Queixa Principal:", margin, y);
       y += 3;
@@ -5992,12 +5998,12 @@ export default function ProntuarioPage() {
       doc.line(margin, y, pageWidth - margin, y);
       y += 6;
       
-      doc.setFontSize(9);
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.text("DIAGNÓSTICO E CONDUTA", margin, y);
       y += 5;
       
-      doc.setFontSize(7);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "bold");
       doc.text("Hipótese Diagnóstica:", margin, y);
       y += 3;
@@ -6044,14 +6050,17 @@ export default function ProntuarioPage() {
     doc.setDrawColor(0);
     doc.line(margin + 20, y, pageWidth - margin - 20, y);
     y += 4;
-    doc.setFontSize(7);
+    doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
     y += 4;
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
     doc.text(`${selectedAppointment.doctor}`, pageWidth / 2, y, { align: "center" });
     y += 6;
     
-    doc.setFontSize(6);
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "italic");
     doc.text(`Documento gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
     
     return doc.output('datauristring').split(',')[1];
