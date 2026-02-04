@@ -952,15 +952,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const portalTarget = document.getElementById('video-call-root') || document.body;
 
   const stopPropagation = (e: React.MouseEvent | React.PointerEvent) => {
-    const target = e.target as HTMLElement;
-    const tagName = target.tagName.toLowerCase();
-    const isInteractive = ['input', 'textarea', 'select', 'button', 'a'].includes(tagName) ||
-      target.closest('input, textarea, select, button, a') !== null ||
-      target.getAttribute('contenteditable') === 'true';
-    
-    if (!isInteractive) {
-      e.stopPropagation();
-    }
+    e.stopPropagation();
   };
 
   const renderTabContent = () => {
