@@ -86,6 +86,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminCep, setAdminCep] = useState('');
   const [adminAddress, setAdminAddress] = useState('');
   const [adminAddressNumber, setAdminAddressNumber] = useState('');
+  const [adminCity, setAdminCity] = useState('');
+  const [adminState, setAdminState] = useState('');
+  const [adminPhone, setAdminPhone] = useState('');
+  const [adminCnpj, setAdminCnpj] = useState('');
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -228,7 +232,11 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           clinicName: adminClinicName.trim(),
           cep: adminCep.trim(),
           address: adminAddress.trim(),
-          addressNumber: adminAddressNumber.trim()
+          addressNumber: adminAddressNumber.trim(),
+          city: adminCity.trim(),
+          state: adminState.trim(),
+          phone: adminPhone.trim(),
+          cnpj: adminCnpj.trim()
         }),
       });
 
@@ -295,6 +303,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminCep(clinicSettings?.cep || '');
       setAdminAddress(clinicSettings?.address || '');
       setAdminAddressNumber(clinicSettings?.addressNumber || '');
+      setAdminCity(clinicSettings?.city || '');
+      setAdminState(clinicSettings?.state || '');
+      setAdminPhone(clinicSettings?.phone || '');
+      setAdminCnpj(clinicSettings?.cnpj || '');
       setAdminAvatar(user?.avatar || null);
       setAdminProfileModalOpen(true);
     } else {
@@ -317,14 +329,15 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
         return;
       }
 
-      // Formatar endereço completo
+      // Formatar endereço (rua e bairro)
       const addressParts = [
         data.logradouro,
         data.bairro,
-        `${data.localidade} - ${data.uf}`,
       ].filter(Boolean);
       
       setAdminAddress(addressParts.join(', '));
+      setAdminCity(data.localidade || '');
+      setAdminState(data.uf || '');
     } catch (error) {
       console.error('Erro ao buscar CEP:', error);
       toast.error('Erro ao buscar endereço pelo CEP');
@@ -804,6 +817,65 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                             className="rounded-full"
                                         />
                                     </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="clinicCity" className="text-sm font-medium text-slate-700">
+                                            Cidade
+                                        </Label>
+                                        <Input
+                                            id="clinicCity"
+                                            type="text"
+                                            value={adminCity}
+                                            onChange={(e) => setAdminCity(e.target.value)}
+                                            placeholder="Cidade"
+                                            className="rounded-full"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="clinicState" className="text-sm font-medium text-slate-700">
+                                            Estado
+                                        </Label>
+                                        <Input
+                                            id="clinicState"
+                                            type="text"
+                                            value={adminState}
+                                            onChange={(e) => setAdminState(e.target.value)}
+                                            placeholder="UF"
+                                            maxLength={2}
+                                            className="rounded-full"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="clinicPhone" className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                        <Phone className="h-4 w-4 text-slate-400" />
+                                        Telefone
+                                    </Label>
+                                    <Input
+                                        id="clinicPhone"
+                                        type="text"
+                                        value={adminPhone}
+                                        onChange={(e) => setAdminPhone(e.target.value)}
+                                        placeholder="(00) 00000-0000"
+                                        className="rounded-full"
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="clinicCnpj" className="text-sm font-medium text-slate-700">
+                                        CNPJ
+                                    </Label>
+                                    <Input
+                                        id="clinicCnpj"
+                                        type="text"
+                                        value={adminCnpj}
+                                        onChange={(e) => setAdminCnpj(e.target.value)}
+                                        placeholder="00.000.000/0000-00"
+                                        className="rounded-full"
+                                    />
                                 </div>
 
                                 <div className="space-y-2">

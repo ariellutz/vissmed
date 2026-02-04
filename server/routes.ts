@@ -330,7 +330,7 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name, username, clinicName, cep, address, addressNumber } = req.body;
+      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
       }
@@ -362,10 +362,10 @@ export async function registerRoutes(
         updateData.clinicName = clinicName.trim();
       }
       
-      // Always update the clinic in the clinics table (name, cep, address, addressNumber)
+      // Always update the clinic in the clinics table (name, cep, address, addressNumber, city, state, phone, cnpj)
       const user = await storage.getUser(userId);
       if (user?.clinicId) {
-        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string } = {};
+        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string } = {};
         if (clinicName !== undefined && clinicName.trim()) {
           clinicUpdate.name = clinicName.trim();
         }
@@ -377,6 +377,18 @@ export async function registerRoutes(
         }
         if (addressNumber !== undefined) {
           clinicUpdate.addressNumber = addressNumber.trim();
+        }
+        if (city !== undefined) {
+          clinicUpdate.city = city.trim();
+        }
+        if (state !== undefined) {
+          clinicUpdate.state = state.trim();
+        }
+        if (phone !== undefined) {
+          clinicUpdate.phone = phone.trim();
+        }
+        if (cnpj !== undefined) {
+          clinicUpdate.cnpj = cnpj.trim();
         }
         // Only update if there's something to update
         if (Object.keys(clinicUpdate).length > 0) {

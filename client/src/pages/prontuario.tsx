@@ -2730,7 +2730,7 @@ function AttendanceTab({
       // Data e Local
       const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
       const localClinica = clinicData?.city || '';
-      doc.text(`Local e Data: ${localClinica}${localClinica ? ', ' : ''}${currentDate}`, margin, y);
+      doc.text(`${localClinica}${localClinica ? ', ' : ''}${currentDate}`, margin, y);
       y += 25;
       
       // Assinatura do Médico
