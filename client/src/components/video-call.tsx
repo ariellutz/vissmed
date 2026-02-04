@@ -194,7 +194,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
   const formDataRef = useRef(formData);
-  const isInternalChangeRef = useRef(false);
 
   // Keep formDataRef updated with latest formData
   useEffect(() => {
@@ -202,12 +201,26 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   }, [formData]);
 
   // Sync formData when initialFormData changes from parent (prontuário)
+  // Only update if the parent has DIFFERENT values than what we currently have
   useEffect(() => {
-    if (!initialFormData || isInternalChangeRef.current) {
-      isInternalChangeRef.current = false;
-      return;
-    }
-    // Only update fields that have changed from the parent
+    if (!initialFormData) return;
+    
+    const current = formDataRef.current;
+    
+    // Check if any field from parent is different from current state
+    const needsUpdate = 
+      (initialFormData.mainComplaint !== undefined && initialFormData.mainComplaint !== current.mainComplaint) ||
+      (initialFormData.historyPresentIllness !== undefined && initialFormData.historyPresentIllness !== current.historyPresentIllness) ||
+      (initialFormData.physicalExamination !== undefined && initialFormData.physicalExamination !== current.physicalExamination) ||
+      (initialFormData.diagnosis !== undefined && initialFormData.diagnosis !== current.diagnosis) ||
+      (initialFormData.treatmentPlan !== undefined && initialFormData.treatmentPlan !== current.treatmentPlan) ||
+      (initialFormData.prescriptions !== undefined && initialFormData.prescriptions !== current.prescriptions) ||
+      (initialFormData.examRequests !== undefined && initialFormData.examRequests !== current.examRequests) ||
+      (initialFormData.returnDate !== undefined && initialFormData.returnDate !== current.returnDate) ||
+      (initialFormData.observations !== undefined && initialFormData.observations !== current.observations);
+    
+    if (!needsUpdate) return;
+    
     setFormData(prev => ({
       ...prev,
       mainComplaint: initialFormData.mainComplaint ?? prev.mainComplaint,
@@ -637,27 +650,21 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   }, [attendanceRecordId, toast]);
 
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
-    // Mark as internal change to prevent sync loop
-    isInternalChangeRef.current = true;
-    
     setFormData(prev => {
       const newData = { ...prev, [field]: value };
       
-      // Use setTimeout to ensure state update completes before notifying parent
-      setTimeout(() => {
-        // Sync with parent component
-        onFormDataChange?.({
-          mainComplaint: newData.mainComplaint,
-          historyPresentIllness: newData.historyPresentIllness,
-          physicalExamination: newData.physicalExamination,
-          diagnosis: newData.diagnosis,
-          treatmentPlan: newData.treatmentPlan,
-          prescriptions: newData.prescriptions,
-          examRequests: newData.examRequests,
-          returnDate: newData.returnDate,
-          observations: newData.observations,
-        });
-      }, 0);
+      // Sync with parent component immediately (synchronous)
+      onFormDataChange?.({
+        mainComplaint: newData.mainComplaint,
+        historyPresentIllness: newData.historyPresentIllness,
+        physicalExamination: newData.physicalExamination,
+        diagnosis: newData.diagnosis,
+        treatmentPlan: newData.treatmentPlan,
+        prescriptions: newData.prescriptions,
+        examRequests: newData.examRequests,
+        returnDate: newData.returnDate,
+        observations: newData.observations,
+      });
       
       return newData;
     });
