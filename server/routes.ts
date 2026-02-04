@@ -846,6 +846,7 @@ export async function registerRoutes(
   app.get("/api/availability", async (req, res) => {
     try {
       const { doctorId, date, duration } = req.query;
+      console.log('[availability] doctorId:', doctorId, 'date:', date, 'duration:', duration);
       if (!doctorId || !date) {
         return res.status(400).json({ error: "doctorId and date are required" });
       }
