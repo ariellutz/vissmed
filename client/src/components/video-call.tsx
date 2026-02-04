@@ -135,8 +135,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
-  const [atestadoHoraInicio, setAtestadoHoraInicio] = useState('');
-  const [atestadoHoraFim, setAtestadoHoraFim] = useState('');
+  const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
   const [formData, setFormData] = useState<MedicalFormData>({
     mainComplaint: '',
@@ -417,12 +416,9 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       
       let mainText: string;
       if (isComparecimento) {
-        const horaTexto = atestadoHoraInicio && atestadoHoraFim 
-          ? `das ${atestadoHoraInicio} às ${atestadoHoraFim}`
-          : atestadoHoraInicio 
-            ? `às ${atestadoHoraInicio}`
-            : '';
-        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate}${horaTexto ? ` ${horaTexto}` : ''}, para consulta médica.`;
+        const horaFim = format(new Date(), 'HH:mm');
+        const horaTexto = `das ${consultaHoraInicio} às ${horaFim}`;
+        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate} ${horaTexto}, para consulta médica.`;
       } else {
         mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} necessita de afastamento de suas atividades por ${days} dia${days > 1 ? 's' : ''}, a partir de ${currentDate}, por motivos de saúde.`;
       }
@@ -1198,28 +1194,13 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 </div>
               </>
             ) : (
-              <>
-                <div className="flex gap-3">
-                  <div className="flex-1">
-                    <Label className="text-slate-300 text-sm">Hora Entrada</Label>
-                    <Input
-                      type="time"
-                      value={atestadoHoraInicio}
-                      onChange={(e) => setAtestadoHoraInicio(e.target.value)}
-                      className="mt-1 bg-slate-700/50 border-slate-600 text-white"
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <Label className="text-slate-300 text-sm">Hora Saída</Label>
-                    <Input
-                      type="time"
-                      value={atestadoHoraFim}
-                      onChange={(e) => setAtestadoHoraFim(e.target.value)}
-                      className="mt-1 bg-slate-700/50 border-slate-600 text-white"
-                    />
-                  </div>
-                </div>
-              </>
+              <div className="p-3 bg-slate-700/30 rounded-lg border border-slate-600">
+                <p className="text-xs text-slate-400 mb-1">Horários (automáticos)</p>
+                <p className="text-sm text-white">
+                  Início: <span className="font-mono">{consultaHoraInicio}</span> • 
+                  Fim: <span className="font-mono text-slate-400">(ao gerar)</span>
+                </p>
+              </div>
             )}
             
             <div className="pt-2">

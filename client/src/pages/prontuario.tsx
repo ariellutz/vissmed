@@ -2369,8 +2369,7 @@ function AttendanceTab({
   const [atestadoCID, setAtestadoCID] = useState<string>('');
   const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
-  const [atestadoHoraInicio, setAtestadoHoraInicio] = useState<string>('');
-  const [atestadoHoraFim, setAtestadoHoraFim] = useState<string>('');
+  const [atestadoHoraInicio] = useState<string>(() => appointment?.time || format(new Date(), 'HH:mm'));
   
   // Tipo de Receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
   const [prescricaoTipo, setPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
@@ -2428,12 +2427,9 @@ function AttendanceTab({
     
     let mainText: string;
     if (isComparecimento) {
-      const horaTexto = atestadoHoraInicio && atestadoHoraFim 
-        ? `das ${atestadoHoraInicio} às ${atestadoHoraFim}`
-        : atestadoHoraInicio 
-          ? `às ${atestadoHoraInicio}`
-          : '';
-      mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${startDate}${horaTexto ? ` ${horaTexto}` : ''}, para consulta médica.`;
+      const horaFim = format(new Date(), 'HH:mm');
+      const horaTexto = `das ${atestadoHoraInicio} às ${horaFim}`;
+      mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${startDate} ${horaTexto}, para consulta médica.`;
     } else {
       mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} (${days === 1 ? 'um' : days <= 10 ? ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][days] : days}) dia${days > 1 ? 's' : ''}, a partir de ${startDate}, por motivos de saúde.`;
     }
@@ -4076,33 +4072,12 @@ function AttendanceTab({
                           data-testid="input-atestado-data-comparecimento"
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between min-h-[24px]">
-                            <Label className="text-xs">Hora Início</Label>
-                          </div>
-                          <Input
-                            type="time"
-                            value={atestadoHoraInicio}
-                            onChange={(e) => setAtestadoHoraInicio(e.target.value)}
-                            disabled={!isEditable}
-                            className="rounded-full h-9"
-                            data-testid="input-atestado-hora-inicio"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between min-h-[24px]">
-                            <Label className="text-xs">Hora Fim (opcional)</Label>
-                          </div>
-                          <Input
-                            type="time"
-                            value={atestadoHoraFim}
-                            onChange={(e) => setAtestadoHoraFim(e.target.value)}
-                            disabled={!isEditable}
-                            className="rounded-full h-9"
-                            data-testid="input-atestado-hora-fim"
-                          />
-                        </div>
+                      <div className="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                        <p className="text-xs text-slate-500 mb-1">Horários (automáticos)</p>
+                        <p className="text-sm text-slate-700">
+                          Início: <span className="font-mono font-medium">{atestadoHoraInicio}</span> • 
+                          Fim: <span className="font-mono text-slate-500">(ao gerar)</span>
+                        </p>
                       </div>
                     </>
                   )}
@@ -4118,7 +4093,7 @@ function AttendanceTab({
                     <p className="italic">
                       "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
                       compareceu a esta unidade de saúde no dia {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}
-                      {atestadoHoraInicio && atestadoHoraFim ? ` das ${atestadoHoraInicio} às ${atestadoHoraFim}` : atestadoHoraInicio ? ` às ${atestadoHoraInicio}` : ''}, para consulta médica."
+                      {` das ${atestadoHoraInicio} às [hora atual]`}, para consulta médica."
                     </p>
                   ) : (
                     <>
