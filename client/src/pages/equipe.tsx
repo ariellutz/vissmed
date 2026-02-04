@@ -110,6 +110,7 @@ interface TeamMemberFormData {
   specialties: string[];
   specialtyDurations: Record<string, number>;
   crm: string;
+  crmUf: string;
   consultationPrice: string;
   clinicPercentage: string;
   color: string;
@@ -134,6 +135,7 @@ const initialFormData: TeamMemberFormData = {
   specialties: [],
   specialtyDurations: {},
   crm: "",
+  crmUf: "",
   consultationPrice: "150.00",
   clinicPercentage: "30",
   color: "#4a9f91",
@@ -361,6 +363,7 @@ function TeamMemberDialog({
       specialties: m.specialties || [],
       specialtyDurations: durations,
       crm: m.crm || "",
+      crmUf: m.crmUf || "",
       consultationPrice: m.consultationPrice || "150.00",
       clinicPercentage: m.clinicPercentage || "30",
       color: m.color || "#4a9f91",
@@ -923,9 +926,24 @@ function TeamMemberDialog({
                         id="crm"
                         value={formData.crm}
                         onChange={(e) => setFormData(prev => ({ ...prev, crm: formatCRM(e.target.value) }))}
-                        placeholder="12345-SP"
+                        placeholder="12345"
                         className="h-11 rounded-full border-slate-200"
                         data-testid="input-crm"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="crmUf" className="text-slate-700 text-sm font-medium mb-1.5 block">
+                        UF
+                      </Label>
+                      <Input
+                        id="crmUf"
+                        value={formData.crmUf}
+                        onChange={(e) => setFormData(prev => ({ ...prev, crmUf: e.target.value.toUpperCase().slice(0, 2) }))}
+                        placeholder="SP"
+                        maxLength={2}
+                        className="h-11 rounded-full border-slate-200"
+                        data-testid="input-crm-uf"
                       />
                     </div>
                   </>
