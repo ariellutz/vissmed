@@ -19,7 +19,6 @@ import {
   FileText,
   Stethoscope,
   Pill,
-  CalendarClock,
   FileCheck,
   ChevronLeft,
   ChevronRight,
@@ -105,7 +104,6 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'anamnese', label: 'Anamnese', icon: <FileText className="w-4 h-4" /> },
   { id: 'diagnostico', label: 'Diagnóstico', icon: <Stethoscope className="w-4 h-4" /> },
   { id: 'prescricoes', label: 'Prescrições', icon: <Pill className="w-4 h-4" /> },
-  { id: 'retorno', label: 'Retorno', icon: <CalendarClock className="w-4 h-4" /> },
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
@@ -1181,29 +1179,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 onChange={(e) => handleFieldChange('examRequests', e.target.value)}
                 placeholder="Liste os exames solicitados..."
                 className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
-              />
-            </div>
-          </div>
-        );
-      case 'retorno':
-        return (
-          <div className="space-y-4">
-            <div>
-              <Label className="text-slate-300 text-sm">Data de Retorno</Label>
-              <Input
-                type="date"
-                value={formData.returnDate}
-                onChange={(e) => handleFieldChange('returnDate', e.target.value)}
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white"
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300 text-sm">Observações</Label>
-              <Textarea
-                value={formData.observations}
-                onChange={(e) => handleFieldChange('observations', e.target.value)}
-                placeholder="Observações adicionais sobre o retorno..."
-                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
               />
             </div>
           </div>
