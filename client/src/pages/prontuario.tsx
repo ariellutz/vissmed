@@ -354,7 +354,7 @@ function PatientDataTab({ client }: { client: Client | null }) {
       birthDate: client.birthDate ? client.birthDate.split('-').reverse().join('/') : '',
       gender: client.gender || '',
       address: client.address || '',
-      addressNumber: (client as any).addressNumber || '',
+      addressNumber: client.addressNumber || '',
       city: client.city || '',
       state: client.state || '',
       zipCode: client.zipCode || '',

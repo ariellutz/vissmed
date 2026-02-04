@@ -228,6 +228,7 @@ export const clients = pgTable("clients", {
   
   // Address
   address: text("address"),
+  addressNumber: text("address_number"),
   city: text("city"),
   state: text("state"),
   zipCode: text("zip_code"),
