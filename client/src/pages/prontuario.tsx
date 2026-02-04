@@ -2457,6 +2457,7 @@ function AttendanceTab({
       requiresEnderecoPatient: false,
       descricao: 'Medicamentos não controlados e tarja vermelha sem retenção',
       vias: 1,
+      retencao: false,
     },
     controle_especial: {
       titulo: 'RECEITA DE CONTROLE ESPECIAL',
@@ -2466,6 +2467,7 @@ function AttendanceTab({
       requiresEnderecoPatient: true,
       descricao: 'Medicamentos Lista C (antidepressivos, anticonvulsivantes)',
       vias: 2,
+      retencao: true,
     },
     receita_b: {
       titulo: 'RECEITA B',
@@ -4070,14 +4072,14 @@ function AttendanceTab({
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-800">Receita Simples</span>
-                    <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full">Branca Comum</span>
+                    <span className="text-xs text-slate-600">Branca Comum</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
                     Medicamentos não controlados e tarja vermelha sem retenção
                   </p>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[10px] px-2 py-0.5 bg-green-50 text-green-700 rounded-full">CPF médico não obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-green-50 text-green-700 rounded-full">Sem retenção</span>
+                    <span className="text-[10px] text-green-700">CPF médico não obrigatório</span>
+                    <span className="text-[10px] text-green-700">Sem retenção</span>
                   </div>
                 </div>
               </div>
@@ -4105,15 +4107,15 @@ function AttendanceTab({
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-800">Controle Especial</span>
-                    <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full">2 Vias</span>
+                    <span className="text-xs text-slate-600">2 Vias</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
                     Medicamentos Lista C (antidepressivos, anticonvulsivantes)
                   </p>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">CPF médico obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">Endereço obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full">1ª via retida</span>
+                    <span className="text-[10px] text-amber-700">CPF médico obrigatório</span>
+                    <span className="text-[10px] text-amber-700">Endereço obrigatório</span>
+                    <span className="text-[10px] text-blue-700">1ª via retida</span>
                   </div>
                 </div>
               </div>
@@ -4141,15 +4143,15 @@ function AttendanceTab({
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-800">Receita B</span>
-                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-medium">Azul - Psicotrópicos</span>
+                    <span className="text-xs text-blue-700 font-medium">Azul - Psicotrópicos</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
                     Medicamentos Lista B1/B2 (benzodiazepínicos, estimulantes)
                   </p>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">CPF médico obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">Endereço obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-red-50 text-red-700 rounded-full">Retenção obrigatória</span>
+                    <span className="text-[10px] text-amber-700">CPF médico obrigatório</span>
+                    <span className="text-[10px] text-amber-700">Endereço obrigatório</span>
+                    <span className="text-[10px] text-red-700">Retenção obrigatória</span>
                   </div>
                 </div>
               </div>
@@ -4177,16 +4179,16 @@ function AttendanceTab({
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-800">Receita A</span>
-                    <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-medium">Amarela - Entorpecentes</span>
+                    <span className="text-xs text-amber-700 font-medium">Amarela - Entorpecentes</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
                     Medicamentos Lista A1/A2/A3 (morfina, fentanil, metadona)
                   </p>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">CPF médico obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">Endereço obrigatório</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-red-50 text-red-700 rounded-full">Retenção obrigatória</span>
-                    <span className="text-[10px] px-2 py-0.5 bg-red-50 text-red-700 rounded-full">Fiscalização intensa</span>
+                    <span className="text-[10px] text-amber-700">CPF médico obrigatório</span>
+                    <span className="text-[10px] text-amber-700">Endereço obrigatório</span>
+                    <span className="text-[10px] text-red-700">Retenção obrigatória</span>
+                    <span className="text-[10px] text-red-700">Fiscalização intensa</span>
                   </div>
                 </div>
               </div>
