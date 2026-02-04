@@ -44,6 +44,7 @@ import {
   Timer,
   Search,
   Sparkles,
+  Check,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -3746,7 +3747,7 @@ function AttendanceTab({
                 <div className="flex items-center justify-between">
                   <Label className="text-xs">Prescrições</Label>
                   <Button
-                    onClick={generatePrescriptionPDF}
+                    onClick={() => setPrescricaoModalOpen(true)}
                     disabled={!isEditable || !client || !formData.prescriptions?.trim()}
                     variant="ghost"
                     size="sm"
@@ -3754,7 +3755,7 @@ function AttendanceTab({
                     data-testid="btn-download-prescription"
                   >
                     <Download className="h-3 w-3 mr-1" />
-                    Baixar PDF
+                    Gerar Receita
                   </Button>
                 </div>
                 <Textarea
@@ -4033,6 +4034,185 @@ function AttendanceTab({
           </div>
         )}
         </div>
+      
+      {/* Modal de Seleção de Tipo de Receita - Conforme Portaria SVS/MS nº 344/98 (ANVISA) */}
+      <Dialog open={prescricaoModalOpen} onOpenChange={setPrescricaoModalOpen}>
+        <DialogContent className="sm:max-w-[550px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#4a9f91]" />
+              Gerar Receituário
+            </DialogTitle>
+            <DialogDescription>
+              Selecione o tipo de receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-4">
+            {/* Receita Simples */}
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('simples')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'simples'
+                  ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                  : "border-slate-200 hover:border-slate-300 bg-white"
+              )}
+              data-testid="btn-receita-simples"
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'simples' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'simples' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Receita Simples</span>
+                    <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full">Branca Comum</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos não controlados e tarja vermelha sem retenção
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <span className="text-[10px] px-2 py-0.5 bg-green-50 text-green-700 rounded-full">CPF médico não obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-green-50 text-green-700 rounded-full">Sem retenção</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            {/* Receita de Controle Especial */}
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('controle_especial')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'controle_especial'
+                  ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                  : "border-slate-200 hover:border-slate-300 bg-white"
+              )}
+              data-testid="btn-receita-controle-especial"
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'controle_especial' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'controle_especial' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Controle Especial</span>
+                    <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full">2 Vias</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos Lista C (antidepressivos, anticonvulsivantes)
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">CPF médico obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">Endereço obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full">1ª via retida</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            {/* Receita B - Azul */}
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('receita_b')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'receita_b'
+                  ? "border-blue-600 bg-blue-50"
+                  : "border-slate-200 hover:border-blue-200 bg-white"
+              )}
+              data-testid="btn-receita-b"
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'receita_b' ? "border-blue-600 bg-blue-600" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'receita_b' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Receita B</span>
+                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-medium">Azul - Psicotrópicos</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos Lista B1/B2 (benzodiazepínicos, estimulantes)
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">CPF médico obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">Endereço obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-red-50 text-red-700 rounded-full">Retenção obrigatória</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            {/* Receita A - Amarela */}
+            <button
+              type="button"
+              onClick={() => setPrescricaoTipo('receita_a')}
+              className={cn(
+                "w-full p-4 text-left rounded-xl border-2 transition-all",
+                prescricaoTipo === 'receita_a'
+                  ? "border-amber-500 bg-amber-50"
+                  : "border-slate-200 hover:border-amber-200 bg-white"
+              )}
+              data-testid="btn-receita-a"
+            >
+              <div className="flex items-start gap-3">
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                  prescricaoTipo === 'receita_a' ? "border-amber-500 bg-amber-500" : "border-slate-300"
+                )}>
+                  {prescricaoTipo === 'receita_a' && <Check className="h-3 w-3 text-white" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-800">Receita A</span>
+                    <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-medium">Amarela - Entorpecentes</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Medicamentos Lista A1/A2/A3 (morfina, fentanil, metadona)
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">CPF médico obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full">Endereço obrigatório</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-red-50 text-red-700 rounded-full">Retenção obrigatória</span>
+                    <span className="text-[10px] px-2 py-0.5 bg-red-50 text-red-700 rounded-full">Fiscalização intensa</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
+          
+          <DialogFooter className="flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={() => setPrescricaoModalOpen(false)}
+              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={generatePrescriptionPDF}
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+              data-testid="btn-confirm-prescription-type"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Gerar Receita PDF
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={returnModalOpen} onOpenChange={setReturnModalOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
