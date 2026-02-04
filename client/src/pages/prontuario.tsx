@@ -7358,7 +7358,7 @@ export default function ProntuarioPage() {
             <div className="flex-1 min-h-0 bg-slate-900">
               {videoCallActive && selectedAppointment && (
                 <iframe
-                  src={`https://meet.jit.si/vissmed-${selectedAppointment.id}#config.prejoinPageEnabled=false`}
+                  src={`https://meet.jit.si/${selectedAppointment.telemedicineRoomId}#config.prejoinPageEnabled=false`}
                   className="w-full h-full border-0"
                   allow="camera; microphone; fullscreen; display-capture; autoplay"
                   data-testid="iframe-jitsi-videocall"
