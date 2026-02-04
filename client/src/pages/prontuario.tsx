@@ -479,7 +479,9 @@ function PatientDataTab({ client }: { client: Client | null }) {
                 Endereço
               </h4>
               <div className="space-y-1 text-sm text-slate-600">
-                {client.address && <p>{client.address}</p>}
+                {(client.address || client.addressNumber) && (
+                  <p>{[client.address, client.addressNumber ? `Nº ${client.addressNumber}` : null].filter(Boolean).join(', ')}</p>
+                )}
                 {(client.city || client.state) && (
                   <p>{[client.city, client.state].filter(Boolean).join(' - ')}</p>
                 )}
