@@ -506,3 +506,23 @@ export const insertMedicationSchema = createInsertSchema(medications).omit({
 
 export type InsertMedication = z.infer<typeof insertMedicationSchema>;
 export type Medication = typeof medications.$inferSelect;
+
+// Payment Method Fees - card and PIX processing fees configuration
+export const paymentMethodFees = pgTable("payment_method_fees", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  creditFeePercentage: decimal("credit_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
+  debitFeePercentage: decimal("debit_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
+  pixFeePercentage: decimal("pix_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertPaymentMethodFeesSchema = createInsertSchema(paymentMethodFees).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPaymentMethodFees = z.infer<typeof insertPaymentMethodFeesSchema>;
+export type PaymentMethodFees = typeof paymentMethodFees.$inferSelect;

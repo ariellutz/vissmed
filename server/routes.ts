@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
 import multer from "multer";
@@ -1824,6 +1824,31 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error fetching revenue by appointment type:", error);
       res.status(500).json({ error: "Erro ao buscar receita por tipo de consulta" });
+    }
+  });
+
+  // GET /api/finance/payment-fees - Get payment method fees for clinic
+  app.get("/api/finance/payment-fees", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const fees = await storage.getPaymentMethodFees(clinicId);
+      res.json(fees);
+    } catch (error) {
+      console.error("Error fetching payment method fees:", error);
+      res.status(500).json({ error: "Erro ao buscar taxas de pagamento" });
+    }
+  });
+
+  // POST /api/finance/payment-fees - Create/update payment method fees
+  app.post("/api/finance/payment-fees", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertPaymentMethodFeesSchema.parse(req.body);
+      const fees = await storage.upsertPaymentMethodFees(clinicId, validatedData);
+      res.json(fees);
+    } catch (error) {
+      console.error("Error updating payment method fees:", error);
+      res.status(500).json({ error: "Erro ao atualizar taxas de pagamento" });
     }
   });
 

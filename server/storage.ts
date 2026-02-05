@@ -33,6 +33,8 @@ import {
   type InsertMedication,
   type Clinic,
   type InsertClinic,
+  type PaymentMethodFees,
+  type InsertPaymentMethodFees,
   users,
   appointments,
   teamMembers,
@@ -48,7 +50,8 @@ import {
   doctorBreaks,
   recordingCredits,
   medications,
-  clinics
+  clinics,
+  paymentMethodFees
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -264,6 +267,10 @@ export interface IStorage {
   updateClinic(id: string, data: Partial<InsertClinic>): Promise<Clinic | undefined>;
   deleteClinic(id: string): Promise<boolean>;
   getClinicAdmins(clinicId: string): Promise<User[]>;
+
+  // Payment Method Fees methods
+  getPaymentMethodFees(clinicId: string | undefined): Promise<PaymentMethodFees | null>;
+  upsertPaymentMethodFees(clinicId: string | undefined, data: InsertPaymentMethodFees): Promise<PaymentMethodFees>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1735,6 +1742,31 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(users)
       .where(and(eq(users.clinicId, clinicId), eq(users.role, 'admin')));
+  }
+
+  // Payment Method Fees methods
+  async getPaymentMethodFees(clinicId: string | undefined): Promise<PaymentMethodFees | null> {
+    const conditions = clinicId ? eq(paymentMethodFees.clinicId, clinicId) : sql`${paymentMethodFees.clinicId} IS NULL`;
+    const result = await db.select().from(paymentMethodFees).where(conditions);
+    return result[0] || null;
+  }
+
+  async upsertPaymentMethodFees(clinicId: string | undefined, data: InsertPaymentMethodFees): Promise<PaymentMethodFees> {
+    const existing = await this.getPaymentMethodFees(clinicId);
+    if (existing) {
+      const result = await db
+        .update(paymentMethodFees)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(paymentMethodFees.id, existing.id))
+        .returning();
+      return result[0];
+    } else {
+      const result = await db
+        .insert(paymentMethodFees)
+        .values({ ...data, clinicId: clinicId || null })
+        .returning();
+      return result[0];
+    }
   }
 }
 
