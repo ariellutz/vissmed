@@ -55,6 +55,8 @@ interface DoctorRevenue {
   doctorName: string;
   profileImage: string | null;
   totalRevenue: number;
+  totalFees: number;
+  netRevenue: number;
   appointmentCount: number;
   clinicPercentage: number;
   doctorPayout: number;
@@ -279,10 +281,11 @@ export default function FinanceiroPage() {
     return paymentMethodRevenue.reduce((acc, p) => acc + p.revenue, 0) || 1;
   }, [paymentMethodRevenue]);
 
-  const { totalDoctorPayout, totalClinicShare } = useMemo(() => {
+  const { totalDoctorPayout, totalClinicShare, totalFees } = useMemo(() => {
     const totalPayout = doctorRevenue.reduce((acc, d) => acc + d.doctorPayout, 0);
     const totalShare = doctorRevenue.reduce((acc, d) => acc + d.clinicShare, 0);
-    return { totalDoctorPayout: totalPayout, totalClinicShare: totalShare };
+    const fees = doctorRevenue.reduce((acc, d) => acc + (d.totalFees || 0), 0);
+    return { totalDoctorPayout: totalPayout, totalClinicShare: totalShare, totalFees: fees };
   }, [doctorRevenue]);
 
   const paymentMethodColors: Record<string, string> = {
@@ -722,6 +725,21 @@ export default function FinanceiroPage() {
                 </span>
               )}
             </div>
+            {totalFees > 0 && (
+              <>
+                <span className="text-slate-400 text-xl">|</span>
+                <div data-testid="card-taxas-cartao">
+                  <span className="text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
+                  {loadingDoctors ? (
+                    <Skeleton className="h-7 w-28" />
+                  ) : (
+                    <span className="text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
+                      -{formatCurrency(totalFees)}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Taxas de desempenho */}
@@ -804,9 +822,18 @@ export default function FinanceiroPage() {
                         <span className="text-xs text-slate-600 block">Receita Bruta</span>
                         <span className="font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
                       </div>
+                      {(doctor.totalFees || 0) > 0 && (
+                        <div>
+                          <span className="text-xs text-slate-600 block">Taxas</span>
+                          <span className="font-medium text-red-600">-{formatCurrency(doctor.totalFees)}</span>
+                        </div>
+                      )}
                       <div>
                         <span className="text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
                         <span className="font-medium text-slate-800">{formatCurrency(doctor.doctorPayout)}</span>
+                        {(doctor.totalFees || 0) > 0 && (
+                          <span className="text-[10px] text-slate-500 block">sobre valor líquido</span>
+                        )}
                       </div>
                       <div>
                         <span className="text-xs text-slate-600 block">Clínica</span>
