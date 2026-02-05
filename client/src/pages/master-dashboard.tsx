@@ -934,8 +934,6 @@ export default function MasterDashboard() {
                         </SelectContent>
                       </Select>
                     </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="monthlyPrice">Valor Mensal (R$)</Label>
                       <Input
@@ -1232,8 +1230,6 @@ export default function MasterDashboard() {
                           </SelectContent>
                         </Select>
                       </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
                         <Label htmlFor="edit-monthlyPrice">Valor Mensal (R$)</Label>
                         <Input
