@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import AdminLayout from "@/components/layout/admin-layout";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,12 @@ import {
   XCircle, 
   AlertCircle,
   Download,
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  Settings
 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import jsPDF from "jspdf";
 import { cn } from "@/lib/utils";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
@@ -121,6 +125,13 @@ export default function FinanceiroPage() {
   const [customEndDate, setCustomEndDate] = useState<Date | undefined>(undefined);
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [endDateOpen, setEndDateOpen] = useState(false);
+  const [feesModalOpen, setFeesModalOpen] = useState(false);
+  const [feesForm, setFeesForm] = useState({
+    creditFeePercentage: "0",
+    debitFeePercentage: "0",
+    pixFeePercentage: "0"
+  });
+  const [savingFees, setSavingFees] = useState(false);
 
   const { startDate, endDate } = useMemo(() => {
     const now = new Date();
@@ -236,6 +247,25 @@ export default function FinanceiroPage() {
       return res.json();
     },
   });
+
+  const { data: paymentFees, isLoading: loadingFees, refetch: refetchFees } = useQuery({
+    queryKey: ["/api/finance/payment-fees"],
+    queryFn: async () => {
+      const res = await fetch("/api/finance/payment-fees", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    }
+  });
+
+  useEffect(() => {
+    if (paymentFees) {
+      setFeesForm({
+        creditFeePercentage: String(paymentFees.creditFeePercentage || 0),
+        debitFeePercentage: String(paymentFees.debitFeePercentage || 0),
+        pixFeePercentage: String(paymentFees.pixFeePercentage || 0)
+      });
+    }
+  }, [paymentFees]);
 
   const sortedDoctorRevenue = useMemo(() => {
     return [...doctorRevenue].sort((a, b) => b.totalRevenue - a.totalRevenue);
@@ -482,6 +512,30 @@ export default function FinanceiroPage() {
     doc.save(`relatorio-financeiro-${format(startDate, "yyyy-MM-dd")}-${format(endDate, "yyyy-MM-dd")}.pdf`);
   };
 
+  const handleSaveFees = async () => {
+    setSavingFees(true);
+    try {
+      const res = await fetch("/api/finance/payment-fees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          creditFeePercentage: parseFloat(feesForm.creditFeePercentage) || 0,
+          debitFeePercentage: parseFloat(feesForm.debitFeePercentage) || 0,
+          pixFeePercentage: parseFloat(feesForm.pixFeePercentage) || 0
+        })
+      });
+      if (res.ok) {
+        refetchFees();
+        setFeesModalOpen(false);
+      }
+    } catch (error) {
+      console.error("Error saving fees:", error);
+    } finally {
+      setSavingFees(false);
+    }
+  };
+
   return (
     <AdminLayout>
       <ScrollArea className="h-[calc(100vh-5rem)]">
@@ -543,6 +597,16 @@ export default function FinanceiroPage() {
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Exportar PDF
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full px-4 border-slate-300"
+                  onClick={() => setFeesModalOpen(true)}
+                  data-testid="button-config-fees"
+                >
+                  <Settings className="h-4 w-4 mr-2" />
+                  Taxas
                 </Button>
               </div>
             </div>
@@ -915,6 +979,73 @@ export default function FinanceiroPage() {
           </div>
         </div>
       </ScrollArea>
+
+      <Dialog open={feesModalOpen} onOpenChange={setFeesModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Configurar Taxas de Cartão</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="creditFee">Crédito (%)</Label>
+              <Input
+                id="creditFee"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={feesForm.creditFeePercentage}
+                onChange={(e) => setFeesForm(prev => ({ ...prev, creditFeePercentage: e.target.value }))}
+                data-testid="input-credit-fee"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="debitFee">Débito (%)</Label>
+              <Input
+                id="debitFee"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={feesForm.debitFeePercentage}
+                onChange={(e) => setFeesForm(prev => ({ ...prev, debitFeePercentage: e.target.value }))}
+                data-testid="input-debit-fee"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pixFee">PIX (%)</Label>
+              <Input
+                id="pixFee"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={feesForm.pixFeePercentage}
+                onChange={(e) => setFeesForm(prev => ({ ...prev, pixFeePercentage: e.target.value }))}
+                data-testid="input-pix-fee"
+              />
+            </div>
+          </div>
+          <DialogFooter className="flex gap-2">
+            <Button
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={() => setFeesModalOpen(false)}
+              data-testid="button-cancel-fees"
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
+              onClick={handleSaveFees}
+              disabled={savingFees}
+              data-testid="button-save-fees"
+            >
+              {savingFees ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
