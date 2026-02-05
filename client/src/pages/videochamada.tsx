@@ -411,11 +411,10 @@ export default function VideochamadaPage() {
             "w-2 h-2 rounded-full animate-pulse",
             isConnected ? "bg-green-500" : "bg-yellow-500"
           )} />
-          <span className="text-white text-sm">{connectionStatus}</span>
+          <span className="text-white text-[12px]">{connectionStatus}</span>
         </div>
         <img src={vissmedLogoWhite} alt="Vissmed Pocket" className="h-6" />
       </div>
-
       {/* Videos side by side - Flexible area */}
       <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-1 p-1 overflow-hidden">
         {/* Remote video (doctor/other participant) */}
@@ -469,7 +468,6 @@ export default function VideochamadaPage() {
           </div>
         </div>
       </div>
-
       <div className="shrink-0 px-6 py-4 flex items-center justify-center gap-4" style={{ backgroundColor: '#1d293d' }}>
         <button
           type="button"
