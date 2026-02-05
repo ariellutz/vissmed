@@ -818,7 +818,7 @@ export default function FinanceiroPage() {
                         <span className="text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-8 text-right">
+                    <div className="flex items-center gap-6 text-right">
                       <div>
                         <span className="text-xs text-slate-600 block">Receita Bruta</span>
                         <span className="font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
@@ -830,14 +830,15 @@ export default function FinanceiroPage() {
                         </div>
                       )}
                       <div>
-                        <span className="text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
-                        <span className="font-medium text-slate-800">{formatCurrency(doctor.doctorPayout)}</span>
-                        {(doctor.totalFees || 0) > 0 && (
-                          <span className="text-[10px] text-slate-500 block">sobre valor líquido</span>
-                        )}
+                        <span className="text-xs text-slate-600 block">Valor Líquido</span>
+                        <span className="font-semibold text-slate-900">{formatCurrency(doctor.netRevenue)}</span>
                       </div>
                       <div>
-                        <span className="text-xs text-slate-600 block">Clínica</span>
+                        <span className="text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
+                        <span className="font-medium text-slate-800">{formatCurrency(doctor.doctorPayout)}</span>
+                      </div>
+                      <div>
+                        <span className="text-xs text-slate-600 block">Clínica ({formatPercent(doctor.clinicPercentage)})</span>
                         <span className="font-bold text-[#4a9f91]">{formatCurrency(doctor.clinicShare)}</span>
                       </div>
                     </div>
