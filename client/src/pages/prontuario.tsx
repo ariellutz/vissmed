@@ -6973,14 +6973,14 @@ export default function ProntuarioPage() {
                           animate={!patientOnline ? {
                             boxShadow: [
                               "0 0 0 0 rgba(74, 159, 145, 0)",
-                              "0 0 0 4px rgba(74, 159, 145, 0.4)",
+                              "0 0 0 2px rgba(74, 159, 145, 0.3)",
                               "0 0 0 0 rgba(74, 159, 145, 0)"
                             ]
                           } : {}}
                           transition={{
-                            duration: 1.5,
+                            duration: 2.5,
                             repeat: Infinity,
-                            ease: "easeInOut"
+                            ease: "linear"
                           }}
                           style={{ borderRadius: "9999px" }}
                         >
