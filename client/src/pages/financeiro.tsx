@@ -381,6 +381,102 @@ export default function FinanceiroPage() {
         doc.text(formatCurrency(convenio.averageTicket), 140, y);
         y += 5;
       });
+      y += 10;
+    }
+
+    // Formas de Pagamento
+    if (paymentMethodRevenue.length > 0) {
+      if (y > 250) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFontSize(14);
+      doc.setTextColor(0);
+      doc.text("Formas de Pagamento", 14, y);
+      y += 8;
+
+      doc.setFontSize(9);
+      doc.setTextColor(100);
+      doc.text("Forma", 14, y);
+      doc.text("Qtd.", 80, y);
+      doc.text("Receita", 100, y);
+      doc.text("Percentual", 140, y);
+      y += 6;
+
+      doc.setTextColor(60);
+      paymentMethodRevenue.forEach((payment) => {
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+        const percentage = (payment.revenue / totalPaymentMethodRevenue) * 100;
+        doc.text(payment.label, 14, y);
+        doc.text(String(payment.count), 80, y);
+        doc.text(formatCurrency(payment.revenue), 100, y);
+        doc.text(formatPercent(percentage), 140, y);
+        y += 5;
+      });
+      y += 10;
+    }
+
+    // Controle de Caixa
+    if (cashDrawerSummary) {
+      if (y > 250) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFontSize(14);
+      doc.setTextColor(0);
+      doc.text("Controle de Caixa", 14, y);
+      y += 8;
+
+      doc.setFontSize(10);
+      doc.setTextColor(60);
+      const cashData = [
+        ["Total Recebido em Dinheiro", formatCurrency(cashDrawerSummary.totalCash)],
+        ["Pagamentos em Dinheiro", String(cashDrawerSummary.cashCount)],
+        ["Ticket Médio em Dinheiro", formatCurrency(cashDrawerSummary.cashCount > 0 ? cashDrawerSummary.totalCash / cashDrawerSummary.cashCount : 0)],
+      ];
+      cashData.forEach(([label, value]) => {
+        doc.text(label, 14, y);
+        doc.text(value, 100, y);
+        y += 6;
+      });
+      y += 10;
+    }
+
+    // Tipo de Atendimento
+    if (appointmentTypeRevenue.length > 0) {
+      if (y > 250) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFontSize(14);
+      doc.setTextColor(0);
+      doc.text("Tipo de Atendimento", 14, y);
+      y += 8;
+
+      doc.setFontSize(9);
+      doc.setTextColor(100);
+      doc.text("Tipo", 14, y);
+      doc.text("Qtd.", 80, y);
+      doc.text("Receita", 100, y);
+      y += 6;
+
+      doc.setTextColor(60);
+      appointmentTypeRevenue.forEach((type) => {
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(type.label, 14, y);
+        doc.text(String(type.count), 80, y);
+        doc.text(formatCurrency(type.revenue), 100, y);
+        y += 5;
+      });
     }
 
     doc.save(`relatorio-financeiro-${format(startDate, "yyyy-MM-dd")}-${format(endDate, "yyyy-MM-dd")}.pdf`);
