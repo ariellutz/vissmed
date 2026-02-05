@@ -96,12 +96,14 @@ export default function MasterDashboard() {
     status: "active" as "active" | "suspended" | "cancelled",
     moduleWaitlist: true,
     moduleAiTranscription: true,
-    monthlyCredits: 150,
+    monthlyCredits: 250,
+    currentCredits: 250,
+    creditsResetDay: 1,
     monthlyPrice: "59.90",
   });
 
   const planDefaults = {
-    basic: { credits: 150, price: "59.90" },
+    basic: { credits: 250, price: "59.90" },
     premium: { credits: 350, price: "89.90" },
     enterprise: { credits: 800, price: "150.00" },
   };
@@ -144,7 +146,8 @@ export default function MasterDashboard() {
     plan: "basic" as "basic" | "premium" | "enterprise",
     moduleWaitlist: true,
     moduleAiTranscription: true,
-    monthlyCredits: 150,
+    monthlyCredits: 250,
+    creditsResetDay: 1,
     monthlyPrice: "59.90",
     adminName: "",
     adminUsername: "",
@@ -204,6 +207,7 @@ export default function MasterDashboard() {
           moduleWaitlist: formData.moduleWaitlist,
           moduleAiTranscription: formData.moduleAiTranscription,
           monthlyCredits: formData.monthlyCredits,
+          creditsResetDay: formData.creditsResetDay,
           monthlyPrice: formData.monthlyPrice,
         },
         admin: {
@@ -232,7 +236,8 @@ export default function MasterDashboard() {
           plan: "basic",
           moduleWaitlist: true,
           moduleAiTranscription: true,
-          monthlyCredits: 150,
+          monthlyCredits: 250,
+          creditsResetDay: 1,
           monthlyPrice: "59.90",
           adminName: "",
           adminUsername: "",
@@ -272,7 +277,9 @@ export default function MasterDashboard() {
           status: data.status || "active",
           moduleWaitlist: data.moduleWaitlist ?? true,
           moduleAiTranscription: data.moduleAiTranscription ?? true,
-          monthlyCredits: data.monthlyCredits || 150,
+          monthlyCredits: data.monthlyCredits || 250,
+          currentCredits: data.currentCredits ?? data.monthlyCredits ?? 250,
+          creditsResetDay: data.creditsResetDay || 1,
           monthlyPrice: data.monthlyPrice || "59.90",
         });
         if (data.admins && data.admins.length > 0) {
@@ -309,6 +316,8 @@ export default function MasterDashboard() {
           moduleWaitlist: editFormData.moduleWaitlist,
           moduleAiTranscription: editFormData.moduleAiTranscription,
           monthlyCredits: editFormData.monthlyCredits,
+          currentCredits: editFormData.currentCredits,
+          creditsResetDay: editFormData.creditsResetDay,
           monthlyPrice: editFormData.monthlyPrice,
         }),
       });
@@ -814,6 +823,26 @@ export default function MasterDashboard() {
                       />
                     </div>
                     <div className="space-y-2">
+                      <Label htmlFor="creditsResetDay">Dia de Renovação</Label>
+                      <Select
+                        value={String(formData.creditsResetDay)}
+                        onValueChange={(value) => setFormData({ ...formData, creditsResetDay: parseInt(value) })}
+                      >
+                        <SelectTrigger id="creditsResetDay" data-testid="select-credits-reset-day">
+                          <SelectValue placeholder="Selecionar dia" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                            <SelectItem key={day} value={String(day)}>
+                              Dia {day}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-4">
+                    <div className="space-y-2">
                       <Label htmlFor="monthlyPrice">Valor Mensal (R$)</Label>
                       <Input
                         id="monthlyPrice"
@@ -1056,6 +1085,36 @@ export default function MasterDashboard() {
                           onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })}
                           data-testid="input-edit-monthly-credits"
                         />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-currentCredits">Créditos Atuais</Label>
+                        <Input
+                          id="edit-currentCredits"
+                          type="number"
+                          value={editFormData.currentCredits}
+                          onChange={(e) => setEditFormData({ ...editFormData, currentCredits: parseInt(e.target.value) || 0 })}
+                          data-testid="input-edit-current-credits"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-creditsResetDay">Dia de Renovação</Label>
+                        <Select
+                          value={String(editFormData.creditsResetDay)}
+                          onValueChange={(value) => setEditFormData({ ...editFormData, creditsResetDay: parseInt(value) })}
+                        >
+                          <SelectTrigger id="edit-creditsResetDay" data-testid="select-edit-credits-reset-day">
+                            <SelectValue placeholder="Selecionar dia" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                              <SelectItem key={day} value={String(day)}>
+                                Dia {day}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="edit-monthlyPrice">Valor Mensal (R$)</Label>
