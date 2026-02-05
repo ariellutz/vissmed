@@ -404,29 +404,21 @@ function AppointmentCard({
               </div>
             </div>
 
-            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' && "opacity-60")}>
-              <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' && "text-slate-400")}>
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
                 <CalendarIcon className="h-4 w-4" />
                 Status do Agendamento
               </Label>
-              {editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' ? (
-                <Input
-                  value={STATUS_CONFIG[editData.status]?.label || ''}
-                  readOnly
-                  className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
-                />
-              ) : (
-                <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
-                  <SelectTrigger className="rounded-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                      <SelectItem key={key} value={key}>{config.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <Select value={editData.status} onValueChange={(value: AppointmentStatus) => setEditData({ ...editData, status: value })}>
+                <SelectTrigger className="rounded-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                    <SelectItem key={key} value={key}>{config.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
@@ -647,16 +639,10 @@ function AppointmentCard({
               />
             </div>
           </div>
-          {editData.paymentStatus === 'paid' && editData.paymentType !== 'courtesy' ? (
-            <DialogFooter className="px-6 py-4 border-t shrink-0">
-              <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Fechar</Button>
-            </DialogFooter>
-          ) : (
-            <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
-              <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
-              <Button onClick={handleSaveEdit} className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full">Salvar</Button>
-            </DialogFooter>
-          )}
+          <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+            <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-full w-full">Cancelar</Button>
+            <Button onClick={handleSaveEdit} className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full">Salvar</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
