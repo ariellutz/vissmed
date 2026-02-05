@@ -1806,11 +1806,13 @@ export class DatabaseStorage implements IStorage {
     let totalCount = 0;
     for (const record of recordsWithDuration) {
       if (record.duration && record.duration > 0) {
-        totalDuration += record.duration;
+        // Duration is stored in seconds, convert to minutes
+        const durationMinutes = record.duration / 60;
+        totalDuration += durationMinutes;
         totalCount += 1;
         const current = doctorDurations.get(record.doctor) || { total: 0, count: 0 };
         doctorDurations.set(record.doctor, {
-          total: current.total + record.duration,
+          total: current.total + durationMinutes,
           count: current.count + 1
         });
       }
