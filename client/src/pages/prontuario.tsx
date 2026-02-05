@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { io, Socket } from "socket.io-client";
 import AdminLayout from "@/components/layout/admin-layout";
 import vissmedPocketLogo from "@/assets/vissmed-pocket-logo.png";
 import VideoCall from "@/components/video-call";
@@ -5307,6 +5308,8 @@ export default function ProntuarioPage() {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
   const [videoCallActive, setVideoCallActive] = useState(false);
+  const [patientOnline, setPatientOnline] = useState(false);
+  const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);
   const [videoPrescricaoModalOpen, setVideoPrescricaoModalOpen] = useState(false);
   const [videoPrescricaoTipo, setVideoPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
@@ -5536,6 +5539,50 @@ export default function ProntuarioPage() {
       setLastSavedFormData(loadedFormData);
     }
   }, [existingRecord, dialogOpen, videoCallActive]);
+
+  // Socket connection for patient online status
+  useEffect(() => {
+    if (!selectedAppointment?.id || selectedAppointment?.attendanceType !== 'telemedicina') {
+      setPatientOnline(false);
+      return;
+    }
+
+    const roomId = (selectedAppointment as any).telemedicineRoomId || `room_${selectedAppointment.id}`;
+    
+    // Connect to socket
+    if (!socketRef.current) {
+      socketRef.current = io({
+        transports: ['websocket', 'polling'],
+      });
+    }
+
+    const socket = socketRef.current;
+
+    const handlePatientOnline = ({ roomId: eventRoomId, online }: { roomId: string; online: boolean }) => {
+      if (eventRoomId === roomId) {
+        setPatientOnline(online);
+      }
+    };
+
+    socket.on("patient-online", handlePatientOnline);
+    
+    // Check current status
+    socket.emit("check-patient-online", roomId);
+
+    return () => {
+      socket.off("patient-online", handlePatientOnline);
+    };
+  }, [selectedAppointment?.id, selectedAppointment?.attendanceType]);
+
+  // Cleanup socket on unmount
+  useEffect(() => {
+    return () => {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
+    };
+  }, []);
 
   const updateAppointmentMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<Appointment> }) => {
@@ -6920,11 +6967,27 @@ export default function ProntuarioPage() {
                       {selectedAppointment?.attendanceType === 'telemedicina' && !videoCallActive && (
                         <Button
                           onClick={() => setVideoCallActive(true)}
-                          className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                          disabled={!patientOnline}
+                          className={cn(
+                            "flex-1 rounded-full",
+                            patientOnline 
+                              ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
+                              : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                          )}
                           data-testid="btn-start-videocall"
                         >
-                          <Video className="h-4 w-4 mr-2" />
-                          Iniciar Videochamada
+                          <div className="flex items-center gap-2">
+                            <div className="relative">
+                              <Video className="h-4 w-4" />
+                              <div className={cn(
+                                "absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white",
+                                patientOnline ? "bg-green-500 animate-pulse" : "bg-slate-400"
+                              )} />
+                            </div>
+                            <span>
+                              {patientOnline ? "Iniciar Videochamada" : "Aguardando Paciente"}
+                            </span>
+                          </div>
                         </Button>
                       )}
                       <Button
