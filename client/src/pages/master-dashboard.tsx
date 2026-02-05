@@ -529,7 +529,7 @@ export default function MasterDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <header className="bg-slate-800 text-white shadow-lg">
+      <header className="bg-[#4a9f91] text-white shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
@@ -543,7 +543,7 @@ export default function MasterDashboard() {
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
-                className="text-white hover:bg-slate-700 rounded-full"
+                className="text-white hover:bg-[#5cc4b3] rounded-full"
                 onClick={() => setIsProfileModalOpen(true)}
                 data-testid="button-profile"
               >
@@ -552,7 +552,7 @@ export default function MasterDashboard() {
               </Button>
               <Button
                 variant="ghost"
-                className="text-white hover:bg-slate-700 rounded-full"
+                className="text-white hover:bg-[#5cc4b3] rounded-full"
                 onClick={handleLogout}
                 data-testid="button-logout"
               >
