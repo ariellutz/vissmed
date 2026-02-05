@@ -7168,36 +7168,51 @@ export default function ProntuarioPage() {
                           {paidAppointments.map((apt) => {
                             const grossValue = getAppointmentValue(apt);
                             const cardFee = getCardFee(apt);
+                            const netAfterFee = getNetAfterCardFee(apt);
+                            const clinicDiscount = getClinicDiscount(apt);
                             const doctorNet = getDoctorNet(apt);
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
                             const paymentMethodLabel = apt.paymentMethod === 'credit_card' ? 'Crédito' : apt.paymentMethod === 'debit_card' ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'cash' ? 'Dinheiro' : '';
                             return (
-                              <div key={apt.id} className="flex items-center justify-between p-2">
-                                <div>
-                                  <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
-                                  <p className="text-xs text-slate-500">
-                                    {format(parseISO(apt.date), "dd/MM", { locale: ptBR })} • {apt.time} • {apt.doctor}
-                                  </p>
-                                  {paymentMethodLabel && (
-                                    <p className="text-[10px] text-slate-400">{paymentMethodLabel}</p>
-                                  )}
-                                </div>
-                                <div className="text-right">
-                                  <span className="text-sm font-semibold text-emerald-600">
-                                    R$ {doctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                                  </span>
-                                  <p className="text-[10px] text-slate-400">
-                                    {isFullDiscountConvenio ? 'Convênio 100%' : `${clinicPercentage}% clínica`}
-                                  </p>
-                                  {cardFee > 0 && (
-                                    <p className="text-[10px] text-red-400">
-                                      Taxa: -R$ {cardFee.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              <div key={apt.id} className="p-2 border-b border-slate-100 last:border-b-0">
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <p className="text-sm font-medium text-slate-700">{apt.patientName}</p>
+                                    <p className="text-xs text-slate-500">
+                                      {format(parseISO(apt.date), "dd/MM", { locale: ptBR })} • {apt.time}
                                     </p>
+                                    {paymentMethodLabel && (
+                                      <span className="text-[10px] text-slate-400">{paymentMethodLabel}</span>
+                                    )}
+                                  </div>
+                                  <div className="text-right">
+                                    <span className="text-sm font-semibold text-emerald-600">
+                                      R$ {doctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="mt-1 text-[10px] text-slate-400 space-y-0.5">
+                                  <div className="flex justify-between">
+                                    <span>Bruto:</span>
+                                    <span>R$ {grossValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                  </div>
+                                  {cardFee > 0 && (
+                                    <div className="flex justify-between text-red-400">
+                                      <span>Taxa {paymentMethodLabel}:</span>
+                                      <span>-R$ {cardFee.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                    </div>
+                                  )}
+                                  <div className="flex justify-between text-red-400">
+                                    <span>Clínica ({clinicPercentage}%):</span>
+                                    <span>-R$ {clinicDiscount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                  </div>
+                                  {isFullDiscountConvenio && (
+                                    <div className="text-slate-400">Convênio 100%</div>
                                   )}
                                   {apt.paymentType === 'courtesy' && (
-                                    <p className="text-[10px] text-slate-400">Cortesia</p>
+                                    <div className="text-slate-400">Cortesia</div>
                                   )}
                                 </div>
                               </div>
