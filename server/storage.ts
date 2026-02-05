@@ -187,6 +187,8 @@ export interface IStorage {
     doctorName: string;
     profileImage: string | null;
     totalRevenue: number;
+    totalFees: number;
+    netRevenue: number;
     appointmentCount: number;
     clinicPercentage: number;
     doctorPayout: number;
@@ -1155,6 +1157,8 @@ export class DatabaseStorage implements IStorage {
     doctorName: string;
     profileImage: string | null;
     totalRevenue: number;
+    totalFees: number;
+    netRevenue: number;
     appointmentCount: number;
     clinicPercentage: number;
     doctorPayout: number;
@@ -1178,11 +1182,31 @@ export class DatabaseStorage implements IStorage {
     
     const allTeamMembers = await db.select().from(teamMembers);
     
-    const doctorMap: Map<string, { revenue: number; count: number }> = new Map();
+    const fees = await this.getPaymentMethodFees(clinicId);
+    
+    const doctorMap: Map<string, { grossRevenue: number; feeAmount: number; netRevenue: number; count: number }> = new Map();
     
     for (const apt of revenueAppointments) {
-      const existing = doctorMap.get(apt.doctor) || { revenue: 0, count: 0 };
-      existing.revenue += parseFloat(apt.paymentAmount || '0') || 0;
+      const existing = doctorMap.get(apt.doctor) || { grossRevenue: 0, feeAmount: 0, netRevenue: 0, count: 0 };
+      
+      const paymentMethod = apt.paymentMethod?.toLowerCase() || '';
+      let feePercentage = 0;
+      if (fees) {
+        if (paymentMethod === 'credito' || paymentMethod === 'credit' || paymentMethod === 'cartão de crédito') {
+          feePercentage = parseFloat(fees.creditFeePercentage?.toString() || '0');
+        } else if (paymentMethod === 'debito' || paymentMethod === 'debit' || paymentMethod === 'cartão de débito') {
+          feePercentage = parseFloat(fees.debitFeePercentage?.toString() || '0');
+        } else if (paymentMethod === 'pix') {
+          feePercentage = parseFloat(fees.pixFeePercentage?.toString() || '0');
+        }
+      }
+      const revenue = parseFloat(apt.paymentAmount || '0') || 0;
+      const aptFeeAmount = revenue * (feePercentage / 100);
+      const aptNetRevenue = revenue - aptFeeAmount;
+      
+      existing.grossRevenue += revenue;
+      existing.feeAmount += aptFeeAmount;
+      existing.netRevenue += aptNetRevenue;
       existing.count += 1;
       doctorMap.set(apt.doctor, existing);
     }
@@ -1191,6 +1215,8 @@ export class DatabaseStorage implements IStorage {
       doctorName: string;
       profileImage: string | null;
       totalRevenue: number;
+      totalFees: number;
+      netRevenue: number;
       appointmentCount: number;
       clinicPercentage: number;
       doctorPayout: number;
@@ -1202,13 +1228,15 @@ export class DatabaseStorage implements IStorage {
         tm => tm.name.toLowerCase() === doctorName.toLowerCase()
       );
       const clinicPercentage = teamMember ? parseFloat(teamMember.clinicPercentage || '30') : 30;
-      const clinicShare = data.revenue * (clinicPercentage / 100);
-      const doctorPayout = data.revenue * ((100 - clinicPercentage) / 100);
+      const clinicShare = data.netRevenue * (clinicPercentage / 100);
+      const doctorPayout = data.netRevenue * ((100 - clinicPercentage) / 100);
       
       result.push({
         doctorName,
         profileImage: teamMember?.avatar || null,
-        totalRevenue: data.revenue,
+        totalRevenue: data.grossRevenue,
+        totalFees: data.feeAmount,
+        netRevenue: data.netRevenue,
         appointmentCount: data.count,
         clinicPercentage,
         doctorPayout,
