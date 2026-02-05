@@ -731,7 +731,7 @@ export default function MasterDashboard() {
         </div>
       </main>
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" data-testid="modal-new-clinic">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" hideCloseButton data-testid="modal-new-clinic">
           <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
             <DialogTitle className="text-white">Nova Clínica</DialogTitle>
           </DialogHeader>
@@ -991,7 +991,7 @@ export default function MasterDashboard() {
 
       {/* Edit Clinic Modal */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" data-testid="modal-edit-clinic">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" hideCloseButton data-testid="modal-edit-clinic">
           <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
             <DialogTitle className="text-white">Editar Clínica</DialogTitle>
           </DialogHeader>
