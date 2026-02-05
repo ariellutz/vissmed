@@ -583,6 +583,58 @@ function AppointmentCard({
               </DialogContent>
             </Dialog>
 
+            {appointment.attendanceType === 'telemedicina' && appointment.telemedicineRoomId && (
+              <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <Video className="w-4 h-4 text-[#4a9f91]" />
+                    <span className="text-sm font-medium text-slate-700">Link da Videochamada</span>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${window.location.origin}/videochamada/${appointment.telemedicineRoomId}`);
+                      toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                    }}
+                    data-testid="btn-copy-edit-day-link"
+                  >
+                    <Copy className="w-4 h-4 mr-1" />
+                    Copiar
+                  </Button>
+                  {appointment.patientPhone && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
+                      onClick={() => {
+                        const phone = appointment.patientPhone?.replace(/\D/g, '');
+                        const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                        const message = encodeURIComponent(
+                          `Olá ${appointment.patientName}! 👋\n\n` +
+                          `Sua consulta por telemedicina está agendada para:\n` +
+                          `📅 ${dateFormatted} às ${appointment.time}\n` +
+                          `👨‍⚕️ ${appointment.doctor}\n\n` +
+                          `📹 Link da videochamada:\n` +
+                          `${window.location.origin}/videochamada/${appointment.telemedicineRoomId}\n\n` +
+                          `Acesse o link no horário agendado para iniciar a consulta.`
+                        );
+                        window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                      }}
+                      data-testid="btn-whatsapp-edit-day"
+                    >
+                      <MessageCircle className="w-4 h-4 mr-1" />
+                      WhatsApp
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
               <Label htmlFor="edit-notes" className={editData.paymentStatus === 'paid' ? "text-slate-400" : ""}>Observações</Label>
               <Textarea
