@@ -2073,6 +2073,17 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // GET /api/master/clinics/revenues - Get total revenue for all clinics
+  app.get("/api/master/clinics/revenues", requireMaster, async (req, res) => {
+    try {
+      const revenues = await storage.getClinicRevenues();
+      res.json(revenues);
+    } catch (error) {
+      console.error("Error fetching clinic revenues:", error);
+      res.status(500).json({ error: "Erro ao buscar receitas das clínicas" });
+    }
+  });
+
   // GET /api/master/clinics/:id - Get clinic details with admins
   app.get("/api/master/clinics/:id", requireMaster, async (req, res) => {
     try {

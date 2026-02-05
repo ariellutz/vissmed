@@ -271,6 +271,7 @@ export interface IStorage {
   updateClinic(id: string, data: Partial<InsertClinic>): Promise<Clinic | undefined>;
   deleteClinic(id: string): Promise<boolean>;
   getClinicAdmins(clinicId: string): Promise<User[]>;
+  getClinicRevenues(): Promise<{ clinicId: string; totalRevenue: string }[]>;
 
   // Payment Method Fees methods
   getPaymentMethodFees(clinicId: string | undefined): Promise<PaymentMethodFees | null>;
@@ -1799,6 +1800,25 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(users)
       .where(and(eq(users.clinicId, clinicId), eq(users.role, 'admin')));
+  }
+
+  async getClinicRevenues(): Promise<{ clinicId: string; totalRevenue: string }[]> {
+    const result = await db
+      .select({
+        clinicId: appointments.clinicId,
+        totalRevenue: sql<string>`COALESCE(SUM(${appointments.paymentAmount}), 0)::text`,
+      })
+      .from(appointments)
+      .where(and(
+        sql`${appointments.clinicId} IS NOT NULL`,
+        eq(appointments.paymentStatus, 'paid')
+      ))
+      .groupBy(appointments.clinicId);
+    
+    return result.map(r => ({
+      clinicId: r.clinicId!,
+      totalRevenue: r.totalRevenue,
+    }));
   }
 
   // Payment Method Fees methods

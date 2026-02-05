@@ -59,9 +59,15 @@ interface ClinicStats {
   suspended: number;
 }
 
+interface ClinicRevenue {
+  clinicId: string;
+  totalRevenue: string;
+}
+
 export default function MasterDashboard() {
   const { user, logout } = useAuth();
   const [clinics, setClinics] = useState<Clinic[]>([]);
+  const [clinicRevenues, setClinicRevenues] = useState<ClinicRevenue[]>([]);
   const [stats, setStats] = useState<ClinicStats>({ total: 0, active: 0, suspended: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -137,6 +143,12 @@ export default function MasterDashboard() {
     return `https://wa.me/${formatted}`;
   };
 
+  const getClinicRevenue = (clinicId: number): string => {
+    const revenue = clinicRevenues.find(r => r.clinicId === String(clinicId));
+    const value = parseFloat(revenue?.totalRevenue || "0");
+    return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     cnpj: "",
@@ -171,16 +183,23 @@ export default function MasterDashboard() {
   const fetchClinics = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch("/api/master/clinics", {
-        credentials: "include",
-      });
-      if (response.ok) {
-        const data = await response.json();
+      const [clinicsResponse, revenuesResponse] = await Promise.all([
+        fetch("/api/master/clinics", { credentials: "include" }),
+        fetch("/api/master/clinics/revenues", { credentials: "include" }),
+      ]);
+      
+      if (clinicsResponse.ok) {
+        const data = await clinicsResponse.json();
         setClinics(data);
         const total = data.length;
         const active = data.filter((c: Clinic) => c.status === "active").length;
         const suspended = data.filter((c: Clinic) => c.status === "suspended").length;
         setStats({ total, active, suspended });
+      }
+      
+      if (revenuesResponse.ok) {
+        const revenuesData = await revenuesResponse.json();
+        setClinicRevenues(revenuesData);
       }
     } catch (error) {
       console.error("Erro ao buscar clínicas:", error);
@@ -641,6 +660,7 @@ export default function MasterDashboard() {
                   <TableHead>WhatsApp</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Plano</TableHead>
+                  <TableHead>Receita Total</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Ações</TableHead>
                 </TableRow>
@@ -673,6 +693,9 @@ export default function MasterDashboard() {
                     </TableCell>
                     <TableCell data-testid={`text-clinic-plan-${clinic.id}`}>
                       {getPlanLabel(clinic.planTier)}
+                    </TableCell>
+                    <TableCell data-testid={`text-clinic-revenue-${clinic.id}`} className="font-medium text-green-600">
+                      {getClinicRevenue(clinic.id)}
                     </TableCell>
                     <TableCell>{getStatusBadge(clinic.status)}</TableCell>
                     <TableCell>
