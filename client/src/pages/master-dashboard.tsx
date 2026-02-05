@@ -1087,7 +1087,7 @@ export default function MasterDashboard() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="edit-currentCredits">Créditos Atuais</Label>
+                        <Label htmlFor="edit-currentCredits">Créditos de IA</Label>
                         <Input
                           id="edit-currentCredits"
                           type="number"
