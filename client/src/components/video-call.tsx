@@ -1229,9 +1229,11 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
             )}
 
             <div className={cn(
-              "absolute z-20 bg-slate-700 rounded-lg overflow-hidden border border-slate-600 shadow-lg",
+              "absolute z-30 bg-slate-700 rounded-lg overflow-hidden border border-slate-600 shadow-lg",
               isExpanded ? "bottom-20 right-4 w-48 h-36" : "bottom-14 right-2 w-24 h-20"
-            )}>
+            )}
+            style={{ zIndex: 100 }}
+            >
               <video
                 ref={localVideoRef}
                 autoPlay
