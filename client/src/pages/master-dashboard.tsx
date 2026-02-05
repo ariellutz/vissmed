@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search } from "lucide-react";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -646,13 +646,16 @@ export default function MasterDashboard() {
         <div className="bg-white rounded-lg shadow" data-testid="table-clinics-container">
           <div className="px-6 py-4 border-b flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">Clínicas Cadastradas</h2>
-            <Input
-              placeholder="Buscar por nome..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-64"
-              data-testid="input-search-clinic"
-            />
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Buscar por nome..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-64 rounded-full pl-10"
+                data-testid="input-search-clinic"
+              />
+            </div>
           </div>
           {isLoading ? (
             <div className="p-8 text-center text-gray-500">Carregando...</div>
