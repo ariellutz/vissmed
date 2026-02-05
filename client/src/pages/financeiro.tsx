@@ -716,8 +716,7 @@ export default function FinanceiroPage() {
                       >
                         <div className="flex items-center gap-2">
                           <div 
-                            className="w-3 h-3 rounded-full"
-                            style={{ backgroundColor: paymentMethodColors[payment.method] || '#64748b' }}
+                            className="w-3 h-3 rounded-full bg-[#4a9f91]"
                           />
                           <span className="font-semibold text-slate-900">{payment.label}</span>
                           <span className="text-sm text-slate-600">• {payment.count}x</span>
