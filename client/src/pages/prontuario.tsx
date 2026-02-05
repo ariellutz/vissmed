@@ -6968,25 +6968,42 @@ export default function ProntuarioPage() {
                   {selectedAppointment?.status === 'in-progress' && (
                     <>
                       {selectedAppointment?.attendanceType === 'telemedicina' && !videoCallActive && (
-                        <Button
-                          onClick={() => setVideoCallActive(true)}
-                          disabled={!patientOnline}
-                          variant={patientOnline ? "default" : "outline"}
-                          className={cn(
-                            "flex-1 rounded-full",
-                            patientOnline 
-                              ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
-                              : "bg-white text-[#4a9f91] border-2 border-[#4a9f91] animate-pulse cursor-not-allowed"
-                          )}
-                          data-testid="btn-start-videocall"
+                        <motion.div
+                          className="flex-1"
+                          animate={!patientOnline ? {
+                            boxShadow: [
+                              "0 0 0 0 rgba(74, 159, 145, 0)",
+                              "0 0 0 4px rgba(74, 159, 145, 0.4)",
+                              "0 0 0 0 rgba(74, 159, 145, 0)"
+                            ]
+                          } : {}}
+                          transition={{
+                            duration: 1.5,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                          }}
+                          style={{ borderRadius: "9999px" }}
                         >
-                          <div className="flex items-center gap-2">
-                            <Video className="h-4 w-4" />
-                            <span>
-                              {patientOnline ? "Iniciar Videochamada" : "Aguardando Paciente"}
-                            </span>
-                          </div>
-                        </Button>
+                          <Button
+                            onClick={() => setVideoCallActive(true)}
+                            disabled={!patientOnline}
+                            variant={patientOnline ? "default" : "outline"}
+                            className={cn(
+                              "w-full rounded-full",
+                              patientOnline 
+                                ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
+                                : "bg-white text-[#4a9f91] border-2 border-[#4a9f91] cursor-not-allowed"
+                            )}
+                            data-testid="btn-start-videocall"
+                          >
+                            <div className="flex items-center gap-2">
+                              <Video className="h-4 w-4" />
+                              <span>
+                                {patientOnline ? "Iniciar Videochamada" : "Aguardando Paciente"}
+                              </span>
+                            </div>
+                          </Button>
+                        </motion.div>
                       )}
                       <Button
                         variant={hasUnsavedChanges && saveButtonState === 'idle' ? "default" : "outline"}
