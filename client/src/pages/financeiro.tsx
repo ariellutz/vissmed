@@ -299,44 +299,62 @@ export default function FinanceiroPage() {
   const handleExportPDF = () => {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
-    let y = 20;
+    let y = 15;
 
-    doc.setFontSize(18);
-    doc.setTextColor(23, 162, 184);
-    doc.text("Relatório Financeiro", pageWidth / 2, y, { align: "center" });
-    y += 10;
+    // Título
+    doc.setFontSize(14);
+    doc.setTextColor(74, 159, 145);
+    doc.text("Relatório Financeiro - Vissmed", pageWidth / 2, y, { align: "center" });
+    y += 6;
 
-    doc.setFontSize(12);
+    doc.setFontSize(8);
     doc.setTextColor(100);
     doc.text(`Período: ${formatDateBR(startDate)} - ${formatDateBR(endDate)}`, pageWidth / 2, y, { align: "center" });
-    y += 15;
+    y += 10;
 
-    doc.setFontSize(14);
+    // Taxas de Cartão Configuradas
+    if (paymentFees) {
+      doc.setFontSize(10);
+      doc.setTextColor(0);
+      doc.text("Taxas de Cartão Configuradas", 14, y);
+      y += 5;
+
+      doc.setFontSize(7);
+      doc.setTextColor(60);
+      doc.text(`Crédito: ${paymentFees.creditFeePercentage}%   |   Débito: ${paymentFees.debitFeePercentage}%   |   PIX: ${paymentFees.pixFeePercentage}%`, 14, y);
+      y += 8;
+    }
+
+    // Resumo Financeiro
+    doc.setFontSize(10);
     doc.setTextColor(0);
     doc.text("Resumo Financeiro", 14, y);
-    y += 8;
+    y += 5;
 
-    doc.setFontSize(10);
+    doc.setFontSize(7);
     doc.setTextColor(60);
     const summaryData = [
-      ["Receita Total", formatCurrency(summary?.totalRevenue || 0)],
+      ["Receita Total (Bruta)", formatCurrency(summary?.totalRevenue || 0)],
+      ["Taxas Cartão/PIX", `-${formatCurrency(totalFees)}`],
+      ["Receita Líquida", formatCurrency((summary?.totalRevenue || 0) - totalFees)],
       ["Repasse Médicos", formatCurrency(totalDoctorPayout)],
       ["Receita Clínica", formatCurrency(totalClinicShare)],
       ["Ticket Médio", formatCurrency(summary?.averageTicket || 0)],
     ];
     summaryData.forEach(([label, value]) => {
       doc.text(label, 14, y);
-      doc.text(value, 100, y);
-      y += 6;
+      doc.text(value, 70, y);
+      y += 4;
     });
-    y += 5;
+    y += 4;
 
-    doc.setFontSize(14);
+    // Indicadores de Desempenho
+    doc.setFontSize(10);
     doc.setTextColor(0);
     doc.text("Indicadores de Desempenho", 14, y);
-    y += 8;
+    y += 5;
 
-    doc.setFontSize(10);
+    doc.setFontSize(7);
     doc.setTextColor(60);
     const performanceData = [
       ["Taxa de Conclusão", formatPercent(summary?.completionRate || 0)],
@@ -346,127 +364,155 @@ export default function FinanceiroPage() {
     ];
     performanceData.forEach(([label, value]) => {
       doc.text(label, 14, y);
-      doc.text(value, 100, y);
-      y += 6;
+      doc.text(value, 70, y);
+      y += 4;
     });
-    y += 10;
+    y += 6;
 
+    // Receita por Médico
     if (sortedDoctorRevenue.length > 0) {
-      doc.setFontSize(14);
+      doc.setFontSize(10);
       doc.setTextColor(0);
       doc.text("Receita por Médico", 14, y);
-      y += 8;
+      y += 5;
 
-      doc.setFontSize(9);
+      doc.setFontSize(6);
       doc.setTextColor(100);
       doc.text("Médico", 14, y);
-      doc.text("Atend.", 70, y);
-      doc.text("Receita", 90, y);
-      doc.text("Repasse", 120, y);
-      doc.text("Clínica", 150, y);
-      y += 6;
+      doc.text("Atend.", 50, y);
+      doc.text("Bruta", 65, y);
+      doc.text("Taxas", 90, y);
+      doc.text("Líquida", 110, y);
+      doc.text("Repasse", 135, y);
+      doc.text("%", 155, y);
+      doc.text("Clínica", 165, y);
+      doc.text("%", 190, y);
+      y += 4;
 
       doc.setTextColor(60);
       sortedDoctorRevenue.forEach((doctor) => {
-        if (y > 270) {
+        if (y > 280) {
           doc.addPage();
-          y = 20;
+          y = 15;
         }
-        const name = doctor.doctorName.length > 25 ? doctor.doctorName.substring(0, 25) + "..." : doctor.doctorName;
+        const name = doctor.doctorName.length > 18 ? doctor.doctorName.substring(0, 18) + "..." : doctor.doctorName;
         doc.text(name, 14, y);
-        doc.text(String(doctor.appointmentCount), 70, y);
-        doc.text(formatCurrency(doctor.totalRevenue), 90, y);
-        doc.text(formatCurrency(doctor.doctorPayout), 120, y);
-        doc.text(formatCurrency(doctor.clinicShare), 150, y);
-        y += 5;
+        doc.text(String(doctor.appointmentCount), 50, y);
+        doc.text(formatCurrency(doctor.totalRevenue), 65, y);
+        doc.text(`-${formatCurrency(doctor.totalFees || 0)}`, 90, y);
+        doc.text(formatCurrency(doctor.netRevenue), 110, y);
+        doc.text(formatCurrency(doctor.doctorPayout), 135, y);
+        doc.text(`${100 - doctor.clinicPercentage}%`, 155, y);
+        doc.text(formatCurrency(doctor.clinicShare), 165, y);
+        doc.text(`${doctor.clinicPercentage}%`, 190, y);
+        y += 4;
       });
-      y += 10;
+      y += 6;
     }
 
+    // Receita por Convênio
     if (convenioRevenue.length > 0) {
       if (y > 250) {
         doc.addPage();
-        y = 20;
+        y = 15;
       }
 
-      doc.setFontSize(14);
+      doc.setFontSize(10);
       doc.setTextColor(0);
       doc.text("Receita por Convênio", 14, y);
-      y += 8;
+      y += 5;
 
-      doc.setFontSize(9);
+      doc.setFontSize(6);
       doc.setTextColor(100);
       doc.text("Convênio", 14, y);
       doc.text("Atend.", 80, y);
       doc.text("Receita", 100, y);
       doc.text("Ticket Médio", 140, y);
-      y += 6;
+      y += 4;
 
       doc.setTextColor(60);
       convenioRevenue.forEach((convenio) => {
-        if (y > 270) {
+        if (y > 280) {
           doc.addPage();
-          y = 20;
+          y = 15;
         }
-        const name = convenio.convenioName.length > 30 ? convenio.convenioName.substring(0, 30) + "..." : convenio.convenioName;
+        const name = convenio.convenioName.length > 35 ? convenio.convenioName.substring(0, 35) + "..." : convenio.convenioName;
         doc.text(name, 14, y);
         doc.text(String(convenio.appointmentCount), 80, y);
         doc.text(formatCurrency(convenio.totalRevenue), 100, y);
         doc.text(formatCurrency(convenio.averageTicket), 140, y);
-        y += 5;
+        y += 4;
       });
-      y += 10;
+      y += 6;
     }
 
     // Formas de Pagamento
     if (paymentMethodRevenue.length > 0) {
       if (y > 250) {
         doc.addPage();
-        y = 20;
+        y = 15;
       }
 
-      doc.setFontSize(14);
+      doc.setFontSize(10);
       doc.setTextColor(0);
       doc.text("Formas de Pagamento", 14, y);
-      y += 8;
+      y += 5;
 
-      doc.setFontSize(9);
+      doc.setFontSize(6);
       doc.setTextColor(100);
       doc.text("Forma", 14, y);
-      doc.text("Qtd.", 80, y);
-      doc.text("Receita", 100, y);
-      doc.text("Percentual", 140, y);
-      y += 6;
+      doc.text("Qtd.", 60, y);
+      doc.text("Receita", 80, y);
+      doc.text("%", 110, y);
+      doc.text("Taxa Config.", 130, y);
+      doc.text("Desconto", 160, y);
+      y += 4;
 
       doc.setTextColor(60);
       paymentMethodRevenue.forEach((payment) => {
-        if (y > 270) {
+        if (y > 280) {
           doc.addPage();
-          y = 20;
+          y = 15;
         }
         const percentage = (payment.revenue / totalPaymentMethodRevenue) * 100;
+        let feeRate = "0%";
+        let feeAmount = 0;
+        if (paymentFees) {
+          if (payment.method === "credit_card") {
+            feeRate = `${paymentFees.creditFeePercentage}%`;
+            feeAmount = payment.revenue * (parseFloat(String(paymentFees.creditFeePercentage)) / 100);
+          } else if (payment.method === "debit_card") {
+            feeRate = `${paymentFees.debitFeePercentage}%`;
+            feeAmount = payment.revenue * (parseFloat(String(paymentFees.debitFeePercentage)) / 100);
+          } else if (payment.method === "pix") {
+            feeRate = `${paymentFees.pixFeePercentage}%`;
+            feeAmount = payment.revenue * (parseFloat(String(paymentFees.pixFeePercentage)) / 100);
+          }
+        }
         doc.text(payment.label, 14, y);
-        doc.text(String(payment.count), 80, y);
-        doc.text(formatCurrency(payment.revenue), 100, y);
-        doc.text(formatPercent(percentage), 140, y);
-        y += 5;
+        doc.text(String(payment.count), 60, y);
+        doc.text(formatCurrency(payment.revenue), 80, y);
+        doc.text(formatPercent(percentage), 110, y);
+        doc.text(feeRate, 130, y);
+        doc.text(`-${formatCurrency(feeAmount)}`, 160, y);
+        y += 4;
       });
-      y += 10;
+      y += 6;
     }
 
     // Controle de Caixa
     if (cashDrawerSummary) {
       if (y > 250) {
         doc.addPage();
-        y = 20;
+        y = 15;
       }
 
-      doc.setFontSize(14);
+      doc.setFontSize(10);
       doc.setTextColor(0);
       doc.text("Controle de Caixa", 14, y);
-      y += 8;
+      y += 5;
 
-      doc.setFontSize(10);
+      doc.setFontSize(7);
       doc.setTextColor(60);
       const cashData = [
         ["Total Recebido em Dinheiro", formatCurrency(cashDrawerSummary.totalCash)],
@@ -475,42 +521,52 @@ export default function FinanceiroPage() {
       ];
       cashData.forEach(([label, value]) => {
         doc.text(label, 14, y);
-        doc.text(value, 100, y);
-        y += 6;
+        doc.text(value, 70, y);
+        y += 4;
       });
-      y += 10;
+      y += 6;
     }
 
     // Tipo de Atendimento
     if (appointmentTypeRevenue.length > 0) {
       if (y > 250) {
         doc.addPage();
-        y = 20;
+        y = 15;
       }
 
-      doc.setFontSize(14);
+      doc.setFontSize(10);
       doc.setTextColor(0);
       doc.text("Tipo de Atendimento", 14, y);
-      y += 8;
+      y += 5;
 
-      doc.setFontSize(9);
+      doc.setFontSize(6);
       doc.setTextColor(100);
       doc.text("Tipo", 14, y);
       doc.text("Qtd.", 80, y);
       doc.text("Receita", 100, y);
-      y += 6;
+      y += 4;
 
       doc.setTextColor(60);
       appointmentTypeRevenue.forEach((type) => {
-        if (y > 270) {
+        if (y > 280) {
           doc.addPage();
-          y = 20;
+          y = 15;
         }
         doc.text(type.label, 14, y);
         doc.text(String(type.count), 80, y);
         doc.text(formatCurrency(type.revenue), 100, y);
-        y += 5;
+        y += 4;
       });
+    }
+
+    // Rodapé
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(6);
+      doc.setTextColor(150);
+      doc.text(`Vissmed - Relatório gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm")}`, 14, 290);
+      doc.text(`Página ${i} de ${totalPages}`, pageWidth - 14, 290, { align: "right" });
     }
 
     doc.save(`relatorio-financeiro-${format(startDate, "yyyy-MM-dd")}-${format(endDate, "yyyy-MM-dd")}.pdf`);
