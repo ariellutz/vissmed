@@ -1968,6 +1968,7 @@ function AttendanceTab({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const durationRef = useRef(0);
   
   // Medication autocomplete state
   const [medicationSearch, setMedicationSearch] = useState('');
@@ -2227,7 +2228,10 @@ function AttendanceTab({
       };
       
       mediaRecorder.onstop = () => {
+        console.log(`Recording stopped. Chunks: ${audioChunksRef.current.length}, Duration: ${durationRef.current}s`);
+        
         if (audioChunksRef.current.length === 0) {
+          console.error("No audio chunks captured!");
           toast({ variant: "destructive", title: "Erro", description: "Nenhum áudio foi capturado. Verifique seu microfone." });
           stream.getTracks().forEach(track => track.stop());
           return;
@@ -2239,6 +2243,7 @@ function AttendanceTab({
         console.log(`Final audio blob: ${blob.size} bytes, type: ${blob.type}, chunks: ${audioChunksRef.current.length}`);
         
         if (blob.size < 1000) {
+          console.error(`Audio blob too small: ${blob.size} bytes`);
           toast({ variant: "destructive", title: "Erro", description: "Áudio muito curto ou vazio. Grave por mais tempo." });
           stream.getTracks().forEach(track => track.stop());
           return;
@@ -2248,16 +2253,28 @@ function AttendanceTab({
         setAudioUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach(track => track.stop());
         
-        const currentDuration = recordingDuration;
+        // Use durationRef instead of state to avoid closure issues
+        const currentDuration = durationRef.current;
+        console.log(`Processing audio with duration: ${currentDuration}s`);
         processAudioWithAI(blob, currentDuration);
+      };
+      
+      // Handle errors
+      mediaRecorder.onerror = (event) => {
+        console.error("MediaRecorder error:", event);
+        toast({ variant: "destructive", title: "Erro", description: "Erro durante a gravação." });
       };
       
       mediaRecorder.start(500); // Capture data every 500ms for more frequent chunks
       setIsRecording(true);
       setRecordingDuration(0);
+      durationRef.current = 0;
+      
+      console.log(`Recording started with MIME type: ${mediaRecorder.mimeType}`);
       
       timerIntervalRef.current = setInterval(() => {
-        setRecordingDuration(prev => prev + 1);
+        durationRef.current += 1;
+        setRecordingDuration(durationRef.current);
       }, 1000);
     } catch (error) {
       console.error("Recording error:", error);
@@ -2322,6 +2339,7 @@ function AttendanceTab({
     setAudioBlob(null);
     setAudioUrl(null);
     setRecordingDuration(0);
+    durationRef.current = 0;
   };
   
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
