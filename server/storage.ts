@@ -1777,7 +1777,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createClinic(insertClinic: InsertClinic): Promise<Clinic> {
-    const result = await db.insert(clinics).values(insertClinic).returning();
+    // Ensure currentCredits matches monthlyCredits when creating a new clinic
+    const dataWithCredits = {
+      ...insertClinic,
+      currentCredits: insertClinic.monthlyCredits ?? 250,
+      currentMessageCredits: insertClinic.monthlyMessageCredits ?? 100,
+    };
+    const result = await db.insert(clinics).values(dataWithCredits).returning();
     return result[0];
   }
 
