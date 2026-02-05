@@ -2264,19 +2264,22 @@ Responda APENAS com o JSON, sem texto adicional.`;
   });
 
   // Public endpoint for patient video call check-in (no auth required)
-  app.post("/api/videochamada/:appointmentId/checkin", async (req, res) => {
+  // Uses roomId (telemedicineRoomId) to find the appointment
+  app.post("/api/videochamada/:roomId/checkin", async (req, res) => {
     try {
-      const { appointmentId } = req.params;
+      const { roomId } = req.params;
       
-      const appointment = await storage.getAppointment(appointmentId);
+      // Find appointment by telemedicineRoomId
+      const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
+        console.log(`[Videochamada] Appointment not found for roomId: ${roomId}`);
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
       // Only update if status is scheduled or confirmed (not already in progress or completed)
       if (appointment.status === 'scheduled' || appointment.status === 'confirmed') {
-        const updated = await storage.updateAppointment(appointmentId, { status: 'checkin' });
-        console.log(`[Videochamada] Patient checked in for appointment ${appointmentId}`);
+        const updated = await storage.updateAppointment(appointment.id, { status: 'checkin' });
+        console.log(`[Videochamada] Patient checked in for appointment ${appointment.id} (room: ${roomId})`);
         
         // Emit real-time update to all connected clients
         emitUpdate('appointments:updated');

@@ -73,6 +73,7 @@ export interface IStorage {
   // Appointment methods
   getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
+  getAppointmentByRoomId(roomId: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
   deleteAppointment(id: string): Promise<boolean>;
@@ -351,6 +352,11 @@ export class DatabaseStorage implements IStorage {
 
   async getAppointment(id: string): Promise<Appointment | undefined> {
     const result = await db.select().from(appointments).where(eq(appointments.id, id));
+    return result[0];
+  }
+
+  async getAppointmentByRoomId(roomId: string): Promise<Appointment | undefined> {
+    const result = await db.select().from(appointments).where(eq(appointments.telemedicineRoomId, roomId));
     return result[0];
   }
 
