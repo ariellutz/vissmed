@@ -2205,7 +2205,7 @@ function AttendanceTab({
         processAudioWithAI(blob, currentDuration);
       };
       
-      mediaRecorder.start();
+      mediaRecorder.start(1000); // Capture data every 1 second
       setIsRecording(true);
       setRecordingDuration(0);
       
