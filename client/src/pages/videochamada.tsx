@@ -388,21 +388,38 @@ export default function VideochamadaPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col">
-      <div className="flex-1 relative">
-        <video
-          ref={remoteVideoRef}
-          autoPlay
-          playsInline
-          className="w-full h-full object-cover"
-        />
-        {!remoteConnected && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
-            <Loader2 className="w-12 h-12 text-[#4a9f91] animate-spin mb-4" />
-            <p className="text-white text-lg">{connectionStatus}</p>
-          </div>
-        )}
+      {/* Status bar */}
+      <div className="bg-slate-800 px-4 py-2 flex items-center gap-2">
+        <div className={cn(
+          "w-2 h-2 rounded-full animate-pulse",
+          isConnected ? "bg-green-500" : "bg-yellow-500"
+        )} />
+        <span className="text-white text-sm">{connectionStatus}</span>
+      </div>
 
-        <div className="absolute bottom-24 right-4 w-32 h-24 rounded-lg overflow-hidden bg-slate-700 shadow-lg">
+      {/* Videos side by side */}
+      <div className="flex-1 flex flex-col md:flex-row gap-1 p-1">
+        {/* Remote video (doctor/other participant) */}
+        <div className="flex-1 relative rounded-lg overflow-hidden bg-slate-800">
+          <video
+            ref={remoteVideoRef}
+            autoPlay
+            playsInline
+            className="w-full h-full object-cover"
+          />
+          {!remoteConnected && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
+              <Loader2 className="w-12 h-12 text-[#4a9f91] animate-spin mb-4" />
+              <p className="text-white text-lg">Aguardando médico...</p>
+            </div>
+          )}
+          <div className="absolute bottom-2 left-2 bg-slate-900/70 rounded px-2 py-1">
+            <span className="text-white text-xs">Médico</span>
+          </div>
+        </div>
+
+        {/* Local video (patient/self) */}
+        <div className="flex-1 relative rounded-lg overflow-hidden bg-slate-700">
           <video
             ref={localVideoRef}
             autoPlay
@@ -414,21 +431,16 @@ export default function VideochamadaPage() {
             )}
           />
           {isVideoOff && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-700 gap-1">
-              <User className="w-8 h-8 text-slate-500" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-700 gap-2">
+              <User className="w-16 h-16 text-slate-500" />
               {!hasCamera && (
-                <span className="text-[10px] text-slate-400">Sem câmera</span>
+                <span className="text-sm text-slate-400">Câmera não disponível</span>
               )}
             </div>
           )}
-        </div>
-
-        <div className="absolute top-4 left-4 bg-slate-900/80 rounded-full px-4 py-2 flex items-center gap-2">
-          <div className={cn(
-            "w-2 h-2 rounded-full animate-pulse",
-            isConnected ? "bg-green-500" : "bg-yellow-500"
-          )} />
-          <span className="text-white text-sm">{connectionStatus}</span>
+          <div className="absolute bottom-2 left-2 bg-slate-900/70 rounded px-2 py-1">
+            <span className="text-white text-xs">Você</span>
+          </div>
         </div>
       </div>
 
