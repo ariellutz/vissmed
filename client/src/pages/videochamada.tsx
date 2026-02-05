@@ -159,6 +159,26 @@ export default function VideochamadaPage() {
     // This prevents "glare" situations where both sides try to create offers simultaneously
   }, []);
 
+  // Set theme color for mobile browsers
+  useEffect(() => {
+    const themeColor = '#1d293d';
+    let metaTheme = document.querySelector('meta[name="theme-color"]');
+    const originalColor = metaTheme?.getAttribute('content') || '#4a9f91';
+    
+    if (!metaTheme) {
+      metaTheme = document.createElement('meta');
+      metaTheme.setAttribute('name', 'theme-color');
+      document.head.appendChild(metaTheme);
+    }
+    metaTheme.setAttribute('content', themeColor);
+    
+    return () => {
+      if (metaTheme) {
+        metaTheme.setAttribute('content', originalColor);
+      }
+    };
+  }, []);
+
   // Check-in the patient and fetch doctor info when they access the video call link
   useEffect(() => {
     if (!roomId) return;
@@ -383,9 +403,9 @@ export default function VideochamadaPage() {
   }
 
   return (
-    <div className="h-screen bg-slate-900 flex flex-col overflow-hidden">
+    <div className="h-screen flex flex-col overflow-hidden" style={{ backgroundColor: '#1d293d' }}>
       {/* Status bar - Fixed */}
-      <div className="shrink-0 bg-slate-800 px-4 py-2 flex items-center justify-between">
+      <div className="shrink-0 px-4 py-2 flex items-center justify-between" style={{ backgroundColor: '#1d293d' }}>
         <div className="flex items-center gap-2">
           <div className={cn(
             "w-2 h-2 rounded-full animate-pulse",
@@ -450,7 +470,7 @@ export default function VideochamadaPage() {
         </div>
       </div>
 
-      <div className="shrink-0 bg-slate-800 px-6 py-4 flex items-center justify-center gap-4">
+      <div className="shrink-0 px-6 py-4 flex items-center justify-center gap-4" style={{ backgroundColor: '#1d293d' }}>
         <button
           type="button"
           onClick={toggleMute}
