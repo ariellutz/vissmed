@@ -701,7 +701,7 @@ export default function MasterDashboard() {
                     <TableCell className="text-right">
                       <Button
                         size="sm"
-                        className="rounded-full"
+                        className="rounded-full px-8"
                         onClick={() => handleOpenEditModal(clinic)}
                         data-testid={`button-edit-clinic-${clinic.id}`}
                       >
