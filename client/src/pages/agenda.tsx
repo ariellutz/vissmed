@@ -4248,6 +4248,9 @@ _Clínica Vissmed_`;
                                                    <div className="text-slate-500 truncate flex items-center gap-1">
                                                     {apt.time}
                                                     <DollarSign className={cn("h-3 w-3", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+                                                    {apt.attendanceType === 'telemedicina' && (
+                                                      <Video className="h-3 w-3 text-[#4a9f91]" />
+                                                    )}
                                                   </div>
                                                  </div>
                                                </TooltipTrigger>
@@ -4281,6 +4284,12 @@ _Clínica Vissmed_`;
                                                        {apt.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
                                                      </span>
                                                    </div>
+                                                   {apt.attendanceType === 'telemedicina' && (
+                                                     <div className="flex items-center gap-2">
+                                                       <Video className="h-3 w-3 text-[#4a9f91]" />
+                                                       <span className="text-[#4a9f91] font-medium">Telemedicina</span>
+                                                     </div>
+                                                   )}
                                                    {apt.paymentStatus === 'paid' && apt.paymentAmount && (
                                                      <div className="flex items-center gap-2">
                                                        <span className="text-slate-400">Valor Pago:</span>
