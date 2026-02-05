@@ -174,6 +174,25 @@ export default function VideochamadaPage() {
     }
   }, [roomId, createPeerConnection]);
 
+  // Check-in the patient when they access the video call link
+  useEffect(() => {
+    if (!roomId) return;
+    
+    const performCheckin = async () => {
+      try {
+        await fetch(`/api/videochamada/${roomId}/checkin`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        console.log('[Videochamada] Check-in realizado');
+      } catch (error) {
+        console.error('[Videochamada] Erro no check-in:', error);
+      }
+    };
+    
+    performCheckin();
+  }, [roomId]);
+
   useEffect(() => {
     if (!roomId) return;
     
