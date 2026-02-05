@@ -5419,6 +5419,21 @@ export default function ProntuarioPage() {
     enabled: revenueModalOpen,
   });
 
+  // Query para buscar taxas de cartão configuradas
+  const { data: revenuePaymentFees } = useQuery<{
+    creditFeePercentage: string;
+    debitFeePercentage: string;
+    pixFeePercentage: string;
+  }>({
+    queryKey: ["/api/finance/payment-fees/revenue"],
+    queryFn: async () => {
+      const res = await fetch("/api/finance/payment-fees", { credentials: "include" });
+      if (!res.ok) return { creditFeePercentage: "0", debitFeePercentage: "0", pixFeePercentage: "0" };
+      return res.json();
+    },
+    enabled: revenueModalOpen,
+  });
+
   // Query para buscar pausas existentes do médico selecionado
   const { data: existingBreaks = [] } = useQuery<Array<{
     id: string;
@@ -7042,18 +7057,38 @@ export default function ProntuarioPage() {
                   return 0;
                 };
 
+                const getCardFee = (apt: Appointment) => {
+                  const value = getAppointmentValue(apt);
+                  if (!revenuePaymentFees) return 0;
+                  const paymentMethod = apt.paymentMethod;
+                  if (paymentMethod === 'credit_card') {
+                    return value * (parseFloat(revenuePaymentFees.creditFeePercentage) / 100);
+                  } else if (paymentMethod === 'debit_card') {
+                    return value * (parseFloat(revenuePaymentFees.debitFeePercentage) / 100);
+                  } else if (paymentMethod === 'pix') {
+                    return value * (parseFloat(revenuePaymentFees.pixFeePercentage) / 100);
+                  }
+                  return 0;
+                };
+
+                const getNetAfterCardFee = (apt: Appointment) => {
+                  return getAppointmentValue(apt) - getCardFee(apt);
+                };
+
                 const getClinicDiscount = (apt: Appointment) => {
                   const doctor = teamMembers.find(m => m.name === apt.doctor);
                   const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
-                  const value = getAppointmentValue(apt);
-                  return value * (clinicPercentage / 100);
+                  const netValue = getNetAfterCardFee(apt);
+                  return netValue * (clinicPercentage / 100);
                 };
 
                 const getDoctorNet = (apt: Appointment) => {
-                  return getAppointmentValue(apt) - getClinicDiscount(apt);
+                  return getNetAfterCardFee(apt) - getClinicDiscount(apt);
                 };
 
                 const totalRevenue = paidAppointments.reduce((sum, apt) => sum + getAppointmentValue(apt), 0);
+                const totalCardFees = paidAppointments.reduce((sum, apt) => sum + getCardFee(apt), 0);
+                const totalNetAfterCardFees = totalRevenue - totalCardFees;
                 const totalClinicDiscount = paidAppointments.reduce((sum, apt) => sum + getClinicDiscount(apt), 0);
                 const totalDoctorNet = paidAppointments.reduce((sum, apt) => sum + getDoctorNet(apt), 0);
 
@@ -7072,17 +7107,36 @@ export default function ProntuarioPage() {
                       <p className="text-3xl font-bold text-[#4a9f91]">
                         R$ {totalDoctorNet.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">Líquido a receber após desconto da clínica</p>
+                      <p className="text-xs text-slate-400 mt-1">Líquido a receber após descontos</p>
                       <div className="mt-3 pt-3 border-t border-slate-100 space-y-1">
                         <div className="flex justify-between text-xs">
                           <span className="text-slate-500">Total bruto:</span>
                           <span className="font-medium text-slate-600">R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                         </div>
+                        {totalCardFees > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Taxas cartão/PIX:</span>
+                            <span className="font-medium text-red-500">- R$ {totalCardFees.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        )}
+                        {totalCardFees > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Valor líquido:</span>
+                            <span className="font-medium text-slate-600">R$ {totalNetAfterCardFees.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        )}
                         <div className="flex justify-between text-xs">
                           <span className="text-slate-500">Desconto clínica:</span>
                           <span className="font-medium text-red-500">- R$ {totalClinicDiscount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                         </div>
                       </div>
+                      {revenuePaymentFees && (parseFloat(revenuePaymentFees.creditFeePercentage) > 0 || parseFloat(revenuePaymentFees.debitFeePercentage) > 0 || parseFloat(revenuePaymentFees.pixFeePercentage) > 0) && (
+                        <div className="mt-2 pt-2 border-t border-slate-100">
+                          <p className="text-[10px] text-slate-400">
+                            Taxas: Crédito {revenuePaymentFees.creditFeePercentage}% | Débito {revenuePaymentFees.debitFeePercentage}% | PIX {revenuePaymentFees.pixFeePercentage}%
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-3">
@@ -7112,10 +7166,13 @@ export default function ProntuarioPage() {
                         <h4 className="text-sm font-semibold text-slate-700">Pagamentos Realizados</h4>
                         <div className="space-y-2">
                           {paidAppointments.map((apt) => {
+                            const grossValue = getAppointmentValue(apt);
+                            const cardFee = getCardFee(apt);
                             const doctorNet = getDoctorNet(apt);
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
+                            const paymentMethodLabel = apt.paymentMethod === 'credit_card' ? 'Crédito' : apt.paymentMethod === 'debit_card' ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'cash' ? 'Dinheiro' : '';
                             return (
                               <div key={apt.id} className="flex items-center justify-between p-2">
                                 <div>
@@ -7123,6 +7180,9 @@ export default function ProntuarioPage() {
                                   <p className="text-xs text-slate-500">
                                     {format(parseISO(apt.date), "dd/MM", { locale: ptBR })} • {apt.time} • {apt.doctor}
                                   </p>
+                                  {paymentMethodLabel && (
+                                    <p className="text-[10px] text-slate-400">{paymentMethodLabel}</p>
+                                  )}
                                 </div>
                                 <div className="text-right">
                                   <span className="text-sm font-semibold text-emerald-600">
@@ -7131,6 +7191,11 @@ export default function ProntuarioPage() {
                                   <p className="text-[10px] text-slate-400">
                                     {isFullDiscountConvenio ? 'Convênio 100%' : `${clinicPercentage}% clínica`}
                                   </p>
+                                  {cardFee > 0 && (
+                                    <p className="text-[10px] text-red-400">
+                                      Taxa: -R$ {cardFee.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                    </p>
+                                  )}
                                   {apt.paymentType === 'courtesy' && (
                                     <p className="text-[10px] text-slate-400">Cortesia</p>
                                   )}
