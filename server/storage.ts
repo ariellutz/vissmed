@@ -1210,7 +1210,10 @@ export class DatabaseStorage implements IStorage {
       .from(appointments)
       .where(and(...conditions));
     
-    const allTeamMembers = await db.select().from(teamMembers);
+    // Filter team members by clinic to get correct clinic percentage
+    const allTeamMembers = clinicId 
+      ? await db.select().from(teamMembers).where(eq(teamMembers.clinicId, clinicId))
+      : await db.select().from(teamMembers);
     
     const fees = await this.getPaymentMethodFees(clinicId);
     
