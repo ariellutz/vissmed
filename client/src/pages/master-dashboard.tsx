@@ -1133,16 +1133,6 @@ export default function MasterDashboard() {
                     </div>
                     <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
-                        <Label htmlFor="edit-monthlyCredits">Créditos Mensais</Label>
-                        <Input
-                          id="edit-monthlyCredits"
-                          type="number"
-                          value={editFormData.monthlyCredits}
-                          onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })}
-                          data-testid="input-edit-monthly-credits"
-                        />
-                      </div>
-                      <div className="space-y-2">
                         <Label htmlFor="edit-currentCredits">Créditos de IA</Label>
                         <Input
                           id="edit-currentCredits"
@@ -1152,8 +1142,6 @@ export default function MasterDashboard() {
                           data-testid="input-edit-current-credits"
                         />
                       </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
                         <Label htmlFor="edit-creditsResetDay">Dia de Renovação</Label>
                         <Select
@@ -1172,6 +1160,8 @@ export default function MasterDashboard() {
                           </SelectContent>
                         </Select>
                       </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
                         <Label htmlFor="edit-monthlyPrice">Valor Mensal (R$)</Label>
                         <Input
