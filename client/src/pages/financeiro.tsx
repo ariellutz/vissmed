@@ -744,35 +744,35 @@ export default function FinanceiroPage() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-green-50 border border-green-200 rounded-xl p-4" data-testid="card-total-dinheiro">
-                  <div className="text-sm text-green-700 font-medium mb-1">Total Recebido em Dinheiro</div>
-                  <div className="text-2xl font-bold text-green-800">
+                <div className="p-4" data-testid="card-total-dinheiro">
+                  <div className="text-sm text-slate-600 font-medium mb-1">Total Recebido em Dinheiro</div>
+                  <div className="text-2xl font-bold text-slate-900">
                     {formatCurrency(cashDrawerSummary?.totalCash || 0)}
                   </div>
-                  <div className="text-xs text-green-600 mt-1">
+                  <div className="text-xs text-slate-500 mt-1">
                     Valor que deve estar no caixa
                   </div>
                 </div>
                 
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4" data-testid="card-quantidade-pagamentos">
-                  <div className="text-sm text-blue-700 font-medium mb-1">Pagamentos em Dinheiro</div>
-                  <div className="text-2xl font-bold text-blue-800">
+                <div className="p-4" data-testid="card-quantidade-pagamentos">
+                  <div className="text-sm text-slate-600 font-medium mb-1">Pagamentos em Dinheiro</div>
+                  <div className="text-2xl font-bold text-slate-900">
                     {cashDrawerSummary?.cashCount || 0}
                   </div>
-                  <div className="text-xs text-blue-600 mt-1">
+                  <div className="text-xs text-slate-500 mt-1">
                     Total de transações
                   </div>
                 </div>
                 
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4" data-testid="card-ticket-medio-dinheiro">
-                  <div className="text-sm text-amber-700 font-medium mb-1">Ticket Médio em Dinheiro</div>
-                  <div className="text-2xl font-bold text-amber-800">
+                <div className="p-4" data-testid="card-ticket-medio-dinheiro">
+                  <div className="text-sm text-slate-600 font-medium mb-1">Ticket Médio em Dinheiro</div>
+                  <div className="text-2xl font-bold text-slate-900">
                     {formatCurrency((cashDrawerSummary?.cashCount || 0) > 0 
                       ? (cashDrawerSummary?.totalCash || 0) / (cashDrawerSummary?.cashCount || 1)
                       : 0
                     )}
                   </div>
-                  <div className="text-xs text-amber-600 mt-1">
+                  <div className="text-xs text-slate-500 mt-1">
                     Valor médio por pagamento
                   </div>
                 </div>
