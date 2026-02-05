@@ -11,6 +11,7 @@ import {
   User,
   Loader2
 } from "lucide-react";
+import vissmedLogoWhite from "@/assets/vissmed-pocket-logo-white.png";
 
 const ICE_SERVERS: RTCConfiguration = {
   iceServers: [
@@ -389,12 +390,15 @@ export default function VideochamadaPage() {
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col">
       {/* Status bar */}
-      <div className="bg-slate-800 px-4 py-2 flex items-center gap-2">
-        <div className={cn(
-          "w-2 h-2 rounded-full animate-pulse",
-          isConnected ? "bg-green-500" : "bg-yellow-500"
-        )} />
-        <span className="text-white text-sm">{connectionStatus}</span>
+      <div className="bg-slate-800 px-4 py-2 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className={cn(
+            "w-2 h-2 rounded-full animate-pulse",
+            isConnected ? "bg-green-500" : "bg-yellow-500"
+          )} />
+          <span className="text-white text-sm">{connectionStatus}</span>
+        </div>
+        <img src={vissmedLogoWhite} alt="Vissmed Pocket" className="h-6" />
       </div>
 
       {/* Videos side by side */}
