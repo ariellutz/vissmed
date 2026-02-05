@@ -6971,22 +6971,17 @@ export default function ProntuarioPage() {
                         <Button
                           onClick={() => setVideoCallActive(true)}
                           disabled={!patientOnline}
+                          variant={patientOnline ? "default" : "outline"}
                           className={cn(
                             "flex-1 rounded-full",
                             patientOnline 
                               ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
-                              : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                              : "bg-white text-[#4a9f91] border-2 border-[#4a9f91] animate-pulse cursor-not-allowed"
                           )}
                           data-testid="btn-start-videocall"
                         >
                           <div className="flex items-center gap-2">
-                            <div className="relative">
-                              <Video className="h-4 w-4" />
-                              <div className={cn(
-                                "absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white",
-                                patientOnline ? "bg-green-500 animate-pulse" : "bg-slate-400"
-                              )} />
-                            </div>
+                            <Video className="h-4 w-4" />
                             <span>
                               {patientOnline ? "Iniciar Videochamada" : "Aguardando Paciente"}
                             </span>
