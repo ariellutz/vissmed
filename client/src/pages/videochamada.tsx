@@ -424,7 +424,7 @@ export default function VideochamadaPage() {
             ref={remoteVideoRef}
             autoPlay
             playsInline
-            className="absolute inset-0 w-full h-full object-contain"
+            className="absolute inset-0 w-full h-full object-cover"
           />
           {!remoteConnected && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
@@ -452,7 +452,7 @@ export default function VideochamadaPage() {
             playsInline
             muted
             className={cn(
-              "absolute inset-0 w-full h-full object-contain",
+              "absolute inset-0 w-full h-full object-cover",
               isVideoOff && "hidden"
             )}
           />
