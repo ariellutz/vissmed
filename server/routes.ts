@@ -1500,6 +1500,14 @@ export async function registerRoutes(
 
       const audioBase64 = audioFile.buffer.toString('base64');
       const mimeType = audioFile.mimetype || 'audio/webm';
+      
+      // Validate audio file size - minimum 5KB for valid audio
+      if (audioFile.buffer.length < 5000) {
+        console.log(`Audio file too small: ${audioFile.buffer.length} bytes`);
+        return res.status(400).json({ error: "Arquivo de áudio muito pequeno. Grave por mais tempo." });
+      }
+      
+      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${mimeType}`);
 
       let recording;
       try {
@@ -1523,16 +1531,19 @@ export async function registerRoutes(
             role: "user",
             parts: [
               { inlineData: { mimeType, data: audioBase64 } },
-              { text: `IMPORTANTE: Transcreva EXATAMENTE o que foi dito neste áudio. NÃO invente, NÃO adicione, NÃO suponha nenhum conteúdo que não esteja claramente audível.
+              { text: `TAREFA: Transcrever o áudio fornecido.
 
-Regras:
-1. Se não conseguir ouvir claramente alguma palavra, use [inaudível]
-2. Se o áudio estiver vazio, em silêncio, ou sem fala clara, retorne EXATAMENTE: [áudio sem fala detectada]
-3. Transcreva em português brasileiro
-4. Retorne APENAS a transcrição literal, sem comentários, explicações ou formatação adicional
-5. NÃO complete frases ou invente contexto médico - transcreva somente o que foi realmente falado
+REGRAS CRÍTICAS:
+1. Transcreva APENAS e EXATAMENTE o que você consegue ouvir claramente no áudio
+2. Se o áudio estiver em silêncio, sem fala, com ruído ou incompreensível, responda APENAS: [AUDIO_VAZIO]
+3. NÃO INVENTE conteúdo - se não há fala clara, retorne [AUDIO_VAZIO]
+4. NÃO crie diálogos fictícios, NÃO adicione contexto médico inventado
+5. Se ouvir apenas ruídos, música, ou sons sem fala humana clara, retorne [AUDIO_VAZIO]
+6. Palavras inaudíveis: use [inaudível]
+7. Idioma: português brasileiro
+8. Formato: apenas texto da transcrição, sem explicações
 
-Transcreva agora:` }
+Agora transcreva o áudio:` }
             ]
           }]
         });
@@ -1544,12 +1555,19 @@ Transcreva agora:` }
         return res.status(500).json({ error: "Erro ao transcrever áudio com IA" });
       }
       
-      if (!transcriptionText.trim() || transcriptionText.includes('[áudio sem fala detectada]')) {
+      // Check for empty audio or failed transcription
+      const emptyAudioMarkers = ['[AUDIO_VAZIO]', '[áudio sem fala detectada]', '[audio vazio]', '[inaudível]'];
+      const isEmptyAudio = !transcriptionText.trim() || 
+        emptyAudioMarkers.some(marker => transcriptionText.toLowerCase().includes(marker.toLowerCase())) ||
+        transcriptionText.trim().length < 10;
+      
+      if (isEmptyAudio) {
+        console.log(`Empty audio detected. Transcription: "${transcriptionText}"`);
         await storage.updateConsultationRecording(recording.id, { 
           transcription: transcriptionText || '[áudio sem fala detectada]',
           status: 'completed' 
         });
-        return res.status(400).json({ error: "Áudio muito curto ou sem fala detectada. Por favor, grave novamente com mais conteúdo." });
+        return res.status(400).json({ error: "Não foi possível detectar fala no áudio. Verifique seu microfone e grave novamente falando claramente." });
       }
 
       const analysisPrompt = `Você é um assistente médico especializado em análise de consultas. Analise a seguinte transcrição de uma consulta médica e forneça uma análise estruturada.

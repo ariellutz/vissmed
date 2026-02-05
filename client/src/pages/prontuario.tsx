@@ -2184,19 +2184,66 @@ function AttendanceTab({
     }
     
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          sampleRate: 44100,
+          channelCount: 1,
+        } 
+      });
+      
+      // Verify audio tracks are active
+      const audioTracks = stream.getAudioTracks();
+      if (audioTracks.length === 0 || !audioTracks[0].enabled) {
+        toast({ variant: "destructive", title: "Erro", description: "Nenhuma faixa de áudio detectada." });
+        return;
+      }
+      
+      // Try to use a supported MIME type
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/webm';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/ogg;codecs=opus';
+          if (!MediaRecorder.isTypeSupported(mimeType)) {
+            mimeType = '';
+          }
+        }
+      }
+      
+      const mediaRecorder = mimeType 
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 128000 })
+        : new MediaRecorder(stream);
+      
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
       
       mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           audioChunksRef.current.push(event.data);
+          console.log(`Audio chunk received: ${event.data.size} bytes`);
         }
       };
       
       mediaRecorder.onstop = () => {
-        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        if (audioChunksRef.current.length === 0) {
+          toast({ variant: "destructive", title: "Erro", description: "Nenhum áudio foi capturado. Verifique seu microfone." });
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        
+        const actualMimeType = mediaRecorder.mimeType || 'audio/webm';
+        const blob = new Blob(audioChunksRef.current, { type: actualMimeType });
+        
+        console.log(`Final audio blob: ${blob.size} bytes, type: ${blob.type}, chunks: ${audioChunksRef.current.length}`);
+        
+        if (blob.size < 1000) {
+          toast({ variant: "destructive", title: "Erro", description: "Áudio muito curto ou vazio. Grave por mais tempo." });
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach(track => track.stop());
@@ -2205,7 +2252,7 @@ function AttendanceTab({
         processAudioWithAI(blob, currentDuration);
       };
       
-      mediaRecorder.start(1000); // Capture data every 1 second
+      mediaRecorder.start(500); // Capture data every 500ms for more frequent chunks
       setIsRecording(true);
       setRecordingDuration(0);
       
@@ -2213,7 +2260,8 @@ function AttendanceTab({
         setRecordingDuration(prev => prev + 1);
       }, 1000);
     } catch (error) {
-      toast({ variant: "destructive", title: "Erro", description: "Não foi possível acessar o microfone." });
+      console.error("Recording error:", error);
+      toast({ variant: "destructive", title: "Erro", description: "Não foi possível acessar o microfone. Verifique as permissões." });
     }
   };
   
