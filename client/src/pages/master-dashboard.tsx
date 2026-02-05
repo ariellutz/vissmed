@@ -69,6 +69,7 @@ export default function MasterDashboard() {
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [clinicRevenues, setClinicRevenues] = useState<ClinicRevenue[]>([]);
   const [stats, setStats] = useState<ClinicStats>({ total: 0, active: 0, suspended: 0 });
+  const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -643,8 +644,15 @@ export default function MasterDashboard() {
         </div>
 
         <div className="bg-white rounded-lg shadow" data-testid="table-clinics-container">
-          <div className="px-6 py-4 border-b">
+          <div className="px-6 py-4 border-b flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">Clínicas Cadastradas</h2>
+            <Input
+              placeholder="Buscar por nome..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-64"
+              data-testid="input-search-clinic"
+            />
           </div>
           {isLoading ? (
             <div className="p-8 text-center text-gray-500">Carregando...</div>
@@ -666,7 +674,11 @@ export default function MasterDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {clinics.map((clinic) => (
+                {clinics
+                  .filter((clinic) => 
+                    clinic.name.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .map((clinic) => (
                   <TableRow key={clinic.id} data-testid={`row-clinic-${clinic.id}`}>
                     <TableCell className="font-medium" data-testid={`text-clinic-name-${clinic.id}`}>
                       {clinic.name}
