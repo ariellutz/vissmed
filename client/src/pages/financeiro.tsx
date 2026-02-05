@@ -524,9 +524,9 @@ export default function FinanceiroPage() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          creditFeePercentage: parseFloat(feesForm.creditFeePercentage) || 0,
-          debitFeePercentage: parseFloat(feesForm.debitFeePercentage) || 0,
-          pixFeePercentage: parseFloat(feesForm.pixFeePercentage) || 0
+          creditFeePercentage: feesForm.creditFeePercentage || "0",
+          debitFeePercentage: feesForm.debitFeePercentage || "0",
+          pixFeePercentage: feesForm.pixFeePercentage || "0"
         })
       });
       if (res.ok) {
