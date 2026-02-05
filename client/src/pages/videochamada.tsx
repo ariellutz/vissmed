@@ -383,9 +383,9 @@ export default function VideochamadaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col">
-      {/* Status bar */}
-      <div className="bg-slate-800 px-4 py-2 flex items-center justify-between">
+    <div className="h-screen bg-slate-900 flex flex-col overflow-hidden">
+      {/* Status bar - Fixed */}
+      <div className="shrink-0 bg-slate-800 px-4 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className={cn(
             "w-2 h-2 rounded-full animate-pulse",
@@ -396,15 +396,15 @@ export default function VideochamadaPage() {
         <img src={vissmedLogoWhite} alt="Vissmed Pocket" className="h-6" />
       </div>
 
-      {/* Videos side by side */}
-      <div className="flex-1 flex flex-col md:flex-row gap-1 p-1">
+      {/* Videos side by side - Flexible area */}
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-1 p-1 overflow-hidden">
         {/* Remote video (doctor/other participant) */}
-        <div className="flex-1 relative rounded-lg overflow-hidden bg-slate-800">
+        <div className="flex-1 min-h-0 relative rounded-lg overflow-hidden bg-slate-800">
           <video
             ref={remoteVideoRef}
             autoPlay
             playsInline
-            className="w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-contain"
           />
           {!remoteConnected && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800">
@@ -425,14 +425,14 @@ export default function VideochamadaPage() {
         </div>
 
         {/* Local video (patient/self) */}
-        <div className="flex-1 relative rounded-lg overflow-hidden bg-slate-700">
+        <div className="flex-1 min-h-0 relative rounded-lg overflow-hidden bg-slate-700">
           <video
             ref={localVideoRef}
             autoPlay
             playsInline
             muted
             className={cn(
-              "w-full h-full object-cover",
+              "absolute inset-0 w-full h-full object-contain",
               isVideoOff && "hidden"
             )}
           />
@@ -450,7 +450,7 @@ export default function VideochamadaPage() {
         </div>
       </div>
 
-      <div className="bg-slate-800 px-6 py-4 flex items-center justify-center gap-4">
+      <div className="shrink-0 bg-slate-800 px-6 py-4 flex items-center justify-center gap-4">
         <button
           type="button"
           onClick={toggleMute}
