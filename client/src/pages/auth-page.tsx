@@ -141,9 +141,7 @@ export default function AuthPage() {
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Vissmed Health Tech
-              </span>
+              <span className="bg-background px-2 text-muted-foreground">Painel admin</span>
             </div>
           </div>
         </div>
