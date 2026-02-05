@@ -163,7 +163,7 @@ export default function AuthPage() {
       }}>
         <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
           <div className="flex flex-col">
-            <div className="relative bg-gradient-to-br from-slate-800 to-slate-900 p-6">
+            <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8a7e] p-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
                   <Shield className="h-6 w-6 text-white" />
@@ -226,7 +226,7 @@ export default function AuthPage() {
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1 rounded-full bg-slate-800 hover:bg-slate-700"
+                  className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
                   disabled={isMasterLoading}
                 >
                   {isMasterLoading ? (
