@@ -19,6 +19,8 @@ export const clinics = pgTable("clinics", {
   status: text("status").notNull().default('active'), // active, suspended, cancelled
   moduleWaitlist: boolean("module_waitlist").notNull().default(true),
   moduleAiTranscription: boolean("module_ai_transcription").notNull().default(true),
+  moduleTelemedicine: boolean("module_telemedicine").notNull().default(false),
+  moduleAutoConfirmation: boolean("module_auto_confirmation").notNull().default(false),
   monthlyCredits: integer("monthly_credits").notNull().default(250), // Max credits per month
   currentCredits: integer("current_credits").notNull().default(250), // Current available credits
   creditsResetDay: integer("credits_reset_day").notNull().default(1), // Day of month to reset credits (1-28)

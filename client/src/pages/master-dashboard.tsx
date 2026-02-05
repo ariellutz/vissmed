@@ -96,6 +96,8 @@ export default function MasterDashboard() {
     status: "active" as "active" | "suspended" | "cancelled",
     moduleWaitlist: true,
     moduleAiTranscription: true,
+    moduleTelemedicine: false,
+    moduleAutoConfirmation: false,
     monthlyCredits: 250,
     currentCredits: 250,
     creditsResetDay: 1,
@@ -146,6 +148,8 @@ export default function MasterDashboard() {
     plan: "basic" as "basic" | "premium" | "enterprise",
     moduleWaitlist: true,
     moduleAiTranscription: true,
+    moduleTelemedicine: false,
+    moduleAutoConfirmation: false,
     monthlyCredits: 250,
     creditsResetDay: 1,
     monthlyPrice: "59.90",
@@ -206,6 +210,8 @@ export default function MasterDashboard() {
           planTier: formData.plan,
           moduleWaitlist: formData.moduleWaitlist,
           moduleAiTranscription: formData.moduleAiTranscription,
+          moduleTelemedicine: formData.moduleTelemedicine,
+          moduleAutoConfirmation: formData.moduleAutoConfirmation,
           monthlyCredits: formData.monthlyCredits,
           creditsResetDay: formData.creditsResetDay,
           monthlyPrice: formData.monthlyPrice,
@@ -236,6 +242,8 @@ export default function MasterDashboard() {
           plan: "basic",
           moduleWaitlist: true,
           moduleAiTranscription: true,
+          moduleTelemedicine: false,
+          moduleAutoConfirmation: false,
           monthlyCredits: 250,
           creditsResetDay: 1,
           monthlyPrice: "59.90",
@@ -277,6 +285,8 @@ export default function MasterDashboard() {
           status: data.status || "active",
           moduleWaitlist: data.moduleWaitlist ?? true,
           moduleAiTranscription: data.moduleAiTranscription ?? true,
+          moduleTelemedicine: data.moduleTelemedicine ?? false,
+          moduleAutoConfirmation: data.moduleAutoConfirmation ?? false,
           monthlyCredits: data.monthlyCredits || 250,
           currentCredits: data.currentCredits ?? data.monthlyCredits ?? 250,
           creditsResetDay: data.creditsResetDay || 1,
@@ -315,6 +325,8 @@ export default function MasterDashboard() {
           status: editFormData.status,
           moduleWaitlist: editFormData.moduleWaitlist,
           moduleAiTranscription: editFormData.moduleAiTranscription,
+          moduleTelemedicine: editFormData.moduleTelemedicine,
+          moduleAutoConfirmation: editFormData.moduleAutoConfirmation,
           monthlyCredits: editFormData.monthlyCredits,
           currentCredits: editFormData.currentCredits,
           creditsResetDay: editFormData.creditsResetDay,
@@ -811,6 +823,28 @@ export default function MasterDashboard() {
                       Consulta transcrita por IA
                     </Label>
                   </div>
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="moduleTelemedicine"
+                      checked={formData.moduleTelemedicine}
+                      onCheckedChange={(checked) => setFormData({ ...formData, moduleTelemedicine: !!checked })}
+                      data-testid="checkbox-module-telemedicine"
+                    />
+                    <Label htmlFor="moduleTelemedicine" className="text-sm font-normal cursor-pointer">
+                      Telemedicina
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="moduleAutoConfirmation"
+                      checked={formData.moduleAutoConfirmation}
+                      onCheckedChange={(checked) => setFormData({ ...formData, moduleAutoConfirmation: !!checked })}
+                      data-testid="checkbox-module-auto-confirmation"
+                    />
+                    <Label htmlFor="moduleAutoConfirmation" className="text-sm font-normal cursor-pointer">
+                      Confirmação de Agenda Automatizada
+                    </Label>
+                  </div>
                   <div className="grid grid-cols-2 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="monthlyCredits">Créditos Mensais</Label>
@@ -1073,6 +1107,28 @@ export default function MasterDashboard() {
                       />
                       <Label htmlFor="edit-moduleAiTranscription" className="text-sm font-normal cursor-pointer">
                         Consulta transcrita por IA
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="edit-moduleTelemedicine"
+                        checked={editFormData.moduleTelemedicine}
+                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleTelemedicine: !!checked })}
+                        data-testid="checkbox-edit-module-telemedicine"
+                      />
+                      <Label htmlFor="edit-moduleTelemedicine" className="text-sm font-normal cursor-pointer">
+                        Telemedicina
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="edit-moduleAutoConfirmation"
+                        checked={editFormData.moduleAutoConfirmation}
+                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleAutoConfirmation: !!checked })}
+                        data-testid="checkbox-edit-module-auto-confirmation"
+                      />
+                      <Label htmlFor="edit-moduleAutoConfirmation" className="text-sm font-normal cursor-pointer">
+                        Confirmação de Agenda Automatizada
                       </Label>
                     </div>
                     <div className="grid grid-cols-2 gap-4 mt-4">
