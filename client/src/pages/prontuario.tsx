@@ -6514,6 +6514,15 @@ export default function ProntuarioPage() {
                                   <span>{apt.doctor}</span>
                                 </>
                               )}
+                              {apt.attendanceType === 'telemedicina' && (
+                                <>
+                                  <span>•</span>
+                                  <span className="flex items-center gap-1 text-[#4a9f91]">
+                                    <Video className="h-3.5 w-3.5" />
+                                    Telemedicina
+                                  </span>
+                                </>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -6645,6 +6654,15 @@ export default function ProntuarioPage() {
                               <>
                                 <span className="text-slate-300">•</span>
                                 <span className="text-slate-500 text-xs">{apt.doctor}</span>
+                              </>
+                            )}
+                            {apt.attendanceType === 'telemedicina' && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="flex items-center gap-1 text-[#4a9f91] text-xs">
+                                  <Video className="h-3 w-3" />
+                                  Telemedicina
+                                </span>
                               </>
                             )}
                           </div>
