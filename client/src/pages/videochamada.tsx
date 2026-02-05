@@ -54,6 +54,7 @@ export default function VideochamadaPage() {
   const [connectionStatus, setConnectionStatus] = useState("Iniciando mídia...");
   const [hasCamera, setHasCamera] = useState(true);
   const [callEnded, setCallEnded] = useState(false);
+  const [doctorInfo, setDoctorInfo] = useState<{ doctorName: string; specialty: string } | null>(null);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -175,11 +176,12 @@ export default function VideochamadaPage() {
     }
   }, [roomId, createPeerConnection]);
 
-  // Check-in the patient when they access the video call link
+  // Check-in the patient and fetch doctor info when they access the video call link
   useEffect(() => {
     if (!roomId) return;
     
-    const performCheckin = async () => {
+    const initialize = async () => {
+      // Perform check-in
       try {
         await fetch(`/api/videochamada/${roomId}/checkin`, {
           method: 'POST',
@@ -189,9 +191,23 @@ export default function VideochamadaPage() {
       } catch (error) {
         console.error('[Videochamada] Erro no check-in:', error);
       }
+      
+      // Fetch doctor info
+      try {
+        const response = await fetch(`/api/videochamada/${roomId}/info`);
+        if (response.ok) {
+          const data = await response.json();
+          setDoctorInfo({
+            doctorName: data.doctorName,
+            specialty: data.specialty
+          });
+        }
+      } catch (error) {
+        console.error('[Videochamada] Erro ao buscar info do médico:', error);
+      }
     };
     
-    performCheckin();
+    initialize();
   }, [roomId]);
 
   useEffect(() => {
@@ -418,7 +434,14 @@ export default function VideochamadaPage() {
             </div>
           )}
           <div className="absolute bottom-2 left-2 bg-slate-900/70 rounded px-2 py-1">
-            <span className="text-white text-xs">Médico</span>
+            <div className="flex flex-col">
+              <span className="text-white text-xs font-medium">
+                {doctorInfo?.doctorName || "Médico"}
+              </span>
+              {doctorInfo?.specialty && (
+                <span className="text-slate-300 text-[10px]">{doctorInfo.specialty}</span>
+              )}
+            </div>
           </div>
         </div>
 

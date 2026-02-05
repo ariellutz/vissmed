@@ -2263,6 +2263,28 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // Public endpoint to get appointment info for video call (no auth required)
+  app.get("/api/videochamada/:roomId/info", async (req, res) => {
+    try {
+      const { roomId } = req.params;
+      
+      const appointment = await storage.getAppointmentByRoomId(roomId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      
+      res.json({
+        doctorName: appointment.doctor || "Médico",
+        specialty: appointment.specialty || "",
+        date: appointment.date,
+        time: appointment.time
+      });
+    } catch (error) {
+      console.error("Error fetching video call info:", error);
+      res.status(500).json({ error: "Erro ao buscar informações" });
+    }
+  });
+
   // Public endpoint for patient video call check-in (no auth required)
   // Uses roomId (telemedicineRoomId) to find the appointment
   app.post("/api/videochamada/:roomId/checkin", async (req, res) => {
