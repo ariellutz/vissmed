@@ -146,35 +146,18 @@ export default function VideochamadaPage() {
   }, [roomId]);
 
   const handleUserConnected = useCallback(async (userId: string) => {
-    // Only connect with doctors (user_*), ignore other patients
+    // Only acknowledge doctors (user_*), ignore other patients
     if (!userId.startsWith("user_")) {
       console.log("[WebRTC] Ignoring connection from non-doctor:", userId);
       return;
     }
 
-    if (!isReadyRef.current) {
-      pendingUserConnectedRef.current = userId;
-      return;
-    }
-
-    console.log("[WebRTC] Doctor connected, creating offer");
-
-    // Always recreate peer connection for new user to ensure clean state
-    iceCandidateBufferRef.current = [];
-    createPeerConnection();
-
-    setConnectionStatus("Médico conectado, estabelecendo chamada...");
-    setRemoteConnected(false);
+    console.log("[WebRTC] Doctor connected:", userId);
+    setConnectionStatus("Médico conectado, aguardando chamada...");
     
-    try {
-      const offer = await peerConnectionRef.current!.createOffer();
-      await peerConnectionRef.current!.setLocalDescription(offer);
-      socketRef.current?.emit("offer", roomId, offer, userIdRef.current);
-    } catch (error) {
-      console.error("Error creating offer:", error);
-      setConnectionStatus("Erro ao criar oferta");
-    }
-  }, [roomId, createPeerConnection]);
+    // Patient does NOT create offers - they wait for the doctor to send an offer
+    // This prevents "glare" situations where both sides try to create offers simultaneously
+  }, []);
 
   // Check-in the patient and fetch doctor info when they access the video call link
   useEffect(() => {
@@ -257,14 +240,10 @@ export default function VideochamadaPage() {
         socketRef.current = socket;
 
         socket.on("connect", () => {
+          console.log("[Socket] Patient connected:", userIdRef.current);
           isReadyRef.current = true;
           socket.emit("join-room", roomId, userIdRef.current);
           setConnectionStatus("Aguardando médico...");
-          
-          if (pendingUserConnectedRef.current) {
-            handleUserConnected(pendingUserConnectedRef.current);
-            pendingUserConnectedRef.current = null;
-          }
         });
 
         socket.on("user-connected", handleUserConnected);
