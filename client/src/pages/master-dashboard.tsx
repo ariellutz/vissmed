@@ -583,7 +583,7 @@ export default function MasterDashboard() {
           <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-total">
             <div className="flex items-center gap-4">
               <div className="p-3">
-                <Building2 className="w-6 h-6 text-blue-600" />
+                <Building2 className="w-6 h-6 text-[#4a9f91]" />
               </div>
               <div>
                 <p className="text-sm text-gray-500">Total de Clínicas</p>
@@ -597,7 +597,7 @@ export default function MasterDashboard() {
           <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-active">
             <div className="flex items-center gap-4">
               <div className="p-3">
-                <Users className="w-6 h-6 text-green-600" />
+                <Users className="w-6 h-6 text-[#4a9f91]" />
               </div>
               <div>
                 <p className="text-sm text-gray-500">Clínicas Ativas</p>
@@ -611,7 +611,7 @@ export default function MasterDashboard() {
           <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-suspended">
             <div className="flex items-center gap-4">
               <div className="p-3">
-                <AlertCircle className="w-6 h-6 text-yellow-600" />
+                <AlertCircle className="w-6 h-6 text-[#4a9f91]" />
               </div>
               <div>
                 <p className="text-sm text-gray-500">Clínicas Suspensas</p>
