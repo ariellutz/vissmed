@@ -662,7 +662,7 @@ export default function MasterDashboard() {
                   <TableHead>Plano</TableHead>
                   <TableHead>Receita Total</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Ações</TableHead>
+                  <TableHead className="text-center">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -698,7 +698,7 @@ export default function MasterDashboard() {
                       {getClinicRevenue(clinic.id)}
                     </TableCell>
                     <TableCell>{getStatusBadge(clinic.status)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-center">
                       <Button
                         size="sm"
                         className="rounded-full px-8"
