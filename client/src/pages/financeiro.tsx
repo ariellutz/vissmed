@@ -743,8 +743,8 @@ export default function FinanceiroPage() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-4" data-testid="card-total-dinheiro">
+              <div className="flex flex-col md:flex-row md:divide-x md:divide-slate-300">
+                <div className="p-4 flex-1" data-testid="card-total-dinheiro">
                   <div className="text-sm text-slate-600 font-medium mb-1">Total Recebido em Dinheiro</div>
                   <div className="text-2xl font-bold text-slate-900">
                     {formatCurrency(cashDrawerSummary?.totalCash || 0)}
@@ -754,7 +754,7 @@ export default function FinanceiroPage() {
                   </div>
                 </div>
                 
-                <div className="p-4" data-testid="card-quantidade-pagamentos">
+                <div className="p-4 flex-1" data-testid="card-quantidade-pagamentos">
                   <div className="text-sm text-slate-600 font-medium mb-1">Pagamentos em Dinheiro</div>
                   <div className="text-2xl font-bold text-slate-900">
                     {cashDrawerSummary?.cashCount || 0}
@@ -764,7 +764,7 @@ export default function FinanceiroPage() {
                   </div>
                 </div>
                 
-                <div className="p-4" data-testid="card-ticket-medio-dinheiro">
+                <div className="p-4 flex-1" data-testid="card-ticket-medio-dinheiro">
                   <div className="text-sm text-slate-600 font-medium mb-1">Ticket Médio em Dinheiro</div>
                   <div className="text-2xl font-bold text-slate-900">
                     {formatCurrency((cashDrawerSummary?.cashCount || 0) > 0 
