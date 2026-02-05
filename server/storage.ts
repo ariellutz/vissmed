@@ -1630,23 +1630,47 @@ export class DatabaseStorage implements IStorage {
     const totalBreaks = monthBreaks.length;
     const activeBreaks = monthBreaks.filter(b => b.isActive === true).length;
 
-    // Count recordings for current month
-    const monthRecordings = await db
-      .select()
-      .from(consultationRecordings)
-      .where(
-        and(
-          gte(consultationRecordings.createdAt, new Date(monthStart)),
-          lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
-        )
-      );
-    const totalRecordings = monthRecordings.length;
-
-    // Calculate credits based on actual recordings this month
-    const maxCredits = 250; // Fixed monthly limit
-    const usedCredits = totalRecordings;
-    const credits = Math.max(0, maxCredits - usedCredits); // Remaining credits
-    const usageRate = (usedCredits / maxCredits) * 100;
+    // Get clinic data for AI credits
+    let credits = 250;
+    let maxCredits = 250;
+    let totalRecordings = 0;
+    
+    if (clinicId) {
+      const clinic = await db.select().from(clinics).where(eq(clinics.id, clinicId));
+      if (clinic.length > 0) {
+        credits = clinic[0].currentCredits ?? 250;
+        maxCredits = clinic[0].monthlyCredits ?? 250;
+      }
+      
+      // Count recordings only for this clinic
+      const clinicRecordings = await db
+        .select({ id: consultationRecordings.id })
+        .from(consultationRecordings)
+        .innerJoin(appointments, eq(consultationRecordings.appointmentId, appointments.id))
+        .where(
+          and(
+            eq(appointments.clinicId, clinicId),
+            gte(consultationRecordings.createdAt, new Date(monthStart)),
+            lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
+          )
+        );
+      totalRecordings = clinicRecordings.length;
+    } else {
+      // No clinic filter - count all recordings (for master view)
+      const allRecordings = await db
+        .select()
+        .from(consultationRecordings)
+        .where(
+          and(
+            gte(consultationRecordings.createdAt, new Date(monthStart)),
+            lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
+          )
+        );
+      totalRecordings = allRecordings.length;
+    }
+    
+    const usedCredits = maxCredits - credits;
+    const usageRate = maxCredits > 0 ? (usedCredits / maxCredits) * 100 : 0;
 
     const doctorConditions = [eq(teamMembers.isActive, true)];
     if (clinicId) {
