@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { cn } from "@/lib/utils";
+import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
 type PeriodFilter = "hoje" | "semana" | "mes" | "custom";
 
@@ -809,6 +810,18 @@ export default function FinanceiroPage() {
           </div>
         </div>
       </ScrollArea>
+      {/* Footer */}
+      <div className="bg-white/70 backdrop-blur-md py-3 px-6 border-t border-slate-300">
+        <div className="flex items-center justify-between max-w-7xl mx-auto">
+          <span className="text-xs text-[#4a9f91] font-medium">
+            Vissmed - Painel de Gestão
+          </span>
+          <img src={vissmedLogoWhite} alt="Vissmed" className="h-4" style={{ filter: 'brightness(0) saturate(100%) invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg)' }} />
+          <span className="text-xs text-[#4a9f91] font-medium">
+            www.vissmed.com.br
+          </span>
+        </div>
+      </div>
     </AdminLayout>
   );
 }
