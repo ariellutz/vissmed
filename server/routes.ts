@@ -2277,6 +2277,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (appointment.status === 'scheduled' || appointment.status === 'confirmed') {
         const updated = await storage.updateAppointment(appointmentId, { status: 'checkin' });
         console.log(`[Videochamada] Patient checked in for appointment ${appointmentId}`);
+        
+        // Emit real-time update to all connected clients
+        emitUpdate('appointments:updated');
+        
         return res.json({ success: true, appointment: updated });
       }
       
