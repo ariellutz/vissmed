@@ -54,8 +54,9 @@ export const io = new SocketIOServer(httpServer, {
 
 io.engine.use(sessionMiddleware);
 
-// Track patient presence in video call rooms
+// Track user presence in video call rooms
 const roomPatients: Map<string, Set<string>> = new Map();
+const roomDoctors: Map<string, Set<string>> = new Map();
 
 io.on("connection", (socket) => {
   log(`Socket connected: ${socket.id}`, "socket.io");
@@ -64,24 +65,52 @@ io.on("connection", (socket) => {
   socket.on("join-room", (roomId: string, userId: string) => {
     log(`User ${userId} joining room ${roomId}`, "webrtc");
     socket.join(roomId);
+    
+    // Notify existing users in room about the new user
     socket.to(roomId).emit("user-connected", userId);
     
-    // Track patient presence (patient IDs start with "patient_")
+    // Track user presence and notify new user about existing users
     if (userId.startsWith("patient_")) {
+      // Patient joining - track and notify about existing doctors
       if (!roomPatients.has(roomId)) {
         roomPatients.set(roomId, new Set());
       }
       roomPatients.get(roomId)!.add(userId);
       
+      // Notify patient about existing doctors in room
+      const doctors = roomDoctors.get(roomId);
+      if (doctors) {
+        for (const doctorId of doctors) {
+          log(`Notifying patient ${userId} about existing doctor ${doctorId}`, "webrtc");
+          socket.emit("user-connected", doctorId);
+        }
+      }
+      
       // Emit patient-online event to all clients watching this room
       io.emit("patient-online", { roomId, online: true });
       log(`Patient ${userId} is now online in room ${roomId}`, "webrtc");
+    } else if (userId.startsWith("user_")) {
+      // Doctor joining - track and notify about existing patients
+      if (!roomDoctors.has(roomId)) {
+        roomDoctors.set(roomId, new Set());
+      }
+      roomDoctors.get(roomId)!.add(userId);
+      
+      // Notify doctor about existing patients in room
+      const patients = roomPatients.get(roomId);
+      if (patients) {
+        for (const patientId of patients) {
+          log(`Notifying doctor ${userId} about existing patient ${patientId}`, "webrtc");
+          socket.emit("user-connected", patientId);
+        }
+      }
+      log(`Doctor ${userId} is now online in room ${roomId}`, "webrtc");
     }
     
     socket.on("disconnect", () => {
       socket.to(roomId).emit("user-disconnected", userId);
       
-      // Remove patient from room tracking
+      // Remove user from room tracking
       if (userId.startsWith("patient_")) {
         const patients = roomPatients.get(roomId);
         if (patients) {
@@ -89,6 +118,14 @@ io.on("connection", (socket) => {
           if (patients.size === 0) {
             roomPatients.delete(roomId);
             io.emit("patient-online", { roomId, online: false });
+          }
+        }
+      } else if (userId.startsWith("user_")) {
+        const doctors = roomDoctors.get(roomId);
+        if (doctors) {
+          doctors.delete(userId);
+          if (doctors.size === 0) {
+            roomDoctors.delete(roomId);
           }
         }
       }
