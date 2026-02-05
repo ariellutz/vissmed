@@ -227,7 +227,7 @@ function AppointmentCard({
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setEditOpen(true)}
         className={cn(
-          "group relative grid grid-cols-[55px_100px_minmax(0,1fr)_75px_100px_70px_50px_130px] items-center gap-3 px-3 py-2 rounded-lg transition-all hover:shadow-md cursor-pointer overflow-hidden border border-slate-100",
+          "group relative grid grid-cols-[75px_100px_minmax(0,1fr)_75px_100px_70px_50px_130px] items-center gap-3 px-3 py-2 rounded-lg transition-all hover:shadow-md cursor-pointer overflow-hidden border border-slate-100",
           appointment.status === 'scheduled' && "bg-blue-100",
           appointment.status === 'confirmed' && "bg-purple-100",
           appointment.status === 'checkin' && "bg-green-100",
