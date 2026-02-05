@@ -3064,29 +3064,13 @@ function AttendanceTab({
   React.useEffect(() => {
     if (existingRecord) {
       onAttendanceIdChange(existingRecord.id);
-      onFormDataChange({
-        bloodPressure: existingRecord.bloodPressure || "",
-        heartRate: existingRecord.heartRate?.toString() || "",
-        temperature: existingRecord.temperature?.toString() || "",
-        weight: existingRecord.weight?.toString() || "",
-        height: existingRecord.height?.toString() || "",
-        oxygenSaturation: existingRecord.oxygenSaturation?.toString() || "",
-        mainComplaint: existingRecord.mainComplaint || "",
-        historyPresentIllness: existingRecord.historyPresentIllness || "",
-        physicalExamination: existingRecord.physicalExamination || "",
-        diagnosis: existingRecord.diagnosis || "",
-        treatmentPlan: existingRecord.treatmentPlan || "",
-        prescriptions: existingRecord.prescriptions || "",
-        examRequests: existingRecord.examRequests || "",
-        returnDate: existingRecord.returnDate || "",
-        observations: existingRecord.observations || "",
-      });
+      // Note: formData is managed by parent component - don't overwrite here
       
       if (isInProgress && existingRecord.id && !existingRecord.startedAt) {
         updateStartedAtMutation.mutate({ id: existingRecord.id, startedAt: new Date() });
       }
     }
-  }, [existingRecord, onAttendanceIdChange, onFormDataChange, isInProgress]);
+  }, [existingRecord, onAttendanceIdChange, isInProgress]);
 
   // Calculate patient age from birthDate
   const patientAge = useMemo(() => {
