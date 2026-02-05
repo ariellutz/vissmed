@@ -18,7 +18,10 @@ import {
   TrendingUp,
   Coins,
   MessageSquare,
-  Send
+  Send,
+  CreditCard,
+  Clock,
+  Timer
 } from "lucide-react";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
@@ -53,6 +56,11 @@ interface DashboardStats {
     maxCredits: number;
     usageRate: number;
     totalSent: number;
+  };
+  topPaymentMethods: Array<{ method: string; label: string; count: number; percentage: number }>;
+  avgConsultationTime: {
+    overall: number;
+    byDoctor: Array<{ doctor: string; avgMinutes: number }>;
   };
   scheduleOccupancy: {
     totalSlots: number;
@@ -914,6 +922,81 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 </div>
+              </div>
+            )}
+          </motion.div>
+
+          <motion.div
+            className="rounded-2xl border border-slate-300 p-5"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.6 }}
+            data-testid="card-payment-methods"
+          >
+            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+              <CreditCard className="h-4 w-4 text-[#4a9f91]" />
+              Formas de Pagamento
+            </h3>
+            {isLoading ? (
+              <Skeleton className="h-[140px] w-full rounded-xl" />
+            ) : stats?.topPaymentMethods && stats.topPaymentMethods.length > 0 ? (
+              <div className="space-y-3">
+                {stats.topPaymentMethods.slice(0, 4).map((pm, index) => (
+                  <div key={pm.method} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div 
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: ['#4a9f91', '#06b6d4', '#f59e0b', '#ec4899'][index] || '#4a9f91' }}
+                      />
+                      <span className="text-sm text-slate-700">{pm.label}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-800">{pm.count}</span>
+                      <span className="text-xs text-slate-500">({pm.percentage.toFixed(0)}%)</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-slate-500 text-sm text-center py-8">Nenhum pagamento registrado</p>
+            )}
+          </motion.div>
+
+          <motion.div
+            className="rounded-2xl border border-slate-300 p-5"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.65 }}
+            data-testid="card-avg-consultation-time"
+          >
+            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+              <Timer className="h-4 w-4 text-[#4a9f91]" />
+              Tempo Médio de Consulta
+            </h3>
+            {isLoading ? (
+              <Skeleton className="h-[140px] w-full rounded-xl" />
+            ) : (
+              <div className="flex flex-col">
+                <div className="text-center mb-4 p-3 bg-slate-50 rounded-xl">
+                  <span className="text-3xl font-bold text-[#4a9f91]">
+                    {stats?.avgConsultationTime?.overall || 0}
+                  </span>
+                  <span className="text-lg text-slate-600 ml-1">min</span>
+                  <p className="text-xs text-slate-500 mt-1">Média geral</p>
+                </div>
+                {stats?.avgConsultationTime?.byDoctor && stats.avgConsultationTime.byDoctor.length > 0 && (
+                  <div className="space-y-2">
+                    {stats.avgConsultationTime.byDoctor.slice(0, 3).map((doc) => (
+                      <div key={doc.doctor} className="flex items-center justify-between text-sm">
+                        <span className="text-slate-600 truncate max-w-[150px]">{doc.doctor}</span>
+                        <span className="font-semibold text-slate-800">{doc.avgMinutes} min</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(!stats?.avgConsultationTime?.byDoctor || stats.avgConsultationTime.byDoctor.length === 0) && (
+                  <p className="text-slate-500 text-xs text-center">Nenhum atendimento registrado</p>
+                )}
               </div>
             )}
           </motion.div>

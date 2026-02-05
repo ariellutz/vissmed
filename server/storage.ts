@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { eq, and, ilike, inArray, sql, asc, desc, ne, gte, lte } from "drizzle-orm";
+import { eq, and, ilike, inArray, sql, asc, desc, ne, gte, lte, isNotNull } from "drizzle-orm";
 import { 
   type User, 
   type InsertUser, 
@@ -267,6 +267,11 @@ export interface IStorage {
       consultation: number;
       followUp: number;
       exam: number;
+    };
+    topPaymentMethods: Array<{ method: string; label: string; count: number; percentage: number }>;
+    avgConsultationTime: {
+      overall: number;
+      byDoctor: Array<{ doctor: string; avgMinutes: number }>;
     };
   }>;
 
@@ -1582,6 +1587,11 @@ export class DatabaseStorage implements IStorage {
       followUp: number;
       exam: number;
     };
+    topPaymentMethods: Array<{ method: string; label: string; count: number; percentage: number }>;
+    avgConsultationTime: {
+      overall: number;
+      byDoctor: Array<{ doctor: string; avgMinutes: number }>;
+    };
   }> {
     const now = new Date();
     const brazilOffset = -3 * 60;
@@ -1739,6 +1749,80 @@ export class DatabaseStorage implements IStorage {
       exam: monthAppointments.filter(a => a.type === 'exam').length
     };
 
+    // Payment methods stats
+    const paidAppointments = monthAppointments.filter(a => a.paymentMethod);
+    const paymentMethodMap: Map<string, number> = new Map();
+    for (const apt of paidAppointments) {
+      if (apt.paymentMethod) {
+        const method = apt.paymentMethod.toLowerCase();
+        const current = paymentMethodMap.get(method) || 0;
+        paymentMethodMap.set(method, current + 1);
+      }
+    }
+    const totalPaidCount = paidAppointments.length;
+    const paymentMethodLabels: Record<string, string> = {
+      'dinheiro': 'Dinheiro',
+      'cash': 'Dinheiro',
+      'pix': 'PIX',
+      'debito': 'Débito',
+      'debit': 'Débito',
+      'debit_card': 'Débito',
+      'credito': 'Crédito',
+      'credit': 'Crédito',
+      'credit_card': 'Crédito'
+    };
+    const topPaymentMethods = Array.from(paymentMethodMap.entries())
+      .map(([method, count]) => ({
+        method,
+        label: paymentMethodLabels[method] || method,
+        count,
+        percentage: totalPaidCount > 0 ? (count / totalPaidCount) * 100 : 0
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    // Average consultation time
+    const recordConditions = [];
+    if (clinicId) {
+      recordConditions.push(eq(appointments.clinicId, clinicId));
+    }
+    const recordsWithDuration = await db
+      .select({
+        doctor: appointments.doctor,
+        duration: attendanceRecords.attendanceDuration
+      })
+      .from(attendanceRecords)
+      .innerJoin(appointments, eq(attendanceRecords.appointmentId, appointments.id))
+      .where(
+        clinicId 
+          ? and(
+              isNotNull(attendanceRecords.attendanceDuration),
+              eq(appointments.clinicId, clinicId)
+            )
+          : isNotNull(attendanceRecords.attendanceDuration)
+      );
+
+    const doctorDurations: Map<string, { total: number; count: number }> = new Map();
+    let totalDuration = 0;
+    let totalCount = 0;
+    for (const record of recordsWithDuration) {
+      if (record.duration && record.duration > 0) {
+        totalDuration += record.duration;
+        totalCount += 1;
+        const current = doctorDurations.get(record.doctor) || { total: 0, count: 0 };
+        doctorDurations.set(record.doctor, {
+          total: current.total + record.duration,
+          count: current.count + 1
+        });
+      }
+    }
+    const overallAvg = totalCount > 0 ? Math.round(totalDuration / totalCount) : 0;
+    const byDoctor = Array.from(doctorDurations.entries())
+      .map(([doctor, data]) => ({
+        doctor,
+        avgMinutes: Math.round(data.total / data.count)
+      }))
+      .sort((a, b) => b.avgMinutes - a.avgMinutes);
+
     return {
       appointments: {
         total: totalAppts,
@@ -1777,7 +1861,12 @@ export class DatabaseStorage implements IStorage {
         occupancyRate
       },
       topSpecialties,
-      appointmentsByType
+      appointmentsByType,
+      topPaymentMethods,
+      avgConsultationTime: {
+        overall: overallAvg,
+        byDoctor
+      }
     };
   }
 
