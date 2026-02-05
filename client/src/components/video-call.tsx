@@ -161,7 +161,15 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
-  const [formData, setFormData] = useState<MedicalFormData>({
+  // Certificate fields are local-only (not synced with parent)
+  const [certificateData, setCertificateData] = useState({
+    certificateText: '',
+    certificateDays: '',
+    certificateReason: '',
+  });
+  
+  // Use parent's form data directly (controlled component pattern)
+  const formData: MedicalFormData = {
     mainComplaint: initialFormData?.mainComplaint || '',
     historyPresentIllness: initialFormData?.historyPresentIllness || '',
     physicalExamination: initialFormData?.physicalExamination || '',
@@ -171,10 +179,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     examRequests: initialFormData?.examRequests || '',
     returnDate: initialFormData?.returnDate || '',
     observations: initialFormData?.observations || '',
-    certificateText: '',
-    certificateDays: '',
-    certificateReason: '',
-  });
+    certificateText: certificateData.certificateText,
+    certificateDays: certificateData.certificateDays,
+    certificateReason: certificateData.certificateReason,
+  };
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -200,41 +208,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     formDataRef.current = formData;
   }, [formData]);
 
-  // Sync formData when initialFormData changes from parent (prontuário)
-  // Only update if the parent has DIFFERENT values than what we currently have
-  useEffect(() => {
-    if (!initialFormData) return;
-    
-    const current = formDataRef.current;
-    
-    // Check if any field from parent is different from current state
-    const needsUpdate = 
-      (initialFormData.mainComplaint !== undefined && initialFormData.mainComplaint !== current.mainComplaint) ||
-      (initialFormData.historyPresentIllness !== undefined && initialFormData.historyPresentIllness !== current.historyPresentIllness) ||
-      (initialFormData.physicalExamination !== undefined && initialFormData.physicalExamination !== current.physicalExamination) ||
-      (initialFormData.diagnosis !== undefined && initialFormData.diagnosis !== current.diagnosis) ||
-      (initialFormData.treatmentPlan !== undefined && initialFormData.treatmentPlan !== current.treatmentPlan) ||
-      (initialFormData.prescriptions !== undefined && initialFormData.prescriptions !== current.prescriptions) ||
-      (initialFormData.examRequests !== undefined && initialFormData.examRequests !== current.examRequests) ||
-      (initialFormData.returnDate !== undefined && initialFormData.returnDate !== current.returnDate) ||
-      (initialFormData.observations !== undefined && initialFormData.observations !== current.observations);
-    
-    if (!needsUpdate) return;
-    
-    setFormData(prev => ({
-      ...prev,
-      mainComplaint: initialFormData.mainComplaint ?? prev.mainComplaint,
-      historyPresentIllness: initialFormData.historyPresentIllness ?? prev.historyPresentIllness,
-      physicalExamination: initialFormData.physicalExamination ?? prev.physicalExamination,
-      diagnosis: initialFormData.diagnosis ?? prev.diagnosis,
-      treatmentPlan: initialFormData.treatmentPlan ?? prev.treatmentPlan,
-      prescriptions: initialFormData.prescriptions ?? prev.prescriptions,
-      examRequests: initialFormData.examRequests ?? prev.examRequests,
-      returnDate: initialFormData.returnDate ?? prev.returnDate,
-      observations: initialFormData.observations ?? prev.observations,
-    }));
-  }, [initialFormData?.mainComplaint, initialFormData?.historyPresentIllness, initialFormData?.physicalExamination, initialFormData?.diagnosis, initialFormData?.treatmentPlan, initialFormData?.prescriptions, initialFormData?.examRequests, initialFormData?.returnDate, initialFormData?.observations]);
-
   // Notify parent when video call starts (expanded by default)
   useEffect(() => {
     onExpandChange?.(true);
@@ -252,7 +225,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           // Only update form data if we don't have initialFormData with actual values
           const hasInitialData = initialFormData && Object.values(initialFormData).some(v => v && v.trim() !== '');
           if (!hasInitialData) {
-            setFormData({
+            // Notify parent to update form data
+            onFormDataChange?.({
               mainComplaint: record.mainComplaint || '',
               historyPresentIllness: record.historyPresentIllness || '',
               physicalExamination: record.physicalExamination || '',
@@ -262,9 +236,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               examRequests: record.examRequests || '',
               returnDate: record.returnDate || '',
               observations: record.observations || '',
-              certificateText: '',
-              certificateDays: '',
-              certificateReason: '',
             });
           }
         } else if (response.status === 404) {
@@ -425,13 +396,18 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const applyAiSuggestions = () => {
     if (!aiResults) return;
     
-    setFormData(prev => ({
-      ...prev,
-      mainComplaint: aiResults.aiMainComplaint || prev.mainComplaint,
-      historyPresentIllness: aiResults.aiSymptoms?.join(', ') || prev.historyPresentIllness,
-      diagnosis: aiResults.aiDiagnosis || prev.diagnosis,
-      treatmentPlan: aiResults.aiTreatmentPlan || prev.treatmentPlan,
-    }));
+    // Notify parent to update form data with AI suggestions
+    onFormDataChange?.({
+      mainComplaint: aiResults.aiMainComplaint || formData.mainComplaint,
+      historyPresentIllness: aiResults.aiSymptoms?.join(', ') || formData.historyPresentIllness,
+      physicalExamination: formData.physicalExamination,
+      diagnosis: aiResults.aiDiagnosis || formData.diagnosis,
+      treatmentPlan: aiResults.aiTreatmentPlan || formData.treatmentPlan,
+      prescriptions: formData.prescriptions,
+      examRequests: formData.examRequests,
+      returnDate: formData.returnDate,
+      observations: formData.observations,
+    });
     
     saveFormData();
     toast({ title: "Aplicado", description: "Sugestões da IA aplicadas ao prontuário." });
@@ -650,23 +626,24 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   }, [attendanceRecordId, toast]);
 
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
-    setFormData(prev => {
-      const newData = { ...prev, [field]: value };
-      
-      // Sync with parent component immediately (synchronous)
-      onFormDataChange?.({
-        mainComplaint: newData.mainComplaint,
-        historyPresentIllness: newData.historyPresentIllness,
-        physicalExamination: newData.physicalExamination,
-        diagnosis: newData.diagnosis,
-        treatmentPlan: newData.treatmentPlan,
-        prescriptions: newData.prescriptions,
-        examRequests: newData.examRequests,
-        returnDate: newData.returnDate,
-        observations: newData.observations,
-      });
-      
-      return newData;
+    // Handle certificate fields locally (not synced with parent)
+    if (field === 'certificateText' || field === 'certificateDays' || field === 'certificateReason') {
+      setCertificateData(prev => ({ ...prev, [field]: value }));
+      return;
+    }
+    
+    // For medical form fields, notify parent immediately
+    const newData = { ...formData, [field]: value };
+    onFormDataChange?.({
+      mainComplaint: newData.mainComplaint,
+      historyPresentIllness: newData.historyPresentIllness,
+      physicalExamination: newData.physicalExamination,
+      diagnosis: newData.diagnosis,
+      treatmentPlan: newData.treatmentPlan,
+      prescriptions: newData.prescriptions,
+      examRequests: newData.examRequests,
+      returnDate: newData.returnDate,
+      observations: newData.observations,
     });
     
     if (autoSaveTimeoutRef.current) {
@@ -675,7 +652,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     autoSaveTimeoutRef.current = setTimeout(() => {
       saveFormData();
     }, 2000);
-  }, [saveFormData, onFormDataChange]);
+  }, [saveFormData, onFormDataChange, formData]);
 
   useEffect(() => {
     return () => {
