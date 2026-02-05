@@ -42,6 +42,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (response.ok) {
         const userData = await response.json();
         setUser(userData);
+      } else if (response.status === 403) {
+        const error = await response.json();
+        if (error.clinicSuspended || error.clinicCancelled) {
+          setUser(null);
+          toast({
+            variant: "destructive",
+            title: error.error,
+            description: error.message,
+          });
+          setLocation("/auth");
+        }
       }
     } catch (error) {
       console.error("Auth check failed:", error);
@@ -86,8 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const error = await response.json();
         toast({
           variant: "destructive",
-          title: "Erro de autenticacao",
-          description: error.error || "Usuario ou senha incorretos.",
+          title: error.error || "Erro de autenticação",
+          description: error.message || "Usuário ou senha incorretos.",
         });
       }
     } catch (error) {

@@ -27,6 +27,26 @@ export async function registerRoutes(
         if (!validPassword) {
           return res.status(401).json({ error: "Usuário ou senha incorretos" });
         }
+        
+        // Check clinic status for non-master users
+        if (user.role !== 'master' && user.clinicId) {
+          const clinic = await storage.getClinic(user.clinicId);
+          if (clinic) {
+            if (clinic.status === 'suspended') {
+              return res.status(403).json({ 
+                error: "Acesso suspenso", 
+                message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações." 
+              });
+            }
+            if (clinic.status === 'cancelled') {
+              return res.status(403).json({ 
+                error: "Conta cancelada", 
+                message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação." 
+              });
+            }
+          }
+        }
+        
         req.session.userId = user.id;
         req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role, clinicId: user.clinicId || undefined };
         return res.json({ 
@@ -47,6 +67,26 @@ export async function registerRoutes(
         if (!validPassword) {
           return res.status(401).json({ error: "Usuário ou senha incorretos" });
         }
+        
+        // Check clinic status for team members
+        if (teamMember.clinicId) {
+          const clinic = await storage.getClinic(teamMember.clinicId);
+          if (clinic) {
+            if (clinic.status === 'suspended') {
+              return res.status(403).json({ 
+                error: "Acesso suspenso", 
+                message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações." 
+              });
+            }
+            if (clinic.status === 'cancelled') {
+              return res.status(403).json({ 
+                error: "Conta cancelada", 
+                message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação." 
+              });
+            }
+          }
+        }
+        
         // Map teamMember.role to session role
         // medico -> doctor, recepcao -> recepcao, gerente -> gerente
         const sessionRole = teamMember.role === 'medico' ? 'doctor' : teamMember.role;
@@ -81,8 +121,37 @@ export async function registerRoutes(
       return res.status(401).json({ error: "Não autenticado" });
     }
     
-    // For admin/master users, fetch avatar and clinicName from database
+    // Check clinic status for non-master users
     const userRole = req.session.user.role;
+    const clinicId = (req.session.user as any).clinicId;
+    
+    if (userRole !== 'master' && clinicId) {
+      try {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic) {
+          if (clinic.status === 'suspended') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Acesso suspenso", 
+              message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações.",
+              clinicSuspended: true
+            });
+          }
+          if (clinic.status === 'cancelled') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Conta cancelada", 
+              message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação.",
+              clinicCancelled: true
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error checking clinic status:", error);
+      }
+    }
+    
+    // For admin/master users, fetch avatar and clinicName from database
     if (['admin', 'master'].includes(userRole)) {
       try {
         const user = await storage.getUser(req.session.user.id);
@@ -118,6 +187,53 @@ export async function registerRoutes(
       }
       res.json({ success: true });
     });
+  });
+
+  // Global middleware to check clinic status for all API routes (except auth and master)
+  app.use("/api", async (req, res, next) => {
+    // Skip auth routes and master routes
+    if (req.path.startsWith("/auth") || req.path.startsWith("/master")) {
+      return next();
+    }
+    
+    // Skip if not authenticated
+    if (!req.session.user) {
+      return next();
+    }
+    
+    // Master users can always access
+    if (req.session.user.role === 'master') {
+      return next();
+    }
+    
+    const clinicId = (req.session.user as any).clinicId;
+    if (clinicId) {
+      try {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic) {
+          if (clinic.status === 'suspended') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Acesso suspenso", 
+              message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações.",
+              clinicSuspended: true
+            });
+          }
+          if (clinic.status === 'cancelled') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Conta cancelada", 
+              message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação.",
+              clinicCancelled: true
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error checking clinic status:", error);
+      }
+    }
+    
+    next();
   });
 
   // GET /api/clinic-settings - Get global clinic settings (clinic name)
@@ -1932,7 +2048,6 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  // ============================================
   // Master Admin Routes (role: master)
   // ============================================
 
