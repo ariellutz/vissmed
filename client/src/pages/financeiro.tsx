@@ -28,7 +28,8 @@ import {
   AlertCircle,
   Download,
   Calendar as CalendarIcon,
-  Settings
+  Settings,
+  Loader2
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -1068,7 +1069,12 @@ export default function FinanceiroPage() {
               disabled={savingFees}
               data-testid="button-save-fees"
             >
-              {savingFees ? "Salvando..." : "Salvar"}
+              {savingFees ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  Salvando...
+                </>
+              ) : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>
