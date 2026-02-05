@@ -298,6 +298,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const audioContextRef = useRef<AudioContext | null>(null);
+  
   const startRecording = async () => {
     if (!recordingCredits || recordingCredits.credits <= 0) {
       toast({ 
@@ -309,8 +311,32 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     }
     
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
+      // Get local microphone audio
+      const localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Create AudioContext to mix local and remote audio
+      const audioContext = new AudioContext();
+      audioContextRef.current = audioContext;
+      const destination = audioContext.createMediaStreamDestination();
+      
+      // Add local microphone audio
+      const localSource = audioContext.createMediaStreamSource(localStream);
+      localSource.connect(destination);
+      
+      // Try to add remote audio from patient's video
+      if (remoteVideoRef.current?.srcObject) {
+        const remoteStream = remoteVideoRef.current.srcObject as MediaStream;
+        const audioTracks = remoteStream.getAudioTracks();
+        if (audioTracks.length > 0) {
+          const remoteAudioStream = new MediaStream(audioTracks);
+          const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
+          remoteSource.connect(destination);
+        }
+      }
+      
+      // Use the mixed stream for recording
+      const mixedStream = destination.stream;
+      const mediaRecorder = new MediaRecorder(mixedStream);
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
       
@@ -324,7 +350,11 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        stream.getTracks().forEach(track => track.stop());
+        localStream.getTracks().forEach(track => track.stop());
+        if (audioContextRef.current) {
+          audioContextRef.current.close();
+          audioContextRef.current = null;
+        }
         
         const currentDuration = recordingDuration;
         processAudioWithAI(blob, currentDuration);
