@@ -6462,14 +6462,15 @@ export default function ProntuarioPage() {
           </motion.div>
         ) : (
           <div className="space-y-2">
-            {/* Cards prioritários (in-progress, checkin) */}
+            {/* Cards prioritários (in-progress, checkin, confirmed) */}
             <AnimatePresence>
               {allAppointmentsSorted
-                .filter(apt => apt.status === 'in-progress' || apt.status === 'checkin')
+                .filter(apt => apt.status === 'in-progress' || apt.status === 'checkin' || apt.status === 'confirmed')
                 .map((apt, index) => {
                   const config = statusConfig[apt.status] || statusConfig['scheduled'];
                   const isActive = apt.status === 'in-progress';
                   const isWaiting = apt.status === 'checkin';
+                  const isConfirmed = apt.status === 'confirmed';
                   return (
                     <React.Fragment key={apt.id}>
                       {index > 0 && (
@@ -6489,15 +6490,17 @@ export default function ProntuarioPage() {
                           <div className={cn(
                             "flex items-center justify-center",
                             isActive && "text-purple-600",
-                            isWaiting && "text-emerald-600"
+                            isWaiting && "text-emerald-600",
+                            isConfirmed && "text-violet-600"
                           )}>
-                            {isActive ? <Clock className="h-10 w-10" /> : <MapPin className="h-10 w-10" />}
+                            {isActive ? <Clock className="h-10 w-10" /> : isConfirmed ? <CheckCircle2 className="h-10 w-10" /> : <MapPin className="h-10 w-10" />}
                           </div>
                           <div>
                             <h3 className={cn(
                               "font-medium text-base",
                               isActive && "text-purple-600",
-                              isWaiting && "text-emerald-600"
+                              isWaiting && "text-emerald-600",
+                              isConfirmed && "text-violet-600"
                             )}>
                               {apt.patientName}
                             </h3>
