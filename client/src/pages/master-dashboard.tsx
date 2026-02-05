@@ -731,12 +731,12 @@ export default function MasterDashboard() {
         </div>
       </main>
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col" data-testid="modal-new-clinic">
-          <DialogHeader className="shrink-0">
-            <DialogTitle>Nova Clínica</DialogTitle>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" data-testid="modal-new-clinic">
+          <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
+            <DialogTitle className="text-white">Nova Clínica</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-            <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+            <div className="flex-1 min-h-0 overflow-y-auto px-6 pr-4">
               <div className="grid gap-6 py-4">
                 <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
@@ -966,7 +966,7 @@ export default function MasterDashboard() {
             </div>
             </div>
 
-            <DialogFooter className="shrink-0 pt-4 border-t mt-4 flex gap-3 sm:flex-row">
+            <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
@@ -991,12 +991,12 @@ export default function MasterDashboard() {
 
       {/* Edit Clinic Modal */}
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col" data-testid="modal-edit-clinic">
-          <DialogHeader className="shrink-0">
-            <DialogTitle>Editar Clínica</DialogTitle>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" data-testid="modal-edit-clinic">
+          <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
+            <DialogTitle className="text-white">Editar Clínica</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit} className="flex flex-col flex-1 min-h-0">
-            <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+            <div className="flex-1 min-h-0 overflow-y-auto px-6 pr-4">
               <div className="grid gap-6 py-4">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
@@ -1284,7 +1284,7 @@ export default function MasterDashboard() {
               </div>
             </div>
 
-            <DialogFooter className="shrink-0 pt-4 border-t mt-4 flex gap-3 sm:flex-row">
+            <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
