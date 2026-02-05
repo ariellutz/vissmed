@@ -251,6 +251,12 @@ export interface IStorage {
       usageRate: number;
       totalRecordings: number;
     };
+    messageUsage: {
+      credits: number;
+      maxCredits: number;
+      usageRate: number;
+      totalSent: number;
+    };
     scheduleOccupancy: {
       totalSlots: number;
       scheduled: number;
@@ -1559,6 +1565,12 @@ export class DatabaseStorage implements IStorage {
       usageRate: number;
       totalRecordings: number;
     };
+    messageUsage: {
+      credits: number;
+      maxCredits: number;
+      usageRate: number;
+      totalSent: number;
+    };
     scheduleOccupancy: {
       totalSlots: number;
       scheduled: number;
@@ -1672,6 +1684,22 @@ export class DatabaseStorage implements IStorage {
     const usedCredits = maxCredits - credits;
     const usageRate = maxCredits > 0 ? (usedCredits / maxCredits) * 100 : 0;
 
+    // Get clinic data for Message credits
+    let messageCredits = 100;
+    let maxMessageCredits = 100;
+    let totalSent = 0;
+    
+    if (clinicId) {
+      const clinicData = await db.select().from(clinics).where(eq(clinics.id, clinicId));
+      if (clinicData.length > 0) {
+        messageCredits = clinicData[0].currentMessageCredits ?? 100;
+        maxMessageCredits = clinicData[0].monthlyMessageCredits ?? 100;
+      }
+    }
+    
+    const usedMessageCredits = maxMessageCredits - messageCredits;
+    const messageUsageRate = maxMessageCredits > 0 ? (usedMessageCredits / maxMessageCredits) * 100 : 0;
+
     const doctorConditions = [eq(teamMembers.isActive, true)];
     if (clinicId) {
       doctorConditions.push(eq(teamMembers.clinicId, clinicId));
@@ -1736,6 +1764,12 @@ export class DatabaseStorage implements IStorage {
         maxCredits,
         usageRate,
         totalRecordings
+      },
+      messageUsage: {
+        credits: messageCredits,
+        maxCredits: maxMessageCredits,
+        usageRate: messageUsageRate,
+        totalSent
       },
       scheduleOccupancy: {
         totalSlots,

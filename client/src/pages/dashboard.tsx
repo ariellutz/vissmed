@@ -16,7 +16,9 @@ import {
   RefreshCw,
   Activity,
   TrendingUp,
-  Coins
+  Coins,
+  MessageSquare,
+  Send
 } from "lucide-react";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
@@ -45,6 +47,12 @@ interface DashboardStats {
     maxCredits: number;
     usageRate: number;
     totalRecordings: number;
+  };
+  messageUsage: {
+    credits: number;
+    maxCredits: number;
+    usageRate: number;
+    totalSent: number;
   };
   scheduleOccupancy: {
     totalSlots: number;
@@ -863,6 +871,46 @@ export default function DashboardPage() {
                     <span className="text-slate-500">Restante</span>
                     <span className="text-[#5cc4b3] font-medium">
                       <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </motion.div>
+
+          <motion.div
+            className="rounded-2xl border border-slate-300 p-5"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.55 }}
+            data-testid="card-message-usage"
+          >
+            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-[#4a9f91]" />
+              Disparo de Mensagens
+            </h3>
+            {isLoading ? (
+              <Skeleton className="h-[140px] w-full rounded-xl" />
+            ) : (
+              <div className="flex flex-col items-center">
+                <GaugeChart
+                  value={(stats?.messageUsage?.maxCredits || 0) - (stats?.messageUsage?.credits || 0)}
+                  maxValue={stats?.messageUsage?.maxCredits || 100}
+                  label="Créditos Usados"
+                  color="#10b981"
+                  animate={shouldAnimate}
+                />
+                <div className="mt-4 w-full space-y-2">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Enviados</span>
+                    <span className="text-slate-800 font-medium">
+                      <AnimatedNumber value={stats?.messageUsage?.totalSent || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Restante</span>
+                    <span className="text-[#10b981] font-medium">
+                      <AnimatedNumber value={stats?.messageUsage?.credits || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </span>
                   </div>
                 </div>
