@@ -321,55 +321,86 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       return;
     }
     
-    // Try to capture from video element first
-    if (remoteVideoRef.current && remoteVideoRef.current.srcObject) {
-      try {
-        const remoteVideoElement = remoteVideoRef.current;
-        
-        if (!remoteVideoElement.muted && remoteVideoElement.volume > 0) {
-          const remoteElementSource = audioContextRef.current.createMediaElementSource(remoteVideoElement);
-          remoteElementSource.connect(audioDestinationRef.current);
-          remoteElementSource.connect(audioContextRef.current.destination);
-          remoteAudioConnectedRef.current = true;
-          console.log("[Recording] Remote audio added dynamically via MediaElementSource");
-          toast({ title: "Áudio do paciente conectado", description: "O áudio do paciente foi adicionado à gravação." });
-          return;
-        } else {
-          // Fallback: try stream-based approach
-          const remoteStream = remoteVideoElement.srcObject as MediaStream;
-          const audioTracks = remoteStream?.getAudioTracks();
-          
-          if (audioTracks && audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
-            const remoteAudioStream = new MediaStream(audioTracks);
-            const remoteSource = audioContextRef.current.createMediaStreamSource(remoteAudioStream);
-            remoteSource.connect(audioDestinationRef.current);
-            remoteAudioConnectedRef.current = true;
-            console.log("[Recording] Remote audio added dynamically via stream");
-            toast({ title: "Áudio do paciente conectado", description: "O áudio do paciente foi adicionado à gravação." });
-            return;
-          }
-        }
-      } catch (error) {
-        console.error("[Recording] Error adding remote audio dynamically:", error);
-        // Try remoteStreamRef as fallback
+    const audioContext = audioContextRef.current;
+    const destination = audioDestinationRef.current;
+    
+    // Try multiple methods to capture remote audio
+    const tryCapture = () => {
+      // Method 1: Use captureStream() from video element
+      if (remoteVideoRef.current) {
         try {
-          const remoteStream = remoteStreamRef.current;
-          if (remoteStream) {
-            const audioTracks = remoteStream.getAudioTracks();
-            if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
-              const remoteAudioStream = new MediaStream(audioTracks);
-              const remoteSource = audioContextRef.current!.createMediaStreamSource(remoteAudioStream);
-              remoteSource.connect(audioDestinationRef.current!);
+          const videoElement = remoteVideoRef.current as HTMLVideoElement & { captureStream?: () => MediaStream };
+          if (typeof videoElement.captureStream === 'function') {
+            const capturedStream = videoElement.captureStream();
+            const audioTracks = capturedStream.getAudioTracks();
+            console.log("[Recording] Dynamic captureStream audio tracks:", audioTracks.length);
+            if (audioTracks.length > 0) {
+              const capturedAudioStream = new MediaStream(audioTracks);
+              const capturedSource = audioContext.createMediaStreamSource(capturedAudioStream);
+              capturedSource.connect(destination);
               remoteAudioConnectedRef.current = true;
-              console.log("[Recording] Remote audio added via fallback");
+              console.log("[Recording] Remote audio added dynamically via captureStream()");
               toast({ title: "Áudio do paciente conectado", description: "O áudio do paciente foi adicionado à gravação." });
-              return;
+              return true;
             }
           }
-        } catch (fallbackError) {
-          console.error("[Recording] Fallback also failed:", fallbackError);
+        } catch (e) {
+          console.log("[Recording] Dynamic captureStream failed:", e);
         }
       }
+      
+      // Method 2: Get audio from srcObject
+      if (remoteVideoRef.current?.srcObject) {
+        try {
+          const remoteStream = remoteVideoRef.current.srcObject as MediaStream;
+          const audioTracks = remoteStream.getAudioTracks();
+          console.log("[Recording] Dynamic srcObject audio tracks:", {
+            count: audioTracks.length,
+            enabled: audioTracks[0]?.enabled,
+            readyState: audioTracks[0]?.readyState
+          });
+          if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
+            const remoteAudioStream = new MediaStream(audioTracks);
+            const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
+            remoteSource.connect(destination);
+            remoteAudioConnectedRef.current = true;
+            console.log("[Recording] Remote audio added dynamically via srcObject");
+            toast({ title: "Áudio do paciente conectado", description: "O áudio do paciente foi adicionado à gravação." });
+            return true;
+          }
+        } catch (e) {
+          console.log("[Recording] Dynamic srcObject capture failed:", e);
+        }
+      }
+      
+      // Method 3: Use remoteStreamRef
+      if (remoteStreamRef.current) {
+        try {
+          const audioTracks = remoteStreamRef.current.getAudioTracks();
+          console.log("[Recording] Dynamic remoteStreamRef audio tracks:", {
+            count: audioTracks.length,
+            enabled: audioTracks[0]?.enabled,
+            readyState: audioTracks[0]?.readyState
+          });
+          if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
+            const remoteAudioStream = new MediaStream(audioTracks);
+            const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
+            remoteSource.connect(destination);
+            remoteAudioConnectedRef.current = true;
+            console.log("[Recording] Remote audio added dynamically via remoteStreamRef");
+            toast({ title: "Áudio do paciente conectado", description: "O áudio do paciente foi adicionado à gravação." });
+            return true;
+          }
+        } catch (e) {
+          console.log("[Recording] Dynamic remoteStreamRef capture failed:", e);
+        }
+      }
+      
+      return false;
+    };
+    
+    if (tryCapture()) {
+      return;
     }
     
     // Retry if not connected yet
@@ -381,7 +412,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       toast({ 
         variant: "destructive", 
         title: "Aviso", 
-        description: "Não foi possível adicionar o áudio do paciente à gravação." 
+        description: "Não foi possível adicionar o áudio do paciente. Recomendamos reiniciar a gravação." 
       });
     }
   };
@@ -419,75 +450,99 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       localSource.connect(destination);
       console.log("[Recording] Local audio connected");
       
-      // Try to capture remote audio from the video element directly
-      // This approach captures the actual audio being played, not just the stream
-      if (remoteVideoRef.current && remoteVideoRef.current.srcObject) {
-        try {
-          // Method 1: Create MediaElementAudioSourceNode from video element
-          // This captures the audio that's actually playing in the browser
-          const remoteVideoElement = remoteVideoRef.current;
-          
-          // Check if video element has audio playing
-          if (!remoteVideoElement.muted && remoteVideoElement.volume > 0) {
-            const remoteElementSource = audioContext.createMediaElementSource(remoteVideoElement);
-            // Connect to both destination (for recording) AND speakers (to keep hearing the patient)
-            remoteElementSource.connect(destination);
-            remoteElementSource.connect(audioContext.destination);
-            remoteAudioConnectedRef.current = true;
-            console.log("[Recording] Remote audio connected via MediaElementSource");
-          } else {
-            // Method 2: Fallback to stream-based capture
-            const remoteStream = remoteVideoElement.srcObject as MediaStream;
-            const audioTracks = remoteStream?.getAudioTracks();
-            console.log("[Recording] Remote stream analysis:", {
-              trackCount: audioTracks?.length,
-              firstTrackEnabled: audioTracks?.[0]?.enabled,
-              firstTrackMuted: audioTracks?.[0]?.muted,
-              firstTrackReadyState: audioTracks?.[0]?.readyState,
+      // Try multiple methods to capture remote audio
+      const captureRemoteAudio = () => {
+        // Method 1: Use captureStream() from video element - most reliable for media elements
+        if (remoteVideoRef.current) {
+          try {
+            const videoElement = remoteVideoRef.current as HTMLVideoElement & { captureStream?: () => MediaStream };
+            if (typeof videoElement.captureStream === 'function') {
+              const capturedStream = videoElement.captureStream();
+              const audioTracks = capturedStream.getAudioTracks();
+              console.log("[Recording] captureStream audio tracks:", audioTracks.length);
+              if (audioTracks.length > 0) {
+                const capturedAudioStream = new MediaStream(audioTracks);
+                const capturedSource = audioContext.createMediaStreamSource(capturedAudioStream);
+                capturedSource.connect(destination);
+                remoteAudioConnectedRef.current = true;
+                console.log("[Recording] Remote audio connected via captureStream()");
+                return true;
+              }
+            }
+          } catch (e) {
+            console.log("[Recording] captureStream failed:", e);
+          }
+        }
+        
+        // Method 2: Get audio directly from the srcObject (WebRTC stream)
+        if (remoteVideoRef.current?.srcObject) {
+          try {
+            const remoteStream = remoteVideoRef.current.srcObject as MediaStream;
+            const audioTracks = remoteStream.getAudioTracks();
+            console.log("[Recording] srcObject audio tracks:", {
+              count: audioTracks.length,
+              enabled: audioTracks[0]?.enabled,
+              muted: audioTracks[0]?.muted,
+              readyState: audioTracks[0]?.readyState
             });
-            
-            if (audioTracks && audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
+            if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
               const remoteAudioStream = new MediaStream(audioTracks);
               const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
               remoteSource.connect(destination);
               remoteAudioConnectedRef.current = true;
-              console.log("[Recording] Remote audio connected via stream fallback");
+              console.log("[Recording] Remote audio connected via srcObject");
+              return true;
             }
-          }
-        } catch (remoteError) {
-          console.error("[Recording] Error connecting remote audio:", remoteError);
-          // If MediaElementSource fails (already connected), try stream method
-          try {
-            const remoteStream = remoteStreamRef.current;
-            if (remoteStream) {
-              const audioTracks = remoteStream.getAudioTracks();
-              if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
-                const remoteAudioStream = new MediaStream(audioTracks);
-                const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
-                remoteSource.connect(destination);
-                remoteAudioConnectedRef.current = true;
-                console.log("[Recording] Remote audio connected via remoteStreamRef fallback");
-              }
-            }
-          } catch (fallbackError) {
-            console.error("[Recording] Fallback also failed:", fallbackError);
+          } catch (e) {
+            console.log("[Recording] srcObject capture failed:", e);
           }
         }
-      } else {
-        console.log("[Recording] Remote video element not ready, will add audio when patient connects");
-      }
+        
+        // Method 3: Use stored remoteStreamRef
+        if (remoteStreamRef.current) {
+          try {
+            const audioTracks = remoteStreamRef.current.getAudioTracks();
+            console.log("[Recording] remoteStreamRef audio tracks:", {
+              count: audioTracks.length,
+              enabled: audioTracks[0]?.enabled,
+              readyState: audioTracks[0]?.readyState
+            });
+            if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
+              const remoteAudioStream = new MediaStream(audioTracks);
+              const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
+              remoteSource.connect(destination);
+              remoteAudioConnectedRef.current = true;
+              console.log("[Recording] Remote audio connected via remoteStreamRef");
+              return true;
+            }
+          } catch (e) {
+            console.log("[Recording] remoteStreamRef capture failed:", e);
+          }
+        }
+        
+        return false;
+      };
       
-      if (!remoteAudioConnectedRef.current && remoteConnected) {
+      const remoteAudioCaptured = captureRemoteAudio();
+      
+      if (!remoteAudioCaptured && remoteConnected) {
+        console.log("[Recording] Warning: Could not capture remote audio, patient is connected");
         toast({ 
-          variant: "default", 
-          title: "Aviso", 
-          description: "Não foi possível capturar o áudio do paciente. Tente reiniciar a gravação." 
+          variant: "destructive", 
+          title: "Aviso importante", 
+          description: "O áudio do paciente não pôde ser capturado. Recomendamos parar e reiniciar a gravação." 
         });
       } else if (!remoteConnected) {
+        console.log("[Recording] Patient not connected yet, will try to add audio when connected");
         toast({ 
           variant: "default", 
           title: "Aviso", 
-          description: "Aguardando conexão do paciente. O áudio será adicionado quando conectar." 
+          description: "Paciente ainda não conectado. O áudio será adicionado quando conectar." 
+        });
+      } else {
+        toast({ 
+          title: "Gravação iniciada", 
+          description: "Capturando áudio do médico e do paciente." 
         });
       }
       
