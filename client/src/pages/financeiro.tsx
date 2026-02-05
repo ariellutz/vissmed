@@ -817,9 +817,7 @@ export default function FinanceiroPage() {
             Vissmed - Painel de Gestão
           </span>
           <img src={vissmedLogoWhite} alt="Vissmed" className="h-4" style={{ filter: 'brightness(0) saturate(100%) invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg)' }} />
-          <span className="text-xs text-[#4a9f91] font-medium">
-            www.vissmed.com.br
-          </span>
+          <span className="text-xs text-[#4a9f91] font-medium">Versão 0.5</span>
         </div>
       </div>
     </AdminLayout>
