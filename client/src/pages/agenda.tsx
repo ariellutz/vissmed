@@ -4409,6 +4409,9 @@ _Clínica Vissmed_`;
                                        apt.status === 'completed' && "bg-slate-400"
                                      )} />
                                      <span className="truncate text-slate-700">{apt.patientName}</span>
+                                     {apt.attendanceType === 'telemedicina' && (
+                                       <Video className="h-2.5 w-2.5 text-[#4a9f91] shrink-0" />
+                                     )}
                                    </div>
                                  ))}
                                  {dayAppts.length > 3 && (
