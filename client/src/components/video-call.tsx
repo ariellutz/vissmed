@@ -307,27 +307,53 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   
   const durationRecordingRef = useRef(0);
   
-  // Function to add remote audio to recording when patient connects
-  const addRemoteAudioToRecording = () => {
+  // Function to add remote audio to recording when patient connects (with retry)
+  const addRemoteAudioToRecording = (retryCount = 0) => {
+    const maxRetries = 5;
+    const retryDelay = 500;
+    
     if (!audioContextRef.current || !audioDestinationRef.current || remoteAudioConnectedRef.current) {
+      console.log("[Recording] Audio context not ready or already connected:", { 
+        hasContext: !!audioContextRef.current, 
+        hasDestination: !!audioDestinationRef.current, 
+        alreadyConnected: remoteAudioConnectedRef.current 
+      });
       return;
     }
     
     const remoteStream = remoteStreamRef.current;
     if (remoteStream) {
       const audioTracks = remoteStream.getAudioTracks();
-      if (audioTracks.length > 0 && audioTracks[0].enabled && audioTracks[0].readyState === 'live') {
+      console.log("[Recording] Checking remote audio tracks:", {
+        count: audioTracks.length,
+        enabled: audioTracks[0]?.enabled,
+        muted: audioTracks[0]?.muted,
+        readyState: audioTracks[0]?.readyState
+      });
+      
+      if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
         try {
           const remoteAudioStream = new MediaStream(audioTracks);
           const remoteSource = audioContextRef.current.createMediaStreamSource(remoteAudioStream);
           remoteSource.connect(audioDestinationRef.current);
           remoteAudioConnectedRef.current = true;
-          console.log("[Recording] Remote audio added dynamically");
+          console.log("[Recording] Remote audio added dynamically successfully");
           toast({ title: "Áudio do paciente conectado", description: "O áudio do paciente foi adicionado à gravação." });
+          return;
         } catch (error) {
           console.error("[Recording] Error adding remote audio dynamically:", error);
         }
       }
+      
+      // Retry if tracks not ready yet
+      if (retryCount < maxRetries && isRecordingRef.current) {
+        console.log(`[Recording] Remote audio not ready, retrying in ${retryDelay}ms (attempt ${retryCount + 1}/${maxRetries})`);
+        setTimeout(() => addRemoteAudioToRecording(retryCount + 1), retryDelay);
+      } else if (retryCount >= maxRetries) {
+        console.log("[Recording] Max retries reached for remote audio attachment");
+      }
+    } else {
+      console.log("[Recording] No remote stream available for audio capture");
     }
   };
   
@@ -368,22 +394,29 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       const remoteStream = remoteStreamRef.current;
       if (remoteStream) {
         const audioTracks = remoteStream.getAudioTracks();
-        console.log("[Recording] Remote stream found with", audioTracks.length, "audio tracks");
-        if (audioTracks.length > 0 && audioTracks[0].enabled && audioTracks[0].readyState === 'live') {
+        console.log("[Recording] Remote stream analysis:", {
+          trackCount: audioTracks.length,
+          firstTrackEnabled: audioTracks[0]?.enabled,
+          firstTrackMuted: audioTracks[0]?.muted,
+          firstTrackReadyState: audioTracks[0]?.readyState,
+          remoteConnected: remoteConnected
+        });
+        
+        if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
           try {
             const remoteAudioStream = new MediaStream(audioTracks);
             const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
             remoteSource.connect(destination);
             remoteAudioConnectedRef.current = true;
-            console.log("[Recording] Remote audio connected successfully");
+            console.log("[Recording] Remote audio connected successfully at start");
           } catch (remoteError) {
             console.error("[Recording] Error connecting remote audio:", remoteError);
           }
         } else {
-          console.log("[Recording] Remote audio tracks not available or not live");
+          console.log("[Recording] Remote audio tracks not ready, will try to add when available");
         }
       } else {
-        console.log("[Recording] No remote stream available");
+        console.log("[Recording] No remote stream available at start, will add when patient connects");
       }
       
       if (!remoteAudioConnectedRef.current) {
@@ -1334,10 +1367,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               autoPlay
               playsInline
               className={cn(
-                "w-full h-full object-contain bg-slate-800",
+                "absolute inset-0 w-full h-full object-contain bg-slate-800",
                 !remoteConnected && "hidden"
               )}
-              style={{ position: 'relative', zIndex: 1 }}
+              style={{ zIndex: 1 }}
             />
             
             {!remoteConnected && (
@@ -1349,12 +1382,18 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               </div>
             )}
 
+            {/* Doctor's thumbnail - positioned absolutely with high z-index in isolated stacking context */}
             <div 
               className={cn(
-                "absolute bg-slate-700 rounded-lg overflow-hidden border-2 border-slate-500 shadow-2xl",
-                isExpanded ? "bottom-20 right-4 w-48 h-36" : "bottom-14 right-2 w-24 h-20"
+                "bg-slate-700 rounded-lg overflow-hidden border-2 border-[#4a9f91] shadow-2xl",
+                isExpanded ? "w-48 h-36" : "w-28 h-24"
               )}
-              style={{ zIndex: 9999, position: 'absolute' }}
+              style={{ 
+                position: 'absolute',
+                bottom: isExpanded ? '80px' : '60px',
+                right: isExpanded ? '16px' : '12px',
+                zIndex: 100
+              }}
             >
               <video
                 ref={localVideoRef}
@@ -1362,7 +1401,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 playsInline
                 muted
                 className={cn(
-                  "w-full h-full object-contain bg-slate-700",
+                  "w-full h-full object-cover bg-slate-700",
                   isVideoOff && "hidden"
                 )}
               />
