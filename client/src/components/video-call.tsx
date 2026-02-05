@@ -63,6 +63,7 @@ interface VideoCallFormData {
   examRequests: string;
   returnDate: string;
   observations: string;
+  certificateDays: string;
 }
 
 interface VideoCallProps {
@@ -161,10 +162,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
-  // Certificate fields are local-only (not synced with parent)
+  // Only certificateText and certificateReason are local-only (not synced with parent)
+  // certificateDays is synced via formData
   const [certificateData, setCertificateData] = useState({
     certificateText: '',
-    certificateDays: '',
     certificateReason: '',
   });
   
@@ -179,8 +180,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     examRequests: initialFormData?.examRequests || '',
     returnDate: initialFormData?.returnDate || '',
     observations: initialFormData?.observations || '',
+    certificateDays: initialFormData?.certificateDays || '',
     certificateText: certificateData.certificateText,
-    certificateDays: certificateData.certificateDays,
     certificateReason: certificateData.certificateReason,
   };
 
@@ -236,6 +237,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               examRequests: record.examRequests || '',
               returnDate: record.returnDate || '',
               observations: record.observations || '',
+              certificateDays: formData.certificateDays || '',
             });
           }
         } else if (response.status === 404) {
@@ -407,6 +409,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       examRequests: formData.examRequests,
       returnDate: formData.returnDate,
       observations: formData.observations,
+      certificateDays: formData.certificateDays,
     });
     
     saveFormData();
@@ -626,13 +629,13 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   }, [attendanceRecordId, toast]);
 
   const handleFieldChange = useCallback((field: keyof MedicalFormData, value: string) => {
-    // Handle certificate fields locally (not synced with parent)
-    if (field === 'certificateText' || field === 'certificateDays' || field === 'certificateReason') {
+    // Handle certificate text and reason locally (not synced with parent)
+    if (field === 'certificateText' || field === 'certificateReason') {
       setCertificateData(prev => ({ ...prev, [field]: value }));
       return;
     }
     
-    // For medical form fields, notify parent immediately
+    // For medical form fields (including certificateDays), notify parent immediately
     const newData = { ...formData, [field]: value };
     onFormDataChange?.({
       mainComplaint: newData.mainComplaint,
@@ -644,6 +647,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       examRequests: newData.examRequests,
       returnDate: newData.returnDate,
       observations: newData.observations,
+      certificateDays: newData.certificateDays,
     });
     
     if (autoSaveTimeoutRef.current) {

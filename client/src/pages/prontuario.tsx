@@ -173,6 +173,7 @@ interface AttendanceFormData {
   examRequests: string;
   returnDate: string;
   observations: string;
+  certificateDays: string;
 }
 
 const initialAttendanceForm: AttendanceFormData = {
@@ -191,6 +192,7 @@ const initialAttendanceForm: AttendanceFormData = {
   examRequests: "",
   returnDate: "",
   observations: "",
+  certificateDays: "",
 };
 
 function AppointmentCard({
@@ -2365,7 +2367,7 @@ function AttendanceTab({
 
   const [isApplyingSuggestions, setIsApplyingSuggestions] = useState(false);
   
-  const [atestadoDias, setAtestadoDias] = useState<string>('1');
+  // atestadoDias is now synced via formData.certificateDays
   const [atestadoCID, setAtestadoCID] = useState<string>('');
   const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
@@ -2409,7 +2411,7 @@ function AttendanceTab({
     const patientName = client.fullName || appointment.patientName || '-';
     const patientCPF = client.cpf || '-';
     const patientBirth = client.birthDate ? format(parseISO(client.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-';
-    const days = parseInt(atestadoDias) || 1;
+    const days = parseInt(formData.certificateDays) || 1;
     const startDate = atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR });
     
     doc.text(`Paciente: ${patientName}`, margin, y);
@@ -4006,8 +4008,8 @@ function AttendanceTab({
                             min="1"
                             max="365"
                             placeholder="1"
-                            value={atestadoDias}
-                            onChange={(e) => setAtestadoDias(e.target.value)}
+                            value={formData.certificateDays || '1'}
+                            onChange={(e) => onFormDataChange({ ...formData, certificateDays: e.target.value })}
                             disabled={!isEditable}
                             className="rounded-full h-9"
                             data-testid="input-atestado-dias"
@@ -4083,7 +4085,7 @@ function AttendanceTab({
                     <>
                       <p className="italic">
                         "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
-                        necessita de afastamento de suas atividades por {atestadoDias || '1'} dia{parseInt(atestadoDias || '1') > 1 ? 's' : ''}, 
+                        necessita de afastamento de suas atividades por {formData.certificateDays || '1'} dia{parseInt(formData.certificateDays || '1') > 1 ? 's' : ''}, 
                         a partir de {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}, 
                         por motivos de saúde."
                       </p>
@@ -5512,6 +5514,7 @@ export default function ProntuarioPage() {
         examRequests: existingRecord.examRequests || '',
         returnDate: existingRecord.returnDate || '',
         observations: existingRecord.observations || '',
+        certificateDays: attendanceFormData.certificateDays || '',
       };
       setAttendanceFormData(loadedFormData);
       setLastSavedFormData(loadedFormData);
@@ -7632,6 +7635,7 @@ export default function ProntuarioPage() {
               examRequests: attendanceFormData.examRequests,
               returnDate: attendanceFormData.returnDate,
               observations: attendanceFormData.observations,
+              certificateDays: attendanceFormData.certificateDays,
             }}
             onFormDataChange={(data) => {
               setAttendanceFormData(prev => ({
@@ -7645,6 +7649,7 @@ export default function ProntuarioPage() {
                 examRequests: data.examRequests,
                 returnDate: data.returnDate,
                 observations: data.observations,
+                certificateDays: data.certificateDays,
               }));
             }}
           />
