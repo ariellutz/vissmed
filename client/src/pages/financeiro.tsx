@@ -1010,7 +1010,7 @@ export default function FinanceiroPage() {
       </ScrollArea>
 
       <Dialog open={feesModalOpen} onOpenChange={setFeesModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" hideCloseButton>
           <DialogHeader>
             <DialogTitle>Configurar Taxas de Cartão</DialogTitle>
           </DialogHeader>
