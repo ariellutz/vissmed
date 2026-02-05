@@ -283,6 +283,28 @@ app.use((req, res, next) => {
       });
       
       log('Inactive clients auto-deactivation cron job scheduled (runs daily at 02:00 BRT)', 'cron');
+
+      // Credits Reset Cron Job - runs daily at 00:05 BRT to reset credits for clinics on their reset day
+      const runCreditsReset = async () => {
+        try {
+          const resetCount = await storage.resetCreditsForToday();
+          if (resetCount > 0) {
+            log(`Reset credits for ${resetCount} clinic(s)`, 'cron');
+          } else {
+            log('Credits reset check completed (no clinics to reset today)', 'cron');
+          }
+        } catch (error) {
+          log(`Error resetting credits: ${error}`, 'cron');
+        }
+      };
+      
+      await runCreditsReset();
+      
+      cron.schedule('5 0 * * *', runCreditsReset, {
+        timezone: 'America/Sao_Paulo'
+      });
+      
+      log('Credits auto-reset cron job scheduled (runs daily at 00:05 BRT)', 'cron');
     },
   );
 })();

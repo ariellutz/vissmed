@@ -161,8 +161,10 @@ export interface IStorage {
   deleteDoctorBreak(id: string): Promise<boolean>;
 
   // Recording Credits methods
-  getRecordingCredits(): Promise<RecordingCredits | undefined>;
-  useRecordingCredit(): Promise<RecordingCredits | undefined>;
+  getRecordingCredits(clinicId?: string): Promise<RecordingCredits & { maxCredits?: number } | undefined>;
+  useRecordingCredit(clinicId?: string): Promise<RecordingCredits | undefined>;
+  resetClinicCredits(clinicId: string): Promise<void>;
+  resetCreditsForToday(): Promise<number>;
 
   // Medication methods
   getMedications(): Promise<Medication[]>;
@@ -1061,42 +1063,69 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Recording Credits methods
-  async getRecordingCredits(): Promise<RecordingCredits | undefined> {
+  async getRecordingCredits(clinicId?: string): Promise<RecordingCredits & { maxCredits?: number } | undefined> {
     const now = new Date();
     const currentMonthYear = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     
-    // Calculate credits based on actual recordings this month
-    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const monthEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    // Get clinic-specific credits if clinicId provided
+    if (clinicId) {
+      const clinic = await db.select().from(clinics).where(eq(clinics.id, clinicId)).limit(1);
+      if (clinic.length > 0) {
+        return {
+          id: clinicId,
+          credits: clinic[0].currentCredits ?? 250,
+          maxCredits: clinic[0].monthlyCredits ?? 250,
+          monthYear: currentMonthYear,
+          createdAt: now,
+          updatedAt: now
+        };
+      }
+    }
     
-    const monthRecordings = await db
-      .select()
-      .from(consultationRecordings)
-      .where(
-        and(
-          gte(consultationRecordings.createdAt, new Date(monthStart)),
-          lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
-        )
-      );
-    
-    const maxCredits = 250;
-    const usedCredits = monthRecordings.length;
-    const remainingCredits = Math.max(0, maxCredits - usedCredits);
-    
+    // Fallback for non-clinic users (default 250)
     return {
       id: "default",
-      credits: remainingCredits,
+      credits: 250,
+      maxCredits: 250,
       monthYear: currentMonthYear,
       createdAt: now,
       updatedAt: now
     };
   }
 
-  async useRecordingCredit(): Promise<RecordingCredits | undefined> {
-    // Credits are now calculated based on actual recordings count
-    // This method just returns the current credits after a recording is created
-    return await this.getRecordingCredits();
+  async useRecordingCredit(clinicId?: string): Promise<RecordingCredits | undefined> {
+    // Decrement credit from clinic's currentCredits
+    if (clinicId) {
+      const clinic = await db.select().from(clinics).where(eq(clinics.id, clinicId)).limit(1);
+      if (clinic.length > 0 && (clinic[0].currentCredits ?? 0) > 0) {
+        await db.update(clinics)
+          .set({ currentCredits: (clinic[0].currentCredits ?? 1) - 1 })
+          .where(eq(clinics.id, clinicId));
+      }
+    }
+    return await this.getRecordingCredits(clinicId);
+  }
+
+  // Reset credits for a specific clinic
+  async resetClinicCredits(clinicId: string): Promise<void> {
+    const clinic = await db.select().from(clinics).where(eq(clinics.id, clinicId)).limit(1);
+    if (clinic.length > 0) {
+      await db.update(clinics)
+        .set({ currentCredits: clinic[0].monthlyCredits ?? 250 })
+        .where(eq(clinics.id, clinicId));
+    }
+  }
+
+  // Reset credits for all clinics that have their reset day today
+  async resetCreditsForToday(): Promise<number> {
+    const today = new Date();
+    const dayOfMonth = today.getDate();
+    
+    const result = await db.update(clinics)
+      .set({ currentCredits: sql`${clinics.monthlyCredits}` })
+      .where(eq(clinics.creditsResetDay, dayOfMonth));
+    
+    return result.rowCount ?? 0;
   }
 
   // Financial methods

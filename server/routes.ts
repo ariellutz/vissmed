@@ -1691,8 +1691,9 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // GET /api/recording-credits - Get current month's credits
   app.get("/api/recording-credits", async (req, res) => {
     try {
-      const credits = await storage.getRecordingCredits();
-      res.json(credits || { credits: 0 });
+      const clinicId = req.session.user?.clinicId;
+      const credits = await storage.getRecordingCredits(clinicId);
+      res.json(credits || { credits: 0, maxCredits: 250 });
     } catch (error) {
       console.error("Error fetching recording credits:", error);
       res.status(500).json({ error: "Erro ao buscar créditos" });
@@ -1702,7 +1703,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // POST /api/recording-credits/use - Use one credit
   app.post("/api/recording-credits/use", async (req, res) => {
     try {
-      const credits = await storage.useRecordingCredit();
+      const clinicId = req.session.user?.clinicId;
+      const credits = await storage.useRecordingCredit(clinicId);
       if (!credits) {
         return res.status(400).json({ error: "Sem créditos disponíveis" });
       }
