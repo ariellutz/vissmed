@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import AdminLayout from "@/components/layout/admin-layout";
+import vissmedPocketLogo from "@/assets/vissmed-pocket-logo.png";
 import VideoCall from "@/components/video-call";
 import { format, parseISO, isToday, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subMonths, eachDayOfInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -6687,58 +6688,61 @@ export default function ProntuarioPage() {
             </AnimatePresence>
             <DialogHeader className="px-6 pt-6 pb-4 shrink-0 bg-[#4a9f91]">
               <DialogTitle>
-                <div className="flex items-center gap-3">
-                  <span className="text-white">{selectedAppointment?.patientName}</span>
-                  <span className="text-white/50">|</span>
-                  <div className="flex items-center gap-2 text-xs font-normal text-white/80">
-                    {selectedClient?.birthDate && (
-                      <>
-                        <span className="flex items-center gap-1">
-                          <User className="h-3 w-3" />
-                          {(() => {
-                            const birth = parseISO(selectedClient.birthDate);
-                            const today = new Date();
-                            let age = today.getFullYear() - birth.getFullYear();
-                            const monthDiff = today.getMonth() - birth.getMonth();
-                            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-                              age--;
-                            }
-                            return `${age} anos`;
-                          })()}
-                        </span>
-                        <span className="text-white/50">|</span>
-                      </>
-                    )}
-                    <span className="text-xs font-medium">
-                      {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
-                    </span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-white">{selectedAppointment?.patientName}</span>
                     <span className="text-white/50">|</span>
-                    {(() => {
-                      const clientAppointments = appointments.filter(
-                        apt => apt.clientId === selectedAppointment?.clientId && 
-                               apt.status === 'completed' && 
-                               apt.id !== selectedAppointment?.id
-                      ).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-                      const lastVisit = clientAppointments[0];
-                      if (lastVisit) {
-                        return (
+                    <div className="flex items-center gap-2 text-xs font-normal text-white/80">
+                      {selectedClient?.birthDate && (
+                        <>
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            Última: {format(parseISO(lastVisit.date), "dd/MM/yyyy", { locale: ptBR })}
+                            <User className="h-3 w-3" />
+                            {(() => {
+                              const birth = parseISO(selectedClient.birthDate);
+                              const today = new Date();
+                              let age = today.getFullYear() - birth.getFullYear();
+                              const monthDiff = today.getMonth() - birth.getMonth();
+                              if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                                age--;
+                              }
+                              return `${age} anos`;
+                            })()}
                           </span>
+                          <span className="text-white/50">|</span>
+                        </>
+                      )}
+                      <span className="text-xs font-medium">
+                        {selectedAppointment?.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
+                      </span>
+                      <span className="text-white/50">|</span>
+                      {(() => {
+                        const clientAppointments = appointments.filter(
+                          apt => apt.clientId === selectedAppointment?.clientId && 
+                                 apt.status === 'completed' && 
+                                 apt.id !== selectedAppointment?.id
+                        ).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                        const lastVisit = clientAppointments[0];
+                        if (lastVisit) {
+                          return (
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              Última: {format(parseISO(lastVisit.date), "dd/MM/yyyy", { locale: ptBR })}
+                            </span>
+                          );
+                        }
+                        return (
+                          <span>Primeira consulta</span>
                         );
-                      }
-                      return (
-                        <span>Primeira consulta</span>
-                      );
-                    })()}
-                    {selectedAppointment?.specialty && (
-                      <>
-                        <span className="text-white/50">|</span>
-                        <span className="font-medium">{selectedAppointment.specialty}</span>
-                      </>
-                    )}
+                      })()}
+                      {selectedAppointment?.specialty && (
+                        <>
+                          <span className="text-white/50">|</span>
+                          <span className="font-medium">{selectedAppointment.specialty}</span>
+                        </>
+                      )}
+                    </div>
                   </div>
+                  <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6" />
                 </div>
               </DialogTitle>
             </DialogHeader>
