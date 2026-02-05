@@ -698,9 +698,8 @@ export default function MasterDashboard() {
                       {getClinicRevenue(clinic.id)}
                     </TableCell>
                     <TableCell>{getStatusBadge(clinic.status)}</TableCell>
-                    <TableCell>
+                    <TableCell className="text-right">
                       <Button
-                        variant="outline"
                         size="sm"
                         className="rounded-full"
                         onClick={() => handleOpenEditModal(clinic)}
