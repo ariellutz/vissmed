@@ -253,19 +253,23 @@ function AppointmentCard({
         <div className="flex items-center gap-1 min-w-0 overflow-hidden whitespace-nowrap">
           <span className="text-xs font-bold text-slate-600">{appointment.time}</span>
           <DollarSign className={cn("h-3 w-3 shrink-0", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
-          {appointment.attendanceType === 'telemedicina' && appointment.telemedicineRoomId && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setTelemedicineShareModalOpen(true);
-              }}
-              className="p-0.5 rounded hover:bg-[#4a9f91]/20 transition-colors"
-              title="Compartilhar link de telemedicina"
-              data-testid="btn-telemedicine-share"
-            >
-              <Video className="h-3.5 w-3.5 text-[#4a9f91]" />
-            </button>
+          {appointment.attendanceType === 'telemedicina' && (
+            appointment.telemedicineRoomId ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setTelemedicineShareModalOpen(true);
+                }}
+                className="p-0.5 rounded hover:bg-[#4a9f91]/20 transition-colors"
+                title="Compartilhar link de telemedicina"
+                data-testid="btn-telemedicine-share"
+              >
+                <Video className="h-3.5 w-3.5 text-[#4a9f91]" />
+              </button>
+            ) : (
+              <Video className="h-3.5 w-3.5 text-[#4a9f91]" title="Telemedicina" />
+            )
           )}
         </div>
         
