@@ -152,6 +152,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   
   const [isRecording, setIsRecording] = useState(false);
+  const isRecordingRef = useRef(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [recordingDuration, setRecordingDuration] = useState(0);
@@ -440,6 +441,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       
       mediaRecorder.start(500); // Capture every 500ms
       setIsRecording(true);
+      isRecordingRef.current = true;
       setRecordingDuration(0);
       durationRecordingRef.current = 0;
       
@@ -464,6 +466,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       timerIntervalRef.current = null;
     }
     setIsRecording(false);
+    isRecordingRef.current = false;
     audioDestinationRef.current = null;
     remoteAudioConnectedRef.current = false;
   };
@@ -886,8 +889,9 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         setRemoteConnected(true);
         setConnectionStatus("Conectado");
         
-        // If recording is active, add remote audio dynamically
-        if (isRecording && !remoteAudioConnectedRef.current) {
+        // If recording is active, add remote audio dynamically (use ref to avoid stale closure)
+        if (isRecordingRef.current && !remoteAudioConnectedRef.current) {
+          console.log("[Recording] Patient connected during recording, adding audio dynamically");
           setTimeout(() => addRemoteAudioToRecording(), 500);
         }
       }
