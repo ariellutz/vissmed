@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
-import logoVissmed from "@/assets/images/logo-vissmed.png";
+import logoVissmed from "@/assets/vissmed-pocket-logo.png";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
