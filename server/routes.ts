@@ -1779,6 +1779,38 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // GET /api/finance/by-payment-method - Get revenue breakdown by payment method
+  app.get("/api/finance/by-payment-method", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByPaymentMethod = await storage.getRevenueByPaymentMethod(clinicId, startDate as string, endDate as string);
+      res.json(revenueByPaymentMethod);
+    } catch (error) {
+      console.error("Error fetching revenue by payment method:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por forma de pagamento" });
+    }
+  });
+
+  // GET /api/finance/cash-drawer - Get cash drawer summary
+  app.get("/api/finance/cash-drawer", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const cashDrawerSummary = await storage.getCashDrawerSummary(clinicId, startDate as string, endDate as string);
+      res.json(cashDrawerSummary);
+    } catch (error) {
+      console.error("Error fetching cash drawer summary:", error);
+      res.status(500).json({ error: "Erro ao buscar resumo do caixa" });
+    }
+  });
+
   // GET /api/finance/by-appointment-type - Get revenue breakdown by appointment type
   app.get("/api/finance/by-appointment-type", async (req, res) => {
     try {

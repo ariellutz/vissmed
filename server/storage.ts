@@ -200,6 +200,18 @@ export interface IStorage {
     particular: { revenue: number; count: number };
     convenio: { revenue: number; count: number };
   }>;
+  getRevenueByPaymentMethod(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
+    dinheiro: { revenue: number; count: number };
+    credito: { revenue: number; count: number };
+    debito: { revenue: number; count: number };
+    pix: { revenue: number; count: number };
+  }>;
+  getCashDrawerSummary(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
+    totalCash: number;
+    cashCount: number;
+    totalChange: number;
+    expectedCash: number;
+  }>;
   getRevenueByAppointmentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     consultation: { revenue: number; count: number };
     follow_up: { revenue: number; count: number };
@@ -1064,7 +1076,7 @@ export class DatabaseStorage implements IStorage {
     const remainingCredits = Math.max(0, maxCredits - usedCredits);
     
     return {
-      id: 1,
+      id: "default",
       credits: remainingCredits,
       monthYear: currentMonthYear,
       createdAt: now,
@@ -1302,6 +1314,110 @@ export class DatabaseStorage implements IStorage {
     }
     
     return result;
+  }
+
+  async getRevenueByPaymentMethod(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
+    dinheiro: { revenue: number; count: number };
+    credito: { revenue: number; count: number };
+    debito: { revenue: number; count: number };
+    pix: { revenue: number; count: number };
+  }> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate),
+      inArray(appointments.status, completedStatuses)
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
+    const revenueAppointments = await db
+      .select()
+      .from(appointments)
+      .where(and(...conditions));
+    
+    const result = {
+      dinheiro: { revenue: 0, count: 0 },
+      credito: { revenue: 0, count: 0 },
+      debito: { revenue: 0, count: 0 },
+      pix: { revenue: 0, count: 0 }
+    };
+    
+    for (const apt of revenueAppointments) {
+      const amount = parseFloat(apt.paymentAmount || '0') || 0;
+      let method = (apt.paymentMethod || 'dinheiro').toLowerCase();
+      
+      // Normalize legacy payment method values
+      if (method === 'cartao-credito' || method === 'cartao_credito' || method === 'cartao credito') {
+        method = 'credito';
+      } else if (method === 'cartao-debito' || method === 'cartao_debito' || method === 'cartao debito') {
+        method = 'debito';
+      } else if (method === 'cartao') {
+        method = 'credito'; // Default card to credit
+      }
+      
+      if (method === 'dinheiro') {
+        result.dinheiro.revenue += amount;
+        result.dinheiro.count += 1;
+      } else if (method === 'credito') {
+        result.credito.revenue += amount;
+        result.credito.count += 1;
+      } else if (method === 'debito') {
+        result.debito.revenue += amount;
+        result.debito.count += 1;
+      } else if (method === 'pix') {
+        result.pix.revenue += amount;
+        result.pix.count += 1;
+      } else {
+        // Unknown method - default to dinheiro
+        result.dinheiro.revenue += amount;
+        result.dinheiro.count += 1;
+      }
+    }
+    
+    return result;
+  }
+
+  async getCashDrawerSummary(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
+    totalCash: number;
+    cashCount: number;
+    totalChange: number;
+    expectedCash: number;
+  }> {
+    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    
+    const conditions = [
+      gte(appointments.date, startDate),
+      lte(appointments.date, endDate),
+      inArray(appointments.status, completedStatuses),
+      eq(appointments.paymentMethod, 'dinheiro')
+    ];
+    if (clinicId) {
+      conditions.push(eq(appointments.clinicId, clinicId));
+    }
+    
+    const cashAppointments = await db
+      .select()
+      .from(appointments)
+      .where(and(...conditions));
+    
+    let totalCash = 0;
+    let cashCount = 0;
+    
+    for (const apt of cashAppointments) {
+      const amount = parseFloat(apt.paymentAmount || '0') || 0;
+      totalCash += amount;
+      cashCount += 1;
+    }
+    
+    return {
+      totalCash,
+      cashCount,
+      totalChange: 0,
+      expectedCash: totalCash
+    };
   }
 
   async getRevenueByAppointmentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{

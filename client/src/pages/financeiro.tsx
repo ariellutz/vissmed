@@ -64,19 +64,6 @@ interface ConvenioRevenue {
   averageTicket: number;
 }
 
-interface PaymentTypeRevenueApi {
-  particular: { revenue: number; count: number };
-  convenio: { revenue: number; count: number };
-}
-
-interface PaymentTypeRevenue {
-  paymentType: string;
-  label: string;
-  count: number;
-  revenue: number;
-  percentage: number;
-}
-
 interface AppointmentTypeRevenueApi {
   consultation: { revenue: number; count: number };
   follow_up: { revenue: number; count: number };
@@ -88,6 +75,28 @@ interface AppointmentTypeRevenue {
   label: string;
   count: number;
   revenue: number;
+}
+
+interface PaymentMethodRevenueApi {
+  dinheiro: { revenue: number; count: number };
+  credito: { revenue: number; count: number };
+  debito: { revenue: number; count: number };
+  pix: { revenue: number; count: number };
+}
+
+interface PaymentMethodRevenue {
+  method: string;
+  label: string;
+  count: number;
+  revenue: number;
+  percentage: number;
+}
+
+interface CashDrawerSummary {
+  totalCash: number;
+  cashCount: number;
+  totalChange: number;
+  expectedCash: number;
 }
 
 function formatCurrency(value: number): string {
@@ -162,36 +171,6 @@ export default function FinanceiroPage() {
     },
   });
 
-  const { data: paymentTypeRevenue = [], isLoading: loadingPaymentTypes } = useQuery<PaymentTypeRevenue[]>({
-    queryKey: ["/api/finance/by-payment-type", dateParams],
-    queryFn: async () => {
-      const res = await fetch(`/api/finance/by-payment-type?${dateParams}`);
-      if (!res.ok) throw new Error("Failed to fetch payment type revenue");
-      const data: PaymentTypeRevenueApi = await res.json();
-      const total = (data.particular?.revenue || 0) + (data.convenio?.revenue || 0);
-      const result: PaymentTypeRevenue[] = [];
-      if (data.particular && (data.particular.revenue > 0 || data.particular.count > 0)) {
-        result.push({
-          paymentType: "particular",
-          label: "Particular",
-          count: data.particular.count,
-          revenue: data.particular.revenue,
-          percentage: total > 0 ? (data.particular.revenue / total) * 100 : 0,
-        });
-      }
-      if (data.convenio && (data.convenio.revenue > 0 || data.convenio.count > 0)) {
-        result.push({
-          paymentType: "convenio",
-          label: "Convênio",
-          count: data.convenio.count,
-          revenue: data.convenio.revenue,
-          percentage: total > 0 ? (data.convenio.revenue / total) * 100 : 0,
-        });
-      }
-      return result;
-    },
-  });
-
   const { data: appointmentTypeRevenue = [], isLoading: loadingAppointmentTypes } = useQuery<AppointmentTypeRevenue[]>({
     queryKey: ["/api/finance/by-appointment-type", dateParams],
     queryFn: async () => {
@@ -218,6 +197,45 @@ export default function FinanceiroPage() {
     },
   });
 
+  const { data: paymentMethodRevenue = [], isLoading: loadingPaymentMethods } = useQuery<PaymentMethodRevenue[]>({
+    queryKey: ["/api/finance/by-payment-method", dateParams],
+    queryFn: async () => {
+      const res = await fetch(`/api/finance/by-payment-method?${dateParams}`);
+      if (!res.ok) throw new Error("Failed to fetch payment method revenue");
+      const data: PaymentMethodRevenueApi = await res.json();
+      const labels: Record<string, string> = {
+        dinheiro: "Dinheiro",
+        credito: "Cartão de Crédito",
+        debito: "Cartão de Débito",
+        pix: "PIX",
+      };
+      const total = (data.dinheiro?.revenue || 0) + (data.credito?.revenue || 0) + 
+                    (data.debito?.revenue || 0) + (data.pix?.revenue || 0);
+      const result: PaymentMethodRevenue[] = [];
+      for (const [key, value] of Object.entries(data)) {
+        if (value && (value.revenue > 0 || value.count > 0)) {
+          result.push({
+            method: key,
+            label: labels[key] || key,
+            count: value.count,
+            revenue: value.revenue,
+            percentage: total > 0 ? (value.revenue / total) * 100 : 0,
+          });
+        }
+      }
+      return result;
+    },
+  });
+
+  const { data: cashDrawerSummary, isLoading: loadingCashDrawer } = useQuery<CashDrawerSummary>({
+    queryKey: ["/api/finance/cash-drawer", dateParams],
+    queryFn: async () => {
+      const res = await fetch(`/api/finance/cash-drawer?${dateParams}`);
+      if (!res.ok) throw new Error("Failed to fetch cash drawer summary");
+      return res.json();
+    },
+  });
+
   const sortedDoctorRevenue = useMemo(() => {
     return [...doctorRevenue].sort((a, b) => b.totalRevenue - a.totalRevenue);
   }, [doctorRevenue]);
@@ -226,9 +244,9 @@ export default function FinanceiroPage() {
     return Math.max(...sortedDoctorRevenue.map(d => d.totalRevenue), 1);
   }, [sortedDoctorRevenue]);
 
-  const totalPaymentRevenue = useMemo(() => {
-    return paymentTypeRevenue.reduce((acc, p) => acc + p.revenue, 0) || 1;
-  }, [paymentTypeRevenue]);
+  const totalPaymentMethodRevenue = useMemo(() => {
+    return paymentMethodRevenue.reduce((acc, p) => acc + p.revenue, 0) || 1;
+  }, [paymentMethodRevenue]);
 
   const { totalDoctorPayout, totalClinicShare } = useMemo(() => {
     const totalPayout = doctorRevenue.reduce((acc, d) => acc + d.doctorPayout, 0);
@@ -236,9 +254,11 @@ export default function FinanceiroPage() {
     return { totalDoctorPayout: totalPayout, totalClinicShare: totalShare };
   }, [doctorRevenue]);
 
-  const paymentTypeColors: Record<string, string> = {
-    particular: "#4a9f91",
-    convenio: "#f59e0b",
+  const paymentMethodColors: Record<string, string> = {
+    dinheiro: "#22c55e",
+    credito: "#3b82f6",
+    debito: "#8b5cf6",
+    pix: "#06b6d4",
   };
 
   const handleExportPDF = () => {
@@ -672,30 +692,34 @@ export default function FinanceiroPage() {
               )}
             </div>
 
-            {/* Receita por Tipo de Pagamento */}
-            <div data-testid="card-receita-por-pagamento" className="lg:border-l lg:border-slate-300 lg:pl-12">
-              <h2 className="text-lg font-bold text-slate-800 mb-4">Tipo de Pagamento</h2>
-              {loadingPaymentTypes ? (
+            {/* Formas de Pagamento */}
+            <div data-testid="card-formas-pagamento" className="lg:border-l lg:border-slate-300 lg:pl-12">
+              <h2 className="text-lg font-bold text-slate-800 mb-4">Formas de Pagamento</h2>
+              {loadingPaymentMethods ? (
                 <div className="space-y-3">
-                  {[1, 2, 3].map((i) => (
+                  {[1, 2, 3, 4].map((i) => (
                     <Skeleton key={i} className="h-10 w-full" />
                   ))}
                 </div>
-              ) : paymentTypeRevenue.length === 0 ? (
+              ) : paymentMethodRevenue.length === 0 ? (
                 <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
               ) : (
                 <div className="border-t border-slate-300">
-                  {paymentTypeRevenue.map((payment) => {
-                    const percentage = (payment.revenue / totalPaymentRevenue) * 100;
+                  {paymentMethodRevenue.map((payment) => {
+                    const percentage = (payment.revenue / totalPaymentMethodRevenue) * 100;
                     return (
                       <div 
-                        key={payment.paymentType} 
+                        key={payment.method} 
                         className="flex items-center justify-between py-3 border-b border-slate-300"
-                        data-testid={`row-payment-${payment.paymentType}`}
+                        data-testid={`row-payment-method-${payment.method}`}
                       >
-                        <div>
+                        <div className="flex items-center gap-2">
+                          <div 
+                            className="w-3 h-3 rounded-full"
+                            style={{ backgroundColor: paymentMethodColors[payment.method] || '#64748b' }}
+                          />
                           <span className="font-semibold text-slate-900">{payment.label}</span>
-                          <span className="text-sm text-slate-600 ml-2">• {payment.count}x</span>
+                          <span className="text-sm text-slate-600">• {payment.count}x</span>
                         </div>
                         <div className="text-right">
                           <span className="font-bold text-slate-900">{formatCurrency(payment.revenue)}</span>
@@ -707,6 +731,53 @@ export default function FinanceiroPage() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Sangria do Caixa */}
+          <div data-testid="card-sangria-caixa" className="mt-12 mb-8">
+            <h2 className="text-lg font-bold text-slate-800 mb-4">Controle de Caixa</h2>
+            {loadingCashDrawer ? (
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-24 w-full" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-green-50 border border-green-200 rounded-xl p-4" data-testid="card-total-dinheiro">
+                  <div className="text-sm text-green-700 font-medium mb-1">Total Recebido em Dinheiro</div>
+                  <div className="text-2xl font-bold text-green-800">
+                    {formatCurrency(cashDrawerSummary?.totalCash || 0)}
+                  </div>
+                  <div className="text-xs text-green-600 mt-1">
+                    Valor que deve estar no caixa
+                  </div>
+                </div>
+                
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4" data-testid="card-quantidade-pagamentos">
+                  <div className="text-sm text-blue-700 font-medium mb-1">Pagamentos em Dinheiro</div>
+                  <div className="text-2xl font-bold text-blue-800">
+                    {cashDrawerSummary?.cashCount || 0}
+                  </div>
+                  <div className="text-xs text-blue-600 mt-1">
+                    Total de transações
+                  </div>
+                </div>
+                
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4" data-testid="card-ticket-medio-dinheiro">
+                  <div className="text-sm text-amber-700 font-medium mb-1">Ticket Médio em Dinheiro</div>
+                  <div className="text-2xl font-bold text-amber-800">
+                    {formatCurrency((cashDrawerSummary?.cashCount || 0) > 0 
+                      ? (cashDrawerSummary?.totalCash || 0) / (cashDrawerSummary?.cashCount || 1)
+                      : 0
+                    )}
+                  </div>
+                  <div className="text-xs text-amber-600 mt-1">
+                    Valor médio por pagamento
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Receita por Tipo de Atendimento */}

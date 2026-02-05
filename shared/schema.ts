@@ -69,7 +69,7 @@ export const appointments = pgTable("appointments", {
   specialty: text("specialty"), // specialty of the doctor for this appointment
   paymentType: text("payment_type").default('particular'), // particular or convenio
   paymentStatus: text("payment_status").default('pending'), // pending, paid
-  paymentMethod: text("payment_method"), // dinheiro, debito, credito
+  paymentMethod: text("payment_method"), // dinheiro, debito, credito, pix
   paymentAmount: decimal("payment_amount", { precision: 10, scale: 2 }),
   convenioId: varchar("convenio_id"), // Reference to convenios table when paymentType is convenio
   convenioNumber: text("convenio_number"), // Patient's convenio card number
