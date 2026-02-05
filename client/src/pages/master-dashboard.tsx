@@ -107,14 +107,16 @@ export default function MasterDashboard() {
     moduleAutoConfirmation: false,
     monthlyCredits: 250,
     currentCredits: 250,
+    monthlyMessageCredits: 100,
+    currentMessageCredits: 100,
     creditsResetDay: 1,
     monthlyPrice: "59.90",
   });
 
   const planDefaults = {
-    basic: { credits: 250, price: "59.90" },
-    premium: { credits: 350, price: "89.90" },
-    enterprise: { credits: 800, price: "150.00" },
+    basic: { credits: 250, messageCredits: 100, price: "59.90" },
+    premium: { credits: 350, messageCredits: 200, price: "89.90" },
+    enterprise: { credits: 800, messageCredits: 500, price: "150.00" },
   };
 
   const formatCNPJ = (value: string) => {
@@ -164,6 +166,7 @@ export default function MasterDashboard() {
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
     monthlyCredits: 250,
+    monthlyMessageCredits: 100,
     creditsResetDay: 1,
     monthlyPrice: "59.90",
     adminName: "",
@@ -177,6 +180,7 @@ export default function MasterDashboard() {
       ...formData,
       plan: value,
       monthlyCredits: defaults.credits,
+      monthlyMessageCredits: defaults.messageCredits,
       monthlyPrice: defaults.price,
     });
   };
@@ -233,6 +237,7 @@ export default function MasterDashboard() {
           moduleTelemedicine: formData.moduleTelemedicine,
           moduleAutoConfirmation: formData.moduleAutoConfirmation,
           monthlyCredits: formData.monthlyCredits,
+          monthlyMessageCredits: formData.monthlyMessageCredits,
           creditsResetDay: formData.creditsResetDay,
           monthlyPrice: formData.monthlyPrice,
         },
@@ -265,6 +270,7 @@ export default function MasterDashboard() {
           moduleTelemedicine: false,
           moduleAutoConfirmation: false,
           monthlyCredits: 250,
+          monthlyMessageCredits: 100,
           creditsResetDay: 1,
           monthlyPrice: "59.90",
           adminName: "",
@@ -309,6 +315,8 @@ export default function MasterDashboard() {
           moduleAutoConfirmation: data.moduleAutoConfirmation ?? false,
           monthlyCredits: data.monthlyCredits || 250,
           currentCredits: data.currentCredits ?? data.monthlyCredits ?? 250,
+          monthlyMessageCredits: data.monthlyMessageCredits || 100,
+          currentMessageCredits: data.currentMessageCredits ?? data.monthlyMessageCredits ?? 100,
           creditsResetDay: data.creditsResetDay || 1,
           monthlyPrice: data.monthlyPrice || "59.90",
         });
@@ -349,6 +357,8 @@ export default function MasterDashboard() {
           moduleAutoConfirmation: editFormData.moduleAutoConfirmation,
           monthlyCredits: editFormData.monthlyCredits,
           currentCredits: editFormData.currentCredits,
+          monthlyMessageCredits: editFormData.monthlyMessageCredits,
+          currentMessageCredits: editFormData.currentMessageCredits,
           creditsResetDay: editFormData.creditsResetDay,
           monthlyPrice: editFormData.monthlyPrice,
         }),
@@ -403,6 +413,7 @@ export default function MasterDashboard() {
       ...editFormData,
       plan: value,
       monthlyCredits: defaults.credits,
+      monthlyMessageCredits: defaults.messageCredits,
       monthlyPrice: defaults.price,
     });
   };
@@ -884,7 +895,7 @@ export default function MasterDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-4 mt-4">
                     <div className="space-y-2">
-                      <Label htmlFor="monthlyCredits">Créditos Mensais</Label>
+                      <Label htmlFor="monthlyCredits">Créditos Mensais de IA</Label>
                       <Input
                         id="monthlyCredits"
                         type="number"
@@ -893,6 +904,18 @@ export default function MasterDashboard() {
                         data-testid="input-monthly-credits"
                       />
                     </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="monthlyMessageCredits">Créditos de Disparo de Mensagens</Label>
+                      <Input
+                        id="monthlyMessageCredits"
+                        type="number"
+                        value={formData.monthlyMessageCredits}
+                        onChange={(e) => setFormData({ ...formData, monthlyMessageCredits: parseInt(e.target.value) || 0 })}
+                        data-testid="input-monthly-message-credits"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="creditsResetDay">Dia de Renovação</Label>
                       <Select
@@ -1179,6 +1202,18 @@ export default function MasterDashboard() {
                           data-testid="input-edit-current-credits"
                         />
                       </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-currentMessageCredits">Créditos de Disparo de Mensagens</Label>
+                        <Input
+                          id="edit-currentMessageCredits"
+                          type="number"
+                          value={editFormData.currentMessageCredits}
+                          onChange={(e) => setEditFormData({ ...editFormData, currentMessageCredits: parseInt(e.target.value) || 0 })}
+                          data-testid="input-edit-current-message-credits"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
                         <Label htmlFor="edit-creditsResetDay">Dia de Renovação</Label>
                         <Select

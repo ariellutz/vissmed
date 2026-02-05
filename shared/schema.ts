@@ -21,8 +21,10 @@ export const clinics = pgTable("clinics", {
   moduleAiTranscription: boolean("module_ai_transcription").notNull().default(true),
   moduleTelemedicine: boolean("module_telemedicine").notNull().default(false),
   moduleAutoConfirmation: boolean("module_auto_confirmation").notNull().default(false),
-  monthlyCredits: integer("monthly_credits").notNull().default(250), // Max credits per month
-  currentCredits: integer("current_credits").notNull().default(250), // Current available credits
+  monthlyCredits: integer("monthly_credits").notNull().default(250), // Max AI credits per month
+  currentCredits: integer("current_credits").notNull().default(250), // Current available AI credits
+  monthlyMessageCredits: integer("monthly_message_credits").notNull().default(100), // Max message credits per month
+  currentMessageCredits: integer("current_message_credits").notNull().default(100), // Current available message credits
   creditsResetDay: integer("credits_reset_day").notNull().default(1), // Day of month to reset credits (1-28)
   monthlyPrice: decimal("monthly_price", { precision: 10, scale: 2 }).notNull().default('59.90'),
   createdAt: timestamp("created_at").notNull().defaultNow(),
