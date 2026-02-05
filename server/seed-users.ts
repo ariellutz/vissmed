@@ -7,7 +7,7 @@ export async function seedDefaultUsers() {
   });
 
   try {
-    const masterPassword = await bcrypt.hash("456456", 10);
+    const masterPassword = await bcrypt.hash("admin123456", 10);
 
     // Remove ALL admin users that were created without a clinic (cleanup)
     const deleteResult = await pool.query(

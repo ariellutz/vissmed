@@ -141,7 +141,13 @@ export default function AuthPage() {
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Painel admin</span>
+              <button 
+                  type="button"
+                  onClick={() => setMasterModalOpen(true)}
+                  className="bg-background px-2 text-muted-foreground hover:text-[#4a9f91] transition-colors cursor-pointer"
+                >
+                  Painel admin
+                </button>
             </div>
           </div>
         </div>
