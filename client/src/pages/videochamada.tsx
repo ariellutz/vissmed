@@ -403,7 +403,7 @@ export default function VideochamadaPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden" style={{ backgroundColor: '#1d293d' }}>
+    <div className="fixed inset-0 flex flex-col overflow-hidden" style={{ backgroundColor: '#1d293d' }}>
       {/* Status bar - Fixed */}
       <div className="shrink-0 px-4 py-2 flex items-center justify-between" style={{ backgroundColor: '#1d293d' }}>
         <div className="flex items-center gap-2">
