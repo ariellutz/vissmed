@@ -7,11 +7,34 @@ import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePres
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
 import multer from "multer";
+import path from "path";
+import fs from "fs";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Serve downloadable files (PDF/DOCX) from client/public
+  app.get("/formulario-cadastro-clinica.pdf", (_req, res) => {
+    const filePath = path.resolve(process.cwd(), "client/public/formulario-cadastro-clinica.pdf");
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", "attachment; filename=formulario-cadastro-clinica.pdf");
+      return res.sendFile(filePath);
+    }
+    res.status(404).json({ error: "Arquivo não encontrado" });
+  });
+
+  app.get("/formulario-cadastro-clinica.docx", (_req, res) => {
+    const filePath = path.resolve(process.cwd(), "client/public/formulario-cadastro-clinica.docx");
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader("Content-Disposition", "attachment; filename=formulario-cadastro-clinica.docx");
+      return res.sendFile(filePath);
+    }
+    res.status(404).json({ error: "Arquivo não encontrado" });
+  });
+
   // Authentication Routes
   app.post("/api/auth/login", async (req, res) => {
     try {
