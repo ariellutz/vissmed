@@ -13,26 +13,16 @@ import {
 } from "lucide-react";
 import vissmedLogoWhite from "@/assets/vissmed-pocket-logo-white.png";
 
-const DEFAULT_ICE_SERVERS: RTCConfiguration = {
+const ICE_SERVERS: RTCConfiguration = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:stun3.l.google.com:19302" },
+    { urls: "stun:stun4.l.google.com:19302" },
   ],
   iceCandidatePoolSize: 10,
 };
-
-async function fetchIceServers(): Promise<RTCConfiguration> {
-  try {
-    const response = await fetch("/api/ice-servers");
-    if (response.ok) {
-      const data = await response.json();
-      return { iceServers: data.iceServers, iceCandidatePoolSize: 10 };
-    }
-  } catch (error) {
-    console.error("[WebRTC] Failed to fetch ICE servers:", error);
-  }
-  return DEFAULT_ICE_SERVERS;
-}
 
 export default function VideochamadaPage() {
   const { roomId } = useParams<{ roomId: string }>();
@@ -53,7 +43,6 @@ export default function VideochamadaPage() {
   const socketRef = useRef<Socket | null>(null);
   const userIdRef = useRef<string>(`patient_${Math.random().toString(36).substr(2, 9)}`);
   const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
-  const iceConfigRef = useRef<RTCConfiguration>(DEFAULT_ICE_SERVERS);
   const isReadyRef = useRef<boolean>(false);
   const pendingUserConnectedRef = useRef<string | null>(null);
 
@@ -75,7 +64,7 @@ export default function VideochamadaPage() {
       peerConnectionRef.current.close();
     }
 
-    const pc = new RTCPeerConnection(iceConfigRef.current);
+    const pc = new RTCPeerConnection(ICE_SERVERS);
     peerConnectionRef.current = pc;
 
     pc.onicecandidate = (event) => {
@@ -243,10 +232,7 @@ export default function VideochamadaPage() {
           localVideoRef.current.srcObject = stream;
         }
 
-        setConnectionStatus("Configurando conexão...");
-        
-        iceConfigRef.current = await fetchIceServers();
-        console.log("[WebRTC] ICE servers loaded:", iceConfigRef.current.iceServers?.length, "servers");
+        setConnectionStatus("Conectando...");
         
         createPeerConnection();
 
