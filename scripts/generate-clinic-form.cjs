@@ -4,7 +4,9 @@ const path = require('path');
 
 const doc = new PDFDocument({ 
   size: 'A4', 
-  margin: 50,
+  margin: 40,
+  autoFirstPage: true,
+  bufferPages: true,
   info: {
     Title: 'Vissmed - Formulário de Cadastro de Clínica',
     Author: 'Vissmed',
@@ -17,179 +19,118 @@ const stream = fs.createWriteStream(outputPath);
 doc.pipe(stream);
 
 const teal = '#4a9f91';
-const darkText = '#1e293b';
-const grayText = '#64748b';
-const lightBg = '#f1f5f9';
-const borderColor = '#cbd5e1';
+const dark = '#1e293b';
+const gray = '#64748b';
+const border = '#94a3b8';
+const W = doc.page.width - 80;
+const L = 40;
 
-function drawHeader() {
-  doc.rect(0, 0, doc.page.width, 120).fill(teal);
+doc.rect(0, 0, doc.page.width, 70).fill(teal);
+doc.fontSize(22).font('Helvetica-Bold').fillColor('#ffffff').text('VISSMED', 0, 18, { align: 'center' });
+doc.fontSize(9).font('Helvetica').fillColor('#d1fae5').text('Formulário de Cadastro de Clínica | www.vissmed.com.br', 0, 46, { align: 'center' });
 
-  doc.fontSize(28).font('Helvetica-Bold').fillColor('#ffffff')
-    .text('VISSMED', 50, 35, { align: 'center' });
+let y = 80;
 
-  doc.fontSize(11).font('Helvetica').fillColor('#d1fae5')
-    .text('Plataforma de Gestão para Clínicas Médicas', 50, 70, { align: 'center' });
-
-  doc.fontSize(9).fillColor('#a7f3d0')
-    .text('www.vissmed.com.br', 50, 90, { align: 'center' });
+function section(title) {
+  doc.rect(L, y, W, 18).fill(teal);
+  doc.fontSize(8).font('Helvetica-Bold').fillColor('#fff').text(title.toUpperCase(), L + 6, y + 5);
+  y += 22;
 }
 
-function drawSectionTitle(title, y) {
-  doc.rect(50, y, doc.page.width - 100, 28).fill(teal);
-  doc.fontSize(11).font('Helvetica-Bold').fillColor('#ffffff')
-    .text(title.toUpperCase(), 62, y + 8);
-  return y + 38;
+function line(label, x, w) {
+  doc.fontSize(7).font('Helvetica-Bold').fillColor(dark).text(label, x, y);
+  doc.moveTo(x, y + 16).lineTo(x + w, y + 16).strokeColor(border).lineWidth(0.4).stroke();
 }
 
-function drawField(label, y, width, hint) {
-  const fieldWidth = width || (doc.page.width - 100);
-  
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText)
-    .text(label, 50, y);
-  
-  const lineY = y + 22;
-  doc.moveTo(50, lineY).lineTo(50 + fieldWidth, lineY)
-    .strokeColor(borderColor).lineWidth(0.5).stroke();
-  
-  if (hint) {
-    doc.fontSize(7).font('Helvetica').fillColor(grayText)
-      .text(hint, 50, lineY + 3);
-    return y + 38;
-  }
-  
-  return y + 32;
+function row1(label) {
+  line(label, L, W);
+  y += 22;
 }
 
-function drawTwoFields(label1, label2, y, hint1, hint2) {
-  const halfWidth = (doc.page.width - 115) / 2;
-  const rightX = 50 + halfWidth + 15;
-  
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText)
-    .text(label1, 50, y);
-  const lineY = y + 22;
-  doc.moveTo(50, lineY).lineTo(50 + halfWidth, lineY)
-    .strokeColor(borderColor).lineWidth(0.5).stroke();
-  
-  if (hint1) {
-    doc.fontSize(7).font('Helvetica').fillColor(grayText)
-      .text(hint1, 50, lineY + 3);
-  }
-
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText)
-    .text(label2, rightX, y);
-  doc.moveTo(rightX, lineY).lineTo(rightX + halfWidth, lineY)
-    .strokeColor(borderColor).lineWidth(0.5).stroke();
-  
-  if (hint2) {
-    doc.fontSize(7).font('Helvetica').fillColor(grayText)
-      .text(hint2, rightX, lineY + 3);
-  }
-  
-  return hint1 || hint2 ? y + 38 : y + 32;
+function row2(l1, l2) {
+  const hw = (W - 10) / 2;
+  line(l1, L, hw);
+  line(l2, L + hw + 10, hw);
+  y += 22;
 }
 
-function drawThreeFields(label1, label2, label3, y) {
-  const thirdWidth = (doc.page.width - 130) / 3;
-  const x2 = 50 + thirdWidth + 15;
-  const x3 = x2 + thirdWidth + 15;
-
-  const lineY = y + 22;
-
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText).text(label1, 50, y);
-  doc.moveTo(50, lineY).lineTo(50 + thirdWidth, lineY).strokeColor(borderColor).lineWidth(0.5).stroke();
-
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText).text(label2, x2, y);
-  doc.moveTo(x2, lineY).lineTo(x2 + thirdWidth, lineY).strokeColor(borderColor).lineWidth(0.5).stroke();
-
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText).text(label3, x3, y);
-  doc.moveTo(x3, lineY).lineTo(x3 + thirdWidth, lineY).strokeColor(borderColor).lineWidth(0.5).stroke();
-
-  return y + 32;
+function row3(l1, l2, l3) {
+  const tw = (W - 20) / 3;
+  line(l1, L, tw);
+  line(l2, L + tw + 10, tw);
+  line(l3, L + tw * 2 + 20, tw);
+  y += 22;
 }
 
-drawHeader();
+section('1. Dados da Clínica');
+row1('Nome da Clínica / Razão Social');
+row2('CNPJ', 'E-mail');
+row2('Telefone / WhatsApp', 'Site (opcional)');
 
-let y = 140;
+y += 4;
+section('2. Endereço');
+row2('CEP', 'Número');
+row1('Endereço (Rua / Avenida)');
+row2('Cidade', 'Estado (UF)');
 
-y = drawSectionTitle('Dados da Clínica', y);
-y = drawField('Nome da Clínica / Razão Social', y);
-y = drawTwoFields('CNPJ', 'E-mail', y, 'XX.XXX.XXX/XXXX-XX', 'contato@clinica.com.br');
-y = drawField('Telefone / WhatsApp', y, (doc.page.width - 115) / 2, '(XX) XXXXX-XXXX');
+y += 4;
+section('3. Administrador (Login Principal)');
+row1('Nome Completo do Responsável');
+row2('E-mail de Acesso', 'Telefone');
+doc.fontSize(6).font('Helvetica').fillColor(gray).text('* Senha provisória será enviada por e-mail. O administrador poderá alterá-la no primeiro acesso.', L, y);
+y += 12;
 
-y += 8;
-y = drawSectionTitle('Endereço', y);
-y = drawTwoFields('CEP', 'Número', y, 'XXXXX-XXX', '');
-y = drawField('Endereço (Rua / Avenida)', y);
-y = drawTwoFields('Cidade', 'Estado (UF)', y);
+y += 4;
+section('4. Equipe Médica');
+doc.fontSize(6).font('Helvetica').fillColor(gray).text('Liste os médicos que terão acesso. Caso precise de mais espaço, anexe uma lista separada.', L, y);
+y += 12;
 
-y += 8;
-y = drawSectionTitle('Dados do Administrador (Login Principal)', y);
-y = drawField('Nome Completo do Responsável', y);
-y = drawTwoFields('E-mail de Acesso', 'Telefone do Responsável', y);
-
-doc.fontSize(8).font('Helvetica').fillColor(grayText)
-  .text('Uma senha provisória será gerada e enviada por e-mail. O administrador poderá alterá-la no primeiro acesso.', 50, y);
-y += 20;
-
-y += 8;
-y = drawSectionTitle('Equipe Médica (Médicos que usarão a plataforma)', y);
-
-doc.fontSize(8).font('Helvetica').fillColor(grayText)
-  .text('Liste os médicos que terão acesso à plataforma. Caso precise de mais espaço, anexe uma lista separada.', 50, y);
-y += 18;
-
-for (let i = 1; i <= 4; i++) {
-  doc.fontSize(8).font('Helvetica-Bold').fillColor(teal)
-    .text(`Médico ${i}`, 50, y);
-  y += 14;
-  y = drawThreeFields('Nome Completo', 'Especialidade', 'CRM', y);
-  y += 4;
+for (let i = 1; i <= 5; i++) {
+  doc.fontSize(6).font('Helvetica-Bold').fillColor(teal).text(`${i}.`, L, y + 1);
+  const tw = (W - 30) / 3;
+  line('Nome', L + 12, tw);
+  line('Especialidade', L + 12 + tw + 5, tw);
+  line('CRM', L + 12 + tw * 2 + 10, tw);
+  y += 20;
 }
 
 y += 4;
-y = drawSectionTitle('Módulos e Plano', y);
+section('5. Módulos Desejados (marque com X)');
 
-doc.fontSize(9).font('Helvetica-Bold').fillColor(darkText).text('Módulos desejados (marque com X):', 50, y);
-y += 16;
-
-const modules = [
-  ['Lista de Espera (Waitlist)', 'Transcrição por IA'],
-  ['Telemedicina (Videochamada)', 'Confirmação Automática de Agenda']
+const mods = [
+  'Lista de Espera', 
+  'Transcrição por IA',
+  'Telemedicina (Videochamada)', 
+  'Confirmação Automática de Agenda'
 ];
+const modW = (W - 10) / 2;
+for (let i = 0; i < mods.length; i += 2) {
+  const x1 = L;
+  const x2 = L + modW + 10;
+  doc.rect(x1, y, 8, 8).strokeColor(border).lineWidth(0.4).stroke();
+  doc.fontSize(7).font('Helvetica').fillColor(dark).text(mods[i], x1 + 12, y + 1);
+  if (mods[i + 1]) {
+    doc.rect(x2, y, 8, 8).strokeColor(border).lineWidth(0.4).stroke();
+    doc.fontSize(7).font('Helvetica').fillColor(dark).text(mods[i + 1], x2 + 12, y + 1);
+  }
+  y += 14;
+}
 
-modules.forEach(pair => {
-  const halfWidth = (doc.page.width - 115) / 2;
-  
-  doc.rect(50, y, 10, 10).strokeColor(borderColor).lineWidth(0.5).stroke();
-  doc.fontSize(9).font('Helvetica').fillColor(darkText).text(pair[0], 66, y + 1);
-  
-  const rightX = 50 + halfWidth + 15;
-  doc.rect(rightX, y, 10, 10).strokeColor(borderColor).lineWidth(0.5).stroke();
-  doc.fontSize(9).font('Helvetica').fillColor(darkText).text(pair[1], rightX + 16, y + 1);
-  
-  y += 20;
-});
+y += 4;
+section('6. Configuração do Plano');
+row2('Créditos Mensais de IA (padrão: 250)', 'Créditos de Mensagens (padrão: 100)');
+row2('Dia de Renovação dos Créditos (1-28)', 'Valor Mensal do Plano (R$)');
 
-y += 5;
-y = drawTwoFields('Créditos Mensais de IA', 'Créditos de Mensagens', y, 'Padrão: 250', 'Padrão: 100');
-y = drawTwoFields('Dia de Renovação dos Créditos', 'Valor Mensal do Plano (R$)', y, 'Dia do mês (1-28)', 'Ex: 59,90');
+y += 6;
+doc.rect(L, y, W, 36).fill('#f0fdf4');
+doc.fontSize(7).font('Helvetica-Bold').fillColor(teal).text('COMO ENVIAR:', L + 8, y + 6);
+doc.fontSize(7).font('Helvetica').fillColor(gray)
+  .text('Preencha este formulário e envie para o e-mail ou WhatsApp da Vissmed.', L + 8, y + 16)
+  .text('Após o cadastro, os dados de acesso serão enviados ao e-mail do administrador informado acima.', L + 8, y + 26);
 
-y += 15;
-
-doc.rect(50, y, doc.page.width - 100, 55).fill('#f0fdf4').stroke();
-doc.fontSize(8).font('Helvetica-Bold').fillColor(teal)
-  .text('OBSERVAÇÕES:', 60, y + 8);
-doc.fontSize(8).font('Helvetica').fillColor(grayText)
-  .text('Envie este formulário preenchido para o e-mail ou WhatsApp da Vissmed.', 60, y + 22);
-doc.fontSize(8).font('Helvetica').fillColor(grayText)
-  .text('Após o cadastro, os dados de acesso serão enviados para o e-mail do administrador informado acima.', 60, y + 34);
-
-const footerY = doc.page.height - 40;
-doc.moveTo(50, footerY - 10).lineTo(doc.page.width - 50, footerY - 10)
-  .strokeColor(teal).lineWidth(0.5).stroke();
-doc.fontSize(7).font('Helvetica').fillColor(teal)
-  .text('Vissmed - Plataforma de Gestão para Clínicas Médicas | www.vissmed.com.br', 50, footerY - 5, { align: 'center' });
+const footerY = doc.page.height - 25;
+doc.moveTo(L, footerY - 5).lineTo(L + W, footerY - 5).strokeColor(teal).lineWidth(0.3).stroke();
+doc.fontSize(6).font('Helvetica').fillColor(teal).text('Vissmed - Plataforma de Gestão para Clínicas Médicas | www.vissmed.com.br', L, footerY, { align: 'center', width: W });
 
 doc.end();
 
