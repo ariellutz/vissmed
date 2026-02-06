@@ -1191,7 +1191,17 @@ export default function MasterDashboard() {
                     </div>
                     <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
-                        <Label htmlFor="edit-currentCredits">Créditos de IA</Label>
+                        <Label htmlFor="edit-monthlyCredits">Limite Mensal de IA</Label>
+                        <Input
+                          id="edit-monthlyCredits"
+                          type="number"
+                          value={editFormData.monthlyCredits}
+                          onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })}
+                          data-testid="input-edit-monthly-credits"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-currentCredits">Créditos Atuais de IA</Label>
                         <Input
                           id="edit-currentCredits"
                           type="number"
@@ -1200,6 +1210,8 @@ export default function MasterDashboard() {
                           data-testid="input-edit-current-credits"
                         />
                       </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
                         <Label htmlFor="edit-currentMessageCredits">Créditos de Disparo de Mensagens</Label>
                         <Input
