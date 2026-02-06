@@ -887,12 +887,6 @@ export default function DashboardPage() {
                       <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Gravações</span>
-                    <span className="text-slate-800 font-medium">
-                      <AnimatedNumber value={stats?.aiUsage.totalRecordings || 0} duration={1.5} delay={shouldAnimate ? 0.9 : 0} animate={shouldAnimate} />
-                    </span>
-                  </div>
                 </div>
               </div>
             )}
