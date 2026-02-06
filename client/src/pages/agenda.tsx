@@ -631,15 +631,15 @@ function AppointmentCard({
               </div>
             )}
 
-            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
-              <Label htmlFor="edit-notes" className={editData.paymentStatus === 'paid' ? "text-slate-400" : ""}>Observações</Label>
+            <div className={cn("space-y-2", editData.paymentStatus === 'paid' && editData.status !== 'cancelled' && "opacity-60")}>
+              <Label htmlFor="edit-notes" className={editData.paymentStatus === 'paid' && editData.status !== 'cancelled' ? "text-slate-400" : ""}>Observações</Label>
               <Textarea
                 id="edit-notes"
                 value={editData.notes}
                 onChange={(e) => setEditData({ ...editData, notes: e.target.value })}
                 rows={3}
-                readOnly={editData.paymentStatus === 'paid'}
-                className={editData.paymentStatus === 'paid' ? "bg-slate-100 cursor-not-allowed text-slate-500 border-slate-200" : ""}
+                readOnly={editData.paymentStatus === 'paid' && editData.status !== 'cancelled'}
+                className={editData.paymentStatus === 'paid' && editData.status !== 'cancelled' ? "bg-slate-100 cursor-not-allowed text-slate-500 border-slate-200" : ""}
               />
             </div>
           </div>
@@ -5027,14 +5027,14 @@ _Clínica Vissmed_`;
                   </div>
                 )}
 
-                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && "opacity-60")}>
-                  <Label className={weekEditData.paymentStatus === 'paid' ? "text-slate-400" : ""}>Observações</Label>
+                <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && weekEditData.status !== 'cancelled' && "opacity-60")}>
+                  <Label className={weekEditData.paymentStatus === 'paid' && weekEditData.status !== 'cancelled' ? "text-slate-400" : ""}>Observações</Label>
                   <Textarea
                     value={weekEditData.notes}
                     onChange={(e) => setWeekEditData({ ...weekEditData, notes: e.target.value })}
                     placeholder="Observações sobre o agendamento..."
-                    className={cn("min-h-[80px] rounded-xl", weekEditData.paymentStatus === 'paid' && "bg-slate-100 cursor-not-allowed text-slate-500 border-slate-200")}
-                    readOnly={weekEditData.paymentStatus === 'paid'}
+                    className={cn("min-h-[80px] rounded-xl", weekEditData.paymentStatus === 'paid' && weekEditData.status !== 'cancelled' && "bg-slate-100 cursor-not-allowed text-slate-500 border-slate-200")}
+                    readOnly={weekEditData.paymentStatus === 'paid' && weekEditData.status !== 'cancelled'}
                   />
                 </div>
               </div>
