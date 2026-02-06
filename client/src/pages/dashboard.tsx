@@ -870,15 +870,27 @@ export default function DashboardPage() {
                 />
                 <div className="mt-4 w-full space-y-2">
                   <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Gravações</span>
+                    <span className="text-slate-500">Limite Mensal</span>
                     <span className="text-slate-800 font-medium">
-                      <AnimatedNumber value={stats?.aiUsage.totalRecordings || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
+                      <AnimatedNumber value={stats?.aiUsage.maxCredits || 0} duration={1.5} delay={shouldAnimate ? 0.6 : 0} animate={shouldAnimate} />
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Restante</span>
+                    <span className="text-slate-500">Usados</span>
+                    <span className="text-slate-800 font-medium">
+                      <AnimatedNumber value={(stats?.aiUsage.maxCredits || 0) - (stats?.aiUsage.credits || 0)} duration={1.5} delay={shouldAnimate ? 0.7 : 0} animate={shouldAnimate} />
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Disponível</span>
                     <span className="text-[#5cc4b3] font-medium">
-                      <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
+                      <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Gravações</span>
+                    <span className="text-slate-800 font-medium">
+                      <AnimatedNumber value={stats?.aiUsage.totalRecordings || 0} duration={1.5} delay={shouldAnimate ? 0.9 : 0} animate={shouldAnimate} />
                     </span>
                   </div>
                 </div>
@@ -910,13 +922,19 @@ export default function DashboardPage() {
                 />
                 <div className="mt-4 w-full space-y-2">
                   <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Limite Mensal</span>
+                    <span className="text-slate-800 font-medium">
+                      <AnimatedNumber value={stats?.messageUsage?.maxCredits || 0} duration={1.5} delay={shouldAnimate ? 0.6 : 0} animate={shouldAnimate} />
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
                     <span className="text-slate-500">Enviados</span>
                     <span className="text-slate-800 font-medium">
                       <AnimatedNumber value={stats?.messageUsage?.totalSent || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Restante</span>
+                    <span className="text-slate-500">Disponível</span>
                     <span className="text-[#10b981] font-medium">
                       <AnimatedNumber value={stats?.messageUsage?.credits || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </span>
