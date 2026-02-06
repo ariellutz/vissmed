@@ -96,34 +96,26 @@ interface MedicalFormData {
   certificateReason: string;
 }
 
-const ICE_SERVERS: RTCConfiguration = {
+const DEFAULT_ICE_SERVERS: RTCConfiguration = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun2.l.google.com:19302" },
-    { 
-      urls: "turn:openrelay.metered.ca:80",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    { 
-      urls: "turn:openrelay.metered.ca:80?transport=tcp",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    { 
-      urls: "turn:openrelay.metered.ca:443",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    { 
-      urls: "turns:openrelay.metered.ca:443",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
   ],
   iceCandidatePoolSize: 10,
 };
+
+async function fetchIceServers(): Promise<RTCConfiguration> {
+  try {
+    const response = await fetch("/api/ice-servers");
+    if (response.ok) {
+      const data = await response.json();
+      return { iceServers: data.iceServers, iceCandidatePoolSize: 10 };
+    }
+  } catch (error) {
+    console.error("[WebRTC] Failed to fetch ICE servers:", error);
+  }
+  return DEFAULT_ICE_SERVERS;
+}
 
 const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'anamnese', label: 'Anamnese', icon: <FileText className="w-4 h-4" /> },
@@ -192,6 +184,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const socketRef = useRef<Socket | null>(null);
   const userIdRef = useRef<string>(`user_${Math.random().toString(36).substr(2, 9)}`);
   const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
+  const iceConfigRef = useRef<RTCConfiguration>(DEFAULT_ICE_SERVERS);
   const isReadyRef = useRef<boolean>(false);
   const pendingUserConnectedRef = useRef<string | null>(null);
   const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -793,7 +786,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       peerConnectionRef.current.close();
     }
 
-    const pc = new RTCPeerConnection(ICE_SERVERS);
+    const pc = new RTCPeerConnection(iceConfigRef.current);
 
     pc.onicecandidate = (event) => {
       if (event.candidate && socketRef.current) {
@@ -970,6 +963,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = stream;
         }
+        setConnectionStatus("Configurando conexão...");
+
+        iceConfigRef.current = await fetchIceServers();
+        console.log("[WebRTC] ICE servers loaded:", iceConfigRef.current.iceServers?.length, "servers");
         setConnectionStatus("Aguardando paciente...");
 
         const socket = io({ transports: ["websocket", "polling"] });

@@ -2281,6 +2281,42 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/api/ice-servers", async (_req, res) => {
+    try {
+      const apiKey = process.env.METERED_API_KEY;
+      
+      if (apiKey) {
+        const response = await fetch(
+          `https://vissmed.metered.live/api/v1/turn/credentials?apiKey=${apiKey}`
+        );
+        
+        if (response.ok) {
+          const iceServers = await response.json();
+          return res.json({ iceServers });
+        }
+        console.error("Metered API error:", response.status);
+      }
+      
+      res.json({
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" },
+          { urls: "stun:stun3.l.google.com:19302" },
+          { urls: "stun:stun4.l.google.com:19302" },
+        ]
+      });
+    } catch (error) {
+      console.error("Error fetching ICE servers:", error);
+      res.json({
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+        ]
+      });
+    }
+  });
+
   // Public endpoint to get appointment info for video call (no auth required)
   app.get("/api/videochamada/:roomId/info", async (req, res) => {
     try {
