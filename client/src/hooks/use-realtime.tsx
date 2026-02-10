@@ -34,7 +34,7 @@ export function useRealtime() {
       "waitlist:created": ["/api/waitlist", "/api/waitlist/notifications", "waitlist"],
       "waitlist:updated": ["/api/waitlist", "/api/waitlist/notifications", "waitlist"],
       "waitlist:deleted": ["/api/waitlist", "/api/waitlist/notifications", "waitlist"],
-      "notifications:updated": ["/api/waitlist/notifications", "/api/waitlist", "waitlist"],
+      "notifications:updated": ["/api/waitlist/notifications"],
       "clients:created": ["/api/clients"],
       "clients:updated": ["/api/clients"],
       "notes:created": ["/api/clients"],

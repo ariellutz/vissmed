@@ -1123,8 +1123,11 @@ export async function registerRoutes(
 
   // Waitlist Notification Routes
   
+  const syncingWaitlistIds = new Set<string>();
+  
   // POST /api/waitlist/notifications/sync - Create notifications for entries with availability
   app.post("/api/waitlist/notifications/sync", async (req, res) => {
+    const idsToProcess: string[] = [];
     try {
       const { availabilities } = req.body; // Array of { waitlistId, date, time, doctorId, doctorName }
       
@@ -1132,9 +1135,24 @@ export async function registerRoutes(
         return res.status(400).json({ error: "availabilities must be an array" });
       }
       
+      const candidates = availabilities
+        .map(a => a.waitlistId as string)
+        .filter(id => !syncingWaitlistIds.has(id));
+      
+      if (candidates.length === 0) {
+        return res.json({ created: 0, sent: 0, skipped: true });
+      }
+      
+      idsToProcess.push(...candidates);
+      for (const id of idsToProcess) {
+        syncingWaitlistIds.add(id);
+      }
+      
+      const filteredAvailabilities = availabilities.filter(a => idsToProcess.includes(a.waitlistId));
+      
       const createdNotifications = [];
       
-      for (const avail of availabilities) {
+      for (const avail of filteredAvailabilities) {
         const entry = await storage.getWaitingListEntry(avail.waitlistId);
         if (!entry || entry.status !== 'waiting') continue;
         
@@ -1189,6 +1207,10 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error syncing notifications:", error);
       res.status(500).json({ error: "Failed to sync notifications" });
+    } finally {
+      for (const id of idsToProcess) {
+        syncingWaitlistIds.delete(id);
+      }
     }
   });
   

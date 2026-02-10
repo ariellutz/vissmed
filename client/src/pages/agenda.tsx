@@ -3393,6 +3393,9 @@ export default function AgendaPage() {
 
   const [availabilityMap, setAvailabilityMap] = useState<Map<string, { date: string; time: string; doctorId: string; doctorName: string }>>(new Map());
   const availabilityFetchTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSyncingRef = React.useRef(false);
+  const lastSyncKeyRef = React.useRef<string>('');
+  const lastSyncTimeRef = React.useRef<number>(0);
 
   const fetchWaitlistAvailability = React.useCallback(async () => {
     if (activeWaitlist.length === 0) {
@@ -3423,12 +3426,21 @@ export default function AgendaPage() {
           doctorId: r.slot.doctorId,
           doctorName: r.slot.doctorName
         }));
+        const syncKey = availabilities.map(a => `${a.waitlistId}:${a.date}:${a.time}`).sort().join('|');
+        const now = Date.now();
+        const ttlExpired = (now - lastSyncTimeRef.current) > 30000;
+        if (isSyncingRef.current || (syncKey === lastSyncKeyRef.current && !ttlExpired)) return;
+        isSyncingRef.current = true;
+        lastSyncKeyRef.current = syncKey;
+        lastSyncTimeRef.current = now;
         fetch('/api/waitlist/notifications/sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ availabilities })
-        }).catch(console.error);
+        }).catch(console.error).finally(() => {
+          isSyncingRef.current = false;
+        });
       }
     } catch (err) {
       console.error('Error checking waitlist availability:', err);

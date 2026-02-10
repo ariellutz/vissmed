@@ -16,7 +16,6 @@ import {
   Briefcase,
   Calendar,
   Clock,
-  X,
   Lock,
   Eye,
   EyeOff,
@@ -128,19 +127,6 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
         method: 'POST',
       });
       if (!response.ok) throw new Error('Failed to confirm');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/waitlist/notifications'] });
-    }
-  });
-
-  const dismissMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await fetch(`/api/waitlist/notifications/${id}/dismiss`, {
-        method: 'POST',
-      });
-      if (!response.ok) throw new Error('Failed to dismiss');
       return response.json();
     },
     onSuccess: () => {
@@ -537,15 +523,6 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                               >
                                 <Calendar className="h-3 w-3 mr-1" />
                                 Ver Disponibilidade
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => dismissMutation.mutate(notification.id)}
-                                disabled={dismissMutation.isPending}
-                                className="h-8 text-xs rounded-full px-3"
-                              >
-                                <X className="h-3 w-3" />
                               </Button>
                             </div>
                           </div>
