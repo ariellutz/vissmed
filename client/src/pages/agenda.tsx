@@ -3013,6 +3013,33 @@ export default function AgendaPage() {
     monthAppointmentsRef.current = monthAppointments;
   }, [monthAppointments]);
 
+  useEffect(() => {
+    const socket = io({ transports: ["websocket"] });
+
+    socket.on("team:created", () => {
+      queryClient.invalidateQueries({ queryKey: ['team'] });
+    });
+    socket.on("team:updated", () => {
+      queryClient.invalidateQueries({ queryKey: ['team'] });
+    });
+    socket.on("team:deleted", () => {
+      queryClient.invalidateQueries({ queryKey: ['team'] });
+    });
+    socket.on("appointments:created", () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    });
+    socket.on("appointments:updated", () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    });
+    socket.on("appointments:deleted", () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [queryClient]);
+
   // Track patient presence for telemedicine appointments
   useEffect(() => {
     const socket = io({ transports: ["websocket"] });
