@@ -502,15 +502,24 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 <p className="text-xs text-[#4a9f91] font-medium mt-1">
                                   {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
                                 </p>
-                                <a 
-                                  href={formatWhatsAppLink(notification.contactPhone)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 mt-1"
-                                >
-                                  <Phone className="h-3 w-3" />
-                                  {notification.contactPhone}
-                                </a>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <a 
+                                    href={formatWhatsAppLink(notification.contactPhone)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700"
+                                  >
+                                    <Phone className="h-3 w-3" />
+                                    {notification.contactPhone}
+                                  </a>
+                                  <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                                    notification.status === 'contacted' 
+                                      ? 'bg-green-100 text-green-700' 
+                                      : 'bg-amber-100 text-amber-700'
+                                  }`}>
+                                    {notification.status === 'contacted' ? 'WhatsApp enviado' : 'Aguardando envio'}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                             <div className="flex gap-2 mt-3">
