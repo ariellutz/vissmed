@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useSearch } from "wouter";
 import { io, Socket } from "socket.io-client";
 import AdminLayout from "@/components/layout/admin-layout";
 import { format, addDays, addMonths, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, getDay } from "date-fns";
@@ -2870,6 +2871,7 @@ function NewAppointmentDialog({
 export default function AgendaPage() {
   const { user } = useAuth();
   const { moduleWaitlist } = useClinicModules();
+  const searchString = useSearch();
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   const [searchQuery, setSearchQuery] = useState('');
@@ -3472,7 +3474,7 @@ export default function AgendaPage() {
   }, [fetchWaitlistAvailability, availabilityCheckTrigger]);
 
   React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(searchString);
     const waitlistId = params.get('waitlistId');
     if (waitlistId && waitlistEntries.length > 0) {
       const entry = waitlistEntries.find(e => e.id === waitlistId);
@@ -3482,7 +3484,7 @@ export default function AgendaPage() {
         setTimeout(() => checkAvailability(entry), 300);
       }
     }
-  }, [waitlistEntries]);
+  }, [waitlistEntries, searchString]);
 
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {
     const slot = availabilityMap.get(entry.id);
