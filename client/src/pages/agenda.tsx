@@ -1108,7 +1108,23 @@ function NewAppointmentDialog({
       return response.json();
     },
     enabled: !!selectedDoctor && slotPickerOpen,
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
+
+  useEffect(() => {
+    const socket = io({ transports: ["websocket"] });
+    const invalidate = () => {
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+    };
+    socket.on("doctor-breaks:created", invalidate);
+    socket.on("doctor-breaks:updated", invalidate);
+    socket.on("doctor-breaks:deleted", invalidate);
+    socket.on("appointment:created", invalidate);
+    socket.on("appointment:updated", invalidate);
+    socket.on("appointment:deleted", invalidate);
+    return () => { socket.disconnect(); };
+  }, [queryClient]);
   
   // Filter available slots - if today, only show future times
   const availableSlots = availability.filter(slot => {
