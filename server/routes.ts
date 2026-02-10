@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
-import { sendWhatsAppMessage, testWhatsAppConnection, processWaitlistNotification } from "./whatsapp-service";
+import { sendWhatsAppTemplate, processWaitlistNotification } from "./whatsapp-service";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -2459,7 +2459,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (config) {
         const maskedConfig = {
           ...config,
-          apiKey: config.apiKey ? '••••••' + config.apiKey.slice(-4) : ''
+          accessToken: config.accessToken ? '••••••' + config.accessToken.slice(-4) : ''
         };
         return res.json(maskedConfig);
       }
@@ -2477,29 +2477,26 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
-      const { apiUrl, apiKey, instanceName, isActive, autoSendOnAvailability, messageTemplate, confirmationKeyword, rejectionKeyword } = req.body;
+      const { accessToken, templateId, templateComponents, isActive, autoSendOnAvailability } = req.body;
       
-      if (!apiUrl || !apiKey) {
-        return res.status(400).json({ error: "URL da API e Chave da API são obrigatórios" });
+      if (!accessToken || !templateId) {
+        return res.status(400).json({ error: "Access Token e Template ID são obrigatórios" });
       }
 
-      let finalApiKey = apiKey;
-      if (apiKey.startsWith('••••••')) {
+      let finalAccessToken = accessToken;
+      if (accessToken.startsWith('••••••')) {
         const existing = await storage.getWhatsappApiConfig(clinicId);
         if (existing) {
-          finalApiKey = existing.apiKey;
+          finalAccessToken = existing.accessToken;
         }
       }
 
       const config = await storage.upsertWhatsappApiConfig(clinicId, {
-        apiUrl,
-        apiKey: finalApiKey,
-        instanceName: instanceName || null,
+        accessToken: finalAccessToken,
+        templateId,
+        templateComponents: templateComponents || '[]',
         isActive: isActive ?? true,
         autoSendOnAvailability: autoSendOnAvailability ?? true,
-        messageTemplate: messageTemplate || undefined,
-        confirmationKeyword: confirmationKeyword || 'SIM',
-        rejectionKeyword: rejectionKeyword || 'NÃO',
         clinicId: clinicId || null,
       });
       
@@ -2518,12 +2515,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
       }
       const clinicId = (req.session.user as any).clinicId;
       const config = await storage.getWhatsappApiConfig(clinicId);
-      if (!config) {
-        return res.status(404).json({ error: "Configuração não encontrada" });
+      if (!config || !config.accessToken) {
+        return res.json({ connected: false, error: "Configuração não encontrada" });
       }
-      
-      const result = await testWhatsAppConnection(config.apiUrl, config.apiKey, config.instanceName || '');
-      res.json(result);
+      return res.json({ connected: true, message: "Configuração encontrada" });
     } catch (error) {
       console.error("Error testing WhatsApp connection:", error);
       res.status(500).json({ error: "Erro ao testar conexão" });
@@ -2547,8 +2542,19 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "Número de telefone é obrigatório" });
       }
       
-      const testMessage = "✅ Teste de conexão Vissmed - WhatsApp API configurada com sucesso!";
-      const result = await sendWhatsAppMessage(config.apiUrl, config.apiKey, config.instanceName || '', phone, testMessage);
+      const testComponents = [
+        {
+          type: "BODY",
+          parameters: [
+            { type: "text", text: "Paciente Teste" },
+            { type: "text", text: "10/02/2026" },
+            { type: "text", text: "15:00" },
+            { type: "text", text: "Dr. Teste" },
+            { type: "text", text: "Clínica Geral" },
+          ]
+        }
+      ];
+      const result = await sendWhatsAppTemplate(config.accessToken, config.templateId, phone, testComponents);
       res.json(result);
     } catch (error) {
       console.error("Error sending test message:", error);

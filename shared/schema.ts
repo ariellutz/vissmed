@@ -533,20 +533,15 @@ export const insertPaymentMethodFeesSchema = createInsertSchema(paymentMethodFee
 export type InsertPaymentMethodFees = z.infer<typeof insertPaymentMethodFeesSchema>;
 export type PaymentMethodFees = typeof paymentMethodFees.$inferSelect;
 
-// WhatsApp API Configuration - per clinic settings for external WhatsApp API
+// WhatsApp API Configuration - per clinic settings for Vissmed send-template API
 export const whatsappApiConfig = pgTable("whatsapp_api_config", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   clinicId: varchar("clinic_id"),
-  apiUrl: text("api_url").notNull(),
-  apiKey: text("api_key").notNull(),
-  instanceName: text("instance_name"),
+  accessToken: text("access_token").notNull(),
+  templateId: text("template_id").notNull(),
+  templateComponents: text("template_components").notNull().default('[]'),
   isActive: boolean("is_active").notNull().default(true),
   autoSendOnAvailability: boolean("auto_send_on_availability").notNull().default(true),
-  messageTemplate: text("message_template").notNull().default(
-    'Olá {patientName}! Uma vaga ficou disponível para {specialty} com Dr(a). {doctorName} no dia {date} às {time}. Deseja confirmar? Responda SIM para confirmar ou NÃO para recusar.'
-  ),
-  confirmationKeyword: text("confirmation_keyword").notNull().default('SIM'),
-  rejectionKeyword: text("rejection_keyword").notNull().default('NÃO'),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

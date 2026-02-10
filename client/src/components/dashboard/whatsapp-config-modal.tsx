@@ -10,13 +10,11 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2 } from "lucide-react";
 
 interface WhatsappConfig {
-  apiUrl: string;
-  apiKey: string;
-  instanceName: string;
+  accessToken: string;
+  templateId: string;
+  templateComponents: string;
   isActive: boolean;
   autoSendOnAvailability: boolean;
-  confirmationKeyword: string;
-  rejectionKeyword: string;
 }
 
 interface WhatsappMessage {
@@ -34,16 +32,22 @@ interface WhatsappConfigModalProps {
 
 export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps) {
   const [config, setConfig] = useState<WhatsappConfig>({
-    apiUrl: "",
-    apiKey: "",
-    instanceName: "",
+    accessToken: "",
+    templateId: "",
+    templateComponents: JSON.stringify([
+      { type: "BODY", parameters: [
+        { type: "text", text: "{nome}" },
+        { type: "text", text: "{data}" },
+        { type: "text", text: "{hora}" },
+        { type: "text", text: "{medico}" },
+        { type: "text", text: "{especialidade}" }
+      ]}
+    ], null, 2),
     isActive: true,
     autoSendOnAvailability: true,
-    confirmationKeyword: "SIM",
-    rejectionKeyword: "NÃO",
   });
   const [showApiKey, setShowApiKey] = useState(false);
-  const [apiKeyChanged, setApiKeyChanged] = useState(false);
+  const [accessTokenChanged, setAccessTokenChanged] = useState(false);
   const [connected, setConnected] = useState(false);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -54,7 +58,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
 
   useEffect(() => {
     if (open) {
-      setApiKeyChanged(false);
+      setAccessTokenChanged(false);
       loadConfig();
       loadMessages();
     }
@@ -65,18 +69,16 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       const res = await fetch("/api/whatsapp/config", { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
-        const loadedApiKey = data.apiKey || "";
+        const loadedToken = data.accessToken || "";
         setConfig({
-          apiUrl: data.apiUrl || "",
-          apiKey: loadedApiKey,
-          instanceName: data.instanceName || "",
+          accessToken: loadedToken,
+          templateId: data.templateId || "",
+          templateComponents: data.templateComponents || "[]",
           isActive: data.isActive !== undefined ? data.isActive : true,
           autoSendOnAvailability: data.autoSendOnAvailability !== undefined ? data.autoSendOnAvailability : true,
-          confirmationKeyword: data.confirmationKeyword || "SIM",
-          rejectionKeyword: data.rejectionKeyword || "NÃO",
         });
-        if (loadedApiKey.startsWith("••••••")) {
-          setApiKeyChanged(false);
+        if (loadedToken.startsWith("••••••")) {
+          setAccessTokenChanged(false);
         }
       }
     } catch {
@@ -107,13 +109,11 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          apiUrl: config.apiUrl,
-          apiKey: config.apiKey,
-          instanceName: config.instanceName,
+          accessToken: config.accessToken,
+          templateId: config.templateId,
+          templateComponents: config.templateComponents,
           isActive: config.isActive,
           autoSendOnAvailability: config.autoSendOnAvailability,
-          confirmationKeyword: config.confirmationKeyword,
-          rejectionKeyword: config.rejectionKeyword,
         }),
       });
       if (res.ok) {
@@ -230,30 +230,19 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
           <TabsContent value="config" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
             <div className="space-y-3">
               <div>
-                <Label htmlFor="apiUrl">URL da API</Label>
-                <Input
-                  id="apiUrl"
-                  data-testid="input-api-url"
-                  placeholder="https://api.example.com"
-                  value={config.apiUrl}
-                  onChange={(e) => setConfig({ ...config, apiUrl: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="apiKey">Chave da API</Label>
+                <Label htmlFor="accessToken">Access Token</Label>
                 <div className="relative">
                   <Input
-                    id="apiKey"
-                    data-testid="input-api-key"
+                    id="accessToken"
+                    data-testid="input-access-token"
                     type={showApiKey ? "text" : "password"}
-                    placeholder="Sua chave de API"
-                    value={config.apiKey}
-                    onChange={(e) => { setConfig({ ...config, apiKey: e.target.value }); setApiKeyChanged(true); }}
+                    placeholder="Seu access token"
+                    value={config.accessToken}
+                    onChange={(e) => { setConfig({ ...config, accessToken: e.target.value }); setAccessTokenChanged(true); }}
                   />
                   <button
                     type="button"
-                    data-testid="button-toggle-api-key"
+                    data-testid="button-toggle-access-token"
                     onClick={() => setShowApiKey(!showApiKey)}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
                   >
@@ -263,14 +252,28 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
               </div>
 
               <div>
-                <Label htmlFor="instanceName">Nome da Instância</Label>
+                <Label htmlFor="templateId">Template ID</Label>
                 <Input
-                  id="instanceName"
-                  data-testid="input-instance-name"
-                  placeholder="minha-instancia"
-                  value={config.instanceName}
-                  onChange={(e) => setConfig({ ...config, instanceName: e.target.value })}
+                  id="templateId"
+                  data-testid="input-template-id"
+                  placeholder="ID do template"
+                  value={config.templateId}
+                  onChange={(e) => setConfig({ ...config, templateId: e.target.value })}
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="templateComponents">Variáveis do Template</Label>
+                <textarea
+                  id="templateComponents"
+                  data-testid="input-template-components"
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-h-[120px] resize-y font-mono text-xs"
+                  value={config.templateComponents}
+                  onChange={(e) => setConfig({ ...config, templateComponents: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  JSON das variáveis do template. Os valores são preenchidos automaticamente com os dados do paciente.
+                </p>
               </div>
 
               <div className="flex items-center justify-between py-2">
@@ -291,27 +294,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                   checked={config.autoSendOnAvailability}
                   onCheckedChange={(checked) => setConfig({ ...config, autoSendOnAvailability: checked })}
                 />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label htmlFor="confirmationKeyword">Palavra de Confirmação</Label>
-                  <Input
-                    id="confirmationKeyword"
-                    data-testid="input-confirmation-keyword"
-                    value={config.confirmationKeyword}
-                    onChange={(e) => setConfig({ ...config, confirmationKeyword: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="rejectionKeyword">Palavra de Rejeição</Label>
-                  <Input
-                    id="rejectionKeyword"
-                    data-testid="input-rejection-keyword"
-                    value={config.rejectionKeyword}
-                    onChange={(e) => setConfig({ ...config, rejectionKeyword: e.target.value })}
-                  />
-                </div>
               </div>
             </div>
 
