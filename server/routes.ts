@@ -1166,10 +1166,9 @@ export async function registerRoutes(
         emitUpdate('notifications:updated');
       }
       
-      // Auto-send WhatsApp to ALL pending notifications (not just newly created)
-      const allPendingNotifications = await storage.getPendingNotifications();
+      // Auto-send WhatsApp only for newly created notifications to avoid duplicates
       let sentCount = 0;
-      for (const notification of allPendingNotifications) {
+      for (const notification of createdNotifications) {
         try {
           const clinicId = notification.clinicId || undefined;
           const config = await storage.getWhatsappApiConfig(clinicId);

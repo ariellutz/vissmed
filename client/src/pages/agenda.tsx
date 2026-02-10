@@ -3079,7 +3079,6 @@ export default function AgendaPage() {
     socket.on("doctor-breaks:deleted", invalidateBreaksAndAvailability);
     socket.on("notifications:updated", () => {
       queryClient.invalidateQueries({ queryKey: ['/api/waitlist/notifications'] });
-      setAvailabilityCheckTrigger(c => c + 1);
     });
 
     return () => {
@@ -3391,6 +3390,7 @@ export default function AgendaPage() {
   });
 
   const [availabilityMap, setAvailabilityMap] = useState<Map<string, { date: string; time: string; doctorId: string; doctorName: string }>>(new Map());
+  const availabilityFetchTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchWaitlistAvailability = React.useCallback(async () => {
     if (activeWaitlist.length === 0) {
@@ -3458,7 +3458,17 @@ export default function AgendaPage() {
   };
 
   React.useEffect(() => {
-    fetchWaitlistAvailability();
+    if (availabilityFetchTimer.current) {
+      clearTimeout(availabilityFetchTimer.current);
+    }
+    availabilityFetchTimer.current = setTimeout(() => {
+      fetchWaitlistAvailability();
+    }, 500);
+    return () => {
+      if (availabilityFetchTimer.current) {
+        clearTimeout(availabilityFetchTimer.current);
+      }
+    };
   }, [fetchWaitlistAvailability, availabilityCheckTrigger]);
 
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {

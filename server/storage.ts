@@ -650,8 +650,7 @@ export class DatabaseStorage implements IStorage {
         and(
           eq(waitlistNotifications.waitingListId, waitingListId),
           eq(waitlistNotifications.availableDate, date),
-          eq(waitlistNotifications.availableTime, time),
-          eq(waitlistNotifications.status, 'pending')
+          eq(waitlistNotifications.availableTime, time)
         )
       )
       .limit(1);
