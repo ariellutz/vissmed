@@ -3027,13 +3027,22 @@ export default function AgendaPage() {
     });
     socket.on("appointments:created", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
     });
     socket.on("appointments:updated", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
     });
     socket.on("appointments:deleted", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
     });
+    const invalidateBreaksAndAvailability = () => {
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+    };
+    socket.on("doctor-breaks:created", invalidateBreaksAndAvailability);
+    socket.on("doctor-breaks:updated", invalidateBreaksAndAvailability);
+    socket.on("doctor-breaks:deleted", invalidateBreaksAndAvailability);
 
     return () => {
       socket.disconnect();
