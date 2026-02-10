@@ -3222,6 +3222,21 @@ export default function AgendaPage() {
 
   const activeWaitlist = waitlistEntries.filter(e => e.status === 'waiting');
 
+  const { data: waitlistNotificationsData = [] } = useQuery<{
+    id: string;
+    waitingListId: string;
+    status: string;
+    resolvedAt?: string | null;
+    createdAt: string;
+  }[]>({
+    queryKey: ['/api/waitlist/notifications'],
+    queryFn: async () => {
+      const response = await fetch('/api/waitlist/notifications', { credentials: 'include' });
+      if (!response.ok) throw new Error('Failed to fetch notifications');
+      return response.json();
+    },
+  });
+
   const waitlistDoctors = React.useMemo(() => {
     const doctors = new Map<string, string>();
     activeWaitlist.forEach(e => {
@@ -4802,7 +4817,13 @@ _Clínica Vissmed_`;
                     </div>
                   </div>
                   <p className="text-sm text-slate-500">
-                    Deseja agendar este paciente neste horário? Entre em contato com o paciente para confirmar antes de agendar.
+                    {(() => {
+                      const notif = waitlistNotificationsData.find(n => n.waitingListId === availabilityModal.entry?.id && n.status === 'contacted');
+                      if (notif) {
+                        return 'Aguardando confirmação de horário do paciente.';
+                      }
+                      return 'Deseja agendar este paciente neste horário? Entre em contato com o paciente para confirmar antes de agendar.';
+                    })()}
                   </p>
                 </div>
               ) : (
