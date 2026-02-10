@@ -138,8 +138,9 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         body: JSON.stringify(payload),
       });
       if (res.ok) {
+        const savedConfig = await res.json();
         setSaveSuccess(true);
-        setConnected(!!(config.isActive && config.accessToken && config.templateId));
+        setConnected(!!(savedConfig.isActive && savedConfig.accessToken && savedConfig.templateId));
         toast.success("Configurações salvas com sucesso");
         setTimeout(() => {
           setSaveSuccess(false);
@@ -147,7 +148,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         }, 1200);
       } else {
         const err = await res.json();
-        toast.error(err.message || "Erro ao salvar configurações");
+        toast.error(err.error || err.message || "Erro ao salvar configurações");
       }
     } catch {
       toast.error("Erro ao salvar configurações");
@@ -167,6 +168,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       const isConnected = res.ok && data.connected;
       setConnected(isConnected);
       if (isConnected) {
+        setConfig(prev => ({ ...prev, isActive: true }));
         toast.success("Conexão estabelecida com sucesso");
       } else {
         toast.error(data.message || "Falha na conexão");
