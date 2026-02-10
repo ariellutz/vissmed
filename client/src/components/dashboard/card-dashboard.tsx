@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Calendar,
@@ -8,11 +8,13 @@ import {
   UserCheck,
   Shield,
   Lock,
+  Settings,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import bgDashboard from "@/assets/bg-dashboard-optimized.jpg";
+import { WhatsappConfigModal } from "./whatsapp-config-modal";
 
 const navigationCards = [
   {
@@ -72,6 +74,7 @@ const rolePermissions: Record<string, string[]> = {
 function CardDashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const [showWhatsappConfig, setShowWhatsappConfig] = useState(false);
   
   const userRole = user?.role || "user";
   const allowedMenus = rolePermissions[userRole] || [];
@@ -125,12 +128,26 @@ function CardDashboard() {
         </div>
         <div className="text-center text-white text-2xl tracking-[0.5em] mt-2">...</div>
       </div>
+      {userRole === 'admin' && (
+        <button
+          onClick={() => setShowWhatsappConfig(true)}
+          data-testid="button-settings"
+          className="fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
+          title="Configurações"
+        >
+          <Settings className="w-6 h-6" />
+        </button>
+      )}
       <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9]">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span>Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           <span>Versão 0.5</span>
         </div>
       </footer>
+      <WhatsappConfigModal
+        open={showWhatsappConfig}
+        onClose={() => setShowWhatsappConfig(false)}
+      />
     </div>
   );
 }

@@ -532,3 +532,54 @@ export const insertPaymentMethodFeesSchema = createInsertSchema(paymentMethodFee
 
 export type InsertPaymentMethodFees = z.infer<typeof insertPaymentMethodFeesSchema>;
 export type PaymentMethodFees = typeof paymentMethodFees.$inferSelect;
+
+// WhatsApp API Configuration - per clinic settings for external WhatsApp API
+export const whatsappApiConfig = pgTable("whatsapp_api_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  apiUrl: text("api_url").notNull(),
+  apiKey: text("api_key").notNull(),
+  instanceName: text("instance_name"),
+  isActive: boolean("is_active").notNull().default(true),
+  autoSendOnAvailability: boolean("auto_send_on_availability").notNull().default(true),
+  messageTemplate: text("message_template").notNull().default(
+    'Olá {patientName}! Uma vaga ficou disponível para {specialty} com Dr(a). {doctorName} no dia {date} às {time}. Deseja confirmar? Responda SIM para confirmar ou NÃO para recusar.'
+  ),
+  confirmationKeyword: text("confirmation_keyword").notNull().default('SIM'),
+  rejectionKeyword: text("rejection_keyword").notNull().default('NÃO'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertWhatsappApiConfigSchema = createInsertSchema(whatsappApiConfig).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertWhatsappApiConfig = z.infer<typeof insertWhatsappApiConfigSchema>;
+export type WhatsappApiConfig = typeof whatsappApiConfig.$inferSelect;
+
+// WhatsApp Messages - tracking messages sent to patients
+export const whatsappMessages = pgTable("whatsapp_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  notificationId: varchar("notification_id"),
+  waitingListId: varchar("waiting_list_id"),
+  patientName: text("patient_name").notNull(),
+  phone: text("phone").notNull(),
+  message: text("message").notNull(),
+  status: text("status").notNull().default('pending'), // pending, sent, delivered, failed, confirmed, rejected
+  apiResponse: text("api_response"),
+  sentAt: timestamp("sent_at"),
+  confirmedAt: timestamp("confirmed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertWhatsappMessageSchema = createInsertSchema(whatsappMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertWhatsappMessage = z.infer<typeof insertWhatsappMessageSchema>;
+export type WhatsappMessage = typeof whatsappMessages.$inferSelect;

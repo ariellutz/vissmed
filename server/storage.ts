@@ -35,6 +35,10 @@ import {
   type InsertClinic,
   type PaymentMethodFees,
   type InsertPaymentMethodFees,
+  type WhatsappApiConfig,
+  type InsertWhatsappApiConfig,
+  type WhatsappMessage,
+  type InsertWhatsappMessage,
   users,
   appointments,
   teamMembers,
@@ -51,7 +55,9 @@ import {
   recordingCredits,
   medications,
   clinics,
-  paymentMethodFees
+  paymentMethodFees,
+  whatsappApiConfig,
+  whatsappMessages
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -288,6 +294,17 @@ export interface IStorage {
   // Payment Method Fees methods
   getPaymentMethodFees(clinicId: string | undefined): Promise<PaymentMethodFees | null>;
   upsertPaymentMethodFees(clinicId: string | undefined, data: InsertPaymentMethodFees): Promise<PaymentMethodFees>;
+
+  // WhatsApp API Config methods
+  getWhatsappApiConfig(clinicId: string | undefined): Promise<WhatsappApiConfig | null>;
+  upsertWhatsappApiConfig(clinicId: string | undefined, data: InsertWhatsappApiConfig): Promise<WhatsappApiConfig>;
+  deleteWhatsappApiConfig(id: string): Promise<boolean>;
+
+  // WhatsApp Messages methods
+  getWhatsappMessages(clinicId?: string): Promise<WhatsappMessage[]>;
+  getWhatsappMessage(id: string): Promise<WhatsappMessage | undefined>;
+  createWhatsappMessage(message: InsertWhatsappMessage): Promise<WhatsappMessage>;
+  updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>): Promise<WhatsappMessage | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2008,6 +2025,63 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return result[0];
     }
+  }
+
+  // WhatsApp API Config methods
+  async getWhatsappApiConfig(clinicId: string | undefined): Promise<WhatsappApiConfig | null> {
+    const conditions = clinicId ? eq(whatsappApiConfig.clinicId, clinicId) : sql`${whatsappApiConfig.clinicId} IS NULL`;
+    const result = await db.select().from(whatsappApiConfig).where(conditions);
+    return result[0] || null;
+  }
+
+  async upsertWhatsappApiConfig(clinicId: string | undefined, data: InsertWhatsappApiConfig): Promise<WhatsappApiConfig> {
+    const existing = await this.getWhatsappApiConfig(clinicId);
+    if (existing) {
+      const result = await db
+        .update(whatsappApiConfig)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(whatsappApiConfig.id, existing.id))
+        .returning();
+      return result[0];
+    } else {
+      const result = await db
+        .insert(whatsappApiConfig)
+        .values({ ...data, clinicId: clinicId || null })
+        .returning();
+      return result[0];
+    }
+  }
+
+  async deleteWhatsappApiConfig(id: string): Promise<boolean> {
+    const result = await db.delete(whatsappApiConfig).where(eq(whatsappApiConfig.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // WhatsApp Messages methods
+  async getWhatsappMessages(clinicId?: string): Promise<WhatsappMessage[]> {
+    if (clinicId) {
+      return await db.select().from(whatsappMessages).where(eq(whatsappMessages.clinicId, clinicId)).orderBy(desc(whatsappMessages.createdAt));
+    }
+    return await db.select().from(whatsappMessages).orderBy(desc(whatsappMessages.createdAt));
+  }
+
+  async getWhatsappMessage(id: string): Promise<WhatsappMessage | undefined> {
+    const result = await db.select().from(whatsappMessages).where(eq(whatsappMessages.id, id));
+    return result[0];
+  }
+
+  async createWhatsappMessage(message: InsertWhatsappMessage): Promise<WhatsappMessage> {
+    const result = await db.insert(whatsappMessages).values(message).returning();
+    return result[0];
+  }
+
+  async updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>): Promise<WhatsappMessage | undefined> {
+    const result = await db
+      .update(whatsappMessages)
+      .set(data)
+      .where(eq(whatsappMessages.id, id))
+      .returning();
+    return result[0];
   }
 }
 

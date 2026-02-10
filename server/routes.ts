@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
+import { sendWhatsAppMessage, testWhatsAppConnection, processWaitlistNotification } from "./whatsapp-service";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -664,6 +665,21 @@ export async function registerRoutes(
         const doctor = teamMembers.find(m => m.name === appointment.doctor);
         if (doctor) {
           await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+          // Auto-send WhatsApp to waitlist patients
+          try {
+            const clinicId = req.session.user?.clinicId;
+            const pendingNotifications = await storage.getPendingNotifications(clinicId);
+            const now = new Date();
+            const recentNotifications = pendingNotifications.filter(n => {
+              const created = new Date(n.createdAt);
+              return (now.getTime() - created.getTime()) < 5000;
+            });
+            for (const notification of recentNotifications) {
+              await processWaitlistNotification(storage, notification, clinicId);
+            }
+          } catch (whatsappError) {
+            console.error("WhatsApp automation error:", whatsappError);
+          }
         }
       }
       
@@ -695,6 +711,21 @@ export async function registerRoutes(
         const doctor = teamMembers.find(m => m.name === appointment.doctor);
         if (doctor) {
           await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+          // Auto-send WhatsApp to waitlist patients
+          try {
+            const clinicId = req.session.user?.clinicId;
+            const pendingNotifications = await storage.getPendingNotifications(clinicId);
+            const now = new Date();
+            const recentNotifications = pendingNotifications.filter(n => {
+              const created = new Date(n.createdAt);
+              return (now.getTime() - created.getTime()) < 5000;
+            });
+            for (const notification of recentNotifications) {
+              await processWaitlistNotification(storage, notification, clinicId);
+            }
+          } catch (whatsappError) {
+            console.error("WhatsApp automation error:", whatsappError);
+          }
         }
       }
       
@@ -1187,6 +1218,20 @@ export async function registerRoutes(
       // Check for waiting list entries that could take this slot
       if (doctor) {
         await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+        // Auto-send WhatsApp to waitlist patients
+        try {
+          const pendingNotifications = await storage.getPendingNotifications(clinicId);
+          const now = new Date();
+          const recentNotifications = pendingNotifications.filter(n => {
+            const created = new Date(n.createdAt);
+            return (now.getTime() - created.getTime()) < 5000;
+          });
+          for (const notification of recentNotifications) {
+            await processWaitlistNotification(storage, notification, clinicId);
+          }
+        } catch (whatsappError) {
+          console.error("WhatsApp automation error:", whatsappError);
+        }
       }
       
       emitUpdate('appointments:updated');
@@ -2398,6 +2443,131 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error during video call check-in:", error);
       res.status(500).json({ error: "Erro ao fazer check-in" });
+    }
+  });
+
+  // WhatsApp API Configuration Routes
+
+  // GET /api/whatsapp/config - Get WhatsApp API config for current clinic
+  app.get("/api/whatsapp/config", async (req, res) => {
+    try {
+      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+      const clinicId = (req.session.user as any).clinicId;
+      const config = await storage.getWhatsappApiConfig(clinicId);
+      if (config) {
+        const maskedConfig = {
+          ...config,
+          apiKey: config.apiKey ? '••••••' + config.apiKey.slice(-4) : ''
+        };
+        return res.json(maskedConfig);
+      }
+      res.json(null);
+    } catch (error) {
+      console.error("Error fetching WhatsApp config:", error);
+      res.status(500).json({ error: "Erro ao buscar configuração" });
+    }
+  });
+
+  // PUT /api/whatsapp/config - Save/Update WhatsApp API config
+  app.put("/api/whatsapp/config", async (req, res) => {
+    try {
+      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+      const clinicId = (req.session.user as any).clinicId;
+      const { apiUrl, apiKey, instanceName, isActive, autoSendOnAvailability, messageTemplate, confirmationKeyword, rejectionKeyword } = req.body;
+      
+      if (!apiUrl || !apiKey) {
+        return res.status(400).json({ error: "URL da API e Chave da API são obrigatórios" });
+      }
+
+      let finalApiKey = apiKey;
+      if (apiKey.startsWith('••••••')) {
+        const existing = await storage.getWhatsappApiConfig(clinicId);
+        if (existing) {
+          finalApiKey = existing.apiKey;
+        }
+      }
+
+      const config = await storage.upsertWhatsappApiConfig(clinicId, {
+        apiUrl,
+        apiKey: finalApiKey,
+        instanceName: instanceName || null,
+        isActive: isActive ?? true,
+        autoSendOnAvailability: autoSendOnAvailability ?? true,
+        messageTemplate: messageTemplate || undefined,
+        confirmationKeyword: confirmationKeyword || 'SIM',
+        rejectionKeyword: rejectionKeyword || 'NÃO',
+        clinicId: clinicId || null,
+      });
+      
+      res.json(config);
+    } catch (error) {
+      console.error("Error saving WhatsApp config:", error);
+      res.status(500).json({ error: "Erro ao salvar configuração" });
+    }
+  });
+
+  // POST /api/whatsapp/test-connection - Test WhatsApp API connection
+  app.post("/api/whatsapp/test-connection", async (req, res) => {
+    try {
+      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+      const clinicId = (req.session.user as any).clinicId;
+      const config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config) {
+        return res.status(404).json({ error: "Configuração não encontrada" });
+      }
+      
+      const result = await testWhatsAppConnection(config.apiUrl, config.apiKey, config.instanceName || '');
+      res.json(result);
+    } catch (error) {
+      console.error("Error testing WhatsApp connection:", error);
+      res.status(500).json({ error: "Erro ao testar conexão" });
+    }
+  });
+
+  // POST /api/whatsapp/send-test - Send a test WhatsApp message
+  app.post("/api/whatsapp/send-test", async (req, res) => {
+    try {
+      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+      const clinicId = (req.session.user as any).clinicId;
+      const config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config) {
+        return res.status(404).json({ error: "Configuração não encontrada" });
+      }
+      
+      const { phone } = req.body;
+      if (!phone) {
+        return res.status(400).json({ error: "Número de telefone é obrigatório" });
+      }
+      
+      const testMessage = "✅ Teste de conexão Vissmed - WhatsApp API configurada com sucesso!";
+      const result = await sendWhatsAppMessage(config.apiUrl, config.apiKey, config.instanceName || '', phone, testMessage);
+      res.json(result);
+    } catch (error) {
+      console.error("Error sending test message:", error);
+      res.status(500).json({ error: "Erro ao enviar mensagem de teste" });
+    }
+  });
+
+  // GET /api/whatsapp/messages - Get WhatsApp message history
+  app.get("/api/whatsapp/messages", async (req, res) => {
+    try {
+      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+      const clinicId = (req.session.user as any).clinicId;
+      const messages = await storage.getWhatsappMessages(clinicId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching WhatsApp messages:", error);
+      res.status(500).json({ error: "Erro ao buscar mensagens" });
     }
   });
 
