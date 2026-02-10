@@ -2887,6 +2887,7 @@ export default function AgendaPage() {
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(true);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
+  const [availabilityCheckTrigger, setAvailabilityCheckTrigger] = useState(0);
   const [waitlistFilterDoctor, setWaitlistFilterDoctor] = useState<string>('all');
   const [waitlistFilterSpecialty, setWaitlistFilterSpecialty] = useState<string>('all');
   const [waitlistFilterDate, setWaitlistFilterDate] = useState<string>('all');
@@ -3057,21 +3058,29 @@ export default function AgendaPage() {
     socket.on("appointments:created", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['availability'] });
+      setAvailabilityCheckTrigger(c => c + 1);
     });
     socket.on("appointments:updated", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['availability'] });
+      setAvailabilityCheckTrigger(c => c + 1);
     });
     socket.on("appointments:deleted", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['availability'] });
+      setAvailabilityCheckTrigger(c => c + 1);
     });
     const invalidateBreaksAndAvailability = () => {
       queryClient.invalidateQueries({ queryKey: ['availability'] });
+      setAvailabilityCheckTrigger(c => c + 1);
     };
     socket.on("doctor-breaks:created", invalidateBreaksAndAvailability);
     socket.on("doctor-breaks:updated", invalidateBreaksAndAvailability);
     socket.on("doctor-breaks:deleted", invalidateBreaksAndAvailability);
+    socket.on("notifications:updated", () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/waitlist/notifications'] });
+      setAvailabilityCheckTrigger(c => c + 1);
+    });
 
     return () => {
       socket.disconnect();
@@ -3463,7 +3472,7 @@ export default function AgendaPage() {
   };
 
   React.useEffect(() => {
-    if (waitlistModalOpen && activeWaitlist.length > 0 && activeTeamMembers.length > 0) {
+    if (activeWaitlist.length > 0 && activeTeamMembers.length > 0) {
       const checkAllAvailability = async () => {
         const availableIds = new Set<string>();
         const availabilities: { waitlistId: string; date: string; time: string; doctorId: string; doctorName: string }[] = [];
@@ -3483,7 +3492,6 @@ export default function AgendaPage() {
         }
         setEntriesWithAvailability(availableIds);
         
-        // Sync notifications with detected availabilities
         if (availabilities.length > 0) {
           fetch('/api/waitlist/notifications/sync', {
             method: 'POST',
@@ -3495,7 +3503,7 @@ export default function AgendaPage() {
       };
       checkAllAvailability();
     }
-  }, [waitlistModalOpen, activeWaitlist.length, activeTeamMembers.length]);
+  }, [waitlistModalOpen, activeWaitlist.length, activeTeamMembers.length, availabilityCheckTrigger]);
 
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {
     const slot = await findAvailableSlot(entry);
