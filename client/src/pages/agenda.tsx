@@ -3390,123 +3390,79 @@ export default function AgendaPage() {
     },
   });
 
-  const findAvailableSlot = async (entry: typeof waitlistEntries[0]): Promise<{ date: string; time: string; doctorId?: string; doctorName?: string } | null> => {
-    const preferredStart = entry.preferredTimeStart || '08:00';
-    const preferredEnd = entry.preferredTimeEnd || '18:00';
-    const prefStartInt = parseInt(preferredStart.replace(':', ''));
-    const prefEndInt = parseInt(preferredEnd.replace(':', ''));
-    
-    const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-    const weekdayToDayCode: Record<string, string> = {
-      'segunda': 'mon', 'terca': 'tue', 'quarta': 'wed', 
-      'quinta': 'thu', 'sexta': 'fri', 'sabado': 'sat', 'domingo': 'sun'
-    };
-    const today = new Date();
-    
-    const patientPreferredDays = entry.preferredWeekdays && entry.preferredWeekdays.length > 0
-      ? entry.preferredWeekdays.map(d => weekdayToDayCode[d]).filter(Boolean)
-      : null;
-    
-    let doctorsToCheck: typeof activeTeamMembers = [];
-    
-    if (entry.acceptAnyDoctor && entry.specialty) {
-      doctorsToCheck = activeTeamMembers.filter(m => m.specialties?.includes(entry.specialty!));
-    } else {
-      const doctor = activeTeamMembers.find(m => m.id === entry.doctorId);
-      if (doctor) doctorsToCheck = [doctor];
+  const [availabilityMap, setAvailabilityMap] = useState<Map<string, { date: string; time: string; doctorId: string; doctorName: string }>>(new Map());
+
+  const fetchWaitlistAvailability = React.useCallback(async () => {
+    if (activeWaitlist.length === 0) {
+      setEntriesWithAvailability(new Set());
+      setAvailabilityMap(new Map());
+      return;
     }
-    
-    if (doctorsToCheck.length === 0) return null;
-    
-    for (const doctor of doctorsToCheck) {
-      const doctorWorkDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
+    try {
+      const res = await fetch('/api/waitlist/availability', { credentials: 'include' });
+      if (!res.ok) return;
+      const results: { entryId: string; slot: { date: string; time: string; doctorId: string; doctorName: string } }[] = await res.json();
       
-      for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
-        const checkDate = addDays(today, dayOffset);
-        const dayOfWeek = dayMapping[checkDate.getDay()];
-        
-        if (!doctorWorkDays.includes(dayOfWeek)) continue;
-        if (patientPreferredDays && !patientPreferredDays.includes(dayOfWeek)) continue;
-        
-        const dateStr = format(checkDate, 'yyyy-MM-dd');
-        
-        const res = await fetch(`/api/availability?doctorId=${doctor.id}&date=${dateStr}`, { credentials: 'include' });
-        if (!res.ok) continue;
-        const slots: { time: string; available: boolean }[] = await res.json();
-        
-        const nowHour = today.getHours();
-        const nowMin = today.getMinutes();
-        
-        for (const slot of slots) {
-          if (!slot.available) continue;
-          
-          const timeInt = parseInt(slot.time.replace(':', ''));
-          if (timeInt < prefStartInt || timeInt > prefEndInt) continue;
-          
-          if (dayOffset === 0) {
-            const [sh, sm] = slot.time.split(':').map(Number);
-            if (sh < nowHour || (sh === nowHour && sm <= nowMin)) continue;
-          }
-          
-          return { date: dateStr, time: slot.time, doctorId: doctor.id, doctorName: doctor.name };
-        }
+      const newIds = new Set<string>();
+      const newMap = new Map<string, { date: string; time: string; doctorId: string; doctorName: string }>();
+      
+      for (const r of results) {
+        newIds.add(r.entryId);
+        newMap.set(r.entryId, r.slot);
       }
+      setEntriesWithAvailability(newIds);
+      setAvailabilityMap(newMap);
+
+      if (results.length > 0) {
+        const availabilities = results.map(r => ({
+          waitlistId: r.entryId,
+          date: r.slot.date,
+          time: r.slot.time,
+          doctorId: r.slot.doctorId,
+          doctorName: r.slot.doctorName
+        }));
+        fetch('/api/waitlist/notifications/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ availabilities })
+        }).catch(console.error);
+      }
+    } catch (err) {
+      console.error('Error checking waitlist availability:', err);
     }
-    
-    return null;
-  };
+  }, [activeWaitlist.length]);
 
   const checkAvailability = async (entry: typeof waitlistEntries[0]) => {
-    const slot = await findAvailableSlot(entry);
-    if (slot) {
-      setEntriesWithAvailability(prev => new Set(prev).add(entry.id));
-      setAvailabilityModal({ open: true, entry, availableSlot: slot, noAvailability: false });
-    } else {
-      setEntriesWithAvailability(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(entry.id);
-        return newSet;
-      });
+    const cachedSlot = availabilityMap.get(entry.id);
+    if (cachedSlot) {
+      setAvailabilityModal({ open: true, entry, availableSlot: cachedSlot, noAvailability: false });
+      return;
+    }
+    try {
+      const res = await fetch('/api/waitlist/availability', { credentials: 'include' });
+      if (!res.ok) {
+        setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
+        return;
+      }
+      const results: { entryId: string; slot: { date: string; time: string; doctorId: string; doctorName: string } }[] = await res.json();
+      const match = results.find(r => r.entryId === entry.id);
+      if (match) {
+        setAvailabilityModal({ open: true, entry, availableSlot: match.slot, noAvailability: false });
+      } else {
+        setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
+      }
+    } catch {
       setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
     }
   };
 
   React.useEffect(() => {
-    if (activeWaitlist.length > 0 && activeTeamMembers.length > 0) {
-      const checkAllAvailability = async () => {
-        const availableIds = new Set<string>();
-        const availabilities: { waitlistId: string; date: string; time: string; doctorId: string; doctorName: string }[] = [];
-        
-        for (const entry of activeWaitlist) {
-          const slot = await findAvailableSlot(entry);
-          if (slot) {
-            availableIds.add(entry.id);
-            availabilities.push({
-              waitlistId: entry.id,
-              date: slot.date,
-              time: slot.time,
-              doctorId: slot.doctorId || entry.doctorId,
-              doctorName: slot.doctorName || entry.doctorName
-            });
-          }
-        }
-        setEntriesWithAvailability(availableIds);
-        
-        if (availabilities.length > 0) {
-          fetch('/api/waitlist/notifications/sync', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ availabilities })
-          }).catch(console.error);
-        }
-      };
-      checkAllAvailability();
-    }
-  }, [waitlistModalOpen, activeWaitlist.length, activeTeamMembers.length, availabilityCheckTrigger]);
+    fetchWaitlistAvailability();
+  }, [fetchWaitlistAvailability, availabilityCheckTrigger]);
 
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {
-    const slot = await findAvailableSlot(entry);
+    const slot = availabilityMap.get(entry.id);
     if (!slot) {
       toast({ 
         title: "Sem disponibilidade", 

@@ -128,6 +128,7 @@ export interface IStorage {
   getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
   isTimeDuringBreak(doctorId: string, date: string, time: string): Promise<boolean>;
   checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<WaitlistNotification[]>;
+  checkAllWaitlistAvailability(clinicId?: string): Promise<{ entryId: string; slot: { date: string; time: string; doctorId: string; doctorName: string } }[]>;
 
   // Client methods
   getClients(clinicId?: string): Promise<Client[]>;
@@ -851,6 +852,92 @@ export class DatabaseStorage implements IStorage {
     }
 
     return createdNotifications;
+  }
+
+  async checkAllWaitlistAvailability(clinicId?: string): Promise<{ entryId: string; slot: { date: string; time: string; doctorId: string; doctorName: string } }[]> {
+    const conditions = [eq(waitingList.status, 'waiting' as string)];
+    if (clinicId) {
+      conditions.push(eq(waitingList.clinicId, clinicId));
+    }
+    const entries = await db.select().from(waitingList).where(and(...conditions));
+    if (entries.length === 0) return [];
+
+    const activeMembers = await this.getTeamMembers(clinicId, true);
+
+    const weekdayMap: Record<string, string> = {
+      segunda: 'mon', terca: 'tue', quarta: 'wed', quinta: 'thu',
+      sexta: 'fri', sabado: 'sat', domingo: 'sun'
+    };
+    const jsWeekdayToStr: Record<number, string> = {
+      0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat'
+    };
+
+    const now = new Date();
+    const brazilOffset = -3 * 60;
+    const localNow = new Date(now.getTime() + (brazilOffset - now.getTimezoneOffset()) * 60 * 1000);
+    const todayStr = `${localNow.getFullYear()}-${String(localNow.getMonth() + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}`;
+    const currentTimeMinutes = localNow.getHours() * 60 + localNow.getMinutes();
+
+    const results: { entryId: string; slot: { date: string; time: string; doctorId: string; doctorName: string } }[] = [];
+
+    for (const entry of entries) {
+      let doctors: { id: string; name: string; workDays: string[] | null }[] = [];
+
+      if (entry.acceptAnyDoctor && entry.specialty) {
+        doctors = activeMembers
+          .filter(m => m.role === 'medico' && m.specialties?.includes(entry.specialty!))
+          .map(m => ({ id: m.id, name: m.name, workDays: m.workDays }));
+      } else {
+        const member = activeMembers.find(m => m.id === entry.doctorId);
+        if (member) {
+          doctors = [{ id: member.id, name: member.name, workDays: member.workDays }];
+        }
+      }
+
+      if (doctors.length === 0) continue;
+
+      const preferredEnDays = entry.preferredWeekdays?.map(d => weekdayMap[d]).filter(Boolean) || [];
+      const prefStart = entry.preferredTimeStart || '08:00';
+      const prefEnd = entry.preferredTimeEnd || '18:00';
+      const prefStartMinutes = parseInt(prefStart.split(':')[0]) * 60 + parseInt(prefStart.split(':')[1]);
+      const prefEndMinutes = parseInt(prefEnd.split(':')[0]) * 60 + parseInt(prefEnd.split(':')[1]);
+
+      let found = false;
+
+      for (let dayOffset = 0; dayOffset < 14 && !found; dayOffset++) {
+        const checkDate = new Date(localNow.getTime() + dayOffset * 24 * 60 * 60 * 1000);
+        const dateStr = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, '0')}-${String(checkDate.getDate()).padStart(2, '0')}`;
+        const dayOfWeek = jsWeekdayToStr[checkDate.getDay()];
+
+        if (preferredEnDays.length > 0 && !preferredEnDays.includes(dayOfWeek)) continue;
+
+        for (const doctor of doctors) {
+          if (doctor.workDays && doctor.workDays.length > 0 && !doctor.workDays.includes(dayOfWeek)) continue;
+
+          const slots = await this.getDoctorAvailability(doctor.id, dateStr);
+          for (const slot of slots) {
+            if (!slot.available) continue;
+
+            const [h, m] = slot.time.split(':').map(Number);
+            const slotMinutes = h * 60 + m;
+
+            if (slotMinutes < prefStartMinutes || slotMinutes >= prefEndMinutes) continue;
+
+            if (dateStr === todayStr && slotMinutes <= currentTimeMinutes) continue;
+
+            results.push({
+              entryId: entry.id,
+              slot: { date: dateStr, time: slot.time, doctorId: doctor.id, doctorName: doctor.name }
+            });
+            found = true;
+            break;
+          }
+          if (found) break;
+        }
+      }
+    }
+
+    return results;
   }
 
   // Client methods

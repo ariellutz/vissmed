@@ -1048,6 +1048,18 @@ export async function registerRoutes(
     }
   });
 
+  // GET /api/waitlist/availability - Check availability for all active waitlist entries
+  app.get("/api/waitlist/availability", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const results = await storage.checkAllWaitlistAvailability(clinicId);
+      res.json(results);
+    } catch (error) {
+      console.error("Error checking waitlist availability:", error);
+      res.status(500).json({ error: "Failed to check waitlist availability" });
+    }
+  });
+
   // GET /api/waitlist/:id - Get single waiting list entry
   app.get("/api/waitlist/:id", async (req, res) => {
     try {
