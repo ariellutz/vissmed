@@ -126,7 +126,7 @@ export interface IStorage {
 
   // Availability methods
   getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
-  checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void>;
+  checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<WaitlistNotification[]>;
 
   // Client methods
   getClients(clinicId?: string): Promise<Client[]>;
@@ -761,9 +761,9 @@ export class DatabaseStorage implements IStorage {
     return slots;
   }
 
-  async checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<void> {
+  async checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<WaitlistNotification[]> {
     const doctor = await this.getTeamMember(doctorId);
-    if (!doctor) return;
+    if (!doctor) return [];
 
     const waitlistEntries = await db
       .select()
@@ -775,6 +775,10 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(asc(waitingList.createdAt));
+
+    console.log(`[Waitlist] Found ${waitlistEntries.length} waiting entries for doctor ${doctorId} on ${date} ${time}`);
+
+    const createdNotifications: WaitlistNotification[] = [];
 
     for (const entry of waitlistEntries) {
       const hasPreferredDate = !entry.preferredDates || entry.preferredDates.length === 0 || entry.preferredDates.includes(date);
@@ -797,7 +801,7 @@ export class DatabaseStorage implements IStorage {
           );
 
         if (existingNotification.length === 0) {
-          await this.createNotification({
+          const notification = await this.createNotification({
             clinicId: entry.clinicId || undefined,
             waitingListId: entry.id,
             patientName: entry.patientName,
@@ -809,10 +813,13 @@ export class DatabaseStorage implements IStorage {
             availableTime: time,
             status: 'pending'
           });
-          break;
+          console.log(`[Waitlist] Created notification ${notification.id} for patient ${entry.patientName} (${entry.contactPhone})`);
+          createdNotifications.push(notification);
         }
       }
     }
+
+    return createdNotifications;
   }
 
   // Client methods

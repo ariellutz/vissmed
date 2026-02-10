@@ -664,21 +664,16 @@ export async function registerRoutes(
         const teamMembers = await storage.getTeamMembers();
         const doctor = teamMembers.find(m => m.name === appointment.doctor);
         if (doctor) {
-          await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+          const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
           // Auto-send WhatsApp to waitlist patients
-          try {
-            const clinicId = req.session.user?.clinicId;
-            const pendingNotifications = await storage.getPendingNotifications(clinicId);
-            const now = new Date();
-            const recentNotifications = pendingNotifications.filter(n => {
-              const created = new Date(n.createdAt);
-              return (now.getTime() - created.getTime()) < 5000;
-            });
-            for (const notification of recentNotifications) {
+          for (const notification of createdNotifications) {
+            try {
+              console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
+              const clinicId = req.session.user?.clinicId;
               await processWaitlistNotification(storage, notification, clinicId);
+            } catch (whatsappError) {
+              console.error("[WhatsApp Auto] Error:", whatsappError);
             }
-          } catch (whatsappError) {
-            console.error("WhatsApp automation error:", whatsappError);
           }
         }
       }
@@ -710,21 +705,16 @@ export async function registerRoutes(
         const teamMembers = await storage.getTeamMembers();
         const doctor = teamMembers.find(m => m.name === appointment.doctor);
         if (doctor) {
-          await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+          const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
           // Auto-send WhatsApp to waitlist patients
-          try {
-            const clinicId = req.session.user?.clinicId;
-            const pendingNotifications = await storage.getPendingNotifications(clinicId);
-            const now = new Date();
-            const recentNotifications = pendingNotifications.filter(n => {
-              const created = new Date(n.createdAt);
-              return (now.getTime() - created.getTime()) < 5000;
-            });
-            for (const notification of recentNotifications) {
+          for (const notification of createdNotifications) {
+            try {
+              console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
+              const clinicId = req.session.user?.clinicId;
               await processWaitlistNotification(storage, notification, clinicId);
+            } catch (whatsappError) {
+              console.error("[WhatsApp Auto] Error:", whatsappError);
             }
-          } catch (whatsappError) {
-            console.error("WhatsApp automation error:", whatsappError);
           }
         }
       }
@@ -1160,6 +1150,16 @@ export async function registerRoutes(
         emitUpdate('notifications:updated');
       }
       
+      // Auto-send WhatsApp to newly created waitlist notifications
+      for (const notification of createdNotifications) {
+        try {
+          console.log(`[WhatsApp Auto Sync] Sending to ${notification.patientName} (${notification.contactPhone})`);
+          await processWaitlistNotification(storage, notification, notification.clinicId || undefined);
+        } catch (whatsappError) {
+          console.error("[WhatsApp Auto Sync] Error:", whatsappError);
+        }
+      }
+      
       res.json({ created: createdNotifications.length });
     } catch (error) {
       console.error("Error syncing notifications:", error);
@@ -1217,20 +1217,15 @@ export async function registerRoutes(
       
       // Check for waiting list entries that could take this slot
       if (doctor) {
-        await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+        const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
         // Auto-send WhatsApp to waitlist patients
-        try {
-          const pendingNotifications = await storage.getPendingNotifications(clinicId);
-          const now = new Date();
-          const recentNotifications = pendingNotifications.filter(n => {
-            const created = new Date(n.createdAt);
-            return (now.getTime() - created.getTime()) < 5000;
-          });
-          for (const notification of recentNotifications) {
+        for (const notification of createdNotifications) {
+          try {
+            console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
             await processWaitlistNotification(storage, notification, clinicId);
+          } catch (whatsappError) {
+            console.error("[WhatsApp Auto] Error:", whatsappError);
           }
-        } catch (whatsappError) {
-          console.error("WhatsApp automation error:", whatsappError);
         }
       }
       
