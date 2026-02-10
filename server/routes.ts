@@ -665,13 +665,16 @@ export async function registerRoutes(
         const doctor = teamMembers.find(m => m.name === appointment.doctor);
         if (doctor) {
           const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
-          // Auto-send WhatsApp to waitlist patients
           for (const notification of createdNotifications) {
             try {
+              if (sendingNotifications.has(notification.id)) continue;
+              sendingNotifications.add(notification.id);
               console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
               const clinicId = req.session.user?.clinicId;
               await processWaitlistNotification(storage, notification, clinicId);
+              sendingNotifications.delete(notification.id);
             } catch (whatsappError) {
+              sendingNotifications.delete(notification.id);
               console.error("[WhatsApp Auto] Error:", whatsappError);
             }
           }
@@ -706,13 +709,16 @@ export async function registerRoutes(
         const doctor = teamMembers.find(m => m.name === appointment.doctor);
         if (doctor) {
           const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
-          // Auto-send WhatsApp to waitlist patients
           for (const notification of createdNotifications) {
             try {
+              if (sendingNotifications.has(notification.id)) continue;
+              sendingNotifications.add(notification.id);
               console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
               const clinicId = req.session.user?.clinicId;
               await processWaitlistNotification(storage, notification, clinicId);
+              sendingNotifications.delete(notification.id);
             } catch (whatsappError) {
+              sendingNotifications.delete(notification.id);
               console.error("[WhatsApp Auto] Error:", whatsappError);
             }
           }
@@ -1036,8 +1042,9 @@ export async function registerRoutes(
     }
   });
 
-  // Lock to prevent concurrent retry processing
+  // Lock to prevent concurrent retry processing and track in-flight sends
   let retryInProgress = false;
+  const sendingNotifications = new Set<string>();
 
   // GET /api/waitlist/notifications - Get pending notifications (MUST be before :id route)
   app.get("/api/waitlist/notifications", async (req, res) => {
@@ -1060,11 +1067,15 @@ export async function registerRoutes(
 
           for (const notification of pendingOnly) {
             try {
+              if (sendingNotifications.has(notification.id)) continue;
               const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
               if (alreadySent) continue;
+              sendingNotifications.add(notification.id);
               console.log(`[WhatsApp Retry] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
               await processWaitlistNotification(storage, notification, notification.clinicId || effectiveClinicId);
+              sendingNotifications.delete(notification.id);
             } catch (err) {
+              sendingNotifications.delete(notification.id);
               console.error(`[WhatsApp Retry] Error for ${notification.patientName}:`, err);
             }
           }
@@ -1221,6 +1232,7 @@ export async function registerRoutes(
       let sentCount = 0;
       for (const notification of createdNotifications) {
         try {
+          if (sendingNotifications.has(notification.id)) continue;
           const clinicId = notification.clinicId || undefined;
           const config = await storage.getWhatsappApiConfig(clinicId);
           if (!config || !config.isActive || !config.autoSendOnAvailability) continue;
@@ -1228,10 +1240,13 @@ export async function registerRoutes(
           const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
           if (alreadySent) continue;
 
+          sendingNotifications.add(notification.id);
           console.log(`[WhatsApp Auto Sync] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
           await processWaitlistNotification(storage, notification, clinicId);
+          sendingNotifications.delete(notification.id);
           sentCount++;
         } catch (whatsappError) {
+          sendingNotifications.delete(notification.id);
           console.error("[WhatsApp Auto Sync] Error:", whatsappError);
         }
       }
@@ -1302,12 +1317,15 @@ export async function registerRoutes(
       // Check for waiting list entries that could take this slot
       if (doctor) {
         const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
-        // Auto-send WhatsApp to waitlist patients
         for (const notification of createdNotifications) {
           try {
+            if (sendingNotifications.has(notification.id)) continue;
+            sendingNotifications.add(notification.id);
             console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
             await processWaitlistNotification(storage, notification, clinicId);
+            sendingNotifications.delete(notification.id);
           } catch (whatsappError) {
+            sendingNotifications.delete(notification.id);
             console.error("[WhatsApp Auto] Error:", whatsappError);
           }
         }
