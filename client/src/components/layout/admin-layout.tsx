@@ -525,15 +525,6 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                             <div className="flex gap-2 mt-3">
                               <Button
                                 size="sm"
-                                onClick={() => confirmMutation.mutate(notification.id)}
-                                disabled={confirmMutation.isPending}
-                                className="flex-1 h-8 text-xs bg-green-500 hover:bg-green-600 text-white rounded-full"
-                              >
-                                <Check className="h-3 w-3 mr-1" />
-                                Agendado
-                              </Button>
-                              <Button
-                                size="sm"
                                 variant="outline"
                                 onClick={() => dismissMutation.mutate(notification.id)}
                                 disabled={dismissMutation.isPending}
