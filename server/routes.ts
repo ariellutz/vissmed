@@ -1150,17 +1150,27 @@ export async function registerRoutes(
         emitUpdate('notifications:updated');
       }
       
-      // Auto-send WhatsApp to newly created waitlist notifications
-      for (const notification of createdNotifications) {
+      // Auto-send WhatsApp to ALL pending notifications (not just newly created)
+      const allPendingNotifications = await storage.getPendingNotifications();
+      let sentCount = 0;
+      for (const notification of allPendingNotifications) {
         try {
-          console.log(`[WhatsApp Auto Sync] Sending to ${notification.patientName} (${notification.contactPhone})`);
-          await processWaitlistNotification(storage, notification, notification.clinicId || undefined);
+          const clinicId = notification.clinicId || undefined;
+          const config = await storage.getWhatsappApiConfig(clinicId);
+          if (!config || !config.isActive || !config.autoSendOnAvailability) continue;
+
+          const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
+          if (alreadySent) continue;
+
+          console.log(`[WhatsApp Auto Sync] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
+          await processWaitlistNotification(storage, notification, clinicId);
+          sentCount++;
         } catch (whatsappError) {
           console.error("[WhatsApp Auto Sync] Error:", whatsappError);
         }
       }
       
-      res.json({ created: createdNotifications.length });
+      res.json({ created: createdNotifications.length, sent: sentCount });
     } catch (error) {
       console.error("Error syncing notifications:", error);
       res.status(500).json({ error: "Failed to sync notifications" });

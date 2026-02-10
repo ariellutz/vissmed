@@ -305,6 +305,7 @@ export interface IStorage {
   getWhatsappMessage(id: string): Promise<WhatsappMessage | undefined>;
   createWhatsappMessage(message: InsertWhatsappMessage): Promise<WhatsappMessage>;
   updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>): Promise<WhatsappMessage | undefined>;
+  getWhatsappMessageByNotificationId(notificationId: string): Promise<WhatsappMessage | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2088,6 +2089,14 @@ export class DatabaseStorage implements IStorage {
       .set(data)
       .where(eq(whatsappMessages.id, id))
       .returning();
+    return result[0];
+  }
+
+  async getWhatsappMessageByNotificationId(notificationId: string): Promise<WhatsappMessage | undefined> {
+    const result = await db
+      .select()
+      .from(whatsappMessages)
+      .where(eq(whatsappMessages.notificationId, notificationId));
     return result[0];
   }
 }
