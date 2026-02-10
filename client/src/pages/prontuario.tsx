@@ -5596,7 +5596,10 @@ export default function ProntuarioPage() {
     },
     onSuccess: () => {
       toast({ title: "Pausa removida com sucesso!" });
-      queryClient.invalidateQueries({ queryKey: ["/api/doctor-breaks"] });
+      queryClient.invalidateQueries({ predicate: (query) => {
+        const key = query.queryKey[0];
+        return typeof key === 'string' && key.startsWith('/api/doctor-breaks');
+      }});
     },
     onError: () => {
       toast({ title: "Erro ao remover pausa", variant: "destructive" });
@@ -5754,7 +5757,10 @@ export default function ProntuarioPage() {
       setBreakReason('');
       setSelectedBreakDoctor('');
       setPendingBreaks([]);
-      queryClient.invalidateQueries({ queryKey: ["/api/doctor-breaks"] });
+      queryClient.invalidateQueries({ predicate: (query) => {
+        const key = query.queryKey[0];
+        return typeof key === 'string' && key.startsWith('/api/doctor-breaks');
+      }});
     },
     onError: () => {
       toast({ title: "Erro ao programar pausas", variant: "destructive" });

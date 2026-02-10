@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { io } from "socket.io-client";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parse } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -2101,6 +2102,28 @@ export default function EquipePage() {
       return res.json();
     }
   });
+
+  useEffect(() => {
+    const socket = io({ transports: ["websocket"] });
+
+    const invalidateBreaks = () => {
+      queryClient.invalidateQueries({ predicate: (query) => {
+        const key = query.queryKey[0];
+        return typeof key === 'string' && key.startsWith('/api/doctor-breaks');
+      }});
+    };
+
+    socket.on("doctor-breaks:created", invalidateBreaks);
+    socket.on("doctor-breaks:updated", invalidateBreaks);
+    socket.on("doctor-breaks:deleted", invalidateBreaks);
+    socket.on("team:created", () => queryClient.invalidateQueries({ queryKey: ['/api/team'] }));
+    socket.on("team:updated", () => queryClient.invalidateQueries({ queryKey: ['/api/team'] }));
+    socket.on("team:deleted", () => queryClient.invalidateQueries({ queryKey: ['/api/team'] }));
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [queryClient]);
 
   const doctorsWithBreaks = new Set(allBreaks.map(b => b.doctorId));
 
