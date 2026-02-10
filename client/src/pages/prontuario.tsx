@@ -5422,6 +5422,8 @@ export default function ProntuarioPage() {
   const [breakEndTime, setBreakEndTime] = useState<string>('');
   const [breakReason, setBreakReason] = useState<string>('');
   const [selectedBreakDoctor, setSelectedBreakDoctor] = useState<string>('');
+  const [selectedBreakIds, setSelectedBreakIds] = useState<Set<string>>(new Set());
+  const [isDeletingBulk, setIsDeletingBulk] = useState(false);
   const [pendingBreaks, setPendingBreaks] = useState<Array<{
     doctorId: string;
     doctorName: string;
@@ -7653,11 +7655,84 @@ export default function ProntuarioPage() {
               {/* Pausas já salvas */}
               {selectedBreakDoctor && futureBreaks.length > 0 && (
                 <div className="space-y-2 pt-2 border-t">
-                  <Label className="text-sm font-medium text-slate-600">Pausas já programadas ({futureBreaks.length})</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium text-slate-600">Pausas já programadas ({futureBreaks.length})</Label>
+                    <div className="flex items-center gap-2">
+                      {selectedBreakIds.size > 0 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={isDeletingBulk}
+                          onClick={async () => {
+                            setIsDeletingBulk(true);
+                            try {
+                              const idsToDelete = Array.from(selectedBreakIds);
+                              for (const id of idsToDelete) {
+                                await fetch(`/api/doctor-breaks/${id}`, { method: 'DELETE' });
+                              }
+                              toast({ title: `${selectedBreakIds.size} pausa(s) removida(s)!` });
+                              setSelectedBreakIds(new Set());
+                              queryClient.invalidateQueries({ predicate: (query) => {
+                                const key = query.queryKey[0];
+                                return typeof key === 'string' && key.startsWith('/api/doctor-breaks');
+                              }});
+                            } catch {
+                              toast({ title: "Erro ao remover pausas", variant: "destructive" });
+                            } finally {
+                              setIsDeletingBulk(false);
+                            }
+                          }}
+                          className="h-7 px-2 text-red-500 hover:text-red-700 hover:bg-red-50 text-xs"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-1" />
+                          {isDeletingBulk ? 'Excluindo...' : `Excluir (${selectedBreakIds.size})`}
+                        </Button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (selectedBreakIds.size === futureBreaks.length) {
+                            setSelectedBreakIds(new Set());
+                          } else {
+                            setSelectedBreakIds(new Set(futureBreaks.map(b => b.id)));
+                          }
+                        }}
+                        className="text-xs text-[#4a9f91] hover:text-[#5cc4b3] font-medium"
+                      >
+                        {selectedBreakIds.size === futureBreaks.length ? 'Desmarcar Todas' : 'Marcar Todas'}
+                      </button>
+                    </div>
+                  </div>
                   <div className="space-y-2 max-h-40 overflow-y-auto">
                     {futureBreaks.map((brk) => (
-                      <div key={brk.id} className="flex items-center justify-between p-2 bg-slate-100 rounded-lg text-sm">
-                        <div className="flex-1">
+                      <div
+                        key={brk.id}
+                        className={cn(
+                          "flex items-center gap-2 p-2 rounded-lg text-sm cursor-pointer transition-colors",
+                          selectedBreakIds.has(brk.id) ? "bg-red-50 border border-red-200" : "bg-slate-100"
+                        )}
+                        onClick={() => {
+                          setSelectedBreakIds(prev => {
+                            const next = new Set(prev);
+                            if (next.has(brk.id)) {
+                              next.delete(brk.id);
+                            } else {
+                              next.add(brk.id);
+                            }
+                            return next;
+                          });
+                        }}
+                      >
+                        <div className={cn(
+                          "w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors",
+                          selectedBreakIds.has(brk.id)
+                            ? "border-red-500 bg-red-500"
+                            : "border-slate-300"
+                        )}>
+                          {selectedBreakIds.has(brk.id) && <Check className="h-3 w-3 text-white" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
                           <span>{format(parseISO(brk.date), "dd/MM/yyyy", { locale: ptBR })}</span>
                           <span className="text-slate-500 mx-2">•</span>
                           <span>{brk.startTime} - {brk.endTime}</span>
@@ -7667,9 +7742,9 @@ export default function ProntuarioPage() {
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => deleteBreakMutation.mutate(brk.id)}
+                          onClick={(e) => { e.stopPropagation(); deleteBreakMutation.mutate(brk.id); }}
                           disabled={deleteBreakMutation.isPending}
-                          className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                          className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 shrink-0"
                         >
                           <X className="h-4 w-4" />
                         </Button>
