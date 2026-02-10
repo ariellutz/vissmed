@@ -25,9 +25,9 @@ export function useRealtime() {
       "appointments:created": ["/api/appointments", "appointments"],
       "appointments:updated": ["/api/appointments", "appointments"],
       "appointments:deleted": ["/api/appointments", "appointments"],
-      "team:created": ["/api/team"],
-      "team:updated": ["/api/team"],
-      "team:deleted": ["/api/team"],
+      "team:created": ["/api/team", "team", "availability"],
+      "team:updated": ["/api/team", "team", "availability"],
+      "team:deleted": ["/api/team", "team", "availability"],
       "convenios:created": ["/api/convenios"],
       "convenios:updated": ["/api/convenios"],
       "convenios:deleted": ["/api/convenios"],
@@ -43,6 +43,9 @@ export function useRealtime() {
       "presets:created": ["/api/schedule-presets"],
       "presets:updated": ["/api/schedule-presets"],
       "presets:deleted": ["/api/schedule-presets"],
+      "doctor-breaks:created": ["availability", "doctor-breaks"],
+      "doctor-breaks:updated": ["availability", "doctor-breaks"],
+      "doctor-breaks:deleted": ["availability", "doctor-breaks"],
     };
 
     const handlers: Record<string, () => void> = {};
