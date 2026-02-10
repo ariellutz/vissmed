@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
   apiUrl: string;
@@ -53,6 +54,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   const [connected, setConnected] = useState(false);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [testPhone, setTestPhone] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
   const [messages, setMessages] = useState<WhatsappMessage[]>([]);
@@ -61,6 +63,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   useEffect(() => {
     if (open) {
       setAccessTokenChanged(false);
+      setSaveSuccess(false);
       loadConfig();
       loadMessages();
     }
@@ -106,22 +109,33 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
 
   const handleSave = async () => {
     setSaving(true);
+    setSaveSuccess(false);
     try {
+      const payload: Record<string, unknown> = {
+        apiUrl: config.apiUrl,
+        templateId: config.templateId,
+        templateComponents: config.templateComponents,
+        isActive: config.isActive,
+        autoSendOnAvailability: config.autoSendOnAvailability,
+      };
+      if (accessTokenChanged) {
+        payload.accessToken = config.accessToken;
+      } else {
+        payload.accessToken = config.accessToken;
+      }
       const res = await fetch("/api/whatsapp/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          apiUrl: config.apiUrl,
-          accessToken: config.accessToken,
-          templateId: config.templateId,
-          templateComponents: config.templateComponents,
-          isActive: config.isActive,
-          autoSendOnAvailability: config.autoSendOnAvailability,
-        }),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
+        setSaveSuccess(true);
         toast.success("Configurações salvas com sucesso");
+        setTimeout(() => {
+          setSaveSuccess(false);
+          onClose();
+        }, 1200);
       } else {
         const err = await res.json();
         toast.error(err.message || "Erro ao salvar configurações");
@@ -402,17 +416,54 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             variant="outline"
             className="flex-1 rounded-full"
             onClick={onClose}
+            disabled={saving || saveSuccess}
           >
             Fechar
           </Button>
           <Button
             data-testid="button-save-config"
-            className="flex-1 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white"
+            className={`flex-1 rounded-full text-white transition-colors duration-300 ${
+              saveSuccess
+                ? "bg-green-600 hover:bg-green-600"
+                : "bg-[#019da9] hover:bg-[#017d87]"
+            }`}
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || saveSuccess}
           >
-            {saving && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
-            Salvar Configurações
+            <AnimatePresence mode="wait">
+              {saveSuccess ? (
+                <motion.span
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.5 }}
+                  className="flex items-center gap-1"
+                >
+                  <Check className="w-4 h-4" />
+                  Salvo!
+                </motion.span>
+              ) : saving ? (
+                <motion.span
+                  key="saving"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="flex items-center gap-1"
+                >
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Salvando...
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="idle"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                >
+                  Salvar Configurações
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Button>
         </div>
       </DialogContent>
