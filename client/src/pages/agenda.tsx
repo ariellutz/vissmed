@@ -3479,7 +3479,7 @@ export default function AgendaPage() {
     if (waitlistId && waitlistEntries.length > 0) {
       const entry = waitlistEntries.find(e => e.id === waitlistId);
       if (entry) {
-        window.history.replaceState({}, '', '/agenda');
+        window.history.replaceState({}, '', '/dashboard/agenda');
         setWaitlistModalOpen(true);
         setTimeout(() => checkAvailability(entry), 300);
       }

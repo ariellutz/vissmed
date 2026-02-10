@@ -528,7 +528,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 className="flex-1 h-8 text-xs bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                                 onClick={() => {
                                   setNotificationsOpen(false);
-                                  setLocation(`/agenda?waitlistId=${notification.waitingListId}`);
+                                  setLocation(`/dashboard/agenda?waitlistId=${notification.waitingListId}`);
                                 }}
                               >
                                 <Calendar className="h-3 w-3 mr-1" />
