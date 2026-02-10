@@ -3384,8 +3384,8 @@ export default function AgendaPage() {
   const findAvailableSlot = async (entry: typeof waitlistEntries[0]): Promise<{ date: string; time: string; doctorId?: string; doctorName?: string } | null> => {
     const preferredStart = entry.preferredTimeStart || '08:00';
     const preferredEnd = entry.preferredTimeEnd || '18:00';
-    const patientStartHour = parseInt(preferredStart.split(':')[0]);
-    const patientEndHour = parseInt(preferredEnd.split(':')[0]);
+    const prefStartInt = parseInt(preferredStart.replace(':', ''));
+    const prefEndInt = parseInt(preferredEnd.replace(':', ''));
     
     const dayMapping: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
     const weekdayToDayCode: Record<string, string> = {
@@ -3410,46 +3410,36 @@ export default function AgendaPage() {
     if (doctorsToCheck.length === 0) return null;
     
     for (const doctor of doctorsToCheck) {
-      const doctorWorkStart = parseInt((doctor.workHoursStart || '08:00').split(':')[0]);
-      const doctorWorkEnd = parseInt((doctor.workHoursEnd || '18:00').split(':')[0]);
-      
-      const startHour = Math.max(patientStartHour, doctorWorkStart);
-      const endHour = Math.min(patientEndHour, doctorWorkEnd);
-      
-      if (startHour >= endHour) continue;
-      
       const doctorWorkDays = doctor.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'];
-      
-      const response = await fetch(`/api/appointments?doctor=${encodeURIComponent(doctor.name)}`);
-      const existingAppts: Appointment[] = await response.json();
       
       for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
         const checkDate = addDays(today, dayOffset);
         const dayOfWeek = dayMapping[checkDate.getDay()];
         
         if (!doctorWorkDays.includes(dayOfWeek)) continue;
-        
         if (patientPreferredDays && !patientPreferredDays.includes(dayOfWeek)) continue;
         
         const dateStr = format(checkDate, 'yyyy-MM-dd');
-        const dayAppts = existingAppts.filter(a => a.date === dateStr);
         
-        for (let hour = startHour; hour < endHour; hour++) {
-          const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+        const res = await fetch(`/api/availability?doctorId=${doctor.id}&date=${dateStr}`, { credentials: 'include' });
+        if (!res.ok) continue;
+        const slots: { time: string; available: boolean }[] = await res.json();
+        
+        const nowHour = today.getHours();
+        const nowMin = today.getMinutes();
+        
+        for (const slot of slots) {
+          if (!slot.available) continue;
+          
+          const timeInt = parseInt(slot.time.replace(':', ''));
+          if (timeInt < prefStartInt || timeInt > prefEndInt) continue;
           
           if (dayOffset === 0) {
-            const nowHour = today.getHours();
-            if (hour <= nowHour) continue;
+            const [sh, sm] = slot.time.split(':').map(Number);
+            if (sh < nowHour || (sh === nowHour && sm <= nowMin)) continue;
           }
           
-          const hasConflict = dayAppts.some(a => {
-            const apptHour = parseInt(a.time.split(':')[0]);
-            return apptHour === hour;
-          });
-          
-          if (!hasConflict) {
-            return { date: dateStr, time: timeStr, doctorId: doctor.id, doctorName: doctor.name };
-          }
+          return { date: dateStr, time: slot.time, doctorId: doctor.id, doctorName: doctor.name };
         }
       }
     }
