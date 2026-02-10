@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2 } from "lucide-react";
 
 interface WhatsappConfig {
+  apiUrl: string;
   accessToken: string;
   templateId: string;
   templateComponents: string;
@@ -32,6 +33,7 @@ interface WhatsappConfigModalProps {
 
 export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps) {
   const [config, setConfig] = useState<WhatsappConfig>({
+    apiUrl: "https://api.vissmed.com/core/v2/api/chats/send-template",
     accessToken: "",
     templateId: "",
     templateComponents: JSON.stringify([
@@ -71,6 +73,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         const data = await res.json();
         const loadedToken = data.accessToken || "";
         setConfig({
+          apiUrl: data.apiUrl || "https://api.vissmed.com/core/v2/api/chats/send-template",
           accessToken: loadedToken,
           templateId: data.templateId || "",
           templateComponents: data.templateComponents || "[]",
@@ -109,6 +112,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
+          apiUrl: config.apiUrl,
           accessToken: config.accessToken,
           templateId: config.templateId,
           templateComponents: config.templateComponents,
@@ -229,6 +233,17 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
 
           <TabsContent value="config" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
             <div className="space-y-3">
+              <div>
+                <Label htmlFor="apiUrl">URL da API</Label>
+                <Input
+                  id="apiUrl"
+                  data-testid="input-api-url"
+                  placeholder="https://api.vissmed.com/core/v2/api/chats/send-template"
+                  value={config.apiUrl}
+                  onChange={(e) => setConfig({ ...config, apiUrl: e.target.value })}
+                />
+              </div>
+
               <div>
                 <Label htmlFor="accessToken">Access Token</Label>
                 <div className="relative">

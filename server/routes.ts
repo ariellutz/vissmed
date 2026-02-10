@@ -2477,7 +2477,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
-      const { accessToken, templateId, templateComponents, isActive, autoSendOnAvailability } = req.body;
+      const { apiUrl, accessToken, templateId, templateComponents, isActive, autoSendOnAvailability } = req.body;
       
       if (!accessToken || !templateId) {
         return res.status(400).json({ error: "Access Token e Template ID são obrigatórios" });
@@ -2492,6 +2492,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       }
 
       const config = await storage.upsertWhatsappApiConfig(clinicId, {
+        apiUrl: apiUrl || 'https://api.vissmed.com/core/v2/api/chats/send-template',
         accessToken: finalAccessToken,
         templateId,
         templateComponents: templateComponents || '[]',
@@ -2542,19 +2543,24 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "Número de telefone é obrigatório" });
       }
       
-      const testComponents = [
-        {
-          type: "BODY",
-          parameters: [
-            { type: "text", text: "Paciente Teste" },
-            { type: "text", text: "10/02/2026" },
-            { type: "text", text: "15:00" },
-            { type: "text", text: "Dr. Teste" },
-            { type: "text", text: "Clínica Geral" },
-          ]
-        }
-      ];
-      const result = await sendWhatsAppTemplate(config.accessToken, config.templateId, phone, testComponents);
+      let testComponents;
+      try {
+        testComponents = JSON.parse(config.templateComponents || '[]');
+      } catch {
+        testComponents = [
+          {
+            type: "BODY",
+            parameters: [
+              { type: "text", text: "Paciente Teste" },
+              { type: "text", text: "10/02/2026" },
+              { type: "text", text: "15:00" },
+              { type: "text", text: "Dr. Teste" },
+              { type: "text", text: "Clínica Geral" },
+            ]
+          }
+        ];
+      }
+      const result = await sendWhatsAppTemplate(config.apiUrl, config.accessToken, config.templateId, phone, testComponents);
       res.json(result);
     } catch (error) {
       console.error("Error sending test message:", error);

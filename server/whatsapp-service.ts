@@ -2,13 +2,17 @@ import type { IStorage } from "./storage";
 import type { WaitlistNotification } from "@shared/schema";
 
 export async function sendWhatsAppTemplate(
+  apiUrl: string,
   accessToken: string,
   templateId: string,
   phone: string,
   templateComponents: Array<{ type: string; parameters: Array<{ type: string; text: string }> }>
 ): Promise<{ success: boolean; response?: any; error?: string }> {
   try {
-    const res = await fetch("https://api.vissmed.com/core/v2/api/chats/send-template", {
+    console.log("[WhatsApp] Sending template to:", apiUrl);
+    console.log("[WhatsApp] Phone:", phone);
+    console.log("[WhatsApp] Body:", JSON.stringify({ forceSend: true, templateId, verifyContact: false, number: phone, templateComponents }, null, 2));
+    const res = await fetch(apiUrl, {
       method: "POST",
       headers: {
         "access-token": accessToken,
@@ -25,6 +29,8 @@ export async function sendWhatsAppTemplate(
     });
 
     const data = await res.json();
+    console.log("[WhatsApp] Response status:", res.status);
+    console.log("[WhatsApp] Response body:", JSON.stringify(data));
     if (res.ok) {
       return { success: true, response: data };
     }
@@ -84,6 +90,7 @@ export async function processWaitlistNotification(
     const messageDescription = `Template para ${notification.patientName}: ${formattedDate} ${notification.availableTime} - ${notification.doctorName} (${notification.specialty || ""})`;
 
     const result = await sendWhatsAppTemplate(
+      config.apiUrl,
       config.accessToken,
       config.templateId,
       notification.contactPhone,
