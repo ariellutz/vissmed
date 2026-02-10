@@ -110,7 +110,7 @@ export async function processWaitlistNotification(
     });
 
     if (result.success) {
-      await storage.updateNotification(notification.id, { status: "contacted" } as any);
+      await storage.updateNotification(notification.id, { status: "contacted", resolvedAt: new Date() } as any);
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
         if (clinic && clinic.currentMessageCredits > 0) {

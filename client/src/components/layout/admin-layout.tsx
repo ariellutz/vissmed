@@ -505,7 +505,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         : 'text-amber-600'
                                     }`}>
                                       {notification.status === 'contacted' 
-                                        ? `WhatsApp enviado em ${format(new Date(notification.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}` 
+                                        ? `WhatsApp enviado em ${format(new Date(notification.resolvedAt || notification.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}` 
                                         : 'Aguardando envio'}
                                     </span>
                                   </div>

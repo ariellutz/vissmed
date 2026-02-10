@@ -1203,6 +1203,10 @@ export async function registerRoutes(
         }
       }
       
+      if (sentCount > 0) {
+        emitUpdate('notifications:updated');
+      }
+      
       res.json({ created: createdNotifications.length, sent: sentCount });
     } catch (error) {
       console.error("Error syncing notifications:", error);
