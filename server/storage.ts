@@ -126,6 +126,7 @@ export interface IStorage {
 
   // Availability methods
   getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
+  isTimeDuringBreak(doctorId: string, date: string, time: string): Promise<boolean>;
   checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<WaitlistNotification[]>;
 
   // Client methods
@@ -762,9 +763,38 @@ export class DatabaseStorage implements IStorage {
     return slots;
   }
 
+  async isTimeDuringBreak(doctorId: string, date: string, time: string): Promise<boolean> {
+    const dayBreaks = await db
+      .select()
+      .from(doctorBreaks)
+      .where(
+        and(
+          eq(doctorBreaks.doctorId, doctorId),
+          eq(doctorBreaks.date, date),
+          eq(doctorBreaks.isActive, true)
+        )
+      );
+
+    const [timeH, timeM] = time.split(':').map(Number);
+    const timeMinutes = timeH * 60 + timeM;
+
+    return dayBreaks.some(brk => {
+      const [sh, sm] = brk.startTime.split(':').map(Number);
+      const [eh, em] = brk.endTime.split(':').map(Number);
+      return timeMinutes >= (sh * 60 + sm) && timeMinutes < (eh * 60 + em);
+    });
+  }
+
   async checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<WaitlistNotification[]> {
     const doctor = await this.getTeamMember(doctorId);
     if (!doctor) return [];
+
+    // Check if the doctor has an active break covering this time slot
+    const isDuringBreak = await this.isTimeDuringBreak(doctorId, date, time);
+    if (isDuringBreak) {
+      console.log(`[Waitlist] Slot ${date} ${time} is during a break for doctor ${doctorId}, skipping notifications`);
+      return [];
+    }
 
     const waitlistEntries = await db
       .select()

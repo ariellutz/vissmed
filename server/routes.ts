@@ -1126,6 +1126,10 @@ export async function registerRoutes(
         const entry = await storage.getWaitingListEntry(avail.waitlistId);
         if (!entry || entry.status !== 'waiting') continue;
         
+        // Check if the doctor has an active break covering this time slot
+        const isDuringBreak = await storage.isTimeDuringBreak(avail.doctorId || entry.doctorId, avail.date, avail.time);
+        if (isDuringBreak) continue;
+        
         // Check if notification already exists for this exact slot (any status)
         const exists = await storage.notificationExists(avail.waitlistId, avail.date, avail.time);
         
