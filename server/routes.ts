@@ -1036,12 +1036,45 @@ export async function registerRoutes(
     }
   });
 
+  // Lock to prevent concurrent retry processing
+  let retryInProgress = false;
+
   // GET /api/waitlist/notifications - Get pending notifications (MUST be before :id route)
   app.get("/api/waitlist/notifications", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const notifications = await storage.getPendingNotifications(clinicId);
       res.json(notifications);
+
+      // Fire-and-forget: retry sending for any pending notifications without a WhatsApp message
+      if (retryInProgress) return;
+      retryInProgress = true;
+      (async () => {
+        try {
+          const pendingOnly = notifications.filter(n => n.status === 'pending');
+          if (pendingOnly.length === 0) return;
+          const effectiveClinicId = clinicId || undefined;
+          let config = await storage.getWhatsappApiConfig(effectiveClinicId);
+          if (!config) config = await storage.getFirstWhatsappApiConfig();
+          if (!config || !config.isActive || !config.autoSendOnAvailability) return;
+
+          for (const notification of pendingOnly) {
+            try {
+              const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
+              if (alreadySent) continue;
+              console.log(`[WhatsApp Retry] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
+              await processWaitlistNotification(storage, notification, notification.clinicId || effectiveClinicId);
+            } catch (err) {
+              console.error(`[WhatsApp Retry] Error for ${notification.patientName}:`, err);
+            }
+          }
+          emitUpdate('notifications:updated');
+        } catch (retryErr) {
+          console.error("[WhatsApp Retry] Background retry error:", retryErr);
+        } finally {
+          retryInProgress = false;
+        }
+      })();
     } catch (error) {
       console.error("Error fetching notifications:", error);
       res.status(500).json({ error: "Failed to fetch notifications" });

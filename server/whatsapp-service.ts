@@ -1,6 +1,14 @@
 import type { IStorage } from "./storage";
 import type { WaitlistNotification } from "@shared/schema";
 
+function formatPhoneForWhatsApp(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("55")) {
+    return digits;
+  }
+  return `55${digits}`;
+}
+
 export async function sendWhatsAppTemplate(
   apiUrl: string,
   accessToken: string,
@@ -9,9 +17,10 @@ export async function sendWhatsAppTemplate(
   templateComponents: Array<{ type: string; parameters: Array<{ type: string; text: string }> }>
 ): Promise<{ success: boolean; response?: any; error?: string }> {
   try {
+    const formattedPhone = formatPhoneForWhatsApp(phone);
     console.log("[WhatsApp] Sending template to:", apiUrl);
-    console.log("[WhatsApp] Phone:", phone);
-    console.log("[WhatsApp] Body:", JSON.stringify({ forceSend: true, templateId, verifyContact: false, number: phone, templateComponents }, null, 2));
+    console.log("[WhatsApp] Phone (original):", phone, "-> (formatted):", formattedPhone);
+    console.log("[WhatsApp] Body:", JSON.stringify({ forceSend: true, templateId, verifyContact: false, number: formattedPhone, templateComponents }, null, 2));
     const res = await fetch(apiUrl, {
       method: "POST",
       headers: {
@@ -23,7 +32,7 @@ export async function sendWhatsAppTemplate(
         forceSend: true,
         templateId,
         verifyContact: false,
-        number: phone,
+        number: formattedPhone,
         templateComponents,
       }),
     });
