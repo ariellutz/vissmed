@@ -2501,7 +2501,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
-      const config = await storage.getWhatsappApiConfig(clinicId);
+      let config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config && req.session.user.role === 'master') {
+        config = await storage.getFirstWhatsappApiConfig();
+      }
       if (config) {
         const maskedConfig = {
           ...config,
@@ -2523,6 +2526,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
+      let effectiveClinicId = clinicId;
+      if (!effectiveClinicId && req.session.user.role === 'master') {
+        const existingConfig = await storage.getFirstWhatsappApiConfig();
+        if (existingConfig) {
+          effectiveClinicId = existingConfig.clinicId || undefined;
+        }
+      }
       const { apiUrl, accessToken, templateId, templateComponents, isActive, autoSendOnAvailability } = req.body;
       
       if (!accessToken || !templateId) {
@@ -2531,20 +2541,25 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       let finalAccessToken = accessToken;
       if (accessToken.startsWith('••••••')) {
-        const existing = await storage.getWhatsappApiConfig(clinicId);
-        if (existing) {
+        const existing = await storage.getWhatsappApiConfig(effectiveClinicId);
+        if (!existing && req.session.user.role === 'master') {
+          const fallback = await storage.getFirstWhatsappApiConfig();
+          if (fallback) {
+            finalAccessToken = fallback.accessToken;
+          }
+        } else if (existing) {
           finalAccessToken = existing.accessToken;
         }
       }
 
-      const config = await storage.upsertWhatsappApiConfig(clinicId, {
+      const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, {
         apiUrl: apiUrl || 'https://api.vissmed.com/core/v2/api/chats/send-template',
         accessToken: finalAccessToken,
         templateId,
         templateComponents: templateComponents || '[]',
         isActive: isActive ?? true,
         autoSendOnAvailability: autoSendOnAvailability ?? true,
-        clinicId: clinicId || null,
+        clinicId: effectiveClinicId || null,
       });
       
       res.json(config);
@@ -2561,7 +2576,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
-      const config = await storage.getWhatsappApiConfig(clinicId);
+      let config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config && req.session.user.role === 'master') {
+        config = await storage.getFirstWhatsappApiConfig();
+      }
       if (!config || !config.accessToken) {
         return res.json({ connected: false, error: "Configuração não encontrada" });
       }
@@ -2579,7 +2597,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
-      const config = await storage.getWhatsappApiConfig(clinicId);
+      let config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config && req.session.user.role === 'master') {
+        config = await storage.getFirstWhatsappApiConfig();
+      }
       if (!config) {
         return res.status(404).json({ error: "Configuração não encontrada" });
       }

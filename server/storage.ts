@@ -299,6 +299,7 @@ export interface IStorage {
 
   // WhatsApp API Config methods
   getWhatsappApiConfig(clinicId: string | undefined): Promise<WhatsappApiConfig | null>;
+  getFirstWhatsappApiConfig(): Promise<WhatsappApiConfig | null>;
   upsertWhatsappApiConfig(clinicId: string | undefined, data: InsertWhatsappApiConfig): Promise<WhatsappApiConfig>;
   deleteWhatsappApiConfig(id: string): Promise<boolean>;
 
@@ -2160,6 +2161,11 @@ export class DatabaseStorage implements IStorage {
   async getWhatsappApiConfig(clinicId: string | undefined): Promise<WhatsappApiConfig | null> {
     const conditions = clinicId ? eq(whatsappApiConfig.clinicId, clinicId) : sql`${whatsappApiConfig.clinicId} IS NULL`;
     const result = await db.select().from(whatsappApiConfig).where(conditions);
+    return result[0] || null;
+  }
+
+  async getFirstWhatsappApiConfig(): Promise<WhatsappApiConfig | null> {
+    const result = await db.select().from(whatsappApiConfig).limit(1);
     return result[0] || null;
   }
 
