@@ -87,26 +87,16 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
           if (loadedToken.startsWith("••••••")) {
             setAccessTokenChanged(false);
           }
-          if (data.isActive && loadedToken) {
-            checkConnection();
-          }
+          setConnected(!!(data.isActive && loadedToken && data.templateId));
+        } else {
+          setConnected(false);
         }
+      } else {
+        setConnected(false);
       }
     } catch {
-      toast.error("Erro ao carregar configurações do WhatsApp");
-    }
-  };
-
-  const checkConnection = async () => {
-    try {
-      const res = await fetch("/api/whatsapp/test-connection", {
-        method: "POST",
-        credentials: "include",
-      });
-      const data = await res.json();
-      setConnected(res.ok && data.connected);
-    } catch {
       setConnected(false);
+      toast.error("Erro ao carregar configurações do WhatsApp");
     }
   };
 
@@ -149,6 +139,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       });
       if (res.ok) {
         setSaveSuccess(true);
+        setConnected(!!(config.isActive && config.accessToken && config.templateId));
         toast.success("Configurações salvas com sucesso");
         setTimeout(() => {
           setSaveSuccess(false);
