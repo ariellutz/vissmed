@@ -6,16 +6,22 @@ export async function sendWhatsAppMessage(
   apiKey: string,
   instanceName: string,
   phone: string,
-  message: string
+  message: string,
+  scheduleData?: Record<string, any>
 ): Promise<{ success: boolean; response?: any; error?: string }> {
   try {
+    const body: Record<string, any> = { number: phone, text: message };
+    if (scheduleData) {
+      body.scheduleData = scheduleData;
+    }
+
     const res = await fetch(`${apiUrl}/message/sendText/${instanceName}`, {
       method: "POST",
       headers: {
         "apikey": apiKey,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ number: phone, text: message }),
+      body: JSON.stringify(body),
     });
 
     const data = await res.json();
@@ -56,27 +62,6 @@ export async function testWhatsAppConnection(
   }
 }
 
-export function buildWaitlistMessage(
-  template: string,
-  data: {
-    patientName: string;
-    doctorName: string;
-    specialty: string;
-    date: string;
-    time: string;
-  }
-): string {
-  const [year, month, day] = data.date.split("-");
-  const formattedDate = `${day}/${month}/${year}`;
-
-  return template
-    .replace(/\{patientName\}/g, data.patientName)
-    .replace(/\{doctorName\}/g, data.doctorName)
-    .replace(/\{specialty\}/g, data.specialty)
-    .replace(/\{date\}/g, formattedDate)
-    .replace(/\{time\}/g, data.time);
-}
-
 export async function processWaitlistNotification(
   storage: IStorage,
   notification: WaitlistNotification,
@@ -89,13 +74,22 @@ export async function processWaitlistNotification(
       return { success: false, error: "WhatsApp config not active or auto-send disabled" };
     }
 
-    const message = buildWaitlistMessage(config.messageTemplate, {
+    const [year, month, day] = notification.availableDate.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
+
+    const scheduleData = {
       patientName: notification.patientName,
       doctorName: notification.doctorName,
       specialty: notification.specialty || "",
-      date: notification.availableDate,
+      date: formattedDate,
       time: notification.availableTime,
-    });
+      originalDate: notification.availableDate,
+      contactPhone: notification.contactPhone,
+      waitingListId: notification.waitingListId,
+      notificationId: notification.id,
+    };
+
+    const message = `Olá ${notification.patientName}, um horário ficou disponível: ${formattedDate} às ${notification.availableTime} com ${notification.doctorName} (${notification.specialty || ""}). Responda ${config.confirmationKeyword} para confirmar ou ${config.rejectionKeyword} para recusar.`;
 
     if (clinicId) {
       const clinic = await storage.getClinic(clinicId);
@@ -120,7 +114,8 @@ export async function processWaitlistNotification(
       config.apiKey,
       config.instanceName || "",
       notification.contactPhone,
-      message
+      message,
+      scheduleData
     );
 
     await storage.createWhatsappMessage({

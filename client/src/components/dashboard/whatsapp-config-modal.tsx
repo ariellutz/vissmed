@@ -15,7 +15,6 @@ interface WhatsappConfig {
   instanceName: string;
   isActive: boolean;
   autoSendOnAvailability: boolean;
-  messageTemplate: string;
   confirmationKeyword: string;
   rejectionKeyword: string;
 }
@@ -40,7 +39,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
     instanceName: "",
     isActive: true,
     autoSendOnAvailability: true,
-    messageTemplate: "",
     confirmationKeyword: "SIM",
     rejectionKeyword: "NÃO",
   });
@@ -74,7 +72,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
           instanceName: data.instanceName || "",
           isActive: data.isActive !== undefined ? data.isActive : true,
           autoSendOnAvailability: data.autoSendOnAvailability !== undefined ? data.autoSendOnAvailability : true,
-          messageTemplate: data.messageTemplate || "",
           confirmationKeyword: data.confirmationKeyword || "SIM",
           rejectionKeyword: data.rejectionKeyword || "NÃO",
         });
@@ -115,7 +112,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
           instanceName: config.instanceName,
           isActive: config.isActive,
           autoSendOnAvailability: config.autoSendOnAvailability,
-          messageTemplate: config.messageTemplate,
           confirmationKeyword: config.confirmationKeyword,
           rejectionKeyword: config.rejectionKeyword,
         }),
@@ -203,8 +199,8 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="modal-whatsapp-config">
-        <DialogHeader>
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden p-0" data-testid="modal-whatsapp-config">
+        <DialogHeader className="shrink-0 px-6 pt-6 pb-2">
           <DialogTitle className="flex items-center gap-3 text-[#004c48]" data-testid="text-modal-title">
             Configuração WhatsApp API
             <Badge
@@ -221,8 +217,8 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
           <DialogDescription className="sr-only">Configuração da API do WhatsApp para automação da lista de espera</DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="config" className="w-full">
-          <TabsList className="w-full" data-testid="tabs-whatsapp">
+        <Tabs defaultValue="config" className="flex flex-col flex-1 min-h-0">
+          <TabsList className="w-full shrink-0 mx-6" data-testid="tabs-whatsapp">
             <TabsTrigger value="config" data-testid="tab-config" className="flex-1">
               Configurações
             </TabsTrigger>
@@ -231,7 +227,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="config" className="space-y-4 mt-4">
+          <TabsContent value="config" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
             <div className="space-y-3">
               <div>
                 <Label htmlFor="apiUrl">URL da API</Label>
@@ -295,21 +291,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                   checked={config.autoSendOnAvailability}
                   onCheckedChange={(checked) => setConfig({ ...config, autoSendOnAvailability: checked })}
                 />
-              </div>
-
-              <div>
-                <Label htmlFor="messageTemplate">Template da Mensagem</Label>
-                <textarea
-                  id="messageTemplate"
-                  data-testid="input-message-template"
-                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-h-[100px] resize-y"
-                  placeholder="Olá {nome}, sua consulta está agendada para {data} às {hora}."
-                  value={config.messageTemplate}
-                  onChange={(e) => setConfig({ ...config, messageTemplate: e.target.value })}
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Variáveis disponíveis: {"{nome}"}, {"{data}"}, {"{hora}"}, {"{medico}"}, {"{especialidade}"}, {"{clinica}"}
-                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -380,7 +361,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             </div>
           </TabsContent>
 
-          <TabsContent value="messages" className="mt-4">
+          <TabsContent value="messages" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 mt-4">
             {loadingMessages ? (
               <div className="flex items-center justify-center py-8" data-testid="status-loading-messages">
                 <Loader2 className="w-6 h-6 animate-spin text-[#019da9]" />
