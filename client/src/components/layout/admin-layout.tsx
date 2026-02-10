@@ -525,13 +525,23 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                             <div className="flex gap-2 mt-3">
                               <Button
                                 size="sm"
+                                className="flex-1 h-8 text-xs bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                                onClick={() => {
+                                  setNotificationsOpen(false);
+                                  setLocation(`/agenda?waitlistId=${notification.waitingListId}`);
+                                }}
+                              >
+                                <Calendar className="h-3 w-3 mr-1" />
+                                Ver Disponibilidade
+                              </Button>
+                              <Button
+                                size="sm"
                                 variant="outline"
                                 onClick={() => dismissMutation.mutate(notification.id)}
                                 disabled={dismissMutation.isPending}
-                                className="flex-1 h-8 text-xs rounded-full"
+                                className="h-8 text-xs rounded-full px-3"
                               >
-                                <X className="h-3 w-3 mr-1" />
-                                Dispensar
+                                <X className="h-3 w-3" />
                               </Button>
                             </div>
                           </div>

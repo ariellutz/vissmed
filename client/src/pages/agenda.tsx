@@ -3471,6 +3471,19 @@ export default function AgendaPage() {
     };
   }, [fetchWaitlistAvailability, availabilityCheckTrigger]);
 
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const waitlistId = params.get('waitlistId');
+    if (waitlistId && waitlistEntries.length > 0) {
+      const entry = waitlistEntries.find(e => e.id === waitlistId);
+      if (entry) {
+        window.history.replaceState({}, '', '/agenda');
+        setWaitlistModalOpen(true);
+        setTimeout(() => checkAvailability(entry), 300);
+      }
+    }
+  }, [waitlistEntries]);
+
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {
     const slot = availabilityMap.get(entry.id);
     if (!slot) {
