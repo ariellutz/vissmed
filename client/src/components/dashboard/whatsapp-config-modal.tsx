@@ -348,17 +348,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
-              <Button
-                data-testid="button-save-config"
-                onClick={handleSave}
-                disabled={saving}
-                className="bg-[#019da9] hover:bg-[#017d87] text-white"
-              >
-                {saving && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
-                Salvar Configurações
-              </Button>
-            </div>
           </TabsContent>
 
           <TabsContent value="messages" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 mt-4">
@@ -409,6 +398,26 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             </div>
           </TabsContent>
         </Tabs>
+
+        <div className="shrink-0 bg-white py-3 px-6 border-t flex gap-3">
+          <Button
+            data-testid="button-close-modal"
+            variant="outline"
+            className="flex-1 rounded-full"
+            onClick={onClose}
+          >
+            Fechar
+          </Button>
+          <Button
+            data-testid="button-save-config"
+            className="flex-1 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white"
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
+            Salvar Configurações
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
