@@ -502,7 +502,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 <p className="text-xs text-[#4a9f91] font-medium mt-1">
                                   {format(new Date(notification.availableDate + 'T12:00:00'), "dd/MM", { locale: ptBR })} às {notification.availableTime}
                                 </p>
-                                <div className="flex items-center gap-2 mt-1">
+                                <div className="mt-1">
                                   <a 
                                     href={formatWhatsAppLink(notification.contactPhone)}
                                     target="_blank"
@@ -512,13 +512,17 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     <Phone className="h-3 w-3" />
                                     {notification.contactPhone}
                                   </a>
-                                  <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                                    notification.status === 'contacted' 
-                                      ? 'bg-green-100 text-green-700' 
-                                      : 'bg-amber-100 text-amber-700'
-                                  }`}>
-                                    {notification.status === 'contacted' ? 'WhatsApp enviado' : 'Aguardando envio'}
-                                  </span>
+                                  <div className="mt-1">
+                                    <span className={`inline-flex items-center gap-1 text-[10px] font-medium ${
+                                      notification.status === 'contacted' 
+                                        ? 'text-green-600' 
+                                        : 'text-amber-600'
+                                    }`}>
+                                      {notification.status === 'contacted' 
+                                        ? `WhatsApp enviado em ${format(new Date(notification.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}` 
+                                        : 'Aguardando envio'}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
