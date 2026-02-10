@@ -1520,8 +1520,10 @@ function DoctorPauseDialog({
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks/all'] });
+      queryClient.invalidateQueries({ predicate: (query) => {
+        const key = query.queryKey[0];
+        return typeof key === 'string' && key.startsWith('/api/doctor-breaks');
+      }});
     },
     onError: () => {
       toast({ title: "Erro ao criar pausa", variant: "destructive" });
@@ -1535,8 +1537,10 @@ function DoctorPauseDialog({
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/doctor-breaks/all'] });
+      queryClient.invalidateQueries({ predicate: (query) => {
+        const key = query.queryKey[0];
+        return typeof key === 'string' && key.startsWith('/api/doctor-breaks');
+      }});
       setDeleteConfirmOpen(false);
       setDeletingBreak(null);
     },
