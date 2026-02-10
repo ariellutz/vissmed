@@ -77,6 +77,7 @@ interface VideoCallProps {
   onExpandChange?: (expanded: boolean) => void;
   onFormDataChange?: (data: VideoCallFormData) => void;
   initialFormData?: VideoCallFormData;
+  onRemoteStreamReady?: (stream: MediaStream | null) => void;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -114,7 +115,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -794,7 +795,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         remoteStreamRef.current = event.streams[0];
         setRemoteConnected(true);
         setConnectionStatus("Conectado");
-        
+        onRemoteStreamReady?.(event.streams[0]);
       }
     };
 
@@ -995,6 +996,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       }
       saveFormData();
       
+      onRemoteStreamReady?.(null);
       localStreamRef.current?.getTracks().forEach(track => track.stop());
       peerConnectionRef.current?.close();
       socketRef.current?.disconnect();
@@ -1035,6 +1037,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     }
     await saveFormData();
     
+    onRemoteStreamReady?.(null);
     localStreamRef.current?.getTracks().forEach(track => track.stop());
     peerConnectionRef.current?.close();
     socketRef.current?.disconnect();

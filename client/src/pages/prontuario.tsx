@@ -1856,6 +1856,8 @@ function AttendanceTab({
   onDurationChange,
   startedAt,
   moduleAiTranscription = true,
+  videoCallActive = false,
+  remoteStream = null,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1870,6 +1872,8 @@ function AttendanceTab({
   onDurationChange?: (duration: number) => void;
   startedAt?: string | null;
   moduleAiTranscription?: boolean;
+  videoCallActive?: boolean;
+  remoteStream?: MediaStream | null;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -1969,6 +1973,8 @@ function AttendanceTab({
   const audioChunksRef = useRef<Blob[]>([]);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const durationRef = useRef(0);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const localRecordingStreamRef = useRef<MediaStream | null>(null);
   
   // Medication autocomplete state
   const [medicationSearch, setMedicationSearch] = useState('');
@@ -2174,7 +2180,6 @@ function AttendanceTab({
   };
   
   const startRecording = async () => {
-    // Validate credits before starting
     if (!recordingCredits || recordingCredits.credits <= 0) {
       toast({ 
         variant: "destructive", 
@@ -2185,7 +2190,7 @@ function AttendanceTab({
     }
     
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
+      const localStream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
@@ -2193,15 +2198,14 @@ function AttendanceTab({
           channelCount: 1,
         } 
       });
+      localRecordingStreamRef.current = localStream;
       
-      // Verify audio tracks are active
-      const audioTracks = stream.getAudioTracks();
+      const audioTracks = localStream.getAudioTracks();
       if (audioTracks.length === 0 || !audioTracks[0].enabled) {
         toast({ variant: "destructive", title: "Erro", description: "Nenhuma faixa de áudio detectada." });
         return;
       }
       
-      // Try to use a supported MIME type
       let mimeType = 'audio/webm;codecs=opus';
       if (!MediaRecorder.isTypeSupported(mimeType)) {
         mimeType = 'audio/webm';
@@ -2213,9 +2217,32 @@ function AttendanceTab({
         }
       }
       
+      let recordingStream: MediaStream = localStream;
+      
+      if (videoCallActive && remoteStream) {
+        const remoteAudioTracks = remoteStream.getAudioTracks();
+        if (remoteAudioTracks.length > 0 && remoteAudioTracks[0].readyState === 'live') {
+          const audioContext = new AudioContext();
+          audioContextRef.current = audioContext;
+          const destination = audioContext.createMediaStreamDestination();
+          
+          const localSource = audioContext.createMediaStreamSource(localStream);
+          localSource.connect(destination);
+          
+          const remoteAudioStream = new MediaStream(remoteAudioTracks);
+          const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
+          remoteSource.connect(destination);
+          
+          recordingStream = destination.stream;
+          console.log("[Recording] Mixing local mic + remote audio for telemedicine recording");
+        } else {
+          toast({ variant: "destructive", title: "Aviso", description: "Áudio do paciente não detectado. Gravando apenas o microfone." });
+        }
+      }
+      
       const mediaRecorder = mimeType 
-        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 128000 })
-        : new MediaRecorder(stream);
+        ? new MediaRecorder(recordingStream, { mimeType, audioBitsPerSecond: 128000 })
+        : new MediaRecorder(recordingStream);
       
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
@@ -2233,7 +2260,12 @@ function AttendanceTab({
         if (audioChunksRef.current.length === 0) {
           console.error("No audio chunks captured!");
           toast({ variant: "destructive", title: "Erro", description: "Nenhum áudio foi capturado. Verifique seu microfone." });
-          stream.getTracks().forEach(track => track.stop());
+          localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
+          localRecordingStreamRef.current = null;
+          if (audioContextRef.current) {
+            audioContextRef.current.close();
+            audioContextRef.current = null;
+          }
           return;
         }
         
@@ -2245,27 +2277,35 @@ function AttendanceTab({
         if (blob.size < 1000) {
           console.error(`Audio blob too small: ${blob.size} bytes`);
           toast({ variant: "destructive", title: "Erro", description: "Áudio muito curto ou vazio. Grave por mais tempo." });
-          stream.getTracks().forEach(track => track.stop());
+          localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
+          localRecordingStreamRef.current = null;
+          if (audioContextRef.current) {
+            audioContextRef.current.close();
+            audioContextRef.current = null;
+          }
           return;
         }
         
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        stream.getTracks().forEach(track => track.stop());
+        localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
+        localRecordingStreamRef.current = null;
+        if (audioContextRef.current) {
+          audioContextRef.current.close();
+          audioContextRef.current = null;
+        }
         
-        // Use durationRef instead of state to avoid closure issues
         const currentDuration = durationRef.current;
         console.log(`Processing audio with duration: ${currentDuration}s`);
         processAudioWithAI(blob, currentDuration);
       };
       
-      // Handle errors
       mediaRecorder.onerror = (event) => {
         console.error("MediaRecorder error:", event);
         toast({ variant: "destructive", title: "Erro", description: "Erro durante a gravação." });
       };
       
-      mediaRecorder.start(500); // Capture data every 500ms for more frequent chunks
+      mediaRecorder.start(500);
       setIsRecording(true);
       setRecordingDuration(0);
       durationRef.current = 0;
@@ -2292,6 +2332,19 @@ function AttendanceTab({
     }
     setIsRecording(false);
   };
+  
+  useEffect(() => {
+    return () => {
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
+      if (localRecordingStreamRef.current) {
+        localRecordingStreamRef.current.getTracks().forEach(track => track.stop());
+        localRecordingStreamRef.current = null;
+      }
+    };
+  }, []);
   
   const processAudioWithAI = async (blob: Blob, duration: number) => {
     setIsProcessingAI(true);
@@ -5374,6 +5427,7 @@ export default function ProntuarioPage() {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
   const [videoCallActive, setVideoCallActive] = useState(false);
+  const [videoCallRemoteStream, setVideoCallRemoteStream] = useState<MediaStream | null>(null);
   const [patientOnline, setPatientOnline] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);
@@ -7027,6 +7081,8 @@ export default function ProntuarioPage() {
                       startedAt={existingRecord?.startedAt || null}
                       onDurationChange={setAttendanceDuration}
                       moduleAiTranscription={moduleAiTranscription}
+                      videoCallActive={videoCallActive}
+                      remoteStream={videoCallRemoteStream}
                     />
                   )}
                 </TabsContent>
@@ -7871,6 +7927,7 @@ export default function ProntuarioPage() {
               skipServerSyncRef.current = true;
               setDialogOpen(!expanded);
             }}
+            onRemoteStreamReady={(stream) => { setVideoCallRemoteStream(stream); }}
             initialFormData={{
               mainComplaint: attendanceFormData.mainComplaint,
               historyPresentIllness: attendanceFormData.historyPresentIllness,
