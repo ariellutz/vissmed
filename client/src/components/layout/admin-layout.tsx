@@ -99,14 +99,14 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
 
   // Fetch waitlist notifications
   const { data: allNotifications = [] } = useQuery<WaitlistNotification[]>({
-    queryKey: ['waitlist-notifications'],
+    queryKey: ['/api/waitlist/notifications'],
     queryFn: async () => {
       const response = await fetch('/api/waitlist/notifications');
       if (!response.ok) throw new Error('Failed to fetch notifications');
       return response.json();
     },
     refetchInterval: 30000,
-    enabled: moduleWaitlist && user?.role !== 'master',
+    enabled: moduleWaitlist,
   });
 
   // Show only one notification per patient (waitingListId), the earliest available slot
@@ -131,7 +131,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['waitlist-notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/waitlist/notifications'] });
     }
   });
 
@@ -144,7 +144,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['waitlist-notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/waitlist/notifications'] });
     }
   });
 

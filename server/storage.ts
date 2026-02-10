@@ -618,7 +618,9 @@ export class DatabaseStorage implements IStorage {
 
   // Waitlist Notification methods
   async getPendingNotifications(clinicId?: string): Promise<WaitlistNotification[]> {
-    const conditions = [eq(waitlistNotifications.status, 'pending')];
+    const conditions = [
+      inArray(waitlistNotifications.status, ['pending', 'contacted'])
+    ];
     if (clinicId) {
       conditions.push(eq(waitlistNotifications.clinicId, clinicId));
     }
