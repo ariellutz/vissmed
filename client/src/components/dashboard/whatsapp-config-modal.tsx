@@ -74,21 +74,39 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       const res = await fetch("/api/whatsapp/config", { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
-        const loadedToken = data.accessToken || "";
-        setConfig({
-          apiUrl: data.apiUrl || "https://api.vissmed.com/core/v2/api/chats/send-template",
-          accessToken: loadedToken,
-          templateId: data.templateId || "",
-          templateComponents: data.templateComponents || "[]",
-          isActive: data.isActive !== undefined ? data.isActive : true,
-          autoSendOnAvailability: data.autoSendOnAvailability !== undefined ? data.autoSendOnAvailability : true,
-        });
-        if (loadedToken.startsWith("••••••")) {
-          setAccessTokenChanged(false);
+        if (data) {
+          const loadedToken = data.accessToken || "";
+          setConfig({
+            apiUrl: data.apiUrl || "https://api.vissmed.com/core/v2/api/chats/send-template",
+            accessToken: loadedToken,
+            templateId: data.templateId || "",
+            templateComponents: data.templateComponents || "[]",
+            isActive: data.isActive !== undefined ? data.isActive : true,
+            autoSendOnAvailability: data.autoSendOnAvailability !== undefined ? data.autoSendOnAvailability : true,
+          });
+          if (loadedToken.startsWith("••••••")) {
+            setAccessTokenChanged(false);
+          }
+          if (data.isActive && loadedToken) {
+            checkConnection();
+          }
         }
       }
     } catch {
       toast.error("Erro ao carregar configurações do WhatsApp");
+    }
+  };
+
+  const checkConnection = async () => {
+    try {
+      const res = await fetch("/api/whatsapp/test-connection", {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      setConnected(res.ok && data.connected);
+    } catch {
+      setConnected(false);
     }
   };
 
@@ -155,11 +173,11 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         credentials: "include",
       });
       const data = await res.json();
-      if (res.ok && data.connected) {
-        setConnected(true);
+      const isConnected = res.ok && data.connected;
+      setConnected(isConnected);
+      if (isConnected) {
         toast.success("Conexão estabelecida com sucesso");
       } else {
-        setConnected(false);
         toast.error(data.message || "Falha na conexão");
       }
     } catch {
