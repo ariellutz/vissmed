@@ -2222,16 +2222,22 @@ function AttendanceTab({
       if (videoCallActive && remoteStream) {
         const remoteAudioTracks = remoteStream.getAudioTracks();
         if (remoteAudioTracks.length > 0 && remoteAudioTracks[0].readyState === 'live') {
-          const audioContext = new AudioContext();
+          const audioContext = new AudioContext({ sampleRate: 48000 });
           audioContextRef.current = audioContext;
           const destination = audioContext.createMediaStreamDestination();
           
           const localSource = audioContext.createMediaStreamSource(localStream);
-          localSource.connect(destination);
+          const localGain = audioContext.createGain();
+          localGain.gain.value = 1.5;
+          localSource.connect(localGain);
+          localGain.connect(destination);
           
           const remoteAudioStream = new MediaStream(remoteAudioTracks);
           const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
-          remoteSource.connect(destination);
+          const remoteGain = audioContext.createGain();
+          remoteGain.gain.value = 2.0;
+          remoteSource.connect(remoteGain);
+          remoteGain.connect(destination);
           
           recordingStream = destination.stream;
           console.log("[Recording] Mixing local mic + remote audio for telemedicine recording");

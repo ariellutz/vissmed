@@ -1522,7 +1522,14 @@ export async function registerRoutes(
       const { clientId, appointmentId, duration } = req.body;
 
       const audioBase64 = audioFile.buffer.toString('base64');
-      const mimeType = audioFile.mimetype || 'audio/webm';
+      let mimeType = audioFile.mimetype || 'audio/webm';
+      const originalMimeType = mimeType;
+      if (mimeType.includes(';')) {
+        mimeType = mimeType.split(';')[0].trim();
+      }
+      if (!mimeType.startsWith('audio/')) {
+        mimeType = 'audio/webm';
+      }
       
       // Validate audio file size - minimum 5KB for valid audio
       if (audioFile.buffer.length < 5000) {
@@ -1530,7 +1537,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Arquivo de áudio muito pequeno. Grave por mais tempo." });
       }
       
-      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${mimeType}`);
+      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${mimeType}, original mimetype: ${originalMimeType}`);
 
       let recording;
       try {
@@ -1582,7 +1589,7 @@ Agora transcreva o áudio:` }
       const emptyAudioMarkers = ['[AUDIO_VAZIO]', '[áudio sem fala detectada]', '[audio vazio]', '[inaudível]'];
       const isEmptyAudio = !transcriptionText.trim() || 
         emptyAudioMarkers.some(marker => transcriptionText.toLowerCase().includes(marker.toLowerCase())) ||
-        transcriptionText.trim().length < 10;
+        transcriptionText.trim().length < 5;
       
       if (isEmptyAudio) {
         console.log(`Empty audio detected. Transcription: "${transcriptionText}"`);

@@ -303,22 +303,26 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       localRecordingStreamRef.current = localStream;
       
       // Create AudioContext to mix streams
-      const audioContext = new AudioContext();
+      const audioContext = new AudioContext({ sampleRate: 48000 });
       audioContextRef.current = audioContext;
       const destination = audioContext.createMediaStreamDestination();
       
-      // Connect local mic
       const localSource = audioContext.createMediaStreamSource(localStream);
-      localSource.connect(destination);
+      const localGain = audioContext.createGain();
+      localGain.gain.value = 1.5;
+      localSource.connect(localGain);
+      localGain.connect(destination);
       
-      // Connect remote audio if available
       let hasRemoteAudio = false;
       if (remoteStreamRef.current) {
         const audioTracks = remoteStreamRef.current.getAudioTracks();
         if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
           const remoteAudioStream = new MediaStream(audioTracks);
           const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
-          remoteSource.connect(destination);
+          const remoteGain = audioContext.createGain();
+          remoteGain.gain.value = 2.0;
+          remoteSource.connect(remoteGain);
+          remoteGain.connect(destination);
           hasRemoteAudio = true;
         }
       }
