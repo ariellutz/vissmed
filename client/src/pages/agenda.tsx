@@ -1123,6 +1123,13 @@ function NewAppointmentDialog({
     socket.on("appointment:created", invalidate);
     socket.on("appointment:updated", invalidate);
     socket.on("appointment:deleted", invalidate);
+    const invalidateTeam = () => {
+      queryClient.invalidateQueries({ queryKey: ['team'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+    };
+    socket.on("team:created", invalidateTeam);
+    socket.on("team:updated", invalidateTeam);
+    socket.on("team:deleted", invalidateTeam);
     return () => { socket.disconnect(); };
   }, [queryClient]);
   
@@ -3034,12 +3041,18 @@ export default function AgendaPage() {
 
     socket.on("team:created", () => {
       queryClient.invalidateQueries({ queryKey: ['team'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
     });
     socket.on("team:updated", () => {
       queryClient.invalidateQueries({ queryKey: ['team'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
     });
     socket.on("team:deleted", () => {
       queryClient.invalidateQueries({ queryKey: ['team'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
     });
     socket.on("appointments:created", () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
