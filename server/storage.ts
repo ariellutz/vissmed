@@ -702,10 +702,17 @@ export class DatabaseStorage implements IStorage {
     
     const takenSlots = new Set(existingAppts.map(a => `${a.doctor}|${a.date}|${a.time}`));
     
+    const activeMembers = await this.getTeamMembers(clinicId, true);
+    const activeDoctorIds = new Set(activeMembers.map(m => m.id));
+
     const toReturn: WaitlistNotification[] = [];
     const toDismissIds: string[] = [];
     
     for (const r of validResults) {
+      if (!activeDoctorIds.has(r.notification.doctorId)) {
+        toDismissIds.push(r.notification.id);
+        continue;
+      }
       const key = `${r.notification.doctorName}|${r.notification.availableDate}|${r.notification.availableTime}`;
       if (takenSlots.has(key)) {
         toDismissIds.push(r.notification.id);
