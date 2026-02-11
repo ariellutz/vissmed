@@ -57,7 +57,13 @@ import {
   clinics,
   paymentMethodFees,
   whatsappApiConfig,
-  whatsappMessages
+  whatsappMessages,
+  type AppointmentReminder,
+  type InsertAppointmentReminder,
+  type SentReminder,
+  type InsertSentReminder,
+  appointmentReminders,
+  sentReminders
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -312,6 +318,19 @@ export interface IStorage {
   updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>): Promise<WhatsappMessage | undefined>;
   getWhatsappMessageByNotificationId(notificationId: string): Promise<WhatsappMessage | undefined>;
   getWhatsappMessageCountByNotificationId(notificationId: string): Promise<number>;
+
+  getAppointmentReminders(clinicId?: string): Promise<AppointmentReminder[]>;
+  getAppointmentReminder(id: string): Promise<AppointmentReminder | undefined>;
+  createAppointmentReminder(reminder: InsertAppointmentReminder): Promise<AppointmentReminder>;
+  updateAppointmentReminder(id: string, data: Partial<InsertAppointmentReminder>): Promise<AppointmentReminder | undefined>;
+  deleteAppointmentReminder(id: string): Promise<boolean>;
+  
+  getSentReminders(appointmentId?: string): Promise<SentReminder[]>;
+  getSentReminder(id: string): Promise<SentReminder | undefined>;
+  createSentReminder(reminder: InsertSentReminder): Promise<SentReminder>;
+  updateSentReminder(id: string, data: Partial<SentReminder>): Promise<SentReminder | undefined>;
+  getSentReminderByAppointmentAndReminder(appointmentId: string, reminderId: string): Promise<SentReminder | undefined>;
+  getUpcomingAppointmentsForReminders(fromDate: string, toDate: string): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2332,6 +2351,72 @@ export class DatabaseStorage implements IStorage {
       .from(whatsappMessages)
       .where(eq(whatsappMessages.notificationId, notificationId));
     return result.length;
+  }
+
+  async getAppointmentReminders(clinicId?: string): Promise<AppointmentReminder[]> {
+    if (clinicId) {
+      return db.select().from(appointmentReminders).where(eq(appointmentReminders.clinicId, clinicId)).orderBy(asc(appointmentReminders.minutesBefore));
+    }
+    return db.select().from(appointmentReminders).orderBy(asc(appointmentReminders.minutesBefore));
+  }
+
+  async getAppointmentReminder(id: string): Promise<AppointmentReminder | undefined> {
+    const result = await db.select().from(appointmentReminders).where(eq(appointmentReminders.id, id));
+    return result[0];
+  }
+
+  async createAppointmentReminder(reminder: InsertAppointmentReminder): Promise<AppointmentReminder> {
+    const result = await db.insert(appointmentReminders).values(reminder).returning();
+    return result[0];
+  }
+
+  async updateAppointmentReminder(id: string, data: Partial<InsertAppointmentReminder>): Promise<AppointmentReminder | undefined> {
+    const result = await db.update(appointmentReminders).set(data).where(eq(appointmentReminders.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteAppointmentReminder(id: string): Promise<boolean> {
+    const result = await db.delete(appointmentReminders).where(eq(appointmentReminders.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getSentReminders(appointmentId?: string): Promise<SentReminder[]> {
+    if (appointmentId) {
+      return db.select().from(sentReminders).where(eq(sentReminders.appointmentId, appointmentId)).orderBy(desc(sentReminders.sentAt));
+    }
+    return db.select().from(sentReminders).orderBy(desc(sentReminders.sentAt));
+  }
+
+  async getSentReminder(id: string): Promise<SentReminder | undefined> {
+    const result = await db.select().from(sentReminders).where(eq(sentReminders.id, id));
+    return result[0];
+  }
+
+  async createSentReminder(reminder: InsertSentReminder): Promise<SentReminder> {
+    const result = await db.insert(sentReminders).values(reminder).returning();
+    return result[0];
+  }
+
+  async updateSentReminder(id: string, data: Partial<SentReminder>): Promise<SentReminder | undefined> {
+    const result = await db.update(sentReminders).set(data).where(eq(sentReminders.id, id)).returning();
+    return result[0];
+  }
+
+  async getSentReminderByAppointmentAndReminder(appointmentId: string, reminderId: string): Promise<SentReminder | undefined> {
+    const result = await db.select().from(sentReminders).where(
+      and(eq(sentReminders.appointmentId, appointmentId), eq(sentReminders.reminderId, reminderId))
+    );
+    return result[0];
+  }
+
+  async getUpcomingAppointmentsForReminders(fromDate: string, toDate: string): Promise<any[]> {
+    return db.select().from(appointments).where(
+      and(
+        gte(appointments.date, fromDate),
+        lte(appointments.date, toDate),
+        inArray(appointments.status, ['scheduled', 'confirmed'])
+      )
+    );
   }
 }
 

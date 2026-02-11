@@ -10,6 +10,7 @@ import { storage } from "./storage";
 import { Pool } from "pg";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
+import { processAppointmentReminder } from "./whatsapp-service";
 
 const app = express();
 
@@ -342,6 +343,69 @@ app.use((req, res, next) => {
       });
       
       log('Credits auto-reset cron job scheduled (runs daily at 00:05 BRT)', 'cron');
+
+      const runAppointmentReminders = async () => {
+        try {
+          const reminders = await storage.getAppointmentReminders();
+          const activeReminders = reminders.filter(r => r.isActive);
+          if (activeReminders.length === 0) return;
+
+          const nowUtc = Date.now();
+          const brtOffsetMs = -3 * 60 * 60 * 1000;
+          const nowBrtMs = nowUtc + brtOffsetMs + (new Date().getTimezoneOffset() * 60000);
+          
+          const maxMinutesBefore = Math.max(...activeReminders.map(r => r.minutesBefore));
+          
+          const pad = (n: number) => String(n).padStart(2, '0');
+          const nowBrt = new Date(nowBrtMs);
+          const futureMs = nowBrtMs + (maxMinutesBefore + 10) * 60000;
+          const futureBrt = new Date(futureMs);
+          
+          const fromStr = `${nowBrt.getUTCFullYear()}-${pad(nowBrt.getUTCMonth() + 1)}-${pad(nowBrt.getUTCDate())}`;
+          const toStr = `${futureBrt.getUTCFullYear()}-${pad(futureBrt.getUTCMonth() + 1)}-${pad(futureBrt.getUTCDate())}`;
+          
+          const upcomingAppointments = await storage.getUpcomingAppointmentsForReminders(fromStr, toStr);
+          if (upcomingAppointments.length === 0) return;
+
+          let sentCount = 0;
+          for (const appointment of upcomingAppointments) {
+            if (!appointment.patientPhone) continue;
+            
+            const [y, mo, d] = appointment.date.split('-').map(Number);
+            const [h, mi] = appointment.time.split(':').map(Number);
+            const apptMs = Date.UTC(y, mo - 1, d, h, mi);
+            
+            for (const reminder of activeReminders) {
+              const triggerMs = apptMs - (reminder.minutesBefore * 60000);
+              
+              if (nowBrtMs >= triggerMs && nowBrtMs <= triggerMs + (10 * 60000)) {
+                const existing = await storage.getSentReminderByAppointmentAndReminder(appointment.id, reminder.id);
+                if (!existing) {
+                  const result = await processAppointmentReminder(
+                    storage,
+                    appointment,
+                    reminder.id,
+                    appointment.clinicId || undefined
+                  );
+                  if (result.success) sentCount++;
+                }
+              }
+            }
+          }
+          
+          if (sentCount > 0) {
+            log(`Sent ${sentCount} appointment reminder(s)`, 'cron');
+          }
+        } catch (error) {
+          log(`Error processing appointment reminders: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('*/5 * * * *', runAppointmentReminders, {
+        timezone: 'America/Sao_Paulo'
+      });
+      
+      log('Appointment reminders cron job scheduled (every 5 minutes)', 'cron');
     },
   );
 })();

@@ -114,10 +114,22 @@ Preferred communication style: Simple, everyday language.
 
 ### WhatsApp Integration
 - **API**: Vissmed WhatsApp Cloud API proxy at `api.vissmed.com/core/v2/api/chats/send-template`
-- **Template ID**: `698c812cc5423266a074e432` (2 URL buttons: confirmar, cancelar)
-- **Template Components**: BODY with 5 text params (name, date, time, doctor, specialty) + 2 BUTTON sub_type "url" with full URLs
+- **Waitlist Template ID**: `698c812cc5423266a074e432` (2 URL buttons: confirmar, cancelar)
+- **Template Components**: BODY with 5 text params (name, date, time, doctor, specialty) + BUTTON sub_type "url" with query params
 - **Confirm/Cancel Pages**: Public routes `/confirmar-agenda?id=` and `/cancelar-agenda?id=` (no auth required)
 - **Confirm Flow**: Creates appointment automatically, updates notification to confirmed, dismisses other notifications for same slot
 - **Cancel Flow**: Dismisses notification, resets waitlist entry to 'waiting' (only if status is contacted/waiting)
 - **Retry Logic**: Max 3 retries per notification, sentCount only increments on success
 - **Auto-dismiss**: Notifications dismissed when waitlist entry changes to scheduled/cancelled
+
+### Appointment Reminders System
+- **Tables**: `appointment_reminders` (schedule config), `sent_reminders` (sent log)
+- **Config**: Configurable reminder schedule per clinic (default: 48h, 24h, 2h before)
+- **Reminder Template**: Separate `reminderTemplateId` in `whatsapp_api_config` (1 URL button: cancelar)
+- **Cron Job**: Runs every 5 minutes, checks upcoming appointments against active reminder schedules
+- **Cancel Page**: Public route `/cancelar-consulta?id={appointmentId}` with reason form
+- **Cancel Flow**: Updates appointment status to 'cancelled', saves reason in notes, updates sent_reminders
+- **Duplicate Prevention**: `getSentReminderByAppointmentAndReminder` checks before sending
+- **Credits**: Each reminder deducts 1 message credit from the clinic
+- **API Routes**: CRUD at `/api/appointment-reminders`, seed defaults at `/api/appointment-reminders/seed-defaults`, sent log at `/api/sent-reminders`
+- **Frontend**: "Lembretes" tab in WhatsApp config modal with schedule management

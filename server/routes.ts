@@ -2726,6 +2726,100 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/api/appointment-reminders", async (req, res) => {
+    try {
+      const clinicId = (req as any).session?.clinicId;
+      const reminders = await storage.getAppointmentReminders(clinicId);
+      res.json(reminders);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar lembretes" });
+    }
+  });
+
+  app.post("/api/appointment-reminders", async (req, res) => {
+    try {
+      const clinicId = (req as any).session?.clinicId || null;
+      const { name, minutesBefore, templateId, isActive } = req.body;
+      if (!name || minutesBefore === undefined) {
+        return res.status(400).json({ error: "Nome e tempo são obrigatórios" });
+      }
+      const reminder = await storage.createAppointmentReminder({
+        clinicId,
+        name,
+        minutesBefore: Number(minutesBefore),
+        templateId: templateId || null,
+        isActive: isActive !== false,
+      });
+      res.json(reminder);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao criar lembrete" });
+    }
+  });
+
+  app.put("/api/appointment-reminders/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { name, minutesBefore, templateId, isActive } = req.body;
+      const updated = await storage.updateAppointmentReminder(id, {
+        ...(name !== undefined && { name }),
+        ...(minutesBefore !== undefined && { minutesBefore: Number(minutesBefore) }),
+        ...(templateId !== undefined && { templateId }),
+        ...(isActive !== undefined && { isActive }),
+      });
+      if (!updated) {
+        return res.status(404).json({ error: "Lembrete não encontrado" });
+      }
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao atualizar lembrete" });
+    }
+  });
+
+  app.delete("/api/appointment-reminders/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteAppointmentReminder(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Lembrete não encontrado" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao excluir lembrete" });
+    }
+  });
+
+  app.get("/api/sent-reminders", async (req, res) => {
+    try {
+      const appointmentId = req.query.appointmentId as string | undefined;
+      const reminders = await storage.getSentReminders(appointmentId);
+      res.json(reminders);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar lembretes enviados" });
+    }
+  });
+
+  app.post("/api/appointment-reminders/seed-defaults", async (req, res) => {
+    try {
+      const clinicId = (req as any).session?.clinicId || null;
+      const existing = await storage.getAppointmentReminders(clinicId);
+      if (existing.length > 0) {
+        return res.json({ message: "Lembretes padrão já existem", reminders: existing });
+      }
+      const defaults = [
+        { name: "48 horas antes", minutesBefore: 2880, clinicId, isActive: true, templateId: null },
+        { name: "24 horas antes", minutesBefore: 1440, clinicId, isActive: true, templateId: null },
+        { name: "2 horas antes", minutesBefore: 120, clinicId, isActive: true, templateId: null },
+      ];
+      const created = [];
+      for (const d of defaults) {
+        const r = await storage.createAppointmentReminder(d);
+        created.push(r);
+      }
+      res.json({ message: "Lembretes padrão criados", reminders: created });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao criar lembretes padrão" });
+    }
+  });
+
   // ========== PUBLIC ROUTES - WhatsApp Confirmation/Cancellation ==========
   // These routes are called when patients click buttons in WhatsApp templates
   // No authentication required - they return HTML pages for mobile viewing
@@ -2870,6 +2964,84 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/cancelar-consulta", async (req, res) => {
+    const appointmentId = req.query.id as string;
+    if (!appointmentId) {
+      return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
+    }
+
+    try {
+      const appointment = await storage.getAppointment(appointmentId);
+      if (!appointment) {
+        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
+      }
+
+      if (appointment.status === 'cancelled') {
+        return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
+      }
+
+      if (appointment.status === 'completed' || appointment.status === 'in-progress') {
+        return res.send(generateResponseHtml("info", "Consulta realizada", "Esta consulta já foi realizada e não pode ser cancelada."));
+      }
+
+      const [y, m, d] = appointment.date.split("-");
+      const formattedDate = `${d}/${m}/${y}`;
+
+      return res.send(generateCancelFormHtml(appointmentId, appointment.patientName, formattedDate, appointment.time, appointment.doctor, appointment.specialty || ""));
+    } catch (error) {
+      console.error("Error loading cancel consultation page:", error);
+      return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao carregar a página. Tente novamente ou entre em contato com a clínica."));
+    }
+  });
+
+  app.post("/api/cancel-appointment-reminder", async (req, res) => {
+    const { appointmentId, reason } = req.body;
+    if (!appointmentId) {
+      return res.status(400).json({ error: "ID do agendamento é obrigatório" });
+    }
+
+    try {
+      const appointment = await storage.getAppointment(appointmentId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      if (appointment.status === 'cancelled') {
+        return res.status(400).json({ error: "Consulta já cancelada" });
+      }
+
+      if (appointment.status === 'completed' || appointment.status === 'in-progress') {
+        return res.status(400).json({ error: "Consulta já realizada" });
+      }
+
+      const cancelNote = reason ? `Cancelado pelo paciente via WhatsApp: ${reason}` : "Cancelado pelo paciente via WhatsApp";
+      const existingNotes = appointment.notes ? `${appointment.notes}\n${cancelNote}` : cancelNote;
+
+      await storage.updateAppointment(appointmentId, {
+        status: 'cancelled',
+        notes: existingNotes,
+      });
+
+      const sentReminders = await storage.getSentReminders(appointmentId);
+      for (const sr of sentReminders) {
+        if (sr.status === 'sent') {
+          await storage.updateSentReminder(sr.id, {
+            status: 'cancelled',
+            cancelledAt: new Date(),
+            cancelReason: reason || null,
+          });
+        }
+      }
+
+      emitUpdate('appointments:updated');
+
+      return res.json({ success: true });
+    } catch (error) {
+      console.error("Error cancelling appointment via reminder:", error);
+      return res.status(500).json({ error: "Erro ao cancelar consulta" });
+    }
+  });
+
   return httpServer;
 }
 
@@ -2935,6 +3107,181 @@ function generateResponseHtml(type: "success" | "error" | "info" | "cancelled", 
     <div class="message">${message}</div>
     <div class="logo">Vissmed</div>
   </div>
+</body>
+</html>`;
+}
+
+function generateCancelFormHtml(appointmentId: string, patientName: string, date: string, time: string, doctor: string, specialty: string): string {
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vissmed - Cancelar Consulta</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #fef2f2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .icon { font-size: 40px; text-align: center; margin-bottom: 12px; }
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1f2937;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .info {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    .info-row strong { color: #1f2937; }
+    .label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 16px;
+    }
+    textarea:focus { outline: none; border-color: #4a9f91; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-cancel {
+      background: #dc2626;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn-cancel:hover { background: #b91c1c; }
+    .btn-cancel:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-back {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .btn-back:hover { background: #e5e7eb; }
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+    .success-msg .icon { font-size: 48px; margin-bottom: 12px; }
+    .success-msg .title { color: #16a34a; }
+    .success-msg .desc { font-size: 14px; color: #4b5563; line-height: 1.5; margin-top: 8px; }
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .logo {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #9ca3af;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="form-section">
+      <div class="icon">⚠️</div>
+      <div class="title">Cancelar Consulta</div>
+      <div class="info">
+        <div class="info-row"><span>Paciente</span><strong>${patientName}</strong></div>
+        <div class="info-row"><span>Médico</span><strong>${doctor}</strong></div>
+        ${specialty ? `<div class="info-row"><span>Especialidade</span><strong>${specialty}</strong></div>` : ''}
+        <div class="info-row"><span>Data</span><strong>${date}</strong></div>
+        <div class="info-row"><span>Horário</span><strong>${time}</strong></div>
+      </div>
+      <div class="label">Motivo do cancelamento (opcional)</div>
+      <textarea id="reason" placeholder="Informe o motivo do cancelamento..."></textarea>
+      <div id="error-msg" class="error-msg"></div>
+      <button class="btn btn-cancel" id="btn-cancel" onclick="cancelAppointment()">Confirmar Cancelamento</button>
+      <button class="btn btn-back" onclick="window.close()">Voltar</button>
+    </div>
+    <div id="success-section" class="success-msg">
+      <div class="icon">✅</div>
+      <div class="title">Consulta Cancelada</div>
+      <div class="desc">Sua consulta foi cancelada com sucesso.<br>Entre em contato com a clínica para reagendar.</div>
+    </div>
+    <div class="logo">Vissmed</div>
+  </div>
+  <script>
+    async function cancelAppointment() {
+      const btn = document.getElementById('btn-cancel');
+      const reason = document.getElementById('reason').value.trim();
+      const errorMsg = document.getElementById('error-msg');
+      btn.disabled = true;
+      btn.textContent = 'Cancelando...';
+      errorMsg.style.display = 'none';
+      try {
+        const res = await fetch('/api/cancel-appointment-reminder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appointmentId: '${appointmentId}', reason })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          document.getElementById('form-section').style.display = 'none';
+          document.getElementById('success-section').style.display = 'block';
+        } else {
+          errorMsg.textContent = data.error || 'Erro ao cancelar. Tente novamente.';
+          errorMsg.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Confirmar Cancelamento';
+        }
+      } catch (e) {
+        errorMsg.textContent = 'Erro de conexão. Tente novamente.';
+        errorMsg.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Cancelamento';
+      }
+    }
+  </script>
 </body>
 </html>`;
 }

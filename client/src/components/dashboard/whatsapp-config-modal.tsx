@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
@@ -59,6 +59,12 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   const [sendingTest, setSendingTest] = useState(false);
   const [messages, setMessages] = useState<WhatsappMessage[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
+  const [reminders, setReminders] = useState<Array<{ id: string; name: string; minutesBefore: number; isActive: boolean }>>([]);
+  const [loadingReminders, setLoadingReminders] = useState(false);
+  const [reminderTemplateId, setReminderTemplateId] = useState("");
+  const [addingReminder, setAddingReminder] = useState(false);
+  const [newReminderName, setNewReminderName] = useState("");
+  const [newReminderMinutes, setNewReminderMinutes] = useState(1440);
 
   useEffect(() => {
     if (open) {
@@ -66,6 +72,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       setSaveSuccess(false);
       loadConfig();
       loadMessages();
+      loadReminders();
     }
   }, [open]);
 
@@ -84,6 +91,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             isActive: data.isActive !== undefined ? data.isActive : true,
             autoSendOnAvailability: data.autoSendOnAvailability !== undefined ? data.autoSendOnAvailability : true,
           });
+          setReminderTemplateId(data.reminderTemplateId || "");
           if (loadedToken.startsWith("••••••")) {
             setAccessTokenChanged(false);
           }
@@ -115,6 +123,109 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
     }
   };
 
+  const loadReminders = async () => {
+    setLoadingReminders(true);
+    try {
+      const res = await fetch("/api/appointment-reminders", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setReminders(Array.isArray(data) ? data : []);
+      }
+    } catch {
+      toast.error("Erro ao carregar lembretes");
+    } finally {
+      setLoadingReminders(false);
+    }
+  };
+
+  const handleSeedDefaults = async () => {
+    try {
+      const res = await fetch("/api/appointment-reminders/seed-defaults", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (res.ok) {
+        toast.success("Lembretes padrão criados");
+        loadReminders();
+      }
+    } catch {
+      toast.error("Erro ao criar lembretes padrão");
+    }
+  };
+
+  const handleToggleReminder = async (id: string, isActive: boolean) => {
+    try {
+      const res = await fetch(`/api/appointment-reminders/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ isActive }),
+      });
+      if (res.ok) {
+        setReminders(prev => prev.map(r => r.id === id ? { ...r, isActive } : r));
+      }
+    } catch {
+      toast.error("Erro ao atualizar lembrete");
+    }
+  };
+
+  const handleDeleteReminder = async (id: string) => {
+    try {
+      const res = await fetch(`/api/appointment-reminders/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (res.ok) {
+        setReminders(prev => prev.filter(r => r.id !== id));
+        toast.success("Lembrete removido");
+      }
+    } catch {
+      toast.error("Erro ao remover lembrete");
+    }
+  };
+
+  const handleAddReminder = async () => {
+    if (!newReminderName.trim()) {
+      toast.error("Informe o nome do lembrete");
+      return;
+    }
+    setAddingReminder(true);
+    try {
+      const res = await fetch("/api/appointment-reminders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name: newReminderName, minutesBefore: newReminderMinutes }),
+      });
+      if (res.ok) {
+        setNewReminderName("");
+        setNewReminderMinutes(1440);
+        loadReminders();
+        toast.success("Lembrete adicionado");
+      }
+    } catch {
+      toast.error("Erro ao adicionar lembrete");
+    } finally {
+      setAddingReminder(false);
+    }
+  };
+
+  const formatMinutes = (minutes: number) => {
+    if (minutes >= 1440) {
+      const days = Math.floor(minutes / 1440);
+      const remainingHours = Math.floor((minutes % 1440) / 60);
+      if (remainingHours > 0) return `${days}d ${remainingHours}h`;
+      return `${days} dia${days > 1 ? 's' : ''}`;
+    }
+    if (minutes >= 60) {
+      const hours = Math.floor(minutes / 60);
+      const remainingMin = minutes % 60;
+      if (remainingMin > 0) return `${hours}h ${remainingMin}min`;
+      return `${hours} hora${hours > 1 ? 's' : ''}`;
+    }
+    return `${minutes} min`;
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setSaveSuccess(false);
@@ -125,6 +236,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         templateComponents: config.templateComponents,
         isActive: config.isActive,
         autoSendOnAvailability: config.autoSendOnAvailability,
+        reminderTemplateId: reminderTemplateId,
       };
       if (accessTokenChanged) {
         payload.accessToken = config.accessToken;
@@ -253,6 +365,10 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             </TabsTrigger>
             <TabsTrigger value="messages" data-testid="tab-messages" className="flex-1">
               Histórico
+            </TabsTrigger>
+            <TabsTrigger value="reminders" data-testid="tab-reminders" className="flex-1">
+              <Bell className="w-3.5 h-3.5 mr-1" />
+              Lembretes
             </TabsTrigger>
           </TabsList>
 
@@ -417,6 +533,118 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                 {loadingMessages && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
                 Atualizar
               </Button>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="reminders" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 mt-4">
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="reminderTemplateId">Template ID do Lembrete</Label>
+                <Input
+                  id="reminderTemplateId"
+                  data-testid="input-reminder-template-id"
+                  placeholder="ID do template de lembrete no WhatsApp"
+                  value={reminderTemplateId}
+                  onChange={(e) => setReminderTemplateId(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Template com botão de cancelamento para lembretes de consulta
+                </p>
+              </div>
+
+              <div className="border-t pt-3">
+                <div className="flex items-center justify-between mb-3">
+                  <Label className="text-sm font-semibold">Cronograma de Lembretes</Label>
+                  {reminders.length === 0 && (
+                    <Button
+                      data-testid="button-seed-defaults"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSeedDefaults}
+                      className="rounded-full"
+                    >
+                      <Plus className="w-3 h-3 mr-1" />
+                      Criar Padrão
+                    </Button>
+                  )}
+                </div>
+
+                {loadingReminders ? (
+                  <div className="flex items-center justify-center py-6">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#019da9]" />
+                  </div>
+                ) : reminders.length === 0 ? (
+                  <div className="text-center py-6 text-muted-foreground text-sm" data-testid="text-no-reminders">
+                    Nenhum lembrete configurado. Clique em "Criar Padrão" para adicionar os lembretes recomendados.
+                  </div>
+                ) : (
+                  <div className="space-y-2" data-testid="list-reminders">
+                    {reminders.map((r) => (
+                      <div
+                        key={r.id}
+                        data-testid={`reminder-item-${r.id}`}
+                        className="flex items-center justify-between border rounded-lg p-3"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Clock className="w-4 h-4 text-muted-foreground" />
+                          <div>
+                            <span className="text-sm font-medium">{r.name}</span>
+                            <span className="text-xs text-muted-foreground ml-2">({formatMinutes(r.minutesBefore)} antes)</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            data-testid={`switch-reminder-${r.id}`}
+                            checked={r.isActive}
+                            onCheckedChange={(checked) => handleToggleReminder(r.id, checked)}
+                          />
+                          <button
+                            data-testid={`button-delete-reminder-${r.id}`}
+                            onClick={() => handleDeleteReminder(r.id)}
+                            className="text-red-500 hover:text-red-700 p-1"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="border-t mt-4 pt-3">
+                  <Label className="text-sm mb-2 block">Adicionar Lembrete</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      data-testid="input-new-reminder-name"
+                      placeholder="Ex: 1 hora antes"
+                      value={newReminderName}
+                      onChange={(e) => setNewReminderName(e.target.value)}
+                      className="flex-1"
+                    />
+                    <Input
+                      data-testid="input-new-reminder-minutes"
+                      type="number"
+                      min={1}
+                      placeholder="Minutos"
+                      value={newReminderMinutes}
+                      onChange={(e) => setNewReminderMinutes(Number(e.target.value))}
+                      className="w-24"
+                    />
+                    <Button
+                      data-testid="button-add-reminder"
+                      variant="outline"
+                      onClick={handleAddReminder}
+                      disabled={addingReminder}
+                      className="rounded-full"
+                    >
+                      {addingReminder ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Informe o nome e quantos minutos antes da consulta o lembrete deve ser enviado
+                  </p>
+                </div>
+              </div>
             </div>
           </TabsContent>
         </Tabs>

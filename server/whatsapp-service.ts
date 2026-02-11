@@ -148,3 +148,96 @@ export async function processWaitlistNotification(
     return { success: false, error: error.message || "Erro ao processar notificação" };
   }
 }
+
+export async function processAppointmentReminder(
+  storage: IStorage,
+  appointment: { id: string; clinicId: string | null; patientName: string; patientPhone: string | null; date: string; time: string; doctor: string; specialty: string | null },
+  reminderId: string,
+  clinicId: string | undefined
+): Promise<{ success: boolean; sentReminderId?: string; error?: string }> {
+  try {
+    if (!appointment.patientPhone) {
+      return { success: false, error: "Paciente sem telefone cadastrado" };
+    }
+
+    const config = await storage.getWhatsappApiConfig(clinicId);
+    if (!config || !config.isActive) {
+      return { success: false, error: "WhatsApp config not active" };
+    }
+
+    if (!config.reminderTemplateId) {
+      return { success: false, error: "Template de lembrete não configurado" };
+    }
+
+    const existing = await storage.getSentReminderByAppointmentAndReminder(appointment.id, reminderId);
+    if (existing) {
+      return { success: false, error: "Lembrete já enviado" };
+    }
+
+    if (clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic || clinic.currentMessageCredits <= 0) {
+        return { success: false, error: "Créditos de mensagem esgotados" };
+      }
+    }
+
+    const [year, month, day] = appointment.date.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
+
+    const parameterValues = [
+      appointment.patientName,
+      formattedDate,
+      appointment.time,
+      appointment.doctor,
+      appointment.specialty || "",
+    ];
+
+    const templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }> = [
+      {
+        type: "BODY",
+        parameters: parameterValues.map(text => ({ type: "text", text })),
+      },
+      {
+        type: "BUTTON",
+        sub_type: "url",
+        index: 0,
+        parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+      },
+    ];
+
+    const result = await sendWhatsAppTemplate(
+      config.apiUrl,
+      config.accessToken,
+      config.reminderTemplateId,
+      appointment.patientPhone,
+      templateComponents
+    );
+
+    const sentReminder = await storage.createSentReminder({
+      clinicId: clinicId || null,
+      appointmentId: appointment.id,
+      reminderId,
+      patientName: appointment.patientName,
+      patientPhone: appointment.patientPhone,
+      appointmentDate: appointment.date,
+      appointmentTime: appointment.time,
+      doctor: appointment.doctor,
+      specialty: appointment.specialty || null,
+      status: result.success ? "sent" : "failed",
+    });
+
+    if (result.success && clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (clinic && clinic.currentMessageCredits > 0) {
+        await storage.updateClinic(clinicId, {
+          currentMessageCredits: clinic.currentMessageCredits - 1,
+        });
+      }
+    }
+
+    return { success: result.success, sentReminderId: sentReminder.id, error: result.error };
+  } catch (error: any) {
+    console.error("Error processing appointment reminder:", error);
+    return { success: false, error: error.message || "Erro ao enviar lembrete" };
+  }
+}
