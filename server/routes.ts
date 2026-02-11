@@ -3056,7 +3056,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         doctor: req.body.doctor,
         specialty: req.body.specialty || null,
         attendanceType: req.body.attendanceType || 'presencial',
-        paymentType: 'particular',
+        paymentType: req.body.paymentType || 'particular',
         paymentStatus: 'pending',
         telemedicineRoomId,
         source: 'online',

@@ -164,6 +164,7 @@ export default function PublicBookingPage() {
   const [patientAge, setPatientAge] = useState("");
   const [appointmentType, setAppointmentType] =
     useState<AppointmentType>("consultation");
+  const [paymentType, setPaymentType] = useState<'particular' | 'convenio'>('particular');
   const [notes, setNotes] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [bookingSuccess, setBookingSuccess] = useState(false);
@@ -383,6 +384,7 @@ export default function PublicBookingPage() {
       doctor: selectedDoctor!.name,
       specialty: selectedSpecialty,
       attendanceType,
+      paymentType,
       notes: notes.trim() || null,
     });
   }
@@ -397,6 +399,7 @@ export default function PublicBookingPage() {
     setPatientPhone("");
     setPatientAge("");
     setAppointmentType("consultation");
+    setPaymentType("particular");
     setNotes("");
     setFormErrors({});
     setBookingSuccess(false);
@@ -1043,6 +1046,24 @@ export default function PublicBookingPage() {
                         {formErrors.patientAge}
                       </p>
                     )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">
+                      Tipo de consulta
+                    </Label>
+                    <Select
+                      value={paymentType}
+                      onValueChange={(val) => setPaymentType(val as 'particular' | 'convenio')}
+                    >
+                      <SelectTrigger className="rounded-full" data-testid="select-payment-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="particular" data-testid="option-payment-particular">Particular</SelectItem>
+                        <SelectItem value="convenio" data-testid="option-payment-convenio">Plano / Convênio</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <div className="space-y-2">
