@@ -634,6 +634,15 @@ export async function registerRoutes(
       const clinicId = req.session.user?.clinicId;
       const validatedData = insertAppointmentSchema.parse({ ...req.body, clinicId });
       const appointment = await storage.createAppointment(validatedData);
+
+      if (appointment.doctor && appointment.date && appointment.time && appointment.status !== 'cancelled') {
+        const dismissed = await storage.dismissNotificationsForSlot(appointment.doctor, appointment.date, appointment.time, undefined, clinicId);
+        if (dismissed > 0) {
+          console.log(`[Waitlist] Auto-dismissed ${dismissed} notification(s) for slot ${appointment.doctor} ${appointment.date} ${appointment.time}`);
+          emitUpdate('notifications:updated');
+        }
+      }
+
       emitUpdate('appointments:created');
       res.status(201).json(appointment);
     } catch (error) {
@@ -2763,6 +2772,14 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       // Update notification status
       await storage.confirmNotification(notificationId);
+
+      // Dismiss other notifications for the same slot (scoped by clinic)
+      const dismissed = await storage.dismissNotificationsForSlot(
+        notification.doctorName, notification.availableDate, notification.availableTime, notificationId, notification.clinicId
+      );
+      if (dismissed > 0) {
+        console.log(`[Waitlist] Auto-dismissed ${dismissed} other notification(s) for slot ${notification.doctorName} ${notification.availableDate} ${notification.availableTime}`);
+      }
 
       // Update waiting list entry status
       if (notification.waitingListId) {

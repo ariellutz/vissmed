@@ -123,6 +123,7 @@ export interface IStorage {
   updateNotification(id: string, notification: Partial<WaitlistNotification>): Promise<WaitlistNotification | undefined>;
   dismissNotification(id: string): Promise<WaitlistNotification | undefined>;
   confirmNotification(id: string): Promise<WaitlistNotification | undefined>;
+  dismissNotificationsForSlot(doctorName: string, date: string, time: string, excludeNotificationId?: string, clinicId?: string): Promise<number>;
 
   // Availability methods
   getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
@@ -633,14 +634,55 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(waitlistNotifications.createdAt));
     
     const now = new Date();
-    const today = now.toISOString().split('T')[0];
+    const brazilNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+    const today = `${brazilNow.getFullYear()}-${String(brazilNow.getMonth() + 1).padStart(2, '0')}-${String(brazilNow.getDate()).padStart(2, '0')}`;
+    const currentTime = `${String(brazilNow.getHours()).padStart(2, '0')}:${String(brazilNow.getMinutes()).padStart(2, '0')}`;
     
-    return results
-      .filter(r => {
-        if (!r.waitlistStatus || r.waitlistStatus !== 'waiting') return false;
-        return r.notification.availableDate >= today;
-      })
-      .map(r => r.notification);
+    const validResults = results.filter(r => {
+      if (!r.waitlistStatus || r.waitlistStatus !== 'waiting') return false;
+      if (r.notification.availableDate < today) return false;
+      if (r.notification.availableDate === today && r.notification.availableTime <= currentTime) return false;
+      return true;
+    });
+
+    if (validResults.length === 0) return [];
+
+    const apptConditions = [
+      ne(appointments.status, 'cancelled'),
+      gte(appointments.date, today),
+    ];
+    if (clinicId) {
+      apptConditions.push(eq(appointments.clinicId, clinicId));
+    }
+    const existingAppts = await db.select({
+      doctor: appointments.doctor,
+      date: appointments.date,
+      time: appointments.time,
+    }).from(appointments).where(and(...apptConditions));
+    
+    const takenSlots = new Set(existingAppts.map(a => `${a.doctor}|${a.date}|${a.time}`));
+    
+    const toReturn: WaitlistNotification[] = [];
+    const toDismissIds: string[] = [];
+    
+    for (const r of validResults) {
+      const key = `${r.notification.doctorName}|${r.notification.availableDate}|${r.notification.availableTime}`;
+      if (takenSlots.has(key)) {
+        toDismissIds.push(r.notification.id);
+      } else {
+        toReturn.push(r.notification);
+      }
+    }
+    
+    if (toDismissIds.length > 0) {
+      await db
+        .update(waitlistNotifications)
+        .set({ status: 'dismissed', resolvedAt: new Date() })
+        .where(inArray(waitlistNotifications.id, toDismissIds));
+      console.log(`[Waitlist] Auto-dismissed ${toDismissIds.length} notification(s) for slots already filled`);
+    }
+    
+    return toReturn;
   }
 
   async getNotification(id: string): Promise<WaitlistNotification | undefined> {
@@ -693,6 +735,27 @@ export class DatabaseStorage implements IStorage {
       .where(eq(waitlistNotifications.id, id))
       .returning();
     return result[0];
+  }
+
+  async dismissNotificationsForSlot(doctorName: string, date: string, time: string, excludeNotificationId?: string, clinicId?: string): Promise<number> {
+    const conditions = [
+      eq(waitlistNotifications.doctorName, doctorName),
+      eq(waitlistNotifications.availableDate, date),
+      eq(waitlistNotifications.availableTime, time),
+      inArray(waitlistNotifications.status, ['pending', 'contacted']),
+    ];
+    if (excludeNotificationId) {
+      conditions.push(sql`${waitlistNotifications.id} != ${excludeNotificationId}`);
+    }
+    if (clinicId) {
+      conditions.push(eq(waitlistNotifications.clinicId, clinicId));
+    }
+    const result = await db
+      .update(waitlistNotifications)
+      .set({ status: 'dismissed', resolvedAt: new Date() })
+      .where(and(...conditions))
+      .returning();
+    return result.length;
   }
 
   // Availability methods
