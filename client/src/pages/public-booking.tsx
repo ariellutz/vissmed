@@ -155,6 +155,19 @@ export default function PublicBookingPage() {
   const [notes, setNotes] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [clientSearchQuery, setClientSearchQuery] = useState("");
+  const [showClientSuggestions, setShowClientSuggestions] = useState(false);
+
+  const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
+    queryKey: ["public-clients", clinicId, clientSearchQuery],
+    queryFn: async () => {
+      if (clientSearchQuery.length < 2) return [];
+      const res = await fetch(`/api/public/clients/${clinicId}?search=${encodeURIComponent(clientSearchQuery)}`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: clientSearchQuery.length >= 2 && !!clinicId,
+  });
 
   const { data: clinic, isLoading: clinicLoading, error: clinicError } = useQuery<ClinicInfo>({
     queryKey: ["public-clinic", clinicId],
@@ -764,16 +777,73 @@ export default function PublicBookingPage() {
                     <Label className="text-sm text-gray-600">
                       Nome completo *
                     </Label>
-                    <Input
-                      value={patientName}
-                      onChange={(e) => setPatientName(e.target.value)}
-                      placeholder="Seu nome completo"
-                      className={cn(
-                        "rounded-full",
-                        formErrors.patientName && "border-red-400"
+                    <div className="relative">
+                      <Input
+                        value={patientName}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setPatientName(value);
+                          setClientSearchQuery(value);
+                          setShowClientSuggestions(true);
+                        }}
+                        onFocus={() => {
+                          if (clientSearchQuery.length >= 2) {
+                            setShowClientSuggestions(true);
+                          }
+                        }}
+                        onBlur={() => {
+                          setTimeout(() => setShowClientSuggestions(false), 300);
+                        }}
+                        placeholder="Digite o nome ou telefone do paciente"
+                        className={cn(
+                          "rounded-full",
+                          formErrors.patientName && "border-red-400"
+                        )}
+                        data-testid="input-patient-name"
+                      />
+                      {showClientSuggestions && clientSuggestions.length > 0 && (
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
+                          {clientSuggestions.map((client) => (
+                            <button
+                              key={client.id}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                const clientAge = client.birthDate
+                                  ? Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
+                                  : undefined;
+                                setPatientName(client.fullName);
+                                setPatientPhone(client.phone ? formatPhone(client.phone) : "");
+                                setPatientAge(clientAge?.toString() || "");
+                                setClientSearchQuery(client.fullName);
+                                setShowClientSuggestions(false);
+                              }}
+                              className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                              data-testid={`client-suggestion-${client.id}`}
+                            >
+                              <Avatar className="h-8 w-8">
+                                <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
+                                  {client.fullName.charAt(0).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
+                                <p className="text-sm text-slate-500">
+                                  {client.phone && <span>{client.phone}</span>}
+                                  {client.birthDate && (() => {
+                                    const age = Math.floor((new Date().getTime() - new Date(client.birthDate!).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+                                    return <span> - {age} anos</span>;
+                                  })()}
+                                </p>
+                              </div>
+                              <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
+                                Já é Cliente
+                              </Badge>
+                            </button>
+                          ))}
+                        </div>
                       )}
-                      data-testid="input-patient-name"
-                    />
+                    </div>
                     {formErrors.patientName && (
                       <p className="text-xs text-red-500" data-testid="error-patient-name">
                         {formErrors.patientName}

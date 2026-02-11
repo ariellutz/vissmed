@@ -2866,6 +2866,31 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/api/public/clients/:clinicId", async (req, res) => {
+    try {
+      const { clinicId } = req.params;
+      const { search } = req.query;
+      if (!search || typeof search !== 'string' || search.length < 2) {
+        return res.json([]);
+      }
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic || clinic.status !== 'active') {
+        return res.json([]);
+      }
+      const results = await storage.searchClients(clinicId, search);
+      const publicResults = results.map(c => ({
+        id: c.id,
+        fullName: c.fullName,
+        phone: c.phone || null,
+        birthDate: c.birthDate || null,
+      }));
+      res.json(publicResults);
+    } catch (error) {
+      console.error("Error searching public clients:", error);
+      res.json([]);
+    }
+  });
+
   app.get("/api/public/availability", async (req, res) => {
     try {
       const { doctorId, date, duration } = req.query;
