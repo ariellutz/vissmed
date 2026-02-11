@@ -618,7 +618,11 @@ export async function registerRoutes(
       const mimeType = req.file.mimetype;
       const dataUrl = `data:${mimeType};base64,${base64}`;
 
-      const clinicId = req.session.user.clinicId;
+      let clinicId = (req.session.user as any).clinicId;
+      if (!clinicId) {
+        const user = await storage.getUser(req.session.user.id);
+        clinicId = user?.clinicId;
+      }
       if (!clinicId) {
         return res.status(400).json({ error: "Clínica não encontrada" });
       }
