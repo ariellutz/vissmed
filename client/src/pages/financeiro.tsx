@@ -478,10 +478,10 @@ export default function FinanceiroPage() {
         let feeRate = "0%";
         let feeAmount = 0;
         if (paymentFees) {
-          if (payment.method === "credit_card") {
+          if (payment.method === "credito" || payment.method === "credit_card") {
             feeRate = `${paymentFees.creditFeePercentage}%`;
             feeAmount = payment.revenue * (parseFloat(String(paymentFees.creditFeePercentage)) / 100);
-          } else if (payment.method === "debit_card") {
+          } else if (payment.method === "debito" || payment.method === "debit_card") {
             feeRate = `${paymentFees.debitFeePercentage}%`;
             feeAmount = payment.revenue * (parseFloat(String(paymentFees.debitFeePercentage)) / 100);
           } else if (payment.method === "pix") {

@@ -1292,7 +1292,7 @@ function NewAppointmentDialog({
         ...data,
         clientId,
         patientAge: data.patientAge ? parseInt(data.patientAge) : null,
-        paymentAmount: data.paymentAmount ? parseCurrencyToNumber(data.paymentAmount) : null,
+        paymentAmount: data.paymentAmount || null,
         telemedicineRoomId,
       };
       

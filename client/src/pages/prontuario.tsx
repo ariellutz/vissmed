@@ -7297,9 +7297,9 @@ export default function ProntuarioPage() {
                   const value = getAppointmentValue(apt);
                   if (!revenuePaymentFees) return 0;
                   const paymentMethod = apt.paymentMethod;
-                  if (paymentMethod === 'credit_card') {
+                  if (paymentMethod === 'credito' || paymentMethod === 'credit_card') {
                     return value * (parseFloat(revenuePaymentFees.creditFeePercentage) / 100);
-                  } else if (paymentMethod === 'debit_card') {
+                  } else if (paymentMethod === 'debito' || paymentMethod === 'debit_card') {
                     return value * (parseFloat(revenuePaymentFees.debitFeePercentage) / 100);
                   } else if (paymentMethod === 'pix') {
                     return value * (parseFloat(revenuePaymentFees.pixFeePercentage) / 100);
@@ -7410,7 +7410,7 @@ export default function ProntuarioPage() {
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
-                            const paymentMethodLabel = apt.paymentMethod === 'credit_card' ? 'Crédito' : apt.paymentMethod === 'debit_card' ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'cash' ? 'Dinheiro' : '';
+                            const paymentMethodLabel = (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
                             return (
                               <div key={apt.id} className="p-2 border-b border-slate-100 last:border-b-0">
                                 <div className="flex items-center justify-between">
