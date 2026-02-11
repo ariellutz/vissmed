@@ -106,7 +106,7 @@ function Router() {
         <ProtectedRoute component={DashboardStatsPage} />
       </Route>
 
-      <Route path="/agendar/:clinicId">
+      <Route path="/agendar/:clinicSlug">
         <PublicBookingPage />
       </Route>
 

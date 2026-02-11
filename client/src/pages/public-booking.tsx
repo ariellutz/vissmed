@@ -147,8 +147,8 @@ function findFirstWorkDay(workDays?: string[] | null): Date {
 }
 
 export default function PublicBookingPage() {
-  const params = useParams<{ clinicId: string }>();
-  const clinicId = params.clinicId;
+  const params = useParams<{ clinicSlug: string }>();
+  const clinicSlug = params.clinicSlug;
 
   const [step, setStep] = useState(1);
   const [attendanceType, setAttendanceType] =
@@ -181,6 +181,18 @@ export default function PublicBookingPage() {
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [realPhone, setRealPhone] = useState("");
 
+  const { data: clinic, isLoading: clinicLoading, error: clinicError } = useQuery<ClinicInfo>({
+    queryKey: ["public-clinic-slug", clinicSlug],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/clinic-by-slug/${clinicSlug}`);
+      if (!res.ok) throw new Error("Clínica não encontrada");
+      return res.json();
+    },
+    enabled: !!clinicSlug,
+  });
+
+  const clinicId = clinic?.id;
+
   const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
     queryKey: ["public-clients", clinicId, clientSearchQuery],
     queryFn: async () => {
@@ -201,16 +213,6 @@ export default function PublicBookingPage() {
       return res.json();
     },
     enabled: waitlistNameQuery.length >= 2 && !!clinicId,
-  });
-
-  const { data: clinic, isLoading: clinicLoading, error: clinicError } = useQuery<ClinicInfo>({
-    queryKey: ["public-clinic", clinicId],
-    queryFn: async () => {
-      const res = await fetch(`/api/public/clinic/${clinicId}`);
-      if (!res.ok) throw new Error("Clínica não encontrada");
-      return res.json();
-    },
-    enabled: !!clinicId,
   });
 
   const { data: teamMembers = [], isLoading: teamLoading } = useQuery<TeamMember[]>({

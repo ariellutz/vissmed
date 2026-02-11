@@ -11,6 +11,10 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
+function generateSlug(name: string): string {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -508,6 +512,7 @@ export async function registerRoutes(
         const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string } = {};
         if (clinicName !== undefined && clinicName.trim()) {
           clinicUpdate.name = clinicName.trim();
+          (clinicUpdate as any).slug = generateSlug(clinicName.trim());
         }
         if (cep !== undefined) {
           clinicUpdate.cep = cep.trim();
@@ -2341,10 +2346,12 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "Este nome de usuário já está em uso" });
       }
 
-      // Validate clinic data
       const validatedClinicData = insertClinicSchema.parse(clinicData);
 
-      // Create clinic first
+      if (validatedClinicData.name && !validatedClinicData.slug) {
+        validatedClinicData.slug = generateSlug(validatedClinicData.name);
+      }
+
       const clinic = await storage.createClinic(validatedClinicData);
 
       // Hash admin password and create admin user
@@ -2382,6 +2389,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const partialSchema = insertClinicSchema.partial();
       const validatedData = partialSchema.parse(req.body);
       
+      if (validatedData.name) {
+        validatedData.slug = generateSlug(validatedData.name);
+      }
+
       const clinic = await storage.updateClinic(req.params.id, validatedData);
       if (!clinic) {
         return res.status(404).json({ error: "Clínica não encontrada" });
@@ -2833,6 +2844,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       res.json({
         id: clinic.id,
         name: clinic.name,
+        slug: clinic.slug,
         phone: clinic.phone,
         address: clinic.address,
         addressNumber: clinic.addressNumber,
@@ -2841,6 +2853,28 @@ Responda APENAS com o JSON, sem texto adicional.`;
       });
     } catch (error) {
       console.error("Error fetching public clinic:", error);
+      res.status(500).json({ error: "Erro ao buscar dados da clínica" });
+    }
+  });
+
+  app.get("/api/public/clinic-by-slug/:slug", async (req, res) => {
+    try {
+      const clinic = await storage.getClinicBySlug(req.params.slug);
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      res.json({
+        id: clinic.id,
+        name: clinic.name,
+        slug: clinic.slug,
+        phone: clinic.phone,
+        address: clinic.address,
+        addressNumber: clinic.addressNumber,
+        city: clinic.city,
+        state: clinic.state,
+      });
+    } catch (error) {
+      console.error("Error fetching public clinic by slug:", error);
       res.status(500).json({ error: "Erro ao buscar dados da clínica" });
     }
   });

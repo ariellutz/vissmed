@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import bgDashboard from "@/assets/bg-dashboard-optimized.jpg";
 import { WhatsappConfigModal } from "./whatsapp-config-modal";
@@ -86,7 +87,19 @@ function CardDashboard() {
   const [copied, setCopied] = useState(false);
 
   const clinicId = user?.clinicId;
-  const publicUrl = clinicId ? `${window.location.origin}/agendar/${clinicId}` : '';
+
+  const { data: clinicData } = useQuery<{ slug?: string }>({
+    queryKey: ["clinic-settings-slug", clinicId],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/clinic/${clinicId}`);
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: !!clinicId,
+  });
+
+  const clinicSlug = clinicData?.slug;
+  const publicUrl = clinicSlug ? `${window.location.origin}/agendar/${clinicSlug}` : (clinicId ? `${window.location.origin}/agendar/${clinicId}` : '');
 
   const userRole = user?.role || "user";
   const allowedMenus = rolePermissions[userRole] || [];
