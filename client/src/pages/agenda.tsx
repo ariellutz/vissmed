@@ -559,9 +559,8 @@ function AppointmentCard({
                       step="0.01"
                       min="0"
                       value={tempPaymentAmount}
-                      onChange={(e) => setTempPaymentAmount(e.target.value)}
-                      placeholder="0,00"
-                      className="rounded-full"
+                      readOnly
+                      className="rounded-full bg-slate-50"
                     />
                   </div>
                   {tempPaymentMethod === 'dinheiro' && (
@@ -2684,9 +2683,8 @@ function NewAppointmentDialog({
                         step="0.01"
                         min="0"
                         value={formData.paymentAmount || ''}
-                        onChange={(e) => setFormData({ ...formData, paymentAmount: e.target.value })}
-                        placeholder="0,00"
-                        className="rounded-full"
+                        readOnly
+                        className="rounded-full bg-slate-50"
                       />
                     </div>
                     {tempPaymentMethod === 'dinheiro' && (
@@ -5311,9 +5309,8 @@ _Clínica Vissmed_`;
                   step="0.01"
                   min="0"
                   value={weekTempPaymentAmount}
-                  onChange={(e) => setWeekTempPaymentAmount(e.target.value)}
-                  placeholder="0,00"
-                  className="rounded-full"
+                  readOnly
+                  className="rounded-full bg-slate-50"
                 />
               </div>
               {weekTempPaymentMethod === 'dinheiro' && (
