@@ -10,6 +10,7 @@ type User = {
   name: string;
   teamMemberId?: string;
   avatar?: string;
+  clinicId?: string;
   clinicName?: string;
 };
 

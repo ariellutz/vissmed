@@ -59,6 +59,7 @@ import FinanceiroPage from "@/pages/financeiro";
 import DashboardStatsPage from "@/pages/dashboard";
 import MasterDashboard from "@/pages/master-dashboard";
 import VideochamadaPage from "@/pages/videochamada";
+import PublicBookingPage from "@/pages/public-booking";
 
 function Router() {
   const { user } = useAuth();
@@ -103,6 +104,10 @@ function Router() {
 
       <Route path="/dashboard/estatisticas">
         <ProtectedRoute component={DashboardStatsPage} />
+      </Route>
+
+      <Route path="/agendar/:clinicId">
+        <PublicBookingPage />
       </Route>
 
       <Route path="/videochamada/:roomId">

@@ -1,0 +1,902 @@
+import React, { useState, useEffect, useMemo } from "react";
+import { useParams } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { format, addDays, subDays, isToday, getDay } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  Loader2,
+  Calendar,
+  Clock,
+  User,
+  Stethoscope,
+  MapPin,
+  Video,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+
+interface TeamMember {
+  id: string;
+  name: string;
+  specialties: string[] | null;
+  specialtyDurations: string | null;
+  avatar: string | null;
+  consultationPrice: string | null;
+  attendsInPerson: boolean;
+  attendsTelemedicine: boolean;
+  workDays?: string[] | null;
+}
+
+interface ClinicInfo {
+  id: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  addressNumber: string | null;
+  city: string | null;
+  state: string | null;
+}
+
+type AttendanceType = "presencial" | "telemedicina";
+type AppointmentType = "consultation" | "exam" | "follow-up" | "emergency";
+
+const APPOINTMENT_TYPE_LABELS: Record<AppointmentType, string> = {
+  consultation: "Consulta",
+  exam: "Exame",
+  "follow-up": "Retorno",
+  emergency: "Emergência",
+};
+
+const DAY_MAP: Record<string, number> = {
+  domingo: 0,
+  segunda: 1,
+  terca: 2,
+  quarta: 3,
+  quinta: 4,
+  sexta: 5,
+  sabado: 6,
+  sun: 0,
+  mon: 1,
+  tue: 2,
+  wed: 3,
+  thu: 4,
+  fri: 5,
+  sat: 6,
+};
+
+function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+function getSpecialtyDuration(
+  member: TeamMember,
+  specialty: string
+): number {
+  if (!member.specialtyDurations) return 30;
+  try {
+    const durations = JSON.parse(member.specialtyDurations);
+    if (durations[specialty]) return parseInt(durations[specialty]) || 30;
+  } catch {}
+  return 30;
+}
+
+function isValidWorkDay(date: Date, workDays?: string[] | null): boolean {
+  if (!workDays || workDays.length === 0) return getDay(date) >= 1 && getDay(date) <= 5;
+  const dayIndex = getDay(date);
+  return workDays.some((wd) => DAY_MAP[wd.toLowerCase()] === dayIndex);
+}
+
+function findNextWorkDay(
+  startDate: Date,
+  direction: number,
+  workDays?: string[] | null
+): Date {
+  let current = direction > 0 ? addDays(startDate, 1) : subDays(startDate, 1);
+  for (let i = 0; i < 365; i++) {
+    if (isValidWorkDay(current, workDays)) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (current >= today) return current;
+    }
+    current = direction > 0 ? addDays(current, 1) : subDays(current, 1);
+  }
+  return startDate;
+}
+
+function findFirstWorkDay(workDays?: string[] | null): Date {
+  let current = new Date();
+  current.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 365; i++) {
+    if (isValidWorkDay(current, workDays)) return current;
+    current = addDays(current, 1);
+  }
+  return new Date();
+}
+
+export default function PublicBookingPage() {
+  const params = useParams<{ clinicId: string }>();
+  const clinicId = params.clinicId;
+
+  const [step, setStep] = useState(1);
+  const [attendanceType, setAttendanceType] =
+    useState<AttendanceType>("presencial");
+  const [selectedSpecialty, setSelectedSpecialty] = useState("");
+  const [selectedDoctor, setSelectedDoctor] = useState<TeamMember | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedTime, setSelectedTime] = useState("");
+  const [duration, setDuration] = useState(30);
+
+  const [patientName, setPatientName] = useState("");
+  const [patientPhone, setPatientPhone] = useState("");
+  const [patientAge, setPatientAge] = useState("");
+  const [appointmentType, setAppointmentType] =
+    useState<AppointmentType>("consultation");
+  const [notes, setNotes] = useState("");
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [bookingSuccess, setBookingSuccess] = useState(false);
+
+  const { data: clinic, isLoading: clinicLoading, error: clinicError } = useQuery<ClinicInfo>({
+    queryKey: ["public-clinic", clinicId],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/clinic/${clinicId}`);
+      if (!res.ok) throw new Error("Clínica não encontrada");
+      return res.json();
+    },
+    enabled: !!clinicId,
+  });
+
+  const { data: teamMembers = [], isLoading: teamLoading } = useQuery<TeamMember[]>({
+    queryKey: ["public-team", clinicId],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/team/${clinicId}`);
+      if (!res.ok) throw new Error("Erro ao buscar equipe");
+      return res.json();
+    },
+    enabled: !!clinicId,
+  });
+
+  const filteredMembers = useMemo(() => {
+    return teamMembers.filter((m) =>
+      attendanceType === "presencial"
+        ? m.attendsInPerson
+        : m.attendsTelemedicine
+    );
+  }, [teamMembers, attendanceType]);
+
+  const specialties = useMemo(() => {
+    const specSet = new Set<string>();
+    filteredMembers.forEach((m) => {
+      if (m.specialties) {
+        m.specialties.forEach((s) => specSet.add(s));
+      }
+    });
+    return Array.from(specSet).sort();
+  }, [filteredMembers]);
+
+  const doctorsForSpecialty = useMemo(() => {
+    if (!selectedSpecialty) return [];
+    return filteredMembers.filter(
+      (m) => m.specialties && m.specialties.includes(selectedSpecialty)
+    );
+  }, [filteredMembers, selectedSpecialty]);
+
+  useEffect(() => {
+    if (doctorsForSpecialty.length === 1) {
+      setSelectedDoctor(doctorsForSpecialty[0]);
+      setDuration(
+        getSpecialtyDuration(doctorsForSpecialty[0], selectedSpecialty)
+      );
+    } else {
+      setSelectedDoctor(null);
+    }
+  }, [doctorsForSpecialty, selectedSpecialty]);
+
+  useEffect(() => {
+    setSelectedSpecialty("");
+    setSelectedDoctor(null);
+    setSelectedTime("");
+  }, [attendanceType]);
+
+  useEffect(() => {
+    if (selectedDoctor) {
+      const firstDay = findFirstWorkDay(selectedDoctor.workDays);
+      setSelectedDate(firstDay);
+      setSelectedTime("");
+    }
+  }, [selectedDoctor]);
+
+  const dateStr = format(selectedDate, "yyyy-MM-dd");
+
+  const {
+    data: availability = [],
+    isLoading: availabilityLoading,
+  } = useQuery<string[]>({
+    queryKey: ["public-availability", selectedDoctor?.id, dateStr, duration],
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/public/availability?doctorId=${selectedDoctor!.id}&date=${dateStr}&duration=${duration}`
+      );
+      if (!res.ok) throw new Error("Erro ao buscar horários");
+      return res.json();
+    },
+    enabled: !!selectedDoctor && step === 2,
+  });
+
+  const filteredSlots = useMemo(() => {
+    if (!isToday(selectedDate)) return availability;
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    return availability.filter((slot) => {
+      const [h, m] = slot.split(":").map(Number);
+      return h * 60 + m > currentMinutes;
+    });
+  }, [availability, selectedDate]);
+
+  const createAppointment = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => {
+      const res = await fetch("/api/public/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Erro ao agendar");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      setBookingSuccess(true);
+    },
+  });
+
+  function handleNextFromStep1() {
+    if (!selectedSpecialty || !selectedDoctor) return;
+    setStep(2);
+  }
+
+  function handleNextFromStep2() {
+    if (!selectedTime) return;
+    setStep(3);
+  }
+
+  function validateAndSubmit() {
+    const errors: Record<string, string> = {};
+    if (!patientName.trim()) errors.patientName = "Nome é obrigatório";
+    const phoneDigits = patientPhone.replace(/\D/g, "");
+    if (phoneDigits.length > 0 && phoneDigits.length < 10)
+      errors.patientPhone = "Telefone inválido";
+    if (patientAge && (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150))
+      errors.patientAge = "Idade inválida";
+
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    createAppointment.mutate({
+      clinicId,
+      patientName: patientName.trim(),
+      patientPhone: phoneDigits || null,
+      patientAge: patientAge ? Number(patientAge) : null,
+      date: dateStr,
+      time: selectedTime,
+      duration,
+      type: appointmentType,
+      doctor: selectedDoctor!.name,
+      specialty: selectedSpecialty,
+      attendanceType,
+      notes: notes.trim() || null,
+    });
+  }
+
+  function resetForm() {
+    setStep(1);
+    setAttendanceType("presencial");
+    setSelectedSpecialty("");
+    setSelectedDoctor(null);
+    setSelectedTime("");
+    setPatientName("");
+    setPatientPhone("");
+    setPatientAge("");
+    setAppointmentType("consultation");
+    setNotes("");
+    setFormErrors({});
+    setBookingSuccess(false);
+  }
+
+  if (clinicLoading || teamLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50" data-testid="loading-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-[#4a9f91]" />
+      </div>
+    );
+  }
+
+  if (clinicError || !clinic) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50" data-testid="error-screen">
+        <div className="text-center space-y-4">
+          <AlertCircle className="h-16 w-16 text-red-400 mx-auto" />
+          <h2 className="text-xl font-semibold text-gray-700">
+            Clínica não encontrada
+          </h2>
+          <p className="text-gray-500">
+            Verifique o link e tente novamente.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (bookingSuccess) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col" data-testid="success-screen">
+        <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
+          <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
+            {clinic.name}
+          </h1>
+          <p className="text-white/80 text-sm mt-1">Agendamento Online</p>
+        </div>
+        <div className="flex-1 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="bg-white rounded-2xl shadow-lg p-8 max-w-lg w-full text-center space-y-6"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            >
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                <CheckCircle2 className="h-10 w-10 text-green-500" />
+              </div>
+            </motion.div>
+            <h2 className="text-2xl font-bold text-gray-800" data-testid="text-success-title">
+              Agendamento Confirmado!
+            </h2>
+            <div className="space-y-3 text-left bg-gray-50 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <Stethoscope className="h-4 w-4 text-[#4a9f91]" />
+                <span className="text-sm text-gray-600">
+                  {selectedDoctor?.name} — {selectedSpecialty}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Calendar className="h-4 w-4 text-[#4a9f91]" />
+                <span className="text-sm text-gray-600">
+                  {format(selectedDate, "dd/MM/yyyy (EEEE)", { locale: ptBR })}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Clock className="h-4 w-4 text-[#4a9f91]" />
+                <span className="text-sm text-gray-600">{selectedTime}</span>
+              </div>
+              {attendanceType === "telemedicina" && (
+                <div className="flex items-center gap-3">
+                  <Video className="h-4 w-4 text-[#4a9f91]" />
+                  <span className="text-sm text-gray-600">Telemedicina</span>
+                </div>
+              )}
+            </div>
+            <Button
+              onClick={resetForm}
+              className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white px-8"
+              data-testid="button-new-booking"
+            >
+              Novo Agendamento
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
+        <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
+          {clinic.name}
+        </h1>
+        <p className="text-white/80 text-sm mt-1">Agendamento Online</p>
+      </div>
+
+      <div className="flex justify-center gap-2 py-4 px-4">
+        {[1, 2, 3].map((s) => (
+          <div
+            key={s}
+            className={cn(
+              "h-2 rounded-full transition-all",
+              s === step ? "w-12 bg-[#4a9f91]" : s < step ? "w-8 bg-[#4a9f91]/50" : "w-8 bg-gray-200"
+            )}
+            data-testid={`step-indicator-${s}`}
+          />
+        ))}
+      </div>
+
+      <div className="flex-1 flex justify-center px-4 pb-8">
+        <div className="w-full max-w-lg">
+          <AnimatePresence mode="wait">
+            {step === 1 && (
+              <motion.div
+                key="step1"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                className="bg-white rounded-2xl shadow-sm border p-6 space-y-6"
+              >
+                <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                  <Stethoscope className="h-5 w-5 text-[#4a9f91]" />
+                  Especialidade e Médico
+                </h2>
+
+                <div className="space-y-2">
+                  <Label className="text-sm text-gray-600">
+                    Tipo de Atendimento
+                  </Label>
+                  <div className="flex gap-2">
+                    <Button
+                      variant={
+                        attendanceType === "presencial" ? "default" : "outline"
+                      }
+                      className={cn(
+                        "rounded-full flex-1 gap-2",
+                        attendanceType === "presencial" &&
+                          "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
+                      )}
+                      onClick={() => setAttendanceType("presencial")}
+                      data-testid="button-presencial"
+                    >
+                      <MapPin className="h-4 w-4" />
+                      Presencial
+                    </Button>
+                    <Button
+                      variant={
+                        attendanceType === "telemedicina" ? "default" : "outline"
+                      }
+                      className={cn(
+                        "rounded-full flex-1 gap-2",
+                        attendanceType === "telemedicina" &&
+                          "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
+                      )}
+                      onClick={() => setAttendanceType("telemedicina")}
+                      data-testid="button-telemedicina"
+                    >
+                      <Video className="h-4 w-4" />
+                      Telemedicina
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm text-gray-600">Especialidade</Label>
+                  <Select
+                    value={selectedSpecialty}
+                    onValueChange={(val) => {
+                      setSelectedSpecialty(val);
+                      setSelectedDoctor(null);
+                      setSelectedTime("");
+                    }}
+                  >
+                    <SelectTrigger className="rounded-full" data-testid="select-specialty">
+                      <SelectValue placeholder="Selecione a especialidade" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {specialties.map((s) => (
+                        <SelectItem key={s} value={s} data-testid={`option-specialty-${s}`}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {selectedSpecialty && doctorsForSpecialty.length > 1 && (
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">
+                      Escolha o profissional
+                    </Label>
+                    <div className="space-y-2">
+                      {doctorsForSpecialty.map((doc) => (
+                        <button
+                          key={doc.id}
+                          onClick={() => {
+                            setSelectedDoctor(doc);
+                            setDuration(
+                              getSpecialtyDuration(doc, selectedSpecialty)
+                            );
+                            setSelectedTime("");
+                          }}
+                          className={cn(
+                            "w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                            selectedDoctor?.id === doc.id
+                              ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                              : "border-gray-200 hover:border-gray-300"
+                          )}
+                          data-testid={`button-doctor-${doc.id}`}
+                        >
+                          <Avatar className="h-10 w-10">
+                            {doc.avatar ? (
+                              <AvatarImage src={doc.avatar} alt={doc.name} />
+                            ) : null}
+                            <AvatarFallback className="bg-[#4a9f91]/10 text-[#4a9f91] font-bold">
+                              {doc.name.charAt(0)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-800 truncate">
+                              {doc.name}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {getSpecialtyDuration(doc, selectedSpecialty)} min
+                            </p>
+                          </div>
+                          {selectedDoctor?.id === doc.id && (
+                            <Check className="h-5 w-5 text-[#4a9f91]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {selectedSpecialty && doctorsForSpecialty.length === 1 && selectedDoctor && (
+                  <div className="flex items-center gap-3 p-3 rounded-xl border-2 border-[#4a9f91] bg-[#4a9f91]/5">
+                    <Avatar className="h-10 w-10">
+                      {selectedDoctor.avatar ? (
+                        <AvatarImage
+                          src={selectedDoctor.avatar}
+                          alt={selectedDoctor.name}
+                        />
+                      ) : null}
+                      <AvatarFallback className="bg-[#4a9f91]/10 text-[#4a9f91] font-bold">
+                        {selectedDoctor.name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-800 truncate">
+                        {selectedDoctor.name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {duration} min
+                      </p>
+                    </div>
+                    <Badge className="bg-[#4a9f91]/10 text-[#4a9f91] border-0">
+                      Selecionado
+                    </Badge>
+                  </div>
+                )}
+
+                <Button
+                  onClick={handleNextFromStep1}
+                  disabled={!selectedSpecialty || !selectedDoctor}
+                  className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                  data-testid="button-next-step1"
+                >
+                  Próximo
+                  <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
+              </motion.div>
+            )}
+
+            {step === 2 && (
+              <motion.div
+                key="step2"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                className="bg-white rounded-2xl shadow-sm border p-6 space-y-6"
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                    <Calendar className="h-5 w-5 text-[#4a9f91]" />
+                    Data e Horário
+                  </h2>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full text-xs border-[#4a9f91] text-[#4a9f91]"
+                    onClick={() => {
+                      const next = findNextWorkDay(
+                        new Date(),
+                        1,
+                        selectedDoctor?.workDays
+                      );
+                      setSelectedDate(next);
+                      setSelectedTime("");
+                    }}
+                    data-testid="button-next-available"
+                  >
+                    Próximo Disponível
+                  </Button>
+                </div>
+
+                <div className="flex items-center justify-between bg-gray-50 rounded-xl p-3">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full h-8 w-8"
+                    onClick={() => {
+                      const prev = findNextWorkDay(
+                        selectedDate,
+                        -1,
+                        selectedDoctor?.workDays
+                      );
+                      setSelectedDate(prev);
+                      setSelectedTime("");
+                    }}
+                    data-testid="button-prev-date"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <div className="text-center">
+                    <p className="text-sm font-semibold text-gray-800" data-testid="text-selected-date">
+                      {format(selectedDate, "dd/MM/yyyy", { locale: ptBR })}
+                    </p>
+                    <p className="text-xs text-gray-500 capitalize">
+                      {format(selectedDate, "EEEE", { locale: ptBR })}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full h-8 w-8"
+                    onClick={() => {
+                      const next = findNextWorkDay(
+                        selectedDate,
+                        1,
+                        selectedDoctor?.workDays
+                      );
+                      setSelectedDate(next);
+                      setSelectedTime("");
+                    }}
+                    data-testid="button-next-date"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {availabilityLoading ? (
+                  <div className="flex justify-center py-8" data-testid="loading-slots">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#4a9f91]" />
+                  </div>
+                ) : filteredSlots.length === 0 ? (
+                  <div className="text-center py-8 text-gray-400" data-testid="text-no-slots">
+                    <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">Nenhum horário disponível nesta data</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-4 gap-2" data-testid="time-slots-grid">
+                    {filteredSlots.map((slot) => (
+                      <Button
+                        key={slot}
+                        variant={selectedTime === slot ? "default" : "outline"}
+                        size="sm"
+                        className={cn(
+                          "rounded-full text-xs",
+                          selectedTime === slot &&
+                            "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
+                        )}
+                        onClick={() => setSelectedTime(slot)}
+                        data-testid={`button-time-${slot}`}
+                      >
+                        {slot}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(1)}
+                    className="rounded-full flex-1"
+                    data-testid="button-back-step2"
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    Voltar
+                  </Button>
+                  <Button
+                    onClick={handleNextFromStep2}
+                    disabled={!selectedTime}
+                    className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                    data-testid="button-next-step2"
+                  >
+                    Próximo
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+
+            {step === 3 && (
+              <motion.div
+                key="step3"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                className="bg-white rounded-2xl shadow-sm border p-6 space-y-6"
+              >
+                <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                  <User className="h-5 w-5 text-[#4a9f91]" />
+                  Seus Dados
+                </h2>
+
+                <div className="bg-gray-50 rounded-xl p-3 space-y-1 text-sm text-gray-600">
+                  <p>
+                    <span className="font-medium">{selectedDoctor?.name}</span>{" "}
+                    — {selectedSpecialty}
+                  </p>
+                  <p>
+                    {format(selectedDate, "dd/MM/yyyy (EEEE)", {
+                      locale: ptBR,
+                    })}{" "}
+                    às {selectedTime}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">
+                      Nome completo *
+                    </Label>
+                    <Input
+                      value={patientName}
+                      onChange={(e) => setPatientName(e.target.value)}
+                      placeholder="Seu nome completo"
+                      className={cn(
+                        "rounded-full",
+                        formErrors.patientName && "border-red-400"
+                      )}
+                      data-testid="input-patient-name"
+                    />
+                    {formErrors.patientName && (
+                      <p className="text-xs text-red-500" data-testid="error-patient-name">
+                        {formErrors.patientName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">Telefone</Label>
+                    <Input
+                      value={patientPhone}
+                      onChange={(e) =>
+                        setPatientPhone(formatPhone(e.target.value))
+                      }
+                      placeholder="(XX) XXXXX-XXXX"
+                      className={cn(
+                        "rounded-full",
+                        formErrors.patientPhone && "border-red-400"
+                      )}
+                      data-testid="input-patient-phone"
+                    />
+                    {formErrors.patientPhone && (
+                      <p className="text-xs text-red-500" data-testid="error-patient-phone">
+                        {formErrors.patientPhone}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">Idade</Label>
+                    <Input
+                      value={patientAge}
+                      onChange={(e) =>
+                        setPatientAge(e.target.value.replace(/\D/g, ""))
+                      }
+                      placeholder="Ex: 35"
+                      className={cn(
+                        "rounded-full",
+                        formErrors.patientAge && "border-red-400"
+                      )}
+                      data-testid="input-patient-age"
+                    />
+                    {formErrors.patientAge && (
+                      <p className="text-xs text-red-500" data-testid="error-patient-age">
+                        {formErrors.patientAge}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">
+                      Tipo de atendimento
+                    </Label>
+                    <Select
+                      value={appointmentType}
+                      onValueChange={(val) =>
+                        setAppointmentType(val as AppointmentType)
+                      }
+                    >
+                      <SelectTrigger className="rounded-full" data-testid="select-appointment-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(
+                          Object.entries(APPOINTMENT_TYPE_LABELS) as [
+                            AppointmentType,
+                            string
+                          ][]
+                        ).map(([val, label]) => (
+                          <SelectItem key={val} value={val} data-testid={`option-type-${val}`}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">
+                      Observações (opcional)
+                    </Label>
+                    <Textarea
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Alguma informação adicional..."
+                      className="rounded-xl"
+                      rows={3}
+                      data-testid="input-notes"
+                    />
+                  </div>
+                </div>
+
+                {createAppointment.error && (
+                  <p className="text-sm text-red-500 text-center" data-testid="error-submit">
+                    {(createAppointment.error as Error).message}
+                  </p>
+                )}
+
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(2)}
+                    className="rounded-full flex-1"
+                    data-testid="button-back-step3"
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    Voltar
+                  </Button>
+                  <Button
+                    onClick={validateAndSubmit}
+                    disabled={createAppointment.isPending}
+                    className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                    data-testid="button-submit"
+                  >
+                    {createAppointment.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                    ) : (
+                      <Check className="h-4 w-4 mr-1" />
+                    )}
+                    Confirmar Agendamento
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}

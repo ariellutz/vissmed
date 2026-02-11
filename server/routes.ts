@@ -216,7 +216,7 @@ export async function registerRoutes(
   // Global middleware to check clinic status for all API routes (except auth and master)
   app.use("/api", async (req, res, next) => {
     // Skip auth routes and master routes
-    if (req.path.startsWith("/auth") || req.path.startsWith("/master")) {
+    if (req.path.startsWith("/auth") || req.path.startsWith("/master") || req.path.startsWith("/public")) {
       return next();
     }
     
@@ -2820,9 +2820,148 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  // ========== PUBLIC ROUTES - WhatsApp Confirmation/Cancellation ==========
-  // These routes are called when patients click buttons in WhatsApp templates
-  // No authentication required - they return HTML pages for mobile viewing
+  app.get("/api/public/clinic/:clinicId", async (req, res) => {
+    try {
+      const clinic = await storage.getClinic(req.params.clinicId);
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      res.json({
+        id: clinic.id,
+        name: clinic.name,
+        phone: clinic.phone,
+        address: clinic.address,
+        addressNumber: clinic.addressNumber,
+        city: clinic.city,
+        state: clinic.state,
+      });
+    } catch (error) {
+      console.error("Error fetching public clinic:", error);
+      res.status(500).json({ error: "Erro ao buscar dados da clínica" });
+    }
+  });
+
+  app.get("/api/public/team/:clinicId", async (req, res) => {
+    try {
+      const clinic = await storage.getClinic(req.params.clinicId);
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      const members = await storage.getTeamMembers(req.params.clinicId, true);
+      const publicMembers = members.map(m => ({
+        id: m.id,
+        name: m.name,
+        specialties: m.specialties,
+        specialtyDurations: m.specialtyDurations,
+        avatar: m.avatar,
+        consultationPrice: m.consultationPrice,
+        attendsInPerson: m.attendsInPerson,
+        attendsTelemedicine: m.attendsTelemedicine,
+        workDays: m.workDays,
+      }));
+      res.json(publicMembers);
+    } catch (error) {
+      console.error("Error fetching public team:", error);
+      res.status(500).json({ error: "Erro ao buscar equipe" });
+    }
+  });
+
+  app.get("/api/public/availability", async (req, res) => {
+    try {
+      const { doctorId, date, duration } = req.query;
+      if (!doctorId || !date) {
+        return res.status(400).json({ error: "doctorId e date são obrigatórios" });
+      }
+      let durationMinutes = duration ? parseInt(duration as string) : 30;
+      if (isNaN(durationMinutes) || durationMinutes < 5 || durationMinutes > 480) {
+        durationMinutes = 30;
+      }
+      const availability = await storage.getDoctorAvailability(doctorId as string, date as string, durationMinutes);
+      res.json(availability);
+    } catch (error) {
+      console.error("Error fetching public availability:", error);
+      res.status(500).json({ error: "Erro ao buscar disponibilidade" });
+    }
+  });
+
+  app.post("/api/public/appointments", async (req, res) => {
+    try {
+      const { clinicId } = req.body;
+      if (!clinicId) {
+        return res.status(400).json({ error: "clinicId é obrigatório" });
+      }
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      
+      let clientId = req.body.clientId;
+      if (!clientId && req.body.patientName) {
+        let birthDate: string | null = null;
+        if (req.body.patientAge) {
+          const age = parseInt(req.body.patientAge);
+          if (!isNaN(age)) {
+            const birthYear = new Date().getFullYear() - age;
+            birthDate = `${birthYear}-01-01`;
+          }
+        }
+        
+        const existingClient = await storage.findClientByNameOrPhone(
+          req.body.patientName, 
+          req.body.patientPhone || undefined,
+          clinicId
+        );
+        
+        if (existingClient) {
+          clientId = existingClient.id;
+        } else {
+          const clientResponse = await storage.createClient({
+            fullName: req.body.patientName,
+            phone: req.body.patientPhone || null,
+            birthDate: birthDate,
+            clinicId: clinicId,
+          });
+          clientId = clientResponse.id;
+        }
+      }
+      
+      const telemedicineRoomId = req.body.attendanceType === 'telemedicina'
+        ? `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+        : null;
+
+      const appointmentData = {
+        clinicId,
+        clientId,
+        patientName: req.body.patientName,
+        patientPhone: req.body.patientPhone || null,
+        patientAge: req.body.patientAge ? parseInt(req.body.patientAge) : null,
+        date: req.body.date,
+        time: req.body.time,
+        duration: req.body.duration || 30,
+        type: req.body.type || 'consultation',
+        status: 'scheduled',
+        doctor: req.body.doctor,
+        specialty: req.body.specialty || null,
+        attendanceType: req.body.attendanceType || 'presencial',
+        paymentType: 'particular',
+        paymentStatus: 'pending',
+        telemedicineRoomId,
+        notes: req.body.notes || null,
+      };
+
+      const validatedData = insertAppointmentSchema.parse(appointmentData);
+      const appointment = await storage.createAppointment(validatedData);
+
+      emitUpdate('appointments:created');
+      res.status(201).json(appointment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de agendamento inválidos", details: error.errors });
+      }
+      console.error("Error creating public appointment:", error);
+      res.status(500).json({ error: "Erro ao criar agendamento" });
+    }
+  });
 
   app.get("/confirmar-agenda", async (req, res) => {
     const notificationId = req.query.id as string;
