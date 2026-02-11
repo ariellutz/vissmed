@@ -3378,6 +3378,7 @@ export default function AgendaPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           patientName: data.patientName,
+          patientPhone: data.contactPhone,
           date: data.date,
           time: data.time,
           doctor: data.doctorName,
@@ -3385,7 +3386,6 @@ export default function AgendaPage() {
           type: 'consultation',
           attendanceType: data.attendanceType || 'presencial',
           status: 'scheduled',
-          phone: data.contactPhone,
           notes: 'Agendado a partir da lista de espera',
         }),
       });
