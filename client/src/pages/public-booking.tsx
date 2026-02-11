@@ -370,18 +370,6 @@ export default function PublicBookingPage() {
 
   function validateAndSubmit() {
     const errors: Record<string, string> = {};
-    if (!patientName.trim()) errors.patientName = "Nome é obrigatório";
-    const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
-    if (!submitPhone) {
-      errors.patientPhone = "Telefone é obrigatório";
-    } else if (submitPhone.length < 10 || submitPhone.length > 11) {
-      errors.patientPhone = "Telefone inválido";
-    }
-    if (!patientAge.trim()) {
-      errors.patientAge = "Idade é obrigatória";
-    } else if (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150) {
-      errors.patientAge = "Idade inválida";
-    }
     if (paymentType === 'convenio') {
       if (!convenioNumber.trim()) {
         errors.convenioNumber = "Número da carteirinha é obrigatório";
@@ -392,6 +380,8 @@ export default function PublicBookingPage() {
 
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
+
+    const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
 
     createAppointment.mutate({
       clinicId,
@@ -582,7 +572,7 @@ export default function PublicBookingPage() {
       </div>
 
       <div className="flex justify-center gap-2 py-4 px-4">
-        {[1, 2, 3].map((s) => (
+        {[1, 2, 3, 4].map((s) => (
           <div
             key={s}
             className={cn(
@@ -1073,7 +1063,75 @@ export default function PublicBookingPage() {
                       </p>
                     )}
                   </div>
+                </div>
 
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(2)}
+                    className="rounded-full flex-1"
+                    data-testid="button-back-step3"
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    Voltar
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      const errors: Record<string, string> = {};
+                      if (!patientName.trim()) errors.patientName = "Nome é obrigatório";
+                      const checkPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
+                      if (!checkPhone) {
+                        errors.patientPhone = "Telefone é obrigatório";
+                      } else if (checkPhone.length < 10 || checkPhone.length > 11) {
+                        errors.patientPhone = "Telefone inválido";
+                      }
+                      if (!patientAge.trim()) {
+                        errors.patientAge = "Idade é obrigatória";
+                      } else if (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150) {
+                        errors.patientAge = "Idade inválida";
+                      }
+                      setFormErrors(errors);
+                      if (Object.keys(errors).length > 0) return;
+                      setStep(4);
+                    }}
+                    className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                    data-testid="button-next-step3"
+                  >
+                    Próximo
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+
+            {step === 4 && (
+              <motion.div
+                key="step4"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                className="bg-white rounded-2xl shadow-sm border p-6 space-y-6"
+              >
+                <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                  <Stethoscope className="h-5 w-5 text-[#4a9f91]" />
+                  Detalhes da Consulta
+                </h2>
+
+                <div className="bg-gray-50 rounded-xl p-3 space-y-1 text-sm text-gray-600">
+                  <p>
+                    <span className="font-medium">{selectedDoctor?.name}</span>{" "}
+                    — {selectedSpecialty}
+                  </p>
+                  <p>
+                    {format(selectedDate, "dd/MM/yyyy (EEEE)", {
+                      locale: ptBR,
+                    })}{" "}
+                    às {selectedTime}
+                  </p>
+                  <p>{patientName}</p>
+                </div>
+
+                <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-sm text-gray-600">Tipo de consulta</Label>
                     <Select
@@ -1211,9 +1269,9 @@ export default function PublicBookingPage() {
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
-                    onClick={() => setStep(2)}
+                    onClick={() => setStep(3)}
                     className="rounded-full flex-1"
-                    data-testid="button-back-step3"
+                    data-testid="button-back-step4"
                   >
                     <ChevronLeft className="h-4 w-4 mr-1" />
                     Voltar
