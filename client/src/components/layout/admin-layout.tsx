@@ -91,8 +91,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminCnpj, setAdminCnpj] = useState('');
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
+  const [clinicLogo, setClinicLogo] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { moduleWaitlist, moduleAiTranscription } = useClinicModules();
 
@@ -281,6 +283,45 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
     }
   };
 
+  const handleClinicLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione uma imagem');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      const formData = new FormData();
+      formData.append('logo', file);
+
+      const response = await fetch('/api/clinic/logo', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao fazer upload do logo');
+      }
+
+      setClinicLogo(data.logo);
+      queryClient.invalidateQueries({ queryKey: ['/api/clinic-settings'] });
+      toast.success('Logo da clínica atualizado!');
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao fazer upload');
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  };
+
   const handleOpenProfileModal = () => {
     if (['admin', 'master'].includes(user?.role || '')) {
       setAdminName(user?.name || '');
@@ -294,6 +335,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminPhone(clinicSettings?.phone || '');
       setAdminCnpj(clinicSettings?.cnpj || '');
       setAdminAvatar(user?.avatar || null);
+      setClinicLogo(clinicSettings?.logo || null);
       setAdminProfileModalOpen(true);
     } else {
       setProfileModalOpen(true);
@@ -784,6 +826,37 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         placeholder="Digite o nome da clínica"
                                         className="rounded-full"
                                     />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                        <Building2 className="h-4 w-4 text-slate-400" />
+                                        Logo da Clínica
+                                    </Label>
+                                    <div className="flex items-center gap-4">
+                                        <div className="relative">
+                                            <Avatar className="h-16 w-16 ring-2 ring-slate-100">
+                                                <AvatarImage src={clinicLogo || undefined} className="object-cover" />
+                                                <AvatarFallback className="bg-slate-200 text-slate-600 text-lg font-bold">
+                                                    {adminClinicName?.charAt(0)?.toUpperCase() || 'C'}
+                                                </AvatarFallback>
+                                            </Avatar>
+                                            <label htmlFor="logo-upload" className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] flex items-center justify-center cursor-pointer shadow-lg transition-colors">
+                                                <Upload className="h-3 w-3 text-white" />
+                                                <input
+                                                    id="logo-upload"
+                                                    type="file"
+                                                    accept="image/*"
+                                                    className="hidden"
+                                                    onChange={handleClinicLogoUpload}
+                                                    disabled={isUploadingLogo}
+                                                />
+                                            </label>
+                                        </div>
+                                        <p className="text-xs text-slate-500">
+                                            {isUploadingLogo ? 'Enviando...' : 'Clique no ícone para alterar o logo'}
+                                        </p>
+                                    </div>
                                 </div>
 
                                 <div className="space-y-2">

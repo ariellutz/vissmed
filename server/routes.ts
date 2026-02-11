@@ -286,6 +286,7 @@ export async function registerRoutes(
             clinicName: clinic.name,
             name: clinic.name,
             planTier: clinic.planTier || 'basic',
+            logo: clinic.logo || null,
             cep: clinic.cep || '',
             address: clinic.address || '',
             addressNumber: clinic.addressNumber || '',
@@ -306,6 +307,7 @@ export async function registerRoutes(
             clinicName: clinic.name,
             name: clinic.name,
             planTier: clinic.planTier || 'basic',
+            logo: clinic.logo || null,
             cep: clinic.cep || '',
             address: clinic.address || '',
             addressNumber: clinic.addressNumber || '',
@@ -318,7 +320,7 @@ export async function registerRoutes(
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '' });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '' });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
@@ -593,6 +595,43 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error uploading avatar:", error);
       res.status(500).json({ error: "Erro ao fazer upload do avatar" });
+    }
+  });
+
+  // POST /api/clinic/logo - Upload clinic logo
+  app.post("/api/clinic/logo", avatarUpload.single('logo'), async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const userRole = req.session.user.role;
+      if (!['admin', 'master'].includes(userRole)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: "Nenhum arquivo enviado" });
+      }
+
+      const base64 = req.file.buffer.toString('base64');
+      const mimeType = req.file.mimetype;
+      const dataUrl = `data:${mimeType};base64,${base64}`;
+
+      const clinicId = req.session.user.clinicId;
+      if (!clinicId) {
+        return res.status(400).json({ error: "Clínica não encontrada" });
+      }
+
+      const updatedClinic = await storage.updateClinic(clinicId, { logo: dataUrl });
+      if (!updatedClinic) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      res.json({ success: true, logo: updatedClinic.logo });
+    } catch (error) {
+      console.error("Error uploading clinic logo:", error);
+      res.status(500).json({ error: "Erro ao fazer upload do logo" });
     }
   });
 
