@@ -191,7 +191,7 @@ function CardDashboard() {
           </DialogHeader>
           <div className="px-6 py-5 space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Link de Agendamento</label>
+              <label className="text-sm font-medium text-slate-700">Url Personalizada</label>
               <div className="flex gap-2">
                 <Input
                   value={publicUrl}
