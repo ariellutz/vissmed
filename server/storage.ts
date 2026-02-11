@@ -1995,7 +1995,6 @@ export class DatabaseStorage implements IStorage {
     // Get clinic data for Message credits
     let messageCredits = 100;
     let maxMessageCredits = 100;
-    let totalSent = 0;
     
     if (clinicId) {
       const clinicData = await db.select().from(clinics).where(eq(clinics.id, clinicId));
@@ -2006,6 +2005,7 @@ export class DatabaseStorage implements IStorage {
     }
     
     const usedMessageCredits = maxMessageCredits - messageCredits;
+    const totalSent = usedMessageCredits;
     const messageUsageRate = maxMessageCredits > 0 ? (usedMessageCredits / maxMessageCredits) * 100 : 0;
 
     const doctorConditions = [eq(teamMembers.isActive, true)];
