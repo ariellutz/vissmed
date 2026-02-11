@@ -2958,6 +2958,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
         fullName: c.fullName,
         phone: c.phone || null,
         birthDate: c.birthDate || null,
+        convenioId: c.convenioId || null,
+        convenioNumber: c.convenioNumber || null,
       }));
       res.json(publicResults);
     } catch (error) {
@@ -3047,12 +3049,20 @@ Responda APENAS com o JSON, sem texto adicional.`;
         
         if (existingClient) {
           clientId = existingClient.id;
+          if (req.body.convenioNumber && req.body.convenioId && !existingClient.convenioNumber) {
+            await storage.updateClient(existingClient.id, {
+              convenioId: req.body.convenioId,
+              convenioNumber: req.body.convenioNumber,
+            });
+          }
         } else {
           const clientResponse = await storage.createClient({
             fullName: req.body.patientName,
             phone: req.body.patientPhone || null,
             birthDate: birthDate,
             clinicId: clinicId,
+            convenioId: req.body.convenioId || null,
+            convenioNumber: req.body.convenioNumber || null,
           });
           clientId = clientResponse.id;
         }

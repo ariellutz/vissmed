@@ -181,7 +181,7 @@ export default function PublicBookingPage() {
   const [waitlistSuccess, setWaitlistSuccess] = useState(false);
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [showClientSuggestions, setShowClientSuggestions] = useState(false);
-  const [selectedClientData, setSelectedClientData] = useState<{ id: string; phone: string | null } | null>(null);
+  const [selectedClientData, setSelectedClientData] = useState<{ id: string; phone: string | null; convenioId: string | null; convenioNumber: string | null } | null>(null);
   const [waitlistNameQuery, setWaitlistNameQuery] = useState("");
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [realPhone, setRealPhone] = useState("");
@@ -198,7 +198,7 @@ export default function PublicBookingPage() {
 
   const clinicId = clinic?.id;
 
-  const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
+  const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null; convenioId: string | null; convenioNumber: string | null }[]>({
     queryKey: ["public-clients", clinicId, clientSearchQuery],
     queryFn: async () => {
       if (clientSearchQuery.length < 2) return [];
@@ -209,7 +209,7 @@ export default function PublicBookingPage() {
     enabled: clientSearchQuery.length >= 2 && !!clinicId,
   });
 
-  const { data: waitlistClientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
+  const { data: waitlistClientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null; convenioId: string | null; convenioNumber: string | null }[]>({
     queryKey: ["public-clients", clinicId, waitlistNameQuery],
     queryFn: async () => {
       if (waitlistNameQuery.length < 2) return [];
@@ -381,6 +381,13 @@ export default function PublicBookingPage() {
       errors.patientAge = "Idade é obrigatória";
     } else if (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150) {
       errors.patientAge = "Idade inválida";
+    }
+    if (paymentType === 'convenio') {
+      if (!convenioNumber.trim()) {
+        errors.convenioNumber = "Número da carteirinha é obrigatório";
+      } else if (selectedClientData?.convenioNumber && selectedClientData.convenioNumber !== convenioNumber.trim()) {
+        errors.convenioNumber = "Número da carteirinha não confere com o cadastro";
+      }
     }
 
     setFormErrors(errors);
@@ -974,7 +981,7 @@ export default function PublicBookingPage() {
                                 const rawPhone = client.phone || "";
                                 setRealPhone(rawPhone);
                                 setPatientPhone(rawPhone ? maskPhone(rawPhone) : "");
-                                setSelectedClientData({ id: client.id, phone: client.phone });
+                                setSelectedClientData({ id: client.id, phone: client.phone, convenioId: client.convenioId, convenioNumber: client.convenioNumber });
                                 setPatientAge(clientAge?.toString() || "");
                                 setClientSearchQuery(client.fullName);
                                 setShowClientSuggestions(false);
@@ -1104,14 +1111,22 @@ export default function PublicBookingPage() {
 
                   {paymentType === 'convenio' && (
                     <div className="space-y-2">
-                      <Label className="text-sm text-gray-600">Número da Carteirinha</Label>
+                      <Label className="text-sm text-gray-600">Número da Carteirinha *</Label>
                       <Input
                         value={convenioNumber}
-                        onChange={(e) => setConvenioNumber(e.target.value)}
+                        onChange={(e) => {
+                          setConvenioNumber(e.target.value);
+                          if (formErrors.convenioNumber) {
+                            setFormErrors(prev => { const { convenioNumber, ...rest } = prev; return rest; });
+                          }
+                        }}
                         placeholder="Número do convênio"
-                        className="rounded-full"
+                        className={cn("rounded-full", formErrors.convenioNumber && "border-red-400")}
                         data-testid="input-convenio-number"
                       />
+                      {formErrors.convenioNumber && (
+                        <p className="text-xs text-red-500">{formErrors.convenioNumber}</p>
+                      )}
                     </div>
                   )}
 
@@ -1376,7 +1391,7 @@ export default function PublicBookingPage() {
                             const rawPhone = client.phone || "";
                             setRealPhone(rawPhone);
                             setWaitlistContactPhone(rawPhone ? maskPhone(rawPhone) : "");
-                            setSelectedClientData({ id: client.id, phone: client.phone });
+                            setSelectedClientData({ id: client.id, phone: client.phone, convenioId: client.convenioId || null, convenioNumber: client.convenioNumber || null });
                             setWaitlistNameQuery(client.fullName);
                             setShowWaitlistClientSuggestions(false);
                           }}
