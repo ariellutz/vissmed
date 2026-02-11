@@ -2605,6 +2605,16 @@ function NewAppointmentDialog({
                       onClick={() => {
                         setTempPaymentMethod('dinheiro');
                         setTempReceivedAmount('');
+                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                        if (doctor?.consultationPrice) {
+                          let price = parseFloat(String(doctor.consultationPrice));
+                          if (formData.paymentType === 'convenio' && formData.convenioName) {
+                            const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                            const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                            if (disc > 0) price = price * (1 - disc / 100);
+                          }
+                          setFormData(prev => ({ ...prev, paymentAmount: price.toFixed(2) }));
+                        }
                         setPaymentModalOpen(true);
                       }}
                       className="rounded-full text-xs h-8 border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
