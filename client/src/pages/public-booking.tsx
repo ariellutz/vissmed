@@ -314,10 +314,10 @@ export default function PublicBookingPage() {
       .map((s: { time: string }) => s.time);
     if (!isToday(selectedDate)) return slots;
     const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const minMinutes = now.getHours() * 60 + now.getMinutes() + 120;
     return slots.filter((slot: string) => {
       const [h, m] = slot.split(":").map(Number);
-      return h * 60 + m > currentMinutes;
+      return h * 60 + m >= minMinutes;
     });
   }, [availability, selectedDate]);
 
