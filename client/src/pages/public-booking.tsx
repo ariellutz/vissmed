@@ -1402,6 +1402,7 @@ export default function PublicBookingPage() {
                     preferredWeekdays: waitlistPreferredWeekdays.includes("todos") ? undefined : waitlistPreferredWeekdays,
                     preferredTimeStart: waitlistPreferredTimeStart || undefined,
                     preferredTimeEnd: waitlistPreferredTimeEnd || undefined,
+                    attendanceType,
                   });
                 }}
                 disabled={waitlistMutation.isPending || !patientName.trim() || !waitlistContactPhone.trim()}

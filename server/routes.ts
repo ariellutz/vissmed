@@ -2893,7 +2893,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.post("/api/public/waitlist", async (req, res) => {
     try {
-      const { clinicId, patientName, contactPhone, doctorId, doctorName, specialty, acceptAnyDoctor, preferredWeekdays, preferredTimeStart, preferredTimeEnd } = req.body;
+      const { clinicId, patientName, contactPhone, doctorId, doctorName, specialty, acceptAnyDoctor, preferredWeekdays, preferredTimeStart, preferredTimeEnd, attendanceType } = req.body;
       if (!clinicId || !patientName || !contactPhone || !doctorId || !doctorName) {
         return res.status(400).json({ error: "Campos obrigatórios: clinicId, patientName, contactPhone, doctorId, doctorName" });
       }
@@ -2913,8 +2913,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
         preferredWeekdays: preferredWeekdays || undefined,
         preferredTimeStart: preferredTimeStart || undefined,
         preferredTimeEnd: preferredTimeEnd || undefined,
+        attendanceType: attendanceType || 'presencial',
         status: 'waiting',
       });
+      emitUpdate('waitlist:created');
       res.status(201).json(entry);
     } catch (error) {
       console.error("Error creating public waitlist entry:", error);

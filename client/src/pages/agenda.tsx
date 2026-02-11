@@ -1322,6 +1322,7 @@ function NewAppointmentDialog({
       preferredWeekdays?: string[];
       preferredTimeStart: string;
       preferredTimeEnd: string;
+      attendanceType?: string;
     }) => {
       const response = await fetch('/api/waitlist', {
         method: 'POST',
@@ -2344,6 +2345,7 @@ function NewAppointmentDialog({
                           preferredWeekdays: waitlistPreferredWeekdays.includes('todos') ? undefined : waitlistPreferredWeekdays,
                           preferredTimeStart: waitlistPreferredTimeStart,
                           preferredTimeEnd: waitlistPreferredTimeEnd,
+                          attendanceType: formData.attendanceType,
                         });
                       }}
                       disabled={waitlistMutation.isPending}
@@ -3209,6 +3211,7 @@ export default function AgendaPage() {
     preferredWeekdays?: string[];
     preferredTimeStart?: string;
     preferredTimeEnd?: string;
+    attendanceType?: string;
     status: string;
     createdAt: string;
   }[]>({
@@ -4644,6 +4647,12 @@ _Clínica Vissmed_`;
                               {index + 1}
                             </span>
                             <span className="font-semibold text-slate-800 truncate">{entry.patientName}</span>
+                            {entry.attendanceType === 'telemedicina' && (
+                              <span className="inline-flex items-center gap-1 text-xs text-[#4a9f91] bg-[#4a9f91]/10 px-2 py-0.5 rounded-full">
+                                <Video className="h-3 w-3" />
+                                Telemedicina
+                              </span>
+                            )}
                           </div>
                           <div className="text-sm text-slate-500 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
