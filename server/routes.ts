@@ -2891,6 +2891,37 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.post("/api/public/waitlist", async (req, res) => {
+    try {
+      const { clinicId, patientName, contactPhone, doctorId, doctorName, specialty, acceptAnyDoctor, preferredWeekdays, preferredTimeStart, preferredTimeEnd } = req.body;
+      if (!clinicId || !patientName || !contactPhone || !doctorId || !doctorName) {
+        return res.status(400).json({ error: "Campos obrigatórios: clinicId, patientName, contactPhone, doctorId, doctorName" });
+      }
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      const entry = await storage.createWaitingListEntry({
+        clinicId,
+        patientName,
+        contactPhone,
+        doctorId,
+        doctorName,
+        specialty: specialty || undefined,
+        acceptAnyDoctor: acceptAnyDoctor || false,
+        preferredDates: [],
+        preferredWeekdays: preferredWeekdays || undefined,
+        preferredTimeStart: preferredTimeStart || undefined,
+        preferredTimeEnd: preferredTimeEnd || undefined,
+        status: 'waiting',
+      });
+      res.status(201).json(entry);
+    } catch (error) {
+      console.error("Error creating public waitlist entry:", error);
+      res.status(500).json({ error: "Erro ao adicionar à lista de espera" });
+    }
+  });
+
   app.get("/api/public/availability", async (req, res) => {
     try {
       const { doctorId, date, duration } = req.query;

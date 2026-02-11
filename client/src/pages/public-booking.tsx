@@ -17,6 +17,7 @@ import {
   Video,
   CheckCircle2,
   AlertCircle,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -155,6 +156,13 @@ export default function PublicBookingPage() {
   const [notes, setNotes] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
+  const [waitlistContactPhone, setWaitlistContactPhone] = useState("");
+  const [waitlistAcceptAnyDoctor, setWaitlistAcceptAnyDoctor] = useState(false);
+  const [waitlistPreferredTimeStart, setWaitlistPreferredTimeStart] = useState("");
+  const [waitlistPreferredTimeEnd, setWaitlistPreferredTimeEnd] = useState("");
+  const [waitlistPreferredWeekdays, setWaitlistPreferredWeekdays] = useState<string[]>(["todos"]);
+  const [waitlistSuccess, setWaitlistSuccess] = useState(false);
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [showClientSuggestions, setShowClientSuggestions] = useState(false);
 
@@ -288,6 +296,25 @@ export default function PublicBookingPage() {
     },
   });
 
+  const waitlistMutation = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => {
+      const res = await fetch("/api/public/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Erro ao adicionar à lista de espera");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      setWaitlistModalOpen(false);
+      setWaitlistSuccess(true);
+    },
+  });
+
   function handleNextFromStep1() {
     if (!selectedSpecialty || !selectedDoctor) return;
     setStep(2);
@@ -360,6 +387,55 @@ export default function PublicBookingPage() {
           <p className="text-gray-500">
             Verifique o link e tente novamente.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (waitlistSuccess) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col" data-testid="waitlist-success-screen">
+        <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
+          <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
+            {clinic.name}
+          </h1>
+          <p className="text-white/80 text-sm mt-1">Agendamento Online</p>
+        </div>
+        <div className="flex-1 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="bg-white rounded-2xl shadow-sm border p-8 text-center max-w-lg w-full"
+          >
+            <div className="w-16 h-16 rounded-full bg-[#4a9f91]/10 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="h-8 w-8 text-[#4a9f91]" />
+            </div>
+            <h2 className="text-xl font-semibold text-gray-800 mb-2" data-testid="text-waitlist-success-title">Adicionado à Lista de Espera!</h2>
+            <p className="text-gray-500 mb-6">
+              Você será notificado por WhatsApp quando um horário estiver disponível com {selectedDoctor?.name || "o médico selecionado"}.
+            </p>
+            <Button
+              onClick={() => {
+                setWaitlistSuccess(false);
+                setStep(1);
+                setPatientName("");
+                setPatientPhone("");
+                setPatientAge("");
+                setSelectedDoctor(null);
+                setSelectedSpecialty("");
+                setSelectedTime("");
+                setWaitlistContactPhone("");
+                setWaitlistAcceptAnyDoctor(false);
+                setWaitlistPreferredWeekdays(["todos"]);
+                setWaitlistPreferredTimeStart("");
+                setWaitlistPreferredTimeEnd("");
+              }}
+              className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+              data-testid="button-new-booking-after-waitlist"
+            >
+              Novo Agendamento
+            </Button>
+          </motion.div>
         </div>
       </div>
     );
@@ -723,6 +799,22 @@ export default function PublicBookingPage() {
                   </div>
                 )}
 
+                <div className="pt-2 border-t">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setWaitlistContactPhone(patientPhone);
+                      setWaitlistModalOpen(true);
+                    }}
+                    className="w-full text-slate-600 hover:text-[#4a9f91] hover:bg-[#4a9f91]/5"
+                    data-testid="button-open-waitlist"
+                  >
+                    <Users className="h-4 w-4 mr-2" />
+                    Prefere outro horário? Entre na lista de espera
+                  </Button>
+                </div>
+
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
@@ -971,6 +1063,216 @@ export default function PublicBookingPage() {
           </AnimatePresence>
         </div>
       </div>
+      {waitlistModalOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setWaitlistModalOpen(false)}>
+          <div className="bg-white rounded-2xl w-full max-w-[450px] max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="px-6 pt-6 pb-4 border-b shrink-0">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <Users className="h-5 w-5 text-[#4a9f91]" />
+                Lista de Espera
+              </h3>
+              <p className="text-sm text-slate-500 mt-1">
+                Você será notificado quando um horário estiver disponível
+              </p>
+            </div>
+            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Preferência de Atendimento</Label>
+                <div className="grid grid-cols-1 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWaitlistAcceptAnyDoctor(false)}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                      !waitlistAcceptAnyDoctor
+                        ? "border-[#4a9f91] bg-cyan-50"
+                        : "border-slate-200 hover:border-slate-300"
+                    )}
+                    data-testid="button-waitlist-specific-doctor"
+                  >
+                    <div className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                      !waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
+                    )}>
+                      {!waitlistAcceptAnyDoctor && <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-slate-800 text-sm">{selectedDoctor?.name}</p>
+                      <p className="text-xs text-slate-500">Somente este médico</p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWaitlistAcceptAnyDoctor(true)}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                      waitlistAcceptAnyDoctor
+                        ? "border-[#4a9f91] bg-cyan-50"
+                        : "border-slate-200 hover:border-slate-300"
+                    )}
+                    data-testid="button-waitlist-any-doctor"
+                  >
+                    <div className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                      waitlistAcceptAnyDoctor ? "border-[#4a9f91]" : "border-slate-300"
+                    )}>
+                      {waitlistAcceptAnyDoctor && <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-slate-800 text-sm">Qualquer {selectedSpecialty || "especialista"}</p>
+                      <p className="text-xs text-slate-500">Aceito outro médico da mesma especialidade</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Nome do Paciente</Label>
+                <Input
+                  value={patientName || ""}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Seu nome completo"
+                  className="rounded-full"
+                  data-testid="input-waitlist-name"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Telefone para Contato (WhatsApp) *</Label>
+                <Input
+                  value={waitlistContactPhone}
+                  onChange={(e) => setWaitlistContactPhone(formatPhone(e.target.value))}
+                  placeholder="(00) 00000-0000"
+                  className="rounded-full"
+                  data-testid="input-waitlist-phone"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Dias da Semana</Label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { key: "todos", label: "Todos" },
+                    { key: "segunda", label: "Seg" },
+                    { key: "terca", label: "Ter" },
+                    { key: "quarta", label: "Qua" },
+                    { key: "quinta", label: "Qui" },
+                    { key: "sexta", label: "Sex" },
+                    { key: "sabado", label: "Sáb" },
+                    { key: "domingo", label: "Dom" },
+                  ].map((day) => (
+                    <button
+                      key={day.key}
+                      type="button"
+                      onClick={() => {
+                        if (day.key === "todos") {
+                          setWaitlistPreferredWeekdays(["todos"]);
+                        } else {
+                          const newDays = waitlistPreferredWeekdays.filter((d) => d !== "todos");
+                          if (newDays.includes(day.key)) {
+                            const filtered = newDays.filter((d) => d !== day.key);
+                            setWaitlistPreferredWeekdays(filtered.length > 0 ? filtered : ["todos"]);
+                          } else {
+                            setWaitlistPreferredWeekdays([...newDays, day.key]);
+                          }
+                        }
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-sm font-medium transition-all border-2",
+                        (day.key === "todos" && waitlistPreferredWeekdays.includes("todos")) ||
+                        (day.key !== "todos" && waitlistPreferredWeekdays.includes(day.key))
+                          ? "border-[#4a9f91] bg-[#4a9f91] text-white"
+                          : "border-slate-200 text-slate-600 hover:border-[#4a9f91] hover:text-[#4a9f91]"
+                      )}
+                      data-testid={`button-weekday-${day.key}`}
+                    >
+                      {day.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Horário de Preferência</Label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs text-slate-500">A partir de</Label>
+                    <Input
+                      type="text"
+                      value={waitlistPreferredTimeStart}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/[^0-9]/g, "");
+                        if (value.length <= 4) {
+                          const hours = value.slice(0, 2);
+                          const mins = value.slice(2, 4);
+                          setWaitlistPreferredTimeStart(value.length <= 2 ? value : `${hours}:${mins}`);
+                        }
+                      }}
+                      placeholder="00:00"
+                      className="rounded-full"
+                      data-testid="input-waitlist-time-start"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">Até</Label>
+                    <Input
+                      type="text"
+                      value={waitlistPreferredTimeEnd}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/[^0-9]/g, "");
+                        if (value.length <= 4) {
+                          const hours = value.slice(0, 2);
+                          const mins = value.slice(2, 4);
+                          setWaitlistPreferredTimeEnd(value.length <= 2 ? value : `${hours}:${mins}`);
+                        }
+                      }}
+                      placeholder="00:00"
+                      className="rounded-full"
+                      data-testid="input-waitlist-time-end"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setWaitlistModalOpen(false)}
+                className="rounded-full w-full"
+                data-testid="button-waitlist-cancel"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  if (!patientName.trim()) return;
+                  if (!waitlistContactPhone.trim()) return;
+                  if (!selectedDoctor) return;
+                  waitlistMutation.mutate({
+                    clinicId,
+                    patientName,
+                    contactPhone: waitlistContactPhone,
+                    doctorId: selectedDoctor.id,
+                    doctorName: selectedDoctor.name,
+                    specialty: selectedSpecialty || undefined,
+                    acceptAnyDoctor: waitlistAcceptAnyDoctor,
+                    preferredWeekdays: waitlistPreferredWeekdays.includes("todos") ? undefined : waitlistPreferredWeekdays,
+                    preferredTimeStart: waitlistPreferredTimeStart || undefined,
+                    preferredTimeEnd: waitlistPreferredTimeEnd || undefined,
+                  });
+                }}
+                disabled={waitlistMutation.isPending || !patientName.trim() || !waitlistContactPhone.trim()}
+                className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
+                data-testid="button-waitlist-submit"
+              >
+                {waitlistMutation.isPending ? "Salvando..." : "Adicionar à Lista"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
