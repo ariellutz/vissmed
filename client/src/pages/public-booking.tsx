@@ -86,15 +86,19 @@ const DAY_MAP: Record<string, number> = {
 function formatPhone(value: string): string {
   const digits = value.replace(/\D/g, "").slice(0, 11);
   if (digits.length <= 2) return digits;
-  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  if (digits.length <= 6) return `${digits.slice(0, 2)} ${digits.slice(2)}`;
+  return `${digits.slice(0, 2)} ${digits.slice(2, 7)}.${digits.slice(7)}`;
+}
+
+function titleCase(value: string): string {
+  return value.replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
 }
 
 function maskPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   if (digits.length < 4) return phone;
   const last4 = digits.slice(-4);
-  return `(**) *****-${last4}`;
+  return `** *****.${last4}`;
 }
 
 function getSpecialtyDuration(
@@ -886,7 +890,7 @@ export default function PublicBookingPage() {
                       <Input
                         value={patientName}
                         onChange={(e) => {
-                          const value = e.target.value;
+                          const value = titleCase(e.target.value);
                           setPatientName(value);
                           setClientSearchQuery(value);
                           setShowClientSuggestions(true);
@@ -984,7 +988,7 @@ export default function PublicBookingPage() {
                         }
                       }}
                       readOnly={!!selectedClientData}
-                      placeholder="(XX) XXXXX-XXXX"
+                      placeholder="51 99999.9999"
                       className={cn(
                         "rounded-full",
                         selectedClientData && "bg-gray-50 cursor-not-allowed",
@@ -1165,7 +1169,7 @@ export default function PublicBookingPage() {
                 <Label className="text-sm font-medium">Nome do Paciente</Label>
                 <Input
                   value={patientName || ""}
-                  onChange={(e) => setPatientName(e.target.value)}
+                  onChange={(e) => setPatientName(titleCase(e.target.value))}
                   placeholder="Seu nome completo"
                   className="rounded-full"
                   data-testid="input-waitlist-name"
@@ -1189,7 +1193,7 @@ export default function PublicBookingPage() {
                     }
                   }}
                   readOnly={!!selectedClientData}
-                  placeholder="(00) 00000-0000"
+                  placeholder="51 99999.9999"
                   className={cn(
                     "rounded-full",
                     selectedClientData && "bg-gray-50 cursor-not-allowed"
