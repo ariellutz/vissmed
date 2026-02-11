@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { eq, and, ilike, inArray, sql, asc, desc, ne, gte, lte, isNotNull } from "drizzle-orm";
+import { eq, and, or, ilike, inArray, sql, asc, desc, ne, gte, lte, isNotNull } from "drizzle-orm";
 import { 
   type User, 
   type InsertUser, 
@@ -1446,7 +1446,7 @@ export class DatabaseStorage implements IStorage {
     const noShowAppointments = allAppointments.filter(a => a.status === 'no-show').length;
     
     const totalRevenue = allAppointments
-      .filter(a => completedStatuses.includes(a.status))
+      .filter(a => completedStatuses.includes(a.status) || a.paymentStatus === 'paid')
       .reduce((sum, a) => sum + (parseFloat(a.paymentAmount || '0') || 0), 0);
     
     const cancellationRate = totalAppointments > 0 ? (cancelledAppointments / totalAppointments) * 100 : 0;
@@ -1483,7 +1483,10 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       gte(appointments.date, startDate),
       lte(appointments.date, endDate),
-      inArray(appointments.status, completedStatuses)
+      or(
+        inArray(appointments.status, completedStatuses),
+        eq(appointments.paymentStatus, 'paid')
+      )
     ];
     if (clinicId) {
       conditions.push(eq(appointments.clinicId, clinicId));
@@ -1576,7 +1579,10 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       gte(appointments.date, startDate),
       lte(appointments.date, endDate),
-      inArray(appointments.status, completedStatuses)
+      or(
+        inArray(appointments.status, completedStatuses),
+        eq(appointments.paymentStatus, 'paid')
+      )
     ];
     if (clinicId) {
       conditions.push(eq(appointments.clinicId, clinicId));
@@ -1636,7 +1642,10 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       gte(appointments.date, startDate),
       lte(appointments.date, endDate),
-      inArray(appointments.status, completedStatuses)
+      or(
+        inArray(appointments.status, completedStatuses),
+        eq(appointments.paymentStatus, 'paid')
+      )
     ];
     if (clinicId) {
       conditions.push(eq(appointments.clinicId, clinicId));
@@ -1679,7 +1688,10 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       gte(appointments.date, startDate),
       lte(appointments.date, endDate),
-      inArray(appointments.status, completedStatuses)
+      or(
+        inArray(appointments.status, completedStatuses),
+        eq(appointments.paymentStatus, 'paid')
+      )
     ];
     if (clinicId) {
       conditions.push(eq(appointments.clinicId, clinicId));
@@ -1743,7 +1755,10 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       gte(appointments.date, startDate),
       lte(appointments.date, endDate),
-      inArray(appointments.status, completedStatuses),
+      or(
+        inArray(appointments.status, completedStatuses),
+        eq(appointments.paymentStatus, 'paid')
+      ),
       eq(appointments.paymentMethod, 'dinheiro')
     ];
     if (clinicId) {
@@ -1782,7 +1797,10 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       gte(appointments.date, startDate),
       lte(appointments.date, endDate),
-      inArray(appointments.status, completedStatuses)
+      or(
+        inArray(appointments.status, completedStatuses),
+        eq(appointments.paymentStatus, 'paid')
+      )
     ];
     if (clinicId) {
       conditions.push(eq(appointments.clinicId, clinicId));
