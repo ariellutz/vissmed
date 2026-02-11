@@ -2791,7 +2791,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       // Dismiss other notifications for the same slot (scoped by clinic)
       const dismissed = await storage.dismissNotificationsForSlot(
-        notification.doctorName, notification.availableDate, notification.availableTime, notificationId, notification.clinicId
+        notification.doctorName, notification.availableDate, notification.availableTime, notificationId, notification.clinicId || undefined
       );
       if (dismissed > 0) {
         console.log(`[Waitlist] Auto-dismissed ${dismissed} other notification(s) for slot ${notification.doctorName} ${notification.availableDate} ${notification.availableTime}`);
@@ -2848,8 +2848,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.send(generateResponseHtml("info", "Já confirmado", "Esta consulta já foi confirmada. Para cancelar, entre em contato com a clínica."));
       }
 
-      // Dismiss the notification
       await storage.dismissNotification(notificationId);
+
+      if (notification.waitingListId) {
+        const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
+        if (waitlistEntry && (waitlistEntry.status === 'contacted' || waitlistEntry.status === 'waiting')) {
+          await storage.updateWaitingListEntry(notification.waitingListId, { status: 'waiting' });
+        }
+      }
+
       emitUpdate('notifications:updated');
 
       return res.send(generateResponseHtml(

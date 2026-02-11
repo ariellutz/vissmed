@@ -89,6 +89,13 @@ export async function processWaitlistNotification(
       notification.specialty || "",
     ];
 
+    const appBaseUrl = process.env.REPLIT_DEV_DOMAIN
+      ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+      : (process.env.APP_URL || "https://vissmed.replit.app");
+
+    const confirmUrl = `${appBaseUrl}/confirmar-agenda?id=${notification.id}`;
+    const cancelUrl = `${appBaseUrl}/cancelar-agenda?id=${notification.id}`;
+
     const templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }> = [
       {
         type: "BODY",
@@ -96,15 +103,15 @@ export async function processWaitlistNotification(
       },
       {
         type: "BUTTON",
-        sub_type: "quick_reply",
+        sub_type: "url",
         index: 0,
-        parameters: [{ type: "text", text: notification.id }],
+        parameters: [{ type: "text", text: confirmUrl }],
       },
       {
         type: "BUTTON",
-        sub_type: "quick_reply",
+        sub_type: "url",
         index: 1,
-        parameters: [{ type: "text", text: notification.id }],
+        parameters: [{ type: "text", text: cancelUrl }],
       },
     ];
 

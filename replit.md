@@ -110,3 +110,13 @@ Preferred communication style: Simple, everyday language.
   - Records/transcribes medical consultations
   - AI analyzes to extract: summary, main complaint, symptoms, diagnosis, treatment
   - User can apply AI suggestions directly to medical record form
+
+### WhatsApp Integration
+- **API**: Vissmed WhatsApp Cloud API proxy at `api.vissmed.com/core/v2/api/chats/send-template`
+- **Template ID**: `698c812cc5423266a074e432` (2 URL buttons: confirmar, cancelar)
+- **Template Components**: BODY with 5 text params (name, date, time, doctor, specialty) + 2 BUTTON sub_type "url" with full URLs
+- **Confirm/Cancel Pages**: Public routes `/confirmar-agenda?id=` and `/cancelar-agenda?id=` (no auth required)
+- **Confirm Flow**: Creates appointment automatically, updates notification to confirmed, dismisses other notifications for same slot
+- **Cancel Flow**: Dismisses notification, resets waitlist entry to 'waiting' (only if status is contacted/waiting)
+- **Retry Logic**: Max 3 retries per notification, sentCount only increments on success
+- **Auto-dismiss**: Notifications dismissed when waitlist entry changes to scheduled/cancelled
