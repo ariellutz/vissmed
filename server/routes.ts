@@ -2841,10 +2841,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
+      let clinicSlug = clinic.slug;
+      if (!clinicSlug && clinic.name) {
+        clinicSlug = generateSlug(clinic.name);
+        await storage.updateClinic(clinic.id, { slug: clinicSlug });
+      }
       res.json({
         id: clinic.id,
         name: clinic.name,
-        slug: clinic.slug,
+        slug: clinicSlug,
         phone: clinic.phone,
         address: clinic.address,
         addressNumber: clinic.addressNumber,
@@ -2870,10 +2875,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
+      let clinicSlug = clinic.slug;
+      if (!clinicSlug && clinic.name) {
+        clinicSlug = generateSlug(clinic.name);
+        await storage.updateClinic(clinic.id, { slug: clinicSlug });
+      }
       res.json({
         id: clinic.id,
         name: clinic.name,
-        slug: clinic.slug,
+        slug: clinicSlug,
         phone: clinic.phone,
         address: clinic.address,
         addressNumber: clinic.addressNumber,
