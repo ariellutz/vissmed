@@ -1079,7 +1079,7 @@ export async function registerRoutes(
             try {
               if (sendingNotifications.has(notification.id)) continue;
               const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
-              if (alreadySent) continue;
+              if (alreadySent && alreadySent.status === 'sent') continue;
               sendingNotifications.add(notification.id);
               console.log(`[WhatsApp Retry] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
               await processWaitlistNotification(storage, notification, notification.clinicId || effectiveClinicId);

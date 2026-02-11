@@ -94,18 +94,6 @@ export async function processWaitlistNotification(
         type: "BODY",
         parameters: parameterValues.map(text => ({ type: "text", text })),
       },
-      {
-        type: "BUTTON",
-        sub_type: "url",
-        index: 0,
-        parameters: [{ type: "text", text: notification.id }],
-      },
-      {
-        type: "BUTTON",
-        sub_type: "url",
-        index: 1,
-        parameters: [{ type: "text", text: notification.id }],
-      }
     ];
 
     const messageDescription = `Template para ${notification.patientName}: ${formattedDate} ${notification.availableTime} - ${notification.doctorName} (${notification.specialty || ""})`;
