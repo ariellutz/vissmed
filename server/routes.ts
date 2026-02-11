@@ -2859,7 +2859,14 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.get("/api/public/clinic-by-slug/:slug", async (req, res) => {
     try {
-      const clinic = await storage.getClinicBySlug(req.params.slug);
+      const param = req.params.slug;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(param);
+      let clinic;
+      if (isUuid) {
+        clinic = await storage.getClinic(param);
+      } else {
+        clinic = await storage.getClinicBySlug(param);
+      }
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
