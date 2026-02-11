@@ -936,7 +936,7 @@ export class DatabaseStorage implements IStorage {
       const timeInt = parseInt(time.replace(':', ''));
       const prefStartInt = entry.preferredTimeStart ? parseInt(entry.preferredTimeStart.replace(':', '')) : 0;
       const prefEndInt = entry.preferredTimeEnd ? parseInt(entry.preferredTimeEnd.replace(':', '')) : 2359;
-      const hasPreferredTime = timeInt >= prefStartInt && timeInt <= prefEndInt;
+      const hasPreferredTime = prefStartInt >= prefEndInt || (timeInt >= prefStartInt && timeInt <= prefEndInt);
 
       if (hasPreferredDate && hasPreferredTime) {
         const existingNotification = await db
@@ -1020,6 +1020,7 @@ export class DatabaseStorage implements IStorage {
       const prefEnd = entry.preferredTimeEnd || '18:00';
       const prefStartMinutes = parseInt(prefStart.split(':')[0]) * 60 + parseInt(prefStart.split(':')[1]);
       const prefEndMinutes = parseInt(prefEnd.split(':')[0]) * 60 + parseInt(prefEnd.split(':')[1]);
+      const hasTimeFilter = prefStartMinutes < prefEndMinutes;
 
       let found = false;
 
@@ -1040,7 +1041,7 @@ export class DatabaseStorage implements IStorage {
             const [h, m] = slot.time.split(':').map(Number);
             const slotMinutes = h * 60 + m;
 
-            if (slotMinutes < prefStartMinutes || slotMinutes >= prefEndMinutes) continue;
+            if (hasTimeFilter && (slotMinutes < prefStartMinutes || slotMinutes >= prefEndMinutes)) continue;
 
             if (dateStr === todayStr && slotMinutes <= currentTimeMinutes) continue;
 
