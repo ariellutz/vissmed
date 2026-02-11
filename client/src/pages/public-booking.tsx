@@ -231,7 +231,7 @@ export default function PublicBookingPage() {
   const {
     data: availability = [],
     isLoading: availabilityLoading,
-  } = useQuery<string[]>({
+  } = useQuery<{ time: string; available: boolean }[]>({
     queryKey: ["public-availability", selectedDoctor?.id, dateStr, duration],
     queryFn: async () => {
       const res = await fetch(
@@ -243,11 +243,15 @@ export default function PublicBookingPage() {
     enabled: !!selectedDoctor && step === 2,
   });
 
-  const filteredSlots = useMemo(() => {
-    if (!isToday(selectedDate)) return availability;
+  const availableSlots = useMemo(() => {
+    if (!availability) return [];
+    const slots = availability
+      .filter((s: { time: string; available: boolean }) => s.available)
+      .map((s: { time: string }) => s.time);
+    if (!isToday(selectedDate)) return slots;
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    return availability.filter((slot) => {
+    return slots.filter((slot: string) => {
       const [h, m] = slot.split(":").map(Number);
       return h * 60 + m > currentMinutes;
     });
@@ -680,14 +684,14 @@ export default function PublicBookingPage() {
                   <div className="flex justify-center py-8" data-testid="loading-slots">
                     <Loader2 className="h-6 w-6 animate-spin text-[#4a9f91]" />
                   </div>
-                ) : filteredSlots.length === 0 ? (
+                ) : availableSlots.length === 0 ? (
                   <div className="text-center py-8 text-gray-400" data-testid="text-no-slots">
                     <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Nenhum horário disponível nesta data</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-4 gap-2" data-testid="time-slots-grid">
-                    {filteredSlots.map((slot) => (
+                    {availableSlots.map((slot: string) => (
                       <Button
                         key={slot}
                         variant={selectedTime === slot ? "default" : "outline"}
