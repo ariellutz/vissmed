@@ -3071,6 +3071,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         time: notification.availableTime,
         duration: 30,
         type: "consultation",
+        attendanceType: waitlistEntry?.attendanceType || 'presencial',
         status: "confirmed",
         doctor: notification.doctorName,
         specialty: notification.specialty || undefined,

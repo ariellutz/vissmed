@@ -3372,7 +3372,7 @@ export default function AgendaPage() {
   });
 
   const scheduleFromWaitlistMutation = useMutation({
-    mutationFn: async (data: { waitlistId: string; date: string; time: string; patientName: string; doctorId: string; doctorName: string; specialty?: string; contactPhone: string }) => {
+    mutationFn: async (data: { waitlistId: string; date: string; time: string; patientName: string; doctorId: string; doctorName: string; specialty?: string; contactPhone: string; attendanceType?: string }) => {
       const response = await fetch('/api/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -3383,6 +3383,7 @@ export default function AgendaPage() {
           doctor: data.doctorName,
           specialty: data.specialty || '',
           type: 'consultation',
+          attendanceType: data.attendanceType || 'presencial',
           status: 'scheduled',
           phone: data.contactPhone,
           notes: 'Agendado a partir da lista de espera',
@@ -4880,6 +4881,7 @@ _Clínica Vissmed_`;
                           doctorName: availabilityModal.availableSlot.doctorName || availabilityModal.entry.doctorName,
                           specialty: availabilityModal.entry.specialty,
                           contactPhone: availabilityModal.entry.contactPhone,
+                          attendanceType: availabilityModal.entry.attendanceType || 'presencial',
                         });
                       }
                     }}
