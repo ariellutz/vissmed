@@ -90,6 +90,13 @@ function formatPhone(value: string): string {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 4) return phone;
+  const last4 = digits.slice(-4);
+  return `(**) *****-${last4}`;
+}
+
 function getSpecialtyDuration(
   member: TeamMember,
   specialty: string
@@ -165,6 +172,8 @@ export default function PublicBookingPage() {
   const [waitlistSuccess, setWaitlistSuccess] = useState(false);
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [showClientSuggestions, setShowClientSuggestions] = useState(false);
+  const [selectedClientData, setSelectedClientData] = useState<{ id: string; phone: string | null } | null>(null);
+  const [realPhone, setRealPhone] = useState("");
 
   const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
     queryKey: ["public-clients", clinicId, clientSearchQuery],
@@ -328,8 +337,8 @@ export default function PublicBookingPage() {
   function validateAndSubmit() {
     const errors: Record<string, string> = {};
     if (!patientName.trim()) errors.patientName = "Nome é obrigatório";
-    const phoneDigits = patientPhone.replace(/\D/g, "");
-    if (phoneDigits.length > 0 && phoneDigits.length < 10)
+    const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
+    if (submitPhone.length > 0 && submitPhone.length < 10)
       errors.patientPhone = "Telefone inválido";
     if (patientAge && (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150))
       errors.patientAge = "Idade inválida";
@@ -340,7 +349,7 @@ export default function PublicBookingPage() {
     createAppointment.mutate({
       clinicId,
       patientName: patientName.trim(),
-      patientPhone: phoneDigits || null,
+      patientPhone: submitPhone || null,
       patientAge: patientAge ? Number(patientAge) : null,
       date: dateStr,
       time: selectedTime,
@@ -366,6 +375,8 @@ export default function PublicBookingPage() {
     setNotes("");
     setFormErrors({});
     setBookingSuccess(false);
+    setSelectedClientData(null);
+    setRealPhone("");
   }
 
   if (clinicLoading || teamLoading) {
@@ -429,6 +440,8 @@ export default function PublicBookingPage() {
                 setWaitlistPreferredWeekdays(["todos"]);
                 setWaitlistPreferredTimeStart("");
                 setWaitlistPreferredTimeEnd("");
+                setSelectedClientData(null);
+                setRealPhone("");
               }}
               className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
               data-testid="button-new-booking-after-waitlist"
@@ -804,7 +817,7 @@ export default function PublicBookingPage() {
                     type="button"
                     variant="ghost"
                     onClick={() => {
-                      setWaitlistContactPhone(patientPhone);
+                      setWaitlistContactPhone(selectedClientData ? maskPhone(realPhone) : patientPhone);
                       setWaitlistModalOpen(true);
                     }}
                     className="w-full text-slate-600 hover:text-[#4a9f91] hover:bg-[#4a9f91]/5"
@@ -877,6 +890,12 @@ export default function PublicBookingPage() {
                           setPatientName(value);
                           setClientSearchQuery(value);
                           setShowClientSuggestions(true);
+                          if (selectedClientData) {
+                            setSelectedClientData(null);
+                            setPatientPhone("");
+                            setRealPhone("");
+                            setPatientAge("");
+                          }
                         }}
                         onFocus={() => {
                           if (clientSearchQuery.length >= 2) {
@@ -905,7 +924,10 @@ export default function PublicBookingPage() {
                                   ? Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
                                   : undefined;
                                 setPatientName(client.fullName);
-                                setPatientPhone(client.phone ? formatPhone(client.phone) : "");
+                                const rawPhone = client.phone || "";
+                                setRealPhone(rawPhone);
+                                setPatientPhone(rawPhone ? maskPhone(rawPhone) : "");
+                                setSelectedClientData({ id: client.id, phone: client.phone });
                                 setPatientAge(clientAge?.toString() || "");
                                 setClientSearchQuery(client.fullName);
                                 setShowClientSuggestions(false);
@@ -921,7 +943,7 @@ export default function PublicBookingPage() {
                               <div className="flex-1 min-w-0">
                                 <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
                                 <p className="text-sm text-slate-500">
-                                  {client.phone && <span>{client.phone}</span>}
+                                  {client.phone && <span>{maskPhone(client.phone)}</span>}
                                   {client.birthDate && (() => {
                                     const age = Math.floor((new Date().getTime() - new Date(client.birthDate!).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
                                     return <span> - {age} anos</span>;
@@ -944,15 +966,28 @@ export default function PublicBookingPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-sm text-gray-600">Telefone</Label>
+                    <Label className="text-sm text-gray-600">
+                      Telefone
+                      {selectedClientData && (
+                        <Badge variant="secondary" className="ml-2 text-xs bg-transparent text-[#4a9f91] border-0">
+                          Preenchido do cadastro
+                        </Badge>
+                      )}
+                    </Label>
                     <Input
                       value={patientPhone}
-                      onChange={(e) =>
-                        setPatientPhone(formatPhone(e.target.value))
-                      }
+                      onChange={(e) => {
+                        if (!selectedClientData) {
+                          const formatted = formatPhone(e.target.value);
+                          setPatientPhone(formatted);
+                          setRealPhone(e.target.value);
+                        }
+                      }}
+                      readOnly={!!selectedClientData}
                       placeholder="(XX) XXXXX-XXXX"
                       className={cn(
                         "rounded-full",
+                        selectedClientData && "bg-gray-50 cursor-not-allowed",
                         formErrors.patientPhone && "border-red-400"
                       )}
                       data-testid="input-patient-phone"
@@ -1138,12 +1173,27 @@ export default function PublicBookingPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Telefone para Contato (WhatsApp) *</Label>
+                <Label className="text-sm font-medium">
+                  Telefone para Contato (WhatsApp) *
+                  {selectedClientData && (
+                    <Badge variant="secondary" className="ml-2 text-xs bg-transparent text-[#4a9f91] border-0">
+                      Preenchido do cadastro
+                    </Badge>
+                  )}
+                </Label>
                 <Input
                   value={waitlistContactPhone}
-                  onChange={(e) => setWaitlistContactPhone(formatPhone(e.target.value))}
+                  onChange={(e) => {
+                    if (!selectedClientData) {
+                      setWaitlistContactPhone(formatPhone(e.target.value));
+                    }
+                  }}
+                  readOnly={!!selectedClientData}
                   placeholder="(00) 00000-0000"
-                  className="rounded-full"
+                  className={cn(
+                    "rounded-full",
+                    selectedClientData && "bg-gray-50 cursor-not-allowed"
+                  )}
                   data-testid="input-waitlist-phone"
                 />
               </div>
@@ -1253,7 +1303,7 @@ export default function PublicBookingPage() {
                   waitlistMutation.mutate({
                     clinicId,
                     patientName,
-                    contactPhone: waitlistContactPhone,
+                    contactPhone: selectedClientData ? realPhone : waitlistContactPhone,
                     doctorId: selectedDoctor.id,
                     doctorName: selectedDoctor.name,
                     specialty: selectedSpecialty || undefined,
