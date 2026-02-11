@@ -540,6 +540,7 @@ export const whatsappApiConfig = pgTable("whatsapp_api_config", {
   apiUrl: text("api_url").notNull().default('https://api.vissmed.com/core/v2/api/chats/send-template'),
   accessToken: text("access_token").notNull(),
   templateId: text("template_id").notNull(),
+  reminderTemplateId: text("reminder_template_id"),
   templateComponents: text("template_components").notNull().default('[]'),
   isActive: boolean("is_active").notNull().default(true),
   autoSendOnAvailability: boolean("auto_send_on_availability").notNull().default(true),
@@ -579,3 +580,48 @@ export const insertWhatsappMessageSchema = createInsertSchema(whatsappMessages).
 
 export type InsertWhatsappMessage = z.infer<typeof insertWhatsappMessageSchema>;
 export type WhatsappMessage = typeof whatsappMessages.$inferSelect;
+
+export const appointmentReminders = pgTable("appointment_reminders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  name: text("name").notNull(),
+  minutesBefore: integer("minutes_before").notNull(),
+  templateId: text("template_id"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertAppointmentReminderSchema = createInsertSchema(appointmentReminders).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAppointmentReminder = z.infer<typeof insertAppointmentReminderSchema>;
+export type AppointmentReminder = typeof appointmentReminders.$inferSelect;
+
+export const sentReminders = pgTable("sent_reminders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  appointmentId: varchar("appointment_id").notNull(),
+  reminderId: varchar("reminder_id").notNull(),
+  patientName: text("patient_name").notNull(),
+  patientPhone: text("patient_phone").notNull(),
+  appointmentDate: text("appointment_date").notNull(),
+  appointmentTime: text("appointment_time").notNull(),
+  doctor: text("doctor").notNull(),
+  specialty: text("specialty"),
+  status: text("status").notNull().default('sent'),
+  cancelledAt: timestamp("cancelled_at"),
+  cancelReason: text("cancel_reason"),
+  sentAt: timestamp("sent_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertSentReminderSchema = createInsertSchema(sentReminders).omit({
+  id: true,
+  sentAt: true,
+  createdAt: true,
+});
+
+export type InsertSentReminder = z.infer<typeof insertSentReminderSchema>;
+export type SentReminder = typeof sentReminders.$inferSelect;
