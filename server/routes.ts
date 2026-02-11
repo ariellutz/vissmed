@@ -632,7 +632,11 @@ export async function registerRoutes(
   app.post("/api/appointments", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
-      const validatedData = insertAppointmentSchema.parse({ ...req.body, clinicId });
+      const dataWithRoom = { ...req.body, clinicId };
+      if (dataWithRoom.attendanceType === 'telemedicina' && !dataWithRoom.telemedicineRoomId) {
+        dataWithRoom.telemedicineRoomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+      }
+      const validatedData = insertAppointmentSchema.parse(dataWithRoom);
       const appointment = await storage.createAppointment(validatedData);
 
       if (appointment.doctor && appointment.date && appointment.time && appointment.status !== 'cancelled') {
@@ -3062,6 +3066,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
       const client = waitlistEntry ? await storage.findClientByNameOrPhone(notification.patientName, notification.contactPhone, notification.clinicId || undefined) : null;
 
+      const confirmAttendanceType = waitlistEntry?.attendanceType || 'presencial';
       const newAppointment = await storage.createAppointment({
         clinicId: notification.clinicId || undefined,
         clientId: client?.id || undefined,
@@ -3071,7 +3076,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
         time: notification.availableTime,
         duration: 30,
         type: "consultation",
-        attendanceType: waitlistEntry?.attendanceType || 'presencial',
+        attendanceType: confirmAttendanceType,
+        telemedicineRoomId: confirmAttendanceType === 'telemedicina'
+          ? `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+          : undefined,
         status: "confirmed",
         doctor: notification.doctorName,
         specialty: notification.specialty || undefined,
