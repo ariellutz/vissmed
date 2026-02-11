@@ -81,6 +81,7 @@ export const appointments = pgTable("appointments", {
   convenioId: varchar("convenio_id"), // Reference to convenios table when paymentType is convenio
   convenioNumber: text("convenio_number"), // Patient's convenio card number
   telemedicineRoomId: text("telemedicine_room_id"), // Unique room ID for video call
+  source: text("source").default('manual'), // manual, online, waitlist
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

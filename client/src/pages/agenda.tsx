@@ -69,7 +69,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { History } from "lucide-react";
+import { History, Globe } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
@@ -4900,7 +4900,15 @@ _Clínica Vissmed_`;
         <Dialog open={!!weekEditAppointment && !!weekEditData} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
           <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-              <DialogTitle>Editar Agendamento</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                Editar Agendamento
+                {weekEditAppointment?.source === 'online' && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
+                    <Globe className="w-3 h-3" />
+                    ONLINE
+                  </span>
+                )}
+              </DialogTitle>
             </DialogHeader>
             {weekEditAppointment && weekEditData && (
               <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">

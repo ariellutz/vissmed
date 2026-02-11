@@ -3059,6 +3059,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         paymentType: 'particular',
         paymentStatus: 'pending',
         telemedicineRoomId,
+        source: 'online',
         notes: req.body.notes || null,
       };
 
