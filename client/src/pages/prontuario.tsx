@@ -49,6 +49,7 @@ import {
   Sparkles,
   Check,
   Video,
+  MoreVertical,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5413,6 +5414,7 @@ export default function ProntuarioPage() {
   }, [attendanceFormData, lastSavedFormData]);
   const [showFinishAnimation, setShowFinishAnimation] = useState(false);
   const [secondaryFilter, setSecondaryFilter] = useState<string>('all');
+  const [statusChangeModal, setStatusChangeModal] = useState<{ open: boolean; appointment: Appointment | null }>({ open: false, appointment: null });
   const [revenueModalOpen, setRevenueModalOpen] = useState(false);
   const [revenuePeriod, setRevenuePeriod] = useState<string>('today');
   const [breakModalOpen, setBreakModalOpen] = useState(false);
@@ -6664,6 +6666,16 @@ export default function ProntuarioPage() {
                           <span className={cn("font-medium text-sm", config.color)}>
                             {config.label}
                           </span>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setStatusChangeModal({ open: true, appointment: apt });
+                            }}
+                            className="p-1 rounded-full hover:bg-slate-200 transition-colors"
+                            data-testid={`btn-status-change-${apt.id}`}
+                          >
+                            <MoreVertical className="h-5 w-5 text-slate-400" />
+                          </button>
                           <ChevronRight className="h-5 w-5 text-slate-300" />
                         </div>
                       </motion.div>
@@ -6806,7 +6818,16 @@ export default function ProntuarioPage() {
                             {config.icon}
                             {config.label}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-slate-300" />
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setStatusChangeModal({ open: true, appointment: apt });
+                            }}
+                            className="p-1 rounded-full hover:bg-slate-200 transition-colors"
+                            data-testid={`btn-status-change-${apt.id}`}
+                          >
+                            <MoreVertical className="h-4 w-4 text-slate-400" />
+                          </button>
                         </div>
                       </motion.div>
                     </React.Fragment>
@@ -8044,6 +8065,45 @@ export default function ProntuarioPage() {
             }}
           />
         )}
+
+        <Dialog open={statusChangeModal.open} onOpenChange={(open) => setStatusChangeModal({ open, appointment: open ? statusChangeModal.appointment : null })}>
+          <DialogContent className="sm:max-w-[340px]">
+            <DialogHeader>
+              <DialogTitle className="text-sm">Alterar Status</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-1">
+              <p className="text-xs text-slate-500 mb-3">{statusChangeModal.appointment?.patientName} — {statusChangeModal.appointment?.time}</p>
+              {Object.entries(statusConfig).map(([key, cfg]) => (
+                <button
+                  key={key}
+                  disabled={statusChangeModal.appointment?.status === key}
+                  onClick={() => {
+                    if (statusChangeModal.appointment) {
+                      updateAppointmentMutation.mutate({
+                        id: statusChangeModal.appointment.id,
+                        data: { status: key },
+                      });
+                      setStatusChangeModal({ open: false, appointment: null });
+                    }
+                  }}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all text-left",
+                    statusChangeModal.appointment?.status === key
+                      ? "bg-slate-100 opacity-50 cursor-not-allowed"
+                      : "hover:bg-slate-50 cursor-pointer"
+                  )}
+                  data-testid={`btn-set-status-${key}`}
+                >
+                  <span className={cn("flex items-center", cfg.color)}>{cfg.icon}</span>
+                  <span className={cn("font-medium", cfg.color)}>{cfg.label}</span>
+                  {statusChangeModal.appointment?.status === key && (
+                    <span className="ml-auto text-[10px] text-slate-400">Atual</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </AdminLayout>
   );
