@@ -177,6 +177,8 @@ export default function PublicBookingPage() {
   const [clientSearchQuery, setClientSearchQuery] = useState("");
   const [showClientSuggestions, setShowClientSuggestions] = useState(false);
   const [selectedClientData, setSelectedClientData] = useState<{ id: string; phone: string | null } | null>(null);
+  const [waitlistNameQuery, setWaitlistNameQuery] = useState("");
+  const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [realPhone, setRealPhone] = useState("");
 
   const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
@@ -188,6 +190,17 @@ export default function PublicBookingPage() {
       return res.json();
     },
     enabled: clientSearchQuery.length >= 2 && !!clinicId,
+  });
+
+  const { data: waitlistClientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null }[]>({
+    queryKey: ["public-clients", clinicId, waitlistNameQuery],
+    queryFn: async () => {
+      if (waitlistNameQuery.length < 2) return [];
+      const res = await fetch(`/api/public/clients/${clinicId}?search=${encodeURIComponent(waitlistNameQuery)}`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: waitlistNameQuery.length >= 2 && !!clinicId,
   });
 
   const { data: clinic, isLoading: clinicLoading, error: clinicError } = useQuery<ClinicInfo>({
@@ -1172,14 +1185,82 @@ export default function PublicBookingPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Nome do Paciente</Label>
-                <Input
-                  value={patientName || ""}
-                  onChange={(e) => setPatientName(titleCase(e.target.value))}
-                  placeholder="Seu nome completo"
-                  className="rounded-full"
-                  data-testid="input-waitlist-name"
-                />
+                <Label className="text-sm font-medium">
+                  Nome do Paciente *
+                  {selectedClientData && (
+                    <Badge variant="secondary" className="ml-2 text-xs bg-transparent text-[#4a9f91] border-0">
+                      Cliente Cadastrado
+                    </Badge>
+                  )}
+                </Label>
+                <div className="relative">
+                  <Input
+                    value={patientName || ""}
+                    onChange={(e) => {
+                      const value = titleCase(e.target.value);
+                      setPatientName(value);
+                      setWaitlistNameQuery(value);
+                      setShowWaitlistClientSuggestions(true);
+                      if (selectedClientData) {
+                        setSelectedClientData(null);
+                        setWaitlistContactPhone("");
+                        setRealPhone("");
+                      }
+                    }}
+                    onFocus={() => {
+                      if (waitlistNameQuery.length >= 2) {
+                        setShowWaitlistClientSuggestions(true);
+                      }
+                    }}
+                    onBlur={() => {
+                      setTimeout(() => setShowWaitlistClientSuggestions(false), 300);
+                    }}
+                    placeholder="Digite o nome ou telefone do paciente"
+                    className="rounded-full"
+                    data-testid="input-waitlist-name"
+                  />
+                  {showWaitlistClientSuggestions && waitlistClientSuggestions.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
+                      {waitlistClientSuggestions.map((client) => (
+                        <button
+                          key={client.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setPatientName(client.fullName);
+                            const rawPhone = client.phone || "";
+                            setRealPhone(rawPhone);
+                            setWaitlistContactPhone(rawPhone ? maskPhone(rawPhone) : "");
+                            setSelectedClientData({ id: client.id, phone: client.phone });
+                            setWaitlistNameQuery(client.fullName);
+                            setShowWaitlistClientSuggestions(false);
+                          }}
+                          className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                          data-testid={`waitlist-client-suggestion-${client.id}`}
+                        >
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
+                              {client.fullName.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
+                            <p className="text-sm text-slate-500">
+                              {client.phone && <span>{maskPhone(client.phone)}</span>}
+                              {client.birthDate && (() => {
+                                const age = Math.floor((new Date().getTime() - new Date(client.birthDate!).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+                                return <span> - {age} anos</span>;
+                              })()}
+                            </p>
+                          </div>
+                          <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
+                            Já é Cliente
+                          </Badge>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-2">
