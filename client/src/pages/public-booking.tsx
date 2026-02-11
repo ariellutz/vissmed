@@ -568,9 +568,9 @@ export default function PublicBookingPage() {
       <div className="bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md">
         <div className="flex items-center justify-center gap-3">
           {clinic.logo ? (
-            <img src={clinic.logo} alt={clinic.name} className="w-14 h-14 rounded-full object-cover border-2 border-white/30" />
+            <img src={clinic.logo} alt={clinic.name} className="w-14 h-14 rounded-full object-cover ring-2 ring-white/50" />
           ) : (
-            <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xl border-2 border-white/30">
+            <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xl ring-2 ring-white/50">
               {clinic.name?.charAt(0)}
             </div>
           )}
