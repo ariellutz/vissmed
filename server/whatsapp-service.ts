@@ -62,7 +62,10 @@ export async function processWaitlistNotification(
 
     if (clinicId) {
       const clinic = await storage.getClinic(clinicId);
-      if (!clinic || clinic.currentMessageCredits <= 0) {
+      if (!clinic || !clinic.moduleAutoConfirmation) {
+        return { success: false, error: "Módulo de confirmação automática desativado" };
+      }
+      if (clinic.currentMessageCredits <= 0) {
         await storage.createWhatsappMessage({
           clinicId: clinicId || null,
           notificationId: notification.id,
@@ -176,7 +179,10 @@ export async function processAppointmentReminder(
 
     if (clinicId) {
       const clinic = await storage.getClinic(clinicId);
-      if (!clinic || clinic.currentMessageCredits <= 0) {
+      if (!clinic || !clinic.moduleAutoConfirmation) {
+        return { success: false, error: "Módulo de confirmação automática desativado" };
+      }
+      if (clinic.currentMessageCredits <= 0) {
         return { success: false, error: "Créditos de mensagem esgotados" };
       }
     }

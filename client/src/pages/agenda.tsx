@@ -940,6 +940,7 @@ function NewAppointmentDialog({
   onOpenChange,
   lockedDoctorName,
   moduleWaitlist = true,
+  moduleTelemedicine = true,
 }: { 
   date: Date, 
   defaultTime?: string,
@@ -948,6 +949,7 @@ function NewAppointmentDialog({
   onOpenChange: (open: boolean) => void,
   lockedDoctorName?: string,
   moduleWaitlist?: boolean,
+  moduleTelemedicine?: boolean,
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -1423,7 +1425,7 @@ function NewAppointmentDialog({
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               <div className="space-y-2">
                 <Label>Tipo de Atendimento *</Label>
-                <div className="flex gap-2">
+                <div className={moduleTelemedicine ? "flex gap-2" : ""}>
                   <Button
                     type="button"
                     variant={formData.attendanceType === 'presencial' ? 'default' : 'outline'}
@@ -1437,6 +1439,7 @@ function NewAppointmentDialog({
                   >
                     Presencial
                   </Button>
+                  {moduleTelemedicine && (
                   <Button
                     type="button"
                     variant={formData.attendanceType === 'telemedicina' ? 'default' : 'outline'}
@@ -1450,6 +1453,7 @@ function NewAppointmentDialog({
                   >
                     Telemedicina
                   </Button>
+                  )}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -2932,7 +2936,7 @@ function NewAppointmentDialog({
 
 export default function AgendaPage() {
   const { user } = useAuth();
-  const { moduleWaitlist } = useClinicModules();
+  const { moduleWaitlist, moduleTelemedicine } = useClinicModules();
   const searchString = useSearch();
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
@@ -4640,6 +4644,7 @@ _Clínica Vissmed_`;
           }}
           lockedDoctorName={user?.role === 'doctor' ? loggedDoctorName : undefined}
           moduleWaitlist={moduleWaitlist}
+          moduleTelemedicine={moduleTelemedicine}
         />
 
         <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>

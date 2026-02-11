@@ -55,6 +55,7 @@ interface ClinicInfo {
   addressNumber: string | null;
   city: string | null;
   state: string | null;
+  moduleTelemedicine?: boolean;
 }
 
 type AttendanceType = "presencial" | "telemedicina";
@@ -276,6 +277,12 @@ export default function PublicBookingPage() {
       setSelectedDoctor(null);
     }
   }, [doctorsForSpecialty, selectedSpecialty]);
+
+  useEffect(() => {
+    if (clinic?.moduleTelemedicine === false && attendanceType === "telemedicina") {
+      setAttendanceType("presencial");
+    }
+  }, [clinic?.moduleTelemedicine, attendanceType]);
 
   useEffect(() => {
     setSelectedSpecialty("");
@@ -632,21 +639,23 @@ export default function PublicBookingPage() {
                       <MapPin className="h-4 w-4" />
                       Presencial
                     </Button>
-                    <Button
-                      variant={
-                        attendanceType === "telemedicina" ? "default" : "outline"
-                      }
-                      className={cn(
-                        "rounded-full flex-1 gap-2",
-                        attendanceType === "telemedicina" &&
-                          "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
-                      )}
-                      onClick={() => setAttendanceType("telemedicina")}
-                      data-testid="button-telemedicina"
-                    >
-                      <Video className="h-4 w-4" />
-                      Telemedicina
-                    </Button>
+                    {clinic.moduleTelemedicine !== false && (
+                      <Button
+                        variant={
+                          attendanceType === "telemedicina" ? "default" : "outline"
+                        }
+                        className={cn(
+                          "rounded-full flex-1 gap-2",
+                          attendanceType === "telemedicina" &&
+                            "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
+                        )}
+                        onClick={() => setAttendanceType("telemedicina")}
+                        data-testid="button-telemedicina"
+                      >
+                        <Video className="h-4 w-4" />
+                        Telemedicina
+                      </Button>
+                    )}
                   </div>
                 </div>
 

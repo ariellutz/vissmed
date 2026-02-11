@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 interface ClinicModules {
   moduleWaitlist: boolean;
   moduleAiTranscription: boolean;
+  moduleTelemedicine: boolean;
+  moduleAutoConfirmation: boolean;
   monthlyCredits: number;
   monthlyPrice: string;
 }
@@ -18,6 +20,8 @@ export function useClinicModules() {
         return {
           moduleWaitlist: true,
           moduleAiTranscription: true,
+          moduleTelemedicine: true,
+          moduleAutoConfirmation: true,
           monthlyCredits: 150,
           monthlyPrice: "59.90"
         };
@@ -30,6 +34,8 @@ export function useClinicModules() {
   return {
     moduleWaitlist: data?.moduleWaitlist ?? true,
     moduleAiTranscription: data?.moduleAiTranscription ?? true,
+    moduleTelemedicine: data?.moduleTelemedicine ?? true,
+    moduleAutoConfirmation: data?.moduleAutoConfirmation ?? true,
     monthlyCredits: data?.monthlyCredits ?? 150,
     monthlyPrice: data?.monthlyPrice ?? "59.90",
     isLoading,

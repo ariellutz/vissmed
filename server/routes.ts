@@ -334,6 +334,8 @@ export async function registerRoutes(
       return res.json({
         moduleWaitlist: true,
         moduleAiTranscription: true,
+        moduleTelemedicine: true,
+        moduleAutoConfirmation: true,
         monthlyCredits: 150,
         monthlyPrice: "59.90"
       });
@@ -344,6 +346,8 @@ export async function registerRoutes(
       return res.json({
         moduleWaitlist: true,
         moduleAiTranscription: true,
+        moduleTelemedicine: true,
+        moduleAutoConfirmation: true,
         monthlyCredits: 999,
         monthlyPrice: "0"
       });
@@ -359,6 +363,8 @@ export async function registerRoutes(
           return res.json({
             moduleWaitlist: clinic.moduleWaitlist ?? true,
             moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+            moduleTelemedicine: clinic.moduleTelemedicine ?? true,
+            moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
             monthlyCredits: clinic.monthlyCredits ?? 150,
             monthlyPrice: clinic.monthlyPrice ?? "59.90"
           });
@@ -373,6 +379,8 @@ export async function registerRoutes(
           return res.json({
             moduleWaitlist: clinic.moduleWaitlist ?? true,
             moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+            moduleTelemedicine: clinic.moduleTelemedicine ?? true,
+            moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
             monthlyCredits: clinic.monthlyCredits ?? 150,
             monthlyPrice: clinic.monthlyPrice ?? "59.90"
           });
@@ -382,6 +390,8 @@ export async function registerRoutes(
       return res.json({
         moduleWaitlist: true,
         moduleAiTranscription: true,
+        moduleTelemedicine: true,
+        moduleAutoConfirmation: true,
         monthlyCredits: 150,
         monthlyPrice: "59.90"
       });
@@ -2912,6 +2922,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         addressNumber: clinic.addressNumber,
         city: clinic.city,
         state: clinic.state,
+        moduleTelemedicine: clinic.moduleTelemedicine ?? true,
       });
     } catch (error) {
       console.error("Error fetching public clinic:", error);
@@ -2947,6 +2958,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         addressNumber: clinic.addressNumber,
         city: clinic.city,
         state: clinic.state,
+        moduleTelemedicine: clinic.moduleTelemedicine ?? true,
       });
     } catch (error) {
       console.error("Error fetching public clinic by slug:", error);
