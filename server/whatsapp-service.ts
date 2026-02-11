@@ -98,13 +98,13 @@ export async function processWaitlistNotification(
         type: "BUTTON",
         sub_type: "url",
         index: 0,
-        parameters: [{ type: "text", text: notification.id }],
+        parameters: [{ type: "text", text: `?id=${notification.id}` }],
       },
       {
         type: "BUTTON",
         sub_type: "url",
         index: 1,
-        parameters: [{ type: "text", text: notification.id }],
+        parameters: [{ type: "text", text: `?id=${notification.id}` }],
       },
     ];
 
