@@ -3236,6 +3236,15 @@ export default function AgendaPage() {
 
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
 
+  const { data: convenios = [] } = useQuery<Convenio[]>({
+    queryKey: ['convenios'],
+    queryFn: async () => {
+      const response = await fetch('/api/convenios');
+      if (!response.ok) throw new Error('Failed to fetch convenios');
+      return response.json();
+    },
+  });
+
   // Auto-select logged-in doctor for role 'doctor'
   React.useEffect(() => {
     if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0 && !doctorFilterLocked) {
