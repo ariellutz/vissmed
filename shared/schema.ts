@@ -184,6 +184,7 @@ export const waitingList = pgTable("waiting_list", {
   preferredWeekdays: text("preferred_weekdays").array(), // Array of preferred weekdays: segunda, terca, quarta, quinta, sexta, sabado, domingo
   preferredTimeStart: text("preferred_time_start"), // e.g., "08:00"
   preferredTimeEnd: text("preferred_time_end"), // e.g., "18:00"
+  attendanceType: text("attendance_type").default('presencial'),
   notes: text("notes"),
   status: text("status").notNull().default('waiting'), // waiting, contacted, scheduled, cancelled
   createdAt: timestamp("created_at").notNull().defaultNow(),
