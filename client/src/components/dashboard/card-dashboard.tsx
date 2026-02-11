@@ -186,7 +186,7 @@ function CardDashboard() {
           <DialogHeader className="px-6 pt-6 pb-4 border-b bg-[#4a9f91] rounded-t-lg">
             <DialogTitle className="text-white flex items-center gap-2">
               <Share2 className="w-5 h-5" />
-              Compartilhar Agendamento
+              Compartilhar Agenda Online
             </DialogTitle>
           </DialogHeader>
           <div className="px-6 py-5 space-y-4">
