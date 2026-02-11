@@ -8073,34 +8073,54 @@ export default function ProntuarioPage() {
             </DialogHeader>
             <div className="space-y-1">
               <p className="text-xs text-slate-500 mb-3">{statusChangeModal.appointment?.patientName} — {statusChangeModal.appointment?.time}</p>
-              {Object.entries(statusConfig).map(([key, cfg]) => (
-                <button
-                  key={key}
-                  disabled={statusChangeModal.appointment?.status === key}
-                  onClick={() => {
-                    if (statusChangeModal.appointment) {
-                      updateAppointmentMutation.mutate({
-                        id: statusChangeModal.appointment.id,
-                        data: { status: key },
-                      });
-                      setStatusChangeModal({ open: false, appointment: null });
-                    }
-                  }}
-                  className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all text-left",
-                    statusChangeModal.appointment?.status === key
-                      ? "bg-slate-100 opacity-50 cursor-not-allowed"
-                      : "hover:bg-slate-50 cursor-pointer"
-                  )}
-                  data-testid={`btn-set-status-${key}`}
-                >
-                  <span className={cn("flex items-center", cfg.color)}>{cfg.icon}</span>
-                  <span className={cn("font-medium", cfg.color)}>{cfg.label}</span>
-                  {statusChangeModal.appointment?.status === key && (
-                    <span className="ml-auto text-[10px] text-slate-400">Atual</span>
-                  )}
-                </button>
-              ))}
+              {Object.entries(statusConfig).map(([key, cfg]) => {
+                const isCurrent = statusChangeModal.appointment?.status === key;
+                const colorMap: Record<string, string> = {
+                  'in-progress': 'bg-purple-50 border-purple-200 ring-purple-400',
+                  'checkin': 'bg-emerald-50 border-emerald-200 ring-emerald-400',
+                  'confirmed': 'bg-violet-50 border-violet-200 ring-violet-400',
+                  'scheduled': 'bg-sky-50 border-sky-200 ring-sky-400',
+                  'completed': 'bg-slate-50 border-slate-200 ring-slate-400',
+                  'no-show': 'bg-orange-50 border-orange-200 ring-orange-400',
+                  'cancelled': 'bg-red-50 border-red-200 ring-red-400',
+                };
+                return (
+                  <button
+                    key={key}
+                    disabled={isCurrent}
+                    onClick={() => {
+                      if (statusChangeModal.appointment) {
+                        updateAppointmentMutation.mutate({
+                          id: statusChangeModal.appointment.id,
+                          data: { status: key },
+                        });
+                        setStatusChangeModal({ open: false, appointment: null });
+                      }
+                    }}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all text-left border",
+                      isCurrent
+                        ? cn(colorMap[key], "ring-2 cursor-default font-semibold")
+                        : "border-transparent hover:bg-slate-50 cursor-pointer"
+                    )}
+                    data-testid={`btn-set-status-${key}`}
+                  >
+                    <span className={cn("flex items-center", cfg.color)}>{cfg.icon}</span>
+                    <span className={cn(isCurrent ? "font-semibold" : "font-medium", cfg.color)}>{cfg.label}</span>
+                    {isCurrent && (
+                      <span className={cn("ml-auto text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full", {
+                        'text-purple-600 bg-purple-100': key === 'in-progress',
+                        'text-emerald-600 bg-emerald-100': key === 'checkin',
+                        'text-violet-600 bg-violet-100': key === 'confirmed',
+                        'text-sky-600 bg-sky-100': key === 'scheduled',
+                        'text-slate-600 bg-slate-200': key === 'completed',
+                        'text-orange-600 bg-orange-100': key === 'no-show',
+                        'text-red-600 bg-red-100': key === 'cancelled',
+                      })}>Atual</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </DialogContent>
         </Dialog>
