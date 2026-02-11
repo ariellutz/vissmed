@@ -342,10 +342,16 @@ export default function PublicBookingPage() {
     const errors: Record<string, string> = {};
     if (!patientName.trim()) errors.patientName = "Nome é obrigatório";
     const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
-    if (submitPhone.length > 0 && submitPhone.length < 10)
+    if (!submitPhone) {
+      errors.patientPhone = "Telefone é obrigatório";
+    } else if (submitPhone.length < 10 || submitPhone.length > 11) {
       errors.patientPhone = "Telefone inválido";
-    if (patientAge && (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150))
+    }
+    if (!patientAge.trim()) {
+      errors.patientAge = "Idade é obrigatória";
+    } else if (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150) {
       errors.patientAge = "Idade inválida";
+    }
 
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -971,7 +977,7 @@ export default function PublicBookingPage() {
 
                   <div className="space-y-2">
                     <Label className="text-sm text-gray-600">
-                      Telefone
+                      Telefone *
                       {selectedClientData && (
                         <Badge variant="secondary" className="ml-2 text-xs bg-transparent text-[#4a9f91] border-0">
                           Preenchido do cadastro
@@ -1004,7 +1010,7 @@ export default function PublicBookingPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-sm text-gray-600">Idade</Label>
+                    <Label className="text-sm text-gray-600">Idade *</Label>
                     <Input
                       value={patientAge}
                       onChange={(e) =>
