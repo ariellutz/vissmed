@@ -339,7 +339,15 @@ function AppointmentCard({
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-            <DialogTitle>Editar Agendamento</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              Editar Agendamento
+              {appointment.source === 'online' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
+                  <Globe className="w-3 h-3" />
+                  ONLINE
+                </span>
+              )}
+            </DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div className="space-y-2 opacity-60">
@@ -4532,6 +4540,9 @@ _Clínica Vissmed_`;
                                        apt.status === 'completed' && "bg-slate-400"
                                      )} />
                                      <span className="truncate text-slate-700">{apt.patientName}</span>
+                                     {apt.source === 'online' && (
+                                       <Globe className="h-2.5 w-2.5 text-blue-500 shrink-0" />
+                                     )}
                                      {apt.attendanceType === 'telemedicina' && (
                                        <Video className="h-2.5 w-2.5 text-[#4a9f91] shrink-0" />
                                      )}
