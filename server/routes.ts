@@ -2921,6 +2921,26 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/api/public/convenios/:clinicId", async (req, res) => {
+    try {
+      const clinic = await storage.getClinic(req.params.clinicId);
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      const convenios = await storage.getConvenios(req.params.clinicId);
+      const activeConvenios = convenios.filter(c => c.isActive);
+      const publicConvenios = activeConvenios.map(c => ({
+        id: c.id,
+        name: c.name,
+        discountPercentage: c.discountPercentage,
+      }));
+      res.json(publicConvenios);
+    } catch (error) {
+      console.error("Error fetching public convenios:", error);
+      res.status(500).json({ error: "Erro ao buscar convênios" });
+    }
+  });
+
   app.get("/api/public/clients/:clinicId", async (req, res) => {
     try {
       const { clinicId } = req.params;
@@ -3058,6 +3078,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
         attendanceType: req.body.attendanceType || 'presencial',
         paymentType: req.body.paymentType || 'particular',
         paymentStatus: 'pending',
+        convenioId: req.body.convenioId || null,
+        convenioNumber: req.body.convenioNumber || null,
         telemedicineRoomId,
         source: 'online',
         notes: req.body.notes || null,

@@ -165,6 +165,10 @@ export default function PublicBookingPage() {
   const [appointmentType, setAppointmentType] =
     useState<AppointmentType>("consultation");
   const [paymentType, setPaymentType] = useState<'particular' | 'convenio'>('particular');
+  const [convenioId, setConvenioId] = useState<string | null>(null);
+  const [convenioName, setConvenioName] = useState("");
+  const [convenioModalOpen, setConvenioModalOpen] = useState(false);
+  const [convenioNumber, setConvenioNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [bookingSuccess, setBookingSuccess] = useState(false);
@@ -221,6 +225,16 @@ export default function PublicBookingPage() {
     queryFn: async () => {
       const res = await fetch(`/api/public/team/${clinicId}`);
       if (!res.ok) throw new Error("Erro ao buscar equipe");
+      return res.json();
+    },
+    enabled: !!clinicId,
+  });
+
+  const { data: convenios = [] } = useQuery<{ id: string; name: string; discountPercentage: string }[]>({
+    queryKey: ["public-convenios", clinicId],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/convenios/${clinicId}`);
+      if (!res.ok) return [];
       return res.json();
     },
     enabled: !!clinicId,
@@ -385,6 +399,8 @@ export default function PublicBookingPage() {
       specialty: selectedSpecialty,
       attendanceType,
       paymentType,
+      convenioId: convenioId || undefined,
+      convenioNumber: convenioNumber || undefined,
       notes: notes.trim() || null,
     });
   }
@@ -400,6 +416,9 @@ export default function PublicBookingPage() {
     setPatientAge("");
     setAppointmentType("consultation");
     setPaymentType("particular");
+    setConvenioId(null);
+    setConvenioName("");
+    setConvenioNumber("");
     setNotes("");
     setFormErrors({});
     setBookingSuccess(false);
@@ -1049,12 +1068,18 @@ export default function PublicBookingPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-sm text-gray-600">
-                      Tipo de consulta
-                    </Label>
+                    <Label className="text-sm text-gray-600">Tipo de consulta</Label>
                     <Select
                       value={paymentType}
-                      onValueChange={(val) => setPaymentType(val as 'particular' | 'convenio')}
+                      onValueChange={(val) => {
+                        if (val === 'convenio') {
+                          setConvenioModalOpen(true);
+                        } else {
+                          setPaymentType('particular');
+                          setConvenioId(null);
+                          setConvenioName("");
+                        }
+                      }}
                     >
                       <SelectTrigger className="rounded-full" data-testid="select-payment-type">
                         <SelectValue />
@@ -1065,6 +1090,59 @@ export default function PublicBookingPage() {
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {paymentType === 'convenio' && convenioName && (
+                    <div className="space-y-2">
+                      <Label className="text-sm text-gray-600">Convênio Selecionado</Label>
+                      <Input
+                        value={convenioName}
+                        readOnly
+                        className="rounded-full bg-gray-50 cursor-not-allowed"
+                      />
+                    </div>
+                  )}
+
+                  {paymentType === 'convenio' && (
+                    <div className="space-y-2">
+                      <Label className="text-sm text-gray-600">Número da Carteirinha</Label>
+                      <Input
+                        value={convenioNumber}
+                        onChange={(e) => setConvenioNumber(e.target.value)}
+                        placeholder="Número do convênio"
+                        className="rounded-full"
+                        data-testid="input-convenio-number"
+                      />
+                    </div>
+                  )}
+
+                  {selectedDoctor && (
+                    <div className="p-3 bg-slate-50 rounded-xl">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-slate-600">Valor da consulta</span>
+                        <div className="text-right">
+                          {(() => {
+                            const basePrice = selectedDoctor.consultationPrice ? parseFloat(selectedDoctor.consultationPrice) : 0;
+                            if (basePrice <= 0) return <span className="text-sm text-slate-500">Não informado</span>;
+                            if (paymentType === 'convenio' && convenioId) {
+                              const conv = convenios.find(c => c.id === convenioId);
+                              const discountPct = conv?.discountPercentage ? parseFloat(conv.discountPercentage) : 0;
+                              const finalPrice = basePrice * (1 - discountPct / 100);
+                              if (discountPct > 0) {
+                                return (
+                                  <div className="flex flex-col items-end">
+                                    <span className="text-xs text-slate-400 line-through">R$ {basePrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                    <span className="text-sm font-semibold text-green-600">R$ {finalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                    <span className="text-xs text-green-500">({discountPct}% desconto)</span>
+                                  </div>
+                                );
+                              }
+                            }
+                            return <span className="font-semibold text-slate-800">R$ {basePrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>;
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <Label className="text-sm text-gray-600">
@@ -1144,6 +1222,50 @@ export default function PublicBookingPage() {
           </AnimatePresence>
         </div>
       </div>
+      {convenioModalOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setConvenioModalOpen(false)}>
+          <div className="bg-white rounded-2xl w-full max-w-[350px] max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="px-6 pt-6 pb-4 border-b shrink-0">
+              <h3 className="text-lg font-semibold">Selecionar Convênio</h3>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-2">
+              {convenios.length === 0 ? (
+                <p className="text-sm text-slate-500 text-center py-4">Nenhum convênio disponível</p>
+              ) : (
+                convenios.map((convenio) => (
+                  <button
+                    key={convenio.id}
+                    type="button"
+                    onClick={() => {
+                      setPaymentType('convenio');
+                      setConvenioId(convenio.id);
+                      setConvenioName(convenio.name);
+                      setConvenioModalOpen(false);
+                    }}
+                    className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
+                    data-testid={`convenio-option-${convenio.id}`}
+                  >
+                    <span className="font-medium text-slate-800">{convenio.name}</span>
+                    {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
+                      <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
+            <div className="px-6 py-4 border-t shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setConvenioModalOpen(false)}
+                className="w-full rounded-full"
+              >
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       {waitlistModalOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setWaitlistModalOpen(false)}>
           <div className="bg-white rounded-2xl w-full max-w-[450px] max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
