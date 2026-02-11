@@ -134,7 +134,7 @@ export interface IStorage {
   getClients(clinicId?: string): Promise<Client[]>;
   getClient(id: string): Promise<Client | undefined>;
   searchClients(clinicId?: string, query?: string): Promise<Client[]>;
-  findClientByNameOrPhone(name: string, phone?: string): Promise<Client | undefined>;
+  findClientByNameOrPhone(name: string, phone?: string, clinicId?: string): Promise<Client | undefined>;
   createClient(client: InsertClient): Promise<Client>;
   updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
   getClientHistory(clientId: string): Promise<Appointment[]>;
@@ -988,22 +988,26 @@ export class DatabaseStorage implements IStorage {
       .limit(10);
   }
 
-  async findClientByNameOrPhone(name: string, phone?: string): Promise<Client | undefined> {
+  async findClientByNameOrPhone(name: string, phone?: string, clinicId?: string): Promise<Client | undefined> {
     if (phone) {
       const normalizedPhone = phone.replace(/\D/g, '');
       if (normalizedPhone.length >= 8) {
+        const conditions = [eq(clients.phoneDigits, normalizedPhone)];
+        if (clinicId) conditions.push(eq(clients.clinicId, clinicId));
         const result = await db
           .select()
           .from(clients)
-          .where(eq(clients.phoneDigits, normalizedPhone));
+          .where(and(...conditions));
         if (result[0]) return result[0];
       }
     }
     
+    const conditions = [ilike(clients.fullName, name)];
+    if (clinicId) conditions.push(eq(clients.clinicId, clinicId));
     const result = await db
       .select()
       .from(clients)
-      .where(ilike(clients.fullName, name));
+      .where(and(...conditions));
     return result[0];
   }
 

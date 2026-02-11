@@ -2701,5 +2701,200 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // ========== PUBLIC ROUTES - WhatsApp Confirmation/Cancellation ==========
+  // These routes are called when patients click buttons in WhatsApp templates
+  // No authentication required - they return HTML pages for mobile viewing
+
+  app.get("/confirmar-agenda", async (req, res) => {
+    const notificationId = req.query.id as string;
+    if (!notificationId) {
+      return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
+    }
+
+    try {
+      const notification = await storage.getNotification(notificationId);
+      if (!notification) {
+        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
+      }
+
+      if (notification.status === 'confirmed') {
+        const [y, m, d] = notification.availableDate.split("-");
+        return res.send(generateResponseHtml("info", "Já confirmado", `Sua consulta para ${d}/${m}/${y} às ${notification.availableTime} com ${notification.doctorName} já estava confirmada.`));
+      }
+
+      if (notification.status === 'dismissed') {
+        return res.send(generateResponseHtml("info", "Cancelado anteriormente", "Esta vaga já foi cancelada anteriormente."));
+      }
+
+      // Check if the slot is still available (scoped by clinic and using doctor name + date)
+      const existingAppointments = await storage.getAppointments(
+        notification.clinicId || undefined,
+        notification.availableDate,
+        notification.doctorName
+      );
+      const slotTaken = existingAppointments.some(
+        a => a.time === notification.availableTime && 
+             a.status !== 'cancelled'
+      );
+
+      if (slotTaken) {
+        await storage.updateNotification(notificationId, { status: 'dismissed', resolvedAt: new Date() } as any);
+        return res.send(generateResponseHtml("error", "Horário indisponível", "Infelizmente este horário já foi preenchido por outro paciente."));
+      }
+
+      // Create the appointment automatically
+      const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
+      const client = waitlistEntry ? await storage.findClientByNameOrPhone(notification.patientName, notification.contactPhone, notification.clinicId || undefined) : null;
+
+      const newAppointment = await storage.createAppointment({
+        clinicId: notification.clinicId || undefined,
+        clientId: client?.id || undefined,
+        patientName: notification.patientName,
+        patientPhone: notification.contactPhone,
+        date: notification.availableDate,
+        time: notification.availableTime,
+        duration: 30,
+        type: "consultation",
+        status: "confirmed",
+        doctor: notification.doctorName,
+        specialty: notification.specialty || undefined,
+        notes: "Agendado via confirmação WhatsApp (lista de espera)",
+      });
+
+      // Update notification status
+      await storage.confirmNotification(notificationId);
+
+      // Update waiting list entry status
+      if (notification.waitingListId) {
+        await storage.updateWaitingListEntry(notification.waitingListId, { status: 'scheduled' });
+      }
+
+      // Update WhatsApp message record
+      const whatsappMsg = await storage.getWhatsappMessageByNotificationId(notificationId);
+      if (whatsappMsg) {
+        await storage.updateWhatsappMessage(whatsappMsg.id, { confirmedAt: new Date() });
+      }
+
+      emitUpdate('appointments:updated');
+      emitUpdate('notifications:updated');
+
+      const [y, m, d] = notification.availableDate.split("-");
+      return res.send(generateResponseHtml(
+        "success",
+        "Consulta confirmada!",
+        `Sua consulta foi agendada com sucesso.<br><br>
+        <strong>Médico:</strong> ${notification.doctorName}<br>
+        <strong>Especialidade:</strong> ${notification.specialty || '-'}<br>
+        <strong>Data:</strong> ${d}/${m}/${y}<br>
+        <strong>Horário:</strong> ${notification.availableTime}<br><br>
+        Obrigado por confirmar!`
+      ));
+    } catch (error) {
+      console.error("Error confirming via WhatsApp link:", error);
+      return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao processar sua confirmação. Tente novamente ou entre em contato com a clínica."));
+    }
+  });
+
+  app.get("/cancelar-agenda", async (req, res) => {
+    const notificationId = req.query.id as string;
+    if (!notificationId) {
+      return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
+    }
+
+    try {
+      const notification = await storage.getNotification(notificationId);
+      if (!notification) {
+        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
+      }
+
+      if (notification.status === 'dismissed') {
+        return res.send(generateResponseHtml("info", "Já cancelado", "Esta vaga já foi cancelada anteriormente."));
+      }
+
+      if (notification.status === 'confirmed') {
+        return res.send(generateResponseHtml("info", "Já confirmado", "Esta consulta já foi confirmada. Para cancelar, entre em contato com a clínica."));
+      }
+
+      // Dismiss the notification
+      await storage.dismissNotification(notificationId);
+      emitUpdate('notifications:updated');
+
+      return res.send(generateResponseHtml(
+        "cancelled",
+        "Vaga recusada",
+        "Você recusou esta vaga. Você continuará na lista de espera e será notificado quando outro horário estiver disponível."
+      ));
+    } catch (error) {
+      console.error("Error cancelling via WhatsApp link:", error);
+      return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao processar sua solicitação. Tente novamente ou entre em contato com a clínica."));
+    }
+  });
+
   return httpServer;
+}
+
+function generateResponseHtml(type: "success" | "error" | "info" | "cancelled", title: string, message: string): string {
+  const colors: Record<string, { bg: string; icon: string; iconColor: string }> = {
+    success: { bg: "#f0fdf4", icon: "✅", iconColor: "#16a34a" },
+    error: { bg: "#fef2f2", icon: "❌", iconColor: "#dc2626" },
+    info: { bg: "#eff6ff", icon: "ℹ️", iconColor: "#2563eb" },
+    cancelled: { bg: "#fefce8", icon: "⚠️", iconColor: "#ca8a04" },
+  };
+  const c = colors[type];
+
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vissmed - ${title}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: ${c.bg};
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px 30px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .icon { font-size: 48px; margin-bottom: 16px; }
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 12px;
+    }
+    .message {
+      font-size: 15px;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+    .message strong { color: #1f2937; }
+    .logo {
+      margin-top: 30px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">${c.icon}</div>
+    <div class="title">${title}</div>
+    <div class="message">${message}</div>
+    <div class="logo">Vissmed</div>
+  </div>
+</body>
+</html>`;
 }
