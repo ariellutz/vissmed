@@ -2730,7 +2730,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // These routes are called when patients click buttons in WhatsApp templates
   // No authentication required - they return HTML pages for mobile viewing
 
-  app.get("/confirmar-agenda", async (req, res) => {
+  app.get("/confirmar", async (req, res) => {
     const notificationId = req.query.id as string;
     if (!notificationId) {
       return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
@@ -2828,7 +2828,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.get("/cancelar-agenda", async (req, res) => {
+  app.get("/cancelar", async (req, res) => {
     const notificationId = req.query.id as string;
     if (!notificationId) {
       return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
