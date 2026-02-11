@@ -210,6 +210,15 @@ function AppointmentCard({
   const [telemedicineShareModalOpen, setTelemedicineShareModalOpen] = useState(false);
   const { toast } = useToast();
 
+  const { data: convenios = [] } = useQuery<Convenio[]>({
+    queryKey: ['convenios'],
+    queryFn: async () => {
+      const response = await fetch('/api/convenios');
+      if (!response.ok) throw new Error('Failed');
+      return response.json();
+    },
+  });
+
   const handleSaveEdit = () => {
     const updateData = {
       ...editData,
@@ -454,7 +463,16 @@ function AppointmentCard({
                   onValueChange={(value: PaymentStatusType) => {
                     if (value === 'paid' && editData.paymentStatus !== 'paid') {
                       setTempPaymentMethod(editData.paymentMethod || 'dinheiro');
-                      setTempPaymentAmount(editData.paymentAmount || '');
+                      const doctorMember = teamMembers.find(m => m.name === appointment.doctor);
+                      const basePrice = editData.paymentAmount || doctorMember?.consultationPrice || '';
+                      let defaultPrice = String(basePrice);
+                      if (!editData.paymentAmount && basePrice && editData.paymentType === 'convenio' && appointment.convenioId) {
+                        const convenio = convenios.find(c => String(c.id) === String(appointment.convenioId));
+                        if (convenio?.discountPercentage) {
+                          defaultPrice = String((parseFloat(String(basePrice)) * (1 - parseFloat(String(convenio.discountPercentage)) / 100)).toFixed(2));
+                        }
+                      }
+                      setTempPaymentAmount(defaultPrice);
                       setPaymentModalOpen(true);
                     } else if (value === 'pending') {
                       setEditData({ ...editData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
@@ -489,6 +507,34 @@ function AppointmentCard({
                   <DialogTitle>Registrar Pagamento</DialogTitle>
                 </DialogHeader>
                 <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                  {editData.paymentType === 'convenio' && appointment.convenioId && (() => {
+                    const doctorMember = teamMembers.find(m => m.name === appointment.doctor);
+                    const basePriceVal = doctorMember?.consultationPrice || '';
+                    const convenio = convenios.find(c => String(c.id) === String(appointment.convenioId));
+                    const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                    if (basePriceVal && discountPct > 0) {
+                      const basePriceNum = parseFloat(String(basePriceVal));
+                      const discountAmount = basePriceNum * (discountPct / 100);
+                      const finalPrice = basePriceNum - discountAmount;
+                      return (
+                        <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-1">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-slate-600">Valor base:</span>
+                            <span className="font-medium">R$ {basePriceNum.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm text-purple-600">
+                            <span>Desconto {convenio?.name || 'Convênio'} ({discountPct}%):</span>
+                            <span>-R$ {discountAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm font-bold border-t border-purple-200 pt-1">
+                            <span>Valor final:</span>
+                            <span>R$ {finalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
                   <div className="space-y-2">
                     <Label>Valor da Consulta (R$)</Label>
                     <Input
@@ -5042,8 +5088,14 @@ _Clínica Vissmed_`;
                         if (value === 'paid' && weekEditData.paymentStatus !== 'paid') {
                           setWeekTempPaymentMethod(weekEditData.paymentMethod || 'dinheiro');
                           const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
-                          const defaultPrice = weekEditData.paymentAmount || doctor?.consultationPrice || '';
-                          setWeekTempPaymentAmount(defaultPrice);
+                          let defaultPrice = weekEditData.paymentAmount || doctor?.consultationPrice || '';
+                          if (!weekEditData.paymentAmount && defaultPrice && weekEditData.paymentType === 'convenio' && weekEditAppointment?.convenioId) {
+                            const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
+                            if (convenio?.discountPercentage) {
+                              defaultPrice = String((parseFloat(String(defaultPrice)) * (1 - parseFloat(String(convenio.discountPercentage)) / 100)).toFixed(2));
+                            }
+                          }
+                          setWeekTempPaymentAmount(String(defaultPrice));
                           setWeekPaymentModalOpen(true);
                         } else if (value === 'pending') {
                           setWeekEditData({ ...weekEditData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
@@ -5202,6 +5254,34 @@ _Clínica Vissmed_`;
               </DialogTitle>
             </DialogHeader>
             <div className="p-6 space-y-4">
+              {weekEditData?.paymentType === 'convenio' && weekEditAppointment?.convenioId && (() => {
+                const doctorMember = teamMembers.find(m => m.name === weekEditData.doctor);
+                const basePriceVal = doctorMember?.consultationPrice || '';
+                const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
+                const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                if (basePriceVal && discountPct > 0) {
+                  const basePriceNum = parseFloat(String(basePriceVal));
+                  const discountAmount = basePriceNum * (discountPct / 100);
+                  const finalPrice = basePriceNum - discountAmount;
+                  return (
+                    <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-1">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-600">Valor base:</span>
+                        <span className="font-medium">R$ {basePriceNum.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-purple-600">
+                        <span>Desconto {convenio?.name || 'Convênio'} ({discountPct}%):</span>
+                        <span>-R$ {discountAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between text-sm font-bold border-t border-purple-200 pt-1">
+                        <span>Valor final:</span>
+                        <span>R$ {finalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
               <div className="space-y-2">
                 <Label>Forma de Pagamento</Label>
                 <Select value={weekTempPaymentMethod} onValueChange={(v: PaymentMethodType) => setWeekTempPaymentMethod(v)}>
