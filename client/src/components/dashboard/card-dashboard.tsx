@@ -275,7 +275,7 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick }
             onShareClick();
           }}
           data-testid="button-share-agenda"
-          className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/20 transition-colors"
+          className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/20 transition-colors pl-[10px] pr-[10px] pt-[10px] pb-[10px]"
           title="Compartilhar link de agendamento"
         >
           <Share2 className="w-4 h-4 text-white/70 hover:text-white" />
