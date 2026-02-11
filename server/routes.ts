@@ -642,6 +642,19 @@ export async function registerRoutes(
         dataWithRoom.telemedicineRoomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       }
       const validatedData = insertAppointmentSchema.parse(dataWithRoom);
+
+      // Validate that the time slot is not during a doctor's break
+      if (validatedData.doctor && validatedData.date && validatedData.time) {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === validatedData.doctor);
+        if (doctor) {
+          const isDuringBreak = await storage.isTimeDuringBreak(doctor.id, validatedData.date, validatedData.time);
+          if (isDuringBreak) {
+            return res.status(400).json({ error: "Este horário está durante uma pausa programada do médico. Escolha outro horário." });
+          }
+        }
+      }
+
       const appointment = await storage.createAppointment(validatedData);
 
       if (appointment.doctor && appointment.date && appointment.time && appointment.status !== 'cancelled') {
@@ -3094,6 +3107,18 @@ Responda APENAS com o JSON, sem texto adicional.`;
         source: 'online',
         notes: req.body.notes || null,
       };
+
+      // Validate that the time slot is not during a doctor's break
+      if (appointmentData.doctor && appointmentData.date && appointmentData.time) {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointmentData.doctor);
+        if (doctor) {
+          const isDuringBreak = await storage.isTimeDuringBreak(doctor.id, appointmentData.date, appointmentData.time);
+          if (isDuringBreak) {
+            return res.status(400).json({ error: "Este horário está durante uma pausa programada do médico. Escolha outro horário." });
+          }
+        }
+      }
 
       const validatedData = insertAppointmentSchema.parse(appointmentData);
       const appointment = await storage.createAppointment(validatedData);

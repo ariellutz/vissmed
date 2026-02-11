@@ -3452,7 +3452,10 @@ export default function AgendaPage() {
           notes: 'Agendado a partir da lista de espera',
         }),
       });
-      if (!response.ok) throw new Error('Failed to create appointment');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Erro ao criar agendamento');
+      }
       
       await fetch(`/api/waitlist/${data.waitlistId}`, {
         method: 'PATCH',
