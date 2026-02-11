@@ -502,11 +502,14 @@ function AppointmentCard({
             </div>
 
             <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
-              <DialogContent className="sm:max-w-[400px] max-h-[85vh] flex flex-col p-0">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-                  <DialogTitle>Registrar Pagamento</DialogTitle>
+              <DialogContent className="sm:max-w-[400px] p-0">
+                <DialogHeader className="px-6 pt-6 pb-4 border-b">
+                  <DialogTitle className="flex items-center gap-2">
+                    <Wallet className="h-5 w-5 text-green-600" />
+                    Registrar Pagamento
+                  </DialogTitle>
                 </DialogHeader>
-                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                <div className="p-6 space-y-4">
                   {editData.paymentType === 'convenio' && appointment.convenioId && (() => {
                     const doctorMember = teamMembers.find(m => m.name === appointment.doctor);
                     const basePriceVal = doctorMember?.consultationPrice || '';
@@ -536,100 +539,77 @@ function AppointmentCard({
                     return null;
                   })()}
                   <div className="space-y-2">
-                    <Label>Valor da Consulta (R$)</Label>
+                    <Label>Forma de Pagamento</Label>
+                    <Select value={tempPaymentMethod} onValueChange={(v: PaymentMethodType) => { setTempPaymentMethod(v); if (v !== 'dinheiro') setTempReceivedAmount(''); }}>
+                      <SelectTrigger className="rounded-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                        <SelectItem value="debito">Cartão de Débito</SelectItem>
+                        <SelectItem value="credito">Cartão de Crédito</SelectItem>
+                        <SelectItem value="pix">Pix</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Valor (R$)</Label>
                     <Input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="0,00"
+                      type="number"
+                      step="0.01"
+                      min="0"
                       value={tempPaymentAmount}
-                      onChange={(e) => setTempPaymentAmount(formatCurrencyInput(e.target.value))}
-                      className="text-lg font-semibold"
+                      onChange={(e) => setTempPaymentAmount(e.target.value)}
+                      placeholder="0,00"
+                      className="rounded-full"
                     />
                   </div>
                   {tempPaymentMethod === 'dinheiro' && (
-                    <>
-                      <div className="space-y-2">
-                        <Label>Valor Recebido (R$)</Label>
-                        <Input
-                          type="text"
-                          inputMode="numeric"
-                          placeholder="0,00"
-                          value={tempReceivedAmount}
-                          onChange={(e) => setTempReceivedAmount(formatCurrencyInput(e.target.value))}
-                          className="text-lg font-semibold"
-                        />
-                      </div>
-                      {tempReceivedAmount && parseFloat(parseCurrencyToNumber(tempReceivedAmount)) > parseFloat(parseCurrencyToNumber(tempPaymentAmount) || '0') && (
-                        <div className="space-y-2">
-                          <Label>Troco (R$)</Label>
-                          <Input
-                            type="text"
-                            value={(parseFloat(parseCurrencyToNumber(tempReceivedAmount)) - parseFloat(parseCurrencyToNumber(tempPaymentAmount) || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                            readOnly
-                            className="text-lg font-semibold bg-slate-50"
-                          />
+                    <div className="space-y-2">
+                      <Label>Valor Recebido (R$)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={tempReceivedAmount}
+                        onChange={(e) => setTempReceivedAmount(e.target.value)}
+                        placeholder="0,00"
+                        className="rounded-full"
+                      />
+                      {tempReceivedAmount && tempPaymentAmount && parseFloat(tempReceivedAmount) > parseFloat(tempPaymentAmount) && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
+                          <div className="flex items-center gap-2 text-amber-700">
+                            <Wallet className="h-4 w-4" />
+                            <span className="text-sm font-medium">
+                              Troco: R$ {(parseFloat(tempReceivedAmount) - parseFloat(tempPaymentAmount)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
                         </div>
                       )}
-                    </>
-                  )}
-                  <div className="space-y-2">
-                    <Label>Forma de Pagamento</Label>
-                    <div className="grid grid-cols-1 gap-2">
-                      {Object.entries(PAYMENT_METHOD_CONFIG).map(([key, config]) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => {
-                            setTempPaymentMethod(key as PaymentMethodType);
-                            if (key !== 'dinheiro') {
-                              setTempReceivedAmount('');
-                            }
-                          }}
-                          className={cn(
-                            "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
-                            tempPaymentMethod === key 
-                              ? "border-[#4a9f91] bg-cyan-50 text-[#4a9f91]" 
-                              : "border-slate-200 hover:border-slate-300"
-                          )}
-                        >
-                          <div className={cn(
-                            "w-4 h-4 rounded-full border-2 flex items-center justify-center",
-                            tempPaymentMethod === key ? "border-[#4a9f91]" : "border-slate-300"
-                          )}>
-                            {tempPaymentMethod === key && (
-                              <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
-                            )}
-                          </div>
-                          <span className="font-medium">{config.label}</span>
-                        </button>
-                      ))}
                     </div>
-                  </div>
+                  )}
                 </div>
-                <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
+                <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
                   <Button 
                     variant="outline" 
                     onClick={() => setPaymentModalOpen(false)} 
-                    className="rounded-full w-full"
+                    className="rounded-full"
                   >
                     Cancelar
                   </Button>
                   <Button 
                     onClick={() => {
-                      const numericAmount = parseCurrencyToNumber(tempPaymentAmount);
-                      if (!numericAmount || parseFloat(numericAmount) <= 0) {
-                        return;
-                      }
+                      if (!tempPaymentAmount || parseFloat(tempPaymentAmount) <= 0) return;
                       setEditData({ 
                         ...editData, 
                         paymentStatus: 'paid', 
                         paymentMethod: tempPaymentMethod, 
-                        paymentAmount: numericAmount 
+                        paymentAmount: tempPaymentAmount 
                       });
                       setPaymentModalOpen(false);
                     }}
-                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
-                    disabled={!tempPaymentAmount || parseFloat(parseCurrencyToNumber(tempPaymentAmount)) <= 0}
+                    className="bg-green-600 hover:bg-green-700 text-white rounded-full"
+                    disabled={!tempPaymentAmount || parseFloat(tempPaymentAmount) <= 0}
                   >
                     Confirmar
                   </Button>
@@ -2637,90 +2617,99 @@ function NewAppointmentDialog({
               </div>
 
               <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
-                <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
-                  <DialogHeader className="p-6 pb-4 border-b">
-                    <DialogTitle>Registrar Pagamento</DialogTitle>
+                <DialogContent className="sm:max-w-[400px] p-0">
+                  <DialogHeader className="px-6 pt-6 pb-4 border-b">
+                    <DialogTitle className="flex items-center gap-2">
+                      <Wallet className="h-5 w-5 text-green-600" />
+                      Registrar Pagamento
+                    </DialogTitle>
                   </DialogHeader>
                   <div className="p-6 space-y-4">
-                    <div className="space-y-2">
-                      <Label>Valor a Pagar</Label>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
-                        <Input
-                          value={formData.paymentAmount || ''}
-                          readOnly
-                          className="pl-10 text-lg font-semibold bg-slate-50"
-                        />
-                      </div>
-                    </div>
-
-                    {tempPaymentMethod === 'dinheiro' && (
-                      <>
-                        <div className="space-y-2">
-                          <Label>Valor Recebido</Label>
-                          <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">R$</span>
-                            <Input
-                              value={tempReceivedAmount}
-                              onChange={(e) => setTempReceivedAmount(formatCurrencyInput(e.target.value))}
-                              className="pl-10 text-lg"
-                              placeholder="0,00"
-                            />
+                    {formData.paymentType === 'convenio' && formData.convenioName && (() => {
+                      const doctorMember = activeTeamMembers.find(m => m.name === formData.doctor);
+                      const basePriceVal = doctorMember?.consultationPrice || '';
+                      const convenio = activeConvenios.find(c => c.name === formData.convenioName);
+                      const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                      if (basePriceVal && discountPct > 0) {
+                        const basePriceNum = parseFloat(String(basePriceVal));
+                        const discountAmount = basePriceNum * (discountPct / 100);
+                        const finalPrice = basePriceNum - discountAmount;
+                        return (
+                          <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-1">
+                            <div className="flex justify-between text-sm">
+                              <span className="text-slate-600">Valor base:</span>
+                              <span className="font-medium">R$ {basePriceNum.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                            <div className="flex justify-between text-sm text-purple-600">
+                              <span>Desconto {convenio?.name || 'Convênio'} ({discountPct}%):</span>
+                              <span>-R$ {discountAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                            <div className="flex justify-between text-sm font-bold border-t border-purple-200 pt-1">
+                              <span>Valor final:</span>
+                              <span>R$ {finalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            </div>
                           </div>
-                        </div>
-                        {tempReceivedAmount && parseFloat(parseCurrencyToNumber(tempReceivedAmount)) >= parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) && (
-                          <div className="space-y-2">
-                            <Label>Troco (R$)</Label>
-                            <Input
-                              type="text"
-                              value={(parseFloat(parseCurrencyToNumber(tempReceivedAmount)) - parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0'))).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                              readOnly
-                              className="text-lg font-semibold bg-slate-50"
-                            />
-                          </div>
-                        )}
-                      </>
-                    )}
+                        );
+                      }
+                      return null;
+                    })()}
                     <div className="space-y-2">
                       <Label>Forma de Pagamento</Label>
-                      <div className="grid grid-cols-1 gap-2">
-                        {Object.entries(PAYMENT_METHOD_CONFIG).map(([key, config]) => (
-                          <button
-                            key={key}
-                            type="button"
-                            onClick={() => {
-                              setTempPaymentMethod(key as PaymentMethodType);
-                              if (key !== 'dinheiro') {
-                                setTempReceivedAmount('');
-                              }
-                            }}
-                            className={cn(
-                              "flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
-                              tempPaymentMethod === key 
-                                ? "border-[#4a9f91] bg-cyan-50 text-[#4a9f91]" 
-                                : "border-slate-200 hover:border-slate-300"
-                            )}
-                          >
-                            <div className={cn(
-                              "w-4 h-4 rounded-full border-2 flex items-center justify-center",
-                              tempPaymentMethod === key ? "border-[#4a9f91]" : "border-slate-300"
-                            )}>
-                              {tempPaymentMethod === key && (
-                                <div className="w-2 h-2 rounded-full bg-[#4a9f91]" />
-                              )}
-                            </div>
-                            <span className="font-medium">{config.label}</span>
-                          </button>
-                        ))}
-                      </div>
+                      <Select value={tempPaymentMethod} onValueChange={(v: PaymentMethodType) => { setTempPaymentMethod(v); if (v !== 'dinheiro') setTempReceivedAmount(''); }}>
+                        <SelectTrigger className="rounded-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                          <SelectItem value="debito">Cartão de Débito</SelectItem>
+                          <SelectItem value="credito">Cartão de Crédito</SelectItem>
+                          <SelectItem value="pix">Pix</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
+                    <div className="space-y-2">
+                      <Label>Valor (R$)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.paymentAmount || ''}
+                        onChange={(e) => setFormData({ ...formData, paymentAmount: e.target.value })}
+                        placeholder="0,00"
+                        className="rounded-full"
+                      />
+                    </div>
+                    {tempPaymentMethod === 'dinheiro' && (
+                      <div className="space-y-2">
+                        <Label>Valor Recebido (R$)</Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={tempReceivedAmount}
+                          onChange={(e) => setTempReceivedAmount(e.target.value)}
+                          placeholder="0,00"
+                          className="rounded-full"
+                        />
+                        {tempReceivedAmount && formData.paymentAmount && parseFloat(tempReceivedAmount) > parseFloat(formData.paymentAmount) && (
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
+                            <div className="flex items-center gap-2 text-amber-700">
+                              <Wallet className="h-4 w-4" />
+                              <span className="text-sm font-medium">
+                                Troco: R$ {(parseFloat(tempReceivedAmount) - parseFloat(formData.paymentAmount)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                   <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
                     <Button 
                       type="button"
                       variant="outline" 
                       onClick={() => setPaymentModalOpen(false)} 
-                      className="rounded-full w-full"
+                      className="rounded-full"
                     >
                       Cancelar
                     </Button>
@@ -2734,7 +2723,7 @@ function NewAppointmentDialog({
                         });
                         setPaymentModalOpen(false);
                       }}
-                      className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full w-full"
+                      className="bg-green-600 hover:bg-green-700 text-white rounded-full"
                     >
                       Confirmar
                     </Button>
@@ -5301,6 +5290,7 @@ _Clínica Vissmed_`;
                     <SelectItem value="dinheiro">Dinheiro</SelectItem>
                     <SelectItem value="debito">Cartão de Débito</SelectItem>
                     <SelectItem value="credito">Cartão de Crédito</SelectItem>
+                    <SelectItem value="pix">Pix</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
