@@ -8,6 +8,7 @@ export const clinics = pgTable("clinics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   slug: text("slug"),
+  logo: text("logo"),
   cnpj: text("cnpj"),
   email: text("email"),
   phone: text("phone"),

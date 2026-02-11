@@ -49,6 +49,7 @@ interface TeamMember {
 interface ClinicInfo {
   id: string;
   name: string;
+  logo: string | null;
   phone: string | null;
   address: string | null;
   addressNumber: string | null;
@@ -564,11 +565,22 @@ export default function PublicBookingPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
-        <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
-          {clinic.name}
-        </h1>
-        <p className="text-white/80 text-sm mt-1">Agendamento Online</p>
+      <div className="bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md">
+        <div className="flex items-center justify-center gap-3">
+          {clinic.logo ? (
+            <img src={clinic.logo} alt={clinic.name} className="w-10 h-10 rounded-full object-cover border-2 border-white/30" />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-lg border-2 border-white/30">
+              {clinic.name?.charAt(0)}
+            </div>
+          )}
+          <div className="text-left">
+            <h1 className="text-lg font-bold leading-tight" data-testid="text-clinic-name">
+              {clinic.name}
+            </h1>
+            <p className="text-white/80 text-xs">Agendamento Online</p>
+          </div>
+        </div>
       </div>
 
       <div className="flex justify-center gap-2 py-4 px-4">
