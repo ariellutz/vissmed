@@ -254,6 +254,9 @@ function AppointmentCard({
         <div className="flex items-center gap-1 min-w-0 overflow-hidden whitespace-nowrap">
           <span className="text-xs font-bold text-slate-600">{appointment.time}</span>
           <DollarSign className={cn("h-3 w-3 shrink-0", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+          {appointment.source === 'online' && (
+            <Globe className="h-3 w-3 shrink-0 text-blue-500" />
+          )}
           {appointment.attendanceType === 'telemedicina' && (
             appointment.telemedicineRoomId ? (
               <button
@@ -4365,6 +4368,9 @@ _Clínica Vissmed_`;
                                                    <div className="text-slate-500 truncate flex items-center gap-1">
                                                     {apt.time}
                                                     <DollarSign className={cn("h-3 w-3", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+                                                    {apt.source === 'online' && (
+                                                      <Globe className="h-3 w-3 text-blue-500" />
+                                                    )}
                                                     {apt.attendanceType === 'telemedicina' && (
                                                       <Video className="h-3 w-3 text-[#4a9f91]" />
                                                     )}
