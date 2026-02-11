@@ -14,7 +14,7 @@ export async function sendWhatsAppTemplate(
   accessToken: string,
   templateId: string,
   phone: string,
-  templateComponents: Array<{ type: string; parameters: Array<{ type: string; text: string }> }>
+  templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text: string }> }>
 ): Promise<{ success: boolean; response?: any; error?: string }> {
   try {
     const formattedPhone = formatPhoneForWhatsApp(phone);
@@ -93,6 +93,18 @@ export async function processWaitlistNotification(
       {
         type: "BODY",
         parameters: parameterValues.map(text => ({ type: "text", text })),
+      },
+      {
+        type: "BUTTON",
+        sub_type: "url",
+        index: 0,
+        parameters: [{ type: "text", text: notification.id }],
+      },
+      {
+        type: "BUTTON",
+        sub_type: "url",
+        index: 1,
+        parameters: [{ type: "text", text: notification.id }],
       },
     ];
 
