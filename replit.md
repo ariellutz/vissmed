@@ -133,3 +133,16 @@ Preferred communication style: Simple, everyday language.
 - **Credits**: Each reminder deducts 1 message credit from the clinic
 - **API Routes**: CRUD at `/api/appointment-reminders`, seed defaults at `/api/appointment-reminders/seed-defaults`, sent log at `/api/sent-reminders`
 - **Frontend**: "Lembretes" tab in WhatsApp config modal with schedule management
+
+### Public Booking System
+- **Page**: `/agendar/:clinicId` - Public appointment booking (no auth required)
+- **Component**: `client/src/pages/public-booking.tsx`
+- **Public API Endpoints** (no auth):
+  - `GET /api/public/clinic/:clinicId` - Clinic info (name, address, phone)
+  - `GET /api/public/team/:clinicId` - Active team members (name, specialties, avatar, workDays, attendance types)
+  - `GET /api/public/availability?doctorId=X&date=Y&duration=Z` - Available time slots
+  - `POST /api/public/appointments` - Create appointment (creates patient if not exists)
+- **Flow**: Multi-step form (attendance type → specialty → doctor → date/time → patient data → confirmation)
+- **Excludes**: Payment fields, waitlist, client history
+- **Share Feature**: Share icon on Agenda dashboard card with modal showing public URL + copy link
+- **workDays Mapping**: Supports both English ('mon','tue'...) and Portuguese ('segunda','terca'...) day names
