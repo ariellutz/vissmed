@@ -1074,6 +1074,7 @@ export async function registerRoutes(
           if (!config) config = await storage.getFirstWhatsappApiConfig();
           if (!config || !config.isActive || !config.autoSendOnAvailability) return;
 
+          let sentCount = 0;
           for (const notification of pendingOnly) {
             try {
               if (sendingNotifications.has(notification.id)) continue;
@@ -1083,12 +1084,15 @@ export async function registerRoutes(
               console.log(`[WhatsApp Retry] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
               await processWaitlistNotification(storage, notification, notification.clinicId || effectiveClinicId);
               sendingNotifications.delete(notification.id);
+              sentCount++;
             } catch (err) {
               sendingNotifications.delete(notification.id);
               console.error(`[WhatsApp Retry] Error for ${notification.patientName}:`, err);
             }
           }
-          emitUpdate('notifications:updated');
+          if (sentCount > 0) {
+            emitUpdate('notifications:updated');
+          }
         } catch (retryErr) {
           console.error("[WhatsApp Retry] Background retry error:", retryErr);
         } finally {
@@ -1150,6 +1154,10 @@ export async function registerRoutes(
       const entry = await storage.updateWaitingListEntry(req.params.id, req.body);
       if (!entry) {
         return res.status(404).json({ error: "Waiting list entry not found" });
+      }
+      if (req.body.status === 'scheduled' || req.body.status === 'cancelled') {
+        await storage.dismissNotificationsForWaitlistEntry(req.params.id);
+        emitUpdate('notifications:updated');
       }
       emitUpdate('waitlist:updated');
       res.json(entry);

@@ -124,6 +124,7 @@ export interface IStorage {
   dismissNotification(id: string): Promise<WaitlistNotification | undefined>;
   confirmNotification(id: string): Promise<WaitlistNotification | undefined>;
   dismissNotificationsForSlot(doctorName: string, date: string, time: string, excludeNotificationId?: string, clinicId?: string): Promise<number>;
+  dismissNotificationsForWaitlistEntry(waitlistId: string): Promise<number>;
 
   // Availability methods
   getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
@@ -638,12 +639,30 @@ export class DatabaseStorage implements IStorage {
     const today = `${brazilNow.getFullYear()}-${String(brazilNow.getMonth() + 1).padStart(2, '0')}-${String(brazilNow.getDate()).padStart(2, '0')}`;
     const currentTime = `${String(brazilNow.getHours()).padStart(2, '0')}:${String(brazilNow.getMinutes()).padStart(2, '0')}`;
     
+    const invalidIds: string[] = [];
     const validResults = results.filter(r => {
-      if (!r.waitlistStatus || r.waitlistStatus !== 'waiting') return false;
-      if (r.notification.availableDate < today) return false;
-      if (r.notification.availableDate === today && r.notification.availableTime <= currentTime) return false;
+      if (!r.waitlistStatus || r.waitlistStatus !== 'waiting') {
+        invalidIds.push(r.notification.id);
+        return false;
+      }
+      if (r.notification.availableDate < today) {
+        invalidIds.push(r.notification.id);
+        return false;
+      }
+      if (r.notification.availableDate === today && r.notification.availableTime <= currentTime) {
+        invalidIds.push(r.notification.id);
+        return false;
+      }
       return true;
     });
+
+    if (invalidIds.length > 0) {
+      await db
+        .update(waitlistNotifications)
+        .set({ status: 'dismissed', resolvedAt: new Date() })
+        .where(inArray(waitlistNotifications.id, invalidIds));
+      console.log(`[Waitlist] Auto-dismissed ${invalidIds.length} expired/invalid notification(s)`);
+    }
 
     if (validResults.length === 0) return [];
 
@@ -735,6 +754,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(waitlistNotifications.id, id))
       .returning();
     return result[0];
+  }
+
+  async dismissNotificationsForWaitlistEntry(waitlistId: string): Promise<number> {
+    const result = await db
+      .update(waitlistNotifications)
+      .set({ status: 'dismissed', resolvedAt: new Date() })
+      .where(and(
+        eq(waitlistNotifications.waitingListId, waitlistId),
+        inArray(waitlistNotifications.status, ['pending', 'contacted'])
+      ))
+      .returning();
+    return result.length;
   }
 
   async dismissNotificationsForSlot(doctorName: string, date: string, time: string, excludeNotificationId?: string, clinicId?: string): Promise<number> {
