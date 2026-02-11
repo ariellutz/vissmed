@@ -188,9 +188,6 @@ function CardDashboard() {
               <Share2 className="w-5 h-5" />
               Compartilhar Agendamento
             </DialogTitle>
-            <DialogDescription className="text-white/80 text-sm">
-              Compartilhe este link para que pacientes possam agendar consultas online
-            </DialogDescription>
           </DialogHeader>
           <div className="px-6 py-5 space-y-4">
             <div className="space-y-2">
