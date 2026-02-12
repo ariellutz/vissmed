@@ -1859,6 +1859,7 @@ function AttendanceTab({
   moduleAiTranscription = true,
   videoCallActive = false,
   remoteStream = null,
+  recordingModalTrigger = 0,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1875,6 +1876,7 @@ function AttendanceTab({
   moduleAiTranscription?: boolean;
   videoCallActive?: boolean;
   remoteStream?: MediaStream | null;
+  recordingModalTrigger?: number;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -1965,6 +1967,12 @@ function AttendanceTab({
     },
   });
   
+  useEffect(() => {
+    if (recordingModalTrigger > 0) {
+      setRecordingModalOpen(true);
+    }
+  }, [recordingModalTrigger]);
+
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -5578,6 +5586,7 @@ export default function ProntuarioPage() {
   const skipServerSyncRef = useRef(false);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
   const [videoPrescricaoModalOpen, setVideoPrescricaoModalOpen] = useState(false);
+  const [recordingModalTrigger, setRecordingModalTrigger] = useState(0);
   const [videoPrescricaoTipo, setVideoPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
     doctorId: string;
@@ -7432,6 +7441,7 @@ export default function ProntuarioPage() {
                       moduleAiTranscription={moduleAiTranscription}
                       videoCallActive={videoCallActive}
                       remoteStream={videoCallRemoteStream}
+                      recordingModalTrigger={recordingModalTrigger}
                     />
                   )}
                 </TabsContent>
@@ -8387,6 +8397,8 @@ export default function ProntuarioPage() {
               setDialogOpen(true);
             }}
             onOpenPrescriptionModal={() => setVideoPrescricaoModalOpen(true)}
+            onOpenRecordingModal={() => setRecordingModalTrigger(prev => prev + 1)}
+            moduleAiTranscription={moduleAiTranscription}
             externalPrescriptions={attendanceFormData.prescriptions}
             onExpandChange={(expanded) => {
               skipServerSyncRef.current = true;

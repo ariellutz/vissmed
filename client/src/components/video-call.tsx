@@ -71,6 +71,9 @@ interface VideoCallProps {
   patientName: string;
   appointmentId?: string;
   onOpenPrescriptionModal?: () => void;
+  onOpenRecordingModal?: () => void;
+  moduleAiTranscription?: boolean;
+  recordingCreditsCount?: number;
   clientId?: string;
   onClose: () => void;
   externalPrescriptions?: string;
@@ -115,7 +118,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -1544,6 +1547,23 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   <Mic className="h-5 w-5 text-white" />
                 )}
               </button>
+
+              {onOpenRecordingModal && moduleAiTranscription !== false && (
+                <button
+                  type="button"
+                  onClick={onOpenRecordingModal}
+                  className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors relative"
+                  title="Gravar Consulta"
+                  data-testid="button-open-recording-modal"
+                >
+                  <Circle className="h-5 w-5 text-red-400 fill-red-400" />
+                  {typeof recordingCreditsCount === 'number' && (
+                    <span className="absolute -top-1 -right-1 bg-[#4a9f91] text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                      {recordingCreditsCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
               <button
                 type="button"
