@@ -1566,6 +1566,18 @@ function NewAppointmentDialog({
                     className="bg-slate-50"
                     placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
                   />
+                  {selectedClient?.convenioNumber && formData.paymentType === 'convenio' && formData.convenioId && String(selectedClient.convenioId) === String(formData.convenioId) && (
+                    <p className="text-xs text-[#4a9f91] flex items-center gap-1">
+                      <Check className="h-3 w-3" />
+                      Carteirinha: {selectedClient.convenioNumber}
+                    </p>
+                  )}
+                  {selectedClient?.convenioId && formData.paymentType === 'convenio' && formData.convenioId && String(selectedClient.convenioId) !== String(formData.convenioId) && (
+                    <p className="text-xs text-amber-600 flex items-center gap-1">
+                      <AlertCircle className="h-3 w-3" />
+                      Convênio diferente do cadastro do paciente
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -1583,6 +1595,20 @@ function NewAppointmentDialog({
                           key={convenio.id}
                           type="button"
                           onClick={() => {
+                            if (selectedClient && selectedClient.convenioId && String(selectedClient.convenioId) !== String(convenio.id)) {
+                              const clientConvenio = activeConvenios.find(c => String(c.id) === String(selectedClient.convenioId));
+                              toast({ 
+                                title: "Atenção", 
+                                description: `O paciente ${selectedClient.fullName} possui carteirinha do convênio ${clientConvenio?.name || 'outro'}. Verifique se o convênio selecionado está correto.`,
+                                variant: "destructive"
+                              });
+                            }
+                            if (selectedClient && selectedClient.convenioId && String(selectedClient.convenioId) === String(convenio.id) && selectedClient.convenioNumber) {
+                              toast({
+                                title: "Carteirinha verificada",
+                                description: `Nº da carteirinha: ${selectedClient.convenioNumber}`,
+                              });
+                            }
                             setFormData({ 
                               ...formData, 
                               paymentType: 'convenio', 
@@ -1865,12 +1891,21 @@ function NewAppointmentDialog({
                             e.preventDefault();
                             const clientAge = client.birthDate ? 
                               Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
-                            setFormData({
+                            const updatedFormData: any = {
                               ...formData,
                               patientName: client.fullName,
                               patientPhone: client.phone || '',
                               patientAge: clientAge?.toString() || '',
-                            });
+                            };
+                            if (client.convenioId) {
+                              const clientConvenio = activeConvenios.find(c => String(c.id) === String(client.convenioId));
+                              if (clientConvenio) {
+                                updatedFormData.paymentType = 'convenio';
+                                updatedFormData.convenioId = clientConvenio.id as unknown as number;
+                                updatedFormData.convenioName = clientConvenio.name;
+                              }
+                            }
+                            setFormData(updatedFormData);
                             setSelectedClient(client);
                             setClientSearchQuery(client.fullName);
                             setShowClientSuggestions(false);
