@@ -206,7 +206,8 @@ async function initStripe() {
     await runMigrations({ databaseUrl, schema: 'stripe' });
     console.log('Stripe schema ready');
     const stripeSync = await getStripeSync();
-    const webhookBaseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+    const customDomain = process.env.CUSTOM_DOMAIN;
+    const webhookBaseUrl = customDomain ? `https://${customDomain}` : `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
     try {
       const result = await stripeSync.findOrCreateManagedWebhook(
         `${webhookBaseUrl}/api/stripe/webhook`
