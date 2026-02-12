@@ -1844,14 +1844,13 @@ function NewAppointmentDialog({
                     id="patientPhone"
                     value={formData.patientPhone || ''}
                     onChange={(e) => {
-                      let value = e.target.value.replace(/\D/g, '');
-                      if (value.length <= 11) {
-                        if (value.length > 2) {
-                          value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
-                        }
-                        if (value.length > 10) {
-                          value = value.slice(0, 10) + '-' + value.slice(10);
-                        }
+                      const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+                      let value = digits;
+                      if (digits.length > 2) {
+                        value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+                      }
+                      if (digits.length > 7) {
+                        value = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
                       }
                       setFormData({ ...formData, patientPhone: value });
                     }}
