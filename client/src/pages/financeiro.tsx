@@ -226,6 +226,8 @@ export default function FinanceiroPage() {
         pix_online: "PIX Online (Stripe)",
         credito_online: "Crédito Online (Stripe)",
         debito_online: "Débito Online (Stripe)",
+        apple_pay: "Apple Pay",
+        google_pay: "Google Pay",
       };
       const total = Object.values(data).reduce((sum, v) => sum + (v?.revenue || 0), 0);
       const result: PaymentMethodRevenue[] = [];

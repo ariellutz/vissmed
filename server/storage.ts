@@ -1536,6 +1536,10 @@ export class DatabaseStorage implements IStorage {
       : await db.select().from(teamMembers);
     
     const fees = await this.getPaymentMethodFees(clinicId);
+    let clinic: any = null;
+    if (clinicId) {
+      clinic = await this.getClinic(clinicId);
+    }
     
     const doctorMap: Map<string, { grossRevenue: number; feeAmount: number; netRevenue: number; count: number }> = new Map();
     
@@ -1551,12 +1555,19 @@ export class DatabaseStorage implements IStorage {
           feePercentage = parseFloat(fees.debitFeePercentage?.toString() || '0');
         } else if (paymentMethod === 'pix') {
           feePercentage = parseFloat(fees.pixFeePercentage?.toString() || '0');
-        } else if (paymentMethod === 'pix_online') {
-          feePercentage = parseFloat(fees.pixOnlineFeePercentage?.toString() || '0');
+        }
+      }
+      if (clinic) {
+        if (paymentMethod === 'pix_online') {
+          feePercentage = parseFloat(clinic.onlineFeePixPercent?.toString() || '0');
         } else if (paymentMethod === 'credito_online') {
-          feePercentage = parseFloat(fees.creditoOnlineFeePercentage?.toString() || '0');
+          feePercentage = parseFloat(clinic.onlineFeeCreditPercent?.toString() || '0');
         } else if (paymentMethod === 'debito_online') {
-          feePercentage = parseFloat(fees.debitoOnlineFeePercentage?.toString() || '0');
+          feePercentage = parseFloat(clinic.onlineFeeDebitPercent?.toString() || '0');
+        } else if (paymentMethod === 'apple_pay') {
+          feePercentage = parseFloat(clinic.onlineFeeApplePayPercent?.toString() || '0');
+        } else if (paymentMethod === 'google_pay') {
+          feePercentage = parseFloat(clinic.onlineFeeGooglePayPercent?.toString() || '0');
         }
       }
       const revenue = parseFloat(apt.paymentAmount || '0') || 0;
@@ -1743,7 +1754,9 @@ export class DatabaseStorage implements IStorage {
       pix: { revenue: 0, count: 0 },
       pix_online: { revenue: 0, count: 0 },
       credito_online: { revenue: 0, count: 0 },
-      debito_online: { revenue: 0, count: 0 }
+      debito_online: { revenue: 0, count: 0 },
+      apple_pay: { revenue: 0, count: 0 },
+      google_pay: { revenue: 0, count: 0 }
     };
     
     for (const apt of revenueAppointments) {

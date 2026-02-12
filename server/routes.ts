@@ -32,7 +32,27 @@ export async function registerRoutes(
         const existing = await storage.getAppointment(appointmentId);
         if (!existing || existing.paymentStatus === 'paid') return;
 
-        const paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'credito_online';
+        let paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'credito_online';
+        
+        try {
+          if (session.payment_intent) {
+            const { getUncachableStripeClient } = await import('./stripeClient');
+            const stripe = await getUncachableStripeClient();
+            const paymentIntent = await stripe.paymentIntents.retrieve(session.payment_intent, {
+              expand: ['latest_charge.payment_method_details'],
+            });
+            const charge = (paymentIntent as any).latest_charge;
+            const walletType = charge?.payment_method_details?.card?.wallet?.type;
+            if (walletType === 'apple_pay') {
+              paymentMethod = 'apple_pay';
+            } else if (walletType === 'google_pay') {
+              paymentMethod = 'google_pay';
+            }
+          }
+        } catch (walletErr) {
+          console.error('Error detecting wallet type:', walletErr);
+        }
+        
         const paymentAmount = session.amount_total ? (session.amount_total / 100).toFixed(2) : existing.paymentAmount;
 
         await storage.updateAppointment(appointmentId, {
@@ -59,7 +79,28 @@ export async function registerRoutes(
       const appointmentData = JSON.parse(pending.appointmentData);
 
       appointmentData.paymentStatus = 'paid';
-      appointmentData.paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'credito_online';
+      let telePaymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'credito_online';
+      
+      try {
+        if (session.payment_intent) {
+          const { getUncachableStripeClient } = await import('./stripeClient');
+          const stripe = await getUncachableStripeClient();
+          const paymentIntent = await stripe.paymentIntents.retrieve(session.payment_intent, {
+            expand: ['latest_charge.payment_method_details'],
+          });
+          const charge = (paymentIntent as any).latest_charge;
+          const walletType = charge?.payment_method_details?.card?.wallet?.type;
+          if (walletType === 'apple_pay') {
+            telePaymentMethod = 'apple_pay';
+          } else if (walletType === 'google_pay') {
+            telePaymentMethod = 'google_pay';
+          }
+        }
+      } catch (walletErr) {
+        console.error('Error detecting wallet type for telemedicine:', walletErr);
+      }
+      
+      appointmentData.paymentMethod = telePaymentMethod;
 
       if (session.amount_total) {
         appointmentData.paymentAmount = (session.amount_total / 100).toFixed(2);

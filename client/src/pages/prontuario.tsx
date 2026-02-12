@@ -5704,6 +5704,16 @@ export default function ProntuarioPage() {
     enabled: revenueModalOpen,
   });
 
+  const { data: revenueClinicSettings } = useQuery<any>({
+    queryKey: ["/api/clinic-settings/revenue"],
+    queryFn: async () => {
+      const res = await fetch("/api/clinic-settings", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: revenueModalOpen,
+  });
+
   // Query para buscar pausas existentes do médico selecionado
   const { data: existingBreaks = [] } = useQuery<Array<{
     id: string;
@@ -7641,15 +7651,32 @@ export default function ProntuarioPage() {
 
                 const getCardFee = (apt: Appointment) => {
                   const value = getAppointmentValue(apt);
-                  if (!revenuePaymentFees) return 0;
                   const paymentMethod = apt.paymentMethod;
-                  if (paymentMethod === 'credito' || paymentMethod === 'credit_card') {
-                    return value * (parseFloat(revenuePaymentFees.creditFeePercentage) / 100);
-                  } else if (paymentMethod === 'debito' || paymentMethod === 'debit_card') {
-                    return value * (parseFloat(revenuePaymentFees.debitFeePercentage) / 100);
-                  } else if (paymentMethod === 'pix') {
-                    return value * (parseFloat(revenuePaymentFees.pixFeePercentage) / 100);
+                  
+                  if (revenuePaymentFees) {
+                    if (paymentMethod === 'credito' || paymentMethod === 'credit_card') {
+                      return value * (parseFloat(revenuePaymentFees.creditFeePercentage) / 100);
+                    } else if (paymentMethod === 'debito' || paymentMethod === 'debit_card') {
+                      return value * (parseFloat(revenuePaymentFees.debitFeePercentage) / 100);
+                    } else if (paymentMethod === 'pix') {
+                      return value * (parseFloat(revenuePaymentFees.pixFeePercentage) / 100);
+                    }
                   }
+                  
+                  if (revenueClinicSettings) {
+                    if (paymentMethod === 'pix_online') {
+                      return value * (parseFloat(revenueClinicSettings.onlineFeePixPercent || '0') / 100);
+                    } else if (paymentMethod === 'credito_online') {
+                      return value * (parseFloat(revenueClinicSettings.onlineFeeCreditPercent || '0') / 100);
+                    } else if (paymentMethod === 'debito_online') {
+                      return value * (parseFloat(revenueClinicSettings.onlineFeeDebitPercent || '0') / 100);
+                    } else if (paymentMethod === 'apple_pay') {
+                      return value * (parseFloat(revenueClinicSettings.onlineFeeApplePayPercent || '0') / 100);
+                    } else if (paymentMethod === 'google_pay') {
+                      return value * (parseFloat(revenueClinicSettings.onlineFeeGooglePayPercent || '0') / 100);
+                    }
+                  }
+                  
                   return 0;
                 };
 
@@ -7712,13 +7739,18 @@ export default function ProntuarioPage() {
                           <span className="font-medium text-red-500">- R$ {totalClinicDiscount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                         </div>
                       </div>
-                      {revenuePaymentFees && (parseFloat(revenuePaymentFees.creditFeePercentage) > 0 || parseFloat(revenuePaymentFees.debitFeePercentage) > 0 || parseFloat(revenuePaymentFees.pixFeePercentage) > 0) && (
+                      {(revenuePaymentFees && (parseFloat(revenuePaymentFees.creditFeePercentage) > 0 || parseFloat(revenuePaymentFees.debitFeePercentage) > 0 || parseFloat(revenuePaymentFees.pixFeePercentage) > 0)) || (revenueClinicSettings?.moduleOnlinePayments) ? (
                         <div className="mt-2 pt-2 border-t border-slate-100">
                           <p className="text-[10px] text-slate-400">
-                            Taxas: Crédito {revenuePaymentFees.creditFeePercentage}% | Débito {revenuePaymentFees.debitFeePercentage}% | PIX {revenuePaymentFees.pixFeePercentage}%
+                            {revenuePaymentFees && (parseFloat(revenuePaymentFees.creditFeePercentage) > 0 || parseFloat(revenuePaymentFees.debitFeePercentage) > 0 || parseFloat(revenuePaymentFees.pixFeePercentage) > 0) && (
+                              <>Taxas: Crédito {revenuePaymentFees.creditFeePercentage}% | Débito {revenuePaymentFees.debitFeePercentage}% | PIX {revenuePaymentFees.pixFeePercentage}%</>
+                            )}
+                            {revenueClinicSettings?.moduleOnlinePayments && (
+                              <>{revenuePaymentFees && (parseFloat(revenuePaymentFees.creditFeePercentage) > 0 || parseFloat(revenuePaymentFees.debitFeePercentage) > 0 || parseFloat(revenuePaymentFees.pixFeePercentage) > 0) ? ' | ' : 'Taxas: '}Online: PIX {revenueClinicSettings.onlineFeePixPercent || '0'}% | Crédito {revenueClinicSettings.onlineFeeCreditPercent || '0'}% | Débito {revenueClinicSettings.onlineFeeDebitPercent || '0'}%</>
+                            )}
                           </p>
                         </div>
-                      )}
+                      ) : null}
                     </div>
 
                     <div className="space-y-3">
@@ -7756,7 +7788,7 @@ export default function ProntuarioPage() {
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
-                            const paymentMethodLabel = (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'pix_online' ? 'PIX Online' : apt.paymentMethod === 'credito_online' ? 'Crédito Online' : apt.paymentMethod === 'debito_online' ? 'Débito Online' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
+                            const paymentMethodLabel = (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'pix_online' ? 'PIX Online' : apt.paymentMethod === 'credito_online' ? 'Crédito Online' : apt.paymentMethod === 'debito_online' ? 'Débito Online' : apt.paymentMethod === 'apple_pay' ? 'Apple Pay' : apt.paymentMethod === 'google_pay' ? 'Google Pay' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
                             return (
                               <div key={apt.id} className="p-2 border-b border-slate-100 last:border-b-0">
                                 <div className="flex items-center justify-between">
