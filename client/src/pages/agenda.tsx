@@ -350,7 +350,6 @@ function AppointmentCard({
           <span className="text-xs text-slate-600 font-medium truncate">{appointment.doctor}</span>
         </div>
       </motion.div>
-
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
@@ -698,7 +697,6 @@ function AppointmentCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {/* Modal de Compartilhamento de Telemedicina */}
       <Dialog open={telemedicineShareModalOpen} onOpenChange={setTelemedicineShareModalOpen}>
         <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden">
@@ -2807,7 +2805,7 @@ function NewAppointmentDialog({
                         <p className="font-semibold text-slate-800 group-hover:text-[#4a9f91]">
                           {isProcessingOnlinePayment ? 'Processando...' : 'Pagamento Online'}
                         </p>
-                        <p className="text-xs text-slate-500">Salva e gera link de pagamento (PIX ou cartão)</p>
+                        <p className="text-xs text-slate-500">Salva e gera link de pagamento</p>
                       </div>
                     </button>
                   </div>
