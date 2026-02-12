@@ -428,7 +428,7 @@ export default function PublicBookingPage() {
       notes: notes.trim() || null,
     };
 
-    if (attendanceType === 'telemedicina' && clinic?.moduleOnlinePayments) {
+    if (clinic?.moduleOnlinePayments) {
       setCheckoutLoading(true);
       let checkoutPrice = selectedDoctor?.consultationPrice || null;
       if (checkoutPrice && paymentType === 'convenio' && convenioId) {
@@ -1428,7 +1428,7 @@ export default function PublicBookingPage() {
                     ) : (
                       <Check className="h-4 w-4 mr-1" />
                     )}
-                    {attendanceType === 'telemedicina' && clinic?.moduleOnlinePayments ? 'Pagar e Agendar' : 'Confirmar Agendamento'}
+                    {clinic?.moduleOnlinePayments ? 'Pagar e Agendar' : 'Confirmar Agendamento'}
                   </Button>
                 </div>
               </motion.div>

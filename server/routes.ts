@@ -3632,13 +3632,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
         status: 'scheduled',
         doctor,
         specialty: specialty || null,
-        attendanceType: 'telemedicina',
+        attendanceType: attendanceType || 'telemedicina',
         paymentType: paymentType || 'particular',
         paymentStatus: 'pending',
         paymentMethod: null,
         convenioId: convenioId || null,
         convenioNumber: convenioNumber || null,
-        telemedicineRoomId,
+        telemedicineRoomId: attendanceType === 'telemedicina' ? telemedicineRoomId : null,
         source: 'online',
         notes: notes || null,
       };
@@ -3670,7 +3670,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
           price_data: {
             currency: 'brl',
             product_data: {
-              name: `Consulta Telemedicina - ${doctor}`,
+              name: `${attendanceType === 'telemedicina' ? 'Consulta Telemedicina' : 'Consulta'} - ${doctor}`,
               description: `${specialty || 'Consulta'} em ${date} às ${time}`,
             },
             unit_amount: unitAmount,
