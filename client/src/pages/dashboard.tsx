@@ -952,23 +952,78 @@ export default function DashboardPage() {
             {isLoading ? (
               <Skeleton className="h-[140px] w-full rounded-xl" />
             ) : stats?.topPaymentMethods && stats.topPaymentMethods.length > 0 ? (
-              <div className="space-y-3">
-                {stats.topPaymentMethods.slice(0, 4).map((pm, index) => (
-                  <div key={pm.method} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div 
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: ['#4a9f91', '#06b6d4', '#f59e0b', '#ec4899'][index] || '#4a9f91' }}
-                      />
-                      <span className="text-sm text-slate-700">{pm.label}</span>
+              (() => {
+                const onlineMethods = ['pix_online', 'credito_online', 'debito_online'];
+                const presencialCount = stats.topPaymentMethods
+                  .filter(pm => !onlineMethods.includes(pm.method))
+                  .reduce((sum, pm) => sum + pm.count, 0);
+                const onlineCount = stats.topPaymentMethods
+                  .filter(pm => onlineMethods.includes(pm.method))
+                  .reduce((sum, pm) => sum + pm.count, 0);
+                const total = presencialCount + onlineCount;
+                const presencialPct = total > 0 ? (presencialCount / total) * 100 : 0;
+                const onlinePct = total > 0 ? (onlineCount / total) * 100 : 0;
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl" data-testid="chart-presencial-vs-online">
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full bg-[#4a9f91]" />
+                            <span className="text-xs font-medium text-slate-700">Presencial</span>
+                          </div>
+                          <span className="text-xs font-semibold text-slate-800">{presencialCount} ({presencialPct.toFixed(0)}%)</span>
+                        </div>
+                        <div className="h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full bg-[#4a9f91]"
+                            initial={{ width: 0 }}
+                            animate={shouldAnimate ? { width: `${presencialPct}%` } : { width: 0 }}
+                            transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-800">{pm.count}</span>
-                      <span className="text-xs text-slate-500">({pm.percentage.toFixed(0)}%)</span>
+                    <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" />
+                            <span className="text-xs font-medium text-slate-700">Online</span>
+                          </div>
+                          <span className="text-xs font-semibold text-slate-800">{onlineCount} ({onlinePct.toFixed(0)}%)</span>
+                        </div>
+                        <div className="h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full bg-[#06b6d4]"
+                            initial={{ width: 0 }}
+                            animate={shouldAnimate ? { width: `${onlinePct}%` } : { width: 0 }}
+                            transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="border-t border-slate-200 pt-3 space-y-2">
+                      {stats.topPaymentMethods.slice(0, 5).map((pm, index) => (
+                        <div key={pm.method} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div 
+                              className="w-2 h-2 rounded-full"
+                              style={{ backgroundColor: ['#4a9f91', '#06b6d4', '#f59e0b', '#ec4899', '#8b5cf6'][index] || '#4a9f91' }}
+                            />
+                            <span className="text-xs text-slate-600">{pm.label}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-semibold text-slate-800">{pm.count}</span>
+                            <span className="text-[10px] text-slate-400">({pm.percentage.toFixed(0)}%)</span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ))}
-              </div>
+                );
+              })()
             ) : (
               <p className="text-slate-500 text-sm text-center py-8">Nenhum pagamento registrado</p>
             )}
