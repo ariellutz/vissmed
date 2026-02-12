@@ -429,12 +429,21 @@ export default function PublicBookingPage() {
 
     if (attendanceType === 'telemedicina') {
       setCheckoutLoading(true);
+      let checkoutPrice = selectedDoctor?.consultationPrice || null;
+      if (checkoutPrice && paymentType === 'convenio' && convenioId) {
+        const conv = convenios.find(c => c.id === convenioId);
+        const discountPct = conv?.discountPercentage ? parseFloat(conv.discountPercentage) : 0;
+        if (discountPct > 0) {
+          const base = parseFloat(checkoutPrice);
+          checkoutPrice = (base * (1 - discountPct / 100)).toFixed(2);
+        }
+      }
       fetch("/api/public/checkout-telemedicine", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
-          consultationPrice: selectedDoctor?.consultationPrice || null,
+          consultationPrice: checkoutPrice,
         }),
       })
         .then(res => {
