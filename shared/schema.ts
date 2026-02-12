@@ -713,3 +713,28 @@ export const insertPendingTelemedicineSchema = createInsertSchema(pendingTelemed
 
 export type InsertPendingTelemedicine = z.infer<typeof insertPendingTelemedicineSchema>;
 export type PendingTelemedicineAppointment = typeof pendingTelemedicineAppointments.$inferSelect;
+
+export const paymentTransfers = pgTable("payment_transfers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull(),
+  clinicName: text("clinic_name").notNull(),
+  periodStart: text("period_start").notNull(),
+  periodEnd: text("period_end").notNull(),
+  grossAmount: decimal("gross_amount", { precision: 10, scale: 2 }).notNull(),
+  feeAmount: decimal("fee_amount", { precision: 10, scale: 2 }).notNull(),
+  netAmount: decimal("net_amount", { precision: 10, scale: 2 }).notNull(),
+  appointmentCount: integer("appointment_count").notNull().default(0),
+  methodBreakdown: text("method_breakdown"),
+  status: text("status").notNull().default('pending'),
+  paidAt: timestamp("paid_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertPaymentTransferSchema = createInsertSchema(paymentTransfers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPaymentTransfer = z.infer<typeof insertPaymentTransferSchema>;
+export type PaymentTransfer = typeof paymentTransfers.$inferSelect;

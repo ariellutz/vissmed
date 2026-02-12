@@ -2803,6 +2803,53 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/api/master/online-payments/summary", requireMaster, async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      if (!start || !end) {
+        return res.status(400).json({ message: "start and end dates required" });
+      }
+      const summary = await storage.getOnlinePaymentsSummary(start as string, end as string);
+      res.json(summary);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/master/payment-transfers", requireMaster, async (req, res) => {
+    try {
+      const transfer = await storage.createPaymentTransfer(req.body);
+      res.json(transfer);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/master/payment-transfers/:id/pay", requireMaster, async (req, res) => {
+    try {
+      const result = await storage.markTransferPaid(req.params.id);
+      if (!result) {
+        return res.status(404).json({ message: "Transfer not found" });
+      }
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/master/payment-transfers", requireMaster, async (req, res) => {
+    try {
+      const { clinicId, status } = req.query;
+      const transfers = await storage.listPaymentTransfers(
+        clinicId as string | undefined,
+        status as string | undefined
+      );
+      res.json(transfers);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/ice-servers", async (_req, res) => {
     try {
       const apiKey = process.env.METERED_API_KEY;

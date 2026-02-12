@@ -72,7 +72,10 @@ import {
   signedDocuments,
   type PendingTelemedicineAppointment,
   type InsertPendingTelemedicine,
-  pendingTelemedicineAppointments
+  pendingTelemedicineAppointments,
+  type PaymentTransfer,
+  type InsertPaymentTransfer,
+  paymentTransfers
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -354,6 +357,20 @@ export interface IStorage {
   getPendingTelemedicineBySessionId(sessionId: string): Promise<PendingTelemedicineAppointment | undefined>;
   updatePendingTelemedicineStatus(id: string, status: string): Promise<void>;
   updatePendingTelemedicineSessionId(id: string, sessionId: string): Promise<void>;
+
+  // Payment Transfers (Repasses)
+  getOnlinePaymentsSummary(startDate: string, endDate: string): Promise<{
+    clinicId: string;
+    clinicName: string;
+    grossAmount: number;
+    feeAmount: number;
+    netAmount: number;
+    appointmentCount: number;
+    methodBreakdown: Record<string, { revenue: number; count: number; feePercent: number; feeAmount: number }>;
+  }[]>;
+  createPaymentTransfer(transfer: InsertPaymentTransfer): Promise<PaymentTransfer>;
+  listPaymentTransfers(clinicId?: string, status?: string): Promise<PaymentTransfer[]>;
+  markTransferPaid(id: string): Promise<PaymentTransfer | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2569,6 +2586,104 @@ export class DatabaseStorage implements IStorage {
 
   async updatePendingTelemedicineSessionId(id: string, sessionId: string): Promise<void> {
     await db.update(pendingTelemedicineAppointments).set({ stripeSessionId: sessionId }).where(eq(pendingTelemedicineAppointments.id, id));
+  }
+
+  async getOnlinePaymentsSummary(startDate: string, endDate: string) {
+    const onlineMethods = ['pix_online', 'credito_online', 'debito_online', 'apple_pay', 'google_pay'];
+    
+    const onlineAppointments = await db
+      .select()
+      .from(appointments)
+      .where(and(
+        gte(appointments.date, startDate),
+        lte(appointments.date, endDate),
+        eq(appointments.paymentStatus, 'paid'),
+        inArray(appointments.paymentMethod, onlineMethods)
+      ));
+    
+    const allClinics = await db.select().from(clinics);
+    const clinicMap = new Map(allClinics.map(c => [c.id, c]));
+    
+    const clinicSummaries: Record<string, {
+      clinicId: string;
+      clinicName: string;
+      grossAmount: number;
+      feeAmount: number;
+      netAmount: number;
+      appointmentCount: number;
+      methodBreakdown: Record<string, { revenue: number; count: number; feePercent: number; feeAmount: number }>;
+    }> = {};
+    
+    for (const apt of onlineAppointments) {
+      const cId = apt.clinicId || 'unknown';
+      const clinic = clinicMap.get(cId);
+      if (!clinic) continue;
+      
+      if (!clinicSummaries[cId]) {
+        clinicSummaries[cId] = {
+          clinicId: cId,
+          clinicName: clinic.name,
+          grossAmount: 0,
+          feeAmount: 0,
+          netAmount: 0,
+          appointmentCount: 0,
+          methodBreakdown: {}
+        };
+      }
+      
+      const summary = clinicSummaries[cId];
+      const amount = parseFloat(apt.paymentAmount || '0') || 0;
+      const method = apt.paymentMethod || 'pix_online';
+      
+      let feePercent = 0;
+      if (method === 'pix_online') feePercent = parseFloat(clinic.onlineFeePixPercent?.toString() || '0');
+      else if (method === 'credito_online') feePercent = parseFloat(clinic.onlineFeeCreditPercent?.toString() || '0');
+      else if (method === 'debito_online') feePercent = parseFloat(clinic.onlineFeeDebitPercent?.toString() || '0');
+      else if (method === 'apple_pay') feePercent = parseFloat(clinic.onlineFeeApplePayPercent?.toString() || '0');
+      else if (method === 'google_pay') feePercent = parseFloat(clinic.onlineFeeGooglePayPercent?.toString() || '0');
+      
+      const fee = amount * (feePercent / 100);
+      
+      summary.grossAmount += amount;
+      summary.feeAmount += fee;
+      summary.netAmount += (amount - fee);
+      summary.appointmentCount += 1;
+      
+      if (!summary.methodBreakdown[method]) {
+        summary.methodBreakdown[method] = { revenue: 0, count: 0, feePercent, feeAmount: 0 };
+      }
+      summary.methodBreakdown[method].revenue += amount;
+      summary.methodBreakdown[method].count += 1;
+      summary.methodBreakdown[method].feeAmount += fee;
+    }
+    
+    return Object.values(clinicSummaries);
+  }
+
+  async createPaymentTransfer(transfer: InsertPaymentTransfer): Promise<PaymentTransfer> {
+    const [result] = await db.insert(paymentTransfers).values(transfer).returning();
+    return result;
+  }
+
+  async listPaymentTransfers(clinicId?: string, status?: string): Promise<PaymentTransfer[]> {
+    const conditions: any[] = [];
+    if (clinicId) conditions.push(eq(paymentTransfers.clinicId, clinicId));
+    if (status) conditions.push(eq(paymentTransfers.status, status));
+    
+    return db
+      .select()
+      .from(paymentTransfers)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(paymentTransfers.createdAt));
+  }
+
+  async markTransferPaid(id: string): Promise<PaymentTransfer | undefined> {
+    const [result] = await db
+      .update(paymentTransfers)
+      .set({ status: 'paid', paidAt: new Date() })
+      .where(eq(paymentTransfers.id, id))
+      .returning();
+    return result;
   }
 }
 
