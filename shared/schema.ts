@@ -629,3 +629,51 @@ export const insertSentReminderSchema = createInsertSchema(sentReminders).omit({
 
 export type InsertSentReminder = z.infer<typeof insertSentReminderSchema>;
 export type SentReminder = typeof sentReminders.$inferSelect;
+
+// Doctor electronic signatures
+export const doctorSignatures = pgTable("doctor_signatures", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull(),
+  teamMemberId: varchar("team_member_id").notNull(),
+  signatureData: text("signature_data").notNull(), // Base64 PNG of drawn signature
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertDoctorSignatureSchema = createInsertSchema(doctorSignatures).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertDoctorSignature = z.infer<typeof insertDoctorSignatureSchema>;
+export type DoctorSignature = typeof doctorSignatures.$inferSelect;
+
+// Signed documents log (audit trail)
+export const signedDocuments = pgTable("signed_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  medicalDocumentId: varchar("medical_document_id"),
+  clinicId: varchar("clinic_id").notNull(),
+  teamMemberId: varchar("team_member_id").notNull(),
+  doctorName: text("doctor_name").notNull(),
+  crm: text("crm"),
+  crmUf: text("crm_uf"),
+  patientName: text("patient_name"),
+  documentType: text("document_type").notNull(), // atestado, receituario, laudo, etc
+  hashSha256: text("hash_sha256").notNull(),
+  verificationCode: text("verification_code").notNull().unique(),
+  signatureProvider: text("signature_provider").notNull().default('internal'), // internal, icp_brasil, docusign, etc
+  signatureLevel: text("signature_level").notNull().default('simple'), // simple, advanced, qualified
+  signedAt: timestamp("signed_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertSignedDocumentSchema = createInsertSchema(signedDocuments).omit({
+  id: true,
+  signedAt: true,
+  createdAt: true,
+});
+
+export type InsertSignedDocument = z.infer<typeof insertSignedDocumentSchema>;
+export type SignedDocument = typeof signedDocuments.$inferSelect;

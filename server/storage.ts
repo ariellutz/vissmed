@@ -63,7 +63,13 @@ import {
   type SentReminder,
   type InsertSentReminder,
   appointmentReminders,
-  sentReminders
+  sentReminders,
+  type DoctorSignature,
+  type InsertDoctorSignature,
+  type SignedDocument,
+  type InsertSignedDocument,
+  doctorSignatures,
+  signedDocuments
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -332,6 +338,16 @@ export interface IStorage {
   updateSentReminder(id: string, data: Partial<SentReminder>): Promise<SentReminder | undefined>;
   getSentReminderByAppointmentAndReminder(appointmentId: string, reminderId: string): Promise<SentReminder | undefined>;
   getUpcomingAppointmentsForReminders(fromDate: string, toDate: string): Promise<any[]>;
+
+  // Doctor Signatures
+  getDoctorSignature(teamMemberId: string, clinicId: string): Promise<DoctorSignature | undefined>;
+  saveDoctorSignature(data: InsertDoctorSignature): Promise<DoctorSignature>;
+  updateDoctorSignature(id: string, data: Partial<InsertDoctorSignature>): Promise<DoctorSignature>;
+
+  // Signed Documents
+  createSignedDocument(data: InsertSignedDocument): Promise<SignedDocument>;
+  getSignedDocumentByVerificationCode(code: string): Promise<SignedDocument | undefined>;
+  getSignedDocumentsByMedicalDocument(medicalDocumentId: string): Promise<SignedDocument[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2449,6 +2465,47 @@ export class DatabaseStorage implements IStorage {
         inArray(appointments.status, ['scheduled', 'confirmed'])
       )
     );
+  }
+
+  // Doctor Signatures
+  async getDoctorSignature(teamMemberId: string, clinicId: string): Promise<DoctorSignature | undefined> {
+    const result = await db.select().from(doctorSignatures).where(
+      and(
+        eq(doctorSignatures.teamMemberId, teamMemberId),
+        eq(doctorSignatures.clinicId, clinicId),
+        eq(doctorSignatures.isActive, true)
+      )
+    );
+    return result[0];
+  }
+
+  async saveDoctorSignature(data: InsertDoctorSignature): Promise<DoctorSignature> {
+    const existing = await this.getDoctorSignature(data.teamMemberId, data.clinicId);
+    if (existing) {
+      await db.update(doctorSignatures).set({ isActive: false }).where(eq(doctorSignatures.id, existing.id));
+    }
+    const result = await db.insert(doctorSignatures).values(data).returning();
+    return result[0];
+  }
+
+  async updateDoctorSignature(id: string, data: Partial<InsertDoctorSignature>): Promise<DoctorSignature> {
+    const result = await db.update(doctorSignatures).set(data).where(eq(doctorSignatures.id, id)).returning();
+    return result[0];
+  }
+
+  // Signed Documents
+  async createSignedDocument(data: InsertSignedDocument): Promise<SignedDocument> {
+    const result = await db.insert(signedDocuments).values(data).returning();
+    return result[0];
+  }
+
+  async getSignedDocumentByVerificationCode(code: string): Promise<SignedDocument | undefined> {
+    const result = await db.select().from(signedDocuments).where(eq(signedDocuments.verificationCode, code));
+    return result[0];
+  }
+
+  async getSignedDocumentsByMedicalDocument(medicalDocumentId: string): Promise<SignedDocument[]> {
+    return db.select().from(signedDocuments).where(eq(signedDocuments.medicalDocumentId, medicalDocumentId));
   }
 }
 

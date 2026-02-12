@@ -60,6 +60,7 @@ import DashboardStatsPage from "@/pages/dashboard";
 import MasterDashboard from "@/pages/master-dashboard";
 import VideochamadaPage from "@/pages/videochamada";
 import PublicBookingPage from "@/pages/public-booking";
+import VerificarAssinatura from "@/pages/verificar-assinatura";
 
 function Router() {
   const { user } = useAuth();
@@ -112,6 +113,10 @@ function Router() {
 
       <Route path="/videochamada/:roomId">
         <VideochamadaPage />
+      </Route>
+
+      <Route path="/verificar-assinatura">
+        <VerificarAssinatura />
       </Route>
 
       <Route path="/">

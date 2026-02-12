@@ -90,6 +90,7 @@ import { useRealtime } from "@/hooks/use-realtime";
 import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecord, TeamMember, ConsultationRecording, DoctorBreak, Medication } from "@shared/schema";
 import jsPDF from "jspdf";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
+import { SignaturePadModal } from "@/components/signature-pad";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
@@ -2504,7 +2505,137 @@ function AttendanceTab({
   // Tipo de Receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
   const [prescricaoTipo, setPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   const [prescricaoModalOpen, setPrescricaoModalOpen] = useState(false);
-  
+
+  const fetchDoctorSignature = async (doctorTeamMemberId: string): Promise<string | null> => {
+    try {
+      const res = await fetch(`/api/signatures/me?teamMemberId=${doctorTeamMemberId}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.signatureData || null;
+    } catch {
+      return null;
+    }
+  };
+
+  const generateVerificationCode = (): string => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  };
+
+  const generateSha256Hash = async (data: string): Promise<string> => {
+    const encoder = new TextEncoder();
+    const buffer = encoder.encode(data);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+
+  const addSignatureAndSeal = async (
+    doc: jsPDF,
+    y: number,
+    doctorName: string,
+    doctor: TeamMember | undefined,
+    signatureData: string | null,
+    verificationCode: string
+  ): Promise<number> => {
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+
+    if (signatureData) {
+      try {
+        const sigWidth = 60;
+        const sigHeight = 30;
+        doc.addImage(signatureData, 'PNG', pageWidth / 2 - sigWidth / 2, y - sigHeight, sigWidth, sigHeight);
+      } catch (e) {
+        console.error('Error adding signature image:', e);
+      }
+    }
+
+    doc.setDrawColor(0);
+    doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+    y += 5;
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text("Assinatura Eletrônica", pageWidth / 2, y, { align: "center" });
+    y += 6;
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text(doctorName || '-', pageWidth / 2, y, { align: "center" });
+    y += 5;
+
+    if (doctor?.crm) {
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      const ufText = doctor.crmUf ? `/${doctor.crmUf}` : '';
+      doc.text(`CRM: ${doctor.crm}${ufText}`, pageWidth / 2, y, { align: "center" });
+      y += 5;
+    }
+
+    y += 10;
+
+    doc.setDrawColor(100);
+    doc.setLineWidth(0.3);
+    const sealWidth = 170;
+    const sealX = pageWidth / 2 - sealWidth / 2;
+    doc.roundedRect(sealX, y, sealWidth, 22, 2, 2);
+
+    y += 6;
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(80);
+    doc.text("DOCUMENTO ASSINADO ELETRONICAMENTE", pageWidth / 2, y, { align: "center" });
+    y += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.5);
+    doc.text(`Código de Verificação: ${verificationCode}`, pageWidth / 2, y, { align: "center" });
+    y += 3.5;
+    doc.text(`Assinado em: ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
+    y += 3.5;
+    doc.text(`Verifique a autenticidade em: ${window.location.origin}/verificar-assinatura`, pageWidth / 2, y, { align: "center" });
+    doc.setTextColor(0);
+
+    return y + 10;
+  };
+
+  const registerSignedDocument = async (params: {
+    medicalDocumentId?: string;
+    teamMemberId: string;
+    doctorName: string;
+    crm?: string;
+    crmUf?: string;
+    patientName?: string;
+    documentType: string;
+    pdfBase64: string;
+    verificationCode: string;
+  }) => {
+    try {
+      const hash = await generateSha256Hash(params.pdfBase64);
+      await fetch("/api/signed-documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          medicalDocumentId: params.medicalDocumentId || null,
+          teamMemberId: params.teamMemberId,
+          doctorName: params.doctorName,
+          crm: params.crm || null,
+          crmUf: params.crmUf || null,
+          patientName: params.patientName || null,
+          documentType: params.documentType,
+          hashSha256: hash,
+          verificationCode: params.verificationCode,
+          signatureProvider: 'internal',
+          signatureLevel: 'simple',
+        }),
+      });
+    } catch (error) {
+      console.error('Error registering signed document:', error);
+    }
+  };
+
   const generateAtestadoPDF = async () => {
     if (!client) {
       toast({ variant: "destructive", title: "Erro", description: "Paciente não vinculado ao cadastro." });
@@ -2579,29 +2710,12 @@ function AttendanceTab({
     doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
     y += 30;
     
-    doc.setDrawColor(0);
-    doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
-    y += 5;
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
-    y += 7;
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
-    y += 5;
-    
     const doctor = teamMembers.find(m => m.name === appointment.doctor);
-    if (doctor?.crm) {
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
-    }
-    y += 20;
-    
-    doc.setFontSize(8);
-    doc.setFont("helvetica", "italic");
-    doc.text("Este atestado é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
+    const signatureData = doctor ? await fetchDoctorSignature(doctor.id) : null;
+    const verificationCode = generateVerificationCode();
+
+    y += 30;
+    y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
     
     const tipoArquivo = isComparecimento ? 'comparecimento' : 'atestado';
     const fileName = `${tipoArquivo}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
@@ -2638,6 +2752,19 @@ function AttendanceTab({
       queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
     } catch (saveError) {
       console.error('Erro ao salvar atestado nos documentos:', saveError);
+    }
+
+    if (doctor) {
+      await registerSignedDocument({
+        teamMemberId: doctor.id,
+        doctorName: appointment.doctor || '-',
+        crm: doctor.crm || undefined,
+        crmUf: doctor.crmUf || undefined,
+        patientName: patientName,
+        documentType: 'atestado',
+        pdfBase64,
+        verificationCode,
+      });
     }
     
     toast({ title: "Sucesso", description: "Atestado PDF gerado e salvo nos documentos!" });
@@ -2855,59 +2982,41 @@ function AttendanceTab({
       
       y += 15;
       
+      if (config.retencao) {
+        y += 5;
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(180, 0, 0);
+        if (config.vias === 2) {
+          doc.text("* Este receituário deve ser emitido em 2 (duas) vias:", margin, y);
+          y += 4;
+          doc.setFont("helvetica", "normal");
+          doc.text("1ª via: Retida pela farmácia | 2ª via: Devolvida ao paciente com carimbo", margin, y);
+          y += 5;
+        } else {
+          doc.text("* Receita com retenção obrigatória pela farmácia.", margin, y);
+          y += 5;
+        }
+        if (config.requiresCpfMedico) {
+          doc.setFont("helvetica", "normal");
+          doc.text("* CPF do prescritor obrigatório conforme legislação sanitária vigente.", margin, y);
+          y += 5;
+        }
+        doc.setTextColor(0);
+        y += 5;
+      }
+      
       // Data e Local
       const currentDate = format(new Date(), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
       const localClinica = clinicData?.city || '';
       doc.text(`${localClinica}${localClinica ? ', ' : ''}${currentDate}`, margin, y);
       y += 25;
       
-      // Assinatura do Médico
-      doc.setDrawColor(0);
-      doc.line(pageWidth / 2 - 45, y, pageWidth / 2 + 45, y);
-      y += 5;
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
-      y += 6;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
-      y += 5;
-      
-      // CRM
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      const crmText = doctor?.crm ? `CRM: ${doctor.crm}` : 'CRM: ___________';
-      const ufText = doctor?.crmUf ? `/${doctor.crmUf}` : '';
-      doc.text(`${crmText}${ufText}`, pageWidth / 2, y, { align: "center" });
-      y += 5;
-      
-      // CPF do médico (obrigatório para receitas controladas)
-      if (config.requiresCpfMedico) {
-        const cpfMedico = doctor?.cpf || '___.___.___-__';
-        doc.text(`CPF: ${cpfMedico}`, pageWidth / 2, y, { align: "center" });
-        y += 5;
-      }
-      
-      y += 10;
-      
-      // Nota legal
-      doc.setFontSize(8);
-      doc.setFont("helvetica", "italic");
-      doc.text("Este receituário é válido apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
-      y += 4;
-      
-      // Informação adicional para receitas controladas
-      if (config.retencao) {
-        doc.setFont("helvetica", "bold");
-        doc.text("ATENÇÃO: Esta receita deve ser retida pela farmácia.", pageWidth / 2, y, { align: "center" });
-        y += 4;
-      }
-      
-      if (config.vias === 2) {
-        doc.setFont("helvetica", "normal");
-        doc.text("1ª Via - Retida pela Farmácia | 2ª Via - Devolvida ao Paciente", pageWidth / 2, y, { align: "center" });
-      }
+      const signatureData = doctor ? await fetchDoctorSignature(doctor.id) : null;
+      const verificationCode = generateVerificationCode();
+
+      y += 30;
+      y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
       
       // Tipo de receita para nome do arquivo
       const tipoLabel = {
@@ -2943,6 +3052,19 @@ function AttendanceTab({
         queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
       } catch (saveError) {
         console.error('Erro ao salvar receituário nos documentos:', saveError);
+      }
+
+      if (doctor) {
+        await registerSignedDocument({
+          teamMemberId: doctor.id,
+          doctorName: appointment.doctor || '-',
+          crm: doctor.crm || undefined,
+          crmUf: doctor.crmUf || undefined,
+          patientName: patientName,
+          documentType: 'receituario',
+          pdfBase64,
+          verificationCode,
+        });
       }
       
       toast({ title: "Sucesso", description: `${config.titulo} gerada e salva nos documentos!` });
@@ -5441,6 +5563,7 @@ export default function ProntuarioPage() {
   const [patientOnline, setPatientOnline] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);
+  const [signatureModalOpen, setSignatureModalOpen] = useState(false);
   const [videoPrescricaoModalOpen, setVideoPrescricaoModalOpen] = useState(false);
   const [videoPrescricaoTipo, setVideoPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
@@ -6385,6 +6508,135 @@ export default function ProntuarioPage() {
     return a.time.localeCompare(b.time);
   });
 
+  const fetchDoctorSignatureVideo = async (doctorTeamMemberId: string): Promise<string | null> => {
+    try {
+      const res = await fetch(`/api/signatures/me?teamMemberId=${doctorTeamMemberId}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.signatureData || null;
+    } catch {
+      return null;
+    }
+  };
+
+  const generateVerificationCodeVideo = (): string => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  };
+
+  const generateSha256HashVideo = async (data: string): Promise<string> => {
+    const encoder = new TextEncoder();
+    const buffer = encoder.encode(data);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+
+  const addSignatureAndSealVideo = async (
+    doc: jsPDF,
+    y: number,
+    doctorName: string,
+    doctor: TeamMember | undefined,
+    signatureData: string | null,
+    verificationCode: string
+  ): Promise<number> => {
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    if (signatureData) {
+      try {
+        const sigWidth = 60;
+        const sigHeight = 30;
+        doc.addImage(signatureData, 'PNG', pageWidth / 2 - sigWidth / 2, y - sigHeight, sigWidth, sigHeight);
+      } catch (e) {
+        console.error('Error adding signature image:', e);
+      }
+    }
+
+    doc.setDrawColor(0);
+    doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+    y += 5;
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text("Assinatura Eletrônica", pageWidth / 2, y, { align: "center" });
+    y += 6;
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text(doctorName || '-', pageWidth / 2, y, { align: "center" });
+    y += 5;
+
+    if (doctor?.crm) {
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      const ufText = doctor.crmUf ? `/${doctor.crmUf}` : '';
+      doc.text(`CRM: ${doctor.crm}${ufText}`, pageWidth / 2, y, { align: "center" });
+      y += 5;
+    }
+
+    y += 10;
+
+    doc.setDrawColor(100);
+    doc.setLineWidth(0.3);
+    const sealWidth = 170;
+    const sealX = pageWidth / 2 - sealWidth / 2;
+    doc.roundedRect(sealX, y, sealWidth, 22, 2, 2);
+
+    y += 6;
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(80);
+    doc.text("DOCUMENTO ASSINADO ELETRONICAMENTE", pageWidth / 2, y, { align: "center" });
+    y += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.5);
+    doc.text(`Código de Verificação: ${verificationCode}`, pageWidth / 2, y, { align: "center" });
+    y += 3.5;
+    doc.text(`Assinado em: ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
+    y += 3.5;
+    doc.text(`Verifique a autenticidade em: ${window.location.origin}/verificar-assinatura`, pageWidth / 2, y, { align: "center" });
+    doc.setTextColor(0);
+
+    return y + 10;
+  };
+
+  const registerSignedDocumentVideo = async (params: {
+    medicalDocumentId?: string;
+    teamMemberId: string;
+    doctorName: string;
+    crm?: string;
+    crmUf?: string;
+    patientName?: string;
+    documentType: string;
+    pdfBase64: string;
+    verificationCode: string;
+  }) => {
+    try {
+      const hash = await generateSha256HashVideo(params.pdfBase64);
+      await fetch("/api/signed-documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          medicalDocumentId: params.medicalDocumentId || null,
+          teamMemberId: params.teamMemberId,
+          doctorName: params.doctorName,
+          crm: params.crm || null,
+          crmUf: params.crmUf || null,
+          patientName: params.patientName || null,
+          documentType: params.documentType,
+          hashSha256: hash,
+          verificationCode: params.verificationCode,
+          signatureProvider: 'internal',
+          signatureLevel: 'simple',
+        }),
+      });
+    } catch (error) {
+      console.error('Error registering signed document:', error);
+    }
+  };
+
   // Função para gerar receituário da videochamada
   const generateVideoPrescriptionPDF = async () => {
     if (!videoClientData) {
@@ -6482,14 +6734,38 @@ export default function ProntuarioPage() {
       });
       
       y += 15;
+      
+      if (videoPrescricaoTipo === 'controle_especial' || videoPrescricaoTipo === 'receita_b' || videoPrescricaoTipo === 'receita_a') {
+        y += 5;
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(180, 0, 0);
+        if (videoPrescricaoTipo === 'controle_especial') {
+          doc.text("* Este receituário deve ser emitido em 2 (duas) vias:", margin, y);
+          y += 4;
+          doc.setFont("helvetica", "normal");
+          doc.text("1ª via: Retida pela farmácia | 2ª via: Devolvida ao paciente com carimbo", margin, y);
+          y += 5;
+        } else {
+          doc.text("* Receita com retenção obrigatória pela farmácia.", margin, y);
+          y += 5;
+        }
+        doc.setFont("helvetica", "normal");
+        doc.text("* CPF do prescritor obrigatório conforme legislação sanitária vigente.", margin, y);
+        y += 5;
+        doc.setTextColor(0);
+        y += 5;
+      }
+      
       doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy')}`, margin, y);
       y += 25;
       
-      doc.setDrawColor(0);
-      doc.line(pageWidth / 2 - 45, y, pageWidth / 2 + 45, y);
-      y += 5;
-      doc.setFontSize(9);
-      doc.text('Assinatura e Carimbo do Médico(a)', pageWidth / 2, y, { align: 'center' });
+      const doctor = teamMembers.find(m => m.name === selectedAppointment?.doctor);
+      const signatureData = doctor ? await fetchDoctorSignatureVideo(doctor.id) : null;
+      const verificationCode = generateVerificationCodeVideo();
+
+      y += 30;
+      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode);
       
       const tipoLabel = {
         simples: 'simples',
@@ -6498,8 +6774,24 @@ export default function ProntuarioPage() {
         receita_a: 'receita_A_amarela'
       };
       
-      const fileName = `receita_${tipoLabel[videoPrescricaoTipo]}_${(selectedAppointment?.patientName || 'paciente').replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      const patientName = videoClientData.fullName || selectedAppointment?.patientName || 'paciente';
+      const fileName = `receita_${tipoLabel[videoPrescricaoTipo]}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
+
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
+
+      if (doctor) {
+        await registerSignedDocumentVideo({
+          teamMemberId: doctor.id,
+          doctorName: selectedAppointment?.doctor || '-',
+          crm: doctor.crm || undefined,
+          crmUf: doctor.crmUf || undefined,
+          patientName: patientName,
+          documentType: 'receituario',
+          pdfBase64,
+          verificationCode,
+        });
+      }
       
       toast({ title: "Sucesso", description: `${config.titulo} gerada com sucesso!` });
       setVideoPrescricaoModalOpen(false);
@@ -7235,6 +7527,27 @@ export default function ProntuarioPage() {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Botão flutuante de assinatura eletrônica */}
+        {currentDoctor && (
+          <motion.button
+            onClick={() => setSignatureModalOpen(true)}
+            className="fixed bottom-42 right-6 w-14 h-14 bg-slate-600 hover:bg-slate-700 text-white rounded-full shadow-lg flex items-center justify-center z-50"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            data-testid="btn-signature-float"
+          >
+            <Pencil className="h-6 w-6" />
+          </motion.button>
+        )}
+
+        {currentDoctor && (
+          <SignaturePadModal
+            open={signatureModalOpen}
+            onOpenChange={setSignatureModalOpen}
+            teamMemberId={currentDoctor.id}
+          />
+        )}
 
         {/* Botão flutuante de pausa */}
         <motion.button

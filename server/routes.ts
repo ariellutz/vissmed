@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
 import { sendWhatsAppTemplate, processWaitlistNotification } from "./whatsapp-service";
@@ -3411,6 +3411,127 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error cancelling appointment via reminder:", error);
       return res.status(500).json({ error: "Erro ao cancelar consulta" });
+    }
+  });
+
+  // ==================== Doctor Signatures ====================
+
+  // GET /api/signatures/me - Get active signature for logged-in doctor
+  app.get("/api/signatures/me", async (req, res) => {
+    try {
+      if (!req.session?.userId) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      let teamMemberId: string | undefined;
+      const userRole = req.session.user?.role;
+
+      if (userRole === 'doctor') {
+        teamMemberId = (req.session.user as any)?.teamMemberId;
+      } else {
+        teamMemberId = req.query.teamMemberId as string | undefined;
+      }
+
+      if (!teamMemberId) {
+        return res.status(400).json({ error: "teamMemberId não encontrado" });
+      }
+
+      const clinicId = (req.session.user as any)?.clinicId;
+      if (!clinicId) {
+        return res.status(400).json({ error: "clinicId não encontrado" });
+      }
+
+      const signature = await storage.getDoctorSignature(teamMemberId, clinicId);
+      if (!signature) {
+        return res.status(404).json({ error: "Assinatura não encontrada" });
+      }
+
+      res.json(signature);
+    } catch (error) {
+      console.error("Error fetching doctor signature:", error);
+      res.status(500).json({ error: "Erro ao buscar assinatura" });
+    }
+  });
+
+  // POST /api/signatures - Save doctor signature
+  app.post("/api/signatures", async (req, res) => {
+    try {
+      if (!req.session?.userId) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const { teamMemberId, signatureData } = req.body;
+      if (!teamMemberId || !signatureData) {
+        return res.status(400).json({ error: "teamMemberId e signatureData são obrigatórios" });
+      }
+
+      const clinicId = (req.session.user as any)?.clinicId;
+      if (!clinicId) {
+        return res.status(400).json({ error: "clinicId não encontrado" });
+      }
+
+      const signature = await storage.saveDoctorSignature({
+        teamMemberId,
+        signatureData,
+        clinicId,
+      });
+
+      res.status(201).json(signature);
+    } catch (error) {
+      console.error("Error saving doctor signature:", error);
+      res.status(500).json({ error: "Erro ao salvar assinatura" });
+    }
+  });
+
+  // POST /api/signed-documents - Create signed document record
+  app.post("/api/signed-documents", async (req, res) => {
+    try {
+      if (!req.session?.userId) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const clinicId = (req.session.user as any)?.clinicId;
+      if (!clinicId) {
+        return res.status(400).json({ error: "clinicId não encontrado" });
+      }
+
+      const parsed = insertSignedDocumentSchema.safeParse({ ...req.body, clinicId });
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Dados inválidos", details: parsed.error.errors });
+      }
+
+      const signedDocument = await storage.createSignedDocument(parsed.data);
+      return res.status(201).json(signedDocument);
+    } catch (error) {
+      console.error("Error creating signed document:", error);
+      res.status(500).json({ error: "Erro ao criar documento assinado" });
+    }
+  });
+
+  // GET /api/verify/:code - Public verification of signed documents
+  app.get("/api/verify/:code", async (req, res) => {
+    try {
+      const { code } = req.params;
+      const signedDocument = await storage.getSignedDocumentByVerificationCode(code);
+
+      if (!signedDocument) {
+        return res.json({ valid: false });
+      }
+
+      res.json({
+        valid: true,
+        doctorName: signedDocument.doctorName,
+        crm: signedDocument.crm,
+        crmUf: signedDocument.crmUf,
+        documentType: signedDocument.documentType,
+        signedAt: signedDocument.signedAt,
+        signatureProvider: signedDocument.signatureProvider,
+        signatureLevel: signedDocument.signatureLevel,
+        patientName: signedDocument.patientName,
+      });
+    } catch (error) {
+      console.error("Error verifying document:", error);
+      res.status(500).json({ error: "Erro ao verificar documento" });
     }
   });
 
