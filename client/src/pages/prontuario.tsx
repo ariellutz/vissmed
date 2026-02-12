@@ -63,7 +63,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogPortal,
+  DialogOverlay,
 } from "@/components/ui/dialog";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -4716,7 +4719,9 @@ function AttendanceTab({
           resetRecording();
         }
       }}>
-        <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
+        <DialogPortal container={videoCallActive ? document.getElementById('modal-overlay-root') : undefined}>
+          <DialogOverlay className="dialog-overlay fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+          <DialogPrimitive.Content className={cn("fixed left-[50%] top-[50%] z-50 grid w-full translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg", "sm:max-w-[600px] max-h-[85vh] flex flex-col p-0")}>
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <Mic className="h-5 w-5 text-[#4a9f91]" />
@@ -5044,7 +5049,8 @@ function AttendanceTab({
               )}
             </div>
           </DialogFooter>
-        </DialogContent>
+        </DialogPrimitive.Content>
+        </DialogPortal>
       </Dialog>
       <AlertDialog open={confirmCloseRecordingOpen} onOpenChange={setConfirmCloseRecordingOpen}>
         <AlertDialogContent>
@@ -5582,16 +5588,6 @@ export default function ProntuarioPage() {
   const [videoCallActive, setVideoCallActive] = useState(false);
   const [videoCallRemoteStream, setVideoCallRemoteStream] = useState<MediaStream | null>(null);
 
-  useEffect(() => {
-    if (videoCallActive) {
-      document.body.classList.add('video-call-active');
-    } else {
-      document.body.classList.remove('video-call-active');
-    }
-    return () => {
-      document.body.classList.remove('video-call-active');
-    };
-  }, [videoCallActive]);
   const [patientOnline, setPatientOnline] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);

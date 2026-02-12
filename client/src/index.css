@@ -354,10 +354,15 @@
   pointer-events: auto;
 }
 
-body.video-call-active [data-radix-portal] > .dialog-overlay {
-  z-index: 2147483646 !important;
+#modal-overlay-root {
+  position: relative;
+  z-index: 2147483647;
 }
 
-body.video-call-active [data-radix-portal] > [role="dialog"] {
+#modal-overlay-root .dialog-overlay {
+  z-index: 2147483647 !important;
+}
+
+#modal-overlay-root [role="dialog"] {
   z-index: 2147483647 !important;
 }
