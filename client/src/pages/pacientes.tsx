@@ -779,7 +779,10 @@ export default function Pacientes() {
                     <Label>Nome Completo *</Label>
                     <Input
                       value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+                        setFormData({ ...formData, fullName: value });
+                      }}
                       className="rounded-full"
                       placeholder="Nome completo do paciente"
                       data-testid="input-fullname"
@@ -1221,7 +1224,10 @@ export default function Pacientes() {
                               <Label>Nome Completo</Label>
                               <Input
                                 value={formData.fullName}
-                                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+                                  setFormData({ ...formData, fullName: value });
+                                }}
                                 className="rounded-full"
                               />
                             </div>
