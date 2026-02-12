@@ -3379,6 +3379,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
 
       const session = await stripe.checkout.sessions.create({
+        locale: 'pt-BR',
         payment_method_types: ['card', 'pix'],
         line_items: [{
           price_data: {
