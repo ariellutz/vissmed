@@ -104,11 +104,15 @@ const WORK_DAYS = [
   { value: 'sun', label: 'Dom' },
 ];
 
+interface ConvenioScheduleBlock {
+  days: string[];
+  startTime: string;
+  endTime: string;
+}
+
 interface ConvenioSchedule {
   type: 'clinic' | 'custom';
-  days?: string[];
-  startTime?: string;
-  endTime?: string;
+  blocks?: ConvenioScheduleBlock[];
 }
 
 interface TeamMemberFormData {
@@ -1410,9 +1414,13 @@ function TeamMemberDialog({
                               {schedule.type === 'clinic' ? (
                                 <span>Horário da clínica</span>
                               ) : (
-                                <span>
-                                  {schedule.days?.map(d => dayLabelsMap[d] || d).join(', ')} · {schedule.startTime} - {schedule.endTime}
-                                </span>
+                                <div className="space-y-0.5">
+                                  {(schedule.blocks || []).map((block, bi) => (
+                                    <div key={bi}>
+                                      {block.days?.map(d => dayLabelsMap[d] || d).join(', ')}: {block.startTime} - {block.endTime}
+                                    </div>
+                                  ))}
+                                </div>
                               )}
                             </div>
                           )}
@@ -1459,9 +1467,11 @@ function TeamMemberDialog({
                         type="button"
                         onClick={() => setEditingSchedule(prev => ({
                           type: 'custom',
-                          days: prev.days || formData.workDays,
-                          startTime: prev.startTime || formData.workHoursStart,
-                          endTime: prev.endTime || formData.workHoursEnd,
+                          blocks: prev.blocks?.length ? prev.blocks : [{
+                            days: formData.workDays,
+                            startTime: formData.workHoursStart,
+                            endTime: formData.workHoursEnd,
+                          }]
                         }))}
                         className={cn(
                           "p-4 rounded-2xl border-2 text-left transition-all",
@@ -1477,94 +1487,146 @@ function TeamMemberDialog({
                     </div>
 
                     {editingSchedule.type === 'custom' && (
-                      <div className="space-y-4 pt-2">
-                        <div>
-                          <Label className="text-slate-700 text-sm font-medium mb-2 block">Dias de atendimento</Label>
-                          <div className="flex flex-wrap gap-2">
-                            {WORK_DAYS.map(day => (
+                      <div className="space-y-3 pt-2 max-h-[60vh] overflow-y-auto">
+                        {(editingSchedule.blocks || []).map((block, blockIndex) => (
+                          <div key={blockIndex} className="bg-slate-50 rounded-xl p-3 space-y-3 relative" data-testid={`schedule-block-${blockIndex}`}>
+                            {(editingSchedule.blocks || []).length > 1 && (
                               <button
-                                key={day.value}
                                 type="button"
                                 onClick={() => {
-                                  setEditingSchedule(prev => {
-                                    const days = prev.days || [];
-                                    return {
-                                      ...prev,
-                                      days: days.includes(day.value)
-                                        ? days.filter(d => d !== day.value)
-                                        : [...days, day.value]
-                                    };
-                                  });
+                                  setEditingSchedule(prev => ({
+                                    ...prev,
+                                    blocks: (prev.blocks || []).filter((_, i) => i !== blockIndex)
+                                  }));
                                 }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-                                  (editingSchedule.days || []).includes(day.value)
-                                    ? "bg-[#4a9f91] text-white shadow-md"
-                                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                                )}
-                                data-testid={`toggle-schedule-day-${day.value}`}
+                                className="absolute top-2 right-2 p-1 rounded-full text-red-500 hover:bg-red-50 transition-colors"
+                                data-testid={`button-delete-block-${blockIndex}`}
                               >
-                                {day.label}
+                                <Trash2 className="h-3.5 w-3.5" />
                               </button>
-                            ))}
+                            )}
+                            <div>
+                              <Label className="text-slate-700 text-sm font-medium mb-2 block">Dias de atendimento</Label>
+                              <div className="flex flex-wrap gap-2">
+                                {WORK_DAYS.map(day => (
+                                  <button
+                                    key={day.value}
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingSchedule(prev => {
+                                        const newBlocks = [...(prev.blocks || [])];
+                                        const currentDays = newBlocks[blockIndex].days || [];
+                                        newBlocks[blockIndex] = {
+                                          ...newBlocks[blockIndex],
+                                          days: currentDays.includes(day.value)
+                                            ? currentDays.filter(d => d !== day.value)
+                                            : [...currentDays, day.value]
+                                        };
+                                        return { ...prev, blocks: newBlocks };
+                                      });
+                                    }}
+                                    className={cn(
+                                      "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+                                      (block.days || []).includes(day.value)
+                                        ? "bg-[#4a9f91] text-white shadow-md"
+                                        : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                                    )}
+                                    data-testid={`toggle-schedule-day-${blockIndex}-${day.value}`}
+                                  >
+                                    {day.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label className="text-slate-700 text-sm font-medium mb-1.5 block">Horário início</Label>
+                                <Input
+                                  type="text"
+                                  inputMode="numeric"
+                                  placeholder="08:00"
+                                  value={block.startTime || ''}
+                                  onChange={(e) => {
+                                    const formatted = formatTimeInput(e.target.value);
+                                    setEditingSchedule(prev => {
+                                      const newBlocks = [...(prev.blocks || [])];
+                                      newBlocks[blockIndex] = { ...newBlocks[blockIndex], startTime: formatted };
+                                      return { ...prev, blocks: newBlocks };
+                                    });
+                                  }}
+                                  onBlur={() => {
+                                    const val = block.startTime || '';
+                                    const digits = val.replace(/\D/g, '');
+                                    if (digits.length < 4) {
+                                      const padded = digits.padEnd(4, '0');
+                                      let h = parseInt(padded.slice(0, 2), 10);
+                                      let m = parseInt(padded.slice(2, 4), 10);
+                                      if (h > 23) h = 23;
+                                      if (m > 59) m = 59;
+                                      setEditingSchedule(prev => {
+                                        const newBlocks = [...(prev.blocks || [])];
+                                        newBlocks[blockIndex] = { ...newBlocks[blockIndex], startTime: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` };
+                                        return { ...prev, blocks: newBlocks };
+                                      });
+                                    }
+                                  }}
+                                  className="h-11 rounded-full border-slate-200"
+                                  data-testid={`input-schedule-start-${blockIndex}`}
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-slate-700 text-sm font-medium mb-1.5 block">Horário término</Label>
+                                <Input
+                                  type="text"
+                                  inputMode="numeric"
+                                  placeholder="18:00"
+                                  value={block.endTime || ''}
+                                  onChange={(e) => {
+                                    const formatted = formatTimeInput(e.target.value);
+                                    setEditingSchedule(prev => {
+                                      const newBlocks = [...(prev.blocks || [])];
+                                      newBlocks[blockIndex] = { ...newBlocks[blockIndex], endTime: formatted };
+                                      return { ...prev, blocks: newBlocks };
+                                    });
+                                  }}
+                                  onBlur={() => {
+                                    const val = block.endTime || '';
+                                    const digits = val.replace(/\D/g, '');
+                                    if (digits.length < 4) {
+                                      const padded = digits.padEnd(4, '0');
+                                      let h = parseInt(padded.slice(0, 2), 10);
+                                      let m = parseInt(padded.slice(2, 4), 10);
+                                      if (h > 23) h = 23;
+                                      if (m > 59) m = 59;
+                                      setEditingSchedule(prev => {
+                                        const newBlocks = [...(prev.blocks || [])];
+                                        newBlocks[blockIndex] = { ...newBlocks[blockIndex], endTime: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` };
+                                        return { ...prev, blocks: newBlocks };
+                                      });
+                                    }
+                                  }}
+                                  className="h-11 rounded-full border-slate-200"
+                                  data-testid={`input-schedule-end-${blockIndex}`}
+                                />
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label className="text-slate-700 text-sm font-medium mb-1.5 block">Horário início</Label>
-                            <Input
-                              type="text"
-                              inputMode="numeric"
-                              placeholder="08:00"
-                              value={editingSchedule.startTime || ''}
-                              onChange={(e) => {
-                                const formatted = formatTimeInput(e.target.value);
-                                setEditingSchedule(prev => ({ ...prev, startTime: formatted }));
-                              }}
-                              onBlur={() => {
-                                const val = editingSchedule.startTime || '';
-                                const digits = val.replace(/\D/g, '');
-                                if (digits.length < 4) {
-                                  const padded = digits.padEnd(4, '0');
-                                  let h = parseInt(padded.slice(0, 2), 10);
-                                  let m = parseInt(padded.slice(2, 4), 10);
-                                  if (h > 23) h = 23;
-                                  if (m > 59) m = 59;
-                                  setEditingSchedule(prev => ({ ...prev, startTime: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` }));
-                                }
-                              }}
-                              className="h-11 rounded-full border-slate-200"
-                              data-testid="input-schedule-start"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-slate-700 text-sm font-medium mb-1.5 block">Horário término</Label>
-                            <Input
-                              type="text"
-                              inputMode="numeric"
-                              placeholder="18:00"
-                              value={editingSchedule.endTime || ''}
-                              onChange={(e) => {
-                                const formatted = formatTimeInput(e.target.value);
-                                setEditingSchedule(prev => ({ ...prev, endTime: formatted }));
-                              }}
-                              onBlur={() => {
-                                const val = editingSchedule.endTime || '';
-                                const digits = val.replace(/\D/g, '');
-                                if (digits.length < 4) {
-                                  const padded = digits.padEnd(4, '0');
-                                  let h = parseInt(padded.slice(0, 2), 10);
-                                  let m = parseInt(padded.slice(2, 4), 10);
-                                  if (h > 23) h = 23;
-                                  if (m > 59) m = 59;
-                                  setEditingSchedule(prev => ({ ...prev, endTime: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` }));
-                                }
-                              }}
-                              className="h-11 rounded-full border-slate-200"
-                              data-testid="input-schedule-end"
-                            />
-                          </div>
-                        </div>
+                        ))}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="rounded-full w-full text-[#4a9f91] border-[#4a9f91]/30 hover:bg-[#4a9f91]/5"
+                          onClick={() => {
+                            setEditingSchedule(prev => ({
+                              ...prev,
+                              blocks: [...(prev.blocks || []), { days: [], startTime: '', endTime: '' }]
+                            }));
+                          }}
+                          data-testid="button-add-schedule-block"
+                        >
+                          <Plus className="h-4 w-4 mr-1" />
+                          Adicionar horário
+                        </Button>
                       </div>
                     )}
                   </div>
