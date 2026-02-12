@@ -5,7 +5,7 @@ import {
   Users,
   ClipboardList,
   MonitorCheck,
-  UserCheck,
+  Stethoscope,
   DollarSign,
   Lock,
   ShieldCheck,
@@ -58,7 +58,7 @@ const navigationCards = [
   {
     id: "equipe",
     label: "Equipe",
-    icon: UserCheck,
+    icon: Stethoscope,
     path: "/dashboard/equipe",
     row: 2,
   },
