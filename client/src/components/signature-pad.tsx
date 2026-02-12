@@ -185,10 +185,10 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
                   Desenhe sua assinatura acima
                 </p>
 
-                <div className="flex gap-2 justify-end">
+                <div className="flex gap-3 sm:flex-row">
                   <Button
                     variant="outline"
-                    className="rounded-full"
+                    className="rounded-full flex-1"
                     onClick={clearCanvas}
                     data-testid="button-clear-signature"
                   >
@@ -196,7 +196,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
                     Limpar
                   </Button>
                   <Button
-                    className="rounded-full bg-[#4a9f91] hover:bg-[#3d8a7d]"
+                    className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#3d8a7d]"
                     onClick={handleSave}
                     disabled={saveMutation.isPending}
                     data-testid="button-save-signature"
