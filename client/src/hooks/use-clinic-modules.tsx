@@ -5,6 +5,7 @@ interface ClinicModules {
   moduleAiTranscription: boolean;
   moduleTelemedicine: boolean;
   moduleAutoConfirmation: boolean;
+  moduleOnlinePayments: boolean;
   monthlyCredits: number;
   monthlyPrice: string;
 }
@@ -22,6 +23,7 @@ export function useClinicModules() {
           moduleAiTranscription: true,
           moduleTelemedicine: true,
           moduleAutoConfirmation: true,
+          moduleOnlinePayments: false,
           monthlyCredits: 150,
           monthlyPrice: "59.90"
         };
@@ -36,6 +38,7 @@ export function useClinicModules() {
     moduleAiTranscription: data?.moduleAiTranscription ?? true,
     moduleTelemedicine: data?.moduleTelemedicine ?? true,
     moduleAutoConfirmation: data?.moduleAutoConfirmation ?? true,
+    moduleOnlinePayments: data?.moduleOnlinePayments ?? false,
     monthlyCredits: data?.monthlyCredits ?? 150,
     monthlyPrice: data?.monthlyPrice ?? "59.90",
     isLoading,

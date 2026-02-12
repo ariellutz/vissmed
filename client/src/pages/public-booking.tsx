@@ -58,6 +58,7 @@ interface ClinicInfo {
   city: string | null;
   state: string | null;
   moduleTelemedicine?: boolean;
+  moduleOnlinePayments?: boolean;
 }
 
 type AttendanceType = "presencial" | "telemedicina";
@@ -427,7 +428,7 @@ export default function PublicBookingPage() {
       notes: notes.trim() || null,
     };
 
-    if (attendanceType === 'telemedicina') {
+    if (attendanceType === 'telemedicina' && clinic?.moduleOnlinePayments) {
       setCheckoutLoading(true);
       let checkoutPrice = selectedDoctor?.consultationPrice || null;
       if (checkoutPrice && paymentType === 'convenio' && convenioId) {

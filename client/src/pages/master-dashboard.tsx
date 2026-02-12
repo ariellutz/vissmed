@@ -105,6 +105,7 @@ export default function MasterDashboard() {
     moduleAiTranscription: true,
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
+    moduleOnlinePayments: false,
     monthlyCredits: 250,
     currentCredits: 250,
     monthlyMessageCredits: 100,
@@ -165,6 +166,7 @@ export default function MasterDashboard() {
     moduleAiTranscription: true,
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
+    moduleOnlinePayments: false,
     monthlyCredits: 250,
     monthlyMessageCredits: 100,
     creditsResetDay: 1,
@@ -236,6 +238,7 @@ export default function MasterDashboard() {
           moduleAiTranscription: formData.moduleAiTranscription,
           moduleTelemedicine: formData.moduleTelemedicine,
           moduleAutoConfirmation: formData.moduleAutoConfirmation,
+          moduleOnlinePayments: formData.moduleOnlinePayments,
           monthlyCredits: formData.monthlyCredits,
           monthlyMessageCredits: formData.monthlyMessageCredits,
           creditsResetDay: formData.creditsResetDay,
@@ -269,6 +272,7 @@ export default function MasterDashboard() {
           moduleAiTranscription: true,
           moduleTelemedicine: false,
           moduleAutoConfirmation: false,
+          moduleOnlinePayments: false,
           monthlyCredits: 250,
           monthlyMessageCredits: 100,
           creditsResetDay: 1,
@@ -313,6 +317,7 @@ export default function MasterDashboard() {
           moduleAiTranscription: data.moduleAiTranscription ?? true,
           moduleTelemedicine: data.moduleTelemedicine ?? false,
           moduleAutoConfirmation: data.moduleAutoConfirmation ?? false,
+          moduleOnlinePayments: data.moduleOnlinePayments ?? false,
           monthlyCredits: data.monthlyCredits || 250,
           currentCredits: data.currentCredits ?? data.monthlyCredits ?? 250,
           monthlyMessageCredits: data.monthlyMessageCredits || 100,
@@ -355,6 +360,7 @@ export default function MasterDashboard() {
           moduleAiTranscription: editFormData.moduleAiTranscription,
           moduleTelemedicine: editFormData.moduleTelemedicine,
           moduleAutoConfirmation: editFormData.moduleAutoConfirmation,
+          moduleOnlinePayments: editFormData.moduleOnlinePayments,
           monthlyCredits: editFormData.monthlyCredits,
           currentCredits: editFormData.currentCredits,
           monthlyMessageCredits: editFormData.monthlyMessageCredits,
@@ -893,6 +899,16 @@ export default function MasterDashboard() {
                       Confirmação de Agenda Automatizada
                     </Label>
                   </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="moduleOnlinePayments"
+                      checked={formData.moduleOnlinePayments}
+                      onCheckedChange={(checked) => setFormData({ ...formData, moduleOnlinePayments: !!checked })}
+                    />
+                    <Label htmlFor="moduleOnlinePayments" className="text-sm font-normal cursor-pointer">
+                      Pagamentos Online (Stripe)
+                    </Label>
+                  </div>
                   <div className="grid grid-cols-2 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="monthlyCredits">Créditos Mensais de IA</Label>
@@ -1187,6 +1203,16 @@ export default function MasterDashboard() {
                       />
                       <Label htmlFor="edit-moduleAutoConfirmation" className="text-sm font-normal cursor-pointer">
                         Confirmação de Agenda Automatizada
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="edit-moduleOnlinePayments"
+                        checked={editFormData.moduleOnlinePayments}
+                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleOnlinePayments: !!checked })}
+                      />
+                      <Label htmlFor="edit-moduleOnlinePayments" className="text-sm font-normal cursor-pointer">
+                        Pagamentos Online (Stripe)
                       </Label>
                     </div>
                     <div className="grid grid-cols-2 gap-4 mt-4">

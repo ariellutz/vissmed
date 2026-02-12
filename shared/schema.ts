@@ -23,6 +23,7 @@ export const clinics = pgTable("clinics", {
   moduleAiTranscription: boolean("module_ai_transcription").notNull().default(true),
   moduleTelemedicine: boolean("module_telemedicine").notNull().default(false),
   moduleAutoConfirmation: boolean("module_auto_confirmation").notNull().default(false),
+  moduleOnlinePayments: boolean("module_online_payments").notNull().default(false),
   monthlyCredits: integer("monthly_credits").notNull().default(250), // Max AI credits per month
   currentCredits: integer("current_credits").notNull().default(250), // Current available AI credits
   monthlyMessageCredits: integer("monthly_message_credits").notNull().default(100), // Max message credits per month

@@ -1029,6 +1029,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     />
                                 </div>
 
+                                {clinicSettings?.moduleOnlinePayments && (
                                 <div className="bg-gradient-to-br from-blue-50 to-blue-100/30 rounded-2xl p-4 border border-blue-200/50">
                                     <div className="flex items-center gap-2 mb-4">
                                         <Landmark className="h-5 w-5 text-blue-600" />
@@ -1145,6 +1146,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         </div>
                                     </div>
                                 </div>
+                                )}
 
                                 <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
                                     <div className="flex items-center gap-2 mb-3">

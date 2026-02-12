@@ -358,7 +358,8 @@ export async function registerRoutes(
             pixKeyType: clinic.pixKeyType || '',
             pixKey: clinic.pixKey || '',
             accountHolder: clinic.accountHolder || '',
-            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || ''
+            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || '',
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false
           });
         }
       }
@@ -387,13 +388,14 @@ export async function registerRoutes(
             pixKeyType: clinic.pixKeyType || '',
             pixKey: clinic.pixKey || '',
             accountHolder: clinic.accountHolder || '',
-            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || ''
+            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || '',
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false
           });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '' });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '', moduleOnlinePayments: false });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
@@ -409,6 +411,7 @@ export async function registerRoutes(
         moduleAiTranscription: true,
         moduleTelemedicine: true,
         moduleAutoConfirmation: true,
+        moduleOnlinePayments: true,
         monthlyCredits: 150,
         monthlyPrice: "59.90"
       });
@@ -421,6 +424,7 @@ export async function registerRoutes(
         moduleAiTranscription: true,
         moduleTelemedicine: true,
         moduleAutoConfirmation: true,
+        moduleOnlinePayments: true,
         monthlyCredits: 999,
         monthlyPrice: "0"
       });
@@ -438,6 +442,7 @@ export async function registerRoutes(
             moduleAiTranscription: clinic.moduleAiTranscription ?? true,
             moduleTelemedicine: clinic.moduleTelemedicine ?? true,
             moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
             monthlyCredits: clinic.monthlyCredits ?? 150,
             monthlyPrice: clinic.monthlyPrice ?? "59.90"
           });
@@ -454,6 +459,7 @@ export async function registerRoutes(
             moduleAiTranscription: clinic.moduleAiTranscription ?? true,
             moduleTelemedicine: clinic.moduleTelemedicine ?? true,
             moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
             monthlyCredits: clinic.monthlyCredits ?? 150,
             monthlyPrice: clinic.monthlyPrice ?? "59.90"
           });
@@ -465,6 +471,7 @@ export async function registerRoutes(
         moduleAiTranscription: true,
         moduleTelemedicine: true,
         moduleAutoConfirmation: true,
+        moduleOnlinePayments: false,
         monthlyCredits: 150,
         monthlyPrice: "59.90"
       });
@@ -885,6 +892,10 @@ export async function registerRoutes(
       const clinic = await storage.getClinic(clinicId);
       if (!clinic) {
         return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      if (!clinic.moduleOnlinePayments) {
+        return res.status(400).json({ message: 'Esta clínica não aceita pagamentos online' });
       }
 
       let unitAmount = 10000;
@@ -3156,6 +3167,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         city: clinic.city,
         state: clinic.state,
         moduleTelemedicine: clinic.moduleTelemedicine ?? true,
+        moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
       });
     } catch (error) {
       console.error("Error fetching public clinic:", error);
@@ -3192,6 +3204,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         city: clinic.city,
         state: clinic.state,
         moduleTelemedicine: clinic.moduleTelemedicine ?? true,
+        moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
       });
     } catch (error) {
       console.error("Error fetching public clinic by slug:", error);
@@ -3436,6 +3449,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const clinic = await storage.getClinic(clinicId);
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      if (!clinic.moduleOnlinePayments) {
+        return res.status(400).json({ message: 'Esta clínica não aceita pagamentos online' });
       }
 
       let clientId = req.body.clientId;
