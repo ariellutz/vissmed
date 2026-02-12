@@ -4476,78 +4476,7 @@ function AttendanceTab({
               </div>
             </button>
 
-            {/* Receita B - Azul */}
-            <button
-              type="button"
-              onClick={() => setPrescricaoTipo('receita_b')}
-              className={cn(
-                "w-full p-4 text-left rounded-xl border-2 transition-all",
-                prescricaoTipo === 'receita_b'
-                  ? "border-blue-600 bg-blue-50"
-                  : "border-slate-200 hover:border-blue-200 bg-white"
-              )}
-              data-testid="btn-receita-b"
-            >
-              <div className="flex items-start gap-3">
-                <div className={cn(
-                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
-                  prescricaoTipo === 'receita_b' ? "border-blue-600 bg-blue-600" : "border-slate-300"
-                )}>
-                  {prescricaoTipo === 'receita_b' && <Check className="h-3 w-3 text-white" />}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-800">Receita B</span>
-                    <span className="text-xs text-blue-700 font-medium">Azul - Psicotrópicos</span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Medicamentos Lista B1/B2 (benzodiazepínicos, estimulantes)
-                  </p>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[10px] text-amber-700">CPF médico obrigatório</span>
-                    <span className="text-[10px] text-amber-700">Endereço obrigatório</span>
-                    <span className="text-[10px] text-red-700">Retenção obrigatória</span>
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            {/* Receita A - Amarela */}
-            <button
-              type="button"
-              onClick={() => setPrescricaoTipo('receita_a')}
-              className={cn(
-                "w-full p-4 text-left rounded-xl border-2 transition-all",
-                prescricaoTipo === 'receita_a'
-                  ? "border-amber-500 bg-amber-50"
-                  : "border-slate-200 hover:border-amber-200 bg-white"
-              )}
-              data-testid="btn-receita-a"
-            >
-              <div className="flex items-start gap-3">
-                <div className={cn(
-                  "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
-                  prescricaoTipo === 'receita_a' ? "border-amber-500 bg-amber-500" : "border-slate-300"
-                )}>
-                  {prescricaoTipo === 'receita_a' && <Check className="h-3 w-3 text-white" />}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-800">Receita A</span>
-                    <span className="text-xs text-amber-700 font-medium">Amarela - Entorpecentes</span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Medicamentos Lista A1/A2/A3 (morfina, fentanil, metadona)
-                  </p>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[10px] text-amber-700">CPF médico obrigatório</span>
-                    <span className="text-[10px] text-amber-700">Endereço obrigatório</span>
-                    <span className="text-[10px] text-red-700">Retenção obrigatória</span>
-                    <span className="text-[10px] text-red-700">Fiscalização intensa</span>
-                  </div>
-                </div>
-              </div>
-            </button>
+            {/* Receita B e A ocultas - aguardando integração com certificado digital ICP-Brasil */}
           </div>
           
           <DialogFooter className="flex gap-3 sm:flex-row">
