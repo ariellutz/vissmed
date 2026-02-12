@@ -1030,7 +1030,6 @@ function HistoryTab({
       queryClient.invalidateQueries({ queryKey: ["/api/clients", clientId, "notes"] });
       setNoteModalOpen(false);
       setNewNote({ type: 'general', title: '', content: '' });
-      toast({ title: "Sucesso!", description: "Anotação criada com sucesso!" });
     },
     onError: () => {
       toast({ variant: "destructive", title: "Erro", description: "Não foi possível criar a anotação." });
@@ -2132,7 +2131,6 @@ function AttendanceTab({
         const newMedication = await response.json();
         handleSelectMedication(newMedication);
         setShowAddMedicationModal(false);
-        toast({ title: "Sucesso", description: "Medicamento adicionado com sucesso." });
       } else {
         toast({ variant: "destructive", title: "Erro", description: "Não foi possível adicionar o medicamento." });
       }
@@ -2486,7 +2484,6 @@ function AttendanceTab({
       const result: ConsultationRecording = await transcribeRes.json();
       
       setAiResults(result);
-      toast({ title: "Sucesso", description: "Análise de IA concluída!" });
     } catch (error) {
       toast({ variant: "destructive", title: "Erro", description: "Falha ao processar transcrição." });
     } finally {
@@ -2796,7 +2793,6 @@ function AttendanceTab({
       });
     }
     
-    toast({ title: "Sucesso", description: "Atestado PDF gerado e salvo nos documentos!" });
     } catch (error) {
       console.error('Erro ao gerar atestado PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
@@ -3128,7 +3124,6 @@ function AttendanceTab({
         });
       }
       
-      toast({ title: "Sucesso", description: `${config.titulo} gerada e salva nos documentos!` });
       setPrescricaoModalOpen(false);
     } catch (error) {
       console.error('Erro ao gerar receituário PDF:', error);
@@ -3296,7 +3291,6 @@ function AttendanceTab({
         });
       }
       
-      toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada e salva nos documentos!" });
     } catch (error) {
       console.error('Erro ao gerar solicitação de exames PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a solicitação de exames PDF." });
@@ -6812,7 +6806,6 @@ export default function ProntuarioPage() {
         });
       }
       
-      toast({ title: "Sucesso", description: `${config.titulo} gerada com sucesso!` });
       setVideoPrescricaoModalOpen(false);
     } catch (error) {
       console.error('Erro ao gerar receita PDF:', error);
