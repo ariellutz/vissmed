@@ -672,10 +672,71 @@ function AnimatedNumber({ value, duration = 2, delay = 0, animate = true, decima
 }
 
 export default function DashboardPage() {
+  const [period, setPeriod] = useState<string>('month');
+  const [customStart, setCustomStart] = useState('');
+  const [customEnd, setCustomEnd] = useState('');
+
+  const getDateRange = () => {
+    const now = new Date();
+    const brazilOffset = -3 * 60;
+    const localNow = new Date(now.getTime() + (brazilOffset - now.getTimezoneOffset()) * 60 * 1000);
+    
+    switch (period) {
+      case 'today': {
+        const d = localNow.toISOString().split('T')[0];
+        return { startDate: d, endDate: d };
+      }
+      case '7days': {
+        const end = localNow.toISOString().split('T')[0];
+        const start = new Date(localNow);
+        start.setDate(start.getDate() - 6);
+        return { startDate: start.toISOString().split('T')[0], endDate: end };
+      }
+      case '30days': {
+        const end = localNow.toISOString().split('T')[0];
+        const start = new Date(localNow);
+        start.setDate(start.getDate() - 29);
+        return { startDate: start.toISOString().split('T')[0], endDate: end };
+      }
+      case 'month': {
+        const y = localNow.getFullYear();
+        const m = localNow.getMonth();
+        const startDate = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        const endDate = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        return { startDate, endDate };
+      }
+      case 'last_month': {
+        const d = new Date(localNow.getFullYear(), localNow.getMonth() - 1, 1);
+        const startDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        const endDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        return { startDate, endDate };
+      }
+      case 'year': {
+        const y = localNow.getFullYear();
+        return { startDate: `${y}-01-01`, endDate: `${y}-12-31` };
+      }
+      case 'custom': {
+        if (customStart && customEnd) {
+          return { startDate: customStart, endDate: customEnd };
+        }
+        return {};
+      }
+      default:
+        return {};
+    }
+  };
+
+  const dateRange = getDateRange();
+
   const { data: stats, isLoading, error } = useQuery<DashboardStats>({
-    queryKey: ["/api/dashboard/stats"],
+    queryKey: ["/api/dashboard/stats", dateRange.startDate, dateRange.endDate],
     queryFn: async () => {
-      const res = await fetch("/api/dashboard/stats");
+      const params = new URLSearchParams();
+      if (dateRange.startDate) params.set('startDate', dateRange.startDate);
+      if (dateRange.endDate) params.set('endDate', dateRange.endDate);
+      const res = await fetch(`/api/dashboard/stats?${params.toString()}`);
       if (!res.ok) throw new Error("Falha ao carregar estatísticas");
       return res.json();
     },
@@ -711,6 +772,54 @@ export default function DashboardPage() {
   return (
     <AdminLayout>
       <div className="p-4 md:p-6 max-w-7xl mx-auto">
+        <div className="flex flex-wrap items-center gap-2 mb-6" data-testid="period-selector">
+          {[
+            { key: 'today', label: 'Hoje' },
+            { key: '7days', label: '7 dias' },
+            { key: '30days', label: '30 dias' },
+            { key: 'month', label: 'Este mês' },
+            { key: 'last_month', label: 'Mês anterior' },
+            { key: 'year', label: 'Este ano' },
+            { key: 'custom', label: 'Personalizado' },
+          ].map(opt => (
+            <button
+              key={opt.key}
+              onClick={() => setPeriod(opt.key)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+                period === opt.key 
+                  ? 'bg-[#4a9f91] text-white' 
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+              data-testid={`period-${opt.key}`}
+            >
+              {opt.label}
+            </button>
+          ))}
+          {period === 'custom' && (
+            <div className="flex items-center gap-2 ml-2">
+              <input
+                type="date"
+                value={customStart}
+                onChange={(e) => setCustomStart(e.target.value)}
+                className="px-2 py-1 text-xs border border-slate-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#4a9f91]"
+                data-testid="custom-start-date"
+              />
+              <span className="text-xs text-slate-400">até</span>
+              <input
+                type="date"
+                value={customEnd}
+                onChange={(e) => setCustomEnd(e.target.value)}
+                className="px-2 py-1 text-xs border border-slate-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#4a9f91]"
+                data-testid="custom-end-date"
+              />
+            </div>
+          )}
+          {dateRange.startDate && dateRange.endDate && (
+            <span className="text-[10px] text-slate-400 ml-auto">
+              {dateRange.startDate.split('-').reverse().join('/')} — {dateRange.endDate.split('-').reverse().join('/')}
+            </span>
+          )}
+        </div>
         {isLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 justify-items-center mb-6">
             {[...Array(4)].map((_, i) => (

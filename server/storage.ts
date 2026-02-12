@@ -247,7 +247,7 @@ export interface IStorage {
     exam: { revenue: number; count: number };
   }>;
 
-  getDashboardStats(clinicId?: string): Promise<{
+  getDashboardStats(clinicId?: string, startDate?: string, endDate?: string): Promise<{
     appointments: {
       total: number;
       completed: number;
@@ -1861,7 +1861,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getDashboardStats(clinicId?: string): Promise<{
+  async getDashboardStats(clinicId?: string, startDate?: string, endDate?: string): Promise<{
     appointments: {
       total: number;
       completed: number;
@@ -1913,13 +1913,24 @@ export class DatabaseStorage implements IStorage {
     const now = new Date();
     const brazilOffset = -3 * 60;
     const localNow = new Date(now.getTime() + (brazilOffset - now.getTimezoneOffset()) * 60 * 1000);
-    
+
     const year = localNow.getFullYear();
     const month = localNow.getMonth();
-    const monthStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
-    const nextMonth = month === 11 ? 0 : month + 1;
-    const nextYear = month === 11 ? year + 1 : year;
-    const monthEnd = `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-01`;
+
+    let monthStart: string;
+    let monthEnd: string;
+
+    if (startDate && endDate) {
+      monthStart = startDate;
+      const end = new Date(endDate);
+      end.setDate(end.getDate() + 1);
+      monthEnd = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+    } else {
+      monthStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+      const nextMonth = month === 11 ? 0 : month + 1;
+      const nextYear = month === 11 ? year + 1 : year;
+      monthEnd = `${nextYear}-${String(nextMonth + 1).padStart(2, '0')}-01`;
+    }
     const today = `${year}-${String(month + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}`;
 
     const completedStatuses = ['completed', 'checkin', 'in-progress'];

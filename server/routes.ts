@@ -2408,7 +2408,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
-      const stats = await storage.getDashboardStats(clinicId);
+      const { startDate, endDate } = req.query;
+      const stats = await storage.getDashboardStats(clinicId, startDate as string | undefined, endDate as string | undefined);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);
