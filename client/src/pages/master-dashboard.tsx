@@ -146,6 +146,10 @@ export default function MasterDashboard() {
   const [historyClinicFilter, setHistoryClinicFilter] = useState<string>('');
   const [historyLoading, setHistoryLoading] = useState(false);
   const [creatingTransfer, setCreatingTransfer] = useState<string | null>(null);
+  const [transactionsModalOpen, setTransactionsModalOpen] = useState(false);
+  const [transactionsData, setTransactionsData] = useState<any[]>([]);
+  const [transactionsLoading, setTransactionsLoading] = useState(false);
+  const [transactionsClinicName, setTransactionsClinicName] = useState('');
 
   const planDefaults = {
     basic: { credits: 250, messageCredits: 100, price: "59.90" },
@@ -711,6 +715,26 @@ export default function MasterDashboard() {
     setCreatingTransfer(null);
   };
 
+  const fetchTransactions = async (clinicId: string, clinicName: string) => {
+    setTransactionsClinicName(clinicName);
+    setTransactionsModalOpen(true);
+    setTransactionsLoading(true);
+    try {
+      const [year, month] = repasseMonth.split('-');
+      const startDate = `${year}-${month}-01`;
+      const lastDay = new Date(parseInt(year), parseInt(month), 0).getDate();
+      const endDate = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+      const res = await fetch(`/api/master/online-payments/transactions?clinicId=${clinicId}&start=${startDate}&end=${endDate}`, { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setTransactionsData(data);
+      }
+    } catch (error) {
+      console.error('Error fetching transactions:', error);
+    }
+    setTransactionsLoading(false);
+  };
+
   useEffect(() => {
     if (user?.role === 'master') {
       fetchRepasseData();
@@ -1024,7 +1048,15 @@ export default function MasterDashboard() {
                     const done = isTransferDone(clinic.clinicId);
                     return (
                       <TableRow key={clinic.clinicId} className={done ? 'bg-green-50/50' : ''}>
-                        <TableCell className="font-medium">{clinic.clinicName}</TableCell>
+                        <TableCell className="font-medium">
+                          <button
+                            className="text-[#4a9f91] hover:underline cursor-pointer font-medium text-left"
+                            onClick={() => fetchTransactions(clinic.clinicId, clinic.clinicName)}
+                            data-testid={`button-view-transactions-${clinic.clinicId}`}
+                          >
+                            {clinic.clinicName}
+                          </button>
+                        </TableCell>
                         <TableCell className="text-center">{clinic.appointmentCount}</TableCell>
                         <TableCell className="text-right">R$ {clinic.grossAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
                         <TableCell className="text-right text-red-500">- R$ {clinic.feeAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
@@ -1966,6 +1998,91 @@ export default function MasterDashboard() {
                 </Button>
               </DialogFooter>
             </form>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {/* Transactions Detail Modal */}
+      <Dialog open={transactionsModalOpen} onOpenChange={setTransactionsModalOpen}>
+        <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col p-0" hideCloseButton>
+          <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
+            <DialogTitle className="text-white flex items-center gap-2">
+              <Wallet className="h-5 w-5" />
+              Transações Online — {transactionsClinicName}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="px-4 py-2 bg-slate-50 border-b">
+            <p className="text-xs text-slate-500 capitalize">{getMonthLabel()} • {transactionsData.length} transação(ões)</p>
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            {transactionsLoading ? (
+              <div className="p-8 text-center text-gray-500 flex items-center justify-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Carregando transações...
+              </div>
+            ) : transactionsData.length === 0 ? (
+              <div className="p-8 text-center text-gray-400">
+                <Wallet className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p>Nenhuma transação online neste período</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Horário</TableHead>
+                    <TableHead>Paciente</TableHead>
+                    <TableHead>Médico</TableHead>
+                    <TableHead>Especialidade</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Pagamento</TableHead>
+                    <TableHead className="text-right">Valor</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {transactionsData.map((tx) => (
+                    <TableRow key={tx.id}>
+                      <TableCell className="text-sm">
+                        {new Date(tx.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      </TableCell>
+                      <TableCell className="text-sm">{tx.time}</TableCell>
+                      <TableCell className="font-medium text-sm">{tx.patientName}</TableCell>
+                      <TableCell className="text-sm">{tx.doctor}</TableCell>
+                      <TableCell className="text-sm text-slate-500">{tx.specialty || '-'}</TableCell>
+                      <TableCell className="text-sm">
+                        {tx.attendanceType === 'telemedicina' ? (
+                          <span className="text-blue-600">Telemedicina</span>
+                        ) : (
+                          <span className="text-slate-600">Presencial</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-xs font-medium">
+                          {getMethodLabel(tx.paymentMethod || '')}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right font-semibold text-sm text-[#4a9f91]">
+                        R$ {parseFloat(tx.paymentAmount || '0').toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+          <div className="shrink-0 px-6 py-3 border-t bg-slate-50 flex items-center justify-between">
+            <div className="text-sm text-slate-600">
+              <span className="font-medium">Total:</span>{' '}
+              <span className="font-bold text-[#4a9f91]">
+                R$ {transactionsData.reduce((s, tx) => s + (parseFloat(tx.paymentAmount || '0') || 0), 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </span>
+            </div>
+            <Button
+              variant="outline"
+              className="rounded-full"
+              onClick={() => setTransactionsModalOpen(false)}
+            >
+              Fechar
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

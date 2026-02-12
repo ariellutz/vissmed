@@ -2816,6 +2816,19 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/api/master/online-payments/transactions", requireMaster, async (req, res) => {
+    try {
+      const { clinicId, start, end } = req.query;
+      if (!clinicId || !start || !end) {
+        return res.status(400).json({ message: "clinicId, start and end dates required" });
+      }
+      const transactions = await storage.getOnlinePaymentTransactions(clinicId as string, start as string, end as string);
+      res.json(transactions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.post("/api/master/payment-transfers", requireMaster, async (req, res) => {
     try {
       const { clinicId, clinicName, periodStart, periodEnd, grossAmount, feeAmount, netAmount, appointmentCount, methodBreakdown, status, paidAt, notes } = req.body;

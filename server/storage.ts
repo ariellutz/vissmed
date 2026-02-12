@@ -368,6 +368,18 @@ export interface IStorage {
     appointmentCount: number;
     methodBreakdown: Record<string, { revenue: number; count: number; feePercent: number; feeAmount: number }>;
   }[]>;
+  getOnlinePaymentTransactions(clinicId: string, startDate: string, endDate: string): Promise<{
+    id: string;
+    patientName: string;
+    doctor: string;
+    specialty: string | null;
+    date: string;
+    time: string;
+    paymentMethod: string | null;
+    paymentAmount: string | null;
+    attendanceType: string | null;
+    source: string | null;
+  }[]>;
   createPaymentTransfer(transfer: InsertPaymentTransfer): Promise<PaymentTransfer>;
   listPaymentTransfers(clinicId?: string, status?: string): Promise<PaymentTransfer[]>;
   markTransferPaid(id: string): Promise<PaymentTransfer | undefined>;
@@ -2658,6 +2670,35 @@ export class DatabaseStorage implements IStorage {
     }
     
     return Object.values(clinicSummaries);
+  }
+
+  async getOnlinePaymentTransactions(clinicId: string, startDate: string, endDate: string) {
+    const onlineMethods = ['pix_online', 'credito_online', 'debito_online', 'apple_pay', 'google_pay'];
+    
+    const results = await db
+      .select({
+        id: appointments.id,
+        patientName: appointments.patientName,
+        doctor: appointments.doctor,
+        specialty: appointments.specialty,
+        date: appointments.date,
+        time: appointments.time,
+        paymentMethod: appointments.paymentMethod,
+        paymentAmount: appointments.paymentAmount,
+        attendanceType: appointments.attendanceType,
+        source: appointments.source,
+      })
+      .from(appointments)
+      .where(and(
+        eq(appointments.clinicId, clinicId),
+        gte(appointments.date, startDate),
+        lte(appointments.date, endDate),
+        eq(appointments.paymentStatus, 'paid'),
+        inArray(appointments.paymentMethod, onlineMethods)
+      ))
+      .orderBy(desc(appointments.date));
+    
+    return results;
   }
 
   async createPaymentTransfer(transfer: InsertPaymentTransfer): Promise<PaymentTransfer> {
