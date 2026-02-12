@@ -3012,11 +3012,43 @@ function AttendanceTab({
       doc.text(`${localClinica}${localClinica ? ', ' : ''}${currentDate}`, margin, y);
       y += 25;
       
-      const signatureData = doctor ? await fetchDoctorSignature(doctor.id) : null;
-      const verificationCode = generateVerificationCode();
+      const isControlada = prescricaoTipo === 'receita_b' || prescricaoTipo === 'receita_a';
+      let verificationCode = '';
 
-      y += 30;
-      y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
+      if (isControlada) {
+        doc.setDrawColor(0);
+        doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+        y += 5;
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+        y += 7;
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
+        y += 5;
+        if (doctor?.crm) {
+          doc.setFontSize(9);
+          doc.setFont("helvetica", "normal");
+          doc.text(`CRM: ${doctor.crm}${doctor.crmUf ? `/${doctor.crmUf}` : ''}`, pageWidth / 2, y, { align: "center" });
+          y += 5;
+        }
+        if (doctor?.cpf) {
+          doc.text(`CPF: ${doctor.cpf}`, pageWidth / 2, y, { align: "center" });
+          y += 5;
+        }
+        y += 10;
+        doc.setFontSize(7);
+        doc.setFont("helvetica", "italic");
+        doc.setTextColor(120);
+        doc.text("Receita controlada - requer assinatura manuscrita ou certificado digital ICP-Brasil (Portaria SVS/MS nº 344/98)", pageWidth / 2, y, { align: "center" });
+        doc.setTextColor(0);
+      } else {
+        const signatureData = doctor ? await fetchDoctorSignature(doctor.id) : null;
+        verificationCode = generateVerificationCode();
+        y += 30;
+        y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
+      }
       
       // Tipo de receita para nome do arquivo
       const tipoLabel = {
@@ -3054,7 +3086,7 @@ function AttendanceTab({
         console.error('Erro ao salvar receituário nos documentos:', saveError);
       }
 
-      if (doctor) {
+      if (!isControlada && doctor) {
         await registerSignedDocument({
           teamMemberId: doctor.id,
           doctorName: appointment.doctor || '-',
