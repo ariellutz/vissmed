@@ -34,6 +34,7 @@ import {
   Video,
   Copy,
   Share2,
+  CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -117,7 +118,7 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
 
 type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid';
-type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix';
+type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'cartao_online';
 
 function formatCurrencyInput(value: string): string {
   const numbers = value.replace(/\D/g, '');
@@ -141,11 +142,13 @@ const PAYMENT_STATUS_CONFIG: Record<PaymentStatusType, { label: string }> = {
   'paid': { label: 'Pago' },
 };
 
-const PAYMENT_METHOD_CONFIG: Record<PaymentMethodType, { label: string }> = {
+const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
   'dinheiro': { label: 'Dinheiro' },
   'debito': { label: 'Cartão de Débito' },
   'credito': { label: 'Cartão de Crédito' },
   'pix': { label: 'Pix' },
+  'pix_online': { label: 'PIX Online (Stripe)' },
+  'cartao_online': { label: 'Cartão Online (Stripe)' },
 };
 
 interface AppointmentFormData {
@@ -1013,6 +1016,8 @@ function NewAppointmentDialog({
   const [pendingDoctor, setPendingDoctor] = useState<TeamMember | null>(null);
   const [convenioModalOpen, setConvenioModalOpen] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentChoiceModalOpen, setPaymentChoiceModalOpen] = useState(false);
+  const [isProcessingOnlinePayment, setIsProcessingOnlinePayment] = useState(false);
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
@@ -2624,7 +2629,7 @@ function NewAppointmentDialog({
                           }
                           setFormData(prev => ({ ...prev, paymentAmount: price.toFixed(2) }));
                         }
-                        setPaymentModalOpen(true);
+                        setPaymentChoiceModalOpen(true);
                       }}
                       className="rounded-full text-xs h-8 border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
                     >
@@ -2634,6 +2639,50 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
+
+              <Dialog open={paymentChoiceModalOpen} onOpenChange={setPaymentChoiceModalOpen}>
+                <DialogContent className="sm:max-w-[380px] p-0">
+                  <DialogHeader className="px-6 pt-6 pb-4 border-b">
+                    <DialogTitle className="flex items-center gap-2">
+                      <Wallet className="h-5 w-5 text-[#4a9f91]" />
+                      Como deseja receber?
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="p-6 space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentChoiceModalOpen(false);
+                        setPaymentModalOpen(true);
+                      }}
+                      className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all group"
+                      data-testid="btn-register-payment"
+                    >
+                      <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                        <Wallet className="h-6 w-6 text-green-600" />
+                      </div>
+                      <div className="text-left">
+                        <p className="font-semibold text-slate-800 group-hover:text-[#4a9f91]">Registrar Pagamento</p>
+                        <p className="text-xs text-slate-500">Dinheiro, cartão, PIX (presencial)</p>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 opacity-50 cursor-not-allowed"
+                      data-testid="btn-online-payment"
+                    >
+                      <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                        <CreditCard className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div className="text-left">
+                        <p className="font-semibold text-slate-800">Pagamento Online</p>
+                        <p className="text-xs text-slate-500">Salve o agendamento primeiro</p>
+                      </div>
+                    </button>
+                  </div>
+                </DialogContent>
+              </Dialog>
 
               <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
                 <DialogContent className="sm:max-w-[400px] p-0">
@@ -2971,6 +3020,8 @@ export default function AgendaPage() {
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const [weekEditData, setWeekEditData] = useState<AppointmentFormData | null>(null);
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
+  const [weekPaymentChoiceModalOpen, setWeekPaymentChoiceModalOpen] = useState(false);
+  const [weekIsProcessingOnlinePayment, setWeekIsProcessingOnlinePayment] = useState(false);
   const [weekTempPaymentMethod, setWeekTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [weekTempPaymentAmount, setWeekTempPaymentAmount] = useState('');
   const [weekTempReceivedAmount, setWeekTempReceivedAmount] = useState('');
@@ -5122,7 +5173,7 @@ _Clínica Vissmed_`;
                             }
                           }
                           setWeekTempPaymentAmount(String(defaultPrice));
-                          setWeekPaymentModalOpen(true);
+                          setWeekPaymentChoiceModalOpen(true);
                         } else if (value === 'pending') {
                           setWeekEditData({ ...weekEditData, paymentStatus: value, paymentMethod: undefined, paymentAmount: undefined });
                         }
@@ -5268,6 +5319,73 @@ _Clínica Vissmed_`;
                 </Button>
               </DialogFooter>
             )}
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={weekPaymentChoiceModalOpen} onOpenChange={setWeekPaymentChoiceModalOpen}>
+          <DialogContent className="sm:max-w-[380px] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                <Wallet className="h-5 w-5 text-[#4a9f91]" />
+                Como deseja receber?
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-6 space-y-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setWeekPaymentChoiceModalOpen(false);
+                  setWeekPaymentModalOpen(true);
+                }}
+                className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all group"
+                data-testid="btn-week-register-payment"
+              >
+                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                  <Wallet className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="text-left">
+                  <p className="font-semibold text-slate-800 group-hover:text-[#4a9f91]">Registrar Pagamento</p>
+                  <p className="text-xs text-slate-500">Dinheiro, cartão, PIX (presencial)</p>
+                </div>
+              </button>
+              <button
+                type="button"
+                disabled={weekIsProcessingOnlinePayment}
+                onClick={async () => {
+                  if (!weekEditAppointment) return;
+                  setWeekIsProcessingOnlinePayment(true);
+                  try {
+                    const res = await fetch(`/api/appointments/${weekEditAppointment.id}/checkout`, { method: 'POST' });
+                    if (!res.ok) {
+                      const err = await res.json();
+                      throw new Error(err.error || 'Erro ao criar pagamento');
+                    }
+                    const data = await res.json();
+                    if (data.url) {
+                      window.open(data.url, '_blank');
+                      setWeekPaymentChoiceModalOpen(false);
+                      toast({ title: "Link de pagamento aberto", description: "A página de pagamento foi aberta em nova aba" });
+                    }
+                  } catch (err: any) {
+                    toast({ title: "Erro", description: err.message, variant: "destructive" });
+                  } finally {
+                    setWeekIsProcessingOnlinePayment(false);
+                  }
+                }}
+                className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all group disabled:opacity-50"
+                data-testid="btn-week-online-payment"
+              >
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                  <CreditCard className="h-6 w-6 text-blue-600" />
+                </div>
+                <div className="text-left">
+                  <p className="font-semibold text-slate-800 group-hover:text-[#4a9f91]">
+                    {weekIsProcessingOnlinePayment ? 'Processando...' : 'Pagamento Online'}
+                  </p>
+                  <p className="text-xs text-slate-500">Link de pagamento via Stripe (PIX ou cartão)</p>
+                </div>
+              </button>
+            </div>
           </DialogContent>
         </Dialog>
 

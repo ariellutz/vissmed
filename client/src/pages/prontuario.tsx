@@ -7756,7 +7756,7 @@ export default function ProntuarioPage() {
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
-                            const paymentMethodLabel = (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
+                            const paymentMethodLabel = (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'pix_online' ? 'PIX Online' : apt.paymentMethod === 'cartao_online' ? 'Cartão Online' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
                             return (
                               <div key={apt.id} className="p-2 border-b border-slate-100 last:border-b-0">
                                 <div className="flex items-center justify-between">

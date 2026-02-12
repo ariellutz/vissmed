@@ -86,10 +86,7 @@ interface AppointmentTypeRevenue {
 }
 
 interface PaymentMethodRevenueApi {
-  dinheiro: { revenue: number; count: number };
-  credito: { revenue: number; count: number };
-  debito: { revenue: number; count: number };
-  pix: { revenue: number; count: number };
+  [key: string]: { revenue: number; count: number };
 }
 
 interface PaymentMethodRevenue {
@@ -223,9 +220,12 @@ export default function FinanceiroPage() {
         credito: "Cartão de Crédito",
         debito: "Cartão de Débito",
         pix: "PIX",
+        pix_online: "PIX Online (Stripe)",
+        cartao_online: "Cartão Online (Stripe)",
       };
       const total = (data.dinheiro?.revenue || 0) + (data.credito?.revenue || 0) + 
-                    (data.debito?.revenue || 0) + (data.pix?.revenue || 0);
+                    (data.debito?.revenue || 0) + (data.pix?.revenue || 0) +
+                    (data.pix_online?.revenue || 0) + (data.cartao_online?.revenue || 0);
       const result: PaymentMethodRevenue[] = [];
       for (const [key, value] of Object.entries(data)) {
         if (value && (value.revenue > 0 || value.count > 0)) {

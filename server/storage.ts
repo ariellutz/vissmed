@@ -234,12 +234,7 @@ export interface IStorage {
     particular: { revenue: number; count: number };
     convenio: { revenue: number; count: number };
   }>;
-  getRevenueByPaymentMethod(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
-    dinheiro: { revenue: number; count: number };
-    credito: { revenue: number; count: number };
-    debito: { revenue: number; count: number };
-    pix: { revenue: number; count: number };
-  }>;
+  getRevenueByPaymentMethod(clinicId: string | undefined, startDate: string, endDate: string): Promise<Record<string, { revenue: number; count: number }>>;
   getCashDrawerSummary(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     totalCash: number;
     cashCount: number;
@@ -1715,12 +1710,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getRevenueByPaymentMethod(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
-    dinheiro: { revenue: number; count: number };
-    credito: { revenue: number; count: number };
-    debito: { revenue: number; count: number };
-    pix: { revenue: number; count: number };
-  }> {
+  async getRevenueByPaymentMethod(clinicId: string | undefined, startDate: string, endDate: string): Promise<Record<string, { revenue: number; count: number }>> {
     const completedStatuses = ['completed', 'checkin', 'in-progress'];
     
     const conditions = [
@@ -1740,40 +1730,31 @@ export class DatabaseStorage implements IStorage {
       .from(appointments)
       .where(and(...conditions));
     
-    const result = {
+    const result: Record<string, { revenue: number; count: number }> = {
       dinheiro: { revenue: 0, count: 0 },
       credito: { revenue: 0, count: 0 },
       debito: { revenue: 0, count: 0 },
-      pix: { revenue: 0, count: 0 }
+      pix: { revenue: 0, count: 0 },
+      pix_online: { revenue: 0, count: 0 },
+      cartao_online: { revenue: 0, count: 0 }
     };
     
     for (const apt of revenueAppointments) {
       const amount = parseFloat(apt.paymentAmount || '0') || 0;
       let method = (apt.paymentMethod || 'dinheiro').toLowerCase();
       
-      // Normalize legacy payment method values
       if (method === 'cartao-credito' || method === 'cartao_credito' || method === 'cartao credito') {
         method = 'credito';
       } else if (method === 'cartao-debito' || method === 'cartao_debito' || method === 'cartao debito') {
         method = 'debito';
       } else if (method === 'cartao') {
-        method = 'credito'; // Default card to credit
+        method = 'credito';
       }
       
-      if (method === 'dinheiro') {
-        result.dinheiro.revenue += amount;
-        result.dinheiro.count += 1;
-      } else if (method === 'credito') {
-        result.credito.revenue += amount;
-        result.credito.count += 1;
-      } else if (method === 'debito') {
-        result.debito.revenue += amount;
-        result.debito.count += 1;
-      } else if (method === 'pix') {
-        result.pix.revenue += amount;
-        result.pix.count += 1;
+      if (result[method]) {
+        result[method].revenue += amount;
+        result[method].count += 1;
       } else {
-        // Unknown method - default to dinheiro
         result.dinheiro.revenue += amount;
         result.dinheiro.count += 1;
       }
@@ -2093,12 +2074,14 @@ export class DatabaseStorage implements IStorage {
       'dinheiro': 'Dinheiro',
       'cash': 'Dinheiro',
       'pix': 'PIX',
+      'pix_online': 'PIX Online',
       'debito': 'Débito',
       'debit': 'Débito',
       'debit_card': 'Débito',
       'credito': 'Crédito',
       'credit': 'Crédito',
-      'credit_card': 'Crédito'
+      'credit_card': 'Crédito',
+      'cartao_online': 'Cartão Online'
     };
     const topPaymentMethods = Array.from(paymentMethodMap.entries())
       .map(([method, count]) => ({

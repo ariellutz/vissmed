@@ -8,12 +8,41 @@ export default function PaymentConfirmedPage() {
   const searchString = useSearch();
   const params = new URLSearchParams(searchString);
   const pendingId = params.get("pending_id");
+  const appointmentId = params.get("appointment_id");
   const sessionId = params.get("session_id");
+  const isAppointmentPayment = !!appointmentId;
 
   const [status, setStatus] = useState<"loading" | "confirmed" | "processing" | "error">("loading");
   const [appointmentData, setAppointmentData] = useState<any>(null);
 
   useEffect(() => {
+    if (isAppointmentPayment) {
+      setStatus("processing");
+      let appointmentAttempts = 0;
+      const checkAppointmentPayment = async () => {
+        try {
+          const res = await fetch(`/api/public/appointment-payment-status/${appointmentId}${sessionId ? `?session_id=${sessionId}` : ''}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.paid) {
+              setStatus("confirmed");
+              return;
+            }
+          }
+          appointmentAttempts++;
+          if (appointmentAttempts >= 15) {
+            setStatus("confirmed");
+            return;
+          }
+          setTimeout(checkAppointmentPayment, 2000);
+        } catch {
+          setStatus("confirmed");
+        }
+      };
+      checkAppointmentPayment();
+      return;
+    }
+
     if (!pendingId) {
       setStatus("error");
       return;
@@ -51,13 +80,13 @@ export default function PaymentConfirmedPage() {
     };
 
     checkStatus();
-  }, [pendingId]);
+  }, [pendingId, isAppointmentPayment]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
         <h1 className="text-2xl font-bold">Pagamento Processado</h1>
-        <p className="text-white/80 text-sm mt-1">Agendamento de Telemedicina</p>
+        <p className="text-white/80 text-sm mt-1">{isAppointmentPayment ? 'Pagamento de Consulta' : 'Agendamento de Telemedicina'}</p>
       </div>
       <div className="flex-1 flex items-center justify-center p-4">
         {status === "loading" || status === "processing" ? (
@@ -93,9 +122,11 @@ export default function PaymentConfirmedPage() {
               Agendamento Confirmado!
             </h2>
             <p className="text-gray-500 text-sm">
-              Pagamento aprovado. Sua consulta por telemedicina foi agendada com sucesso.
+              {isAppointmentPayment
+                ? 'Pagamento aprovado com sucesso. Você pode fechar esta página.'
+                : 'Pagamento aprovado. Sua consulta por telemedicina foi agendada com sucesso.'}
             </p>
-            {appointmentData && (
+            {!isAppointmentPayment && appointmentData && (
               <div className="space-y-3 text-left bg-gray-50 rounded-xl p-4">
                 {appointmentData.doctor && (
                   <div className="flex items-center gap-3">
@@ -125,9 +156,11 @@ export default function PaymentConfirmedPage() {
                 </div>
               </div>
             )}
-            <p className="text-xs text-gray-400">
-              Você receberá os detalhes da videochamada por WhatsApp antes da consulta.
-            </p>
+            {!isAppointmentPayment && (
+              <p className="text-xs text-gray-400">
+                Você receberá os detalhes da videochamada por WhatsApp antes da consulta.
+              </p>
+            )}
           </motion.div>
         ) : (
           <motion.div

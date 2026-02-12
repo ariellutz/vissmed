@@ -21,13 +21,36 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   WebhookHandlers.setCheckoutCompletedCallback(async (session) => {
-    const pendingId = session.metadata?.pendingTelemedicineId;
-    if (!pendingId) return;
-
     if (session.payment_status !== 'paid') {
-      console.log(`Telemedicine checkout ${pendingId}: payment_status is ${session.payment_status}, waiting for async confirmation`);
+      console.log(`Checkout: payment_status is ${session.payment_status}, waiting for async confirmation`);
       return;
     }
+
+    if (session.metadata?.type === 'appointment_payment' && session.metadata?.appointmentId) {
+      const appointmentId = session.metadata.appointmentId;
+      try {
+        const existing = await storage.getAppointment(appointmentId);
+        if (!existing || existing.paymentStatus === 'paid') return;
+
+        const paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'cartao_online';
+        const paymentAmount = session.amount_total ? (session.amount_total / 100).toFixed(2) : existing.paymentAmount;
+
+        await storage.updateAppointment(appointmentId, {
+          paymentStatus: 'paid',
+          paymentMethod,
+          paymentAmount: paymentAmount || undefined,
+        });
+
+        console.log(`Appointment ${appointmentId} paid via Stripe (${paymentMethod})`);
+        emitUpdate('appointments:updated');
+      } catch (err) {
+        console.error('Error updating appointment from webhook:', err);
+      }
+      return;
+    }
+
+    const pendingId = session.metadata?.pendingTelemedicineId;
+    if (!pendingId) return;
 
     const pending = await storage.getPendingTelemedicine(pendingId);
     if (!pending || pending.status === 'paid') return;
@@ -816,6 +839,81 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error updating appointment:", error);
       res.status(500).json({ error: "Erro ao atualizar agendamento" });
+    }
+  });
+
+  app.post("/api/appointments/:id/checkout", async (req, res) => {
+    try {
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      if (appointment.paymentStatus === 'paid') {
+        return res.status(400).json({ error: "Este agendamento já foi pago" });
+      }
+
+      const clinicId = appointment.clinicId || req.session.user?.clinicId;
+      if (!clinicId) {
+        return res.status(400).json({ error: "Clínica não encontrada" });
+      }
+
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      let unitAmount = 10000;
+      if (appointment.paymentAmount) {
+        const parsed = parseFloat(String(appointment.paymentAmount));
+        if (!isNaN(parsed) && parsed > 0) {
+          unitAmount = Math.round(parsed * 100);
+        }
+      } else {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointment.doctor);
+        if (doctor?.consultationPrice) {
+          const price = parseFloat(String(doctor.consultationPrice));
+          if (!isNaN(price) && price > 0) {
+            unitAmount = Math.round(price * 100);
+          }
+        }
+      }
+
+      const { getUncachableStripeClient } = await import('./stripeClient');
+      const stripe = await getUncachableStripeClient();
+
+      const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+
+      const session = await stripe.checkout.sessions.create({
+        locale: 'pt-BR',
+        payment_method_types: ['card', 'pix'],
+        line_items: [{
+          price_data: {
+            currency: 'brl',
+            product_data: {
+              name: `Consulta - ${appointment.doctor}`,
+              description: `${appointment.specialty || 'Consulta'} em ${appointment.date} às ${appointment.time}`,
+            },
+            unit_amount: unitAmount,
+          },
+          quantity: 1,
+        }],
+        mode: 'payment',
+        success_url: `${baseUrl}/pagamento-confirmado?session_id={CHECKOUT_SESSION_ID}&appointment_id=${appointment.id}`,
+        cancel_url: `${baseUrl}`,
+        metadata: {
+          appointmentId: appointment.id,
+          clinicId,
+          type: 'appointment_payment',
+        },
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+      });
+
+      res.json({ url: session.url });
+    } catch (error: any) {
+      console.error("Error creating appointment checkout:", error);
+      res.status(500).json({ error: "Erro ao criar sessão de pagamento" });
     }
   });
 
@@ -3408,6 +3506,18 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error: any) {
       console.error("Error creating telemedicine checkout:", error);
       res.status(500).json({ error: "Erro ao criar sessão de pagamento" });
+    }
+  });
+
+  app.get("/api/public/appointment-payment-status/:id", async (req, res) => {
+    try {
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Não encontrado" });
+      }
+      res.json({ paid: appointment.paymentStatus === 'paid' });
+    } catch (error) {
+      res.status(500).json({ error: "Erro interno" });
     }
   });
 
