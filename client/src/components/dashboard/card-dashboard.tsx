@@ -8,6 +8,7 @@ import {
   UserCheck,
   Shield,
   Lock,
+  ShieldCheck,
   Settings,
   Share2,
   Copy,
@@ -68,15 +69,22 @@ const navigationCards = [
     path: "/dashboard/financeiro",
     row: 2,
   },
+  {
+    id: "convenios",
+    label: "Convênios",
+    icon: ShieldCheck,
+    path: "/dashboard/convenios",
+    row: 3,
+  },
 ];
 
 const rolePermissions: Record<string, string[]> = {
   doctor: ["prontuario", "pacientes"],
-  recepcao: ["agenda", "pacientes", "equipe"],
-  gerente: ["agenda", "pacientes", "dashboard", "equipe", "financeiro"],
-  admin: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
-  master: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
-  user: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro"],
+  recepcao: ["agenda", "pacientes", "equipe", "convenios"],
+  gerente: ["agenda", "pacientes", "dashboard", "equipe", "financeiro", "convenios"],
+  admin: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro", "convenios"],
+  master: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro", "convenios"],
+  user: ["agenda", "pacientes", "prontuario", "dashboard", "equipe", "financeiro", "convenios"],
 };
 
 function CardDashboard() {
