@@ -886,9 +886,9 @@ export async function registerRoutes(
       const customDomain = process.env.CUSTOM_DOMAIN;
       const baseUrl = customDomain ? `https://${customDomain}` : `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
 
-      const session = await stripe.checkout.sessions.create({
+      const checkoutParams: any = {
         locale: 'pt-BR',
-        payment_method_types: ['card'],
+        payment_method_types: ['card', 'pix'],
         line_items: [{
           price_data: {
             currency: 'brl',
@@ -909,7 +909,19 @@ export async function registerRoutes(
           type: 'appointment_payment',
         },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
-      });
+      };
+
+      let session;
+      try {
+        session = await stripe.checkout.sessions.create(checkoutParams);
+      } catch (pixError: any) {
+        if (pixError.message?.includes('pix')) {
+          checkoutParams.payment_method_types = ['card'];
+          session = await stripe.checkout.sessions.create(checkoutParams);
+        } else {
+          throw pixError;
+        }
+      }
 
       res.json({ url: session.url });
     } catch (error: any) {
@@ -3480,9 +3492,9 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const customDomain = process.env.CUSTOM_DOMAIN;
       const baseUrl = customDomain ? `https://${customDomain}` : `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
 
-      const session = await stripe.checkout.sessions.create({
+      const checkoutParams: any = {
         locale: 'pt-BR',
-        payment_method_types: ['card'],
+        payment_method_types: ['card', 'pix'],
         line_items: [{
           price_data: {
             currency: 'brl',
@@ -3502,7 +3514,19 @@ Responda APENAS com o JSON, sem texto adicional.`;
           clinicId,
         },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
-      });
+      };
+
+      let session;
+      try {
+        session = await stripe.checkout.sessions.create(checkoutParams);
+      } catch (pixError: any) {
+        if (pixError.message?.includes('pix')) {
+          checkoutParams.payment_method_types = ['card'];
+          session = await stripe.checkout.sessions.create(checkoutParams);
+        } else {
+          throw pixError;
+        }
+      }
 
       await storage.updatePendingTelemedicineSessionId(pending.id, session.id!);
 
