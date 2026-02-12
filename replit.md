@@ -144,6 +144,16 @@ Preferred communication style: Simple, everyday language.
 - **API Routes**: CRUD at `/api/appointment-reminders`, seed defaults at `/api/appointment-reminders/seed-defaults`, sent log at `/api/sent-reminders`
 - **Frontend**: "Lembretes" tab in WhatsApp config modal with schedule management
 
+### Payment Transfers (Repasses) System
+- **Table**: `payment_transfers` (transfer records with clinic, period, amounts, status)
+- **Master Dashboard Section**: "Repasses de Pagamento Online" with month navigation
+- **Summary**: Per-clinic totals (gross, fees, net) for online payments (pix_online, credito_online, debito_online, apple_pay, google_pay)
+- **Fee Calculation**: Uses clinic-specific online fee percentages (onlineFee*Percent columns)
+- **Confirm Transfer**: Creates paid transfer record, prevents duplicates (same clinic+period)
+- **History Modal**: Filterable by clinic, shows all past transfers with dates and amounts
+- **API Routes**: `GET /api/master/online-payments/summary`, `POST /api/master/payment-transfers`, `PATCH /api/master/payment-transfers/:id/pay`, `GET /api/master/payment-transfers`
+- **Security**: All endpoints protected with requireMaster middleware
+
 ### Public Booking System
 - **Page**: `/agendar/:clinicId` - Public appointment booking (no auth required)
 - **Component**: `client/src/pages/public-booking.tsx`
