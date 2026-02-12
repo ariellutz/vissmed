@@ -694,6 +694,18 @@ export async function registerRoutes(
       if (dataWithRoom.attendanceType === 'telemedicina' && !dataWithRoom.telemedicineRoomId) {
         dataWithRoom.telemedicineRoomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       }
+
+      if (!dataWithRoom.clientId && dataWithRoom.patientName && clinicId) {
+        const existingClient = await storage.findClientByNameOrPhone(
+          dataWithRoom.patientName,
+          dataWithRoom.patientPhone || undefined,
+          clinicId
+        );
+        if (existingClient) {
+          dataWithRoom.clientId = existingClient.id;
+        }
+      }
+
       const validatedData = insertAppointmentSchema.parse(dataWithRoom);
 
       // Validate that the time slot is not during a doctor's break
