@@ -953,7 +953,7 @@ export default function DashboardPage() {
               <Skeleton className="h-[140px] w-full rounded-xl" />
             ) : stats?.topPaymentMethods && stats.topPaymentMethods.length > 0 ? (
               (() => {
-                const onlineMethods = ['pix_online', 'credito_online', 'debito_online'];
+                const onlineMethods = ['pix_online', 'credito_online', 'debito_online', 'card'];
                 const presencialCount = stats.topPaymentMethods
                   .filter(pm => !onlineMethods.includes(pm.method))
                   .reduce((sum, pm) => sum + pm.count, 0);

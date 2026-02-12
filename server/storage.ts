@@ -2080,16 +2080,17 @@ export class DatabaseStorage implements IStorage {
     const paymentMethodLabels: Record<string, string> = {
       'dinheiro': 'Dinheiro',
       'cash': 'Dinheiro',
-      'pix': 'PIX',
+      'pix': 'PIX Presencial',
       'pix_online': 'PIX Online',
-      'credito_online': 'Crédito Online',
-      'debito_online': 'Débito Online',
-      'debito': 'Débito',
-      'debit': 'Débito',
-      'debit_card': 'Débito',
-      'credito': 'Crédito',
-      'credit': 'Crédito',
-      'credit_card': 'Crédito'
+      'credito_online': 'Cartão Crédito Online',
+      'debito_online': 'Cartão Débito Online',
+      'debito': 'Cartão Débito Presencial',
+      'debit': 'Cartão Débito Presencial',
+      'debit_card': 'Cartão Débito Presencial',
+      'credito': 'Cartão Crédito Presencial',
+      'credit': 'Cartão Crédito Presencial',
+      'credit_card': 'Cartão Crédito Presencial',
+      'card': 'Cartão Crédito Online',
     };
     const topPaymentMethods = Array.from(paymentMethodMap.entries())
       .map(([method, count]) => ({
