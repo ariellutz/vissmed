@@ -481,6 +481,46 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     setAiResults(null);
   };
 
+  const persistDocumentAndNotify = async (doc: jsPDF, fileName: string, docType: string, docName: string) => {
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    
+    doc.save(fileName);
+    
+    let savedDocId: string | undefined;
+    if (clientId && appointmentId) {
+      try {
+        const response = await fetch('/api/medical-documents', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            clientId,
+            appointmentId,
+            name: docName,
+            type: docType,
+            fileName,
+            fileSize: Math.round(pdfBase64.length * 0.75),
+            mimeType: 'application/pdf',
+            fileData: pdfBase64,
+          }),
+        });
+        if (response.ok) {
+          const savedDoc = await response.json();
+          savedDocId = savedDoc.id;
+        }
+      } catch (error) {
+        console.error('Error persisting document:', error);
+      }
+    }
+    
+    if (socketRef.current) {
+      socketRef.current.emit("document-generated", roomId, {
+        type: docName,
+        name: fileName,
+        id: savedDocId,
+      });
+    }
+  };
+
   const generateAtestadoPDF = async () => {
     if (!clientData) {
       toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
@@ -552,14 +592,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       
       const tipoLabel = isComparecimento ? 'comparecimento' : 'afastamento';
       const fileName = `atestado_${tipoLabel}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
-      doc.save(fileName);
-      
-      if (socketRef.current) {
-        socketRef.current.emit("document-generated", roomId, {
-          type: isComparecimento ? 'Atestado de Comparecimento' : 'Atestado Médico',
-          name: fileName,
-        });
-      }
+      const docName = isComparecimento ? 'Atestado de Comparecimento' : 'Atestado Médico';
+      await persistDocumentAndNotify(doc, fileName, 'certificate', docName);
       
       toast({ title: "Sucesso", description: `Atestado de ${isComparecimento ? 'comparecimento' : 'afastamento'} gerado!` });
     } catch (error) {
@@ -648,14 +682,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
       
       const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
-      doc.save(fileName);
-      
-      if (socketRef.current) {
-        socketRef.current.emit("document-generated", roomId, {
-          type: 'Solicitação de Exames',
-          name: fileName,
-        });
-      }
+      await persistDocumentAndNotify(doc, fileName, 'exam', 'Solicitação de Exames');
       
       toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada com sucesso!" });
     } catch (error) {
@@ -1227,12 +1254,40 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                       doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
                       
                       const fileName = `receita_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+                      const pdfBase64 = doc.output('datauristring').split(',')[1];
                       doc.save(fileName);
+                      
+                      let savedDocId: string | undefined;
+                      if (clientId && appointmentId) {
+                        try {
+                          const resp = await fetch('/api/medical-documents', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              clientId,
+                              appointmentId,
+                              name: 'Receita Simples',
+                              type: 'prescription',
+                              fileName,
+                              fileSize: Math.round(pdfBase64.length * 0.75),
+                              mimeType: 'application/pdf',
+                              fileData: pdfBase64,
+                            }),
+                          });
+                          if (resp.ok) {
+                            const savedDoc = await resp.json();
+                            savedDocId = savedDoc.id;
+                          }
+                        } catch (error) {
+                          console.error('Error persisting prescription:', error);
+                        }
+                      }
                       
                       if (socketRef.current) {
                         socketRef.current.emit("document-generated", roomId, {
                           type: 'Receita Simples',
                           name: fileName,
+                          id: savedDocId,
                         });
                       }
                       

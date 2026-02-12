@@ -9,8 +9,12 @@ import {
   VideoOff, 
   PhoneOff,
   User,
-  Loader2
+  Loader2,
+  FileText,
+  Download,
+  CheckCircle
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import vissmedLogoWhite from "@/assets/vissmed-pocket-logo-white.png";
 
 const ICE_SERVERS: RTCConfiguration = {
@@ -35,6 +39,10 @@ export default function VideochamadaPage() {
   const [hasCamera, setHasCamera] = useState(true);
   const [callEnded, setCallEnded] = useState(false);
   const [doctorInfo, setDoctorInfo] = useState<{ doctorName: string; specialty: string } | null>(null);
+  const [documentNotifications, setDocumentNotifications] = useState<Array<{ id: string; type: string; name: string; timestamp: number }>>([]);
+  const [activeNotification, setActiveNotification] = useState<{ type: string; name: string } | null>(null);
+  const [documents, setDocuments] = useState<Array<{ id: string; name: string; type: string; fileName: string; mimeType: string; doctorName: string; createdAt: string }>>([]);
+  const [loadingDocuments, setLoadingDocuments] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -316,6 +324,19 @@ export default function VideochamadaPage() {
           setConnectionStatus("Médico desconectou");
         });
 
+        socket.on("document-generated", (documentInfo: { type: string; name: string; id?: string }) => {
+          console.log("[Videochamada] Document generated:", documentInfo);
+          const notif = {
+            id: documentInfo.id || Math.random().toString(36).substr(2, 9),
+            type: documentInfo.type,
+            name: documentInfo.name,
+            timestamp: Date.now(),
+          };
+          setDocumentNotifications(prev => [...prev, notif]);
+          setActiveNotification({ type: documentInfo.type, name: documentInfo.name });
+          setTimeout(() => setActiveNotification(null), 4000);
+        });
+
       } catch (error) {
         console.error("Error initializing media:", error);
         setConnectionStatus("Erro ao acessar câmera/microfone. Verifique as permissões.");
@@ -352,20 +373,123 @@ export default function VideochamadaPage() {
     }
   };
 
+  const fetchDocuments = useCallback(async () => {
+    if (!roomId) return;
+    setLoadingDocuments(true);
+    try {
+      const response = await fetch(`/api/videochamada/${roomId}/documents`);
+      if (response.ok) {
+        const docs = await response.json();
+        setDocuments(docs);
+      }
+    } catch (error) {
+      console.error('[Videochamada] Erro ao buscar documentos:', error);
+    } finally {
+      setLoadingDocuments(false);
+    }
+  }, [roomId]);
+
+  const downloadDocument = async (docId: string, fileName: string) => {
+    if (!roomId) return;
+    try {
+      const response = await fetch(`/api/videochamada/${roomId}/documents/${docId}/download`);
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      console.error('[Videochamada] Erro ao baixar documento:', error);
+    }
+  };
+
   const endCall = () => {
     localStreamRef.current?.getTracks().forEach(track => track.stop());
     peerConnectionRef.current?.close();
     socketRef.current?.disconnect();
     setCallEnded(true);
+    fetchDocuments();
   };
 
   if (callEnded) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center text-white">
-          <PhoneOff className="w-16 h-16 mx-auto mb-4 text-red-500" />
-          <h1 className="text-2xl font-bold mb-2">Chamada encerrada</h1>
-          <p className="text-slate-400">Você pode fechar esta janela.</p>
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div className="text-center text-white max-w-md w-full">
+          <CheckCircle className="w-16 h-16 mx-auto mb-4 text-[#4a9f91]" />
+          <h1 className="text-2xl font-bold mb-2">Consulta encerrada</h1>
+          <p className="text-slate-400 mb-6">Obrigado pela sua consulta.</p>
+
+          {loadingDocuments && (
+            <div className="flex items-center justify-center gap-2 text-slate-400 mb-4">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span className="text-sm">Buscando documentos...</span>
+            </div>
+          )}
+
+          {documents.length > 0 && (
+            <div className="bg-slate-800 rounded-xl p-4 text-left">
+              <h2 className="text-sm font-semibold text-[#4a9f91] mb-3 flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                Documentos da consulta
+              </h2>
+              <div className="space-y-2">
+                {documents.map((doc) => (
+                  <button
+                    key={doc.id}
+                    onClick={() => downloadDocument(doc.id, doc.fileName)}
+                    className="w-full flex items-center gap-3 p-3 rounded-lg bg-slate-700/50 hover:bg-slate-700 transition-colors text-left"
+                    data-testid={`download-doc-${doc.id}`}
+                  >
+                    <div className="shrink-0 w-9 h-9 rounded-lg bg-[#4a9f91]/20 flex items-center justify-center">
+                      <FileText className="w-4 h-4 text-[#4a9f91]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-white truncate">{doc.name}</p>
+                      <p className="text-xs text-slate-400">{doc.type}</p>
+                    </div>
+                    <Download className="w-4 h-4 text-slate-400 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!loadingDocuments && documents.length === 0 && documentNotifications.length > 0 && (
+            <div className="bg-slate-800 rounded-xl p-4 text-left">
+              <h2 className="text-sm font-semibold text-[#4a9f91] mb-3 flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                Documentos gerados durante a consulta
+              </h2>
+              <div className="space-y-2">
+                {documentNotifications.map((notif) => (
+                  <div
+                    key={notif.id}
+                    className="flex items-center gap-3 p-3 rounded-lg bg-slate-700/50"
+                  >
+                    <div className="shrink-0 w-9 h-9 rounded-lg bg-[#4a9f91]/20 flex items-center justify-center">
+                      <FileText className="w-4 h-4 text-[#4a9f91]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-white truncate">{notif.type}</p>
+                      <p className="text-xs text-slate-400">{notif.name}</p>
+                    </div>
+                    <CheckCircle className="w-4 h-4 text-green-500 shrink-0" />
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-slate-500 mt-3">Os documentos estão disponíveis com seu médico.</p>
+            </div>
+          )}
+
+          {!loadingDocuments && documents.length === 0 && documentNotifications.length === 0 && (
+            <p className="text-slate-500 text-sm">Você pode fechar esta janela.</p>
+          )}
         </div>
       </div>
     );
@@ -448,6 +572,39 @@ export default function VideochamadaPage() {
           </div>
         </div>
       </div>
+      <AnimatePresence>
+        {activeNotification && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            className="absolute top-14 left-1/2 -translate-x-1/2 z-50"
+          >
+            <div className="bg-[#4a9f91] text-white rounded-xl px-4 py-3 shadow-2xl flex items-center gap-3 min-w-[280px]">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold">Documento gerado</p>
+                <p className="text-xs text-white/80 truncate">{activeNotification.type}</p>
+              </div>
+              <CheckCircle className="w-5 h-5 text-white/80 shrink-0" />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {documentNotifications.length > 0 && !callEnded && (
+        <div className="absolute bottom-24 right-3 z-40">
+          <div className="bg-slate-800/90 backdrop-blur-sm rounded-lg px-3 py-2 flex items-center gap-2 border border-[#4a9f91]/30">
+            <FileText className="w-3.5 h-3.5 text-[#4a9f91]" />
+            <span className="text-xs text-white font-medium">{documentNotifications.length}</span>
+            <span className="text-xs text-slate-400">doc{documentNotifications.length > 1 ? 's' : ''}</span>
+          </div>
+        </div>
+      )}
+
       <div className="shrink-0 px-6 py-4 flex items-center justify-center gap-4" style={{ backgroundColor: '#1d293d' }}>
         <button
           type="button"
