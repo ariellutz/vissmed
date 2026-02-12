@@ -1118,6 +1118,9 @@ export default function PublicBookingPage() {
                                 setRealPhone(rawPhone);
                                 setPatientPhone(rawPhone ? maskPhone(rawPhone) : "");
                                 setSelectedClientData({ id: client.id, phone: client.phone, convenioId: client.convenioId, convenioNumber: client.convenioNumber });
+                                if (client.convenioNumber) {
+                                  setConvenioNumber(client.convenioNumber);
+                                }
                                 setPatientAge(clientAge?.toString() || "");
                                 setClientSearchQuery(client.fullName);
                                 setShowClientSuggestions(false);
@@ -1212,17 +1215,31 @@ export default function PublicBookingPage() {
 
                   {paymentType === 'convenio' && (
                     <div className="space-y-2">
-                      <Label className="text-sm text-gray-600">Número da Carteirinha *</Label>
+                      <Label className="text-sm text-gray-600">
+                        Número da Carteirinha *
+                        {selectedClientData?.convenioNumber && (
+                          <Badge variant="secondary" className="ml-2 text-xs bg-transparent text-[#4a9f91] border-0">
+                            Preenchido do cadastro
+                          </Badge>
+                        )}
+                      </Label>
                       <Input
-                        value={convenioNumber}
+                        value={selectedClientData?.convenioNumber ? `${'•'.repeat(Math.max(0, convenioNumber.length - 4))}${convenioNumber.slice(-4)}` : convenioNumber}
                         onChange={(e) => {
-                          setConvenioNumber(e.target.value);
-                          if (formErrors.convenioNumber) {
-                            setFormErrors(prev => { const { convenioNumber, ...rest } = prev; return rest; });
+                          if (!selectedClientData?.convenioNumber) {
+                            setConvenioNumber(e.target.value);
+                            if (formErrors.convenioNumber) {
+                              setFormErrors(prev => { const { convenioNumber, ...rest } = prev; return rest; });
+                            }
                           }
                         }}
+                        readOnly={!!selectedClientData?.convenioNumber}
                         placeholder="Número do convênio"
-                        className={cn("rounded-full", formErrors.convenioNumber && "border-red-400")}
+                        className={cn(
+                          "rounded-full",
+                          selectedClientData?.convenioNumber && "bg-gray-50 cursor-not-allowed",
+                          formErrors.convenioNumber && "border-red-400"
+                        )}
                         data-testid="input-convenio-number"
                       />
                       {formErrors.convenioNumber && (
