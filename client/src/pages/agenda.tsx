@@ -1485,6 +1485,100 @@ function NewAppointmentDialog({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
+                  <Label>Tipo de Pagamento</Label>
+                  <Select 
+                    value={formData.paymentType} 
+                    onValueChange={(value: PaymentType) => {
+                      if (value === 'convenio') {
+                        setConvenioModalOpen(true);
+                      } else {
+                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                        setFormData({ 
+                          ...formData, 
+                          paymentType: value, 
+                          convenioId: undefined, 
+                          convenioName: undefined,
+                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : formData.paymentAmount
+                        });
+                      }
+                    }}
+                  >
+                    <SelectTrigger data-testid="select-payment-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="particular">Particular</SelectItem>
+                      <SelectItem value="convenio">Convênio</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Convênio</Label>
+                  <Input
+                    value={formData.convenioName || ''}
+                    readOnly
+                    className="bg-slate-50"
+                    placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
+                  />
+                </div>
+              </div>
+
+              <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
+                <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
+                  <DialogHeader className="p-6 pb-4 border-b">
+                    <DialogTitle>Selecionar Convênio</DialogTitle>
+                  </DialogHeader>
+                  <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
+                    {activeConvenios.length === 0 ? (
+                      <p className="text-sm text-slate-500 text-center py-4">Nenhum convênio cadastrado</p>
+                    ) : (
+                      activeConvenios.map((convenio) => (
+                        <button
+                          key={convenio.id}
+                          type="button"
+                          onClick={() => {
+                            const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                            const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                            const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
+                            const discountedPrice = basePrice * (1 - discountPct / 100);
+                            const isFullDiscount = discountPct >= 100;
+                            setFormData({ 
+                              ...formData, 
+                              paymentType: 'convenio', 
+                              convenioId: convenio.id as unknown as number, 
+                              convenioName: convenio.name,
+                              paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount,
+                              paymentStatus: isFullDiscount ? 'paid' : formData.paymentStatus,
+                              paymentMethod: isFullDiscount ? undefined : formData.paymentMethod
+                            });
+                            setConvenioModalOpen(false);
+                          }}
+                          className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
+                        >
+                          <span className="font-medium text-slate-800">{convenio.name}</span>
+                          {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
+                            <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
+                          )}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                  <DialogFooter className="p-4 pt-0">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      onClick={() => setConvenioModalOpen(false)}
+                      className="w-full rounded-full"
+                    >
+                      Cancelar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
                   <Label>Especialidade *</Label>
                   <Select 
                     value={formData.specialty} 
@@ -2481,100 +2575,6 @@ function NewAppointmentDialog({
                   />
                 </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Tipo de Pagamento</Label>
-                  <Select 
-                    value={formData.paymentType} 
-                    onValueChange={(value: PaymentType) => {
-                      if (value === 'convenio') {
-                        setConvenioModalOpen(true);
-                      } else {
-                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                        setFormData({ 
-                          ...formData, 
-                          paymentType: value, 
-                          convenioId: undefined, 
-                          convenioName: undefined,
-                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : formData.paymentAmount
-                        });
-                      }
-                    }}
-                  >
-                    <SelectTrigger data-testid="select-payment-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="particular">Particular</SelectItem>
-                      <SelectItem value="convenio">Convênio</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Convênio</Label>
-                  <Input
-                    value={formData.convenioName || ''}
-                    readOnly
-                    className="bg-slate-50"
-                    placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
-                  />
-                </div>
-              </div>
-
-              <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
-                <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
-                  <DialogHeader className="p-6 pb-4 border-b">
-                    <DialogTitle>Selecionar Convênio</DialogTitle>
-                  </DialogHeader>
-                  <div className="p-4 space-y-2 max-h-[300px] overflow-y-auto">
-                    {activeConvenios.length === 0 ? (
-                      <p className="text-sm text-slate-500 text-center py-4">Nenhum convênio cadastrado</p>
-                    ) : (
-                      activeConvenios.map((convenio) => (
-                        <button
-                          key={convenio.id}
-                          type="button"
-                          onClick={() => {
-                            const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                            const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                            const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
-                            const discountedPrice = basePrice * (1 - discountPct / 100);
-                            const isFullDiscount = discountPct >= 100;
-                            setFormData({ 
-                              ...formData, 
-                              paymentType: 'convenio', 
-                              convenioId: convenio.id as unknown as number, 
-                              convenioName: convenio.name,
-                              paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount,
-                              paymentStatus: isFullDiscount ? 'paid' : formData.paymentStatus,
-                              paymentMethod: isFullDiscount ? undefined : formData.paymentMethod
-                            });
-                            setConvenioModalOpen(false);
-                          }}
-                          className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
-                        >
-                          <span className="font-medium text-slate-800">{convenio.name}</span>
-                          {convenio.discountPercentage && parseFloat(convenio.discountPercentage) > 0 && (
-                            <span className="text-xs text-slate-500 ml-2">({convenio.discountPercentage}% desconto)</span>
-                          )}
-                        </button>
-                      ))
-                    )}
-                  </div>
-                  <DialogFooter className="p-4 pt-0">
-                    <Button 
-                      type="button"
-                      variant="outline" 
-                      onClick={() => setConvenioModalOpen(false)}
-                      className="w-full rounded-full"
-                    >
-                      Cancelar
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
