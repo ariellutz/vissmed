@@ -1474,7 +1474,7 @@ export default function PublicBookingPage() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setConvenioBlockModalOpen(false)}>
           <div className="bg-white rounded-2xl w-full max-w-[400px] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="px-6 pt-6 pb-4 text-center">
-              <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 flex items-center justify-center mx-auto mb-4">
                 <AlertTriangle className="h-8 w-8 text-amber-500" />
               </div>
               <h3 className="text-lg font-semibold text-gray-800 mb-2">Agendamento por Convênio</h3>
