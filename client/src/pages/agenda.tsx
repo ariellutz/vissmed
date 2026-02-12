@@ -1018,6 +1018,7 @@ function NewAppointmentDialog({
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentChoiceModalOpen, setPaymentChoiceModalOpen] = useState(false);
   const [isProcessingOnlinePayment, setIsProcessingOnlinePayment] = useState(false);
+  const pendingOnlinePaymentRef = useRef(false);
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
@@ -1319,9 +1320,29 @@ function NewAppointmentDialog({
       }
       return response.json();
     },
-    onSuccess: (createdAppointment, variables) => {
+    onSuccess: async (createdAppointment, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+
+      if (pendingOnlinePaymentRef.current) {
+        pendingOnlinePaymentRef.current = false;
+        try {
+          const res = await fetch(`/api/appointments/${createdAppointment.id}/checkout`, { method: 'POST' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.url) {
+              window.open(data.url, '_blank');
+              toast({ title: "Link de pagamento aberto", description: "A página de pagamento foi aberta em nova aba" });
+            }
+          } else {
+            const err = await res.json();
+            toast({ title: "Erro", description: err.error || "Erro ao criar pagamento online", variant: "destructive" });
+          }
+        } catch {
+          toast({ title: "Erro", description: "Erro ao criar pagamento online", variant: "destructive" });
+        }
+      }
+
       setCreatedAppointmentInfo({
         patientName: variables.patientName,
         date: variables.date,
@@ -2668,16 +2689,31 @@ function NewAppointmentDialog({
                     </button>
                     <button
                       type="button"
-                      disabled
-                      className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 opacity-50 cursor-not-allowed"
+                      disabled={isProcessingOnlinePayment || createMutation.isPending || !formData.patientName.trim() || !formData.doctor || !formData.date || !formData.time}
+                      onClick={() => {
+                        setPaymentChoiceModalOpen(false);
+                        setIsProcessingOnlinePayment(true);
+                        pendingOnlinePaymentRef.current = true;
+                        createMutation.mutate({
+                          ...formData,
+                          clientId: selectedClient?.id,
+                        }, {
+                          onSettled: () => {
+                            setIsProcessingOnlinePayment(false);
+                          }
+                        });
+                      }}
+                      className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all group disabled:opacity-50 disabled:cursor-not-allowed"
                       data-testid="btn-online-payment"
                     >
                       <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
                         <CreditCard className="h-6 w-6 text-blue-600" />
                       </div>
                       <div className="text-left">
-                        <p className="font-semibold text-slate-800">Pagamento Online</p>
-                        <p className="text-xs text-slate-500">Salve o agendamento primeiro</p>
+                        <p className="font-semibold text-slate-800 group-hover:text-[#4a9f91]">
+                          {isProcessingOnlinePayment ? 'Processando...' : 'Pagamento Online'}
+                        </p>
+                        <p className="text-xs text-slate-500">Salva e gera link de pagamento (PIX ou cartão)</p>
                       </div>
                     </button>
                   </div>
