@@ -6,7 +6,7 @@ import {
   ClipboardList,
   MonitorCheck,
   UserCheck,
-  Shield,
+  DollarSign,
   Lock,
   ShieldCheck,
   Settings,
@@ -65,7 +65,7 @@ const navigationCards = [
   {
     id: "financeiro",
     label: "Financeiro",
-    icon: Shield,
+    icon: DollarSign,
     path: "/dashboard/financeiro",
     row: 2,
   },
