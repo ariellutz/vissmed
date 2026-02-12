@@ -1134,51 +1134,61 @@ export default function FinanceiroPage() {
                 <p className="text-xs text-slate-500 mb-3">Taxas de Pagamento Online (definidas pelo administrador da plataforma)</p>
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
+                    {parseFloat(clinicSettings.onlineFeePixPercent || '0') > 0 && (
                     <div className="space-y-1">
                       <Label className="text-xs text-slate-500">PIX</Label>
                       <Input
                         type="text"
-                        value={`${clinicSettings.onlineFeePixPercent || '0'}%`}
+                        value={`${clinicSettings.onlineFeePixPercent}%`}
                         disabled
                         className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
                       />
                     </div>
+                    )}
+                    {parseFloat(clinicSettings.onlineFeeCreditPercent || '0') > 0 && (
                     <div className="space-y-1">
                       <Label className="text-xs text-slate-500">Crédito</Label>
                       <Input
                         type="text"
-                        value={`${clinicSettings.onlineFeeCreditPercent || '0'}%`}
+                        value={`${clinicSettings.onlineFeeCreditPercent}%`}
                         disabled
                         className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
                       />
                     </div>
+                    )}
+                    {parseFloat(clinicSettings.onlineFeeDebitPercent || '0') > 0 && (
                     <div className="space-y-1">
                       <Label className="text-xs text-slate-500">Débito</Label>
                       <Input
                         type="text"
-                        value={`${clinicSettings.onlineFeeDebitPercent || '0'}%`}
+                        value={`${clinicSettings.onlineFeeDebitPercent}%`}
                         disabled
                         className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
                       />
                     </div>
+                    )}
+                    {parseFloat(clinicSettings.onlineFeeApplePayPercent || '0') > 0 && (
                     <div className="space-y-1">
                       <Label className="text-xs text-slate-500">Apple Pay</Label>
                       <Input
                         type="text"
-                        value={`${clinicSettings.onlineFeeApplePayPercent || '0'}%`}
+                        value={`${clinicSettings.onlineFeeApplePayPercent}%`}
                         disabled
                         className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
                       />
                     </div>
+                    )}
+                    {parseFloat(clinicSettings.onlineFeeGooglePayPercent || '0') > 0 && (
                     <div className="space-y-1">
                       <Label className="text-xs text-slate-500">Google Pay</Label>
                       <Input
                         type="text"
-                        value={`${clinicSettings.onlineFeeGooglePayPercent || '0'}%`}
+                        value={`${clinicSettings.onlineFeeGooglePayPercent}%`}
                         disabled
                         className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
                       />
                     </div>
+                    )}
                   </div>
                 </div>
               </div>
