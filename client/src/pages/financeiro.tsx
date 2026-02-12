@@ -131,7 +131,8 @@ export default function FinanceiroPage() {
     debitFeePercentage: "0",
     pixFeePercentage: "0",
     pixOnlineFeePercentage: "0",
-    cartaoOnlineFeePercentage: "0"
+    creditoOnlineFeePercentage: "0",
+    debitoOnlineFeePercentage: "0"
   });
   const [savingFees, setSavingFees] = useState(false);
 
@@ -223,11 +224,10 @@ export default function FinanceiroPage() {
         debito: "Cartão de Débito",
         pix: "PIX",
         pix_online: "PIX Online (Stripe)",
-        cartao_online: "Cartão Online (Stripe)",
+        credito_online: "Crédito Online (Stripe)",
+        debito_online: "Débito Online (Stripe)",
       };
-      const total = (data.dinheiro?.revenue || 0) + (data.credito?.revenue || 0) + 
-                    (data.debito?.revenue || 0) + (data.pix?.revenue || 0) +
-                    (data.pix_online?.revenue || 0) + (data.cartao_online?.revenue || 0);
+      const total = Object.values(data).reduce((sum, v) => sum + (v?.revenue || 0), 0);
       const result: PaymentMethodRevenue[] = [];
       for (const [key, value] of Object.entries(data)) {
         if (value && (value.revenue > 0 || value.count > 0)) {
@@ -269,7 +269,8 @@ export default function FinanceiroPage() {
         debitFeePercentage: String(paymentFees.debitFeePercentage || 0),
         pixFeePercentage: String(paymentFees.pixFeePercentage || 0),
         pixOnlineFeePercentage: String(paymentFees.pixOnlineFeePercentage || 0),
-        cartaoOnlineFeePercentage: String(paymentFees.cartaoOnlineFeePercentage || 0)
+        creditoOnlineFeePercentage: String(paymentFees.creditoOnlineFeePercentage || 0),
+        debitoOnlineFeePercentage: String(paymentFees.debitoOnlineFeePercentage || 0)
       });
     }
   }, [paymentFees]);
@@ -588,7 +589,8 @@ export default function FinanceiroPage() {
           debitFeePercentage: feesForm.debitFeePercentage || "0",
           pixFeePercentage: feesForm.pixFeePercentage || "0",
           pixOnlineFeePercentage: feesForm.pixOnlineFeePercentage || "0",
-          cartaoOnlineFeePercentage: feesForm.cartaoOnlineFeePercentage || "0"
+          creditoOnlineFeePercentage: feesForm.creditoOnlineFeePercentage || "0",
+          debitoOnlineFeePercentage: feesForm.debitoOnlineFeePercentage || "0"
         })
       });
       if (res.ok) {
@@ -1133,16 +1135,29 @@ export default function FinanceiroPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="cartaoOnlineFee">Cartão Online (%)</Label>
+                  <Label htmlFor="creditoOnlineFee">Crédito Online (%)</Label>
                   <Input
-                    id="cartaoOnlineFee"
+                    id="creditoOnlineFee"
                     type="number"
                     step="0.01"
                     min="0"
                     max="100"
-                    value={feesForm.cartaoOnlineFeePercentage}
-                    onChange={(e) => setFeesForm(prev => ({ ...prev, cartaoOnlineFeePercentage: e.target.value }))}
-                    data-testid="input-cartao-online-fee"
+                    value={feesForm.creditoOnlineFeePercentage}
+                    onChange={(e) => setFeesForm(prev => ({ ...prev, creditoOnlineFeePercentage: e.target.value }))}
+                    data-testid="input-credito-online-fee"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="debitoOnlineFee">Débito Online (%)</Label>
+                  <Input
+                    id="debitoOnlineFee"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value={feesForm.debitoOnlineFeePercentage}
+                    onChange={(e) => setFeesForm(prev => ({ ...prev, debitoOnlineFeePercentage: e.target.value }))}
+                    data-testid="input-debito-online-fee"
                   />
                 </div>
               </div>

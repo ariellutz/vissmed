@@ -118,7 +118,7 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
 
 type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid';
-type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'cartao_online';
+type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'credito_online' | 'debito_online';
 
 function formatCurrencyInput(value: string): string {
   const numbers = value.replace(/\D/g, '');
@@ -148,7 +148,8 @@ const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
   'credito': { label: 'Cartão de Crédito' },
   'pix': { label: 'Pix' },
   'pix_online': { label: 'PIX Online (Stripe)' },
-  'cartao_online': { label: 'Cartão Online (Stripe)' },
+  'credito_online': { label: 'Crédito Online (Stripe)' },
+  'debito_online': { label: 'Débito Online (Stripe)' },
 };
 
 interface AppointmentFormData {

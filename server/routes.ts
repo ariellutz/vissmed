@@ -32,7 +32,7 @@ export async function registerRoutes(
         const existing = await storage.getAppointment(appointmentId);
         if (!existing || existing.paymentStatus === 'paid') return;
 
-        const paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'cartao_online';
+        const paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'credito_online';
         const paymentAmount = session.amount_total ? (session.amount_total / 100).toFixed(2) : existing.paymentAmount;
 
         await storage.updateAppointment(appointmentId, {

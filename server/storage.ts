@@ -1553,8 +1553,10 @@ export class DatabaseStorage implements IStorage {
           feePercentage = parseFloat(fees.pixFeePercentage?.toString() || '0');
         } else if (paymentMethod === 'pix_online') {
           feePercentage = parseFloat(fees.pixOnlineFeePercentage?.toString() || '0');
-        } else if (paymentMethod === 'cartao_online') {
-          feePercentage = parseFloat(fees.cartaoOnlineFeePercentage?.toString() || '0');
+        } else if (paymentMethod === 'credito_online') {
+          feePercentage = parseFloat(fees.creditoOnlineFeePercentage?.toString() || '0');
+        } else if (paymentMethod === 'debito_online') {
+          feePercentage = parseFloat(fees.debitoOnlineFeePercentage?.toString() || '0');
         }
       }
       const revenue = parseFloat(apt.paymentAmount || '0') || 0;
@@ -1740,7 +1742,8 @@ export class DatabaseStorage implements IStorage {
       debito: { revenue: 0, count: 0 },
       pix: { revenue: 0, count: 0 },
       pix_online: { revenue: 0, count: 0 },
-      cartao_online: { revenue: 0, count: 0 }
+      credito_online: { revenue: 0, count: 0 },
+      debito_online: { revenue: 0, count: 0 }
     };
     
     for (const apt of revenueAppointments) {
@@ -2079,13 +2082,14 @@ export class DatabaseStorage implements IStorage {
       'cash': 'Dinheiro',
       'pix': 'PIX',
       'pix_online': 'PIX Online',
+      'credito_online': 'Crédito Online',
+      'debito_online': 'Débito Online',
       'debito': 'Débito',
       'debit': 'Débito',
       'debit_card': 'Débito',
       'credito': 'Crédito',
       'credit': 'Crédito',
-      'credit_card': 'Crédito',
-      'cartao_online': 'Cartão Online'
+      'credit_card': 'Crédito'
     };
     const topPaymentMethods = Array.from(paymentMethodMap.entries())
       .map(([method, count]) => ({
