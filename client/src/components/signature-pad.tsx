@@ -12,16 +12,44 @@ interface Point {
   y: number;
 }
 
-function smoothPoints(points: Point[], iterations: number = 3): Point[] {
+function perpendicularDistance(point: Point, lineStart: Point, lineEnd: Point): number {
+  const dx = lineEnd.x - lineStart.x;
+  const dy = lineEnd.y - lineStart.y;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.sqrt((point.x - lineStart.x) ** 2 + (point.y - lineStart.y) ** 2);
+  let t = ((point.x - lineStart.x) * dx + (point.y - lineStart.y) * dy) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  const projX = lineStart.x + t * dx;
+  const projY = lineStart.y + t * dy;
+  return Math.sqrt((point.x - projX) ** 2 + (point.y - projY) ** 2);
+}
+
+function rdpSimplify(points: Point[], epsilon: number): Point[] {
+  if (points.length < 3) return [...points];
+  let maxDist = 0;
+  let maxIdx = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const d = perpendicularDistance(points[i], points[0], points[points.length - 1]);
+    if (d > maxDist) { maxDist = d; maxIdx = i; }
+  }
+  if (maxDist > epsilon) {
+    const left = rdpSimplify(points.slice(0, maxIdx + 1), epsilon);
+    const right = rdpSimplify(points.slice(maxIdx), epsilon);
+    return [...left.slice(0, -1), ...right];
+  }
+  return [points[0], points[points.length - 1]];
+}
+
+function gaussianSmooth(points: Point[], passes: number = 3): Point[] {
   if (points.length < 3) return points;
   let result = [...points];
-  for (let iter = 0; iter < iterations; iter++) {
+  for (let p = 0; p < passes; p++) {
     const smoothed: Point[] = [result[0]];
-    for (let i = 0; i < result.length - 1; i++) {
-      const p0 = result[i];
-      const p1 = result[i + 1];
-      smoothed.push({ x: p0.x * 0.75 + p1.x * 0.25, y: p0.y * 0.75 + p1.y * 0.25 });
-      smoothed.push({ x: p0.x * 0.25 + p1.x * 0.75, y: p0.y * 0.25 + p1.y * 0.75 });
+    for (let i = 1; i < result.length - 1; i++) {
+      smoothed.push({
+        x: result[i - 1].x * 0.2 + result[i].x * 0.6 + result[i + 1].x * 0.2,
+        y: result[i - 1].y * 0.2 + result[i].y * 0.6 + result[i + 1].y * 0.2,
+      });
     }
     smoothed.push(result[result.length - 1]);
     result = smoothed;
@@ -29,19 +57,34 @@ function smoothPoints(points: Point[], iterations: number = 3): Point[] {
   return result;
 }
 
-function reducePoints(points: Point[], tolerance: number = 2): Point[] {
-  if (points.length < 3) return points;
-  const result: Point[] = [points[0]];
-  let lastKept = points[0];
-  for (let i = 1; i < points.length - 1; i++) {
-    const dx = points[i].x - lastKept.x;
-    const dy = points[i].y - lastKept.y;
-    if (Math.sqrt(dx * dx + dy * dy) >= tolerance) {
-      result.push(points[i]);
-      lastKept = points[i];
+function catmullRomToBezier(points: Point[], tension: number = 0.3): Point[] {
+  if (points.length < 2) return points;
+  const result: Point[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const numSegments = 8;
+    for (let t = 0; t <= numSegments; t++) {
+      const s = t / numSegments;
+      const s2 = s * s;
+      const s3 = s2 * s;
+      const x = tension * (
+        (-s3 + 2 * s2 - s) * p0.x +
+        (3 * s3 - 5 * s2 + 2) * p1.x +
+        (-3 * s3 + 4 * s2 + s) * p2.x +
+        (s3 - s2) * p3.x
+      ) / 2;
+      const y = tension * (
+        (-s3 + 2 * s2 - s) * p0.y +
+        (3 * s3 - 5 * s2 + 2) * p1.y +
+        (-3 * s3 + 4 * s2 + s) * p2.y +
+        (s3 - s2) * p3.y
+      ) / 2;
+      result.push({ x, y });
     }
   }
-  result.push(points[points.length - 1]);
   return result;
 }
 
@@ -53,37 +96,37 @@ function renderSmoothedSignature(
   if (strokes.length === 0) return null;
 
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
+  ctx.scale(2, 2);
   ctx.clearRect(0, 0, width, height);
-  ctx.strokeStyle = "#1a1a2e";
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
 
-  for (const stroke of strokes) {
-    if (stroke.length < 2) continue;
-    const reduced = reducePoints(stroke, 1.5);
-    const smooth = smoothPoints(reduced, 3);
-    if (smooth.length < 2) continue;
+  for (const rawStroke of strokes) {
+    if (rawStroke.length < 2) continue;
+
+    const simplified = rdpSimplify(rawStroke, 3.5);
+    const smoothed = gaussianSmooth(simplified, 5);
+    const interpolated = catmullRomToBezier(smoothed, 1.0);
+
+    if (interpolated.length < 2) continue;
 
     ctx.beginPath();
-    ctx.moveTo(smooth[0].x, smooth[0].y);
+    ctx.moveTo(interpolated[0].x, interpolated[0].y);
 
-    if (smooth.length === 2) {
-      ctx.lineTo(smooth[1].x, smooth[1].y);
-    } else {
-      for (let i = 1; i < smooth.length - 1; i++) {
-        const cpx = (smooth[i].x + smooth[i + 1].x) / 2;
-        const cpy = (smooth[i].y + smooth[i + 1].y) / 2;
-        ctx.quadraticCurveTo(smooth[i].x, smooth[i].y, cpx, cpy);
-      }
-      const last = smooth[smooth.length - 1];
-      ctx.lineTo(last.x, last.y);
+    for (let i = 1; i < interpolated.length - 1; i++) {
+      const cpx = (interpolated[i].x + interpolated[i + 1].x) / 2;
+      const cpy = (interpolated[i].y + interpolated[i + 1].y) / 2;
+      ctx.quadraticCurveTo(interpolated[i].x, interpolated[i].y, cpx, cpy);
     }
+    ctx.lineTo(interpolated[interpolated.length - 1].x, interpolated[interpolated.length - 1].y);
+
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.stroke();
   }
 
