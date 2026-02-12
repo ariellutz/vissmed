@@ -845,6 +845,10 @@ export async function registerRoutes(
         }
       }
 
+      if (dataWithRoom.paymentAmount && typeof dataWithRoom.paymentAmount === 'string') {
+        dataWithRoom.paymentAmount = dataWithRoom.paymentAmount.replace(',', '.');
+      }
+
       const validatedData = insertAppointmentSchema.parse(dataWithRoom);
 
       // Validate that the time slot is not during a doctor's break
@@ -889,7 +893,12 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
 
-      const appointment = await storage.updateAppointment(req.params.id, req.body);
+      const updateData = { ...req.body };
+      if (updateData.paymentAmount && typeof updateData.paymentAmount === 'string') {
+        updateData.paymentAmount = updateData.paymentAmount.replace(',', '.');
+      }
+
+      const appointment = await storage.updateAppointment(req.params.id, updateData);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
