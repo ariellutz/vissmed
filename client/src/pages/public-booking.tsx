@@ -1331,13 +1331,6 @@ export default function PublicBookingPage() {
                   </p>
                 )}
 
-                {attendanceType === 'telemedicina' && selectedDoctor?.consultationPrice && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm text-blue-800">
-                    Valor da consulta: R$ {parseFloat(selectedDoctor.consultationPrice).toFixed(2).replace('.', ',')}
-                    <br />
-                    <span className="text-xs text-blue-600">O pagamento será processado via Stripe antes da confirmação do agendamento.</span>
-                  </div>
-                )}
 
                 <div className="flex gap-3">
                   <Button
