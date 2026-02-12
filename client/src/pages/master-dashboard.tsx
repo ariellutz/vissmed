@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -134,6 +134,18 @@ export default function MasterDashboard() {
     creditsResetDay: 1,
     monthlyPrice: "59.90",
   });
+
+  const [repasseMonth, setRepasseMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const [repasseData, setRepasseData] = useState<any[]>([]);
+  const [repasseLoading, setRepasseLoading] = useState(false);
+  const [transferHistory, setTransferHistory] = useState<any[]>([]);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [historyClinicFilter, setHistoryClinicFilter] = useState<string>('');
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [creatingTransfer, setCreatingTransfer] = useState<string | null>(null);
 
   const planDefaults = {
     basic: { credits: 250, messageCredits: 100, price: "59.90" },
@@ -627,6 +639,116 @@ export default function MasterDashboard() {
     }
   };
 
+  const fetchRepasseData = async () => {
+    setRepasseLoading(true);
+    try {
+      const [year, month] = repasseMonth.split('-');
+      const startDate = `${year}-${month}-01`;
+      const lastDay = new Date(parseInt(year), parseInt(month), 0).getDate();
+      const endDate = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+      const res = await fetch(`/api/master/online-payments/summary?start=${startDate}&end=${endDate}`, { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setRepasseData(data);
+      }
+    } catch (error) {
+      console.error('Error fetching repasse data:', error);
+    }
+    setRepasseLoading(false);
+  };
+
+  const fetchTransferHistory = async (clinicId?: string) => {
+    setHistoryLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (clinicId) params.set('clinicId', clinicId);
+      const res = await fetch(`/api/master/payment-transfers?${params}`, { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setTransferHistory(data);
+      }
+    } catch (error) {
+      console.error('Error fetching transfer history:', error);
+    }
+    setHistoryLoading(false);
+  };
+
+  const handleCreateTransfer = async (clinicSummary: any) => {
+    setCreatingTransfer(clinicSummary.clinicId);
+    try {
+      const [year, month] = repasseMonth.split('-');
+      const startDate = `${year}-${month}-01`;
+      const lastDay = new Date(parseInt(year), parseInt(month), 0).getDate();
+      const endDate = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+      
+      const res = await fetch('/api/master/payment-transfers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          clinicId: clinicSummary.clinicId,
+          clinicName: clinicSummary.clinicName,
+          periodStart: startDate,
+          periodEnd: endDate,
+          grossAmount: clinicSummary.grossAmount.toFixed(2),
+          feeAmount: clinicSummary.feeAmount.toFixed(2),
+          netAmount: clinicSummary.netAmount.toFixed(2),
+          appointmentCount: clinicSummary.appointmentCount,
+          methodBreakdown: JSON.stringify(clinicSummary.methodBreakdown),
+          status: 'paid',
+          paidAt: new Date().toISOString(),
+        }),
+      });
+      if (res.ok) {
+        toast.success(`Repasse de ${clinicSummary.clinicName} confirmado com sucesso!`);
+        fetchTransferHistory();
+      } else {
+        toast.error('Erro ao confirmar repasse');
+      }
+    } catch (error) {
+      toast.error('Erro ao confirmar repasse');
+    }
+    setCreatingTransfer(null);
+  };
+
+  useEffect(() => {
+    if (user?.role === 'master') {
+      fetchRepasseData();
+      fetchTransferHistory();
+    }
+  }, [repasseMonth]);
+
+  const navigateMonth = (direction: number) => {
+    const [year, month] = repasseMonth.split('-').map(Number);
+    const date = new Date(year, month - 1 + direction, 1);
+    setRepasseMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
+  };
+
+  const getMonthLabel = () => {
+    const [year, month] = repasseMonth.split('-').map(Number);
+    const date = new Date(year, month - 1, 1);
+    return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  };
+
+  const isTransferDone = (clinicId: string) => {
+    const [year, month] = repasseMonth.split('-');
+    const startDate = `${year}-${month}-01`;
+    const lastDay = new Date(parseInt(year), parseInt(month), 0).getDate();
+    const endDate = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+    return transferHistory.some(t => t.clinicId === clinicId && t.periodStart === startDate && t.periodEnd === endDate);
+  };
+
+  const getMethodLabel = (method: string) => {
+    const labels: Record<string, string> = {
+      pix_online: 'PIX Online',
+      credito_online: 'Crédito Online',
+      debito_online: 'Débito Online',
+      apple_pay: 'Apple Pay',
+      google_pay: 'Google Pay',
+    };
+    return labels[method] || method;
+  };
+
   const getPlanLabel = (plan: string) => {
     const labels: Record<string, string> = {
       basic: "Básico",
@@ -816,6 +938,147 @@ export default function MasterDashboard() {
                 ))}
               </TableBody>
             </Table>
+          )}
+        </div>
+
+        {/* Repasses de Pagamento Online Section */}
+        <div className="bg-white rounded-lg shadow mt-8" data-testid="section-repasses">
+          <div className="px-6 py-4 border-b flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Wallet className="h-5 w-5 text-[#4a9f91]" />
+              <h2 className="text-lg font-semibold text-gray-900">Repasses de Pagamento Online</h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => {
+                  fetchTransferHistory();
+                  setHistoryModalOpen(true);
+                }}
+                data-testid="button-transfer-history"
+              >
+                <History className="w-4 h-4 mr-2" />
+                Histórico
+              </Button>
+              <div className="flex items-center gap-1 bg-slate-50 rounded-full px-1">
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigateMonth(-1)}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-sm font-medium text-slate-700 capitalize min-w-[140px] text-center">{getMonthLabel()}</span>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigateMonth(1)}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {repasseLoading ? (
+            <div className="p-8 text-center text-gray-500 flex items-center justify-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Carregando dados...
+            </div>
+          ) : repasseData.length === 0 ? (
+            <div className="p-8 text-center text-gray-400">
+              <Wallet className="h-8 w-8 mx-auto mb-2 opacity-50" />
+              <p>Nenhum pagamento online encontrado neste período</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-4 p-6 border-b bg-slate-50/50">
+                <div className="text-center">
+                  <p className="text-xs text-slate-500 uppercase tracking-wide">Total Bruto</p>
+                  <p className="text-xl font-bold text-slate-800" data-testid="text-repasse-total-gross">
+                    R$ {repasseData.reduce((s, c) => s + c.grossAmount, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs text-slate-500 uppercase tracking-wide">Total Taxas</p>
+                  <p className="text-xl font-bold text-red-500" data-testid="text-repasse-total-fees">
+                    - R$ {repasseData.reduce((s, c) => s + c.feeAmount, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs text-slate-500 uppercase tracking-wide">Total Líquido</p>
+                  <p className="text-xl font-bold text-[#4a9f91]" data-testid="text-repasse-total-net">
+                    R$ {repasseData.reduce((s, c) => s + c.netAmount, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                </div>
+              </div>
+
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Clínica</TableHead>
+                    <TableHead className="text-center">Consultas</TableHead>
+                    <TableHead className="text-right">Bruto</TableHead>
+                    <TableHead className="text-right">Taxas</TableHead>
+                    <TableHead className="text-right">Líquido</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="text-center">Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {repasseData.map((clinic) => {
+                    const done = isTransferDone(clinic.clinicId);
+                    return (
+                      <TableRow key={clinic.clinicId} className={done ? 'bg-green-50/50' : ''}>
+                        <TableCell className="font-medium">{clinic.clinicName}</TableCell>
+                        <TableCell className="text-center">{clinic.appointmentCount}</TableCell>
+                        <TableCell className="text-right">R$ {clinic.grossAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell className="text-right text-red-500">- R$ {clinic.feeAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell className="text-right font-semibold text-[#4a9f91]">R$ {clinic.netAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell className="text-center">
+                          {done ? (
+                            <span className="inline-flex items-center gap-1 text-green-600 text-sm font-medium">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Repassado
+                            </span>
+                          ) : (
+                            <span className="text-amber-500 text-sm font-medium">Pendente</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <div className="flex items-center justify-center gap-1">
+                            {!done && (
+                              <Button
+                                size="sm"
+                                className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-xs px-4"
+                                onClick={() => handleCreateTransfer(clinic)}
+                                disabled={creatingTransfer === clinic.clinicId}
+                                data-testid={`button-confirm-transfer-${clinic.clinicId}`}
+                              >
+                                {creatingTransfer === clinic.clinicId ? (
+                                  <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                                ) : (
+                                  <CheckCircle2 className="h-3 w-3 mr-1" />
+                                )}
+                                Confirmar
+                              </Button>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="rounded-full text-xs"
+                              onClick={() => {
+                                setHistoryClinicFilter(clinic.clinicId);
+                                fetchTransferHistory(clinic.clinicId);
+                                setHistoryModalOpen(true);
+                              }}
+                              data-testid={`button-view-history-${clinic.clinicId}`}
+                            >
+                              <Eye className="h-3 w-3 mr-1" />
+                              Ver
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </>
           )}
         </div>
       </main>
@@ -1704,6 +1967,99 @@ export default function MasterDashboard() {
               </DialogFooter>
             </form>
           </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
+        <DialogContent className="max-w-3xl max-h-[80vh] flex flex-col p-0" hideCloseButton>
+          <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
+            <DialogTitle className="text-white flex items-center gap-2">
+              <History className="h-5 w-5" />
+              Histórico de Repasses
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="p-4">
+              <div className="flex items-center gap-3 mb-4">
+                <Select value={historyClinicFilter} onValueChange={(val) => {
+                  setHistoryClinicFilter(val);
+                  fetchTransferHistory(val === 'all' ? undefined : val);
+                }}>
+                  <SelectTrigger className="w-64 rounded-full">
+                    <SelectValue placeholder="Filtrar por clínica" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas as clínicas</SelectItem>
+                    {clinics.map(c => (
+                      <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {historyLoading ? (
+                <div className="p-8 text-center text-gray-500 flex items-center justify-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Carregando...
+                </div>
+              ) : transferHistory.length === 0 ? (
+                <div className="p-8 text-center text-gray-400">
+                  <History className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p>Nenhum repasse registrado</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Clínica</TableHead>
+                      <TableHead>Período</TableHead>
+                      <TableHead className="text-right">Bruto</TableHead>
+                      <TableHead className="text-right">Taxas</TableHead>
+                      <TableHead className="text-right">Líquido</TableHead>
+                      <TableHead className="text-center">Status</TableHead>
+                      <TableHead>Data</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transferHistory.map((transfer) => (
+                      <TableRow key={transfer.id}>
+                        <TableCell className="font-medium">{transfer.clinicName}</TableCell>
+                        <TableCell className="text-sm text-slate-500">
+                          {new Date(transfer.periodStart + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} - {new Date(transfer.periodEnd + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                        </TableCell>
+                        <TableCell className="text-right">R$ {parseFloat(transfer.grossAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell className="text-right text-red-500">- R$ {parseFloat(transfer.feeAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell className="text-right font-semibold text-[#4a9f91]">R$ {parseFloat(transfer.netAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell className="text-center">
+                          {transfer.status === 'paid' ? (
+                            <span className="inline-flex items-center gap-1 text-green-600 text-sm font-medium">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Pago
+                            </span>
+                          ) : (
+                            <span className="text-amber-500 text-sm font-medium">Pendente</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm text-slate-500">
+                          {transfer.paidAt ? new Date(transfer.paidAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <Button
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={() => {
+                setHistoryModalOpen(false);
+                setHistoryClinicFilter('');
+              }}
+            >
+              Fechar
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

@@ -2661,6 +2661,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createPaymentTransfer(transfer: InsertPaymentTransfer): Promise<PaymentTransfer> {
+    const existing = await db
+      .select()
+      .from(paymentTransfers)
+      .where(and(
+        eq(paymentTransfers.clinicId, transfer.clinicId),
+        eq(paymentTransfers.periodStart, transfer.periodStart),
+        eq(paymentTransfers.periodEnd, transfer.periodEnd)
+      ));
+    
+    if (existing.length > 0) {
+      throw new Error('Repasse já registrado para esta clínica neste período');
+    }
+    
     const [result] = await db.insert(paymentTransfers).values(transfer).returning();
     return result;
   }

@@ -2818,7 +2818,26 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.post("/api/master/payment-transfers", requireMaster, async (req, res) => {
     try {
-      const transfer = await storage.createPaymentTransfer(req.body);
+      const { clinicId, clinicName, periodStart, periodEnd, grossAmount, feeAmount, netAmount, appointmentCount, methodBreakdown, status, paidAt, notes } = req.body;
+      
+      if (!clinicId || !clinicName || !periodStart || !periodEnd) {
+        return res.status(400).json({ message: "Campos obrigatórios: clinicId, clinicName, periodStart, periodEnd" });
+      }
+      
+      const transfer = await storage.createPaymentTransfer({
+        clinicId,
+        clinicName,
+        periodStart,
+        periodEnd,
+        grossAmount: grossAmount || '0',
+        feeAmount: feeAmount || '0',
+        netAmount: netAmount || '0',
+        appointmentCount: appointmentCount || 0,
+        methodBreakdown: methodBreakdown || null,
+        status: status || 'pending',
+        paidAt: paidAt ? new Date(paidAt) : null,
+        notes: notes || null,
+      });
       res.json(transfer);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
