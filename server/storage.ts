@@ -2068,10 +2068,19 @@ export class DatabaseStorage implements IStorage {
 
     // Payment methods stats
     const paidAppointments = monthAppointments.filter(a => a.paymentMethod);
+    const methodNormalize: Record<string, string> = {
+      'cash': 'dinheiro',
+      'debit': 'debito',
+      'debit_card': 'debito',
+      'credit': 'credito',
+      'credit_card': 'credito',
+      'card': 'credito_online',
+    };
     const paymentMethodMap: Map<string, number> = new Map();
     for (const apt of paidAppointments) {
       if (apt.paymentMethod) {
-        const method = apt.paymentMethod.toLowerCase();
+        const raw = apt.paymentMethod.toLowerCase();
+        const method = methodNormalize[raw] || raw;
         const current = paymentMethodMap.get(method) || 0;
         paymentMethodMap.set(method, current + 1);
       }

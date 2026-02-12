@@ -1005,7 +1005,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="border-t border-slate-200 pt-3 space-y-2">
-                      {stats.topPaymentMethods.slice(0, 5).map((pm, index) => (
+                      {stats.topPaymentMethods.map((pm, index) => (
                         <div key={pm.method} className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <div 
