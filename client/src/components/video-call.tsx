@@ -81,6 +81,7 @@ interface VideoCallProps {
   onFormDataChange?: (data: VideoCallFormData) => void;
   initialFormData?: VideoCallFormData;
   onRemoteStreamReady?: (stream: MediaStream | null) => void;
+  children?: React.ReactNode;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -118,7 +119,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -1650,6 +1651,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           </div>
         )}
       </div>
+      {children}
     </div>,
     portalTarget
   );

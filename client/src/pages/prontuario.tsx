@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { io, Socket } from "socket.io-client";
 import AdminLayout from "@/components/layout/admin-layout";
 import vissmedPocketLogo from "@/assets/vissmed-pocket-logo.png";
@@ -3713,6 +3714,327 @@ function AttendanceTab({
     return 'bg-gradient-to-r from-orange-500 to-red-500';
   };
 
+  const renderRecordingModalBody = () => (
+    <>
+      <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="space-y-4">
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Gravação de Áudio</Label>
+            
+            <div className="rounded-xl p-4 bg-slate-50">
+              {!isRecording && !audioUrl && (
+                <Button
+                  onClick={startRecording}
+                  className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                  data-testid="btn-start-recording"
+                >
+                  <Mic className="h-4 w-4 mr-2" />
+                  Iniciar Gravação
+                </Button>
+              )}
+              
+              {isRecording && (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-3 w-3 bg-red-500 rounded-full animate-pulse" />
+                    <span className="font-mono text-lg font-semibold text-slate-700">
+                      {formatDuration(recordingDuration)}
+                    </span>
+                    <span className="text-sm text-slate-500">Gravando...</span>
+                  </div>
+                  <Button
+                    onClick={stopRecording}
+                    variant="destructive"
+                    className="rounded-full"
+                    data-testid="btn-stop-recording"
+                  >
+                    <Square className="h-4 w-4 mr-2" />
+                    Parar Gravação
+                  </Button>
+                </div>
+              )}
+              
+              {!isRecording && audioUrl && !isProcessingAI && (
+                <div className="space-y-3">
+                  <audio 
+                    controls 
+                    src={audioUrl} 
+                    className="w-full"
+                    data-testid="audio-player"
+                  />
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-500">
+                      Duração: {formatDuration(recordingDuration)}
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={async () => {
+                          if (!audioBlob || !client) return;
+                          
+                          const patientName = client.fullName || appointment.patientName || 'paciente';
+                          const dateStr = format(new Date(), 'ddMMyyyy_HHmmss');
+                          const fileName = `consulta_${patientName.replace(/\s+/g, '_')}_${dateStr}.mov`;
+                          
+                          const url = URL.createObjectURL(audioBlob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = fileName;
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          URL.revokeObjectURL(url);
+                          
+                          try {
+                            const reader = new FileReader();
+                            reader.onload = async () => {
+                              const base64 = (reader.result as string).split(',')[1];
+                              const res = await fetch('/api/medical-documents', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  clientId: client.id,
+                                  appointmentId: appointment.id,
+                                  name: `Gravação de Consulta - ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: ptBR })}`,
+                                  type: 'audio',
+                                  description: `Áudio da consulta com duração de ${formatDuration(recordingDuration)}`,
+                                  fileName,
+                                  fileSize: audioBlob.size,
+                                  mimeType: 'video/quicktime',
+                                  fileData: base64,
+                                  doctorId: user?.id,
+                                  doctorName: appointment.doctor,
+                                  documentDate: format(new Date(), 'yyyy-MM-dd'),
+                                }),
+                              });
+                              if (res.ok) {
+                                toast({ title: 'Áudio salvo', description: 'Gravação salva nos documentos do paciente.' });
+                                queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
+                              } else {
+                                toast({ variant: 'destructive', title: 'Erro ao salvar', description: 'Não foi possível salvar a gravação.' });
+                              }
+                            };
+                            reader.readAsDataURL(audioBlob);
+                          } catch (error) {
+                            console.error('Error saving audio to documents:', error);
+                          }
+                        }}
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full"
+                        data-testid="btn-download-audio"
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        Baixar
+                      </Button>
+                      {!aiResults && (
+                        <Button
+                          onClick={() => {
+                            resetRecording();
+                            setTranscriptionText('');
+                            setAiResults(null);
+                          }}
+                          variant="outline"
+                          size="sm"
+                          className="rounded-full"
+                          data-testid="btn-record-again"
+                        >
+                          <Mic className="h-4 w-4 mr-2" />
+                          Gravar Novamente
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {isProcessingAI && (
+                <div className="flex flex-col items-center justify-center py-8 space-y-4">
+                  <Loader2 className="h-8 w-8 text-[#4a9f91] animate-spin" />
+                  <span className="text-sm font-medium text-slate-600">
+                    Transcrevendo e analisando com IA...
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    Isso pode levar alguns segundos
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+          
+          {transcriptionText && !isProcessingAI && (
+            <div className="border-t pt-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Transcrição da Consulta</Label>
+                <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 max-h-[200px] overflow-y-auto">
+                  {transcriptionText}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {aiResults && (
+            <Card className="border-[#4a9f91]/20">
+              <CardContent className="p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#4a9f91] font-semibold">
+                    <Brain className="h-5 w-5" />
+                    Análise de IA
+                  </div>
+                  <span className="text-xs text-slate-500">Marque os campos que deseja aplicar</span>
+                </div>
+                
+                {aiResults.aiSummary && (
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-slate-600">Resumo</Label>
+                    <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.aiSummary}</p>
+                  </div>
+                )}
+                
+                {aiResults.mainComplaint && (
+                  <div className="space-y-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAiFields.mainComplaint}
+                        onChange={(e) => setSelectedAiFields(prev => ({ ...prev, mainComplaint: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                        data-testid="checkbox-main-complaint"
+                      />
+                      <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Queixa Principal</Label>
+                    </label>
+                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.mainComplaint && "opacity-50")}>{aiResults.mainComplaint}</p>
+                  </div>
+                )}
+                
+                {aiResults.symptoms && (
+                  <div className="space-y-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAiFields.symptoms}
+                        onChange={(e) => setSelectedAiFields(prev => ({ ...prev, symptoms: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                        data-testid="checkbox-symptoms"
+                      />
+                      <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Sintomas (História da Doença)</Label>
+                    </label>
+                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.symptoms && "opacity-50")}>{aiResults.symptoms}</p>
+                  </div>
+                )}
+                
+                {aiResults.suggestedDiagnosis && (
+                  <div className="space-y-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAiFields.suggestedDiagnosis}
+                        onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedDiagnosis: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                        data-testid="checkbox-diagnosis"
+                      />
+                      <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Diagnóstico Sugerido</Label>
+                    </label>
+                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedDiagnosis && "opacity-50")}>{aiResults.suggestedDiagnosis}</p>
+                  </div>
+                )}
+                
+                {aiResults.suggestedTreatment && (
+                  <div className="space-y-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAiFields.suggestedTreatment}
+                        onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedTreatment: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                        data-testid="checkbox-treatment"
+                      />
+                      <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Tratamento Sugerido</Label>
+                    </label>
+                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedTreatment && "opacity-50")}>{aiResults.suggestedTreatment}</p>
+                  </div>
+                )}
+                
+                {aiResults.suggestedPrescriptions && (
+                  <div className="space-y-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAiFields.suggestedPrescriptions}
+                        onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedPrescriptions: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                        data-testid="checkbox-prescriptions"
+                      />
+                      <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
+                        <Pill className="h-3 w-3" />
+                        Prescrição Sugerida
+                      </Label>
+                    </label>
+                    <p className={cn("text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-50")}>{aiResults.suggestedPrescriptions}</p>
+                  </div>
+                )}
+                
+                {aiResults.suggestedExams && (
+                  <div className="space-y-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAiFields.suggestedExams}
+                        onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedExams: e.target.checked }))}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
+                        data-testid="checkbox-exams"
+                      />
+                      <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
+                        <FileText className="h-3 w-3" />
+                        Exames Sugeridos
+                      </Label>
+                    </label>
+                    <p className={cn("text-sm text-slate-700 bg-blue-50 p-3 rounded-lg border border-blue-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedExams && "opacity-50")}>{aiResults.suggestedExams}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+      <DialogFooter className="px-6 py-4 border-t shrink-0">
+        <div className="flex gap-3 w-full">
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (transcriptionText || aiResults) {
+                setConfirmCloseRecordingOpen(true);
+              } else {
+                setRecordingModalOpen(false);
+                setSelectedAiFields({
+                  mainComplaint: true,
+                  symptoms: true,
+                  suggestedDiagnosis: true,
+                  suggestedTreatment: true,
+                  suggestedPrescriptions: true,
+                  suggestedExams: true,
+                });
+              }
+            }}
+            className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+            data-testid="btn-cancel-recording"
+          >
+            Cancelar
+          </Button>
+          {aiResults && (
+            <Button
+              onClick={handleApplyToForm}
+              disabled={isApplyingSuggestions}
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+              data-testid="btn-aplicar-prontuario"
+            >
+              {isApplyingSuggestions ? 'Salvando...' : 'Aplicar ao Prontuário'}
+            </Button>
+          )}
+        </div>
+      </DialogFooter>
+    </>
+  );
+
   return (
     <>
       <div className="space-y-6 pb-4">
@@ -4704,7 +5026,28 @@ function AttendanceTab({
           </div>
         </DialogContent>
       </Dialog>
-      <Dialog open={recordingModalOpen} onOpenChange={(open) => {
+      {recordingModalOpen && videoCallActive && createPortal(
+        <div className="fixed inset-0" style={{ zIndex: 2147483647 }}>
+          <div className="fixed inset-0 bg-black/80" onClick={() => {
+            if (transcriptionText || aiResults) { setConfirmCloseRecordingOpen(true); return; }
+            setRecordingModalOpen(false); setTranscriptionText(''); setAiResults(null); if (isRecording) { stopRecording(); } resetRecording();
+          }} />
+          <div className="fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] w-full sm:max-w-[600px] max-h-[85vh] flex flex-col p-0 border bg-background shadow-lg sm:rounded-lg" onClick={(e) => e.stopPropagation()}>
+            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+              <DialogTitle className="flex items-center gap-2">
+                <Mic className="h-5 w-5 text-[#4a9f91]" />
+                Gravar Consulta
+              </DialogTitle>
+              <DialogDescription>
+                Grave o áudio da consulta e transcreva para análise com IA
+              </DialogDescription>
+            </DialogHeader>
+            {renderRecordingModalBody()}
+          </div>
+        </div>,
+        document.querySelector('.video-call-window') || document.body
+      )}
+      <Dialog open={recordingModalOpen && !videoCallActive} onOpenChange={(open) => {
         if (!open && (transcriptionText || aiResults)) {
           setConfirmCloseRecordingOpen(true);
           return;
@@ -4719,9 +5062,7 @@ function AttendanceTab({
           resetRecording();
         }
       }}>
-        <DialogPortal container={videoCallActive ? document.getElementById('video-call-root') : undefined}>
-          <DialogOverlay className="dialog-overlay fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-          <DialogPrimitive.Content className={cn("fixed left-[50%] top-[50%] z-50 grid w-full translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg", "sm:max-w-[600px] max-h-[85vh] flex flex-col p-0")}>
+        <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <Mic className="h-5 w-5 text-[#4a9f91]" />
@@ -4731,326 +5072,8 @@ function AttendanceTab({
               Grave o áudio da consulta e transcreva para análise com IA
             </DialogDescription>
           </DialogHeader>
-          <div className="flex-1 overflow-y-auto px-6 py-4">
-            <div className="space-y-4">
-              <div className="space-y-3">
-                <Label className="text-sm font-medium">Gravação de Áudio</Label>
-                
-                <div className="rounded-xl p-4 bg-slate-50">
-                  {!isRecording && !audioUrl && (
-                    <Button
-                      onClick={startRecording}
-                      className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
-                      data-testid="btn-start-recording"
-                    >
-                      <Mic className="h-4 w-4 mr-2" />
-                      Iniciar Gravação
-                    </Button>
-                  )}
-                  
-                  {isRecording && (
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="h-3 w-3 bg-red-500 rounded-full animate-pulse" />
-                        <span className="font-mono text-lg font-semibold text-slate-700">
-                          {formatDuration(recordingDuration)}
-                        </span>
-                        <span className="text-sm text-slate-500">Gravando...</span>
-                      </div>
-                      <Button
-                        onClick={stopRecording}
-                        variant="destructive"
-                        className="rounded-full"
-                        data-testid="btn-stop-recording"
-                      >
-                        <Square className="h-4 w-4 mr-2" />
-                        Parar Gravação
-                      </Button>
-                    </div>
-                  )}
-                  
-                  {!isRecording && audioUrl && !isProcessingAI && (
-                    <div className="space-y-3">
-                      <audio 
-                        controls 
-                        src={audioUrl} 
-                        className="w-full"
-                        data-testid="audio-player"
-                      />
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-slate-500">
-                          Duração: {formatDuration(recordingDuration)}
-                        </span>
-                        <div className="flex gap-2">
-                          <Button
-                            onClick={async () => {
-                              if (!audioBlob || !client) return;
-                              
-                              const patientName = client.fullName || appointment.patientName || 'paciente';
-                              const dateStr = format(new Date(), 'ddMMyyyy_HHmmss');
-                              const fileName = `consulta_${patientName.replace(/\s+/g, '_')}_${dateStr}.mov`;
-                              
-                              // Download the file
-                              const url = URL.createObjectURL(audioBlob);
-                              const a = document.createElement('a');
-                              a.href = url;
-                              a.download = fileName;
-                              document.body.appendChild(a);
-                              a.click();
-                              document.body.removeChild(a);
-                              URL.revokeObjectURL(url);
-                              
-                              // Save to documents
-                              try {
-                                const reader = new FileReader();
-                                reader.onload = async () => {
-                                  const base64 = (reader.result as string).split(',')[1];
-                                  const res = await fetch('/api/medical-documents', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({
-                                      clientId: client.id,
-                                      appointmentId: appointment.id,
-                                      name: `Gravação de Consulta - ${format(new Date(), "dd/MM/yyyy HH:mm", { locale: ptBR })}`,
-                                      type: 'audio',
-                                      description: `Áudio da consulta com duração de ${formatDuration(recordingDuration)}`,
-                                      fileName,
-                                      fileSize: audioBlob.size,
-                                      mimeType: 'video/quicktime',
-                                      fileData: base64,
-                                      doctorId: user?.id,
-                                      doctorName: appointment.doctor,
-                                      documentDate: format(new Date(), 'yyyy-MM-dd'),
-                                    }),
-                                  });
-                                  if (res.ok) {
-                                    toast({ title: 'Áudio salvo', description: 'Gravação salva nos documentos do paciente.' });
-                                    queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
-                                  } else {
-                                    toast({ variant: 'destructive', title: 'Erro ao salvar', description: 'Não foi possível salvar a gravação.' });
-                                  }
-                                };
-                                reader.readAsDataURL(audioBlob);
-                              } catch (error) {
-                                console.error('Error saving audio to documents:', error);
-                              }
-                            }}
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full"
-                            data-testid="btn-download-audio"
-                          >
-                            <Download className="h-4 w-4 mr-2" />
-                            Baixar
-                          </Button>
-                          {!aiResults && (
-                            <Button
-                              onClick={() => {
-                                resetRecording();
-                                setTranscriptionText('');
-                                setAiResults(null);
-                              }}
-                              variant="outline"
-                              size="sm"
-                              className="rounded-full"
-                              data-testid="btn-record-again"
-                            >
-                              <Mic className="h-4 w-4 mr-2" />
-                              Gravar Novamente
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  
-                  {isProcessingAI && (
-                    <div className="flex flex-col items-center justify-center py-8 space-y-4">
-                      <Loader2 className="h-8 w-8 text-[#4a9f91] animate-spin" />
-                      <span className="text-sm font-medium text-slate-600">
-                        Transcrevendo e analisando com IA...
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        Isso pode levar alguns segundos
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-              
-              {transcriptionText && !isProcessingAI && (
-                <div className="border-t pt-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Transcrição da Consulta</Label>
-                    <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 max-h-[200px] overflow-y-auto">
-                      {transcriptionText}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {aiResults && (
-                <Card className="border-[#4a9f91]/20">
-                  <CardContent className="p-4 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-[#4a9f91] font-semibold">
-                        <Brain className="h-5 w-5" />
-                        Análise de IA
-                      </div>
-                      <span className="text-xs text-slate-500">Marque os campos que deseja aplicar</span>
-                    </div>
-                    
-                    {aiResults.aiSummary && (
-                      <div className="space-y-1">
-                        <Label className="text-xs font-semibold text-slate-600">Resumo</Label>
-                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{aiResults.aiSummary}</p>
-                      </div>
-                    )}
-                    
-                    {aiResults.mainComplaint && (
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedAiFields.mainComplaint}
-                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, mainComplaint: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
-                            data-testid="checkbox-main-complaint"
-                          />
-                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Queixa Principal</Label>
-                        </label>
-                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.mainComplaint && "opacity-50")}>{aiResults.mainComplaint}</p>
-                      </div>
-                    )}
-                    
-                    {aiResults.symptoms && (
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedAiFields.symptoms}
-                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, symptoms: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
-                            data-testid="checkbox-symptoms"
-                          />
-                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Sintomas (História da Doença)</Label>
-                        </label>
-                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.symptoms && "opacity-50")}>{aiResults.symptoms}</p>
-                      </div>
-                    )}
-                    
-                    {aiResults.suggestedDiagnosis && (
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedAiFields.suggestedDiagnosis}
-                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedDiagnosis: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
-                            data-testid="checkbox-diagnosis"
-                          />
-                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Diagnóstico Sugerido</Label>
-                        </label>
-                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedDiagnosis && "opacity-50")}>{aiResults.suggestedDiagnosis}</p>
-                      </div>
-                    )}
-                    
-                    {aiResults.suggestedTreatment && (
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedAiFields.suggestedTreatment}
-                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedTreatment: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
-                            data-testid="checkbox-treatment"
-                          />
-                          <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Tratamento Sugerido</Label>
-                        </label>
-                        <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedTreatment && "opacity-50")}>{aiResults.suggestedTreatment}</p>
-                      </div>
-                    )}
-                    
-                    {aiResults.suggestedPrescriptions && (
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedAiFields.suggestedPrescriptions}
-                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedPrescriptions: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
-                            data-testid="checkbox-prescriptions"
-                          />
-                          <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
-                            <Pill className="h-3 w-3" />
-                            Prescrição Sugerida
-                          </Label>
-                        </label>
-                        <p className={cn("text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-50")}>{aiResults.suggestedPrescriptions}</p>
-                      </div>
-                    )}
-                    
-                    {aiResults.suggestedExams && (
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedAiFields.suggestedExams}
-                            onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedExams: e.target.checked }))}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#4a9f91]"
-                            data-testid="checkbox-exams"
-                          />
-                          <Label className="text-xs font-semibold text-slate-600 flex items-center gap-1 cursor-pointer">
-                            <FileText className="h-3 w-3" />
-                            Exames Sugeridos
-                          </Label>
-                        </label>
-                        <p className={cn("text-sm text-slate-700 bg-blue-50 p-3 rounded-lg border border-blue-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedExams && "opacity-50")}>{aiResults.suggestedExams}</p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </div>
-          <DialogFooter className="px-6 py-4 border-t shrink-0">
-            <div className="flex gap-3 w-full">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (transcriptionText || aiResults) {
-                    setConfirmCloseRecordingOpen(true);
-                  } else {
-                    setRecordingModalOpen(false);
-                    setSelectedAiFields({
-                      mainComplaint: true,
-                      symptoms: true,
-                      suggestedDiagnosis: true,
-                      suggestedTreatment: true,
-                      suggestedPrescriptions: true,
-                      suggestedExams: true,
-                    });
-                  }
-                }}
-                className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
-                data-testid="btn-cancel-recording"
-              >
-                Cancelar
-              </Button>
-              {aiResults && (
-                <Button
-                  onClick={handleApplyToForm}
-                  disabled={isApplyingSuggestions}
-                  className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
-                  data-testid="btn-aplicar-prontuario"
-                >
-                  {isApplyingSuggestions ? 'Salvando...' : 'Aplicar ao Prontuário'}
-                </Button>
-              )}
-            </div>
-          </DialogFooter>
-        </DialogPrimitive.Content>
-        </DialogPortal>
+          {renderRecordingModalBody()}
+        </DialogContent>
       </Dialog>
       <AlertDialog open={confirmCloseRecordingOpen} onOpenChange={setConfirmCloseRecordingOpen}>
         <AlertDialogContent>
