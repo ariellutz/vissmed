@@ -1579,9 +1579,14 @@ export default function Pacientes() {
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-2">Carteirinha / Médico Preferido</p>
+                                <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-2">Convênio / Carteirinha / Médico Preferido</p>
                                 <p className="text-[13px] text-slate-800">
-                                  {selectedClient.convenioNumber || '-'}
+                                  {getConvenio(selectedClient.convenioId)?.name || 'Particular'}
+                                  {selectedClient.convenioNumber && (
+                                    <span className="text-slate-500 ml-1">
+                                      — Nº {selectedClient.convenioNumber}
+                                    </span>
+                                  )}
                                   {getPreferredDoctor(selectedClient.preferredDoctorId) && (
                                     <span className="text-slate-500 ml-2">
                                       • {getPreferredDoctor(selectedClient.preferredDoctorId)?.name}
