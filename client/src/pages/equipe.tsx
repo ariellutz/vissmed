@@ -17,8 +17,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-import type { TeamMember, InsertTeamMember, WorkSchedulePreset, DoctorBreak, InsertDoctorBreak } from "@shared/schema";
+import type { TeamMember, InsertTeamMember, WorkSchedulePreset, DoctorBreak, InsertDoctorBreak, Convenio } from "@shared/schema";
 import { 
   Plus, 
   Search, 
@@ -118,6 +119,7 @@ interface TeamMemberFormData {
   isActive: boolean;
   attendsInPerson: boolean;
   attendsTelemedicine: boolean;
+  acceptedConvenios: string[];
   workDays: string[];
   workHoursStart: string;
   workHoursEnd: string;
@@ -145,6 +147,7 @@ const initialFormData: TeamMemberFormData = {
   isActive: true,
   attendsInPerson: true,
   attendsTelemedicine: false,
+  acceptedConvenios: [],
   workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   workHoursStart: "08:00",
   workHoursEnd: "18:00",
@@ -375,6 +378,7 @@ function TeamMemberDialog({
       isActive: m.isActive,
       attendsInPerson: m.attendsInPerson ?? true,
       attendsTelemedicine: m.attendsTelemedicine ?? false,
+      acceptedConvenios: m.acceptedConvenios || [],
       workDays: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'],
       workHoursStart: m.workHoursStart || "08:00",
       workHoursEnd: m.workHoursEnd || "18:00",
@@ -400,6 +404,18 @@ function TeamMemberDialog({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+
+  const { user } = useAuth();
+
+  const { data: conveniosList = [] } = useQuery<Convenio[]>({
+    queryKey: ['/api/convenios', user?.clinicId],
+    queryFn: async () => {
+      const res = await fetch(`/api/convenios?clinicId=${user?.clinicId}`);
+      if (!res.ok) throw new Error('Failed to fetch convenios');
+      return res.json();
+    },
+    enabled: !!user?.clinicId
+  });
 
   const { data: schedulePresets = [] } = useQuery<WorkSchedulePreset[]>({
     queryKey: ['/api/schedule-presets'],
@@ -604,6 +620,7 @@ function TeamMemberDialog({
       isActive: formData.isActive,
       attendsInPerson: isMedico ? formData.attendsInPerson : true,
       attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
+      acceptedConvenios: isMedico ? formData.acceptedConvenios : [],
       workDays: formData.workDays,
       workHoursStart: formData.workHoursStart,
       workHoursEnd: formData.workHoursEnd,
@@ -1314,6 +1331,35 @@ function TeamMemberDialog({
                   )}
                 </div>
               )}
+
+              {isMedico && conveniosList.length > 0 && (
+                <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
+                  <div className="font-medium text-slate-900">Convênios Aceitos</div>
+                  <div className="text-xs text-slate-500 mb-2">Selecione os convênios aceitos por este profissional</div>
+                  <div className="flex flex-col gap-3">
+                    {conveniosList.filter(c => c.isActive).map(convenio => (
+                      <div key={convenio.id} className="flex items-center gap-3">
+                        <Checkbox
+                          id={`convenio-${convenio.id}`}
+                          checked={formData.acceptedConvenios.includes(convenio.id)}
+                          onCheckedChange={(checked) => {
+                            setFormData(prev => ({
+                              ...prev,
+                              acceptedConvenios: checked
+                                ? [...prev.acceptedConvenios, convenio.id]
+                                : prev.acceptedConvenios.filter(id => id !== convenio.id)
+                            }));
+                          }}
+                          data-testid={`checkbox-convenio-${convenio.id}`}
+                        />
+                        <label htmlFor={`convenio-${convenio.id}`} className="text-sm text-slate-700 cursor-pointer">
+                          {convenio.name}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1343,6 +1389,7 @@ function TeamMemberDialog({
                   isActive: formData.isActive,
                   attendsInPerson: isMedico ? formData.attendsInPerson : true,
                   attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
+                  acceptedConvenios: isMedico ? formData.acceptedConvenios : [],
                   workDays: formData.workDays,
                   workHoursStart: formData.workHoursStart,
                   workHoursEnd: formData.workHoursEnd,

@@ -44,6 +44,7 @@ interface TeamMember {
   attendsInPerson: boolean;
   attendsTelemedicine: boolean;
   workDays?: string[] | null;
+  acceptedConvenios: string[] | null;
 }
 
 interface ClinicInfo {
@@ -252,12 +253,17 @@ export default function PublicBookingPage() {
   });
 
   const filteredMembers = useMemo(() => {
-    return teamMembers.filter((m) =>
-      attendanceType === "presencial"
+    return teamMembers.filter((m) => {
+      const matchesAttendance = attendanceType === "presencial"
         ? m.attendsInPerson
-        : m.attendsTelemedicine
-    );
-  }, [teamMembers, attendanceType]);
+        : m.attendsTelemedicine;
+      if (!matchesAttendance) return false;
+      if (paymentType === 'convenio' && convenioId) {
+        if (!m.acceptedConvenios || !m.acceptedConvenios.includes(convenioId)) return false;
+      }
+      return true;
+    });
+  }, [teamMembers, attendanceType, paymentType, convenioId]);
 
   const specialties = useMemo(() => {
     const specSet = new Set<string>();
@@ -298,6 +304,16 @@ export default function PublicBookingPage() {
     setSelectedDoctor(null);
     setSelectedTime("");
   }, [attendanceType]);
+
+  useEffect(() => {
+    setSelectedSpecialty("");
+    setSelectedDoctor(null);
+    setSelectedTime("");
+    if (paymentType === 'particular') {
+      setConvenioId(null);
+      setConvenioName("");
+    }
+  }, [paymentType]);
 
   useEffect(() => {
     if (selectedDoctor) {
@@ -388,18 +404,6 @@ export default function PublicBookingPage() {
   }
 
   function validateAndSubmit() {
-    const errors: Record<string, string> = {};
-    if (paymentType === 'convenio') {
-      if (!convenioNumber.trim()) {
-        errors.convenioNumber = "Número da carteirinha é obrigatório";
-      } else if (selectedClientData?.convenioNumber && selectedClientData.convenioNumber !== convenioNumber.trim()) {
-        errors.convenioNumber = "Número da carteirinha não confere com o cadastro";
-      }
-    }
-
-    setFormErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-
     const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
 
     const data = {
@@ -701,6 +705,53 @@ export default function PublicBookingPage() {
                       </Button>
                     )}
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm text-gray-600">
+                    Tipo de consulta
+                  </Label>
+                  <div className="flex gap-2">
+                    <Button
+                      variant={paymentType === "particular" ? "default" : "outline"}
+                      className={cn(
+                        "rounded-full flex-1 gap-2",
+                        paymentType === "particular" &&
+                          "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
+                      )}
+                      onClick={() => setPaymentType("particular")}
+                      data-testid="button-particular"
+                    >
+                      Particular
+                    </Button>
+                    <Button
+                      variant={paymentType === "convenio" ? "default" : "outline"}
+                      className={cn(
+                        "rounded-full flex-1 gap-2",
+                        paymentType === "convenio" &&
+                          "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
+                      )}
+                      onClick={() => setConvenioModalOpen(true)}
+                      data-testid="button-convenio"
+                    >
+                      Convênio
+                    </Button>
+                  </div>
+                  {paymentType === 'convenio' && convenioName && (
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge className="bg-[#4a9f91]/10 text-[#4a9f91] border-0 text-xs">
+                        {convenioName}
+                      </Badge>
+                      <button
+                        type="button"
+                        onClick={() => setConvenioModalOpen(true)}
+                        className="text-xs text-[#4a9f91] underline"
+                        data-testid="button-change-convenio"
+                      >
+                        alterar
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -1128,6 +1179,27 @@ export default function PublicBookingPage() {
                       </p>
                     )}
                   </div>
+
+                  {paymentType === 'convenio' && (
+                    <div className="space-y-2">
+                      <Label className="text-sm text-gray-600">Número da Carteirinha *</Label>
+                      <Input
+                        value={convenioNumber}
+                        onChange={(e) => {
+                          setConvenioNumber(e.target.value);
+                          if (formErrors.convenioNumber) {
+                            setFormErrors(prev => { const { convenioNumber, ...rest } = prev; return rest; });
+                          }
+                        }}
+                        placeholder="Número do convênio"
+                        className={cn("rounded-full", formErrors.convenioNumber && "border-red-400")}
+                        data-testid="input-convenio-number"
+                      />
+                      {formErrors.convenioNumber && (
+                        <p className="text-xs text-red-500">{formErrors.convenioNumber}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-3">
@@ -1154,6 +1226,13 @@ export default function PublicBookingPage() {
                         errors.patientAge = "Idade é obrigatória";
                       } else if (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150) {
                         errors.patientAge = "Idade inválida";
+                      }
+                      if (paymentType === 'convenio') {
+                        if (!convenioNumber.trim()) {
+                          errors.convenioNumber = "Número da carteirinha é obrigatório";
+                        } else if (selectedClientData?.convenioNumber && selectedClientData.convenioNumber !== convenioNumber.trim()) {
+                          errors.convenioNumber = "Número da carteirinha não confere com o cadastro";
+                        }
                       }
                       setFormErrors(errors);
                       if (Object.keys(errors).length > 0) return;
@@ -1197,62 +1276,6 @@ export default function PublicBookingPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm text-gray-600">Tipo de consulta</Label>
-                    <Select
-                      value={paymentType}
-                      onValueChange={(val) => {
-                        if (val === 'convenio') {
-                          setConvenioModalOpen(true);
-                        } else {
-                          setPaymentType('particular');
-                          setConvenioId(null);
-                          setConvenioName("");
-                        }
-                      }}
-                    >
-                      <SelectTrigger className="rounded-full" data-testid="select-payment-type">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="particular" data-testid="option-payment-particular">Particular</SelectItem>
-                        <SelectItem value="convenio" data-testid="option-payment-convenio">Plano / Convênio</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {paymentType === 'convenio' && convenioName && (
-                    <div className="space-y-2">
-                      <Label className="text-sm text-gray-600">Convênio Selecionado</Label>
-                      <Input
-                        value={convenioName}
-                        readOnly
-                        className="rounded-full bg-gray-50 cursor-not-allowed"
-                      />
-                    </div>
-                  )}
-
-                  {paymentType === 'convenio' && (
-                    <div className="space-y-2">
-                      <Label className="text-sm text-gray-600">Número da Carteirinha *</Label>
-                      <Input
-                        value={convenioNumber}
-                        onChange={(e) => {
-                          setConvenioNumber(e.target.value);
-                          if (formErrors.convenioNumber) {
-                            setFormErrors(prev => { const { convenioNumber, ...rest } = prev; return rest; });
-                          }
-                        }}
-                        placeholder="Número do convênio"
-                        className={cn("rounded-full", formErrors.convenioNumber && "border-red-400")}
-                        data-testid="input-convenio-number"
-                      />
-                      {formErrors.convenioNumber && (
-                        <p className="text-xs text-red-500">{formErrors.convenioNumber}</p>
-                      )}
-                    </div>
-                  )}
-
                   {selectedDoctor && (
                     <div className="p-3 bg-slate-50 rounded-xl">
                       <div className="flex items-center justify-between">
