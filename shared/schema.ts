@@ -114,6 +114,7 @@ export const teamMembers = pgTable("team_members", {
   attendsInPerson: boolean("attends_in_person").notNull().default(true), // Atende presencial
   attendsTelemedicine: boolean("attends_telemedicine").notNull().default(false), // Atende telemedicina
   acceptedConvenios: text("accepted_convenios").array(), // Array of convenio IDs this doctor accepts
+  convenioSchedules: text("convenio_schedules"), // JSON: { convenioId: { type: 'clinic'|'custom', days: [], startTime: '', endTime: '' } }
   workDays: text("work_days").array(), // Array of days: ['mon', 'tue', 'wed', 'thu', 'fri']
   workHoursStart: text("work_hours_start").default('08:00'),
   workHoursEnd: text("work_hours_end").default('18:00'),
