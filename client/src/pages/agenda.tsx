@@ -1476,6 +1476,10 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: "Data e horário são obrigatórios", variant: "destructive" });
       return;
     }
+    if (selectedClient?.convenioId && formData.paymentType === 'convenio' && formData.convenioId && String(selectedClient.convenioId) !== String(formData.convenioId)) {
+      toast({ title: "Erro", description: "O convênio selecionado não corresponde à carteirinha do paciente. Selecione o convênio correto.", variant: "destructive" });
+      return;
+    }
     createMutation.mutate({
       ...formData,
       clientId: selectedClient?.id,
