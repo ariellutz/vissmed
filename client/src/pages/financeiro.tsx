@@ -253,6 +253,15 @@ export default function FinanceiroPage() {
     },
   });
 
+  const { data: clinicSettings } = useQuery({
+    queryKey: ["/api/clinic-settings"],
+    queryFn: async () => {
+      const res = await fetch("/api/clinic-settings", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    }
+  });
+
   const { data: paymentFees, isLoading: loadingFees, refetch: refetchFees } = useQuery({
     queryKey: ["/api/finance/payment-fees"],
     queryFn: async () => {
@@ -1118,50 +1127,60 @@ export default function FinanceiroPage() {
                 data-testid="input-pix-fee"
               />
             </div>
-            <div className="pt-3 border-t">
-              <p className="text-xs text-slate-500 mb-3">Pagamentos Online (Stripe)</p>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="pixOnlineFee">PIX Online (%)</Label>
-                  <Input
-                    id="pixOnlineFee"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    value={feesForm.pixOnlineFeePercentage}
-                    onChange={(e) => setFeesForm(prev => ({ ...prev, pixOnlineFeePercentage: e.target.value }))}
-                    data-testid="input-pix-online-fee"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="creditoOnlineFee">Crédito Online (%)</Label>
-                  <Input
-                    id="creditoOnlineFee"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    value={feesForm.creditoOnlineFeePercentage}
-                    onChange={(e) => setFeesForm(prev => ({ ...prev, creditoOnlineFeePercentage: e.target.value }))}
-                    data-testid="input-credito-online-fee"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="debitoOnlineFee">Débito Online (%)</Label>
-                  <Input
-                    id="debitoOnlineFee"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    value={feesForm.debitoOnlineFeePercentage}
-                    onChange={(e) => setFeesForm(prev => ({ ...prev, debitoOnlineFeePercentage: e.target.value }))}
-                    data-testid="input-debito-online-fee"
-                  />
+            {clinicSettings?.moduleOnlinePayments && (
+              <div className="pt-3 border-t">
+                <p className="text-xs text-slate-500 mb-3">Taxas de Pagamento Online (definidas pelo administrador da plataforma)</p>
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-500">PIX</Label>
+                      <Input
+                        type="text"
+                        value={`${clinicSettings.onlineFeePixPercent || '0'}%`}
+                        disabled
+                        className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-500">Crédito</Label>
+                      <Input
+                        type="text"
+                        value={`${clinicSettings.onlineFeeCreditPercent || '0'}%`}
+                        disabled
+                        className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-500">Débito</Label>
+                      <Input
+                        type="text"
+                        value={`${clinicSettings.onlineFeeDebitPercent || '0'}%`}
+                        disabled
+                        className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-500">Apple Pay</Label>
+                      <Input
+                        type="text"
+                        value={`${clinicSettings.onlineFeeApplePayPercent || '0'}%`}
+                        disabled
+                        className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-500">Google Pay</Label>
+                      <Input
+                        type="text"
+                        value={`${clinicSettings.onlineFeeGooglePayPercent || '0'}%`}
+                        disabled
+                        className="bg-slate-100 text-slate-600 cursor-not-allowed h-9"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
           <DialogFooter className="flex gap-2">
             <Button

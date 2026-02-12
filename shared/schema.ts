@@ -24,6 +24,11 @@ export const clinics = pgTable("clinics", {
   moduleTelemedicine: boolean("module_telemedicine").notNull().default(false),
   moduleAutoConfirmation: boolean("module_auto_confirmation").notNull().default(false),
   moduleOnlinePayments: boolean("module_online_payments").notNull().default(false),
+  onlineFeePixPercent: decimal("online_fee_pix_percent", { precision: 5, scale: 2 }).notNull().default('0'),
+  onlineFeeCreditPercent: decimal("online_fee_credit_percent", { precision: 5, scale: 2 }).notNull().default('0'),
+  onlineFeeDebitPercent: decimal("online_fee_debit_percent", { precision: 5, scale: 2 }).notNull().default('0'),
+  onlineFeeApplePayPercent: decimal("online_fee_apple_pay_percent", { precision: 5, scale: 2 }).notNull().default('0'),
+  onlineFeeGooglePayPercent: decimal("online_fee_google_pay_percent", { precision: 5, scale: 2 }).notNull().default('0'),
   monthlyCredits: integer("monthly_credits").notNull().default(250), // Max AI credits per month
   currentCredits: integer("current_credits").notNull().default(250), // Current available AI credits
   monthlyMessageCredits: integer("monthly_message_credits").notNull().default(100), // Max message credits per month

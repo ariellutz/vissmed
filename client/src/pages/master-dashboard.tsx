@@ -106,6 +106,11 @@ export default function MasterDashboard() {
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
     moduleOnlinePayments: false,
+    onlineFeePixPercent: '0',
+    onlineFeeCreditPercent: '0',
+    onlineFeeDebitPercent: '0',
+    onlineFeeApplePayPercent: '0',
+    onlineFeeGooglePayPercent: '0',
     monthlyCredits: 250,
     currentCredits: 250,
     monthlyMessageCredits: 100,
@@ -167,6 +172,11 @@ export default function MasterDashboard() {
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
     moduleOnlinePayments: false,
+    onlineFeePixPercent: '0',
+    onlineFeeCreditPercent: '0',
+    onlineFeeDebitPercent: '0',
+    onlineFeeApplePayPercent: '0',
+    onlineFeeGooglePayPercent: '0',
     monthlyCredits: 250,
     monthlyMessageCredits: 100,
     creditsResetDay: 1,
@@ -239,6 +249,11 @@ export default function MasterDashboard() {
           moduleTelemedicine: formData.moduleTelemedicine,
           moduleAutoConfirmation: formData.moduleAutoConfirmation,
           moduleOnlinePayments: formData.moduleOnlinePayments,
+          onlineFeePixPercent: formData.onlineFeePixPercent,
+          onlineFeeCreditPercent: formData.onlineFeeCreditPercent,
+          onlineFeeDebitPercent: formData.onlineFeeDebitPercent,
+          onlineFeeApplePayPercent: formData.onlineFeeApplePayPercent,
+          onlineFeeGooglePayPercent: formData.onlineFeeGooglePayPercent,
           monthlyCredits: formData.monthlyCredits,
           monthlyMessageCredits: formData.monthlyMessageCredits,
           creditsResetDay: formData.creditsResetDay,
@@ -273,6 +288,11 @@ export default function MasterDashboard() {
           moduleTelemedicine: false,
           moduleAutoConfirmation: false,
           moduleOnlinePayments: false,
+          onlineFeePixPercent: '0',
+          onlineFeeCreditPercent: '0',
+          onlineFeeDebitPercent: '0',
+          onlineFeeApplePayPercent: '0',
+          onlineFeeGooglePayPercent: '0',
           monthlyCredits: 250,
           monthlyMessageCredits: 100,
           creditsResetDay: 1,
@@ -318,6 +338,11 @@ export default function MasterDashboard() {
           moduleTelemedicine: data.moduleTelemedicine ?? false,
           moduleAutoConfirmation: data.moduleAutoConfirmation ?? false,
           moduleOnlinePayments: data.moduleOnlinePayments ?? false,
+          onlineFeePixPercent: data.onlineFeePixPercent || '0',
+          onlineFeeCreditPercent: data.onlineFeeCreditPercent || '0',
+          onlineFeeDebitPercent: data.onlineFeeDebitPercent || '0',
+          onlineFeeApplePayPercent: data.onlineFeeApplePayPercent || '0',
+          onlineFeeGooglePayPercent: data.onlineFeeGooglePayPercent || '0',
           monthlyCredits: data.monthlyCredits || 250,
           currentCredits: data.currentCredits ?? data.monthlyCredits ?? 250,
           monthlyMessageCredits: data.monthlyMessageCredits || 100,
@@ -361,6 +386,11 @@ export default function MasterDashboard() {
           moduleTelemedicine: editFormData.moduleTelemedicine,
           moduleAutoConfirmation: editFormData.moduleAutoConfirmation,
           moduleOnlinePayments: editFormData.moduleOnlinePayments,
+          onlineFeePixPercent: editFormData.onlineFeePixPercent,
+          onlineFeeCreditPercent: editFormData.onlineFeeCreditPercent,
+          onlineFeeDebitPercent: editFormData.onlineFeeDebitPercent,
+          onlineFeeApplePayPercent: editFormData.onlineFeeApplePayPercent,
+          onlineFeeGooglePayPercent: editFormData.onlineFeeGooglePayPercent,
           monthlyCredits: editFormData.monthlyCredits,
           currentCredits: editFormData.currentCredits,
           monthlyMessageCredits: editFormData.monthlyMessageCredits,
@@ -909,6 +939,73 @@ export default function MasterDashboard() {
                       Pagamentos Online (Stripe)
                     </Label>
                   </div>
+                  {formData.moduleOnlinePayments && (
+                    <div className="ml-6 mt-2 p-3 bg-blue-50 rounded-lg space-y-3 border border-blue-200/50">
+                      <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Taxas por Transação Online (%)</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs">PIX</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={formData.onlineFeePixPercent}
+                            onChange={(e) => setFormData({ ...formData, onlineFeePixPercent: e.target.value })}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">Crédito</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={formData.onlineFeeCreditPercent}
+                            onChange={(e) => setFormData({ ...formData, onlineFeeCreditPercent: e.target.value })}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">Débito</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={formData.onlineFeeDebitPercent}
+                            onChange={(e) => setFormData({ ...formData, onlineFeeDebitPercent: e.target.value })}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">Apple Pay</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={formData.onlineFeeApplePayPercent}
+                            onChange={(e) => setFormData({ ...formData, onlineFeeApplePayPercent: e.target.value })}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">Google Pay</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={formData.onlineFeeGooglePayPercent}
+                            onChange={(e) => setFormData({ ...formData, onlineFeeGooglePayPercent: e.target.value })}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="monthlyCredits">Créditos Mensais de IA</Label>
@@ -1215,6 +1312,73 @@ export default function MasterDashboard() {
                         Pagamentos Online (Stripe)
                       </Label>
                     </div>
+                    {editFormData.moduleOnlinePayments && (
+                      <div className="ml-6 mt-2 p-3 bg-blue-50 rounded-lg space-y-3 border border-blue-200/50">
+                        <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Taxas por Transação Online (%)</p>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <Label className="text-xs">PIX</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="100"
+                              value={editFormData.onlineFeePixPercent}
+                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeePixPercent: e.target.value })}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs">Crédito</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="100"
+                              value={editFormData.onlineFeeCreditPercent}
+                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeCreditPercent: e.target.value })}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs">Débito</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="100"
+                              value={editFormData.onlineFeeDebitPercent}
+                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeDebitPercent: e.target.value })}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs">Apple Pay</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="100"
+                              value={editFormData.onlineFeeApplePayPercent}
+                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeApplePayPercent: e.target.value })}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs">Google Pay</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="100"
+                              value={editFormData.onlineFeeGooglePayPercent}
+                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeGooglePayPercent: e.target.value })}
+                              className="h-8 text-sm"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     <div className="grid grid-cols-2 gap-4 mt-4">
                       <div className="space-y-2">
                         <Label htmlFor="edit-monthlyCredits">Limite Mensal de IA</Label>

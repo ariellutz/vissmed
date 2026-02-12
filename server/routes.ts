@@ -359,7 +359,12 @@ export async function registerRoutes(
             pixKey: clinic.pixKey || '',
             accountHolder: clinic.accountHolder || '',
             accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || '',
-            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            onlineFeePixPercent: clinic.onlineFeePixPercent || '0',
+            onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
+            onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
+            onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
+            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0'
           });
         }
       }
@@ -389,13 +394,18 @@ export async function registerRoutes(
             pixKey: clinic.pixKey || '',
             accountHolder: clinic.accountHolder || '',
             accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || '',
-            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            onlineFeePixPercent: clinic.onlineFeePixPercent || '0',
+            onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
+            onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
+            onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
+            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0'
           });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '', moduleOnlinePayments: false });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '', moduleOnlinePayments: false, onlineFeePixPercent: '0', onlineFeeCreditPercent: '0', onlineFeeDebitPercent: '0', onlineFeeApplePayPercent: '0', onlineFeeGooglePayPercent: '0' });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
