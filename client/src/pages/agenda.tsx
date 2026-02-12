@@ -983,34 +983,6 @@ function NewAppointmentDialog({
   // Filter team members by attendance type
   const [selectedAttendanceType, setSelectedAttendanceType] = useState<'presencial' | 'telemedicina'>('presencial');
   
-  const filteredTeamMembersByAttendance = React.useMemo(() => {
-    return activeTeamMembers.filter(m => {
-      if (selectedAttendanceType === 'presencial') {
-        return m.attendsInPerson !== false;
-      } else {
-        return m.attendsTelemedicine === true;
-      }
-    });
-  }, [activeTeamMembers, selectedAttendanceType]);
-  
-  // Get unique specialties from active team members filtered by attendance type
-  const uniqueSpecialties = React.useMemo(() => {
-    const specialties = new Set<string>();
-    if (lockedDoctorName) {
-      const lockedDoctor = filteredTeamMembersByAttendance.find(m => m.name === lockedDoctorName);
-      lockedDoctor?.specialties?.forEach(spec => {
-        if (spec) specialties.add(spec);
-      });
-    } else {
-      filteredTeamMembersByAttendance.forEach(member => {
-        member.specialties?.forEach(spec => {
-          if (spec) specialties.add(spec);
-        });
-      });
-    }
-    return Array.from(specialties).sort();
-  }, [filteredTeamMembersByAttendance, lockedDoctorName]);
-  
   const [doctorPickerOpen, setDoctorPickerOpen] = useState(false);
   const [candidateDoctors, setCandidateDoctors] = useState<TeamMember[]>([]);
   const [specialtyModalOpen, setSpecialtyModalOpen] = useState(false);
@@ -1087,6 +1059,38 @@ function NewAppointmentDialog({
     notes: '',
     attendanceType: 'presencial',
   });
+
+  const filteredTeamMembersByAttendance = React.useMemo(() => {
+    return activeTeamMembers.filter(m => {
+      if (selectedAttendanceType === 'presencial') {
+        if (m.attendsInPerson === false) return false;
+      } else {
+        if (m.attendsTelemedicine !== true) return false;
+      }
+      if (formData.paymentType === 'convenio' && formData.convenioId) {
+        const convId = String(formData.convenioId);
+        if (!m.acceptedConvenios || !m.acceptedConvenios.includes(convId)) return false;
+      }
+      return true;
+    });
+  }, [activeTeamMembers, selectedAttendanceType, formData.paymentType, formData.convenioId]);
+
+  const uniqueSpecialties = React.useMemo(() => {
+    const specialties = new Set<string>();
+    if (lockedDoctorName) {
+      const lockedDoctor = filteredTeamMembersByAttendance.find(m => m.name === lockedDoctorName);
+      lockedDoctor?.specialties?.forEach(spec => {
+        if (spec) specialties.add(spec);
+      });
+    } else {
+      filteredTeamMembersByAttendance.forEach(member => {
+        member.specialties?.forEach(spec => {
+          if (spec) specialties.add(spec);
+        });
+      });
+    }
+    return Array.from(specialties).sort();
+  }, [filteredTeamMembersByAttendance, lockedDoctorName]);
 
   React.useEffect(() => {
     if (open) {
@@ -1185,13 +1189,50 @@ function NewAppointmentDialog({
     return () => { socket.disconnect(); };
   }, [queryClient]);
   
+  const convenioFilteredAvailability = React.useMemo(() => {
+    if (formData.paymentType !== 'convenio' || !formData.convenioId || !selectedDoctor) return availability;
+    
+    const convId = String(formData.convenioId);
+    let schedules: Record<string, any> = {};
+    try {
+      if (selectedDoctor.convenioSchedules) {
+        schedules = typeof selectedDoctor.convenioSchedules === 'string' 
+          ? JSON.parse(selectedDoctor.convenioSchedules) 
+          : selectedDoctor.convenioSchedules;
+      }
+    } catch (e) {}
+    
+    const schedule = schedules[convId];
+    if (!schedule || schedule.type === 'clinic') return availability;
+    
+    if (schedule.type === 'custom' && schedule.timeBlocks) {
+      const dateObj = new Date(slotPickerDate + 'T12:00:00');
+      const dayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+      const dayName = dayNames[dateObj.getDay()];
+      
+      const days = schedule.days || [];
+      if (!days.includes(dayName)) return [];
+      
+      return availability.filter(slot => {
+        const slotMinutes = parseInt(slot.time.split(':')[0]) * 60 + parseInt(slot.time.split(':')[1]);
+        return schedule.timeBlocks.some((block: any) => {
+          const blockStart = parseInt(block.startTime.split(':')[0]) * 60 + parseInt(block.startTime.split(':')[1]);
+          const blockEnd = parseInt(block.endTime.split(':')[0]) * 60 + parseInt(block.endTime.split(':')[1]);
+          return slotMinutes >= blockStart && slotMinutes < blockEnd;
+        });
+      });
+    }
+    
+    return availability;
+  }, [availability, formData.paymentType, formData.convenioId, selectedDoctor, slotPickerDate]);
+
   // Filter available slots - if today, only show future times
-  const availableSlots = availability.filter(slot => {
+  const availableSlots = convenioFilteredAvailability.filter(slot => {
     if (!slot.available) return false;
     if (isTodaySelected && slot.time <= currentBrazilTime) return false;
     return true;
   });
-  const unavailableSlots = availability.filter(slot => !slot.available);
+  const unavailableSlots = convenioFilteredAvailability.filter(slot => !slot.available);
 
   // Auto-select next available time when doctor is selected and defaultTime is not available
   React.useEffect(() => {
@@ -1492,15 +1533,17 @@ function NewAppointmentDialog({
                       if (value === 'convenio') {
                         setConvenioModalOpen(true);
                       } else {
-                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
                         setFormData({ 
                           ...formData, 
                           paymentType: value, 
                           convenioId: undefined, 
                           convenioName: undefined,
-                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : formData.paymentAmount
+                          specialty: '',
+                          doctor: '',
+                          duration: 30,
+                          paymentAmount: ''
                         });
+                        setCandidateDoctors([]);
                       }
                     }}
                   >
@@ -1538,20 +1581,19 @@ function NewAppointmentDialog({
                           key={convenio.id}
                           type="button"
                           onClick={() => {
-                            const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                            const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
-                            const discountPct = convenio.discountPercentage ? parseFloat(convenio.discountPercentage) : 0;
-                            const discountedPrice = basePrice * (1 - discountPct / 100);
-                            const isFullDiscount = discountPct >= 100;
                             setFormData({ 
                               ...formData, 
                               paymentType: 'convenio', 
                               convenioId: convenio.id as unknown as number, 
                               convenioName: convenio.name,
-                              paymentAmount: basePrice > 0 ? formatCurrencyInput((discountedPrice * 100).toFixed(0)) : formData.paymentAmount,
-                              paymentStatus: isFullDiscount ? 'paid' : formData.paymentStatus,
-                              paymentMethod: isFullDiscount ? undefined : formData.paymentMethod
+                              specialty: '',
+                              doctor: '',
+                              duration: 30,
+                              paymentAmount: '',
+                              paymentStatus: 'pending',
+                              paymentMethod: undefined
                             });
+                            setCandidateDoctors([]);
                             setConvenioModalOpen(false);
                           }}
                           className="w-full p-3 text-left rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
@@ -2088,7 +2130,7 @@ function NewAppointmentDialog({
                       <div className="flex items-center justify-center py-8">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4a9f91]"></div>
                       </div>
-                    ) : availability.length === 0 ? (
+                    ) : convenioFilteredAvailability.length === 0 ? (
                       <div className="text-center py-8">
                         <Clock className="h-12 w-12 text-slate-300 mx-auto mb-3" />
                         <p className="text-slate-500">Nenhum horário disponível para esta data</p>
