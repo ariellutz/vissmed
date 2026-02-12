@@ -3180,6 +3180,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         attendsInPerson: m.attendsInPerson,
         attendsTelemedicine: m.attendsTelemedicine,
         workDays: m.workDays,
+        acceptedConvenios: m.acceptedConvenios,
       }));
       res.json(publicMembers);
     } catch (error) {
