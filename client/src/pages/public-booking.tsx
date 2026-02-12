@@ -671,38 +671,68 @@ export default function PublicBookingPage() {
                   <Label className="text-sm text-gray-600">
                     Tipo de Atendimento
                   </Label>
-                  <div className="flex gap-2">
-                    <Button
-                      variant={
-                        attendanceType === "presencial" ? "default" : "outline"
-                      }
-                      className={cn(
-                        "rounded-full flex-1 gap-2",
-                        attendanceType === "presencial" &&
-                          "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
-                      )}
+                  <div className={cn("grid gap-3", clinic.moduleTelemedicine !== false ? "grid-cols-2" : "grid-cols-1")}>
+                    <button
+                      type="button"
                       onClick={() => setAttendanceType("presencial")}
+                      className={cn(
+                        "relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all",
+                        attendanceType === "presencial"
+                          ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
+                          : "border-gray-200 hover:border-gray-300 bg-white"
+                      )}
                       data-testid="button-presencial"
                     >
-                      <MapPin className="h-4 w-4" />
-                      Presencial
-                    </Button>
+                      <div className={cn(
+                        "w-10 h-10 rounded-full flex items-center justify-center transition-colors",
+                        attendanceType === "presencial"
+                          ? "bg-[#4a9f91] text-white"
+                          : "bg-gray-100 text-gray-400"
+                      )}>
+                        <MapPin className="h-5 w-5" />
+                      </div>
+                      <span className={cn(
+                        "text-sm font-medium",
+                        attendanceType === "presencial" ? "text-[#4a9f91]" : "text-gray-600"
+                      )}>Presencial</span>
+                      <span className="text-[10px] text-gray-400">Na clínica</span>
+                      {attendanceType === "presencial" && (
+                        <div className="absolute top-2 right-2">
+                          <Check className="h-4 w-4 text-[#4a9f91]" />
+                        </div>
+                      )}
+                    </button>
                     {clinic.moduleTelemedicine !== false && (
-                      <Button
-                        variant={
-                          attendanceType === "telemedicina" ? "default" : "outline"
-                        }
-                        className={cn(
-                          "rounded-full flex-1 gap-2",
-                          attendanceType === "telemedicina" &&
-                            "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white border-[#4a9f91]"
-                        )}
+                      <button
+                        type="button"
                         onClick={() => setAttendanceType("telemedicina")}
+                        className={cn(
+                          "relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all",
+                          attendanceType === "telemedicina"
+                            ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
+                            : "border-gray-200 hover:border-gray-300 bg-white"
+                        )}
                         data-testid="button-telemedicina"
                       >
-                        <Video className="h-4 w-4" />
-                        Telemedicina
-                      </Button>
+                        <div className={cn(
+                          "w-10 h-10 rounded-full flex items-center justify-center transition-colors",
+                          attendanceType === "telemedicina"
+                            ? "bg-[#4a9f91] text-white"
+                            : "bg-gray-100 text-gray-400"
+                        )}>
+                          <Video className="h-5 w-5" />
+                        </div>
+                        <span className={cn(
+                          "text-sm font-medium",
+                          attendanceType === "telemedicina" ? "text-[#4a9f91]" : "text-gray-600"
+                        )}>Telemedicina</span>
+                        <span className="text-[10px] text-gray-400">Online por vídeo</span>
+                        {attendanceType === "telemedicina" && (
+                          <div className="absolute top-2 right-2">
+                            <Check className="h-4 w-4 text-[#4a9f91]" />
+                          </div>
+                        )}
+                      </button>
                     )}
                   </div>
                 </div>
