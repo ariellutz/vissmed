@@ -4719,7 +4719,7 @@ function AttendanceTab({
           resetRecording();
         }
       }}>
-        <DialogPortal container={videoCallActive ? document.getElementById('modal-overlay-root') : undefined}>
+        <DialogPortal container={videoCallActive ? document.getElementById('video-call-root') : undefined}>
           <DialogOverlay className="dialog-overlay fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
           <DialogPrimitive.Content className={cn("fixed left-[50%] top-[50%] z-50 grid w-full translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg", "sm:max-w-[600px] max-h-[85vh] flex flex-col p-0")}>
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
