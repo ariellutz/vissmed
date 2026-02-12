@@ -1428,7 +1428,7 @@ export default function PublicBookingPage() {
                     ) : (
                       <Check className="h-4 w-4 mr-1" />
                     )}
-                    {attendanceType === 'telemedicina' ? 'Pagar e Agendar' : 'Confirmar Agendamento'}
+                    {attendanceType === 'telemedicina' && clinic?.moduleOnlinePayments ? 'Pagar e Agendar' : 'Confirmar Agendamento'}
                   </Button>
                 </div>
               </motion.div>
