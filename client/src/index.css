@@ -353,3 +353,11 @@
 .video-call-window * {
   pointer-events: auto;
 }
+
+body.video-call-active [data-radix-portal] > .dialog-overlay {
+  z-index: 2147483646 !important;
+}
+
+body.video-call-active [data-radix-portal] > [role="dialog"] {
+  z-index: 2147483647 !important;
+}

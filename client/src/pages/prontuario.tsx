@@ -5581,6 +5581,17 @@ export default function ProntuarioPage() {
   const [conflictingAppointments, setConflictingAppointments] = useState<Appointment[]>([]);
   const [videoCallActive, setVideoCallActive] = useState(false);
   const [videoCallRemoteStream, setVideoCallRemoteStream] = useState<MediaStream | null>(null);
+
+  useEffect(() => {
+    if (videoCallActive) {
+      document.body.classList.add('video-call-active');
+    } else {
+      document.body.classList.remove('video-call-active');
+    }
+    return () => {
+      document.body.classList.remove('video-call-active');
+    };
+  }, [videoCallActive]);
   const [patientOnline, setPatientOnline] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);
