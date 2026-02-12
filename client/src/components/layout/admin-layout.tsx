@@ -26,6 +26,7 @@ import {
   Stethoscope,
   MapPin,
   Loader2,
+  Landmark,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -51,6 +52,13 @@ import {
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -89,6 +97,14 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminState, setAdminState] = useState('');
   const [adminPhone, setAdminPhone] = useState('');
   const [adminCnpj, setAdminCnpj] = useState('');
+  const [adminBankName, setAdminBankName] = useState('');
+  const [adminBankAgency, setAdminBankAgency] = useState('');
+  const [adminBankAccount, setAdminBankAccount] = useState('');
+  const [adminBankAccountType, setAdminBankAccountType] = useState('corrente');
+  const [adminPixKeyType, setAdminPixKeyType] = useState('');
+  const [adminPixKey, setAdminPixKey] = useState('');
+  const [adminAccountHolder, setAdminAccountHolder] = useState('');
+  const [adminAccountHolderCpfCnpj, setAdminAccountHolderCpfCnpj] = useState('');
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   const [clinicLogo, setClinicLogo] = useState<string | null>(null);
@@ -224,7 +240,15 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           city: adminCity.trim(),
           state: adminState.trim(),
           phone: adminPhone.trim(),
-          cnpj: adminCnpj.trim()
+          cnpj: adminCnpj.trim(),
+          bankName: adminBankName.trim(),
+          bankAgency: adminBankAgency.trim(),
+          bankAccount: adminBankAccount.trim(),
+          bankAccountType: adminBankAccountType,
+          pixKeyType: adminPixKeyType,
+          pixKey: adminPixKey.trim(),
+          accountHolder: adminAccountHolder.trim(),
+          accountHolderCpfCnpj: adminAccountHolderCpfCnpj.trim()
         }),
       });
 
@@ -334,6 +358,14 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminState(clinicSettings?.state || '');
       setAdminPhone(clinicSettings?.phone || '');
       setAdminCnpj(clinicSettings?.cnpj || '');
+      setAdminBankName(clinicSettings?.bankName || '');
+      setAdminBankAgency(clinicSettings?.bankAgency || '');
+      setAdminBankAccount(clinicSettings?.bankAccount || '');
+      setAdminBankAccountType(clinicSettings?.bankAccountType || 'corrente');
+      setAdminPixKeyType(clinicSettings?.pixKeyType || '');
+      setAdminPixKey(clinicSettings?.pixKey || '');
+      setAdminAccountHolder(clinicSettings?.accountHolder || '');
+      setAdminAccountHolderCpfCnpj(clinicSettings?.accountHolderCpfCnpj || '');
       setAdminAvatar(user?.avatar || null);
       setClinicLogo(clinicSettings?.logo || null);
       setAdminProfileModalOpen(true);
@@ -995,6 +1027,123 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         disabled
                                         className="rounded-full bg-slate-50 text-slate-500"
                                     />
+                                </div>
+
+                                <div className="bg-gradient-to-br from-blue-50 to-blue-100/30 rounded-2xl p-4 border border-blue-200/50">
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <Landmark className="h-5 w-5 text-blue-600" />
+                                        <span className="font-semibold text-slate-800">Dados Bancários para Repasse</span>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium text-slate-600">Titular da Conta</Label>
+                                            <Input
+                                                value={adminAccountHolder}
+                                                onChange={(e) => setAdminAccountHolder(e.target.value)}
+                                                placeholder="Nome completo ou Razão Social"
+                                                className="rounded-full text-sm"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium text-slate-600">CPF/CNPJ do Titular</Label>
+                                            <Input
+                                                value={adminAccountHolderCpfCnpj}
+                                                onChange={(e) => setAdminAccountHolderCpfCnpj(e.target.value)}
+                                                placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                                                className="rounded-full text-sm"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium text-slate-600">Banco</Label>
+                                            <Select value={adminBankName} onValueChange={setAdminBankName}>
+                                                <SelectTrigger className="rounded-full text-sm">
+                                                    <SelectValue placeholder="Selecione o banco" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="001 - Banco do Brasil">001 - Banco do Brasil</SelectItem>
+                                                    <SelectItem value="033 - Santander">033 - Santander</SelectItem>
+                                                    <SelectItem value="104 - Caixa Econômica">104 - Caixa Econômica</SelectItem>
+                                                    <SelectItem value="237 - Bradesco">237 - Bradesco</SelectItem>
+                                                    <SelectItem value="341 - Itaú">341 - Itaú</SelectItem>
+                                                    <SelectItem value="077 - Inter">077 - Inter</SelectItem>
+                                                    <SelectItem value="260 - Nubank">260 - Nubank</SelectItem>
+                                                    <SelectItem value="336 - C6 Bank">336 - C6 Bank</SelectItem>
+                                                    <SelectItem value="212 - Original">212 - Original</SelectItem>
+                                                    <SelectItem value="756 - Sicoob">756 - Sicoob</SelectItem>
+                                                    <SelectItem value="748 - Sicredi">748 - Sicredi</SelectItem>
+                                                    <SelectItem value="422 - Safra">422 - Safra</SelectItem>
+                                                    <SelectItem value="070 - BRB">070 - BRB</SelectItem>
+                                                    <SelectItem value="085 - Ailos">085 - Ailos</SelectItem>
+                                                    <SelectItem value="outro">Outro</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div className="space-y-2">
+                                                <Label className="text-xs font-medium text-slate-600">Agência</Label>
+                                                <Input
+                                                    value={adminBankAgency}
+                                                    onChange={(e) => setAdminBankAgency(e.target.value)}
+                                                    placeholder="0000"
+                                                    className="rounded-full text-sm"
+                                                />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label className="text-xs font-medium text-slate-600">Tipo de Conta</Label>
+                                                <Select value={adminBankAccountType} onValueChange={setAdminBankAccountType}>
+                                                    <SelectTrigger className="rounded-full text-sm">
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="corrente">Conta Corrente</SelectItem>
+                                                        <SelectItem value="poupanca">Conta Poupança</SelectItem>
+                                                        <SelectItem value="pagamento">Conta Pagamento</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-medium text-slate-600">Número da Conta (com dígito)</Label>
+                                            <Input
+                                                value={adminBankAccount}
+                                                onChange={(e) => setAdminBankAccount(e.target.value)}
+                                                placeholder="00000-0"
+                                                className="rounded-full text-sm"
+                                            />
+                                        </div>
+
+                                        <div className="border-t border-blue-200/50 pt-3 mt-3">
+                                            <div className="flex items-center gap-2 mb-3">
+                                                <span className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Chave PIX (opcional)</span>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <div className="space-y-2">
+                                                    <Label className="text-xs font-medium text-slate-600">Tipo da Chave</Label>
+                                                    <Select value={adminPixKeyType} onValueChange={setAdminPixKeyType}>
+                                                        <SelectTrigger className="rounded-full text-sm">
+                                                            <SelectValue placeholder="Selecione" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="cpf">CPF</SelectItem>
+                                                            <SelectItem value="cnpj">CNPJ</SelectItem>
+                                                            <SelectItem value="email">E-mail</SelectItem>
+                                                            <SelectItem value="telefone">Telefone</SelectItem>
+                                                            <SelectItem value="aleatoria">Chave Aleatória</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label className="text-xs font-medium text-slate-600">Chave PIX</Label>
+                                                    <Input
+                                                        value={adminPixKey}
+                                                        onChange={(e) => setAdminPixKey(e.target.value)}
+                                                        placeholder={adminPixKeyType === 'email' ? 'email@exemplo.com' : adminPixKeyType === 'telefone' ? '(00) 00000-0000' : adminPixKeyType === 'aleatoria' ? 'Chave aleatória' : 'Digite a chave'}
+                                                        className="rounded-full text-sm"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">

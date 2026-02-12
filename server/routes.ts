@@ -350,7 +350,15 @@ export async function registerRoutes(
             city: clinic.city || '',
             state: clinic.state || '',
             phone: clinic.phone || '',
-            cnpj: clinic.cnpj || ''
+            cnpj: clinic.cnpj || '',
+            bankName: clinic.bankName || '',
+            bankAgency: clinic.bankAgency || '',
+            bankAccount: clinic.bankAccount || '',
+            bankAccountType: clinic.bankAccountType || '',
+            pixKeyType: clinic.pixKeyType || '',
+            pixKey: clinic.pixKey || '',
+            accountHolder: clinic.accountHolder || '',
+            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || ''
           });
         }
       }
@@ -371,13 +379,21 @@ export async function registerRoutes(
             city: clinic.city || '',
             state: clinic.state || '',
             phone: clinic.phone || '',
-            cnpj: clinic.cnpj || ''
+            cnpj: clinic.cnpj || '',
+            bankName: clinic.bankName || '',
+            bankAgency: clinic.bankAgency || '',
+            bankAccount: clinic.bankAccount || '',
+            bankAccountType: clinic.bankAccountType || '',
+            pixKeyType: clinic.pixKeyType || '',
+            pixKey: clinic.pixKey || '',
+            accountHolder: clinic.accountHolder || '',
+            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || ''
           });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '' });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '' });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
@@ -543,7 +559,7 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj } = req.body;
+      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj, bankName, bankAgency, bankAccount, bankAccountType, pixKeyType, pixKey, accountHolder, accountHolderCpfCnpj } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
       }
@@ -578,7 +594,7 @@ export async function registerRoutes(
       // Always update the clinic in the clinics table (name, cep, address, addressNumber, city, state, phone, cnpj)
       const user = await storage.getUser(userId);
       if (user?.clinicId) {
-        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string } = {};
+        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string; bankName?: string; bankAgency?: string; bankAccount?: string; bankAccountType?: string; pixKeyType?: string; pixKey?: string; accountHolder?: string; accountHolderCpfCnpj?: string } = {};
         if (clinicName !== undefined && clinicName.trim()) {
           clinicUpdate.name = clinicName.trim();
           (clinicUpdate as any).slug = generateSlug(clinicName.trim());
@@ -604,6 +620,14 @@ export async function registerRoutes(
         if (cnpj !== undefined) {
           clinicUpdate.cnpj = cnpj.trim();
         }
+        if (bankName !== undefined) clinicUpdate.bankName = bankName.trim();
+        if (bankAgency !== undefined) clinicUpdate.bankAgency = bankAgency.trim();
+        if (bankAccount !== undefined) clinicUpdate.bankAccount = bankAccount.trim();
+        if (bankAccountType !== undefined) clinicUpdate.bankAccountType = bankAccountType.trim();
+        if (pixKeyType !== undefined) clinicUpdate.pixKeyType = pixKeyType.trim();
+        if (pixKey !== undefined) clinicUpdate.pixKey = pixKey.trim();
+        if (accountHolder !== undefined) clinicUpdate.accountHolder = accountHolder.trim();
+        if (accountHolderCpfCnpj !== undefined) clinicUpdate.accountHolderCpfCnpj = accountHolderCpfCnpj.trim();
         // Only update if there's something to update
         if (Object.keys(clinicUpdate).length > 0) {
           await storage.updateClinic(user.clinicId, clinicUpdate);

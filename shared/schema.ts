@@ -29,6 +29,14 @@ export const clinics = pgTable("clinics", {
   currentMessageCredits: integer("current_message_credits").notNull().default(100), // Current available message credits
   creditsResetDay: integer("credits_reset_day").notNull().default(1), // Day of month to reset credits (1-28)
   monthlyPrice: decimal("monthly_price", { precision: 10, scale: 2 }).notNull().default('59.90'),
+  bankName: text("bank_name"),
+  bankAgency: text("bank_agency"),
+  bankAccount: text("bank_account"),
+  bankAccountType: text("bank_account_type"),
+  pixKeyType: text("pix_key_type"),
+  pixKey: text("pix_key"),
+  accountHolder: text("account_holder"),
+  accountHolderCpfCnpj: text("account_holder_cpf_cnpj"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
