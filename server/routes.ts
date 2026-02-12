@@ -59,7 +59,7 @@ export async function registerRoutes(
       const appointmentData = JSON.parse(pending.appointmentData);
 
       appointmentData.paymentStatus = 'paid';
-      appointmentData.paymentMethod = session.payment_method_types?.[0] === 'pix' ? 'pix' : (session.payment_method_types?.[0] || 'card');
+      appointmentData.paymentMethod = session.payment_method_types?.includes('pix') ? 'pix_online' : 'credito_online';
 
       if (session.amount_total) {
         appointmentData.paymentAmount = (session.amount_total / 100).toFixed(2);
