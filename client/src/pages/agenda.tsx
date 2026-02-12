@@ -1684,7 +1684,8 @@ function NewAppointmentDialog({
                     id="patientName"
                     value={formData.patientName}
                     onChange={(e) => {
-                      const value = e.target.value;
+                      const raw = e.target.value;
+                      const value = raw.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
                       setFormData({ ...formData, patientName: value });
                       setClientSearchQuery(value);
                       setShowClientSuggestions(true);
