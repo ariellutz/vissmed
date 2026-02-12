@@ -51,6 +51,22 @@ interface Clinic {
   state: string;
   planTier: "basic" | "premium" | "enterprise";
   status: "active" | "suspended" | "cancelled";
+  moduleWaitlist?: boolean;
+  moduleAiTranscription?: boolean;
+  moduleTelemedicine?: boolean;
+  moduleAutoConfirmation?: boolean;
+  moduleOnlinePayments?: boolean;
+  onlineFeePixPercent?: string;
+  onlineFeeCreditPercent?: string;
+  onlineFeeDebitPercent?: string;
+  onlineFeeApplePayPercent?: string;
+  onlineFeeGooglePayPercent?: string;
+  monthlyCredits?: number;
+  currentCredits?: number;
+  monthlyMessageCredits?: number;
+  currentMessageCredits?: number;
+  creditsResetDay?: number;
+  monthlyPrice?: string;
 }
 
 interface ClinicStats {
@@ -317,6 +333,34 @@ export default function MasterDashboard() {
   const handleOpenEditModal = async (clinic: Clinic) => {
     setSelectedClinic(clinic);
     setClinicAdminName("");
+    setEditFormData({
+      name: clinic.name || "",
+      cnpj: clinic.cnpj || "",
+      email: clinic.email || "",
+      phone: clinic.phone || "",
+      address: clinic.address || "",
+      city: clinic.city || "",
+      state: clinic.state || "",
+      plan: clinic.planTier || "basic",
+      status: clinic.status || "active",
+      moduleWaitlist: clinic.moduleWaitlist ?? true,
+      moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+      moduleTelemedicine: clinic.moduleTelemedicine ?? false,
+      moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? false,
+      moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+      onlineFeePixPercent: clinic.onlineFeePixPercent || '0',
+      onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
+      onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
+      onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
+      onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0',
+      monthlyCredits: clinic.monthlyCredits || 250,
+      currentCredits: clinic.currentCredits ?? clinic.monthlyCredits ?? 250,
+      monthlyMessageCredits: clinic.monthlyMessageCredits || 100,
+      currentMessageCredits: clinic.currentMessageCredits ?? clinic.monthlyMessageCredits ?? 100,
+      creditsResetDay: clinic.creditsResetDay || 1,
+      monthlyPrice: clinic.monthlyPrice || "59.90",
+    });
+    setIsEditModalOpen(true);
     try {
       const response = await fetch(`/api/master/clinics/${clinic.id}`, {
         credentials: "include",
@@ -353,11 +397,9 @@ export default function MasterDashboard() {
         if (data.admins && data.admins.length > 0) {
           setClinicAdminName(data.admins[0].name || "");
         }
-        setIsEditModalOpen(true);
       }
     } catch (error) {
       console.error("Erro ao buscar dados da clínica:", error);
-      toast.error("Erro ao carregar dados da clínica");
     }
   };
 
