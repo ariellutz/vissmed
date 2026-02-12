@@ -4,7 +4,7 @@ import {
   Calendar,
   Users,
   ClipboardList,
-  MonitorCheck,
+  BarChart3,
   Stethoscope,
   DollarSign,
   Lock,
@@ -51,7 +51,7 @@ const navigationCards = [
   {
     id: "dashboard",
     label: "Dashboard",
-    icon: MonitorCheck,
+    icon: BarChart3,
     path: "/dashboard/estatisticas",
     row: 2,
   },
