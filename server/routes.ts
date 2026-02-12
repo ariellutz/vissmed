@@ -888,7 +888,7 @@ export async function registerRoutes(
 
       const session = await stripe.checkout.sessions.create({
         locale: 'pt-BR',
-        payment_method_types: ['card', 'pix'],
+        payment_method_types: ['card'],
         line_items: [{
           price_data: {
             currency: 'brl',
@@ -3482,7 +3482,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       const session = await stripe.checkout.sessions.create({
         locale: 'pt-BR',
-        payment_method_types: ['card', 'pix'],
+        payment_method_types: ['card'],
         line_items: [{
           price_data: {
             currency: 'brl',
