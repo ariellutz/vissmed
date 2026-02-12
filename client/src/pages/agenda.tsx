@@ -1839,7 +1839,7 @@ function NewAppointmentDialog({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="patientPhone">WhatsApp</Label>
+                  <Label htmlFor="patientPhone">WhatsApp *</Label>
                   <Input
                     id="patientPhone"
                     value={formData.patientPhone || ''}
@@ -1855,11 +1855,12 @@ function NewAppointmentDialog({
                       setFormData({ ...formData, patientPhone: value });
                     }}
                     placeholder="(00) 00000-0000"
+                    required
                     data-testid="input-patient-phone"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="patientAge">Idade</Label>
+                  <Label htmlFor="patientAge">Idade *</Label>
                   <Input
                     id="patientAge"
                     type="number"
@@ -1868,6 +1869,7 @@ function NewAppointmentDialog({
                     value={formData.patientAge || ''}
                     onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
                     placeholder="Idade"
+                    required
                     data-testid="input-patient-age"
                   />
                 </div>
