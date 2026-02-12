@@ -2650,19 +2650,48 @@ function AttendanceTab({
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     const margin = 20;
-    let y = 40;
+    let y = 25;
+    
+    if (clinicData) {
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(0);
+      doc.text(clinicData.name || '', pageWidth / 2, y, { align: "center" });
+      y += 5;
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      const clinicAddress = [
+        clinicData.address,
+        clinicData.addressNumber ? `Nº ${clinicData.addressNumber}` : null,
+        clinicData.city,
+        clinicData.state
+      ].filter(Boolean).join(', ');
+      if (clinicAddress) {
+        doc.text(clinicAddress, pageWidth / 2, y, { align: "center" });
+        y += 4;
+      }
+      if (clinicData.phone) {
+        doc.text(`Tel: ${clinicData.phone}`, pageWidth / 2, y, { align: "center" });
+        y += 4;
+      }
+      if (clinicData.cnpj) {
+        doc.text(`CNPJ: ${clinicData.cnpj}`, pageWidth / 2, y, { align: "center" });
+        y += 4;
+      }
+      y += 6;
+    }
     
     const isComparecimento = atestadoTipo === 'comparecimento';
     const titulo = isComparecimento ? "ATESTADO DE COMPARECIMENTO" : "ATESTADO MÉDICO";
     
-    doc.setFontSize(14);
+    doc.setFontSize(13);
     doc.setFont("helvetica", "bold");
     doc.text(titulo, pageWidth / 2, y, { align: "center" });
-    y += 20;
+    y += 12;
     
     doc.setDrawColor(0);
     doc.line(margin, y, pageWidth - margin, y);
-    y += 15;
+    y += 10;
     
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -2876,7 +2905,7 @@ function AttendanceTab({
         doc.text(clinicData.name || '', pageWidth / 2, y, { align: "center" });
         y += 5;
         
-        doc.setFontSize(9);
+        doc.setFontSize(8);
         doc.setFont("helvetica", "normal");
         const clinicAddress = [
           clinicData.address,
@@ -2900,7 +2929,7 @@ function AttendanceTab({
       }
       
       // Título
-      doc.setFontSize(14);
+      doc.setFontSize(13);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(config.cor);
       doc.text(config.titulo, pageWidth / 2, y, { align: "center" });
@@ -3125,16 +3154,45 @@ function AttendanceTab({
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;
-      let y = 40;
+      let y = 25;
       
-      doc.setFontSize(14);
+      if (clinicData) {
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(0);
+        doc.text(clinicData.name || '', pageWidth / 2, y, { align: "center" });
+        y += 5;
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+        const clinicAddress = [
+          clinicData.address,
+          clinicData.addressNumber ? `Nº ${clinicData.addressNumber}` : null,
+          clinicData.city,
+          clinicData.state
+        ].filter(Boolean).join(', ');
+        if (clinicAddress) {
+          doc.text(clinicAddress, pageWidth / 2, y, { align: "center" });
+          y += 4;
+        }
+        if (clinicData.phone) {
+          doc.text(`Tel: ${clinicData.phone}`, pageWidth / 2, y, { align: "center" });
+          y += 4;
+        }
+        if (clinicData.cnpj) {
+          doc.text(`CNPJ: ${clinicData.cnpj}`, pageWidth / 2, y, { align: "center" });
+          y += 4;
+        }
+        y += 6;
+      }
+      
+      doc.setFontSize(13);
       doc.setFont("helvetica", "bold");
       doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
-      y += 20;
+      y += 12;
       
       doc.setDrawColor(0);
       doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
+      y += 10;
       
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
@@ -3169,8 +3227,12 @@ function AttendanceTab({
           const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
           const splitLine = doc.splitTextToSize(`${examNumber}. ${cleanLine}`, pageWidth - margin * 2);
           doc.text(splitLine, margin, y);
-          y += splitLine.length * 7 + 5;
+          y += splitLine.length * 6 + 4;
           examNumber++;
+          if (y > 240) {
+            doc.addPage();
+            y = 30;
+          }
         }
       });
       
