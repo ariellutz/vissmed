@@ -74,7 +74,7 @@ const navigationCards = [
     label: "Convênios",
     icon: ShieldCheck,
     path: "/dashboard/convenios",
-    row: 3,
+    row: 2,
   },
 ];
 
@@ -160,7 +160,7 @@ function CardDashboard() {
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-3 max-w-[75%] mx-auto">
+        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto">
           {row2Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
