@@ -524,6 +524,8 @@ export const paymentMethodFees = pgTable("payment_method_fees", {
   creditFeePercentage: decimal("credit_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
   debitFeePercentage: decimal("debit_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
   pixFeePercentage: decimal("pix_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
+  pixOnlineFeePercentage: decimal("pix_online_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
+  cartaoOnlineFeePercentage: decimal("cartao_online_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

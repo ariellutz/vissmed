@@ -129,7 +129,9 @@ export default function FinanceiroPage() {
   const [feesForm, setFeesForm] = useState({
     creditFeePercentage: "0",
     debitFeePercentage: "0",
-    pixFeePercentage: "0"
+    pixFeePercentage: "0",
+    pixOnlineFeePercentage: "0",
+    cartaoOnlineFeePercentage: "0"
   });
   const [savingFees, setSavingFees] = useState(false);
 
@@ -265,7 +267,9 @@ export default function FinanceiroPage() {
       setFeesForm({
         creditFeePercentage: String(paymentFees.creditFeePercentage || 0),
         debitFeePercentage: String(paymentFees.debitFeePercentage || 0),
-        pixFeePercentage: String(paymentFees.pixFeePercentage || 0)
+        pixFeePercentage: String(paymentFees.pixFeePercentage || 0),
+        pixOnlineFeePercentage: String(paymentFees.pixOnlineFeePercentage || 0),
+        cartaoOnlineFeePercentage: String(paymentFees.cartaoOnlineFeePercentage || 0)
       });
     }
   }, [paymentFees]);
@@ -582,7 +586,9 @@ export default function FinanceiroPage() {
         body: JSON.stringify({
           creditFeePercentage: feesForm.creditFeePercentage || "0",
           debitFeePercentage: feesForm.debitFeePercentage || "0",
-          pixFeePercentage: feesForm.pixFeePercentage || "0"
+          pixFeePercentage: feesForm.pixFeePercentage || "0",
+          pixOnlineFeePercentage: feesForm.pixOnlineFeePercentage || "0",
+          cartaoOnlineFeePercentage: feesForm.cartaoOnlineFeePercentage || "0"
         })
       });
       if (res.ok) {
@@ -1109,6 +1115,37 @@ export default function FinanceiroPage() {
                 onChange={(e) => setFeesForm(prev => ({ ...prev, pixFeePercentage: e.target.value }))}
                 data-testid="input-pix-fee"
               />
+            </div>
+            <div className="pt-3 border-t">
+              <p className="text-xs text-slate-500 mb-3">Pagamentos Online (Stripe)</p>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="pixOnlineFee">PIX Online (%)</Label>
+                  <Input
+                    id="pixOnlineFee"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value={feesForm.pixOnlineFeePercentage}
+                    onChange={(e) => setFeesForm(prev => ({ ...prev, pixOnlineFeePercentage: e.target.value }))}
+                    data-testid="input-pix-online-fee"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="cartaoOnlineFee">Cartão Online (%)</Label>
+                  <Input
+                    id="cartaoOnlineFee"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value={feesForm.cartaoOnlineFeePercentage}
+                    onChange={(e) => setFeesForm(prev => ({ ...prev, cartaoOnlineFeePercentage: e.target.value }))}
+                    data-testid="input-cartao-online-fee"
+                  />
+                </div>
+              </div>
             </div>
           </div>
           <DialogFooter className="flex gap-2">
