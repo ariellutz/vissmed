@@ -104,6 +104,13 @@ const WORK_DAYS = [
   { value: 'sun', label: 'Dom' },
 ];
 
+interface ConvenioSchedule {
+  type: 'clinic' | 'custom';
+  days?: string[];
+  startTime?: string;
+  endTime?: string;
+}
+
 interface TeamMemberFormData {
   name: string;
   cpf: string;
@@ -120,6 +127,7 @@ interface TeamMemberFormData {
   attendsInPerson: boolean;
   attendsTelemedicine: boolean;
   acceptedConvenios: string[];
+  convenioSchedules: Record<string, ConvenioSchedule>;
   workDays: string[];
   workHoursStart: string;
   workHoursEnd: string;
@@ -148,6 +156,7 @@ const initialFormData: TeamMemberFormData = {
   attendsInPerson: true,
   attendsTelemedicine: false,
   acceptedConvenios: [],
+  convenioSchedules: {},
   workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   workHoursStart: "08:00",
   workHoursEnd: "18:00",
@@ -379,6 +388,7 @@ function TeamMemberDialog({
       attendsInPerson: m.attendsInPerson ?? true,
       attendsTelemedicine: m.attendsTelemedicine ?? false,
       acceptedConvenios: m.acceptedConvenios || [],
+      convenioSchedules: m.convenioSchedules ? JSON.parse(m.convenioSchedules as string) : {},
       workDays: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'],
       workHoursStart: m.workHoursStart || "08:00",
       workHoursEnd: m.workHoursEnd || "18:00",
@@ -399,6 +409,10 @@ function TeamMemberDialog({
   const [durationModalOpen, setDurationModalOpen] = useState(false);
   const [selectedSpecialtyForDuration, setSelectedSpecialtyForDuration] = useState<string>("");
   const [tempDuration, setTempDuration] = useState<number>(30);
+  const [convenioScheduleModalOpen, setConvenioScheduleModalOpen] = useState(false);
+  const [editingConvenioId, setEditingConvenioId] = useState<string | null>(null);
+  const [editingSchedule, setEditingSchedule] = useState<ConvenioSchedule>({ type: 'clinic' });
+  const [convenioScheduleIsNew, setConvenioScheduleIsNew] = useState(false);
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const streamRef = React.useRef<MediaStream | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -621,6 +635,7 @@ function TeamMemberDialog({
       attendsInPerson: isMedico ? formData.attendsInPerson : true,
       attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
       acceptedConvenios: isMedico ? formData.acceptedConvenios : [],
+      convenioSchedules: isMedico ? JSON.stringify(formData.convenioSchedules) : null,
       workDays: formData.workDays,
       workHoursStart: formData.workHoursStart,
       workHoursEnd: formData.workHoursEnd,
@@ -1337,29 +1352,262 @@ function TeamMemberDialog({
                   <div className="font-medium text-slate-900">Convênios Aceitos</div>
                   <div className="text-xs text-slate-500 mb-2">Selecione os convênios aceitos por este profissional</div>
                   <div className="flex flex-col gap-3">
-                    {conveniosList.filter(c => c.isActive).map(convenio => (
-                      <div key={convenio.id} className="flex items-center gap-3">
-                        <Checkbox
-                          id={`convenio-${convenio.id}`}
-                          checked={formData.acceptedConvenios.includes(convenio.id)}
-                          onCheckedChange={(checked) => {
-                            setFormData(prev => ({
-                              ...prev,
-                              acceptedConvenios: checked
-                                ? [...prev.acceptedConvenios, convenio.id]
-                                : prev.acceptedConvenios.filter(id => id !== convenio.id)
-                            }));
-                          }}
-                          data-testid={`checkbox-convenio-${convenio.id}`}
-                        />
-                        <label htmlFor={`convenio-${convenio.id}`} className="text-sm text-slate-700 cursor-pointer">
-                          {convenio.name}
-                        </label>
-                      </div>
-                    ))}
+                    {conveniosList.filter(c => c.isActive).map(convenio => {
+                      const isChecked = formData.acceptedConvenios.includes(convenio.id);
+                      const schedule = formData.convenioSchedules[convenio.id];
+                      const dayLabelsMap: Record<string, string> = { mon: 'Seg', tue: 'Ter', wed: 'Qua', thu: 'Qui', fri: 'Sex', sat: 'Sáb', sun: 'Dom' };
+                      return (
+                        <div key={convenio.id}>
+                          <div className="flex items-center gap-3">
+                            <Checkbox
+                              id={`convenio-${convenio.id}`}
+                              checked={isChecked}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setFormData(prev => ({
+                                    ...prev,
+                                    acceptedConvenios: [...prev.acceptedConvenios, convenio.id]
+                                  }));
+                                  setEditingConvenioId(convenio.id);
+                                  setEditingSchedule(formData.convenioSchedules[convenio.id] || { type: 'clinic' });
+                                  setConvenioScheduleIsNew(true);
+                                  setConvenioScheduleModalOpen(true);
+                                } else {
+                                  setFormData(prev => {
+                                    const newSchedules = { ...prev.convenioSchedules };
+                                    delete newSchedules[convenio.id];
+                                    return {
+                                      ...prev,
+                                      acceptedConvenios: prev.acceptedConvenios.filter(id => id !== convenio.id),
+                                      convenioSchedules: newSchedules
+                                    };
+                                  });
+                                }
+                              }}
+                              data-testid={`checkbox-convenio-${convenio.id}`}
+                            />
+                            <label htmlFor={`convenio-${convenio.id}`} className="text-sm text-slate-700 cursor-pointer flex-1">
+                              {convenio.name}
+                            </label>
+                            {isChecked && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingConvenioId(convenio.id);
+                                  setEditingSchedule(formData.convenioSchedules[convenio.id] || { type: 'clinic' });
+                                  setConvenioScheduleIsNew(false);
+                                  setConvenioScheduleModalOpen(true);
+                                }}
+                                className="text-slate-400 hover:text-[#4a9f91] transition-colors"
+                                data-testid={`button-edit-schedule-${convenio.id}`}
+                              >
+                                <Edit2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          {isChecked && schedule && (
+                            <div className="ml-9 mt-1 text-xs text-slate-500">
+                              {schedule.type === 'clinic' ? (
+                                <span>Horário da clínica</span>
+                              ) : (
+                                <span>
+                                  {schedule.days?.map(d => dayLabelsMap[d] || d).join(', ')} · {schedule.startTime} - {schedule.endTime}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
+
+              <Dialog open={convenioScheduleModalOpen} onOpenChange={(open) => {
+                if (!open && convenioScheduleIsNew && editingConvenioId) {
+                  setFormData(prev => ({
+                    ...prev,
+                    acceptedConvenios: prev.acceptedConvenios.filter(id => id !== editingConvenioId)
+                  }));
+                }
+                setConvenioScheduleModalOpen(open);
+              }}>
+                <DialogContent className="sm:max-w-[440px] rounded-3xl [&>button]:hidden">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 text-[#4a9f91]">
+                      <Clock className="h-5 w-5" />
+                      Horários - {conveniosList.find(c => c.id === editingConvenioId)?.name || ''}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="py-4 space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setEditingSchedule({ type: 'clinic' })}
+                        className={cn(
+                          "p-4 rounded-2xl border-2 text-left transition-all",
+                          editingSchedule.type === 'clinic'
+                            ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                            : "border-slate-200 hover:border-slate-300"
+                        )}
+                        data-testid="button-schedule-clinic"
+                      >
+                        <div className="font-medium text-sm text-slate-900 mb-1">Horário da Clínica</div>
+                        <div className="text-xs text-slate-500">Atende nos mesmos horários configurados para a clínica</div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingSchedule(prev => ({
+                          type: 'custom',
+                          days: prev.days || formData.workDays,
+                          startTime: prev.startTime || formData.workHoursStart,
+                          endTime: prev.endTime || formData.workHoursEnd,
+                        }))}
+                        className={cn(
+                          "p-4 rounded-2xl border-2 text-left transition-all",
+                          editingSchedule.type === 'custom'
+                            ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                            : "border-slate-200 hover:border-slate-300"
+                        )}
+                        data-testid="button-schedule-custom"
+                      >
+                        <div className="font-medium text-sm text-slate-900 mb-1">Horário Personalizado</div>
+                        <div className="text-xs text-slate-500">Configurar dias e horários específicos</div>
+                      </button>
+                    </div>
+
+                    {editingSchedule.type === 'custom' && (
+                      <div className="space-y-4 pt-2">
+                        <div>
+                          <Label className="text-slate-700 text-sm font-medium mb-2 block">Dias de atendimento</Label>
+                          <div className="flex flex-wrap gap-2">
+                            {WORK_DAYS.map(day => (
+                              <button
+                                key={day.value}
+                                type="button"
+                                onClick={() => {
+                                  setEditingSchedule(prev => {
+                                    const days = prev.days || [];
+                                    return {
+                                      ...prev,
+                                      days: days.includes(day.value)
+                                        ? days.filter(d => d !== day.value)
+                                        : [...days, day.value]
+                                    };
+                                  });
+                                }}
+                                className={cn(
+                                  "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+                                  (editingSchedule.days || []).includes(day.value)
+                                    ? "bg-[#4a9f91] text-white shadow-md"
+                                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                                )}
+                                data-testid={`toggle-schedule-day-${day.value}`}
+                              >
+                                {day.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label className="text-slate-700 text-sm font-medium mb-1.5 block">Horário início</Label>
+                            <Input
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="08:00"
+                              value={editingSchedule.startTime || ''}
+                              onChange={(e) => {
+                                const formatted = formatTimeInput(e.target.value);
+                                setEditingSchedule(prev => ({ ...prev, startTime: formatted }));
+                              }}
+                              onBlur={() => {
+                                const val = editingSchedule.startTime || '';
+                                const digits = val.replace(/\D/g, '');
+                                if (digits.length < 4) {
+                                  const padded = digits.padEnd(4, '0');
+                                  let h = parseInt(padded.slice(0, 2), 10);
+                                  let m = parseInt(padded.slice(2, 4), 10);
+                                  if (h > 23) h = 23;
+                                  if (m > 59) m = 59;
+                                  setEditingSchedule(prev => ({ ...prev, startTime: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` }));
+                                }
+                              }}
+                              className="h-11 rounded-full border-slate-200"
+                              data-testid="input-schedule-start"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-slate-700 text-sm font-medium mb-1.5 block">Horário término</Label>
+                            <Input
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="18:00"
+                              value={editingSchedule.endTime || ''}
+                              onChange={(e) => {
+                                const formatted = formatTimeInput(e.target.value);
+                                setEditingSchedule(prev => ({ ...prev, endTime: formatted }));
+                              }}
+                              onBlur={() => {
+                                const val = editingSchedule.endTime || '';
+                                const digits = val.replace(/\D/g, '');
+                                if (digits.length < 4) {
+                                  const padded = digits.padEnd(4, '0');
+                                  let h = parseInt(padded.slice(0, 2), 10);
+                                  let m = parseInt(padded.slice(2, 4), 10);
+                                  if (h > 23) h = 23;
+                                  if (m > 59) m = 59;
+                                  setEditingSchedule(prev => ({ ...prev, endTime: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` }));
+                                }
+                              }}
+                              className="h-11 rounded-full border-slate-200"
+                              data-testid="input-schedule-end"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <DialogFooter className="flex gap-3 sm:flex-row">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="rounded-full flex-1"
+                      onClick={() => {
+                        if (convenioScheduleIsNew && editingConvenioId) {
+                          setFormData(prev => ({
+                            ...prev,
+                            acceptedConvenios: prev.acceptedConvenios.filter(id => id !== editingConvenioId)
+                          }));
+                        }
+                        setConvenioScheduleModalOpen(false);
+                      }}
+                      data-testid="button-cancel-schedule"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full flex-1"
+                      onClick={() => {
+                        if (editingConvenioId) {
+                          setFormData(prev => ({
+                            ...prev,
+                            convenioSchedules: {
+                              ...prev.convenioSchedules,
+                              [editingConvenioId]: editingSchedule
+                            }
+                          }));
+                        }
+                        setConvenioScheduleModalOpen(false);
+                      }}
+                      data-testid="button-save-schedule-convenio"
+                    >
+                      Salvar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
 
@@ -1390,6 +1638,7 @@ function TeamMemberDialog({
                   attendsInPerson: isMedico ? formData.attendsInPerson : true,
                   attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
                   acceptedConvenios: isMedico ? formData.acceptedConvenios : [],
+                  convenioSchedules: isMedico ? JSON.stringify(formData.convenioSchedules) : null,
                   workDays: formData.workDays,
                   workHoursStart: formData.workHoursStart,
                   workHoursEnd: formData.workHoursEnd,
