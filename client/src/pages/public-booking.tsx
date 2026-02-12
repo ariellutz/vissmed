@@ -187,6 +187,15 @@ export default function PublicBookingPage() {
   const [waitlistNameQuery, setWaitlistNameQuery] = useState("");
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [realPhone, setRealPhone] = useState("");
+  const [paymentCancelled, setPaymentCancelled] = useState(false);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('cancelled') === 'true') {
+      setPaymentCancelled(true);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   const { data: clinic, isLoading: clinicLoading, error: clinicError } = useQuery<ClinicInfo>({
     queryKey: ["public-clinic-slug", clinicSlug],
@@ -347,6 +356,8 @@ export default function PublicBookingPage() {
     },
   });
 
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
   const waitlistMutation = useMutation({
     mutationFn: async (data: Record<string, unknown>) => {
       const res = await fetch("/api/public/waitlist", {
@@ -391,7 +402,7 @@ export default function PublicBookingPage() {
 
     const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
 
-    createAppointment.mutate({
+    const data = {
       clinicId,
       patientName: patientName.trim(),
       patientPhone: submitPhone || null,
@@ -407,7 +418,34 @@ export default function PublicBookingPage() {
       convenioId: convenioId || undefined,
       convenioNumber: convenioNumber || undefined,
       notes: notes.trim() || null,
-    });
+    };
+
+    if (attendanceType === 'telemedicina') {
+      setCheckoutLoading(true);
+      fetch("/api/public/checkout-telemedicine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...data,
+          consultationPrice: selectedDoctor?.consultationPrice || null,
+        }),
+      })
+        .then(res => {
+          if (!res.ok) return res.json().then(err => { throw new Error(err.error || "Erro ao processar pagamento"); });
+          return res.json();
+        })
+        .then(result => {
+          if (result.url) {
+            window.location.href = result.url;
+          }
+        })
+        .catch(err => {
+          setCheckoutLoading(false);
+          setFormErrors({ submit: err.message });
+        });
+    } else {
+      createAppointment.mutate(data);
+    }
   }
 
   function resetForm() {
@@ -605,6 +643,12 @@ export default function PublicBookingPage() {
 
       <div className="flex-1 flex justify-center px-4 pb-8">
         <div className="w-full max-w-lg">
+          {paymentCancelled && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800 flex items-center justify-between mb-4">
+              <span>Pagamento cancelado. Você pode tentar novamente.</span>
+              <button onClick={() => setPaymentCancelled(false)} className="text-amber-600 hover:text-amber-800 font-bold ml-2">&times;</button>
+            </div>
+          )}
           <AnimatePresence mode="wait">
             {step === 1 && (
               <motion.div
@@ -1281,10 +1325,18 @@ export default function PublicBookingPage() {
                   </div>
                 </div>
 
-                {createAppointment.error && (
+                {(createAppointment.error || formErrors.submit) && (
                   <p className="text-sm text-red-500 text-center" data-testid="error-submit">
-                    {(createAppointment.error as Error).message}
+                    {formErrors.submit || (createAppointment.error as Error).message}
                   </p>
+                )}
+
+                {attendanceType === 'telemedicina' && selectedDoctor?.consultationPrice && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm text-blue-800">
+                    Valor da consulta: R$ {parseFloat(selectedDoctor.consultationPrice).toFixed(2).replace('.', ',')}
+                    <br />
+                    <span className="text-xs text-blue-600">O pagamento será processado via Stripe antes da confirmação do agendamento.</span>
+                  </div>
                 )}
 
                 <div className="flex gap-3">
@@ -1299,16 +1351,16 @@ export default function PublicBookingPage() {
                   </Button>
                   <Button
                     onClick={validateAndSubmit}
-                    disabled={createAppointment.isPending}
+                    disabled={createAppointment.isPending || checkoutLoading}
                     className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
                     data-testid="button-submit"
                   >
-                    {createAppointment.isPending ? (
+                    {(createAppointment.isPending || checkoutLoading) ? (
                       <Loader2 className="h-4 w-4 animate-spin mr-1" />
                     ) : (
                       <Check className="h-4 w-4 mr-1" />
                     )}
-                    Confirmar Agendamento
+                    {attendanceType === 'telemedicina' ? 'Pagar e Agendar' : 'Confirmar Agendamento'}
                   </Button>
                 </div>
               </motion.div>

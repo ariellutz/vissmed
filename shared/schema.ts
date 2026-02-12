@@ -677,3 +677,20 @@ export const insertSignedDocumentSchema = createInsertSchema(signedDocuments).om
 
 export type InsertSignedDocument = z.infer<typeof insertSignedDocumentSchema>;
 export type SignedDocument = typeof signedDocuments.$inferSelect;
+
+export const pendingTelemedicineAppointments = pgTable("pending_telemedicine_appointments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull(),
+  stripeSessionId: text("stripe_session_id"),
+  appointmentData: text("appointment_data").notNull(),
+  status: text("status").notNull().default('pending'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertPendingTelemedicineSchema = createInsertSchema(pendingTelemedicineAppointments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPendingTelemedicine = z.infer<typeof insertPendingTelemedicineSchema>;
+export type PendingTelemedicineAppointment = typeof pendingTelemedicineAppointments.$inferSelect;

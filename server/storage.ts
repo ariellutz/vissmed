@@ -69,7 +69,10 @@ import {
   type SignedDocument,
   type InsertSignedDocument,
   doctorSignatures,
-  signedDocuments
+  signedDocuments,
+  type PendingTelemedicineAppointment,
+  type InsertPendingTelemedicine,
+  pendingTelemedicineAppointments
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -349,6 +352,13 @@ export interface IStorage {
   createSignedDocument(data: InsertSignedDocument): Promise<SignedDocument>;
   getSignedDocumentByVerificationCode(code: string): Promise<SignedDocument | undefined>;
   getSignedDocumentsByMedicalDocument(medicalDocumentId: string): Promise<SignedDocument[]>;
+
+  // Pending Telemedicine
+  createPendingTelemedicine(data: InsertPendingTelemedicine): Promise<PendingTelemedicineAppointment>;
+  getPendingTelemedicine(id: string): Promise<PendingTelemedicineAppointment | undefined>;
+  getPendingTelemedicineBySessionId(sessionId: string): Promise<PendingTelemedicineAppointment | undefined>;
+  updatePendingTelemedicineStatus(id: string, status: string): Promise<void>;
+  updatePendingTelemedicineSessionId(id: string, sessionId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2511,6 +2521,29 @@ export class DatabaseStorage implements IStorage {
 
   async getSignedDocumentsByMedicalDocument(medicalDocumentId: string): Promise<SignedDocument[]> {
     return db.select().from(signedDocuments).where(eq(signedDocuments.medicalDocumentId, medicalDocumentId));
+  }
+
+  async createPendingTelemedicine(data: InsertPendingTelemedicine): Promise<PendingTelemedicineAppointment> {
+    const [result] = await db.insert(pendingTelemedicineAppointments).values(data).returning();
+    return result;
+  }
+
+  async getPendingTelemedicine(id: string): Promise<PendingTelemedicineAppointment | undefined> {
+    const [result] = await db.select().from(pendingTelemedicineAppointments).where(eq(pendingTelemedicineAppointments.id, id));
+    return result;
+  }
+
+  async getPendingTelemedicineBySessionId(sessionId: string): Promise<PendingTelemedicineAppointment | undefined> {
+    const [result] = await db.select().from(pendingTelemedicineAppointments).where(eq(pendingTelemedicineAppointments.stripeSessionId, sessionId));
+    return result;
+  }
+
+  async updatePendingTelemedicineStatus(id: string, status: string): Promise<void> {
+    await db.update(pendingTelemedicineAppointments).set({ status }).where(eq(pendingTelemedicineAppointments.id, id));
+  }
+
+  async updatePendingTelemedicineSessionId(id: string, sessionId: string): Promise<void> {
+    await db.update(pendingTelemedicineAppointments).set({ stripeSessionId: sessionId }).where(eq(pendingTelemedicineAppointments.id, id));
   }
 }
 

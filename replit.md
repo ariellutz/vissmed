@@ -104,6 +104,16 @@ Preferred communication style: Simple, everyday language.
 - **TanStack React Query**: Server state management and caching
 - **Native fetch**: HTTP client for API requests
 
+### Stripe Integration (Telemedicine Payments)
+- **Stripe Checkout**: Used for telemedicine appointment payments via PIX or card
+- **Files**: `server/stripeClient.ts` (credentials), `server/webhookHandlers.ts` (webhook processing)
+- **Tables**: `pending_telemedicine_appointments` stores appointment data during checkout
+- **Flow**: Patient selects telemedicina → POST `/api/public/checkout-telemedicine` → Stripe Checkout → webhook `checkout.session.completed`/`async_payment_succeeded` creates appointment when `payment_status === 'paid'`
+- **Webhook**: Registered BEFORE `express.json()` in `server/index.ts`; uses `express.raw()` for Buffer body
+- **Success Page**: `/pagamento-confirmado?session_id=X&pending_id=Y` polls pending status
+- **Cancel URL**: Returns to `/agendar/:slug?cancelled=true`
+- **Security**: Pending endpoint only returns doctor/date/time (no PII), validates session_id
+
 ### AI Integration
 - **Gemini AI**: Via Replit AI Integrations (gemini-2.5-flash model)
 - **Environment Variables**: AI_INTEGRATIONS_GEMINI_API_KEY, AI_INTEGRATIONS_GEMINI_BASE_URL

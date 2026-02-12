@@ -60,6 +60,7 @@ import DashboardStatsPage from "@/pages/dashboard";
 import MasterDashboard from "@/pages/master-dashboard";
 import VideochamadaPage from "@/pages/videochamada";
 import PublicBookingPage from "@/pages/public-booking";
+import PaymentConfirmedPage from "@/pages/payment-confirmed";
 import VerificarAssinatura from "@/pages/verificar-assinatura";
 
 function Router() {
@@ -109,6 +110,10 @@ function Router() {
 
       <Route path="/agendar/:clinicSlug">
         <PublicBookingPage />
+      </Route>
+
+      <Route path="/pagamento-confirmado">
+        <PaymentConfirmedPage />
       </Route>
 
       <Route path="/videochamada/:roomId">
