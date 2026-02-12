@@ -3154,29 +3154,12 @@ function AttendanceTab({
       doc.text(`Local e Data: ___________________, ${currentDate}`, margin, y);
       y += 30;
       
-      doc.setDrawColor(0);
-      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
-      y += 5;
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
-      y += 7;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(appointment.doctor || '-', pageWidth / 2, y, { align: "center" });
-      y += 5;
-      
       const doctor = teamMembers.find(m => m.name === appointment.doctor);
-      if (doctor?.crm) {
-        doc.setFontSize(9);
-        doc.setFont("helvetica", "normal");
-        doc.text(`CRM: ${doctor.crm}`, pageWidth / 2, y, { align: "center" });
-      }
-      y += 20;
-      
-      doc.setFontSize(8);
-      doc.setFont("helvetica", "italic");
-      doc.text("Esta solicitação é válida apenas com assinatura e carimbo do profissional.", pageWidth / 2, y, { align: "center" });
+      const signatureData = doctor ? await fetchDoctorSignature(doctor.id) : null;
+      const verificationCode = generateVerificationCode();
+
+      y += 30;
+      y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
       
       const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
@@ -3204,6 +3187,19 @@ function AttendanceTab({
         queryClient.invalidateQueries({ queryKey: ["/api/medical-documents", client.id] });
       } catch (saveError) {
         console.error('Erro ao salvar solicitação de exames nos documentos:', saveError);
+      }
+
+      if (doctor) {
+        await registerSignedDocument({
+          teamMemberId: doctor.id,
+          doctorName: appointment.doctor || '-',
+          crm: doctor.crm || undefined,
+          crmUf: doctor.crmUf || undefined,
+          patientName: patientName,
+          documentType: 'solicitacao_exames',
+          pdfBase64,
+          verificationCode,
+        });
       }
       
       toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada e salva nos documentos!" });
