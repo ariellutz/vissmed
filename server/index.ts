@@ -155,6 +155,11 @@ io.on("connection", (socket) => {
   socket.on("ice-candidate", (roomId: string, candidate: any, fromUserId: string) => {
     socket.to(roomId).emit("ice-candidate", candidate, fromUserId);
   });
+
+  socket.on("document-generated", (roomId: string, documentInfo: { type: string; name: string; id: string }) => {
+    log(`Document generated in room ${roomId}: ${documentInfo.type} - ${documentInfo.name}`, "webrtc");
+    socket.to(roomId).emit("document-generated", documentInfo);
+  });
   
   socket.on("disconnect", () => {
     log(`Socket disconnected: ${socket.id}`, "socket.io");

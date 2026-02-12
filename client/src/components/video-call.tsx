@@ -554,6 +554,13 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       const fileName = `atestado_${tipoLabel}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
       
+      if (socketRef.current) {
+        socketRef.current.emit("document-generated", roomId, {
+          type: isComparecimento ? 'Atestado de Comparecimento' : 'Atestado Médico',
+          name: fileName,
+        });
+      }
+      
       toast({ title: "Sucesso", description: `Atestado de ${isComparecimento ? 'comparecimento' : 'afastamento'} gerado!` });
     } catch (error) {
       console.error('Erro ao gerar atestado PDF:', error);
@@ -642,6 +649,13 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       
       const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
+      
+      if (socketRef.current) {
+        socketRef.current.emit("document-generated", roomId, {
+          type: 'Solicitação de Exames',
+          name: fileName,
+        });
+      }
       
       toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada com sucesso!" });
     } catch (error) {
@@ -1138,6 +1152,105 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 placeholder="Liste as prescrições médicas..."
                 className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
               />
+              {formData.prescriptions?.trim() && (
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    if (!clientData) {
+                      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
+                      return;
+                    }
+                    setIsGeneratingPDF(true);
+                    try {
+                      const doc = new jsPDF();
+                      const pageWidth = doc.internal.pageSize.getWidth();
+                      const margin = 20;
+                      let y = 25;
+                      
+                      if (clinicSettings) {
+                        doc.setFontSize(12);
+                        doc.setFont("helvetica", "bold");
+                        doc.text(clinicSettings.name || '', pageWidth / 2, y, { align: "center" });
+                        y += 5;
+                        doc.setFontSize(8);
+                        doc.setFont("helvetica", "normal");
+                        const addr = [clinicSettings.address, clinicSettings.addressNumber ? `Nº ${clinicSettings.addressNumber}` : null, clinicSettings.city, clinicSettings.state].filter(Boolean).join(', ');
+                        if (addr) { doc.text(addr, pageWidth / 2, y, { align: "center" }); y += 4; }
+                        if (clinicSettings.phone) { doc.text(`Tel: ${clinicSettings.phone}`, pageWidth / 2, y, { align: "center" }); y += 4; }
+                        y += 6;
+                      }
+                      
+                      doc.setFontSize(13);
+                      doc.setFont("helvetica", "bold");
+                      doc.text("RECEITA SIMPLES", pageWidth / 2, y, { align: "center" });
+                      y += 12;
+                      doc.setDrawColor(0);
+                      doc.line(margin, y, pageWidth - margin, y);
+                      y += 10;
+                      
+                      doc.setFontSize(10);
+                      doc.setFont("helvetica", "normal");
+                      doc.text(`Paciente: ${clientData.fullName || patientName}`, margin, y);
+                      y += 7;
+                      doc.text(`CPF: ${clientData.cpf || '-'}`, margin, y);
+                      y += 12;
+                      doc.setDrawColor(200);
+                      doc.line(margin, y, pageWidth - margin, y);
+                      y += 10;
+                      
+                      doc.setFont("helvetica", "bold");
+                      doc.text("PRESCRIÇÃO:", margin, y);
+                      y += 10;
+                      doc.setFont("helvetica", "normal");
+                      
+                      const lines = formData.prescriptions.split('\n');
+                      let num = 1;
+                      lines.forEach((line) => {
+                        if (line.trim()) {
+                          const clean = line.trim().replace(/^\d+[\.\)]\s*/, '');
+                          const split = doc.splitTextToSize(`${num}. ${clean}`, pageWidth - margin * 2);
+                          doc.text(split, margin, y);
+                          y += split.length * 6 + 4;
+                          num++;
+                          if (y > 240) { doc.addPage(); y = 30; }
+                        }
+                      });
+                      
+                      y += 15;
+                      const currentDate = format(new Date(), "dd/MM/yyyy");
+                      doc.text(`Data: ${currentDate}`, margin, y);
+                      y += 30;
+                      doc.setDrawColor(0);
+                      doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+                      y += 5;
+                      doc.setFontSize(9);
+                      doc.text("Assinatura e Carimbo do Médico(a)", pageWidth / 2, y, { align: "center" });
+                      
+                      const fileName = `receita_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+                      doc.save(fileName);
+                      
+                      if (socketRef.current) {
+                        socketRef.current.emit("document-generated", roomId, {
+                          type: 'Receita Simples',
+                          name: fileName,
+                        });
+                      }
+                      
+                      toast({ title: "Sucesso", description: "Receita simples PDF gerada!" });
+                    } catch (error) {
+                      console.error('Error generating prescription PDF:', error);
+                      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a receita PDF." });
+                    } finally {
+                      setIsGeneratingPDF(false);
+                    }
+                  }}
+                  disabled={isGeneratingPDF}
+                  className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-2"
+                >
+                  {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
+                  Gerar Receita PDF
+                </Button>
+              )}
             </div>
             <div>
               <Label className="text-slate-300 text-sm mb-3 block">Solicitação de Exames</Label>
@@ -1147,6 +1260,17 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 placeholder="Liste os exames solicitados..."
                 className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
               />
+              {formData.examRequests?.trim() && (
+                <Button
+                  size="sm"
+                  onClick={generateExamRequestPDF}
+                  disabled={isGeneratingPDF}
+                  className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-2"
+                >
+                  {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
+                  Gerar Solicitação de Exames PDF
+                </Button>
+              )}
             </div>
           </div>
         );
@@ -1215,6 +1339,15 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 </p>
               </div>
             )}
+            <Button
+              size="sm"
+              onClick={generateAtestadoPDF}
+              disabled={isGeneratingPDF || (!formData.certificateDays && atestadoTipo === 'afastamento')}
+              className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-4"
+            >
+              {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
+              Gerar {atestadoTipo === 'comparecimento' ? 'Atestado de Comparecimento' : 'Atestado Médico'} PDF
+            </Button>
           </div>
         );
     }

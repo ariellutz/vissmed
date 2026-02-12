@@ -2661,6 +2661,57 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // Public endpoint for patient to get documents generated during video call
+  app.get("/api/videochamada/:roomId/documents", async (req, res) => {
+    try {
+      const { roomId } = req.params;
+      const appointment = await storage.getAppointmentByRoomId(roomId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      
+      const documents = await storage.getMedicalDocumentsByAppointmentId(appointment.id);
+      const documentList = documents.map(doc => ({
+        id: doc.id,
+        name: doc.name,
+        type: doc.type,
+        fileName: doc.fileName,
+        mimeType: doc.mimeType,
+        createdAt: doc.createdAt,
+        doctorName: doc.doctorName,
+      }));
+      res.json(documentList);
+    } catch (error) {
+      console.error("Error fetching video call documents:", error);
+      res.status(500).json({ error: "Erro ao buscar documentos" });
+    }
+  });
+
+  // Public endpoint for patient to download a specific document
+  app.get("/api/videochamada/:roomId/documents/:docId/download", async (req, res) => {
+    try {
+      const { roomId, docId } = req.params;
+      const appointment = await storage.getAppointmentByRoomId(roomId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      
+      const documents = await storage.getMedicalDocumentsByAppointmentId(appointment.id);
+      const doc = documents.find(d => d.id === docId);
+      if (!doc || !doc.fileData) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      
+      const buffer = Buffer.from(doc.fileData, 'base64');
+      res.setHeader('Content-Type', doc.mimeType || 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${doc.fileName}"`);
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error downloading document:", error);
+      res.status(500).json({ error: "Erro ao baixar documento" });
+    }
+  });
+
   // WhatsApp API Configuration Routes
 
   // GET /api/whatsapp/config - Get WhatsApp API config for current clinic

@@ -162,6 +162,7 @@ export interface IStorage {
 
   // Medical Documents methods
   getMedicalDocuments(clientId: string): Promise<MedicalDocument[]>;
+  getMedicalDocumentsByAppointmentId(appointmentId: string): Promise<MedicalDocument[]>;
   createMedicalDocument(doc: InsertMedicalDocument): Promise<MedicalDocument>;
   deleteMedicalDocument(id: string): Promise<boolean>;
 
@@ -1250,6 +1251,10 @@ export class DatabaseStorage implements IStorage {
       .from(medicalDocuments)
       .where(eq(medicalDocuments.clientId, clientId))
       .orderBy(desc(medicalDocuments.createdAt));
+  }
+
+  async getMedicalDocumentsByAppointmentId(appointmentId: string): Promise<MedicalDocument[]> {
+    return await db.select().from(medicalDocuments).where(eq(medicalDocuments.appointmentId, appointmentId)).orderBy(desc(medicalDocuments.createdAt));
   }
 
   async createMedicalDocument(doc: InsertMedicalDocument): Promise<MedicalDocument> {
