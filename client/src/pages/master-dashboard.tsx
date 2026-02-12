@@ -150,6 +150,7 @@ export default function MasterDashboard() {
   const [transactionsData, setTransactionsData] = useState<any[]>([]);
   const [transactionsLoading, setTransactionsLoading] = useState(false);
   const [transactionsClinicName, setTransactionsClinicName] = useState('');
+  const [clinicsSectionOpen, setClinicsSectionOpen] = useState(false);
 
   const planDefaults = {
     basic: { credits: 250, messageCredits: 100, price: "59.90" },
@@ -784,7 +785,7 @@ export default function MasterDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <header className="bg-[#4a9f91] text-white shadow-lg">
+      <header className="bg-[#4a9f91] text-white shadow-lg sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
@@ -879,8 +880,19 @@ export default function MasterDashboard() {
         </div>
 
         <div className="bg-white rounded-lg shadow" data-testid="table-clinics-container">
-          <div className="px-6 py-4 border-b flex items-center justify-between">
+          <button
+            className="w-full px-6 py-4 border-b flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors"
+            onClick={() => setClinicsSectionOpen(!clinicsSectionOpen)}
+          >
             <h2 className="text-lg font-semibold text-gray-900">Clínicas Cadastradas</h2>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-slate-500">{stats.total} clínica(s)</span>
+              <ChevronDown className={`h-5 w-5 text-slate-400 transition-transform ${clinicsSectionOpen ? 'rotate-180' : ''}`} />
+            </div>
+          </button>
+          {clinicsSectionOpen && (
+          <>
+          <div className="px-6 py-3 border-b flex items-center justify-end">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
@@ -962,6 +974,8 @@ export default function MasterDashboard() {
                 ))}
               </TableBody>
             </Table>
+          )}
+          </>
           )}
         </div>
 
