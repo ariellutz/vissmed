@@ -1666,12 +1666,18 @@ function NewAppointmentDialog({
                             if (durations[value]) duration = durations[value];
                           } catch (e) {}
                         }
+                        let finalPrice = basePrice;
+                        if (formData.paymentType === 'convenio' && formData.convenioName && basePrice > 0) {
+                          const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                          const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                          if (disc > 0) finalPrice = basePrice * (1 - disc / 100);
+                        }
                         setFormData({ 
                           ...formData, 
                           specialty: value,
                           doctor: doctor.name, 
                           duration,
-                          paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                          paymentAmount: finalPrice > 0 ? formatCurrencyInput((finalPrice * 100).toFixed(0)) : ''
                         });
                         setCandidateDoctors(doctors);
                       } else {
@@ -1751,11 +1757,17 @@ function NewAppointmentDialog({
                           type="button"
                           onClick={() => {
                             const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                            let finalPrice = basePrice;
+                            if (formData.paymentType === 'convenio' && formData.convenioName && basePrice > 0) {
+                              const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                              const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                              if (disc > 0) finalPrice = basePrice * (1 - disc / 100);
+                            }
                             setFormData({ 
                               ...formData, 
                               doctor: doctor.name, 
                               duration: durationForSpec,
-                              paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                              paymentAmount: finalPrice > 0 ? formatCurrencyInput((finalPrice * 100).toFixed(0)) : ''
                             });
                             setDoctorPickerOpen(false);
                           }}
@@ -2641,8 +2653,8 @@ function NewAppointmentDialog({
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
                     <Input
                       value={formData.paymentAmount || ''}
-                      onChange={(e) => setFormData({ ...formData, paymentAmount: formatCurrencyInput(e.target.value) })}
-                      className="pl-10"
+                      readOnly
+                      className="pl-10 bg-slate-50"
                       placeholder="0,00"
                       data-testid="input-payment-amount"
                     />
