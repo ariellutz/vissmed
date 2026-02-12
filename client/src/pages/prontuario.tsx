@@ -8067,60 +8067,64 @@ export default function ProntuarioPage() {
         )}
 
         <Dialog open={statusChangeModal.open} onOpenChange={(open) => setStatusChangeModal({ open, appointment: open ? statusChangeModal.appointment : null })}>
-          <DialogContent className="sm:max-w-[340px]">
-            <DialogHeader>
-              <DialogTitle className="text-sm">Alterar Status</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-1">
-              <p className="text-xs text-slate-500 mb-3">{statusChangeModal.appointment?.patientName} — {statusChangeModal.appointment?.time}</p>
-              {Object.entries(statusConfig).map(([key, cfg]) => {
-                const isCurrent = statusChangeModal.appointment?.status === key;
-                const colorMap: Record<string, string> = {
-                  'in-progress': 'bg-purple-50 border-purple-200 ring-purple-400',
-                  'checkin': 'bg-emerald-50 border-emerald-200 ring-emerald-400',
-                  'confirmed': 'bg-violet-50 border-violet-200 ring-violet-400',
-                  'scheduled': 'bg-sky-50 border-sky-200 ring-sky-400',
-                  'completed': 'bg-slate-50 border-slate-200 ring-slate-400',
-                  'no-show': 'bg-orange-50 border-orange-200 ring-orange-400',
-                  'cancelled': 'bg-red-50 border-red-200 ring-red-400',
-                };
-                return (
-                  <button
-                    key={key}
-                    disabled={isCurrent}
-                    onClick={() => {
-                      if (statusChangeModal.appointment) {
-                        updateAppointmentMutation.mutate({
-                          id: statusChangeModal.appointment.id,
-                          data: { status: key },
-                        });
-                        setStatusChangeModal({ open: false, appointment: null });
-                      }
-                    }}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all text-left border",
-                      isCurrent
-                        ? cn(colorMap[key], "ring-2 cursor-default font-semibold")
-                        : "border-transparent hover:bg-slate-50 cursor-pointer"
-                    )}
-                    data-testid={`btn-set-status-${key}`}
-                  >
-                    <span className={cn("flex items-center", cfg.color)}>{cfg.icon}</span>
-                    <span className={cn(isCurrent ? "font-semibold" : "font-medium", cfg.color)}>{cfg.label}</span>
-                    {isCurrent && (
-                      <span className={cn("ml-auto text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full", {
-                        'text-purple-600 bg-purple-100': key === 'in-progress',
-                        'text-emerald-600 bg-emerald-100': key === 'checkin',
-                        'text-violet-600 bg-violet-100': key === 'confirmed',
-                        'text-sky-600 bg-sky-100': key === 'scheduled',
-                        'text-slate-600 bg-slate-200': key === 'completed',
-                        'text-orange-600 bg-orange-100': key === 'no-show',
-                        'text-red-600 bg-red-100': key === 'cancelled',
-                      })}>Atual</span>
-                    )}
-                  </button>
-                );
-              })}
+          <DialogContent className="sm:max-w-[320px] p-0 gap-0" hideCloseButton>
+            <div className="px-5 pt-5 pb-4">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-1">Alterar Status</p>
+              <p className="text-base font-semibold text-slate-800">{statusChangeModal.appointment?.patientName}</p>
+              <p className="text-xs text-slate-400 mt-0.5">{statusChangeModal.appointment?.time} — {statusChangeModal.appointment?.specialty || statusChangeModal.appointment?.type}</p>
+            </div>
+            <div className="px-5 pb-5">
+              {(() => {
+                const entries = Object.entries(statusConfig);
+                return entries.map(([key, cfg], idx) => {
+                  const isCurrent = statusChangeModal.appointment?.status === key;
+                  const isLast = idx === entries.length - 1;
+                  return (
+                    <div key={key} className="flex">
+                      <div className="flex flex-col items-center mr-3">
+                        <div className={cn(
+                          "w-3 h-3 rounded-full shrink-0 mt-1 transition-all",
+                          isCurrent ? cfg.color.replace('text-', 'bg-') : "bg-slate-200"
+                        )} />
+                        {!isLast && (
+                          <div className={cn(
+                            "w-0.5 flex-1 my-0.5",
+                            isCurrent ? cfg.color.replace('text-', 'bg-').replace('600', '300').replace('500', '300') : "bg-slate-200"
+                          )} />
+                        )}
+                      </div>
+                      <button
+                        disabled={isCurrent}
+                        onClick={() => {
+                          if (statusChangeModal.appointment) {
+                            updateAppointmentMutation.mutate({
+                              id: statusChangeModal.appointment.id,
+                              data: { status: key },
+                            });
+                            setStatusChangeModal({ open: false, appointment: null });
+                          }
+                        }}
+                        className={cn(
+                          "flex-1 flex items-center gap-2 py-2 text-sm transition-all text-left",
+                          isCurrent
+                            ? "cursor-default"
+                            : "cursor-pointer hover:opacity-70"
+                        )}
+                        data-testid={`btn-set-status-${key}`}
+                      >
+                        <span className={cn("flex items-center", isCurrent ? cfg.color : "text-slate-300")}>{cfg.icon}</span>
+                        <span className={cn(
+                          "text-sm",
+                          isCurrent ? cn("font-semibold", cfg.color) : "text-slate-400"
+                        )}>{cfg.label}</span>
+                        {isCurrent && (
+                          <span className={cn("ml-auto text-[10px] font-semibold", cfg.color)}>●</span>
+                        )}
+                      </button>
+                    </div>
+                  );
+                });
+              })()}
             </div>
           </DialogContent>
         </Dialog>
