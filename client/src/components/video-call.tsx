@@ -6,7 +6,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import jsPDF from "jspdf";
 import { 
   Mic, 
   MicOff, 
@@ -80,6 +79,8 @@ interface VideoCallProps {
   patientName: string;
   appointmentId?: string;
   onGeneratePrescription?: (tipo: 'simples' | 'controle_especial') => void;
+  onGenerateExamRequest?: () => void;
+  onGenerateAtestado?: (tipo: 'afastamento' | 'comparecimento', consultaHoraInicio?: string, certificateReason?: string) => void;
   onOpenRecordingModal?: () => void;
   moduleAiTranscription?: boolean;
   recordingCreditsCount?: number;
@@ -142,7 +143,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onGeneratePrescription, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onGeneratePrescription, onGenerateExamRequest, onGenerateAtestado, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -301,26 +302,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     queryFn: async () => {
       const res = await fetch('/api/recording-credits');
       if (!res.ok) return { credits: 0 };
-      return res.json();
-    },
-  });
-
-  const { data: clientData } = useQuery({
-    queryKey: ['client', clientId],
-    queryFn: async () => {
-      if (!clientId) return null;
-      const res = await fetch(`/api/clients/${clientId}`);
-      if (!res.ok) return null;
-      return res.json();
-    },
-    enabled: !!clientId,
-  });
-
-  const { data: clinicSettings } = useQuery({
-    queryKey: ['clinic-settings'],
-    queryFn: async () => {
-      const res = await fetch('/api/clinic-settings');
-      if (!res.ok) return null;
       return res.json();
     },
   });
@@ -554,384 +535,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     setRecordingDuration(0);
     setTranscriptionText('');
     setAiResults(null);
-  };
-
-  const persistDocumentAndNotify = async (doc: jsPDF, fileName: string, docType: string, docName: string): Promise<string | undefined> => {
-    const pdfBase64 = doc.output('datauristring').split(',')[1];
-    
-    doc.save(fileName);
-    
-    let savedDocId: string | undefined;
-    if (clientId && appointmentId) {
-      try {
-        const response = await fetch('/api/medical-documents', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            clientId,
-            appointmentId,
-            name: docName,
-            type: docType,
-            fileName,
-            fileSize: Math.round(pdfBase64.length * 0.75),
-            mimeType: 'application/pdf',
-            fileData: pdfBase64,
-          }),
-        });
-        if (response.ok) {
-          const savedDoc = await response.json();
-          savedDocId = savedDoc.id;
-        }
-      } catch (error) {
-        console.error('Error persisting document:', error);
-      }
-    }
-    
-    if (socketRef.current) {
-      socketRef.current.emit("document-generated", roomId, {
-        type: docName,
-        name: fileName,
-        id: savedDocId,
-      });
-    }
-    
-    return savedDocId;
-  };
-
-  const generateVerificationCode = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let code = '';
-    for (let i = 0; i < 8; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return code;
-  };
-
-  const generateSha256Hash = async (data: string): Promise<string> => {
-    const encoder = new TextEncoder();
-    const dataBuffer = encoder.encode(data);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  };
-
-  const fetchDoctorSignature = async (teamMemberId: string): Promise<string | null> => {
-    try {
-      const response = await fetch(`/api/doctor-signatures/${teamMemberId}/active`);
-      if (response.ok) {
-        const sig = await response.json();
-        return sig.signatureData || null;
-      }
-    } catch (error) {
-      console.error('Error fetching doctor signature:', error);
-    }
-    return null;
-  };
-
-  const addSignatureAndSeal = async (
-    doc: jsPDF,
-    y: number,
-    doctorDisplayName: string,
-    crm?: string,
-    crmUf?: string,
-    signatureData?: string | null,
-    verificationCode?: string
-  ): Promise<number> => {
-    const pageWidth = doc.internal.pageSize.getWidth();
-
-    if (signatureData) {
-      try {
-        const sigWidth = 60;
-        const sigHeight = 30;
-        doc.addImage(signatureData, 'PNG', pageWidth / 2 - sigWidth / 2, y - sigHeight, sigWidth, sigHeight);
-      } catch (e) {
-        console.error('Error adding signature image:', e);
-      }
-    }
-
-    doc.setDrawColor(0);
-    doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
-    y += 5;
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    doc.text("Assinatura Eletrônica", pageWidth / 2, y, { align: "center" });
-    y += 6;
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.text(doctorDisplayName || '-', pageWidth / 2, y, { align: "center" });
-    y += 5;
-
-    if (crm) {
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      const ufText = crmUf ? `/${crmUf}` : '';
-      doc.text(`CRM: ${crm}${ufText}`, pageWidth / 2, y, { align: "center" });
-      y += 5;
-    }
-
-    if (verificationCode) {
-      y += 10;
-      doc.setDrawColor(100);
-      doc.setLineWidth(0.3);
-      const sealWidth = 170;
-      const sealX = pageWidth / 2 - sealWidth / 2;
-      doc.roundedRect(sealX, y, sealWidth, 22, 2, 2);
-
-      y += 6;
-      doc.setFontSize(7);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(80);
-      doc.text("DOCUMENTO ASSINADO ELETRONICAMENTE", pageWidth / 2, y, { align: "center" });
-      y += 4;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(6.5);
-      doc.text(`Código de Verificação: ${verificationCode}`, pageWidth / 2, y, { align: "center" });
-      y += 3.5;
-      doc.text(`Assinado em: ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
-      y += 3.5;
-      doc.text(`Verifique a autenticidade em: ${window.location.origin}/verificar-assinatura`, pageWidth / 2, y, { align: "center" });
-      doc.setTextColor(0);
-    }
-
-    return y + 10;
-  };
-
-  const registerSignedDocument = async (params: {
-    medicalDocumentId?: string;
-    teamMemberId: string;
-    doctorName: string;
-    crm?: string;
-    crmUf?: string;
-    patientName?: string;
-    documentType: string;
-    pdfBase64: string;
-    verificationCode: string;
-  }) => {
-    try {
-      const hash = await generateSha256Hash(params.pdfBase64);
-      await fetch("/api/signed-documents", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          medicalDocumentId: params.medicalDocumentId || null,
-          teamMemberId: params.teamMemberId,
-          doctorName: params.doctorName,
-          crm: params.crm || null,
-          crmUf: params.crmUf || null,
-          patientName: params.patientName || null,
-          documentType: params.documentType,
-          hashSha256: hash,
-          verificationCode: params.verificationCode,
-          signatureProvider: 'internal',
-          signatureLevel: 'simple',
-        }),
-      });
-    } catch (error) {
-      console.error('Error registering signed document:', error);
-    }
-  };
-
-  const generateAtestadoPDF = async () => {
-    if (!clientData) {
-      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
-      return;
-    }
-    
-    setIsGeneratingPDF(true);
-    try {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const margin = 20;
-      let y = 40;
-      
-      const isComparecimento = atestadoTipo === 'comparecimento';
-      const titulo = isComparecimento ? "ATESTADO DE COMPARECIMENTO" : "ATESTADO MÉDICO";
-      
-      doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');
-      doc.text(titulo, pageWidth / 2, y, { align: 'center' });
-      y += 20;
-      
-      doc.setDrawColor(0);
-      doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
-      
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      
-      doc.text(`Paciente: ${clientData.fullName || patientName}`, margin, y);
-      y += 7;
-      doc.text(`CPF: ${clientData.cpf || '-'}`, margin, y);
-      y += 15;
-      
-      doc.setDrawColor(200);
-      doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
-      
-      const days = parseInt(formData.certificateDays) || 1;
-      const currentDate = format(new Date(), "dd/MM/yyyy");
-      
-      let mainText: string;
-      if (isComparecimento) {
-        const horaFim = format(new Date(), 'HH:mm');
-        const horaTexto = `das ${consultaHoraInicio} às ${horaFim}`;
-        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate} ${horaTexto}, para consulta médica.`;
-      } else {
-        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${(clientData.fullName || patientName).toUpperCase()} necessita de afastamento de suas atividades por ${days} dia${days > 1 ? 's' : ''}, a partir de ${currentDate}, por motivos de saúde.`;
-      }
-      
-      const splitText = doc.splitTextToSize(mainText, pageWidth - margin * 2);
-      doc.text(splitText, margin, y);
-      y += splitText.length * 7 + 10;
-      
-      if (!isComparecimento && formData.certificateReason?.trim()) {
-        doc.text(`CID: ${formData.certificateReason}`, margin, y);
-        y += 10;
-      }
-      
-      y += 20;
-      
-      doc.text(`Data: ${format(new Date(), "dd/MM/yyyy")}`, margin, y);
-      y += 30;
-      
-      const signatureData = doctorTeamMemberId ? await fetchDoctorSignature(doctorTeamMemberId) : null;
-      const verificationCode = generateVerificationCode();
-
-      y += 30;
-      y = await addSignatureAndSeal(doc, y, doctorName || patientName, doctorCrm, doctorCrmUf, signatureData, verificationCode);
-      
-      const pdfBase64ForSign = doc.output('datauristring').split(',')[1];
-      
-      const tipoLabel = isComparecimento ? 'comparecimento' : 'afastamento';
-      const fileName = `atestado_${tipoLabel}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
-      const docName = isComparecimento ? 'Atestado de Comparecimento' : 'Atestado Médico';
-      const savedDocId = await persistDocumentAndNotify(doc, fileName, 'certificate', docName);
-      
-      if (doctorTeamMemberId) {
-        await registerSignedDocument({
-          medicalDocumentId: savedDocId,
-          teamMemberId: doctorTeamMemberId,
-          doctorName: doctorName || patientName,
-          crm: doctorCrm,
-          crmUf: doctorCrmUf,
-          patientName: clientData.fullName || patientName,
-          documentType: 'certificate',
-          pdfBase64: pdfBase64ForSign,
-          verificationCode,
-        });
-      }
-      
-      toast({ title: "Sucesso", description: `Atestado de ${isComparecimento ? 'comparecimento' : 'afastamento'} gerado!` });
-    } catch (error) {
-      console.error('Erro ao gerar atestado PDF:', error);
-      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
-    } finally {
-      setIsGeneratingPDF(false);
-    }
-  };
-
-  const generateExamRequestPDF = async () => {
-    if (!clientData) {
-      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
-      return;
-    }
-    if (!formData.examRequests?.trim()) {
-      toast({ variant: "destructive", title: "Erro", description: "Nenhum exame solicitado para gerar." });
-      return;
-    }
-    
-    setIsGeneratingPDF(true);
-    try {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const margin = 20;
-      let y = 40;
-      
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
-      y += 20;
-      
-      doc.setDrawColor(0);
-      doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
-      
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      
-      doc.text(`Paciente: ${clientData.fullName || patientName}`, margin, y);
-      y += 7;
-      doc.text(`CPF: ${clientData.cpf || '-'}`, margin, y);
-      y += 15;
-      
-      doc.setDrawColor(200);
-      doc.line(margin, y, pageWidth - margin, y);
-      y += 15;
-      
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text("Solicito a realização dos seguintes exames:", margin, y);
-      y += 10;
-      
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      
-      const examLines = formData.examRequests.split('\n');
-      let examNumber = 1;
-      examLines.forEach((line) => {
-        if (line.trim()) {
-          const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
-          const splitLine = doc.splitTextToSize(`${examNumber}. ${cleanLine}`, pageWidth - margin * 2);
-          doc.text(splitLine, margin, y);
-          y += splitLine.length * 7 + 5;
-          examNumber++;
-        }
-      });
-      
-      y += 10;
-      
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "italic");
-      doc.text("Indicação clínica: Avaliação diagnóstica conforme anamnese.", margin, y);
-      y += 20;
-      
-      const currentDate = format(new Date(), "dd/MM/yyyy");
-      doc.setFont("helvetica", "normal");
-      doc.text(`Data: ${currentDate}`, margin, y);
-      y += 30;
-      
-      const signatureData = doctorTeamMemberId ? await fetchDoctorSignature(doctorTeamMemberId) : null;
-      const verificationCode = generateVerificationCode();
-
-      y += 30;
-      y = await addSignatureAndSeal(doc, y, doctorName || patientName, doctorCrm, doctorCrmUf, signatureData, verificationCode);
-      
-      const pdfBase64ForSign = doc.output('datauristring').split(',')[1];
-      
-      const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
-      const savedDocId = await persistDocumentAndNotify(doc, fileName, 'exam', 'Solicitação de Exames');
-      
-      if (doctorTeamMemberId) {
-        await registerSignedDocument({
-          medicalDocumentId: savedDocId,
-          teamMemberId: doctorTeamMemberId,
-          doctorName: doctorName || patientName,
-          crm: doctorCrm,
-          crmUf: doctorCrmUf,
-          patientName: clientData.fullName || patientName,
-          documentType: 'exam',
-          pdfBase64: pdfBase64ForSign,
-          verificationCode,
-        });
-      }
-      
-      toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada com sucesso!" });
-    } catch (error) {
-      console.error('Erro ao gerar solicitação de exames PDF:', error);
-      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a solicitação de exames PDF." });
-    } finally {
-      setIsGeneratingPDF(false);
-    }
   };
 
   const saveFormData = useCallback(async () => {
@@ -1447,10 +1050,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 placeholder="Liste os exames solicitados..."
                 className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
               />
-              {formData.examRequests?.trim() && (
+              {formData.examRequests?.trim() && onGenerateExamRequest && (
                 <Button
                   size="sm"
-                  onClick={generateExamRequestPDF}
+                  onClick={() => onGenerateExamRequest?.()}
                   disabled={isGeneratingPDF}
                   className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-2"
                 >
@@ -1526,15 +1129,17 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 </p>
               </div>
             )}
-            <Button
-              size="sm"
-              onClick={generateAtestadoPDF}
-              disabled={isGeneratingPDF || (!formData.certificateDays && atestadoTipo === 'afastamento')}
-              className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-4"
-            >
-              {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
-              Gerar {atestadoTipo === 'comparecimento' ? 'Atestado de Comparecimento' : 'Atestado Médico'} PDF
-            </Button>
+            {onGenerateAtestado && (
+              <Button
+                size="sm"
+                onClick={() => onGenerateAtestado?.(atestadoTipo, consultaHoraInicio, formData.certificateReason)}
+                disabled={isGeneratingPDF || (!formData.certificateDays && atestadoTipo === 'afastamento')}
+                className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-4"
+              >
+                {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
+                Gerar {atestadoTipo === 'comparecimento' ? 'Atestado de Comparecimento' : 'Atestado Médico'} PDF
+              </Button>
+            )}
           </div>
         );
     }

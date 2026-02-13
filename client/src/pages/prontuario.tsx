@@ -6921,6 +6921,206 @@ export default function ProntuarioPage() {
     }
   };
 
+  const generateVideoExamRequestPDF = async () => {
+    if (!videoClientData) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
+      return;
+    }
+    if (!attendanceFormData.examRequests?.trim()) {
+      toast({ variant: "destructive", title: "Erro", description: "Nenhum exame solicitado para gerar." });
+      return;
+    }
+
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 40;
+
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("SOLICITAÇÃO DE EXAMES", pageWidth / 2, y, { align: "center" });
+      y += 20;
+
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+
+      const patientName = videoClientData.fullName || selectedAppointment?.patientName || 'paciente';
+      doc.text(`Paciente: ${patientName}`, margin, y);
+      y += 7;
+      doc.text(`CPF: ${videoClientData.cpf || '-'}`, margin, y);
+      y += 15;
+
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text("Solicito a realização dos seguintes exames:", margin, y);
+      y += 10;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+
+      const examLines = (attendanceFormData.examRequests || '').split('\n');
+      let examNumber = 1;
+      examLines.forEach((line) => {
+        if (line.trim()) {
+          const cleanLine = line.trim().replace(/^\d+[\.\)]\s*/, '');
+          const splitLine = doc.splitTextToSize(`${examNumber}. ${cleanLine}`, pageWidth - margin * 2);
+          doc.text(splitLine, margin, y);
+          y += splitLine.length * 7 + 5;
+          examNumber++;
+        }
+      });
+
+      y += 10;
+
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "italic");
+      doc.text("Indicação clínica: Avaliação diagnóstica conforme anamnese.", margin, y);
+      y += 20;
+
+      const currentDate = format(new Date(), "dd/MM/yyyy");
+      doc.setFont("helvetica", "normal");
+      doc.text(`Data: ${currentDate}`, margin, y);
+      y += 25;
+
+      const doctor = teamMembers.find(m => m.name === selectedAppointment?.doctor);
+      const signatureData = doctor ? await fetchDoctorSignatureVideo(doctor.id) : null;
+      const verificationCode = generateVerificationCodeVideo();
+
+      y += 30;
+      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode);
+
+      const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
+
+      if (doctor) {
+        await registerSignedDocumentVideo({
+          teamMemberId: doctor.id,
+          doctorName: selectedAppointment?.doctor || '-',
+          crm: doctor.crm || undefined,
+          crmUf: doctor.crmUf || undefined,
+          patientName: patientName,
+          documentType: 'solicitacao_exames',
+          pdfBase64,
+          verificationCode,
+        });
+      }
+
+      toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada com sucesso!" });
+    } catch (error) {
+      console.error('Erro ao gerar solicitação de exames PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a solicitação de exames PDF." });
+    }
+  };
+
+  const generateVideoAtestadoPDF = async (tipo: 'afastamento' | 'comparecimento', consultaHoraInicio?: string, certificateReason?: string) => {
+    if (!videoClientData) {
+      toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
+      return;
+    }
+
+    try {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      let y = 40;
+
+      const isComparecimento = tipo === 'comparecimento';
+      const titulo = isComparecimento ? "ATESTADO DE COMPARECIMENTO" : "ATESTADO MÉDICO";
+
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text(titulo, pageWidth / 2, y, { align: 'center' });
+      y += 20;
+
+      doc.setDrawColor(0);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+
+      const patientName = videoClientData.fullName || selectedAppointment?.patientName || 'paciente';
+      doc.text(`Paciente: ${patientName}`, margin, y);
+      y += 7;
+      doc.text(`CPF: ${videoClientData.cpf || '-'}`, margin, y);
+      y += 15;
+
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 15;
+
+      const days = parseInt(attendanceFormData.certificateDays) || 1;
+      const currentDate = format(new Date(), "dd/MM/yyyy");
+
+      let mainText: string;
+      if (isComparecimento) {
+        const horaInicio = consultaHoraInicio || format(new Date(), 'HH:mm');
+        const horaFim = format(new Date(), 'HH:mm');
+        const horaTexto = `das ${horaInicio} às ${horaFim}`;
+        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate} ${horaTexto}, para consulta médica.`;
+      } else {
+        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} dia${days > 1 ? 's' : ''}, a partir de ${currentDate}, por motivos de saúde.`;
+      }
+
+      const splitText = doc.splitTextToSize(mainText, pageWidth - margin * 2);
+      doc.text(splitText, margin, y);
+      y += splitText.length * 7 + 10;
+
+      if (!isComparecimento && certificateReason?.trim()) {
+        doc.text(`CID: ${certificateReason}`, margin, y);
+        y += 10;
+      }
+
+      y += 20;
+
+      doc.text(`Data: ${format(new Date(), "dd/MM/yyyy")}`, margin, y);
+      y += 25;
+
+      const doctor = teamMembers.find(m => m.name === selectedAppointment?.doctor);
+      const signatureData = doctor ? await fetchDoctorSignatureVideo(doctor.id) : null;
+      const verificationCode = generateVerificationCodeVideo();
+
+      y += 30;
+      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode);
+
+      const tipoLabel = isComparecimento ? 'comparecimento' : 'afastamento';
+      const fileName = `atestado_${tipoLabel}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      doc.save(fileName);
+
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
+
+      if (doctor) {
+        await registerSignedDocumentVideo({
+          teamMemberId: doctor.id,
+          doctorName: selectedAppointment?.doctor || '-',
+          crm: doctor.crm || undefined,
+          crmUf: doctor.crmUf || undefined,
+          patientName: patientName,
+          documentType: 'certificate',
+          pdfBase64,
+          verificationCode,
+        });
+      }
+
+      const docName = isComparecimento ? 'comparecimento' : 'afastamento';
+      toast({ title: "Sucesso", description: `Atestado de ${docName} gerado!` });
+    } catch (error) {
+      console.error('Erro ao gerar atestado PDF:', error);
+      toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="p-6 max-w-6xl mx-auto">
@@ -8349,6 +8549,8 @@ export default function ProntuarioPage() {
               setDialogOpen(true);
             }}
             onGeneratePrescription={(tipo) => generateVideoPrescriptionPDF(tipo)}
+            onGenerateExamRequest={() => generateVideoExamRequestPDF()}
+            onGenerateAtestado={(tipo, horaInicio, reason) => generateVideoAtestadoPDF(tipo, horaInicio, reason)}
             moduleAiTranscription={moduleAiTranscription}
             recordingBridgeState={recordingBridgeState || undefined}
             onBridgeStartRecording={() => recordingControlsRef.current?.startRecording()}
