@@ -97,6 +97,7 @@ export const appointments = pgTable("appointments", {
   convenioNumber: text("convenio_number"), // Patient's convenio card number
   telemedicineRoomId: text("telemedicine_room_id"), // Unique room ID for video call
   telemedicineCallEnded: boolean("telemedicine_call_ended").default(false),
+  telemedicineCallEndedAt: timestamp("telemedicine_call_ended_at"),
   source: text("source").default('manual'), // manual, online, waitlist
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

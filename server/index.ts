@@ -8,6 +8,9 @@ import connectPgSimple from "connect-pg-simple";
 import cron from "node-cron";
 import { storage } from "./storage";
 import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { eq, and, isNotNull, lte } from "drizzle-orm";
+import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
 import { processAppointmentReminder } from "./whatsapp-service";
@@ -29,6 +32,8 @@ const PgSession = connectPgSimple(session);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
+
+const db = drizzle(pool);
 
 const sessionMiddleware = session({
   store: new PgSession({
@@ -477,6 +482,31 @@ app.use((req, res, next) => {
       });
       
       log('Appointment reminders cron job scheduled (every 5 minutes)', 'cron');
+
+      const runTelemedicineCleanup = async () => {
+        try {
+          const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+          const result = await db.update(appointments)
+            .set({ telemedicineRoomId: null })
+            .where(
+              and(
+                eq(appointments.telemedicineCallEnded, true),
+                isNotNull(appointments.telemedicineCallEndedAt),
+                lte(appointments.telemedicineCallEndedAt, twentyFourHoursAgo)
+              )
+            );
+          if (result.rowCount && result.rowCount > 0) {
+            log(`Cleaned up ${result.rowCount} expired telemedicine room ID(s)`, 'cron');
+          }
+        } catch (error) {
+          log(`Error cleaning up telemedicine rooms: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('0 * * * *', runTelemedicineCleanup, {
+        timezone: "America/Sao_Paulo"
+      });
+      log('Telemedicine room cleanup cron job scheduled (runs every hour)', 'cron');
     },
   );
 })();

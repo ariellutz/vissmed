@@ -2924,12 +2924,20 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
+      const callEndedAt = appointment.telemedicineCallEndedAt;
+      const isExpired = callEndedAt && (Date.now() - new Date(callEndedAt).getTime() > 24 * 60 * 60 * 1000);
+
+      if (isExpired) {
+        return res.status(410).json({ error: "Link expirado", expired: true });
+      }
+
       res.json({
         doctorName: appointment.doctor || "Médico",
         specialty: appointment.specialty || "",
         date: appointment.date,
         time: appointment.time,
         callEnded: appointment.telemedicineCallEnded || false,
+        callEndedAt: appointment.telemedicineCallEndedAt || null,
         status: appointment.status
       });
     } catch (error) {
@@ -2949,7 +2957,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
-      await storage.updateAppointment(appointment.id, { telemedicineCallEnded: true });
+      await storage.updateAppointment(appointment.id, { telemedicineCallEnded: true, telemedicineCallEndedAt: new Date() });
       emitUpdate('appointments:updated');
       const io = req.app.get('io');
       if (io) {
@@ -3003,6 +3011,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
+      const callEndedAt = appointment.telemedicineCallEndedAt;
+      const isExpired = callEndedAt && (Date.now() - new Date(callEndedAt).getTime() > 24 * 60 * 60 * 1000);
+
+      if (isExpired) {
+        return res.status(410).json({ error: "Link expirado", expired: true });
+      }
+
       const documents = await storage.getMedicalDocumentsByAppointmentId(appointment.id);
       const documentList = documents.map(doc => ({
         id: doc.id,
@@ -3027,6 +3042,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      const callEndedAt = appointment.telemedicineCallEndedAt;
+      const isExpired = callEndedAt && (Date.now() - new Date(callEndedAt).getTime() > 24 * 60 * 60 * 1000);
+
+      if (isExpired) {
+        return res.status(410).json({ error: "Link expirado", expired: true });
       }
       
       const documents = await storage.getMedicalDocumentsByAppointmentId(appointment.id);

@@ -12,7 +12,8 @@ import {
   Loader2,
   FileText,
   Download,
-  CheckCircle
+  CheckCircle,
+  Clock
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import vissmedLogoWhite from "@/assets/vissmed-pocket-logo-white.png";
@@ -43,6 +44,9 @@ export default function VideochamadaPage() {
   const [activeNotification, setActiveNotification] = useState<{ type: string; name: string } | null>(null);
   const [documents, setDocuments] = useState<Array<{ id: string; name: string; type: string; fileName: string; mimeType: string; doctorName: string; createdAt: string }>>([]);
   const [loadingDocuments, setLoadingDocuments] = useState(false);
+  const [callEndedAt, setCallEndedAt] = useState<string | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<string>("");
+  const [linkExpired, setLinkExpired] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -186,6 +190,10 @@ export default function VideochamadaPage() {
       // Fetch doctor info
       try {
         const response = await fetch(`/api/videochamada/${roomId}/info`);
+        if (response.status === 410) {
+          setLinkExpired(true);
+          return;
+        }
         if (response.ok) {
           const data = await response.json();
           setDoctorInfo({
@@ -194,6 +202,9 @@ export default function VideochamadaPage() {
           });
           if (data.callEnded || data.status === 'completed') {
             setCallEnded(true);
+            if (data.callEndedAt) {
+              setCallEndedAt(data.callEndedAt);
+            }
             try {
               const docsResponse = await fetch(`/api/videochamada/${roomId}/documents`);
               if (docsResponse.ok) {
@@ -213,6 +224,36 @@ export default function VideochamadaPage() {
     
     initialize();
   }, [roomId]);
+
+  useEffect(() => {
+    if (!callEndedAt) return;
+    
+    const endedTime = new Date(callEndedAt).getTime();
+    const expiryTime = endedTime + 24 * 60 * 60 * 1000;
+    
+    const updateTimer = () => {
+      const now = Date.now();
+      const remaining = expiryTime - now;
+      
+      if (remaining <= 0) {
+        setLinkExpired(true);
+        setTimeRemaining("");
+        return;
+      }
+      
+      const hours = Math.floor(remaining / (1000 * 60 * 60));
+      const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+      
+      setTimeRemaining(
+        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+      );
+    };
+    
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [callEndedAt]);
 
   useEffect(() => {
     if (!roomId || callEnded) return;
@@ -339,6 +380,10 @@ export default function VideochamadaPage() {
             setTimeout(async () => {
               try {
                 const resp = await fetch(`/api/videochamada/${roomId}/info`);
+                if (resp.status === 410) {
+                  setLinkExpired(true);
+                  return;
+                }
                 if (resp.ok) {
                   const data = await resp.json();
                   if (data.callEnded || data.status === 'completed') {
@@ -346,6 +391,9 @@ export default function VideochamadaPage() {
                     peerConnectionRef.current?.close();
                     socketRef.current?.disconnect();
                     setCallEnded(true);
+                    if (data.callEndedAt) {
+                      setCallEndedAt(data.callEndedAt);
+                    }
                     const docsResp = await fetch(`/api/videochamada/${roomId}/documents`);
                     if (docsResp.ok) {
                       const docs = await docsResp.json();
@@ -365,6 +413,7 @@ export default function VideochamadaPage() {
           peerConnectionRef.current?.close();
           socketRef.current?.disconnect();
           setCallEnded(true);
+          setCallEndedAt(new Date().toISOString());
           try {
             const docsResp = await fetch(`/api/videochamada/${roomId}/documents`);
             if (docsResp.ok) {
@@ -469,6 +518,23 @@ export default function VideochamadaPage() {
     fetchDocuments();
   };
 
+  if (linkExpired) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div className="text-center text-white max-w-md w-full">
+          <Clock className="w-16 h-16 mx-auto mb-4 text-red-400" />
+          <h1 className="text-2xl font-bold mb-2">Link expirado</h1>
+          <p className="text-slate-400 mb-2">
+            O acesso a esta consulta expirou após 24 horas.
+          </p>
+          <p className="text-slate-500 text-sm">
+            Caso precise dos documentos da consulta, entre em contato com a clínica.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (callEnded) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
@@ -476,6 +542,17 @@ export default function VideochamadaPage() {
           <CheckCircle className="w-16 h-16 mx-auto mb-4 text-[#4a9f91]" />
           <h1 className="text-2xl font-bold mb-2">Consulta encerrada</h1>
           <p className="text-slate-400 mb-6">Obrigado pela sua consulta.</p>
+
+          {timeRemaining && (
+            <div className="bg-slate-800/50 rounded-lg px-4 py-3 mb-6 border border-slate-700">
+              <div className="flex items-center justify-center gap-2 text-slate-300">
+                <Clock className="w-4 h-4 text-amber-400" />
+                <span className="text-sm">Acesso expira em</span>
+                <span className="font-mono font-bold text-amber-400">{timeRemaining}</span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">Faça download dos documentos antes que o link expire</p>
+            </div>
+          )}
 
           {loadingDocuments && (
             <div className="flex items-center justify-center gap-2 text-slate-400 mb-4">
