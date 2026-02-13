@@ -252,6 +252,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
   const formDataRef = useRef(formData);
+  const onRemoteStreamReadyRef = useRef(onRemoteStreamReady);
+  onRemoteStreamReadyRef.current = onRemoteStreamReady;
   const handleUserConnectedRef = useRef<(userId: string) => void>(() => {});
   const handleOfferRef = useRef<(offer: RTCSessionDescriptionInit, fromUserId: string) => void>(() => {});
   const handleAnswerRef = useRef<(answer: RTCSessionDescriptionInit, fromUserId: string) => void>(() => {});
@@ -387,8 +389,11 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       localGain.connect(destination);
       
       let hasRemoteAudio = false;
+      console.log("[Recording-VC] remoteStreamRef.current:", !!remoteStreamRef.current, "remoteConnected:", remoteConnected);
       if (remoteStreamRef.current) {
         const audioTracks = remoteStreamRef.current.getAudioTracks();
+        console.log("[Recording-VC] Remote audio tracks:", audioTracks.length,
+          audioTracks.map(t => `${t.label} (${t.readyState}, enabled: ${t.enabled})`).join(", "));
         if (audioTracks.length > 0 && audioTracks[0].readyState === 'live') {
           const remoteAudioStream = new MediaStream(audioTracks);
           const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
@@ -741,12 +746,17 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     pc.ontrack = (event) => {
       console.log("[WebRTC] Track received:", event.track.kind, event.streams.length, "streams");
       if (remoteVideoRef.current && event.streams[0]) {
-        console.log("[WebRTC] Setting remote stream with", event.streams[0].getTracks().length, "tracks");
-        remoteVideoRef.current.srcObject = event.streams[0];
-        remoteStreamRef.current = event.streams[0];
+        const stream = event.streams[0];
+        const audioTracks = stream.getAudioTracks();
+        const videoTracks = stream.getVideoTracks();
+        console.log("[WebRTC] Setting remote stream with", stream.getTracks().length, "tracks:",
+          audioTracks.length, "audio (" + audioTracks.map(t => t.readyState).join(",") + "),",
+          videoTracks.length, "video (" + videoTracks.map(t => t.readyState).join(",") + ")");
+        remoteVideoRef.current.srcObject = stream;
+        remoteStreamRef.current = stream;
         setRemoteConnected(true);
         setConnectionStatus("Conectado");
-        onRemoteStreamReady?.(event.streams[0]);
+        onRemoteStreamReadyRef.current?.(stream);
       }
     };
 
@@ -994,7 +1004,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     }
     await saveFormData();
     
-    onRemoteStreamReady?.(null);
+    onRemoteStreamReadyRef.current?.(null);
     localStreamRef.current?.getTracks().forEach(track => track.stop());
     peerConnectionRef.current?.close();
     socketRef.current?.disconnect();

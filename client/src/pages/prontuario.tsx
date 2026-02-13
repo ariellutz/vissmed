@@ -2015,6 +2015,46 @@ function AttendanceTab({
   const audioContextRef = useRef<AudioContext | null>(null);
   const localRecordingStreamRef = useRef<MediaStream | null>(null);
   const isRecordingRef = useRef(false);
+  const remoteStreamRef = useRef<MediaStream | null>(remoteStream);
+  const recordingDestinationRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  const remoteGainNodeRef = useRef<GainNode | null>(null);
+  const remoteSourceNodeRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  useEffect(() => {
+    remoteStreamRef.current = remoteStream;
+    if (remoteStream) {
+      const audioTracks = remoteStream.getAudioTracks();
+      console.log("[Recording] Remote stream updated:", audioTracks.length, "audio tracks,",
+        audioTracks.map(t => `${t.label} (${t.readyState})`).join(", "));
+
+      if (isRecordingRef.current && audioContextRef.current && recordingDestinationRef.current) {
+        const liveAudioTracks = audioTracks.filter(t => t.readyState === 'live');
+        if (liveAudioTracks.length > 0) {
+          console.log("[Recording] Dynamically connecting new remote audio during active recording");
+          try {
+            if (remoteSourceNodeRef.current) {
+              try { remoteSourceNodeRef.current.disconnect(); } catch(e) {}
+            }
+            if (remoteGainNodeRef.current) {
+              try { remoteGainNodeRef.current.disconnect(); } catch(e) {}
+            }
+            const newRemoteAudioStream = new MediaStream(liveAudioTracks);
+            const newRemoteSource = audioContextRef.current.createMediaStreamSource(newRemoteAudioStream);
+            const newRemoteGain = audioContextRef.current.createGain();
+            newRemoteGain.gain.value = 2.0;
+            newRemoteSource.connect(newRemoteGain);
+            newRemoteGain.connect(recordingDestinationRef.current);
+            remoteSourceNodeRef.current = newRemoteSource;
+            remoteGainNodeRef.current = newRemoteGain;
+            console.log("[Recording] Remote audio dynamically connected to recording");
+          } catch (e) {
+            console.error("[Recording] Failed to dynamically connect remote audio:", e);
+          }
+        }
+      }
+    } else {
+      console.log("[Recording] Remote stream cleared (null)");
+    }
+  }, [remoteStream]);
   const onRecordingStateChangeRef = useRef(onRecordingStateChange);
   onRecordingStateChangeRef.current = onRecordingStateChange;
   const audioUrlRef = useRef<string | null>(null);
@@ -2278,34 +2318,50 @@ function AttendanceTab({
       
       let recordingStream: MediaStream = localStream;
       
-      if (videoCallActive && remoteStream) {
-        const remoteAudioTracks = remoteStream.getAudioTracks();
-        if (remoteAudioTracks.length > 0 && remoteAudioTracks[0].readyState === 'live') {
-          const audioContext = new AudioContext({ sampleRate: 48000 });
-          audioContextRef.current = audioContext;
-          if (audioContext.state === 'suspended') {
-            await audioContext.resume();
-          }
-          const destination = audioContext.createMediaStreamDestination();
-          
-          const localSource = audioContext.createMediaStreamSource(localStream);
-          const localGain = audioContext.createGain();
-          localGain.gain.value = 1.5;
-          localSource.connect(localGain);
-          localGain.connect(destination);
-          
-          const remoteAudioStream = new MediaStream(remoteAudioTracks);
-          const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
-          const remoteGain = audioContext.createGain();
-          remoteGain.gain.value = 2.0;
-          remoteSource.connect(remoteGain);
-          remoteGain.connect(destination);
-          
-          recordingStream = destination.stream;
-          console.log("[Recording] Mixing local mic + remote audio for telemedicine recording");
-        } else {
-          toast({ variant: "destructive", title: "Aviso", description: "Áudio do paciente não detectado. Gravando apenas o microfone." });
+      const currentRemoteStream = remoteStreamRef.current;
+      console.log("[Recording] videoCallActive:", videoCallActive, "remoteStream (ref):", !!currentRemoteStream);
+      if (currentRemoteStream) {
+        const remoteAudioTracks = currentRemoteStream.getAudioTracks();
+        console.log("[Recording] Remote audio tracks:", remoteAudioTracks.length, 
+          remoteAudioTracks.map(t => `${t.label} (${t.readyState}, enabled: ${t.enabled})`).join(", "));
+      }
+      
+      if (videoCallActive) {
+        const audioContext = new AudioContext({ sampleRate: 48000 });
+        audioContextRef.current = audioContext;
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
         }
+        const destination = audioContext.createMediaStreamDestination();
+        recordingDestinationRef.current = destination;
+        
+        const localSource = audioContext.createMediaStreamSource(localStream);
+        const localGain = audioContext.createGain();
+        localGain.gain.value = 1.5;
+        localSource.connect(localGain);
+        localGain.connect(destination);
+        
+        if (currentRemoteStream) {
+          const remoteAudioTracks = currentRemoteStream.getAudioTracks();
+          if (remoteAudioTracks.length > 0 && remoteAudioTracks[0].readyState === 'live') {
+            const remoteAudioStream = new MediaStream(remoteAudioTracks);
+            const remoteSource = audioContext.createMediaStreamSource(remoteAudioStream);
+            const remoteGain = audioContext.createGain();
+            remoteGain.gain.value = 2.0;
+            remoteSource.connect(remoteGain);
+            remoteGain.connect(destination);
+            remoteSourceNodeRef.current = remoteSource;
+            remoteGainNodeRef.current = remoteGain;
+            console.log("[Recording] Mixing local mic + remote audio for telemedicine recording");
+          } else {
+            console.log("[Recording] Remote audio tracks not live yet, will connect dynamically when available");
+            toast({ title: "Aviso", description: "Aguardando áudio do paciente. Será incluído automaticamente quando disponível." });
+          }
+        } else {
+          console.log("[Recording] No remote stream yet, will connect dynamically when available");
+        }
+        
+        recordingStream = destination.stream;
       }
       
       const mediaRecorder = mimeType 
@@ -2325,15 +2381,24 @@ function AttendanceTab({
       mediaRecorder.onstop = () => {
         console.log(`Recording stopped. Chunks: ${audioChunksRef.current.length}, Duration: ${durationRef.current}s`);
         
-        if (audioChunksRef.current.length === 0) {
-          console.error("No audio chunks captured!");
-          toast({ variant: "destructive", title: "Erro", description: "Nenhum áudio foi capturado. Verifique seu microfone." });
+        const cleanupRecordingResources = () => {
           localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
           localRecordingStreamRef.current = null;
+          try { remoteSourceNodeRef.current?.disconnect(); } catch(e) {}
+          try { remoteGainNodeRef.current?.disconnect(); } catch(e) {}
+          remoteSourceNodeRef.current = null;
+          remoteGainNodeRef.current = null;
+          recordingDestinationRef.current = null;
           if (audioContextRef.current) {
             audioContextRef.current.close();
             audioContextRef.current = null;
           }
+        };
+        
+        if (audioChunksRef.current.length === 0) {
+          console.error("No audio chunks captured!");
+          toast({ variant: "destructive", title: "Erro", description: "Nenhum áudio foi capturado. Verifique seu microfone." });
+          cleanupRecordingResources();
           return;
         }
         
@@ -2345,12 +2410,7 @@ function AttendanceTab({
         if (blob.size < 1000) {
           console.error(`Audio blob too small: ${blob.size} bytes`);
           toast({ variant: "destructive", title: "Erro", description: "Áudio muito curto ou vazio. Grave por mais tempo." });
-          localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
-          localRecordingStreamRef.current = null;
-          if (audioContextRef.current) {
-            audioContextRef.current.close();
-            audioContextRef.current = null;
-          }
+          cleanupRecordingResources();
           return;
         }
         
@@ -2359,12 +2419,7 @@ function AttendanceTab({
         setAudioBlob(blob);
         setAudioUrl(url);
         notifyRecordingState({ audioUrl: url });
-        localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
-        localRecordingStreamRef.current = null;
-        if (audioContextRef.current) {
-          audioContextRef.current.close();
-          audioContextRef.current = null;
-        }
+        cleanupRecordingResources();
         
         const currentDuration = durationRef.current;
         console.log(`Processing audio with duration: ${currentDuration}s`);
