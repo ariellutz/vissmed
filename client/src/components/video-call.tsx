@@ -53,6 +53,12 @@ interface ConsultationRecording {
   aiSymptoms?: string[];
   aiDiagnosis?: string;
   aiTreatmentPlan?: string;
+  mainComplaint?: string;
+  symptoms?: string;
+  suggestedDiagnosis?: string;
+  suggestedTreatment?: string;
+  suggestedPrescriptions?: string;
+  suggestedExams?: string;
 }
 
 interface VideoCallFormData {
@@ -159,6 +165,21 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [showRecordingModal, setShowRecordingModal] = useState(false);
+  const [selectedAiFields, setSelectedAiFields] = useState<{
+    mainComplaint: boolean;
+    symptoms: boolean;
+    suggestedDiagnosis: boolean;
+    suggestedTreatment: boolean;
+    suggestedPrescriptions: boolean;
+    suggestedExams: boolean;
+  }>({
+    mainComplaint: true,
+    symptoms: true,
+    suggestedDiagnosis: true,
+    suggestedTreatment: true,
+    suggestedPrescriptions: true,
+    suggestedExams: true,
+  });
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
   // Only certificateText and certificateReason are local-only (not synced with parent)
@@ -472,24 +493,49 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   };
   
   const applyAiSuggestions = () => {
-    if (!aiResults) return;
+    const results = recordingBridgeState?.aiResults || aiResults;
+    if (!results) return;
     
-    // Notify parent to update form data with AI suggestions
-    onFormDataChange?.({
-      mainComplaint: aiResults.aiMainComplaint || formData.mainComplaint,
-      historyPresentIllness: aiResults.aiSymptoms?.join(', ') || formData.historyPresentIllness,
-      physicalExamination: formData.physicalExamination,
-      diagnosis: aiResults.aiDiagnosis || formData.diagnosis,
-      treatmentPlan: aiResults.aiTreatmentPlan || formData.treatmentPlan,
-      prescriptions: formData.prescriptions,
-      examRequests: formData.examRequests,
-      returnDate: formData.returnDate,
-      observations: formData.observations,
-      certificateDays: formData.certificateDays,
-    });
+    const newData: Partial<VideoCallFormData> = {};
     
-    saveFormData();
+    if (selectedAiFields.mainComplaint && results.mainComplaint) {
+      newData.mainComplaint = results.mainComplaint;
+    }
+    if (selectedAiFields.symptoms && results.symptoms) {
+      newData.historyPresentIllness = results.symptoms;
+    }
+    if (selectedAiFields.suggestedDiagnosis && results.suggestedDiagnosis) {
+      newData.diagnosis = results.suggestedDiagnosis;
+    }
+    if (selectedAiFields.suggestedTreatment && results.suggestedTreatment) {
+      newData.treatmentPlan = results.suggestedTreatment;
+    }
+    if (selectedAiFields.suggestedPrescriptions && results.suggestedPrescriptions) {
+      const current = formData.prescriptions || '';
+      newData.prescriptions = current ? `${current}\n${results.suggestedPrescriptions}` : results.suggestedPrescriptions;
+    }
+    if (selectedAiFields.suggestedExams && results.suggestedExams) {
+      const current = formData.examRequests || '';
+      newData.examRequests = current ? `${current}\n${results.suggestedExams}` : results.suggestedExams;
+    }
+    
+    if (Object.keys(newData).length > 0) {
+      onFormDataChange?.({
+        ...formData,
+        ...newData,
+      });
+      saveFormData();
+    }
+    
     toast({ title: "Aplicado", description: "Sugestões da IA aplicadas ao prontuário." });
+    setSelectedAiFields({
+      mainComplaint: true,
+      symptoms: true,
+      suggestedDiagnosis: true,
+      suggestedTreatment: true,
+      suggestedPrescriptions: true,
+      suggestedExams: true,
+    });
   };
   
   const resetRecording = () => {
@@ -1787,29 +1833,123 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   </div>
 
                   {recordingBridgeState.aiResults && (
-                    <div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <Brain className="w-4 h-4 text-purple-400" />
-                        <span className="text-sm font-medium text-white">Análise da IA</span>
-                      </div>
-                      <div className="bg-purple-500/10 rounded-lg p-3 border border-purple-500/30">
-                        {recordingBridgeState.aiResults.aiMainComplaint && (
-                          <div className="mb-2">
-                            <span className="text-purple-300 text-xs font-medium">Queixa Principal:</span>
-                            <p className="text-slate-300 text-xs">{recordingBridgeState.aiResults.aiMainComplaint}</p>
-                          </div>
-                        )}
-                        {recordingBridgeState.aiResults.aiDiagnosis && (
-                          <div className="mb-2">
-                            <span className="text-purple-300 text-xs font-medium">Diagnóstico Sugerido:</span>
-                            <p className="text-slate-300 text-xs">{recordingBridgeState.aiResults.aiDiagnosis}</p>
-                          </div>
-                        )}
-                        <div className="mt-3 flex items-center gap-2 text-[#4a9f91]">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span className="text-xs font-medium">Análise completa disponível no prontuário</span>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Brain className="w-4 h-4 text-purple-400" />
+                          <span className="text-sm font-medium text-white">Análise da IA</span>
                         </div>
+                        <span className="text-[10px] text-slate-400">Marque os campos que deseja aplicar</span>
                       </div>
+
+                      {recordingBridgeState.aiResults.aiSummary && (
+                        <div className="space-y-1">
+                          <span className="text-xs font-semibold text-slate-400">Resumo</span>
+                          <p className="text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600">{recordingBridgeState.aiResults.aiSummary}</p>
+                        </div>
+                      )}
+
+                      {recordingBridgeState.aiResults.mainComplaint && (
+                        <div className="space-y-1">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedAiFields.mainComplaint}
+                              onChange={(e) => setSelectedAiFields(prev => ({ ...prev, mainComplaint: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-500 accent-[#4a9f91]"
+                              data-testid="vc-checkbox-main-complaint"
+                            />
+                            <span className="text-xs font-semibold text-slate-400 cursor-pointer">Queixa Principal</span>
+                          </label>
+                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.mainComplaint && "opacity-40")}>{recordingBridgeState.aiResults.mainComplaint}</p>
+                        </div>
+                      )}
+
+                      {recordingBridgeState.aiResults.symptoms && (
+                        <div className="space-y-1">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedAiFields.symptoms}
+                              onChange={(e) => setSelectedAiFields(prev => ({ ...prev, symptoms: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-500 accent-[#4a9f91]"
+                              data-testid="vc-checkbox-symptoms"
+                            />
+                            <span className="text-xs font-semibold text-slate-400 cursor-pointer">Sintomas (História da Doença)</span>
+                          </label>
+                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.symptoms && "opacity-40")}>{recordingBridgeState.aiResults.symptoms}</p>
+                        </div>
+                      )}
+
+                      {recordingBridgeState.aiResults.suggestedDiagnosis && (
+                        <div className="space-y-1">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedAiFields.suggestedDiagnosis}
+                              onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedDiagnosis: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-500 accent-[#4a9f91]"
+                              data-testid="vc-checkbox-diagnosis"
+                            />
+                            <span className="text-xs font-semibold text-slate-400 cursor-pointer">Diagnóstico Sugerido</span>
+                          </label>
+                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.suggestedDiagnosis && "opacity-40")}>{recordingBridgeState.aiResults.suggestedDiagnosis}</p>
+                        </div>
+                      )}
+
+                      {recordingBridgeState.aiResults.suggestedTreatment && (
+                        <div className="space-y-1">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedAiFields.suggestedTreatment}
+                              onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedTreatment: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-500 accent-[#4a9f91]"
+                              data-testid="vc-checkbox-treatment"
+                            />
+                            <span className="text-xs font-semibold text-slate-400 cursor-pointer">Tratamento Sugerido</span>
+                          </label>
+                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.suggestedTreatment && "opacity-40")}>{recordingBridgeState.aiResults.suggestedTreatment}</p>
+                        </div>
+                      )}
+
+                      {recordingBridgeState.aiResults.suggestedPrescriptions && (
+                        <div className="space-y-1">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedAiFields.suggestedPrescriptions}
+                              onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedPrescriptions: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-500 accent-[#4a9f91]"
+                              data-testid="vc-checkbox-prescriptions"
+                            />
+                            <span className="text-xs font-semibold text-slate-400 flex items-center gap-1 cursor-pointer">
+                              <Pill className="h-3 w-3" />
+                              Prescrição Sugerida
+                            </span>
+                          </label>
+                          <p className={cn("text-xs text-slate-300 bg-purple-500/10 p-3 rounded-lg border border-purple-500/20 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-40")}>{recordingBridgeState.aiResults.suggestedPrescriptions}</p>
+                        </div>
+                      )}
+
+                      {recordingBridgeState.aiResults.suggestedExams && (
+                        <div className="space-y-1">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedAiFields.suggestedExams}
+                              onChange={(e) => setSelectedAiFields(prev => ({ ...prev, suggestedExams: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-500 accent-[#4a9f91]"
+                              data-testid="vc-checkbox-exams"
+                            />
+                            <span className="text-xs font-semibold text-slate-400 flex items-center gap-1 cursor-pointer">
+                              <FileText className="h-3 w-3" />
+                              Exames Sugeridos
+                            </span>
+                          </label>
+                          <p className={cn("text-xs text-slate-300 bg-blue-500/10 p-3 rounded-lg border border-blue-500/20 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedExams && "opacity-40")}>{recordingBridgeState.aiResults.suggestedExams}</p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1819,14 +1959,38 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
             </div>
 
             <div className="px-5 py-3 border-t border-slate-700">
-              <button
-                type="button"
-                onClick={() => setShowRecordingModal(false)}
-                className="w-full px-4 py-2 rounded-full text-sm font-medium transition-colors bg-slate-700 hover:bg-slate-600 text-white"
-                data-testid="button-close-recording-footer"
-              >
-                {recordingBridgeState?.isRecording ? "Minimizar" : "Fechar"}
-              </button>
+              {recordingBridgeState?.aiResults && !recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI ? (
+                <div className="flex gap-3 w-full">
+                  <button
+                    type="button"
+                    onClick={() => setShowRecordingModal(false)}
+                    className="flex-1 px-4 py-2 rounded-full text-sm font-medium transition-colors bg-slate-700 hover:bg-slate-600 text-white"
+                    data-testid="button-close-recording-footer"
+                  >
+                    Fechar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      applyAiSuggestions();
+                      setShowRecordingModal(false);
+                    }}
+                    className="flex-1 px-4 py-2 rounded-full text-sm font-medium transition-colors bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                    data-testid="button-apply-ai-prontuario"
+                  >
+                    Aplicar ao Prontuário
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowRecordingModal(false)}
+                  className="w-full px-4 py-2 rounded-full text-sm font-medium transition-colors bg-slate-700 hover:bg-slate-600 text-white"
+                  data-testid="button-close-recording-footer"
+                >
+                  {recordingBridgeState?.isRecording ? "Minimizar" : "Fechar"}
+                </button>
+              )}
             </div>
           </div>
         </div>
