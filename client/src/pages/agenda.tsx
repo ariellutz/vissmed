@@ -1667,12 +1667,18 @@ function NewAppointmentDialog({
                               if (durations[value]) duration = durations[value];
                             } catch (e) {}
                           }
+                          let finalPrice = basePrice;
+                          if (formData.paymentType === 'convenio' && formData.convenioName && basePrice > 0) {
+                            const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                            const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                            if (disc > 0) finalPrice = basePrice * (1 - disc / 100);
+                          }
                           setFormData({ 
                             ...formData, 
                             specialty: value,
                             doctor: lockedDoctor.name,
                             duration,
-                            paymentAmount: basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : ''
+                            paymentAmount: finalPrice > 0 ? formatCurrencyInput((finalPrice * 100).toFixed(0)) : ''
                           });
                           setCandidateDoctors([lockedDoctor]);
                         }
@@ -1905,6 +1911,15 @@ function NewAppointmentDialog({
                                 updatedFormData.paymentType = 'convenio';
                                 updatedFormData.convenioId = clientConvenio.id as unknown as number;
                                 updatedFormData.convenioName = clientConvenio.name;
+                                if (formData.doctor) {
+                                  const doctorMember = activeTeamMembers.find(m => m.name === formData.doctor);
+                                  if (doctorMember?.consultationPrice) {
+                                    const basePrice = parseFloat(String(doctorMember.consultationPrice));
+                                    const disc = clientConvenio.discountPercentage ? parseFloat(String(clientConvenio.discountPercentage)) : 0;
+                                    const finalPrice = disc > 0 ? basePrice * (1 - disc / 100) : basePrice;
+                                    updatedFormData.paymentAmount = finalPrice > 0 ? formatCurrencyInput((finalPrice * 100).toFixed(0)) : '';
+                                  }
+                                }
                               }
                             }
                             setFormData(updatedFormData);
