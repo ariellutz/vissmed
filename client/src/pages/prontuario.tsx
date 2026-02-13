@@ -8484,6 +8484,10 @@ export default function ProntuarioPage() {
             patientName={selectedAppointment.patientName}
             appointmentId={selectedAppointment.id}
             clientId={selectedAppointment.clientId || undefined}
+            doctorTeamMemberId={teamMembers.find(m => m.name === selectedAppointment.doctor)?.id}
+            doctorName={selectedAppointment.doctor}
+            doctorCrm={teamMembers.find(m => m.name === selectedAppointment.doctor)?.crm || undefined}
+            doctorCrmUf={teamMembers.find(m => m.name === selectedAppointment.doctor)?.crmUf || undefined}
             onClose={() => {
               skipServerSyncRef.current = true;
               if (selectedAppointment?.telemedicineRoomId) {
