@@ -16,6 +16,22 @@ function generateSlug(name: string): string {
   return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+function sanitizeAiField(value: any): string | null {
+  if (!value) return null;
+  if (Array.isArray(value)) {
+    return value.filter(Boolean).join('\n');
+  }
+  if (typeof value === 'string') {
+    return value
+      .replace(/\{""\s*,?\s*"?"?\}/g, '')
+      .replace(/\{["']?,?\s*["']?\}/g, '')
+      .replace(/^\s*[\[{]\s*"?|"?\s*[\]}]\s*$/g, '')
+      .replace(/"\s*,\s*"/g, '\n')
+      .trim();
+  }
+  return String(value);
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -2126,13 +2142,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       const updatedRecording = await storage.updateConsultationRecording(recording.id, {
         transcription: transcriptionText,
-        aiSummary: analysisData.ai_summary || null,
-        mainComplaint: analysisData.main_complaint || null,
-        symptoms: analysisData.symptoms || null,
-        suggestedDiagnosis: analysisData.suggested_diagnosis || null,
-        suggestedTreatment: analysisData.suggested_treatment || null,
-        suggestedPrescriptions: analysisData.suggested_prescriptions || null,
-        suggestedExams: analysisData.suggested_exams || null,
+        aiSummary: sanitizeAiField(analysisData.ai_summary),
+        mainComplaint: sanitizeAiField(analysisData.main_complaint),
+        symptoms: sanitizeAiField(analysisData.symptoms),
+        suggestedDiagnosis: sanitizeAiField(analysisData.suggested_diagnosis),
+        suggestedTreatment: sanitizeAiField(analysisData.suggested_treatment),
+        suggestedPrescriptions: sanitizeAiField(analysisData.suggested_prescriptions),
+        suggestedExams: sanitizeAiField(analysisData.suggested_exams),
         status: 'completed',
       });
 
@@ -2234,13 +2250,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       const updatedRecording = await storage.updateConsultationRecording(id, {
         transcription: transcriptionText,
-        aiSummary: analysisData.ai_summary || null,
-        mainComplaint: analysisData.main_complaint || null,
-        symptoms: analysisData.symptoms || null,
-        suggestedDiagnosis: analysisData.suggested_diagnosis || null,
-        suggestedTreatment: analysisData.suggested_treatment || null,
-        suggestedPrescriptions: analysisData.suggested_prescriptions || null,
-        suggestedExams: analysisData.suggested_exams || null,
+        aiSummary: sanitizeAiField(analysisData.ai_summary),
+        mainComplaint: sanitizeAiField(analysisData.main_complaint),
+        symptoms: sanitizeAiField(analysisData.symptoms),
+        suggestedDiagnosis: sanitizeAiField(analysisData.suggested_diagnosis),
+        suggestedTreatment: sanitizeAiField(analysisData.suggested_treatment),
+        suggestedPrescriptions: sanitizeAiField(analysisData.suggested_prescriptions),
+        suggestedExams: sanitizeAiField(analysisData.suggested_exams),
         status: 'completed',
       });
 

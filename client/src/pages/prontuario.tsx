@@ -1963,6 +1963,29 @@ function AttendanceTab({
     suggestedPrescriptions: true,
     suggestedExams: true,
   });
+  const [editedAiResults, setEditedAiResults] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (aiResults) {
+      const cleanAiText = (text: string | null | undefined): string => {
+        if (!text) return '';
+        if (Array.isArray(text)) return (text as any[]).filter(Boolean).join('\n');
+        return String(text)
+          .replace(/\{""\s*,?\s*"?"?\}/g, '')
+          .replace(/^\s*[\[{]\s*"?|"?\s*[\]}]\s*$/g, '')
+          .replace(/"\s*,\s*"/g, '\n')
+          .trim();
+      };
+      setEditedAiResults({
+        mainComplaint: cleanAiText(aiResults.mainComplaint),
+        symptoms: cleanAiText(aiResults.symptoms),
+        suggestedDiagnosis: cleanAiText(aiResults.suggestedDiagnosis),
+        suggestedTreatment: cleanAiText(aiResults.suggestedTreatment),
+        suggestedPrescriptions: cleanAiText(aiResults.suggestedPrescriptions),
+        suggestedExams: cleanAiText(aiResults.suggestedExams),
+      });
+    }
+  }, [aiResults]);
   
   // Recording credits query
   const { data: recordingCredits, refetch: refetchCredits } = useQuery<{ credits: number }>({
@@ -3385,36 +3408,58 @@ function AttendanceTab({
   const handleApplyToForm = async () => {
     if (!aiResults) return;
     
+    const cleanAiText = (text: string | null | undefined): string => {
+      if (!text) return '';
+      if (Array.isArray(text)) return (text as any[]).filter(Boolean).join('\n');
+      return String(text)
+        .replace(/\{""\s*,?\s*"?"?\}/g, '')
+        .replace(/^\s*[\[{]\s*"?|"?\s*[\]}]\s*$/g, '')
+        .replace(/"\s*,\s*"/g, '\n')
+        .trim();
+    };
+    
+    const results = {
+      ...aiResults,
+      mainComplaint: editedAiResults.mainComplaint || aiResults.mainComplaint,
+      symptoms: editedAiResults.symptoms || aiResults.symptoms,
+      suggestedDiagnosis: editedAiResults.suggestedDiagnosis || aiResults.suggestedDiagnosis,
+      suggestedTreatment: editedAiResults.suggestedTreatment || aiResults.suggestedTreatment,
+      suggestedPrescriptions: editedAiResults.suggestedPrescriptions || aiResults.suggestedPrescriptions,
+      suggestedExams: editedAiResults.suggestedExams || aiResults.suggestedExams,
+    };
+    
     const newData: Partial<AttendanceFormData> = {};
     
-    if (selectedAiFields.mainComplaint && aiResults.mainComplaint) {
-      newData.mainComplaint = aiResults.mainComplaint;
+    if (selectedAiFields.mainComplaint && results.mainComplaint) {
+      newData.mainComplaint = cleanAiText(results.mainComplaint);
     }
     
-    if (selectedAiFields.symptoms && aiResults.symptoms) {
-      newData.historyPresentIllness = aiResults.symptoms;
+    if (selectedAiFields.symptoms && results.symptoms) {
+      newData.historyPresentIllness = cleanAiText(results.symptoms);
     }
     
-    if (selectedAiFields.suggestedDiagnosis && aiResults.suggestedDiagnosis) {
-      newData.diagnosis = aiResults.suggestedDiagnosis;
+    if (selectedAiFields.suggestedDiagnosis && results.suggestedDiagnosis) {
+      newData.diagnosis = cleanAiText(results.suggestedDiagnosis);
     }
     
-    if (selectedAiFields.suggestedTreatment && aiResults.suggestedTreatment) {
-      newData.treatmentPlan = aiResults.suggestedTreatment;
+    if (selectedAiFields.suggestedTreatment && results.suggestedTreatment) {
+      newData.treatmentPlan = cleanAiText(results.suggestedTreatment);
     }
     
-    if (selectedAiFields.suggestedPrescriptions && aiResults.suggestedPrescriptions) {
+    if (selectedAiFields.suggestedPrescriptions && results.suggestedPrescriptions) {
       const currentPrescriptions = formData.prescriptions || '';
+      const cleaned = cleanAiText(results.suggestedPrescriptions);
       newData.prescriptions = currentPrescriptions 
-        ? `${currentPrescriptions}\n${aiResults.suggestedPrescriptions}` 
-        : aiResults.suggestedPrescriptions;
+        ? `${currentPrescriptions}\n${cleaned}` 
+        : cleaned;
     }
     
-    if (selectedAiFields.suggestedExams && aiResults.suggestedExams) {
+    if (selectedAiFields.suggestedExams && results.suggestedExams) {
       const currentExams = formData.examRequests || '';
+      const cleaned = cleanAiText(results.suggestedExams);
       newData.examRequests = currentExams 
-        ? `${currentExams}\n${aiResults.suggestedExams}` 
-        : aiResults.suggestedExams;
+        ? `${currentExams}\n${cleaned}` 
+        : cleaned;
     }
     
     if (onApplyAISuggestions) {
@@ -3975,7 +4020,7 @@ function AttendanceTab({
                       />
                       <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Queixa Principal</Label>
                     </label>
-                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.mainComplaint && "opacity-50")}>{aiResults.mainComplaint}</p>
+                    <textarea value={editedAiResults.mainComplaint || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, mainComplaint: e.target.value }))} className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.mainComplaint && "opacity-50")} rows={2} data-testid="vc-textarea-main-complaint" />
                   </div>
                 )}
                 
@@ -3991,7 +4036,7 @@ function AttendanceTab({
                       />
                       <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Sintomas (História da Doença)</Label>
                     </label>
-                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.symptoms && "opacity-50")}>{aiResults.symptoms}</p>
+                    <textarea value={editedAiResults.symptoms || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, symptoms: e.target.value }))} className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.symptoms && "opacity-50")} rows={2} data-testid="vc-textarea-symptoms" />
                   </div>
                 )}
                 
@@ -4007,7 +4052,7 @@ function AttendanceTab({
                       />
                       <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Diagnóstico Sugerido</Label>
                     </label>
-                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedDiagnosis && "opacity-50")}>{aiResults.suggestedDiagnosis}</p>
+                    <textarea value={editedAiResults.suggestedDiagnosis || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedDiagnosis: e.target.value }))} className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedDiagnosis && "opacity-50")} rows={2} data-testid="vc-textarea-diagnosis" />
                   </div>
                 )}
                 
@@ -4023,7 +4068,7 @@ function AttendanceTab({
                       />
                       <Label className="text-xs font-semibold text-slate-600 cursor-pointer">Tratamento Sugerido</Label>
                     </label>
-                    <p className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6", !selectedAiFields.suggestedTreatment && "opacity-50")}>{aiResults.suggestedTreatment}</p>
+                    <textarea value={editedAiResults.suggestedTreatment || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedTreatment: e.target.value }))} className={cn("text-sm text-slate-700 bg-slate-50 p-3 rounded-lg ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedTreatment && "opacity-50")} rows={3} data-testid="vc-textarea-treatment" />
                   </div>
                 )}
                 
@@ -4042,7 +4087,7 @@ function AttendanceTab({
                         Prescrição Sugerida
                       </Label>
                     </label>
-                    <p className={cn("text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-50")}>{aiResults.suggestedPrescriptions}</p>
+                    <textarea value={editedAiResults.suggestedPrescriptions || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedPrescriptions: e.target.value }))} className={cn("text-sm text-slate-700 bg-purple-50 p-3 rounded-lg border border-purple-100 whitespace-pre-wrap ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedPrescriptions && "opacity-50")} rows={4} data-testid="vc-textarea-prescriptions" />
                   </div>
                 )}
                 
@@ -4061,7 +4106,7 @@ function AttendanceTab({
                         Exames Sugeridos
                       </Label>
                     </label>
-                    <p className={cn("text-sm text-slate-700 bg-blue-50 p-3 rounded-lg border border-blue-100 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedExams && "opacity-50")}>{aiResults.suggestedExams}</p>
+                    <textarea value={editedAiResults.suggestedExams || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedExams: e.target.value }))} className={cn("text-sm text-slate-700 bg-blue-50 p-3 rounded-lg border border-blue-100 whitespace-pre-wrap ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedExams && "opacity-50")} rows={4} data-testid="vc-textarea-exams" />
                   </div>
                 )}
               </CardContent>

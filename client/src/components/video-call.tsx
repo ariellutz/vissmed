@@ -191,6 +191,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     suggestedPrescriptions: true,
     suggestedExams: true,
   });
+  const [editedAiResults, setEditedAiResults] = useState<Record<string, string>>({});
   const handleGenerateWithFeedback = async (buttonId: string, generateFn: () => Promise<boolean>) => {
     setButtonStates(prev => ({ ...prev, [buttonId]: 'loading' }));
     try {
@@ -261,6 +262,28 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   useEffect(() => {
     formDataRef.current = formData;
   }, [formData]);
+
+  useEffect(() => {
+    if (recordingBridgeState?.aiResults) {
+      const cleanAiText = (text: string | null | undefined): string => {
+        if (!text) return '';
+        if (Array.isArray(text)) return (text as any[]).filter(Boolean).join('\n');
+        return String(text)
+          .replace(/\{""\s*,?\s*"?"?\}/g, '')
+          .replace(/^\s*[\[{]\s*"?|"?\s*[\]}]\s*$/g, '')
+          .replace(/"\s*,\s*"/g, '\n')
+          .trim();
+      };
+      setEditedAiResults({
+        mainComplaint: cleanAiText(recordingBridgeState.aiResults.mainComplaint),
+        symptoms: cleanAiText(recordingBridgeState.aiResults.symptoms),
+        suggestedDiagnosis: cleanAiText(recordingBridgeState.aiResults.suggestedDiagnosis),
+        suggestedTreatment: cleanAiText(recordingBridgeState.aiResults.suggestedTreatment),
+        suggestedPrescriptions: cleanAiText(recordingBridgeState.aiResults.suggestedPrescriptions),
+        suggestedExams: cleanAiText(recordingBridgeState.aiResults.suggestedExams),
+      });
+    }
+  }, [recordingBridgeState?.aiResults]);
 
   // Notify parent when video call starts (expanded by default)
   useEffect(() => {
@@ -500,30 +523,50 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   };
   
   const applyAiSuggestions = () => {
-    const results = recordingBridgeState?.aiResults || aiResults;
+    const cleanAiText = (text: string | null | undefined): string => {
+      if (!text) return '';
+      if (Array.isArray(text)) return (text as any[]).filter(Boolean).join('\n');
+      return String(text)
+        .replace(/\{""\s*,?\s*"?"?\}/g, '')
+        .replace(/^\s*[\[{]\s*"?|"?\s*[\]}]\s*$/g, '')
+        .replace(/"\s*,\s*"/g, '\n')
+        .trim();
+    };
+    const bridgeResults = recordingBridgeState?.aiResults;
+    const results = bridgeResults ? {
+      ...bridgeResults,
+      mainComplaint: editedAiResults.mainComplaint || bridgeResults.mainComplaint,
+      symptoms: editedAiResults.symptoms || bridgeResults.symptoms,
+      suggestedDiagnosis: editedAiResults.suggestedDiagnosis || bridgeResults.suggestedDiagnosis,
+      suggestedTreatment: editedAiResults.suggestedTreatment || bridgeResults.suggestedTreatment,
+      suggestedPrescriptions: editedAiResults.suggestedPrescriptions || bridgeResults.suggestedPrescriptions,
+      suggestedExams: editedAiResults.suggestedExams || bridgeResults.suggestedExams,
+    } : aiResults;
     if (!results) return;
     
     const newData: Partial<VideoCallFormData> = {};
     
     if (selectedAiFields.mainComplaint && results.mainComplaint) {
-      newData.mainComplaint = results.mainComplaint;
+      newData.mainComplaint = cleanAiText(results.mainComplaint);
     }
     if (selectedAiFields.symptoms && results.symptoms) {
-      newData.historyPresentIllness = results.symptoms;
+      newData.historyPresentIllness = cleanAiText(results.symptoms);
     }
     if (selectedAiFields.suggestedDiagnosis && results.suggestedDiagnosis) {
-      newData.diagnosis = results.suggestedDiagnosis;
+      newData.diagnosis = cleanAiText(results.suggestedDiagnosis);
     }
     if (selectedAiFields.suggestedTreatment && results.suggestedTreatment) {
-      newData.treatmentPlan = results.suggestedTreatment;
+      newData.treatmentPlan = cleanAiText(results.suggestedTreatment);
     }
     if (selectedAiFields.suggestedPrescriptions && results.suggestedPrescriptions) {
       const current = formData.prescriptions || '';
-      newData.prescriptions = current ? `${current}\n${results.suggestedPrescriptions}` : results.suggestedPrescriptions;
+      const cleaned = cleanAiText(results.suggestedPrescriptions);
+      newData.prescriptions = current ? `${current}\n${cleaned}` : cleaned;
     }
     if (selectedAiFields.suggestedExams && results.suggestedExams) {
       const current = formData.examRequests || '';
-      newData.examRequests = current ? `${current}\n${results.suggestedExams}` : results.suggestedExams;
+      const cleaned = cleanAiText(results.suggestedExams);
+      newData.examRequests = current ? `${current}\n${cleaned}` : cleaned;
     }
     
     if (Object.keys(newData).length > 0) {
@@ -1682,7 +1725,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                             />
                             <span className="text-xs font-semibold text-slate-400 cursor-pointer">Queixa Principal</span>
                           </label>
-                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.mainComplaint && "opacity-40")}>{recordingBridgeState.aiResults.mainComplaint}</p>
+                          <textarea value={editedAiResults.mainComplaint || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, mainComplaint: e.target.value }))} className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.mainComplaint && "opacity-40")} rows={2} data-testid="vc-textarea-main-complaint" />
                         </div>
                       )}
 
@@ -1698,7 +1741,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                             />
                             <span className="text-xs font-semibold text-slate-400 cursor-pointer">Sintomas (História da Doença)</span>
                           </label>
-                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.symptoms && "opacity-40")}>{recordingBridgeState.aiResults.symptoms}</p>
+                          <textarea value={editedAiResults.symptoms || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, symptoms: e.target.value }))} className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.symptoms && "opacity-40")} rows={2} data-testid="vc-textarea-symptoms" />
                         </div>
                       )}
 
@@ -1714,7 +1757,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                             />
                             <span className="text-xs font-semibold text-slate-400 cursor-pointer">Diagnóstico Sugerido</span>
                           </label>
-                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.suggestedDiagnosis && "opacity-40")}>{recordingBridgeState.aiResults.suggestedDiagnosis}</p>
+                          <textarea value={editedAiResults.suggestedDiagnosis || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedDiagnosis: e.target.value }))} className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedDiagnosis && "opacity-40")} rows={2} data-testid="vc-textarea-diagnosis" />
                         </div>
                       )}
 
@@ -1730,7 +1773,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                             />
                             <span className="text-xs font-semibold text-slate-400 cursor-pointer">Tratamento Sugerido</span>
                           </label>
-                          <p className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6", !selectedAiFields.suggestedTreatment && "opacity-40")}>{recordingBridgeState.aiResults.suggestedTreatment}</p>
+                          <textarea value={editedAiResults.suggestedTreatment || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedTreatment: e.target.value }))} className={cn("text-xs text-slate-300 bg-slate-700/50 p-3 rounded-lg border border-slate-600 ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedTreatment && "opacity-40")} rows={3} data-testid="vc-textarea-treatment" />
                         </div>
                       )}
 
@@ -1749,7 +1792,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                               Prescrição Sugerida
                             </span>
                           </label>
-                          <p className={cn("text-xs text-slate-300 bg-purple-500/10 p-3 rounded-lg border border-purple-500/20 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedPrescriptions && "opacity-40")}>{recordingBridgeState.aiResults.suggestedPrescriptions}</p>
+                          <textarea value={editedAiResults.suggestedPrescriptions || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedPrescriptions: e.target.value }))} className={cn("text-xs text-slate-300 bg-purple-500/10 p-3 rounded-lg border border-purple-500/20 whitespace-pre-wrap ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedPrescriptions && "opacity-40")} rows={4} data-testid="vc-textarea-prescriptions" />
                         </div>
                       )}
 
@@ -1768,7 +1811,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                               Exames Sugeridos
                             </span>
                           </label>
-                          <p className={cn("text-xs text-slate-300 bg-blue-500/10 p-3 rounded-lg border border-blue-500/20 whitespace-pre-wrap ml-6", !selectedAiFields.suggestedExams && "opacity-40")}>{recordingBridgeState.aiResults.suggestedExams}</p>
+                          <textarea value={editedAiResults.suggestedExams || ''} onChange={(e) => setEditedAiResults(prev => ({ ...prev, suggestedExams: e.target.value }))} className={cn("text-xs text-slate-300 bg-blue-500/10 p-3 rounded-lg border border-blue-500/20 whitespace-pre-wrap ml-6 w-full resize-none focus:outline-none focus:ring-1 focus:ring-[#4a9f91]", !selectedAiFields.suggestedExams && "opacity-40")} rows={4} data-testid="vc-textarea-exams" />
                         </div>
                       )}
                     </div>
