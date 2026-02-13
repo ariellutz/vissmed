@@ -79,7 +79,7 @@ interface VideoCallProps {
   roomId: string;
   patientName: string;
   appointmentId?: string;
-  onOpenPrescriptionModal?: () => void;
+  onGeneratePrescription?: (tipo: 'simples' | 'controle_especial') => void;
   onOpenRecordingModal?: () => void;
   moduleAiTranscription?: boolean;
   recordingCreditsCount?: number;
@@ -142,7 +142,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onGeneratePrescription, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -170,6 +170,8 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [showRecordingModal, setShowRecordingModal] = useState(false);
+  const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
+  const [prescriptionTipo, setPrescriptionTipo] = useState<'simples' | 'controle_especial'>('simples');
   const [selectedAiFields, setSelectedAiFields] = useState<{
     mainComplaint: boolean;
     symptoms: boolean;
@@ -1424,12 +1426,13 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 placeholder="Liste as prescrições médicas..."
                 className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[150px] resize-none"
               />
-              {formData.prescriptions?.trim() && onOpenPrescriptionModal && (
+              {formData.prescriptions?.trim() && onGeneratePrescription && (
                 <Button
                   size="sm"
-                  onClick={onOpenPrescriptionModal}
+                  onClick={() => setShowPrescriptionModal(true)}
                   disabled={isGeneratingPDF}
                   className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-2"
+                  data-testid="button-open-prescription-modal"
                 >
                   {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
                   Gerar Receita PDF
@@ -1786,6 +1789,114 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           </div>
         )}
       </div>
+      {showPrescriptionModal && (
+        <div 
+          className="absolute inset-0 bg-black/60 recording-modal-overlay-animate-in"
+          style={{ zIndex: 500 }}
+          onClick={() => setShowPrescriptionModal(false)}
+        >
+          <div 
+            className="absolute top-1/2 left-1/2 w-[90%] max-w-[440px] bg-slate-800 rounded-2xl border border-slate-600 shadow-2xl overflow-hidden recording-modal-animate-in flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-slate-700">
+              <div className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-[#4a9f91]" />
+                <div>
+                  <h3 className="text-white font-semibold text-sm">Gerar Receituário</h3>
+                  <p className="text-slate-400 text-xs">Selecione o tipo de receita</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 py-4 space-y-3">
+              <button
+                type="button"
+                onClick={() => setPrescriptionTipo('simples')}
+                className={cn(
+                  "w-full p-4 text-left rounded-xl border-2 transition-all",
+                  prescriptionTipo === 'simples'
+                    ? "border-[#4a9f91] bg-[#4a9f91]/10"
+                    : "border-slate-600 hover:border-slate-500 bg-slate-700/50"
+                )}
+                data-testid="button-prescription-simples"
+              >
+                <div className="flex items-start gap-3">
+                  <div className={cn(
+                    "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                    prescriptionTipo === 'simples' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-500"
+                  )}>
+                    {prescriptionTipo === 'simples' && <Check className="h-3 w-3 text-white" />}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-white">Receita Simples</span>
+                      <span className="text-xs text-slate-400">Branca Comum</span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Medicamentos não controlados e tarja vermelha sem retenção
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPrescriptionTipo('controle_especial')}
+                className={cn(
+                  "w-full p-4 text-left rounded-xl border-2 transition-all",
+                  prescriptionTipo === 'controle_especial'
+                    ? "border-[#4a9f91] bg-[#4a9f91]/10"
+                    : "border-slate-600 hover:border-slate-500 bg-slate-700/50"
+                )}
+                data-testid="button-prescription-controle-especial"
+              >
+                <div className="flex items-start gap-3">
+                  <div className={cn(
+                    "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
+                    prescriptionTipo === 'controle_especial' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-500"
+                  )}>
+                    {prescriptionTipo === 'controle_especial' && <Check className="h-3 w-3 text-white" />}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-white">Controle Especial</span>
+                      <span className="text-xs text-slate-400">2 Vias</span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Medicamentos Lista C (antidepressivos, anticonvulsivantes)
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <div className="flex gap-3 px-5 pb-5 pt-2 border-t border-slate-700">
+              <button
+                type="button"
+                onClick={() => setShowPrescriptionModal(false)}
+                className="flex-1 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-full text-sm font-medium transition-colors"
+                data-testid="button-cancel-prescription"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onGeneratePrescription?.(prescriptionTipo);
+                  setShowPrescriptionModal(false);
+                }}
+                className="flex-1 px-4 py-2.5 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                data-testid="button-confirm-prescription"
+              >
+                <Download className="w-4 h-4" />
+                Gerar PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showRecordingModal && (
         <div 
           className="absolute inset-0 bg-black/60 recording-modal-overlay-animate-in"

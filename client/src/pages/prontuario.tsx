@@ -5667,7 +5667,6 @@ export default function ProntuarioPage() {
   const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
-  const [videoPrescricaoModalOpen, setVideoPrescricaoModalOpen] = useState(false);
   const [recordingModalTrigger, setRecordingModalTrigger] = useState(0);
   const recordingControlsRef = useRef<{ startRecording: () => void; stopRecording: () => void } | null>(null);
   const [recordingBridgeState, setRecordingBridgeState] = useState<{
@@ -5678,7 +5677,6 @@ export default function ProntuarioPage() {
     transcriptionText: string;
     aiResults: any;
   } | null>(null);
-  const [videoPrescricaoTipo, setVideoPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
     doctorId: string;
     doctorName: string;
@@ -6761,7 +6759,8 @@ export default function ProntuarioPage() {
   };
 
   // Função para gerar receituário da videochamada
-  const generateVideoPrescriptionPDF = async () => {
+  const generateVideoPrescriptionPDF = async (tipo: 'simples' | 'controle_especial' | 'receita_b' | 'receita_a' = 'simples') => {
+    const prescricaoTipo = tipo;
     if (!videoClientData) {
       toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
       return;
@@ -6778,7 +6777,7 @@ export default function ProntuarioPage() {
       receita_a: { titulo: 'RECEITA A - ENTORPECENTES', subtitulo: 'Amarela - Lista A1/A2/A3', cor: 0xF59E0B },
     };
     
-    const config = PRESCRIPTION_TYPES[videoPrescricaoTipo];
+    const config = PRESCRIPTION_TYPES[prescricaoTipo];
     
     try {
       const doc = new jsPDF();
@@ -6786,7 +6785,7 @@ export default function ProntuarioPage() {
       const margin = 20;
       let y = 25;
       
-      if (videoPrescricaoTipo === 'receita_b' || videoPrescricaoTipo === 'receita_a') {
+      if (prescricaoTipo === 'receita_b' || prescricaoTipo === 'receita_a') {
         const r = (config.cor >> 16) & 255;
         const g = (config.cor >> 8) & 255;
         const b = config.cor & 255;
@@ -6805,9 +6804,9 @@ export default function ProntuarioPage() {
       
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      if (videoPrescricaoTipo === 'receita_b') {
+      if (prescricaoTipo === 'receita_b') {
         doc.setTextColor(59, 130, 246);
-      } else if (videoPrescricaoTipo === 'receita_a') {
+      } else if (prescricaoTipo === 'receita_a') {
         doc.setTextColor(245, 158, 11);
       }
       doc.text(config.titulo, pageWidth / 2, y, { align: 'center' });
@@ -6858,12 +6857,12 @@ export default function ProntuarioPage() {
       
       y += 15;
       
-      if (videoPrescricaoTipo === 'controle_especial' || videoPrescricaoTipo === 'receita_b' || videoPrescricaoTipo === 'receita_a') {
+      if (prescricaoTipo === 'controle_especial' || prescricaoTipo === 'receita_b' || prescricaoTipo === 'receita_a') {
         y += 5;
         doc.setFontSize(8);
         doc.setFont("helvetica", "bold");
         doc.setTextColor(180, 0, 0);
-        if (videoPrescricaoTipo === 'controle_especial') {
+        if (prescricaoTipo === 'controle_especial') {
           doc.text("* Este receituário deve ser emitido em 2 (duas) vias:", margin, y);
           y += 4;
           doc.setFont("helvetica", "normal");
@@ -6898,7 +6897,7 @@ export default function ProntuarioPage() {
       };
       
       const patientName = videoClientData.fullName || selectedAppointment?.patientName || 'paciente';
-      const fileName = `receita_${tipoLabel[videoPrescricaoTipo]}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
+      const fileName = `receita_${tipoLabel[prescricaoTipo]}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
 
       const pdfBase64 = doc.output('datauristring').split(',')[1];
@@ -6916,7 +6915,6 @@ export default function ProntuarioPage() {
         });
       }
       
-      setVideoPrescricaoModalOpen(false);
     } catch (error) {
       console.error('Erro ao gerar receita PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a receita PDF." });
@@ -8328,155 +8326,6 @@ export default function ProntuarioPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Modal de Seleção de Tipo de Receita - Videochamada */}
-        <Dialog open={videoPrescricaoModalOpen} onOpenChange={setVideoPrescricaoModalOpen}>
-          <DialogContent className="sm:max-w-[550px]">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-[#4a9f91]" />
-                Gerar Receituário
-              </DialogTitle>
-              <DialogDescription>
-                Selecione o tipo de receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3 py-4">
-              <button
-                type="button"
-                onClick={() => setVideoPrescricaoTipo('simples')}
-                className={cn(
-                  "w-full p-4 text-left rounded-xl border-2 transition-all",
-                  videoPrescricaoTipo === 'simples'
-                    ? "border-[#4a9f91] bg-[#4a9f91]/5"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
-                    videoPrescricaoTipo === 'simples' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-300"
-                  )}>
-                    {videoPrescricaoTipo === 'simples' && <Check className="h-3 w-3 text-white" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-800">Receita Simples</span>
-                      <span className="text-xs text-slate-600">Branca Comum</span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Medicamentos não controlados e tarja vermelha sem retenção
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVideoPrescricaoTipo('controle_especial')}
-                className={cn(
-                  "w-full p-4 text-left rounded-xl border-2 transition-all",
-                  videoPrescricaoTipo === 'controle_especial'
-                    ? "border-[#4a9f91] bg-[#4a9f91]/5"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
-                    videoPrescricaoTipo === 'controle_especial' ? "border-[#4a9f91] bg-[#4a9f91]" : "border-slate-300"
-                  )}>
-                    {videoPrescricaoTipo === 'controle_especial' && <Check className="h-3 w-3 text-white" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-800">Controle Especial</span>
-                      <span className="text-xs text-slate-600">2 Vias</span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Medicamentos Lista C (antidepressivos, anticonvulsivantes)
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVideoPrescricaoTipo('receita_b')}
-                className={cn(
-                  "w-full p-4 text-left rounded-xl border-2 transition-all",
-                  videoPrescricaoTipo === 'receita_b'
-                    ? "border-blue-600 bg-blue-50"
-                    : "border-slate-200 hover:border-blue-200 bg-white"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
-                    videoPrescricaoTipo === 'receita_b' ? "border-blue-600 bg-blue-600" : "border-slate-300"
-                  )}>
-                    {videoPrescricaoTipo === 'receita_b' && <Check className="h-3 w-3 text-white" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-800">Receita B</span>
-                      <span className="text-xs text-blue-700 font-medium">Azul - Psicotrópicos</span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Medicamentos Lista B1/B2 (benzodiazepínicos, estimulantes)
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVideoPrescricaoTipo('receita_a')}
-                className={cn(
-                  "w-full p-4 text-left rounded-xl border-2 transition-all",
-                  videoPrescricaoTipo === 'receita_a'
-                    ? "border-amber-500 bg-amber-50"
-                    : "border-slate-200 hover:border-amber-200 bg-white"
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 shrink-0",
-                    videoPrescricaoTipo === 'receita_a' ? "border-amber-500 bg-amber-500" : "border-slate-300"
-                  )}>
-                    {videoPrescricaoTipo === 'receita_a' && <Check className="h-3 w-3 text-white" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-800">Receita A</span>
-                      <span className="text-xs text-amber-700 font-medium">Amarela - Entorpecentes</span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Medicamentos Lista A1/A2/A3 (morfina, fentanil, metadona)
-                    </p>
-                  </div>
-                </div>
-              </button>
-            </div>
-            
-            <DialogFooter className="flex gap-3 sm:flex-row">
-              <Button
-                variant="outline"
-                onClick={() => setVideoPrescricaoModalOpen(false)}
-                className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
-              >
-                Cancelar
-              </Button>
-              <Button
-                onClick={generateVideoPrescriptionPDF}
-                className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Gerar Receita PDF
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
         {/* Video Call Component - Sistema próprio WebRTC */}
         {videoCallActive && selectedAppointment && (
           <VideoCall
@@ -8499,7 +8348,7 @@ export default function ProntuarioPage() {
               setVideoCallActive(false);
               setDialogOpen(true);
             }}
-            onOpenPrescriptionModal={() => setVideoPrescricaoModalOpen(true)}
+            onGeneratePrescription={(tipo) => generateVideoPrescriptionPDF(tipo)}
             moduleAiTranscription={moduleAiTranscription}
             recordingBridgeState={recordingBridgeState || undefined}
             onBridgeStartRecording={() => recordingControlsRef.current?.startRecording()}
