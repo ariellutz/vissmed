@@ -1825,7 +1825,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-slate-700 flex justify-end">
+            <div className="px-5 py-3 border-t border-slate-700">
               <button
                 type="button"
                 onClick={() => {
@@ -1835,7 +1835,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 }}
                 disabled={recordingBridgeState?.isRecording || recordingBridgeState?.isProcessingAI}
                 className={cn(
-                  "px-4 py-2 rounded-full text-sm font-medium transition-colors",
+                  "w-full px-4 py-2 rounded-full text-sm font-medium transition-colors",
                   recordingBridgeState?.isRecording || recordingBridgeState?.isProcessingAI
                     ? "bg-slate-700 text-slate-500 cursor-not-allowed"
                     : "bg-slate-700 hover:bg-slate-600 text-white"
