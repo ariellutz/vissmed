@@ -6758,6 +6758,50 @@ export default function ProntuarioPage() {
     }
   };
 
+  const persistAndNotifyDocument = async (doc: jsPDF, fileName: string, docType: string, docName: string): Promise<string | undefined> => {
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    
+    let savedDocId: string | undefined;
+    const clientId = selectedAppointment?.clientId;
+    const appointmentId = selectedAppointment?.id;
+    
+    if (clientId && appointmentId) {
+      try {
+        const response = await fetch('/api/medical-documents', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            clientId,
+            appointmentId,
+            name: docName,
+            type: docType,
+            fileName,
+            fileSize: Math.round(pdfBase64.length * 0.75),
+            mimeType: 'application/pdf',
+            fileData: pdfBase64,
+          }),
+        });
+        if (response.ok) {
+          const savedDoc = await response.json();
+          savedDocId = savedDoc.id;
+        }
+      } catch (error) {
+        console.error('Error persisting document:', error);
+      }
+    }
+    
+    const roomId = (selectedAppointment as any)?.telemedicineRoomId || (appointmentId ? `room_${appointmentId}` : null);
+    if (socketRef.current && roomId) {
+      socketRef.current.emit("document-generated", roomId, {
+        type: docName,
+        name: fileName,
+        id: savedDocId,
+      });
+    }
+    
+    return savedDocId;
+  };
+
   // Função para gerar receituário da videochamada
   const generateVideoPrescriptionPDF = async (tipo: 'simples' | 'controle_especial' | 'receita_b' | 'receita_a' = 'simples') => {
     const prescricaoTipo = tipo;
@@ -6902,6 +6946,8 @@ export default function ProntuarioPage() {
 
       const pdfBase64 = doc.output('datauristring').split(',')[1];
 
+      await persistAndNotifyDocument(doc, fileName, 'receituario', `Receita - ${config.titulo}`);
+
       if (doctor) {
         await registerSignedDocumentVideo({
           teamMemberId: doctor.id,
@@ -7003,6 +7049,8 @@ export default function ProntuarioPage() {
 
       const pdfBase64 = doc.output('datauristring').split(',')[1];
 
+      await persistAndNotifyDocument(doc, fileName, 'solicitacao_exames', 'Solicitação de Exames');
+
       if (doctor) {
         await registerSignedDocumentVideo({
           teamMemberId: doctor.id,
@@ -7099,6 +7147,9 @@ export default function ProntuarioPage() {
       doc.save(fileName);
 
       const pdfBase64 = doc.output('datauristring').split(',')[1];
+
+      const docLabel = isComparecimento ? 'Atestado de Comparecimento' : 'Atestado Médico';
+      await persistAndNotifyDocument(doc, fileName, 'certificate', docLabel);
 
       if (doctor) {
         await registerSignedDocumentVideo({
