@@ -6807,11 +6807,11 @@ export default function ProntuarioPage() {
     const prescricaoTipo = tipo;
     if (!videoClientData) {
       toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
-      return;
+      return false;
     }
     if (!attendanceFormData.prescriptions?.trim()) {
       toast({ variant: "destructive", title: "Erro", description: "Nenhuma prescrição para gerar." });
-      return;
+      return false;
     }
     
     const PRESCRIPTION_TYPES = {
@@ -6961,20 +6961,22 @@ export default function ProntuarioPage() {
         });
       }
       
+      return true;
     } catch (error) {
       console.error('Erro ao gerar receita PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a receita PDF." });
+      return false;
     }
   };
 
-  const generateVideoExamRequestPDF = async () => {
+  const generateVideoExamRequestPDF = async (): Promise<boolean> => {
     if (!videoClientData) {
       toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
-      return;
+      return false;
     }
     if (!attendanceFormData.examRequests?.trim()) {
       toast({ variant: "destructive", title: "Erro", description: "Nenhum exame solicitado para gerar." });
-      return;
+      return false;
     }
 
     try {
@@ -7065,16 +7067,18 @@ export default function ProntuarioPage() {
       }
 
       toast({ title: "Sucesso", description: "Solicitação de exames PDF gerada com sucesso!" });
+      return true;
     } catch (error) {
       console.error('Erro ao gerar solicitação de exames PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar a solicitação de exames PDF." });
+      return false;
     }
   };
 
-  const generateVideoAtestadoPDF = async (tipo: 'afastamento' | 'comparecimento', consultaHoraInicio?: string, certificateReason?: string) => {
+  const generateVideoAtestadoPDF = async (tipo: 'afastamento' | 'comparecimento', consultaHoraInicio?: string, certificateReason?: string): Promise<boolean> => {
     if (!videoClientData) {
       toast({ variant: "destructive", title: "Erro", description: "Dados do paciente não disponíveis." });
-      return;
+      return false;
     }
 
     try {
@@ -7166,9 +7170,11 @@ export default function ProntuarioPage() {
 
       const docName = isComparecimento ? 'comparecimento' : 'afastamento';
       toast({ title: "Sucesso", description: `Atestado de ${docName} gerado!` });
+      return true;
     } catch (error) {
       console.error('Erro ao gerar atestado PDF:', error);
       toast({ variant: "destructive", title: "Erro", description: "Falha ao gerar o atestado PDF." });
+      return false;
     }
   };
 

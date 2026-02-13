@@ -30,7 +30,9 @@ import {
   Sparkles,
   Check,
   Brain,
-  X
+  X,
+  CheckCircle2,
+  XCircle
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -78,9 +80,9 @@ interface VideoCallProps {
   roomId: string;
   patientName: string;
   appointmentId?: string;
-  onGeneratePrescription?: (tipo: 'simples' | 'controle_especial') => void;
-  onGenerateExamRequest?: () => void;
-  onGenerateAtestado?: (tipo: 'afastamento' | 'comparecimento', consultaHoraInicio?: string, certificateReason?: string) => void;
+  onGeneratePrescription?: (tipo: 'simples' | 'controle_especial') => Promise<boolean>;
+  onGenerateExamRequest?: () => Promise<boolean>;
+  onGenerateAtestado?: (tipo: 'afastamento' | 'comparecimento', consultaHoraInicio?: string, certificateReason?: string) => Promise<boolean>;
   onOpenRecordingModal?: () => void;
   moduleAiTranscription?: boolean;
   recordingCreditsCount?: number;
@@ -169,6 +171,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [transcriptionText, setTranscriptionText] = useState('');
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [buttonStates, setButtonStates] = useState<Record<string, 'idle' | 'loading' | 'success' | 'error'>>({});
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [showRecordingModal, setShowRecordingModal] = useState(false);
   const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
@@ -188,6 +191,22 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     suggestedPrescriptions: true,
     suggestedExams: true,
   });
+  const handleGenerateWithFeedback = async (buttonId: string, generateFn: () => Promise<boolean>) => {
+    setButtonStates(prev => ({ ...prev, [buttonId]: 'loading' }));
+    try {
+      const success = await generateFn();
+      setButtonStates(prev => ({ ...prev, [buttonId]: success ? 'success' : 'error' }));
+      setTimeout(() => {
+        setButtonStates(prev => ({ ...prev, [buttonId]: 'idle' }));
+      }, 2500);
+    } catch {
+      setButtonStates(prev => ({ ...prev, [buttonId]: 'error' }));
+      setTimeout(() => {
+        setButtonStates(prev => ({ ...prev, [buttonId]: 'idle' }));
+      }, 2500);
+    }
+  };
+
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
   // Only certificateText and certificateReason are local-only (not synced with parent)
@@ -1033,12 +1052,22 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 <Button
                   size="sm"
                   onClick={() => setShowPrescriptionModal(true)}
-                  disabled={isGeneratingPDF}
-                  className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-2"
+                  disabled={buttonStates.prescription === 'loading' || buttonStates.prescription === 'success'}
+                  className={cn(
+                    "w-full rounded-full text-white text-xs h-8 mt-2 transition-all duration-300",
+                    buttonStates.prescription === 'success' ? "bg-emerald-500 hover:bg-emerald-500" :
+                    buttonStates.prescription === 'error' ? "bg-red-500 hover:bg-red-500" :
+                    "bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                  )}
                   data-testid="button-open-prescription-modal"
                 >
-                  {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
-                  Gerar Receita PDF
+                  {buttonStates.prescription === 'loading' ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> :
+                   buttonStates.prescription === 'success' ? <CheckCircle2 className="h-3 w-3 mr-1" /> :
+                   buttonStates.prescription === 'error' ? <XCircle className="h-3 w-3 mr-1" /> :
+                   <Download className="h-3 w-3 mr-1" />}
+                  {buttonStates.prescription === 'success' ? 'Gerado com sucesso!' :
+                   buttonStates.prescription === 'error' ? 'Falha ao gerar' :
+                   'Gerar Receita PDF'}
                 </Button>
               )}
             </div>
@@ -1053,12 +1082,22 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               {formData.examRequests?.trim() && onGenerateExamRequest && (
                 <Button
                   size="sm"
-                  onClick={() => onGenerateExamRequest?.()}
-                  disabled={isGeneratingPDF}
-                  className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-2"
+                  onClick={() => handleGenerateWithFeedback('exam', () => onGenerateExamRequest!())}
+                  disabled={buttonStates.exam === 'loading' || buttonStates.exam === 'success'}
+                  className={cn(
+                    "w-full rounded-full text-white text-xs h-8 mt-2 transition-all duration-300",
+                    buttonStates.exam === 'success' ? "bg-emerald-500 hover:bg-emerald-500" :
+                    buttonStates.exam === 'error' ? "bg-red-500 hover:bg-red-500" :
+                    "bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                  )}
                 >
-                  {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
-                  Gerar Solicitação de Exames PDF
+                  {buttonStates.exam === 'loading' ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> :
+                   buttonStates.exam === 'success' ? <CheckCircle2 className="h-3 w-3 mr-1" /> :
+                   buttonStates.exam === 'error' ? <XCircle className="h-3 w-3 mr-1" /> :
+                   <Download className="h-3 w-3 mr-1" />}
+                  {buttonStates.exam === 'success' ? 'Gerado com sucesso!' :
+                   buttonStates.exam === 'error' ? 'Falha ao gerar' :
+                   'Gerar Solicitação de Exames PDF'}
                 </Button>
               )}
             </div>
@@ -1132,12 +1171,22 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
             {onGenerateAtestado && (
               <Button
                 size="sm"
-                onClick={() => onGenerateAtestado?.(atestadoTipo, consultaHoraInicio, formData.certificateReason)}
-                disabled={isGeneratingPDF || (!formData.certificateDays && atestadoTipo === 'afastamento')}
-                className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-xs h-8 mt-4"
+                onClick={() => handleGenerateWithFeedback('atestado', () => onGenerateAtestado!(atestadoTipo, consultaHoraInicio, formData.certificateReason))}
+                disabled={buttonStates.atestado === 'loading' || buttonStates.atestado === 'success' || (!formData.certificateDays && atestadoTipo === 'afastamento')}
+                className={cn(
+                  "w-full rounded-full text-white text-xs h-8 mt-4 transition-all duration-300",
+                  buttonStates.atestado === 'success' ? "bg-emerald-500 hover:bg-emerald-500" :
+                  buttonStates.atestado === 'error' ? "bg-red-500 hover:bg-red-500" :
+                  "bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                )}
               >
-                {isGeneratingPDF ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Download className="h-3 w-3 mr-1" />}
-                Gerar {atestadoTipo === 'comparecimento' ? 'Atestado de Comparecimento' : 'Atestado Médico'} PDF
+                {buttonStates.atestado === 'loading' ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> :
+                 buttonStates.atestado === 'success' ? <CheckCircle2 className="h-3 w-3 mr-1" /> :
+                 buttonStates.atestado === 'error' ? <XCircle className="h-3 w-3 mr-1" /> :
+                 <Download className="h-3 w-3 mr-1" />}
+                {buttonStates.atestado === 'success' ? 'Gerado com sucesso!' :
+                 buttonStates.atestado === 'error' ? 'Falha ao gerar' :
+                 `Gerar ${atestadoTipo === 'comparecimento' ? 'Atestado de Comparecimento' : 'Atestado Médico'} PDF`}
               </Button>
             )}
           </div>
@@ -1487,11 +1536,12 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  onGeneratePrescription?.(prescriptionTipo);
+                disabled={buttonStates.prescription === 'loading'}
+                onClick={async () => {
                   setShowPrescriptionModal(false);
+                  handleGenerateWithFeedback('prescription', () => onGeneratePrescription!(prescriptionTipo));
                 }}
-                className="flex-1 px-4 py-2.5 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2.5 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 data-testid="button-confirm-prescription"
               >
                 <Download className="w-4 h-4" />
