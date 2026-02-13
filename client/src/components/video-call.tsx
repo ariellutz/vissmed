@@ -203,6 +203,11 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const draggingRef = useRef(false);
   const offsetRef = useRef({ x: 0, y: 0 });
   const formDataRef = useRef(formData);
+  const handleUserConnectedRef = useRef<(userId: string) => void>(() => {});
+  const handleOfferRef = useRef<(offer: RTCSessionDescriptionInit, fromUserId: string) => void>(() => {});
+  const handleAnswerRef = useRef<(answer: RTCSessionDescriptionInit, fromUserId: string) => void>(() => {});
+  const handleIceCandidateRef = useRef<(candidate: RTCIceCandidateInit, fromUserId: string) => void>(() => {});
+  const saveFormDataRef = useRef<() => void>(() => {});
 
   // Keep formDataRef updated with latest formData
   useEffect(() => {
@@ -970,6 +975,10 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     }
   }, [flushIceCandidates]);
 
+  useEffect(() => { handleUserConnectedRef.current = handleUserConnected; }, [handleUserConnected]);
+  useEffect(() => { handleOfferRef.current = handleOffer; }, [handleOffer]);
+  useEffect(() => { handleAnswerRef.current = handleAnswer; }, [handleAnswer]);
+
   const handleIceCandidate = useCallback(async (candidate: RTCIceCandidateInit, fromUserId: string) => {
     if (!fromUserId.startsWith('patient_')) {
       return;
@@ -989,6 +998,9 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       console.warn("[WebRTC] Error adding ICE candidate:", error);
     }
   }, []);
+
+  useEffect(() => { handleIceCandidateRef.current = handleIceCandidate; }, [handleIceCandidate]);
+  useEffect(() => { saveFormDataRef.current = saveFormData; }, [saveFormData]);
 
   useEffect(() => {
     const initMedia = async () => {
@@ -1026,15 +1038,15 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           isReadyRef.current = true;
           
           if (pendingUserConnectedRef.current) {
-            handleUserConnected(pendingUserConnectedRef.current);
+            handleUserConnectedRef.current(pendingUserConnectedRef.current);
             pendingUserConnectedRef.current = null;
           }
         });
 
-        socket.on("user-connected", handleUserConnected);
-        socket.on("offer", handleOffer);
-        socket.on("answer", handleAnswer);
-        socket.on("ice-candidate", handleIceCandidate);
+        socket.on("user-connected", (userId: string) => handleUserConnectedRef.current(userId));
+        socket.on("offer", (offer: RTCSessionDescriptionInit, fromUserId: string) => handleOfferRef.current(offer, fromUserId));
+        socket.on("answer", (answer: RTCSessionDescriptionInit, fromUserId: string) => handleAnswerRef.current(answer, fromUserId));
+        socket.on("ice-candidate", (candidate: RTCIceCandidateInit, fromUserId: string) => handleIceCandidateRef.current(candidate, fromUserId));
 
         socket.on("user-disconnected", (userId: string) => {
           if (userId.startsWith('patient_')) {
@@ -1056,14 +1068,13 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       if (autoSaveTimeoutRef.current) {
         clearTimeout(autoSaveTimeoutRef.current);
       }
-      saveFormData();
+      saveFormDataRef.current();
       
-      onRemoteStreamReady?.(null);
       localStreamRef.current?.getTracks().forEach(track => track.stop());
       peerConnectionRef.current?.close();
       socketRef.current?.disconnect();
     };
-  }, [roomId, handleUserConnected, handleOffer, handleAnswer, handleIceCandidate, saveFormData]);
+  }, [roomId]);
 
   const toggleMute = () => {
     if (localStreamRef.current) {
