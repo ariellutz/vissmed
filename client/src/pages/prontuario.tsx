@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { io, Socket } from "socket.io-client";
 import AdminLayout from "@/components/layout/admin-layout";
 import vissmedPocketLogo from "@/assets/vissmed-pocket-logo.png";
@@ -1864,6 +1863,8 @@ function AttendanceTab({
   videoCallActive = false,
   remoteStream = null,
   recordingModalTrigger = 0,
+  onRecordingStateChange,
+  onExposeRecordingControls,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1881,6 +1882,8 @@ function AttendanceTab({
   videoCallActive?: boolean;
   remoteStream?: MediaStream | null;
   recordingModalTrigger?: number;
+  onRecordingStateChange?: (state: { isRecording: boolean; recordingDuration: number; audioUrl: string | null; isProcessingAI: boolean; transcriptionText: string; aiResults: any | null; }) => void;
+  onExposeRecordingControls?: (controls: { startRecording: () => void; stopRecording: () => void; }) => void;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -2350,6 +2353,29 @@ function AttendanceTab({
     }
     setIsRecording(false);
   };
+
+  const startRecordingRef = useRef(startRecording);
+  startRecordingRef.current = startRecording;
+  const stopRecordingRef = useRef(stopRecording);
+  stopRecordingRef.current = stopRecording;
+
+  useEffect(() => {
+    onRecordingStateChange?.({
+      isRecording,
+      recordingDuration,
+      audioUrl,
+      isProcessingAI,
+      transcriptionText,
+      aiResults,
+    });
+  }, [isRecording, recordingDuration, audioUrl, isProcessingAI, transcriptionText, aiResults]);
+
+  useEffect(() => {
+    onExposeRecordingControls?.({
+      startRecording: () => startRecordingRef.current(),
+      stopRecording: () => stopRecordingRef.current(),
+    });
+  }, [onExposeRecordingControls]);
   
   useEffect(() => {
     return () => {
@@ -5026,28 +5052,7 @@ function AttendanceTab({
           </div>
         </DialogContent>
       </Dialog>
-      {recordingModalOpen && videoCallActive && createPortal(
-        <div className="fixed inset-0" style={{ zIndex: 2147483647 }}>
-          <div className="fixed inset-0 bg-black/80" onClick={() => {
-            if (transcriptionText || aiResults) { setConfirmCloseRecordingOpen(true); return; }
-            setRecordingModalOpen(false); setTranscriptionText(''); setAiResults(null); if (isRecording) { stopRecording(); } resetRecording();
-          }} />
-          <div className="fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] w-full sm:max-w-[600px] max-h-[85vh] flex flex-col p-0 border bg-background shadow-lg sm:rounded-lg" onClick={(e) => e.stopPropagation()}>
-            <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-              <DialogTitle className="flex items-center gap-2">
-                <Mic className="h-5 w-5 text-[#4a9f91]" />
-                Gravar Consulta
-              </DialogTitle>
-              <DialogDescription>
-                Grave o áudio da consulta e transcreva para análise com IA
-              </DialogDescription>
-            </DialogHeader>
-            {renderRecordingModalBody()}
-          </div>
-        </div>,
-        document.querySelector('.video-call-window') || document.body
-      )}
-      <Dialog open={recordingModalOpen && !videoCallActive} onOpenChange={(open) => {
+      <Dialog open={recordingModalOpen} onOpenChange={(open) => {
         if (!open && (transcriptionText || aiResults)) {
           setConfirmCloseRecordingOpen(true);
           return;
@@ -5617,6 +5622,15 @@ export default function ProntuarioPage() {
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
   const [videoPrescricaoModalOpen, setVideoPrescricaoModalOpen] = useState(false);
   const [recordingModalTrigger, setRecordingModalTrigger] = useState(0);
+  const recordingControlsRef = useRef<{ startRecording: () => void; stopRecording: () => void } | null>(null);
+  const [recordingBridgeState, setRecordingBridgeState] = useState<{
+    isRecording: boolean;
+    recordingDuration: number;
+    audioUrl: string | null;
+    isProcessingAI: boolean;
+    transcriptionText: string;
+    aiResults: any;
+  } | null>(null);
   const [videoPrescricaoTipo, setVideoPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
   const [pendingBreakToAdd, setPendingBreakToAdd] = useState<Array<{
     doctorId: string;
@@ -7472,6 +7486,8 @@ export default function ProntuarioPage() {
                       videoCallActive={videoCallActive}
                       remoteStream={videoCallRemoteStream}
                       recordingModalTrigger={recordingModalTrigger}
+                      onRecordingStateChange={setRecordingBridgeState}
+                      onExposeRecordingControls={(controls) => { recordingControlsRef.current = controls; }}
                     />
                   )}
                 </TabsContent>
@@ -8427,8 +8443,10 @@ export default function ProntuarioPage() {
               setDialogOpen(true);
             }}
             onOpenPrescriptionModal={() => setVideoPrescricaoModalOpen(true)}
-            onOpenRecordingModal={() => setRecordingModalTrigger(prev => prev + 1)}
             moduleAiTranscription={moduleAiTranscription}
+            recordingBridgeState={recordingBridgeState || undefined}
+            onBridgeStartRecording={() => recordingControlsRef.current?.startRecording()}
+            onBridgeStopRecording={() => recordingControlsRef.current?.stopRecording()}
             externalPrescriptions={attendanceFormData.prescriptions}
             onExpandChange={(expanded) => {
               skipServerSyncRef.current = true;

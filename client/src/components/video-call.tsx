@@ -28,7 +28,9 @@ import {
   Square,
   Download,
   Sparkles,
-  Check
+  Check,
+  Brain,
+  X
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -82,6 +84,16 @@ interface VideoCallProps {
   initialFormData?: VideoCallFormData;
   onRemoteStreamReady?: (stream: MediaStream | null) => void;
   children?: React.ReactNode;
+  recordingBridgeState?: {
+    isRecording: boolean;
+    recordingDuration: number;
+    audioUrl: string | null;
+    isProcessingAI: boolean;
+    transcriptionText: string;
+    aiResults: any | null;
+  };
+  onBridgeStartRecording?: () => void;
+  onBridgeStopRecording?: () => void;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -119,7 +131,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children }: VideoCallProps) {
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onOpenPrescriptionModal, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording }: VideoCallProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -146,6 +158,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   const [aiResults, setAiResults] = useState<ConsultationRecording | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
+  const [showRecordingModal, setShowRecordingModal] = useState(false);
   const [consultaHoraInicio] = useState(() => format(new Date(), 'HH:mm'));
   
   // Only certificateText and certificateReason are local-only (not synced with parent)
@@ -1549,16 +1562,26 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 )}
               </button>
 
-              {onOpenRecordingModal && moduleAiTranscription !== false && (
+              {moduleAiTranscription !== false && (
                 <button
                   type="button"
-                  onClick={onOpenRecordingModal}
-                  className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors relative"
+                  onClick={() => setShowRecordingModal(true)}
+                  className={cn(
+                    "p-3 rounded-full transition-colors relative",
+                    recordingBridgeState?.isRecording 
+                      ? "bg-red-500/80 hover:bg-red-500" 
+                      : "bg-white/10 hover:bg-white/20"
+                  )}
                   title="Gravar Consulta"
                   data-testid="button-open-recording-modal"
                 >
-                  <Circle className="h-5 w-5 text-red-400 fill-red-400" />
-                  {typeof recordingCreditsCount === 'number' && (
+                  <Circle className={cn(
+                    "h-5 w-5",
+                    recordingBridgeState?.isRecording 
+                      ? "text-white fill-white animate-pulse" 
+                      : "text-red-400 fill-red-400"
+                  )} />
+                  {typeof recordingCreditsCount === 'number' && !recordingBridgeState?.isRecording && (
                     <span className="absolute -top-1 -right-1 bg-[#4a9f91] text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                       {recordingCreditsCount}
                     </span>
@@ -1651,6 +1674,180 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           </div>
         )}
       </div>
+      {showRecordingModal && (
+        <div 
+          className="absolute inset-0 bg-black/60 recording-modal-overlay-animate-in"
+          style={{ zIndex: 500 }}
+          onClick={() => {
+            if (!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI) {
+              setShowRecordingModal(false);
+            }
+          }}
+        >
+          <div 
+            className="absolute top-1/2 left-1/2 w-[90%] max-w-[440px] max-h-[80vh] bg-slate-800 rounded-2xl border border-slate-600 shadow-2xl overflow-hidden recording-modal-animate-in flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-slate-700">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
+                  <Mic className="w-4 h-4 text-red-400" />
+                </div>
+                <div>
+                  <h3 className="text-white font-semibold text-sm">Gravação da Consulta</h3>
+                  <p className="text-slate-400 text-xs">IA transcrição e análise</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI) {
+                    setShowRecordingModal(false);
+                  }
+                }}
+                className="p-1.5 rounded-full hover:bg-slate-700 transition-colors text-slate-400 hover:text-white"
+                data-testid="button-close-recording-modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-4">
+              {!recordingBridgeState ? (
+                <div className="flex flex-col items-center justify-center py-8 space-y-4">
+                  <Loader2 className="h-8 w-8 text-[#4a9f91] animate-spin" />
+                  <span className="text-sm text-slate-300">Conectando...</span>
+                </div>
+              ) : (
+              <>
+              {!recordingBridgeState.isRecording && !recordingBridgeState.audioUrl && !recordingBridgeState.isProcessingAI && !recordingBridgeState.transcriptionText && (
+                <div className="flex flex-col items-center py-8">
+                  <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center mb-4 border-2 border-red-500/30">
+                    <Mic className="w-8 h-8 text-red-400" />
+                  </div>
+                  <p className="text-slate-300 text-sm text-center mb-2">
+                    Grave a consulta para transcrição automática e análise por IA
+                  </p>
+                  <p className="text-slate-500 text-xs text-center mb-6">
+                    O áudio será processado pela IA para extrair informações clínicas
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onBridgeStartRecording?.()}
+                    className="flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium text-sm transition-colors"
+                    data-testid="button-start-bridge-recording"
+                  >
+                    <Circle className="w-4 h-4 fill-white" />
+                    Iniciar Gravação
+                  </button>
+                </div>
+              )}
+
+              {recordingBridgeState?.isRecording && (
+                <div className="flex flex-col items-center py-8">
+                  <div className="relative w-20 h-20 mb-4">
+                    <div className="absolute inset-0 rounded-full bg-red-500/20 animate-ping" />
+                    <div className="relative w-full h-full rounded-full bg-red-500/30 flex items-center justify-center border-2 border-red-500">
+                      <div className="w-4 h-4 rounded-full bg-red-500 animate-pulse" />
+                    </div>
+                  </div>
+                  <p className="text-red-400 text-xs font-medium uppercase tracking-wider mb-1">Gravando</p>
+                  <p className="text-white text-3xl font-mono font-bold mb-6">
+                    {formatDuration(recordingBridgeState.recordingDuration)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onBridgeStopRecording?.()}
+                    className="flex items-center gap-2 px-6 py-3 bg-slate-600 hover:bg-slate-500 text-white rounded-full font-medium text-sm transition-colors"
+                    data-testid="button-stop-bridge-recording"
+                  >
+                    <Square className="w-4 h-4 fill-white" />
+                    Parar Gravação
+                  </button>
+                </div>
+              )}
+
+              {recordingBridgeState?.isProcessingAI && (
+                <div className="flex flex-col items-center py-8">
+                  <div className="w-16 h-16 rounded-full bg-[#4a9f91]/20 flex items-center justify-center mb-4">
+                    <Loader2 className="w-8 h-8 text-[#4a9f91] animate-spin" />
+                  </div>
+                  <p className="text-white text-sm font-medium mb-1">Processando...</p>
+                  <p className="text-slate-400 text-xs text-center">
+                    Transcrevendo e analisando com IA...
+                  </p>
+                </div>
+              )}
+
+              {!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI && recordingBridgeState?.transcriptionText && (
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <FileText className="w-4 h-4 text-[#4a9f91]" />
+                      <span className="text-sm font-medium text-white">Transcrição</span>
+                    </div>
+                    <div className="bg-slate-700/50 rounded-lg p-3 border border-slate-600 max-h-[120px] overflow-y-auto">
+                      <p className="text-slate-300 text-xs leading-relaxed whitespace-pre-wrap">
+                        {recordingBridgeState.transcriptionText}
+                      </p>
+                    </div>
+                  </div>
+
+                  {recordingBridgeState.aiResults && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Brain className="w-4 h-4 text-purple-400" />
+                        <span className="text-sm font-medium text-white">Análise da IA</span>
+                      </div>
+                      <div className="bg-purple-500/10 rounded-lg p-3 border border-purple-500/30">
+                        {recordingBridgeState.aiResults.aiMainComplaint && (
+                          <div className="mb-2">
+                            <span className="text-purple-300 text-xs font-medium">Queixa Principal:</span>
+                            <p className="text-slate-300 text-xs">{recordingBridgeState.aiResults.aiMainComplaint}</p>
+                          </div>
+                        )}
+                        {recordingBridgeState.aiResults.aiDiagnosis && (
+                          <div className="mb-2">
+                            <span className="text-purple-300 text-xs font-medium">Diagnóstico Sugerido:</span>
+                            <p className="text-slate-300 text-xs">{recordingBridgeState.aiResults.aiDiagnosis}</p>
+                          </div>
+                        )}
+                        <div className="mt-3 flex items-center gap-2 text-[#4a9f91]">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span className="text-xs font-medium">Análise completa disponível no prontuário</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+              </>
+              )}
+            </div>
+
+            <div className="px-5 py-3 border-t border-slate-700 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI) {
+                    setShowRecordingModal(false);
+                  }
+                }}
+                disabled={recordingBridgeState?.isRecording || recordingBridgeState?.isProcessingAI}
+                className={cn(
+                  "px-4 py-2 rounded-full text-sm font-medium transition-colors",
+                  recordingBridgeState?.isRecording || recordingBridgeState?.isProcessingAI
+                    ? "bg-slate-700 text-slate-500 cursor-not-allowed"
+                    : "bg-slate-700 hover:bg-slate-600 text-white"
+                )}
+                data-testid="button-close-recording-footer"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {children}
     </div>,
     portalTarget
