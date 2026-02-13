@@ -2982,6 +2982,11 @@ Responda APENAS com o JSON, sem texto adicional.`;
         console.log(`[Videochamada] Appointment not found for roomId: ${roomId}`);
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
+
+      const checkinEndedAt = appointment.telemedicineCallEndedAt;
+      if (checkinEndedAt && (Date.now() - new Date(checkinEndedAt).getTime() > 24 * 60 * 60 * 1000)) {
+        return res.status(410).json({ error: "Link expirado", expired: true });
+      }
       
       // Only update if status is scheduled or confirmed (not already in progress or completed)
       if (appointment.status === 'scheduled' || appointment.status === 'confirmed') {
