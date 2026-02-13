@@ -1991,6 +1991,24 @@ function AttendanceTab({
   const durationRef = useRef(0);
   const audioContextRef = useRef<AudioContext | null>(null);
   const localRecordingStreamRef = useRef<MediaStream | null>(null);
+  const isRecordingRef = useRef(false);
+  const onRecordingStateChangeRef = useRef(onRecordingStateChange);
+  onRecordingStateChangeRef.current = onRecordingStateChange;
+  const audioUrlRef = useRef<string | null>(null);
+  const isProcessingAIRef = useRef(false);
+  const transcriptionTextRef = useRef('');
+  const aiResultsRef = useRef<any>(null);
+
+  const notifyRecordingState = (overrides?: Partial<{isRecording: boolean; recordingDuration: number; audioUrl: string | null; isProcessingAI: boolean; transcriptionText: string; aiResults: any}>) => {
+    onRecordingStateChangeRef.current?.({
+      isRecording: overrides?.isRecording ?? isRecordingRef.current,
+      recordingDuration: overrides?.recordingDuration ?? durationRef.current,
+      audioUrl: overrides?.audioUrl ?? audioUrlRef.current,
+      isProcessingAI: overrides?.isProcessingAI ?? isProcessingAIRef.current,
+      transcriptionText: overrides?.transcriptionText ?? transcriptionTextRef.current,
+      aiResults: overrides?.aiResults ?? aiResultsRef.current,
+    });
+  };
   
   // Medication autocomplete state
   const [medicationSearch, setMedicationSearch] = useState('');
@@ -2195,6 +2213,9 @@ function AttendanceTab({
   };
   
   const startRecording = async () => {
+    if (isRecordingRef.current) {
+      return;
+    }
     if (!recordingCredits || recordingCredits.credits <= 0) {
       toast({ 
         variant: "destructive", 
@@ -2307,8 +2328,11 @@ function AttendanceTab({
           return;
         }
         
+        const url = URL.createObjectURL(blob);
+        audioUrlRef.current = url;
         setAudioBlob(blob);
-        setAudioUrl(URL.createObjectURL(blob));
+        setAudioUrl(url);
+        notifyRecordingState({ audioUrl: url });
         localRecordingStreamRef.current?.getTracks().forEach(track => track.stop());
         localRecordingStreamRef.current = null;
         if (audioContextRef.current) {
@@ -2327,15 +2351,18 @@ function AttendanceTab({
       };
       
       mediaRecorder.start(500);
+      isRecordingRef.current = true;
       setIsRecording(true);
       setRecordingDuration(0);
       durationRef.current = 0;
       
       console.log(`Recording started with MIME type: ${mediaRecorder.mimeType}`);
+      notifyRecordingState({ isRecording: true, recordingDuration: 0, audioUrl: null, isProcessingAI: false, transcriptionText: '', aiResults: null });
       
       timerIntervalRef.current = setInterval(() => {
         durationRef.current += 1;
         setRecordingDuration(durationRef.current);
+        notifyRecordingState({ recordingDuration: durationRef.current });
       }, 1000);
     } catch (error) {
       console.error("Recording error:", error);
@@ -2351,7 +2378,9 @@ function AttendanceTab({
       clearInterval(timerIntervalRef.current);
       timerIntervalRef.current = null;
     }
+    isRecordingRef.current = false;
     setIsRecording(false);
+    notifyRecordingState({ isRecording: false });
   };
 
   const startRecordingRef = useRef(startRecording);
@@ -2391,7 +2420,9 @@ function AttendanceTab({
   }, []);
   
   const processAudioWithAI = async (blob: Blob, duration: number) => {
+    isProcessingAIRef.current = true;
     setIsProcessingAI(true);
+    notifyRecordingState({ isProcessingAI: true });
     try {
       const formData = new FormData();
       formData.append('audio', blob, 'recording.webm');
@@ -2419,13 +2450,18 @@ function AttendanceTab({
         refetchCredits();
       }
       
+      transcriptionTextRef.current = result.transcription || '';
+      aiResultsRef.current = result;
       setTranscriptionText(result.transcription || '');
       setAiResults(result);
+      notifyRecordingState({ transcriptionText: result.transcription || '', aiResults: result });
     } catch (error: any) {
       console.error('Error processing audio:', error);
       toast({ variant: "destructive", title: "Erro", description: error.message || "Falha ao processar o áudio." });
     } finally {
+      isProcessingAIRef.current = false;
       setIsProcessingAI(false);
+      notifyRecordingState({ isProcessingAI: false });
     }
   };
   
@@ -2433,10 +2469,12 @@ function AttendanceTab({
     if (audioUrl) {
       URL.revokeObjectURL(audioUrl);
     }
+    audioUrlRef.current = null;
     setAudioBlob(null);
     setAudioUrl(null);
     setRecordingDuration(0);
     durationRef.current = 0;
+    notifyRecordingState({ audioUrl: null, recordingDuration: 0 });
   };
   
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
@@ -2496,7 +2534,9 @@ function AttendanceTab({
       return;
     }
     
+    isProcessingAIRef.current = true;
     setIsProcessingAI(true);
+    notifyRecordingState({ isProcessingAI: true });
     try {
       const createRes = await fetch("/api/consultation-recordings", {
         method: "POST",
@@ -2521,11 +2561,15 @@ function AttendanceTab({
       if (!transcribeRes.ok) throw new Error("Falha ao processar com IA");
       const result: ConsultationRecording = await transcribeRes.json();
       
+      aiResultsRef.current = result;
       setAiResults(result);
+      notifyRecordingState({ aiResults: result });
     } catch (error) {
       toast({ variant: "destructive", title: "Erro", description: "Falha ao processar transcrição." });
     } finally {
+      isProcessingAIRef.current = false;
       setIsProcessingAI(false);
+      notifyRecordingState({ isProcessingAI: false });
     }
   };
 
