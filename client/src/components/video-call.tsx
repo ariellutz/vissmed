@@ -102,7 +102,7 @@ interface VideoCallProps {
     transcriptionText: string;
     aiResults: any | null;
   };
-  onBridgeStartRecording?: () => void;
+  onBridgeStartRecording?: (remoteStream?: MediaStream | null) => void;
   onBridgeStopRecording?: () => void;
   doctorTeamMemberId?: string;
   doctorName?: string;
@@ -1646,7 +1646,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   </p>
                   <button
                     type="button"
-                    onClick={() => onBridgeStartRecording?.()}
+                    onClick={() => onBridgeStartRecording?.(remoteStreamRef.current)}
                     className="flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium text-sm transition-colors"
                     data-testid="button-start-bridge-recording"
                   >

@@ -1883,7 +1883,7 @@ function AttendanceTab({
   remoteStream?: MediaStream | null;
   recordingModalTrigger?: number;
   onRecordingStateChange?: (state: { isRecording: boolean; recordingDuration: number; audioUrl: string | null; isProcessingAI: boolean; transcriptionText: string; aiResults: any | null; }) => void;
-  onExposeRecordingControls?: (controls: { startRecording: () => void; stopRecording: () => void; }) => void;
+  onExposeRecordingControls?: (controls: { startRecording: (remoteStream?: MediaStream | null) => void; stopRecording: () => void; }) => void;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -2275,7 +2275,18 @@ function AttendanceTab({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
   
-  const startRecording = async () => {
+  const startRecording = async (directRemoteStream?: MediaStream | null) => {
+    console.log("[Recording] === START RECORDING ===");
+    console.log("[Recording] Direct remote stream passed:", !!directRemoteStream);
+    console.log("[Recording] remoteStreamRef.current available:", !!remoteStreamRef.current);
+    const effectiveRemoteStream = directRemoteStream ?? remoteStreamRef.current;
+    if (effectiveRemoteStream) {
+      const tracks = effectiveRemoteStream.getAudioTracks();
+      console.log("[Recording] Effective remote stream audio tracks:", tracks.length,
+        tracks.map(t => `${t.label} (state: ${t.readyState}, enabled: ${t.enabled})`).join(", "));
+    } else {
+      console.log("[Recording] No remote stream available (neither direct nor ref)");
+    }
     if (isRecordingRef.current) {
       return;
     }
@@ -2318,8 +2329,9 @@ function AttendanceTab({
       
       let recordingStream: MediaStream = localStream;
       
-      const currentRemoteStream = remoteStreamRef.current;
-      console.log("[Recording] videoCallActive:", videoCallActive, "remoteStream (ref):", !!currentRemoteStream);
+      const currentRemoteStream = effectiveRemoteStream;
+      console.log("[Recording] videoCallActive:", videoCallActive, "using remote stream:", !!currentRemoteStream, 
+        "(source:", directRemoteStream ? "direct from VideoCall" : "ref/prop", ")");
       if (currentRemoteStream) {
         const remoteAudioTracks = currentRemoteStream.getAudioTracks();
         console.log("[Recording] Remote audio tracks:", remoteAudioTracks.length, 
@@ -2464,7 +2476,7 @@ function AttendanceTab({
     notifyRecordingState({ isRecording: false });
   };
 
-  const startRecordingRef = useRef(startRecording);
+  const startRecordingRef = useRef<(remoteStream?: MediaStream | null) => Promise<void>>(startRecording);
   startRecordingRef.current = startRecording;
   const stopRecordingRef = useRef(stopRecording);
   stopRecordingRef.current = stopRecording;
@@ -2482,7 +2494,7 @@ function AttendanceTab({
 
   useEffect(() => {
     onExposeRecordingControls?.({
-      startRecording: () => startRecordingRef.current(),
+      startRecording: (remoteStream?: MediaStream | null) => startRecordingRef.current(remoteStream),
       stopRecording: () => stopRecordingRef.current(),
     });
   }, [onExposeRecordingControls]);
@@ -3897,7 +3909,7 @@ function AttendanceTab({
             <div className="rounded-xl p-4 bg-slate-50">
               {!isRecording && !audioUrl && (
                 <Button
-                  onClick={startRecording}
+                  onClick={() => startRecording()}
                   className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
                   data-testid="btn-start-recording"
                 >
@@ -5768,7 +5780,7 @@ export default function ProntuarioPage() {
   const skipServerSyncRef = useRef(false);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
   const [recordingModalTrigger, setRecordingModalTrigger] = useState(0);
-  const recordingControlsRef = useRef<{ startRecording: () => void; stopRecording: () => void } | null>(null);
+  const recordingControlsRef = useRef<{ startRecording: (remoteStream?: MediaStream | null) => void; stopRecording: () => void } | null>(null);
   const [recordingBridgeState, setRecordingBridgeState] = useState<{
     isRecording: boolean;
     recordingDuration: number;
@@ -8710,7 +8722,7 @@ export default function ProntuarioPage() {
             onGenerateAtestado={(tipo, horaInicio, reason) => generateVideoAtestadoPDF(tipo, horaInicio, reason)}
             moduleAiTranscription={moduleAiTranscription}
             recordingBridgeState={recordingBridgeState || undefined}
-            onBridgeStartRecording={() => recordingControlsRef.current?.startRecording()}
+            onBridgeStartRecording={(stream) => recordingControlsRef.current?.startRecording(stream)}
             onBridgeStopRecording={() => recordingControlsRef.current?.stopRecording()}
             externalPrescriptions={attendanceFormData.prescriptions}
             onExpandChange={(expanded) => {
