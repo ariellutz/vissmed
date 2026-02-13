@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { emitUpdate, io } from "./index";
+import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
@@ -2940,6 +2940,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.post("/api/videochamada/:roomId/end-call", async (req, res) => {
     try {
+      if (!req.session?.userId) {
+        return res.status(401).json({ error: "Não autorizado" });
+      }
+
       const { roomId } = req.params;
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
@@ -2947,7 +2951,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
       }
       await storage.updateAppointment(appointment.id, { telemedicineCallEnded: true });
       emitUpdate('appointments:updated');
-      io.to(roomId).emit("call-ended");
+      const io = req.app.get('io');
+      if (io) {
+        io.to(roomId).emit("call-ended");
+      }
       res.json({ success: true });
     } catch (error) {
       console.error("Error ending video call:", error);

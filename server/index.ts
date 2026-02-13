@@ -58,6 +58,8 @@ export const io = new SocketIOServer(httpServer, {
 
 io.engine.use(sessionMiddleware);
 
+app.set('io', io);
+
 // Track user presence in video call rooms
 const roomPatients: Map<string, Set<string>> = new Map();
 const roomDoctors: Map<string, Set<string>> = new Map();

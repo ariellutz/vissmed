@@ -192,7 +192,7 @@ export default function VideochamadaPage() {
             doctorName: data.doctorName,
             specialty: data.specialty
           });
-          if (data.callEnded) {
+          if (data.callEnded || data.status === 'completed') {
             setCallEnded(true);
             try {
               const docsResponse = await fetch(`/api/videochamada/${roomId}/documents`);
@@ -341,7 +341,7 @@ export default function VideochamadaPage() {
                 const resp = await fetch(`/api/videochamada/${roomId}/info`);
                 if (resp.ok) {
                   const data = await resp.json();
-                  if (data.callEnded) {
+                  if (data.callEnded || data.status === 'completed') {
                     localStreamRef.current?.getTracks().forEach(track => track.stop());
                     peerConnectionRef.current?.close();
                     socketRef.current?.disconnect();
