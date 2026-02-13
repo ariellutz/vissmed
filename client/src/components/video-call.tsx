@@ -1690,9 +1690,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-slate-700">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
-                  <Mic className="w-4 h-4 text-red-400" />
-                </div>
+                <Mic className="w-5 h-5 text-red-400" />
                 <div>
                   <h3 className="text-white font-semibold text-sm">Gravação da Consulta</h3>
                   <p className="text-slate-400 text-xs">IA transcrição e análise</p>
