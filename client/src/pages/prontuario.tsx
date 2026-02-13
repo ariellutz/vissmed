@@ -2260,6 +2260,9 @@ function AttendanceTab({
         if (remoteAudioTracks.length > 0 && remoteAudioTracks[0].readyState === 'live') {
           const audioContext = new AudioContext({ sampleRate: 48000 });
           audioContextRef.current = audioContext;
+          if (audioContext.state === 'suspended') {
+            await audioContext.resume();
+          }
           const destination = audioContext.createMediaStreamDestination();
           
           const localSource = audioContext.createMediaStreamSource(localStream);

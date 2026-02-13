@@ -2018,12 +2018,10 @@ export async function registerRoutes(
       const audioBase64 = audioFile.buffer.toString('base64');
       let mimeType = audioFile.mimetype || 'audio/webm';
       const originalMimeType = mimeType;
-      if (mimeType.includes(';')) {
-        mimeType = mimeType.split(';')[0].trim();
-      }
       if (!mimeType.startsWith('audio/')) {
         mimeType = 'audio/webm';
       }
+      const geminiMimeType = mimeType.includes(';') ? mimeType.split(';')[0].trim() : mimeType;
       
       // Validate audio file size - minimum 5KB for valid audio
       if (audioFile.buffer.length < 5000) {
@@ -2031,14 +2029,14 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Arquivo de áudio muito pequeno. Grave por mais tempo." });
       }
       
-      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${mimeType}, original mimetype: ${originalMimeType}`);
+      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${mimeType}, geminiMimeType: ${geminiMimeType}, original mimetype: ${originalMimeType}`);
 
       let recording;
       try {
         recording = await storage.createConsultationRecording({
           clientId: clientId || null,
           appointmentId: appointmentId || null,
-          audioUrl: `data:${mimeType};base64,${audioBase64}`,
+          audioUrl: `data:${geminiMimeType};base64,${audioBase64}`,
           audioDuration: duration ? parseInt(duration) : null,
           status: 'processing',
         });
@@ -2054,20 +2052,8 @@ export async function registerRoutes(
           contents: [{
             role: "user",
             parts: [
-              { inlineData: { mimeType, data: audioBase64 } },
-              { text: `TAREFA: Transcrever o áudio fornecido.
-
-REGRAS CRÍTICAS:
-1. Transcreva APENAS e EXATAMENTE o que você consegue ouvir claramente no áudio
-2. Se o áudio estiver em silêncio, sem fala, com ruído ou incompreensível, responda APENAS: [AUDIO_VAZIO]
-3. NÃO INVENTE conteúdo - se não há fala clara, retorne [AUDIO_VAZIO]
-4. NÃO crie diálogos fictícios, NÃO adicione contexto médico inventado
-5. Se ouvir apenas ruídos, música, ou sons sem fala humana clara, retorne [AUDIO_VAZIO]
-6. Palavras inaudíveis: use [inaudível]
-7. Idioma: português brasileiro
-8. Formato: apenas texto da transcrição, sem explicações
-
-Agora transcreva o áudio:` }
+              { inlineData: { mimeType: geminiMimeType, data: audioBase64 } },
+              { text: `Transcreva o áudio acima em português brasileiro. Inclua tudo que conseguir entender, mesmo que parcialmente. Use [inaudível] para trechos que não conseguir compreender. Se não houver absolutamente nenhuma fala humana (apenas silêncio total), responda: [AUDIO_VAZIO]. Retorne apenas o texto transcrito.` }
             ]
           }]
         });
@@ -2079,11 +2065,12 @@ Agora transcreva o áudio:` }
         return res.status(500).json({ error: "Erro ao transcrever áudio com IA" });
       }
       
-      // Check for empty audio or failed transcription
-      const emptyAudioMarkers = ['[AUDIO_VAZIO]', '[áudio sem fala detectada]', '[audio vazio]', '[inaudível]'];
+      console.log(`Transcription result (${transcriptionText.length} chars): "${transcriptionText.substring(0, 200)}"`);
+      
+      const emptyAudioMarkers = ['[AUDIO_VAZIO]', '[audio vazio]'];
       const isEmptyAudio = !transcriptionText.trim() || 
-        emptyAudioMarkers.some(marker => transcriptionText.toLowerCase().includes(marker.toLowerCase())) ||
-        transcriptionText.trim().length < 5;
+        emptyAudioMarkers.some(marker => transcriptionText.trim().toLowerCase() === marker.toLowerCase()) ||
+        transcriptionText.trim().length < 3;
       
       if (isEmptyAudio) {
         console.log(`Empty audio detected. Transcription: "${transcriptionText}"`);
