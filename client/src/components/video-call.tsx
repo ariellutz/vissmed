@@ -1689,11 +1689,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
         <div 
           className="absolute inset-0 bg-black/60 recording-modal-overlay-animate-in"
           style={{ zIndex: 500 }}
-          onClick={() => {
-            if (!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI) {
-              setShowRecordingModal(false);
-            }
-          }}
+          onClick={() => setShowRecordingModal(false)}
         >
           <div 
             className="absolute top-1/2 left-1/2 w-[90%] max-w-[440px] max-h-[80vh] bg-slate-800 rounded-2xl border border-slate-600 shadow-2xl overflow-hidden recording-modal-animate-in flex flex-col"
@@ -1825,21 +1821,11 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
             <div className="px-5 py-3 border-t border-slate-700">
               <button
                 type="button"
-                onClick={() => {
-                  if (!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI) {
-                    setShowRecordingModal(false);
-                  }
-                }}
-                disabled={recordingBridgeState?.isRecording || recordingBridgeState?.isProcessingAI}
-                className={cn(
-                  "w-full px-4 py-2 rounded-full text-sm font-medium transition-colors",
-                  recordingBridgeState?.isRecording || recordingBridgeState?.isProcessingAI
-                    ? "bg-slate-700 text-slate-500 cursor-not-allowed"
-                    : "bg-slate-700 hover:bg-slate-600 text-white"
-                )}
+                onClick={() => setShowRecordingModal(false)}
+                className="w-full px-4 py-2 rounded-full text-sm font-medium transition-colors bg-slate-700 hover:bg-slate-600 text-white"
                 data-testid="button-close-recording-footer"
               >
-                Fechar
+                {recordingBridgeState?.isRecording ? "Minimizar" : "Fechar"}
               </button>
             </div>
           </div>
