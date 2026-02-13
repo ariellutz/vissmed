@@ -8486,6 +8486,12 @@ export default function ProntuarioPage() {
             clientId={selectedAppointment.clientId || undefined}
             onClose={() => {
               skipServerSyncRef.current = true;
+              if (selectedAppointment?.telemedicineRoomId) {
+                fetch(`/api/videochamada/${selectedAppointment.telemedicineRoomId}/end-call`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                }).catch(err => console.error('Error ending call:', err));
+              }
               setVideoCallActive(false);
               setDialogOpen(true);
             }}

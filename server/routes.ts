@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { emitUpdate } from "./index";
+import { emitUpdate, io } from "./index";
 import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
@@ -2928,11 +2928,30 @@ Responda APENAS com o JSON, sem texto adicional.`;
         doctorName: appointment.doctor || "Médico",
         specialty: appointment.specialty || "",
         date: appointment.date,
-        time: appointment.time
+        time: appointment.time,
+        callEnded: appointment.telemedicineCallEnded || false,
+        status: appointment.status
       });
     } catch (error) {
       console.error("Error fetching video call info:", error);
       res.status(500).json({ error: "Erro ao buscar informações" });
+    }
+  });
+
+  app.post("/api/videochamada/:roomId/end-call", async (req, res) => {
+    try {
+      const { roomId } = req.params;
+      const appointment = await storage.getAppointmentByRoomId(roomId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      await storage.updateAppointment(appointment.id, { telemedicineCallEnded: true });
+      emitUpdate('appointments:updated');
+      io.to(roomId).emit("call-ended");
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error ending video call:", error);
+      res.status(500).json({ error: "Erro ao encerrar chamada" });
     }
   });
 

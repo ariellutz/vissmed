@@ -192,6 +192,19 @@ export default function VideochamadaPage() {
             doctorName: data.doctorName,
             specialty: data.specialty
           });
+          if (data.callEnded) {
+            setCallEnded(true);
+            try {
+              const docsResponse = await fetch(`/api/videochamada/${roomId}/documents`);
+              if (docsResponse.ok) {
+                const docs = await docsResponse.json();
+                setDocuments(docs);
+              }
+            } catch (e) {
+              console.error('[Videochamada] Erro ao buscar documentos:', e);
+            }
+            return;
+          }
         }
       } catch (error) {
         console.error('[Videochamada] Erro ao buscar info do médico:', error);
@@ -202,7 +215,7 @@ export default function VideochamadaPage() {
   }, [roomId]);
 
   useEffect(() => {
-    if (!roomId) return;
+    if (!roomId || callEnded) return;
     
     let mounted = true;
 
@@ -319,9 +332,48 @@ export default function VideochamadaPage() {
           }
         });
 
-        socket.on("user-disconnected", () => {
+        socket.on("user-disconnected", (userId: string) => {
           setRemoteConnected(false);
           setConnectionStatus("Médico desconectou");
+          if (userId?.startsWith("user_")) {
+            setTimeout(async () => {
+              try {
+                const resp = await fetch(`/api/videochamada/${roomId}/info`);
+                if (resp.ok) {
+                  const data = await resp.json();
+                  if (data.callEnded) {
+                    localStreamRef.current?.getTracks().forEach(track => track.stop());
+                    peerConnectionRef.current?.close();
+                    socketRef.current?.disconnect();
+                    setCallEnded(true);
+                    const docsResp = await fetch(`/api/videochamada/${roomId}/documents`);
+                    if (docsResp.ok) {
+                      const docs = await docsResp.json();
+                      setDocuments(docs);
+                    }
+                  }
+                }
+              } catch (e) {
+                console.error('[Videochamada] Error checking call status:', e);
+              }
+            }, 1000);
+          }
+        });
+
+        socket.on("call-ended", async () => {
+          localStreamRef.current?.getTracks().forEach(track => track.stop());
+          peerConnectionRef.current?.close();
+          socketRef.current?.disconnect();
+          setCallEnded(true);
+          try {
+            const docsResp = await fetch(`/api/videochamada/${roomId}/documents`);
+            if (docsResp.ok) {
+              const docs = await docsResp.json();
+              setDocuments(docs);
+            }
+          } catch (e) {
+            console.error('[Videochamada] Error fetching documents after call ended:', e);
+          }
         });
 
         socket.on("document-generated", (documentInfo: { type: string; name: string; id?: string }) => {
