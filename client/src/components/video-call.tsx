@@ -1696,18 +1696,6 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                   <p className="text-slate-400 text-xs">IA transcrição e análise</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!recordingBridgeState?.isRecording && !recordingBridgeState?.isProcessingAI) {
-                    setShowRecordingModal(false);
-                  }
-                }}
-                className="p-1.5 rounded-full hover:bg-slate-700 transition-colors text-slate-400 hover:text-white"
-                data-testid="button-close-recording-modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
