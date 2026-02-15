@@ -3893,102 +3893,133 @@ Responda APENAS com o JSON, sem texto adicional.`;
   });
 
   app.get("/confirmar-agenda", async (req, res) => {
-    const notificationId = req.query.id as string;
-    if (!notificationId) {
+    const id = req.query.id as string;
+    if (!id) {
       return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
     }
 
     try {
-      const notification = await storage.getNotification(notificationId);
-      if (!notification) {
-        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
-      }
+      const notification = await storage.getNotification(id);
 
-      if (notification.status === 'confirmed') {
+      if (notification) {
+        if (notification.status === 'confirmed') {
+          const [y, m, d] = notification.availableDate.split("-");
+          return res.send(generateResponseHtml("info", "Já confirmado", `Sua consulta para ${d}/${m}/${y} às ${notification.availableTime} com ${notification.doctorName} já estava confirmada.`));
+        }
+
+        if (notification.status === 'dismissed') {
+          return res.send(generateResponseHtml("info", "Cancelado anteriormente", "Esta vaga já foi cancelada anteriormente."));
+        }
+
+        const existingAppointments = await storage.getAppointments(
+          notification.clinicId || undefined,
+          notification.availableDate,
+          notification.doctorName
+        );
+        const slotTaken = existingAppointments.some(
+          a => a.time === notification.availableTime && 
+               a.status !== 'cancelled'
+        );
+
+        if (slotTaken) {
+          await storage.updateNotification(id, { status: 'dismissed', resolvedAt: new Date() } as any);
+          return res.send(generateResponseHtml("error", "Horário indisponível", "Infelizmente este horário já foi preenchido por outro paciente."));
+        }
+
+        const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
+        const client = waitlistEntry ? await storage.findClientByNameOrPhone(notification.patientName, notification.contactPhone, notification.clinicId || undefined) : null;
+
+        const confirmAttendanceType = waitlistEntry?.attendanceType || 'presencial';
+        const newAppointment = await storage.createAppointment({
+          clinicId: notification.clinicId || undefined,
+          clientId: client?.id || undefined,
+          patientName: notification.patientName,
+          patientPhone: notification.contactPhone,
+          date: notification.availableDate,
+          time: notification.availableTime,
+          duration: 30,
+          type: "consultation",
+          attendanceType: confirmAttendanceType,
+          telemedicineRoomId: confirmAttendanceType === 'telemedicina'
+            ? `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+            : undefined,
+          status: "confirmed",
+          doctor: notification.doctorName,
+          specialty: notification.specialty || undefined,
+          notes: "Agendado via confirmação WhatsApp (lista de espera)",
+        });
+
+        await storage.confirmNotification(id);
+
+        const dismissed = await storage.dismissNotificationsForSlot(
+          notification.doctorName, notification.availableDate, notification.availableTime, id, notification.clinicId || undefined
+        );
+        if (dismissed > 0) {
+          console.log(`[Waitlist] Auto-dismissed ${dismissed} other notification(s) for slot ${notification.doctorName} ${notification.availableDate} ${notification.availableTime}`);
+        }
+
+        if (notification.waitingListId) {
+          await storage.updateWaitingListEntry(notification.waitingListId, { status: 'scheduled' });
+        }
+
+        const whatsappMsg = await storage.getWhatsappMessageByNotificationId(id);
+        if (whatsappMsg) {
+          await storage.updateWhatsappMessage(whatsappMsg.id, { confirmedAt: new Date() });
+        }
+
+        emitUpdate('appointments:updated');
+        emitUpdate('notifications:updated');
+
         const [y, m, d] = notification.availableDate.split("-");
-        return res.send(generateResponseHtml("info", "Já confirmado", `Sua consulta para ${d}/${m}/${y} às ${notification.availableTime} com ${notification.doctorName} já estava confirmada.`));
+        return res.send(generateResponseHtml(
+          "success",
+          "Consulta confirmada!",
+          `Sua consulta foi agendada com sucesso.<br><br>
+          <strong>Médico:</strong> ${notification.doctorName}<br>
+          <strong>Especialidade:</strong> ${notification.specialty || '-'}<br>
+          <strong>Data:</strong> ${d}/${m}/${y}<br>
+          <strong>Horário:</strong> ${notification.availableTime}<br><br>
+          Obrigado por confirmar!`
+        ));
       }
 
-      if (notification.status === 'dismissed') {
-        return res.send(generateResponseHtml("info", "Cancelado anteriormente", "Esta vaga já foi cancelada anteriormente."));
+      const appointment = await storage.getAppointment(id);
+      if (appointment) {
+        if (appointment.status === 'cancelled') {
+          return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
+        }
+        if (appointment.status === 'completed' || appointment.status === 'in-progress') {
+          return res.send(generateResponseHtml("info", "Consulta realizada", "Esta consulta já foi realizada ou está em andamento."));
+        }
+        if (appointment.status === 'confirmed') {
+          const [y, m, d] = appointment.date.split("-");
+          const formattedDate = `${d}/${m}/${y}`;
+          return res.send(generateResponseHtml("info", "Já confirmado", `Sua consulta para ${formattedDate} às ${appointment.time} com ${appointment.doctor} já estava confirmada.`));
+        }
+
+        await storage.updateAppointment(id, { status: 'confirmed' });
+
+        const sentConfirmation = await storage.getSentConfirmationByAppointment(id);
+        if (sentConfirmation) {
+          await storage.updateSentConfirmation(sentConfirmation.id, {
+            status: 'confirmed',
+            confirmedAt: new Date(),
+          });
+        }
+
+        emitUpdate('appointments:updated');
+
+        const [y, m, d] = appointment.date.split("-");
+        const formattedDate = `${d}/${m}/${y}`;
+
+        return res.send(generateResponseHtml(
+          "success",
+          "Consulta Confirmada!",
+          `Sua consulta para ${formattedDate} às ${appointment.time} com ${appointment.doctor} foi confirmada com sucesso.`
+        ));
       }
 
-      // Check if the slot is still available (scoped by clinic and using doctor name + date)
-      const existingAppointments = await storage.getAppointments(
-        notification.clinicId || undefined,
-        notification.availableDate,
-        notification.doctorName
-      );
-      const slotTaken = existingAppointments.some(
-        a => a.time === notification.availableTime && 
-             a.status !== 'cancelled'
-      );
-
-      if (slotTaken) {
-        await storage.updateNotification(notificationId, { status: 'dismissed', resolvedAt: new Date() } as any);
-        return res.send(generateResponseHtml("error", "Horário indisponível", "Infelizmente este horário já foi preenchido por outro paciente."));
-      }
-
-      // Create the appointment automatically
-      const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
-      const client = waitlistEntry ? await storage.findClientByNameOrPhone(notification.patientName, notification.contactPhone, notification.clinicId || undefined) : null;
-
-      const confirmAttendanceType = waitlistEntry?.attendanceType || 'presencial';
-      const newAppointment = await storage.createAppointment({
-        clinicId: notification.clinicId || undefined,
-        clientId: client?.id || undefined,
-        patientName: notification.patientName,
-        patientPhone: notification.contactPhone,
-        date: notification.availableDate,
-        time: notification.availableTime,
-        duration: 30,
-        type: "consultation",
-        attendanceType: confirmAttendanceType,
-        telemedicineRoomId: confirmAttendanceType === 'telemedicina'
-          ? `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
-          : undefined,
-        status: "confirmed",
-        doctor: notification.doctorName,
-        specialty: notification.specialty || undefined,
-        notes: "Agendado via confirmação WhatsApp (lista de espera)",
-      });
-
-      // Update notification status
-      await storage.confirmNotification(notificationId);
-
-      // Dismiss other notifications for the same slot (scoped by clinic)
-      const dismissed = await storage.dismissNotificationsForSlot(
-        notification.doctorName, notification.availableDate, notification.availableTime, notificationId, notification.clinicId || undefined
-      );
-      if (dismissed > 0) {
-        console.log(`[Waitlist] Auto-dismissed ${dismissed} other notification(s) for slot ${notification.doctorName} ${notification.availableDate} ${notification.availableTime}`);
-      }
-
-      // Update waiting list entry status
-      if (notification.waitingListId) {
-        await storage.updateWaitingListEntry(notification.waitingListId, { status: 'scheduled' });
-      }
-
-      // Update WhatsApp message record
-      const whatsappMsg = await storage.getWhatsappMessageByNotificationId(notificationId);
-      if (whatsappMsg) {
-        await storage.updateWhatsappMessage(whatsappMsg.id, { confirmedAt: new Date() });
-      }
-
-      emitUpdate('appointments:updated');
-      emitUpdate('notifications:updated');
-
-      const [y, m, d] = notification.availableDate.split("-");
-      return res.send(generateResponseHtml(
-        "success",
-        "Consulta confirmada!",
-        `Sua consulta foi agendada com sucesso.<br><br>
-        <strong>Médico:</strong> ${notification.doctorName}<br>
-        <strong>Especialidade:</strong> ${notification.specialty || '-'}<br>
-        <strong>Data:</strong> ${d}/${m}/${y}<br>
-        <strong>Horário:</strong> ${notification.availableTime}<br><br>
-        Obrigado por confirmar!`
-      ));
+      return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
     } catch (error) {
       console.error("Error confirming via WhatsApp link:", error);
       return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao processar sua confirmação. Tente novamente ou entre em contato com a clínica."));
@@ -3996,126 +4027,60 @@ Responda APENAS com o JSON, sem texto adicional.`;
   });
 
   app.get("/cancelar-agenda", async (req, res) => {
-    const notificationId = req.query.id as string;
-    if (!notificationId) {
+    const id = req.query.id as string;
+    if (!id) {
       return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
     }
 
     try {
-      const notification = await storage.getNotification(notificationId);
-      if (!notification) {
-        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
-      }
+      const notification = await storage.getNotification(id);
 
-      if (notification.status === 'dismissed') {
-        return res.send(generateResponseHtml("info", "Já cancelado", "Esta vaga já foi cancelada anteriormente."));
-      }
-
-      if (notification.status === 'confirmed') {
-        return res.send(generateResponseHtml("info", "Já confirmado", "Esta consulta já foi confirmada. Para cancelar, entre em contato com a clínica."));
-      }
-
-      await storage.dismissNotification(notificationId);
-
-      if (notification.waitingListId) {
-        const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
-        if (waitlistEntry && (waitlistEntry.status === 'contacted' || waitlistEntry.status === 'waiting')) {
-          await storage.updateWaitingListEntry(notification.waitingListId, { status: 'waiting' });
+      if (notification) {
+        if (notification.status === 'dismissed') {
+          return res.send(generateResponseHtml("info", "Já cancelado", "Esta vaga já foi cancelada anteriormente."));
         }
+
+        if (notification.status === 'confirmed') {
+          return res.send(generateResponseHtml("info", "Já confirmado", "Esta consulta já foi confirmada. Para cancelar, entre em contato com a clínica."));
+        }
+
+        await storage.dismissNotification(id);
+
+        if (notification.waitingListId) {
+          const waitlistEntry = await storage.getWaitingListEntry(notification.waitingListId);
+          if (waitlistEntry && (waitlistEntry.status === 'contacted' || waitlistEntry.status === 'waiting')) {
+            await storage.updateWaitingListEntry(notification.waitingListId, { status: 'waiting' });
+          }
+        }
+
+        emitUpdate('notifications:updated');
+
+        return res.send(generateResponseHtml(
+          "cancelled",
+          "Vaga recusada",
+          "Você recusou esta vaga. Você continuará na lista de espera e será notificado quando outro horário estiver disponível."
+        ));
       }
 
-      emitUpdate('notifications:updated');
+      const appointment = await storage.getAppointment(id);
+      if (appointment) {
+        if (appointment.status === 'cancelled') {
+          return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
+        }
+        if (appointment.status === 'completed' || appointment.status === 'in-progress') {
+          return res.send(generateResponseHtml("info", "Consulta realizada", "Esta consulta já foi realizada e não pode ser cancelada."));
+        }
 
-      return res.send(generateResponseHtml(
-        "cancelled",
-        "Vaga recusada",
-        "Você recusou esta vaga. Você continuará na lista de espera e será notificado quando outro horário estiver disponível."
-      ));
+        const [y, m, d] = appointment.date.split("-");
+        const formattedDate = `${d}/${m}/${y}`;
+
+        return res.send(generateCancelFormHtml(id, appointment.patientName, formattedDate, appointment.time, appointment.doctor, appointment.specialty || ""));
+      }
+
+      return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
     } catch (error) {
       console.error("Error cancelling via WhatsApp link:", error);
       return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao processar sua solicitação. Tente novamente ou entre em contato com a clínica."));
-    }
-  });
-
-  app.get("/confirmar-consulta", async (req, res) => {
-    const appointmentId = req.query.id as string;
-    if (!appointmentId) {
-      return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
-    }
-
-    try {
-      const appointment = await storage.getAppointment(appointmentId);
-      if (!appointment) {
-        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
-      }
-
-      if (appointment.status === 'cancelled') {
-        return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
-      }
-
-      if (appointment.status === 'completed' || appointment.status === 'in-progress') {
-        return res.send(generateResponseHtml("info", "Consulta realizada", "Esta consulta já foi realizada ou está em andamento."));
-      }
-
-      if (appointment.status === 'confirmed') {
-        const [y, m, d] = appointment.date.split("-");
-        const formattedDate = `${d}/${m}/${y}`;
-        return res.send(generateResponseHtml("info", "Já confirmado", `Sua consulta para ${formattedDate} às ${appointment.time} com ${appointment.doctor} já estava confirmada.`));
-      }
-
-      await storage.updateAppointment(appointmentId, { status: 'confirmed' });
-
-      const sentConfirmation = await storage.getSentConfirmationByAppointment(appointmentId);
-      if (sentConfirmation) {
-        await storage.updateSentConfirmation(sentConfirmation.id, {
-          status: 'confirmed',
-          confirmedAt: new Date(),
-        });
-      }
-
-      emitUpdate('appointments:updated');
-
-      const [y, m, d] = appointment.date.split("-");
-      const formattedDate = `${d}/${m}/${y}`;
-
-      return res.send(generateResponseHtml(
-        "success",
-        "Consulta Confirmada!",
-        `Sua consulta para ${formattedDate} às ${appointment.time} com ${appointment.doctor} foi confirmada com sucesso.`
-      ));
-    } catch (error) {
-      console.error("Error confirming consultation:", error);
-      return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao processar sua confirmação. Tente novamente ou entre em contato com a clínica."));
-    }
-  });
-
-  app.get("/cancelar-consulta", async (req, res) => {
-    const appointmentId = req.query.id as string;
-    if (!appointmentId) {
-      return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
-    }
-
-    try {
-      const appointment = await storage.getAppointment(appointmentId);
-      if (!appointment) {
-        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
-      }
-
-      if (appointment.status === 'cancelled') {
-        return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
-      }
-
-      if (appointment.status === 'completed' || appointment.status === 'in-progress') {
-        return res.send(generateResponseHtml("info", "Consulta realizada", "Esta consulta já foi realizada e não pode ser cancelada."));
-      }
-
-      const [y, m, d] = appointment.date.split("-");
-      const formattedDate = `${d}/${m}/${y}`;
-
-      return res.send(generateCancelFormHtml(appointmentId, appointment.patientName, formattedDate, appointment.time, appointment.doctor, appointment.specialty || ""));
-    } catch (error) {
-      console.error("Error loading cancel consultation page:", error);
-      return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao carregar a página. Tente novamente ou entre em contato com a clínica."));
     }
   });
 
