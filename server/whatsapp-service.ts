@@ -301,23 +301,16 @@ export async function sendConfirmationNotification(
     const [year, month, day] = appointment.date.split("-");
     const formattedDate = `${day}/${month}/${year}`;
 
-    let clinicName = "";
-    let clinicAddress = "";
-    if (clinicId) {
-      const clinic = await storage.getClinic(clinicId);
-      if (clinic) {
-        clinicName = clinic.name || "";
-        clinicAddress = clinic.address || "";
-      }
-    }
+    const unidade = config.clinicName || "";
+    const endereco = config.clinicAddress || "";
 
     const bodyParameters = [
       { type: "text", text: appointment.patientName },
       { type: "text", text: formattedDate },
       { type: "text", text: appointment.time },
       { type: "text", text: appointment.doctor },
-      { type: "text", text: clinicName },
-      { type: "text", text: clinicAddress },
+      { type: "text", text: unidade },
+      { type: "text", text: endereco },
     ];
 
     const buttonComponent = (index: number) => ({

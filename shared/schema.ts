@@ -564,6 +564,8 @@ export const whatsappApiConfig = pgTable("whatsapp_api_config", {
   clinicId: varchar("clinic_id"),
   apiUrl: text("api_url").notNull().default('https://api.vissmed.com/core/v2/api/chats/send-template'),
   accessToken: text("access_token").notNull(),
+  clinicName: text("clinic_name"),
+  clinicAddress: text("clinic_address"),
   templateId: text("template_id").notNull(),
   reminderTemplateId: text("reminder_template_id"),
   templateComponents: text("template_components").notNull().default('[]'),

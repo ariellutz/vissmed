@@ -12,6 +12,8 @@ import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
   accessToken: string;
+  clinicName: string;
+  clinicAddress: string;
   apiUrl: string;
   templateId: string;
   templateComponents: string;
@@ -50,6 +52,8 @@ const DEFAULT_API_URL = "https://api.vissmed.com/core/v2/api/chats/send-template
 
 const defaultConfig: WhatsappConfig = {
   accessToken: "",
+  clinicName: "",
+  clinicAddress: "",
   apiUrl: DEFAULT_API_URL,
   templateId: "",
   templateComponents: JSON.stringify([
@@ -117,6 +121,8 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
           const loadedToken = data.accessToken || "";
           setConfig({
             accessToken: loadedToken,
+            clinicName: data.clinicName || "",
+            clinicAddress: data.clinicAddress || "",
             apiUrl: data.apiUrl || DEFAULT_API_URL,
             templateId: data.templateId || "",
             templateComponents: data.templateComponents || "[]",
@@ -276,6 +282,8 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
     setSaveSuccess(false);
     try {
       const payload: Record<string, unknown> = {
+        clinicName: config.clinicName,
+        clinicAddress: config.clinicAddress,
         apiUrl: config.apiUrl,
         templateId: config.templateId,
         templateComponents: config.templateComponents,
@@ -517,6 +525,27 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                     {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="clinicName">Unidade</Label>
+                <Input
+                  id="clinicName"
+                  data-testid="input-clinic-name"
+                  placeholder="Nome da unidade/clínica"
+                  value={config.clinicName}
+                  onChange={(e) => updateField("clinicName", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="clinicAddress">Endereço</Label>
+                <Input
+                  id="clinicAddress"
+                  data-testid="input-clinic-address"
+                  placeholder="Endereço da clínica"
+                  value={config.clinicAddress}
+                  onChange={(e) => updateField("clinicAddress", e.target.value)}
+                />
               </div>
 
               <div className="flex items-center gap-2">
