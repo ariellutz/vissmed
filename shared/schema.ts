@@ -664,6 +664,33 @@ export const insertSentReminderSchema = createInsertSchema(sentReminders).omit({
 export type InsertSentReminder = z.infer<typeof insertSentReminderSchema>;
 export type SentReminder = typeof sentReminders.$inferSelect;
 
+export const sentConfirmations = pgTable("sent_confirmations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  appointmentId: varchar("appointment_id").notNull(),
+  patientName: text("patient_name").notNull(),
+  patientPhone: text("patient_phone").notNull(),
+  appointmentDate: text("appointment_date").notNull(),
+  appointmentTime: text("appointment_time").notNull(),
+  doctor: text("doctor").notNull(),
+  specialty: text("specialty"),
+  status: text("status").notNull().default('sent'),
+  confirmedAt: timestamp("confirmed_at"),
+  cancelledAt: timestamp("cancelled_at"),
+  cancelReason: text("cancel_reason"),
+  sentAt: timestamp("sent_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertSentConfirmationSchema = createInsertSchema(sentConfirmations).omit({
+  id: true,
+  sentAt: true,
+  createdAt: true,
+});
+
+export type InsertSentConfirmation = z.infer<typeof insertSentConfirmationSchema>;
+export type SentConfirmation = typeof sentConfirmations.$inferSelect;
+
 // Doctor electronic signatures
 export const doctorSignatures = pgTable("doctor_signatures", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

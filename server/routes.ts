@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
-import { sendWhatsAppTemplate, processWaitlistNotification, sendNewAppointmentNotification } from "./whatsapp-service";
+import { sendWhatsAppTemplate, processWaitlistNotification, sendNewAppointmentNotification, sendConfirmationNotification } from "./whatsapp-service";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -4037,6 +4037,58 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.get("/confirmar-consulta", async (req, res) => {
+    const appointmentId = req.query.id as string;
+    if (!appointmentId) {
+      return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
+    }
+
+    try {
+      const appointment = await storage.getAppointment(appointmentId);
+      if (!appointment) {
+        return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
+      }
+
+      if (appointment.status === 'cancelled') {
+        return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
+      }
+
+      if (appointment.status === 'completed' || appointment.status === 'in-progress') {
+        return res.send(generateResponseHtml("info", "Consulta realizada", "Esta consulta já foi realizada ou está em andamento."));
+      }
+
+      if (appointment.status === 'confirmed') {
+        const [y, m, d] = appointment.date.split("-");
+        const formattedDate = `${d}/${m}/${y}`;
+        return res.send(generateResponseHtml("info", "Já confirmado", `Sua consulta para ${formattedDate} às ${appointment.time} com ${appointment.doctor} já estava confirmada.`));
+      }
+
+      await storage.updateAppointment(appointmentId, { status: 'confirmed' });
+
+      const sentConfirmation = await storage.getSentConfirmationByAppointment(appointmentId);
+      if (sentConfirmation) {
+        await storage.updateSentConfirmation(sentConfirmation.id, {
+          status: 'confirmed',
+          confirmedAt: new Date(),
+        });
+      }
+
+      emitUpdate('appointments:updated');
+
+      const [y, m, d] = appointment.date.split("-");
+      const formattedDate = `${d}/${m}/${y}`;
+
+      return res.send(generateResponseHtml(
+        "success",
+        "Consulta Confirmada!",
+        `Sua consulta para ${formattedDate} às ${appointment.time} com ${appointment.doctor} foi confirmada com sucesso.`
+      ));
+    } catch (error) {
+      console.error("Error confirming consultation:", error);
+      return res.send(generateResponseHtml("error", "Erro", "Ocorreu um erro ao processar sua confirmação. Tente novamente ou entre em contato com a clínica."));
+    }
+  });
+
   app.get("/cancelar-consulta", async (req, res) => {
     const appointmentId = req.query.id as string;
     if (!appointmentId) {
@@ -4104,6 +4156,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
             cancelReason: reason || null,
           });
         }
+      }
+
+      const sentConfirmation = await storage.getSentConfirmationByAppointment(appointmentId);
+      if (sentConfirmation) {
+        await storage.updateSentConfirmation(sentConfirmation.id, {
+          status: 'cancelled',
+          cancelledAt: new Date(),
+          cancelReason: reason || 'Cancelado pelo paciente',
+        });
       }
 
       emitUpdate('appointments:updated');

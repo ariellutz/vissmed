@@ -13,7 +13,7 @@ import { eq, and, isNotNull, lte } from "drizzle-orm";
 import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
-import { processAppointmentReminder } from "./whatsapp-service";
+import { processAppointmentReminder, sendConfirmationNotification } from "./whatsapp-service";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
@@ -482,6 +482,60 @@ app.use((req, res, next) => {
       });
       
       log('Appointment reminders cron job scheduled (every 5 minutes)', 'cron');
+
+      const runAppointmentConfirmations = async () => {
+        try {
+          const allConfigs = await storage.getAllWhatsappApiConfigs();
+          
+          for (const config of allConfigs) {
+            if (!config.confirmationIsActive || !config.confirmationTemplateId) continue;
+            
+            const daysBefore = config.confirmationDaysBefore || 1;
+            
+            const now = new Date();
+            const brtNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+            const targetDate = new Date(brtNow);
+            targetDate.setDate(targetDate.getDate() + daysBefore);
+            const pad = (n: number) => String(n).padStart(2, '0');
+            const targetDateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
+            
+            const upcomingAppointments = await storage.getUpcomingAppointmentsForReminders(targetDateStr, targetDateStr);
+            
+            const clinicAppointments = config.clinicId 
+              ? upcomingAppointments.filter((a: any) => a.clinicId === config.clinicId)
+              : upcomingAppointments;
+            
+            let sentCount = 0;
+            for (const appointment of clinicAppointments) {
+              if (!appointment.patientPhone) continue;
+              
+              const result = await sendConfirmationNotification(storage, {
+                id: appointment.id,
+                clinicId: appointment.clinicId,
+                patientName: appointment.patientName,
+                patientPhone: appointment.patientPhone,
+                date: appointment.date,
+                time: appointment.time,
+                doctor: appointment.doctor,
+                specialty: appointment.specialty,
+              });
+              if (result.success) sentCount++;
+            }
+            
+            if (sentCount > 0) {
+              log(`Sent ${sentCount} appointment confirmation(s) for clinic ${config.clinicId || 'default'}`, 'cron');
+            }
+          }
+        } catch (error) {
+          log(`Error processing appointment confirmations: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('0 8 * * *', runAppointmentConfirmations, {
+        timezone: 'America/Sao_Paulo'
+      });
+      runAppointmentConfirmations();
+      log('Appointment confirmations cron job scheduled (runs daily at 8:00 BRT)', 'cron');
 
       const runTelemedicineCleanup = async () => {
         try {

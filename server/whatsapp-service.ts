@@ -254,6 +254,133 @@ export async function sendNewAppointmentNotification(
   }
 }
 
+export async function sendConfirmationNotification(
+  storage: IStorage,
+  appointment: { id: string; clinicId?: string | null; patientName: string; patientPhone?: string | null; date: string; time: string; doctor: string; specialty?: string | null },
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    if (!appointment.patientPhone) {
+      return { success: false, error: "Paciente sem telefone cadastrado" };
+    }
+
+    const clinicId = appointment.clinicId || undefined;
+    const config = await storage.getWhatsappApiConfig(clinicId);
+    if (!config) {
+      return { success: false, error: "WhatsApp config não encontrada" };
+    }
+    if (!config.confirmationIsActive) {
+      return { success: false, error: "Disparo de confirmação desativado" };
+    }
+    if (!config.confirmationTemplateId) {
+      return { success: false, error: "Template de confirmação não configurado" };
+    }
+
+    const existing = await storage.getSentConfirmationByAppointment(appointment.id);
+    if (existing) {
+      return { success: false, error: "Confirmação já enviada" };
+    }
+
+    if (clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic || !clinic.moduleAutoConfirmation) {
+        return { success: false, error: "Módulo de confirmação automática desativado" };
+      }
+      if (clinic.currentMessageCredits <= 0) {
+        return { success: false, error: "Créditos de mensagem esgotados" };
+      }
+    }
+
+    const apiUrl = config.confirmationApiUrl || config.apiUrl;
+    let templateComponents: any[];
+    try {
+      templateComponents = JSON.parse(config.confirmationTemplateComponents || '[]');
+    } catch {
+      templateComponents = [];
+    }
+
+    const [year, month, day] = appointment.date.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
+
+    templateComponents = templateComponents.map((comp: any) => {
+      if (comp.type === "BUTTON" && comp.sub_type === "url") {
+        return {
+          ...comp,
+          parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+        };
+      }
+      if (comp.type === "BODY" && comp.parameters) {
+        return {
+          ...comp,
+          parameters: comp.parameters.map((param: any) => {
+            if (param.type === "text" && param.text) {
+              let text = param.text;
+              text = text.replace(/\{nome\}/gi, appointment.patientName);
+              text = text.replace(/\{data\}/gi, formattedDate);
+              text = text.replace(/\{hora\}/gi, appointment.time);
+              text = text.replace(/\{medico\}/gi, appointment.doctor);
+              text = text.replace(/\{especialidade\}/gi, appointment.specialty || "");
+              return { ...param, text };
+            }
+            return param;
+          }),
+        };
+      }
+      return comp;
+    });
+
+    const result = await sendWhatsAppTemplate(
+      apiUrl,
+      config.accessToken,
+      config.confirmationTemplateId,
+      appointment.patientPhone,
+      templateComponents
+    );
+
+    const messageDescription = `Confirmação de Consulta: ${appointment.patientName} - ${formattedDate} ${appointment.time} - ${appointment.doctor}`;
+
+    await storage.createWhatsappMessage({
+      clinicId: clinicId || null,
+      notificationId: null,
+      waitingListId: null,
+      patientName: appointment.patientName,
+      phone: appointment.patientPhone,
+      message: messageDescription,
+      status: result.success ? "sent" : "failed",
+      apiResponse: JSON.stringify(result.response || result.error),
+      sentAt: result.success ? new Date() : null,
+    });
+
+    if (result.success) {
+      await storage.createSentConfirmation({
+        clinicId: clinicId || null,
+        appointmentId: appointment.id,
+        patientName: appointment.patientName,
+        patientPhone: appointment.patientPhone,
+        appointmentDate: appointment.date,
+        appointmentTime: appointment.time,
+        doctor: appointment.doctor,
+        specialty: appointment.specialty || null,
+        status: "sent",
+      });
+    }
+
+    if (result.success && clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (clinic && clinic.currentMessageCredits > 0) {
+        await storage.updateClinic(clinicId, {
+          currentMessageCredits: clinic.currentMessageCredits - 1,
+        });
+      }
+    }
+
+    console.log(`[WhatsApp] Confirmation notification ${result.success ? 'sent' : 'failed'} for ${appointment.patientName}`);
+    return { success: result.success, error: result.error };
+  } catch (error: any) {
+    console.error("[WhatsApp] Error sending confirmation notification:", error);
+    return { success: false, error: error.message || "Erro ao enviar confirmação" };
+  }
+}
+
 export async function processAppointmentReminder(
   storage: IStorage,
   appointment: { id: string; clinicId: string | null; patientName: string; patientPhone: string | null; date: string; time: string; doctor: string; specialty: string | null },

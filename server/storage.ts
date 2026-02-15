@@ -75,7 +75,10 @@ import {
   pendingTelemedicineAppointments,
   type PaymentTransfer,
   type InsertPaymentTransfer,
-  paymentTransfers
+  paymentTransfers,
+  type SentConfirmation,
+  type InsertSentConfirmation,
+  sentConfirmations
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -357,6 +360,14 @@ export interface IStorage {
   getPendingTelemedicineBySessionId(sessionId: string): Promise<PendingTelemedicineAppointment | undefined>;
   updatePendingTelemedicineStatus(id: string, status: string): Promise<void>;
   updatePendingTelemedicineSessionId(id: string, sessionId: string): Promise<void>;
+
+  // Sent Confirmations
+  createSentConfirmation(data: InsertSentConfirmation): Promise<SentConfirmation>;
+  getSentConfirmationByAppointment(appointmentId: string): Promise<SentConfirmation | undefined>;
+  updateSentConfirmation(id: string, data: Partial<SentConfirmation>): Promise<void>;
+
+  // All WhatsApp configs
+  getAllWhatsappApiConfigs(): Promise<WhatsappApiConfig[]>;
 
   // Payment Transfers (Repasses)
   getOnlinePaymentsSummary(startDate: string, endDate: string): Promise<{
@@ -2738,6 +2749,24 @@ export class DatabaseStorage implements IStorage {
       .where(eq(paymentTransfers.id, id))
       .returning();
     return result;
+  }
+
+  async createSentConfirmation(data: InsertSentConfirmation): Promise<SentConfirmation> {
+    const [result] = await db.insert(sentConfirmations).values(data).returning();
+    return result;
+  }
+
+  async getSentConfirmationByAppointment(appointmentId: string): Promise<SentConfirmation | undefined> {
+    const result = await db.select().from(sentConfirmations).where(eq(sentConfirmations.appointmentId, appointmentId));
+    return result[0];
+  }
+
+  async updateSentConfirmation(id: string, data: Partial<SentConfirmation>): Promise<void> {
+    await db.update(sentConfirmations).set(data).where(eq(sentConfirmations.id, id));
+  }
+
+  async getAllWhatsappApiConfigs(): Promise<WhatsappApiConfig[]> {
+    return db.select().from(whatsappApiConfig);
   }
 }
 
