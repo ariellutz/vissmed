@@ -7,16 +7,30 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
-  apiUrl: string;
   accessToken: string;
+  apiUrl: string;
   templateId: string;
   templateComponents: string;
   isActive: boolean;
   autoSendOnAvailability: boolean;
+  newAppointmentApiUrl: string;
+  newAppointmentTemplateId: string;
+  newAppointmentTemplateComponents: string;
+  newAppointmentIsActive: boolean;
+  confirmationApiUrl: string;
+  confirmationTemplateId: string;
+  confirmationTemplateComponents: string;
+  confirmationIsActive: boolean;
+  confirmationDaysBefore: number;
+  reminderApiUrl: string;
+  reminderTemplateId: string;
+  reminderTemplateComponents: string;
+  reminderIsActive: boolean;
+  reminderHoursBefore: number;
 }
 
 interface WhatsappMessage {
@@ -32,23 +46,41 @@ interface WhatsappConfigModalProps {
   onClose: () => void;
 }
 
+const DEFAULT_API_URL = "https://api.vissmed.com/core/v2/api/chats/send-template";
+
+const defaultConfig: WhatsappConfig = {
+  accessToken: "",
+  apiUrl: DEFAULT_API_URL,
+  templateId: "",
+  templateComponents: JSON.stringify([
+    { type: "BODY", parameters: [
+      { type: "text", text: "{nome}" },
+      { type: "text", text: "{data}" },
+      { type: "text", text: "{hora}" },
+      { type: "text", text: "{medico}" },
+      { type: "text", text: "{especialidade}" }
+    ]}
+  ], null, 2),
+  isActive: true,
+  autoSendOnAvailability: true,
+  newAppointmentApiUrl: DEFAULT_API_URL,
+  newAppointmentTemplateId: "",
+  newAppointmentTemplateComponents: "[]",
+  newAppointmentIsActive: false,
+  confirmationApiUrl: DEFAULT_API_URL,
+  confirmationTemplateId: "",
+  confirmationTemplateComponents: "[]",
+  confirmationIsActive: false,
+  confirmationDaysBefore: 1,
+  reminderApiUrl: DEFAULT_API_URL,
+  reminderTemplateId: "",
+  reminderTemplateComponents: "[]",
+  reminderIsActive: false,
+  reminderHoursBefore: 5,
+};
+
 export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps) {
-  const [config, setConfig] = useState<WhatsappConfig>({
-    apiUrl: "https://api.vissmed.com/core/v2/api/chats/send-template",
-    accessToken: "",
-    templateId: "",
-    templateComponents: JSON.stringify([
-      { type: "BODY", parameters: [
-        { type: "text", text: "{nome}" },
-        { type: "text", text: "{data}" },
-        { type: "text", text: "{hora}" },
-        { type: "text", text: "{medico}" },
-        { type: "text", text: "{especialidade}" }
-      ]}
-    ], null, 2),
-    isActive: true,
-    autoSendOnAvailability: true,
-  });
+  const [config, setConfig] = useState<WhatsappConfig>({ ...defaultConfig });
   const [showApiKey, setShowApiKey] = useState(false);
   const [accessTokenChanged, setAccessTokenChanged] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -61,7 +93,6 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [reminders, setReminders] = useState<Array<{ id: string; name: string; minutesBefore: number; isActive: boolean }>>([]);
   const [loadingReminders, setLoadingReminders] = useState(false);
-  const [reminderTemplateId, setReminderTemplateId] = useState("");
   const [addingReminder, setAddingReminder] = useState(false);
   const [newReminderName, setNewReminderName] = useState("");
   const [newReminderMinutes, setNewReminderMinutes] = useState(1440);
@@ -84,14 +115,27 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         if (data) {
           const loadedToken = data.accessToken || "";
           setConfig({
-            apiUrl: data.apiUrl || "https://api.vissmed.com/core/v2/api/chats/send-template",
             accessToken: loadedToken,
+            apiUrl: data.apiUrl || DEFAULT_API_URL,
             templateId: data.templateId || "",
             templateComponents: data.templateComponents || "[]",
             isActive: data.isActive !== undefined ? data.isActive : true,
             autoSendOnAvailability: data.autoSendOnAvailability !== undefined ? data.autoSendOnAvailability : true,
+            newAppointmentApiUrl: data.newAppointmentApiUrl || DEFAULT_API_URL,
+            newAppointmentTemplateId: data.newAppointmentTemplateId || "",
+            newAppointmentTemplateComponents: data.newAppointmentTemplateComponents || "[]",
+            newAppointmentIsActive: data.newAppointmentIsActive ?? false,
+            confirmationApiUrl: data.confirmationApiUrl || DEFAULT_API_URL,
+            confirmationTemplateId: data.confirmationTemplateId || "",
+            confirmationTemplateComponents: data.confirmationTemplateComponents || "[]",
+            confirmationIsActive: data.confirmationIsActive ?? false,
+            confirmationDaysBefore: data.confirmationDaysBefore ?? 1,
+            reminderApiUrl: data.reminderApiUrl || DEFAULT_API_URL,
+            reminderTemplateId: data.reminderTemplateId || "",
+            reminderTemplateComponents: data.reminderTemplateComponents || "[]",
+            reminderIsActive: data.reminderIsActive ?? false,
+            reminderHoursBefore: data.reminderHoursBefore ?? 5,
           });
-          setReminderTemplateId(data.reminderTemplateId || "");
           if (loadedToken.startsWith("••••••")) {
             setAccessTokenChanged(false);
           }
@@ -236,13 +280,22 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         templateComponents: config.templateComponents,
         isActive: config.isActive,
         autoSendOnAvailability: config.autoSendOnAvailability,
-        reminderTemplateId: reminderTemplateId,
+        accessToken: config.accessToken,
+        newAppointmentApiUrl: config.newAppointmentApiUrl,
+        newAppointmentTemplateId: config.newAppointmentTemplateId,
+        newAppointmentTemplateComponents: config.newAppointmentTemplateComponents,
+        newAppointmentIsActive: config.newAppointmentIsActive,
+        confirmationApiUrl: config.confirmationApiUrl,
+        confirmationTemplateId: config.confirmationTemplateId,
+        confirmationTemplateComponents: config.confirmationTemplateComponents,
+        confirmationIsActive: config.confirmationIsActive,
+        confirmationDaysBefore: config.confirmationDaysBefore,
+        reminderApiUrl: config.reminderApiUrl,
+        reminderTemplateId: config.reminderTemplateId,
+        reminderTemplateComponents: config.reminderTemplateComponents,
+        reminderIsActive: config.reminderIsActive,
+        reminderHoursBefore: config.reminderHoursBefore,
       };
-      if (accessTokenChanged) {
-        payload.accessToken = config.accessToken;
-      } else {
-        payload.accessToken = config.accessToken;
-      }
       const res = await fetch("/api/whatsapp/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -338,6 +391,69 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
     return variants[status] || "bg-gray-600";
   };
 
+  const updateField = (field: keyof WhatsappConfig, value: string | boolean | number) => {
+    setConfig(prev => ({ ...prev, [field]: value }));
+  };
+
+  const renderSubTabFields = (
+    apiUrlField: keyof WhatsappConfig,
+    templateIdField: keyof WhatsappConfig,
+    templateComponentsField: keyof WhatsappConfig,
+    isActiveField: keyof WhatsappConfig,
+    prefix: string,
+    extra?: React.ReactNode
+  ) => (
+    <div className="space-y-3">
+      <div>
+        <Label htmlFor={`${prefix}-apiUrl`}>URL da API</Label>
+        <Input
+          id={`${prefix}-apiUrl`}
+          data-testid={`input-${prefix}-api-url`}
+          placeholder={DEFAULT_API_URL}
+          value={config[apiUrlField] as string}
+          onChange={(e) => updateField(apiUrlField, e.target.value)}
+        />
+      </div>
+
+      <div>
+        <Label htmlFor={`${prefix}-templateId`}>Template ID</Label>
+        <Input
+          id={`${prefix}-templateId`}
+          data-testid={`input-${prefix}-template-id`}
+          placeholder="ID do template"
+          value={config[templateIdField] as string}
+          onChange={(e) => updateField(templateIdField, e.target.value)}
+        />
+      </div>
+
+      <div>
+        <Label htmlFor={`${prefix}-templateComponents`}>Variáveis do Template</Label>
+        <textarea
+          id={`${prefix}-templateComponents`}
+          data-testid={`input-${prefix}-template-components`}
+          className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-h-[100px] resize-y font-mono text-xs"
+          value={config[templateComponentsField] as string}
+          onChange={(e) => updateField(templateComponentsField, e.target.value)}
+        />
+        <p className="text-xs text-muted-foreground mt-1">
+          JSON das variáveis do template. Os valores são preenchidos automaticamente com os dados do paciente.
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between py-2">
+        <Label htmlFor={`${prefix}-isActive`}>Integração Ativa</Label>
+        <Switch
+          id={`${prefix}-isActive`}
+          data-testid={`switch-${prefix}-is-active`}
+          checked={config[isActiveField] as boolean}
+          onCheckedChange={(checked) => updateField(isActiveField, checked)}
+        />
+      </div>
+
+      {extra}
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden p-0 [&>button[class*='absolute']]:hidden" data-testid="modal-whatsapp-config">
@@ -366,25 +482,10 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             <TabsTrigger value="messages" data-testid="tab-messages" className="flex-1">
               Histórico
             </TabsTrigger>
-            <TabsTrigger value="reminders" data-testid="tab-reminders" className="flex-1">
-              <Bell className="w-3.5 h-3.5 mr-1" />
-              Lembretes
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="config" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
             <div className="space-y-3">
-              <div>
-                <Label htmlFor="apiUrl">URL da API</Label>
-                <Input
-                  id="apiUrl"
-                  data-testid="input-api-url"
-                  placeholder="https://api.vissmed.com/core/v2/api/chats/send-template"
-                  value={config.apiUrl}
-                  onChange={(e) => setConfig({ ...config, apiUrl: e.target.value })}
-                />
-              </div>
-
               <div>
                 <Label htmlFor="accessToken">Access Token</Label>
                 <div className="relative">
@@ -394,7 +495,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                     type={showApiKey ? "text" : "password"}
                     placeholder="Seu access token"
                     value={config.accessToken}
-                    onChange={(e) => { setConfig({ ...config, accessToken: e.target.value }); setAccessTokenChanged(true); }}
+                    onChange={(e) => { updateField("accessToken", e.target.value); setAccessTokenChanged(true); }}
                   />
                   <button
                     type="button"
@@ -407,85 +508,212 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="templateId">Template ID</Label>
-                <Input
-                  id="templateId"
-                  data-testid="input-template-id"
-                  placeholder="ID do template"
-                  value={config.templateId}
-                  onChange={(e) => setConfig({ ...config, templateId: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="templateComponents">Variáveis do Template</Label>
-                <textarea
-                  id="templateComponents"
-                  data-testid="input-template-components"
-                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring min-h-[120px] resize-y font-mono text-xs"
-                  value={config.templateComponents}
-                  onChange={(e) => setConfig({ ...config, templateComponents: e.target.value })}
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  JSON das variáveis do template. Os valores são preenchidos automaticamente com os dados do paciente.
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between py-2">
-                <Label htmlFor="isActive">Integração Ativa</Label>
-                <Switch
-                  id="isActive"
-                  data-testid="switch-is-active"
-                  checked={config.isActive}
-                  onCheckedChange={(checked) => setConfig({ ...config, isActive: checked })}
-                />
-              </div>
-
-              <div className="flex items-center justify-between py-2">
-                <Label htmlFor="autoSendOnAvailability">Envio Automático ao Disponibilizar</Label>
-                <Switch
-                  id="autoSendOnAvailability"
-                  data-testid="switch-auto-send"
-                  checked={config.autoSendOnAvailability}
-                  onCheckedChange={(checked) => setConfig({ ...config, autoSendOnAvailability: checked })}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2">
-              <Button
-                data-testid="button-test-connection"
-                variant="outline"
-                onClick={handleTestConnection}
-                disabled={testing}
-              >
-                {testing ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Wifi className="w-4 h-4 mr-1" />}
-                Testar Conexão
-              </Button>
-            </div>
-
-            <div className="border-t pt-3 space-y-2">
-              <Label>Enviar Mensagem de Teste</Label>
-              <div className="flex gap-2">
-                <Input
-                  data-testid="input-test-phone"
-                  placeholder="5511999999999"
-                  value={testPhone}
-                  onChange={(e) => setTestPhone(e.target.value)}
-                />
+              <div className="flex items-center gap-2">
                 <Button
-                  data-testid="button-send-test"
+                  data-testid="button-test-connection"
                   variant="outline"
-                  onClick={handleSendTest}
-                  disabled={sendingTest}
+                  className="rounded-full"
+                  onClick={handleTestConnection}
+                  disabled={testing}
                 >
-                  {sendingTest ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Send className="w-4 h-4 mr-1" />}
-                  Enviar
+                  {testing ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Wifi className="w-4 h-4 mr-1" />}
+                  Testar Conexão
                 </Button>
               </div>
+
+              <div className="border-t pt-3 space-y-2">
+                <Label>Enviar Mensagem de Teste</Label>
+                <div className="flex gap-2">
+                  <Input
+                    data-testid="input-test-phone"
+                    placeholder="5511999999999"
+                    value={testPhone}
+                    onChange={(e) => setTestPhone(e.target.value)}
+                  />
+                  <Button
+                    data-testid="button-send-test"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={handleSendTest}
+                    disabled={sendingTest}
+                  >
+                    {sendingTest ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Send className="w-4 h-4 mr-1" />}
+                    Enviar
+                  </Button>
+                </div>
+              </div>
             </div>
 
+            <div className="border-t pt-4">
+              <Tabs defaultValue="waitlist" className="w-full">
+                <TabsList className="w-full h-auto flex-wrap" data-testid="subtabs-config">
+                  <TabsTrigger value="waitlist" data-testid="subtab-waitlist" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                    <ListTodo className="w-3.5 h-3.5" />
+                    Fila de Espera
+                  </TabsTrigger>
+                  <TabsTrigger value="new-appointment" data-testid="subtab-new-appointment" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                    <CalendarPlus className="w-3.5 h-3.5" />
+                    Novo Agendamento
+                  </TabsTrigger>
+                  <TabsTrigger value="confirmation" data-testid="subtab-confirmation" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                    <CalendarCheck className="w-3.5 h-3.5" />
+                    Confirmação
+                  </TabsTrigger>
+                  <TabsTrigger value="reminder" data-testid="subtab-reminder" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                    <Bell className="w-3.5 h-3.5" />
+                    Lembrete
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="waitlist" className="mt-3" data-testid="subtab-content-waitlist">
+                  {renderSubTabFields("apiUrl", "templateId", "templateComponents", "isActive", "waitlist",
+                    <div className="flex items-center justify-between py-2">
+                      <Label htmlFor="autoSendOnAvailability">Envio Automático ao Disponibilizar</Label>
+                      <Switch
+                        id="autoSendOnAvailability"
+                        data-testid="switch-auto-send"
+                        checked={config.autoSendOnAvailability}
+                        onCheckedChange={(checked) => updateField("autoSendOnAvailability", checked)}
+                      />
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="new-appointment" className="mt-3" data-testid="subtab-content-new-appointment">
+                  {renderSubTabFields("newAppointmentApiUrl", "newAppointmentTemplateId", "newAppointmentTemplateComponents", "newAppointmentIsActive", "new-appointment")}
+                </TabsContent>
+
+                <TabsContent value="confirmation" className="mt-3" data-testid="subtab-content-confirmation">
+                  {renderSubTabFields("confirmationApiUrl", "confirmationTemplateId", "confirmationTemplateComponents", "confirmationIsActive", "confirmation",
+                    <div>
+                      <Label htmlFor="confirmationDaysBefore">Dias antes da consulta</Label>
+                      <Input
+                        id="confirmationDaysBefore"
+                        data-testid="input-confirmation-days-before"
+                        type="number"
+                        min={1}
+                        value={config.confirmationDaysBefore}
+                        onChange={(e) => updateField("confirmationDaysBefore", Number(e.target.value))}
+                        className="w-32"
+                      />
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="reminder" className="mt-3" data-testid="subtab-content-reminder">
+                  {renderSubTabFields("reminderApiUrl", "reminderTemplateId", "reminderTemplateComponents", "reminderIsActive", "reminder",
+                    <>
+                      <div>
+                        <Label htmlFor="reminderHoursBefore">Horas antes da consulta</Label>
+                        <Input
+                          id="reminderHoursBefore"
+                          data-testid="input-reminder-hours-before"
+                          type="number"
+                          min={1}
+                          value={config.reminderHoursBefore}
+                          onChange={(e) => updateField("reminderHoursBefore", Number(e.target.value))}
+                          className="w-32"
+                        />
+                      </div>
+
+                      <div className="border-t pt-3 mt-3">
+                        <div className="flex items-center justify-between mb-3">
+                          <Label className="text-sm font-semibold">Cronograma de Lembretes</Label>
+                          {reminders.length === 0 && (
+                            <Button
+                              data-testid="button-seed-defaults"
+                              variant="outline"
+                              size="sm"
+                              onClick={handleSeedDefaults}
+                              className="rounded-full"
+                            >
+                              <Plus className="w-3 h-3 mr-1" />
+                              Criar Padrão
+                            </Button>
+                          )}
+                        </div>
+
+                        {loadingReminders ? (
+                          <div className="flex items-center justify-center py-6">
+                            <Loader2 className="w-5 h-5 animate-spin text-[#019da9]" />
+                          </div>
+                        ) : reminders.length === 0 ? (
+                          <div className="text-center py-6 text-muted-foreground text-sm" data-testid="text-no-reminders">
+                            Nenhum lembrete configurado. Clique em "Criar Padrão" para adicionar os lembretes recomendados.
+                          </div>
+                        ) : (
+                          <div className="space-y-2" data-testid="list-reminders">
+                            {reminders.map((r) => (
+                              <div
+                                key={r.id}
+                                data-testid={`reminder-item-${r.id}`}
+                                className="flex items-center justify-between border rounded-lg p-3"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <Clock className="w-4 h-4 text-muted-foreground" />
+                                  <div>
+                                    <span className="text-sm font-medium">{r.name}</span>
+                                    <span className="text-xs text-muted-foreground ml-2">({formatMinutes(r.minutesBefore)} antes)</span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Switch
+                                    data-testid={`switch-reminder-${r.id}`}
+                                    checked={r.isActive}
+                                    onCheckedChange={(checked) => handleToggleReminder(r.id, checked)}
+                                  />
+                                  <button
+                                    data-testid={`button-delete-reminder-${r.id}`}
+                                    onClick={() => handleDeleteReminder(r.id)}
+                                    className="text-red-500 hover:text-red-700 p-1"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="border-t mt-4 pt-3">
+                          <Label className="text-sm mb-2 block">Adicionar Lembrete</Label>
+                          <div className="flex gap-2">
+                            <Input
+                              data-testid="input-new-reminder-name"
+                              placeholder="Ex: 1 hora antes"
+                              value={newReminderName}
+                              onChange={(e) => setNewReminderName(e.target.value)}
+                              className="flex-1"
+                            />
+                            <Input
+                              data-testid="input-new-reminder-minutes"
+                              type="number"
+                              min={1}
+                              placeholder="Minutos"
+                              value={newReminderMinutes}
+                              onChange={(e) => setNewReminderMinutes(Number(e.target.value))}
+                              className="w-24"
+                            />
+                            <Button
+                              data-testid="button-add-reminder"
+                              variant="outline"
+                              onClick={handleAddReminder}
+                              disabled={addingReminder}
+                              className="rounded-full"
+                            >
+                              {addingReminder ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                            </Button>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Informe o nome e quantos minutos antes da consulta o lembrete deve ser enviado
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </TabsContent>
+              </Tabs>
+            </div>
           </TabsContent>
 
           <TabsContent value="messages" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 mt-4">
@@ -527,124 +755,13 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                 data-testid="button-refresh-messages"
                 variant="outline"
                 size="sm"
+                className="rounded-full"
                 onClick={loadMessages}
                 disabled={loadingMessages}
               >
                 {loadingMessages && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
                 Atualizar
               </Button>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="reminders" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 mt-4">
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="reminderTemplateId">Template ID do Lembrete</Label>
-                <Input
-                  id="reminderTemplateId"
-                  data-testid="input-reminder-template-id"
-                  placeholder="ID do template de lembrete no WhatsApp"
-                  value={reminderTemplateId}
-                  onChange={(e) => setReminderTemplateId(e.target.value)}
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Template com botão de cancelamento para lembretes de consulta
-                </p>
-              </div>
-
-              <div className="border-t pt-3">
-                <div className="flex items-center justify-between mb-3">
-                  <Label className="text-sm font-semibold">Cronograma de Lembretes</Label>
-                  {reminders.length === 0 && (
-                    <Button
-                      data-testid="button-seed-defaults"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSeedDefaults}
-                      className="rounded-full"
-                    >
-                      <Plus className="w-3 h-3 mr-1" />
-                      Criar Padrão
-                    </Button>
-                  )}
-                </div>
-
-                {loadingReminders ? (
-                  <div className="flex items-center justify-center py-6">
-                    <Loader2 className="w-5 h-5 animate-spin text-[#019da9]" />
-                  </div>
-                ) : reminders.length === 0 ? (
-                  <div className="text-center py-6 text-muted-foreground text-sm" data-testid="text-no-reminders">
-                    Nenhum lembrete configurado. Clique em "Criar Padrão" para adicionar os lembretes recomendados.
-                  </div>
-                ) : (
-                  <div className="space-y-2" data-testid="list-reminders">
-                    {reminders.map((r) => (
-                      <div
-                        key={r.id}
-                        data-testid={`reminder-item-${r.id}`}
-                        className="flex items-center justify-between border rounded-lg p-3"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Clock className="w-4 h-4 text-muted-foreground" />
-                          <div>
-                            <span className="text-sm font-medium">{r.name}</span>
-                            <span className="text-xs text-muted-foreground ml-2">({formatMinutes(r.minutesBefore)} antes)</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            data-testid={`switch-reminder-${r.id}`}
-                            checked={r.isActive}
-                            onCheckedChange={(checked) => handleToggleReminder(r.id, checked)}
-                          />
-                          <button
-                            data-testid={`button-delete-reminder-${r.id}`}
-                            onClick={() => handleDeleteReminder(r.id)}
-                            className="text-red-500 hover:text-red-700 p-1"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="border-t mt-4 pt-3">
-                  <Label className="text-sm mb-2 block">Adicionar Lembrete</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      data-testid="input-new-reminder-name"
-                      placeholder="Ex: 1 hora antes"
-                      value={newReminderName}
-                      onChange={(e) => setNewReminderName(e.target.value)}
-                      className="flex-1"
-                    />
-                    <Input
-                      data-testid="input-new-reminder-minutes"
-                      type="number"
-                      min={1}
-                      placeholder="Minutos"
-                      value={newReminderMinutes}
-                      onChange={(e) => setNewReminderMinutes(Number(e.target.value))}
-                      className="w-24"
-                    />
-                    <Button
-                      data-testid="button-add-reminder"
-                      variant="outline"
-                      onClick={handleAddReminder}
-                      disabled={addingReminder}
-                      className="rounded-full"
-                    >
-                      {addingReminder ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Informe o nome e quantos minutos antes da consulta o lembrete deve ser enviado
-                  </p>
-                </div>
-              </div>
             </div>
           </TabsContent>
         </Tabs>

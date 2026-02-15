@@ -3129,10 +3129,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
           effectiveClinicId = existingConfig.clinicId || undefined;
         }
       }
-      const { apiUrl, accessToken, templateId, templateComponents, isActive, autoSendOnAvailability } = req.body;
+      const { 
+        apiUrl, accessToken, templateId, templateComponents, isActive, autoSendOnAvailability,
+        reminderTemplateId, reminderApiUrl, reminderTemplateComponents, reminderIsActive, reminderHoursBefore,
+        newAppointmentApiUrl, newAppointmentTemplateId, newAppointmentTemplateComponents, newAppointmentIsActive,
+        confirmationApiUrl, confirmationTemplateId, confirmationTemplateComponents, confirmationIsActive, confirmationDaysBefore,
+      } = req.body;
       
-      if (!accessToken || !templateId) {
-        return res.status(400).json({ error: "Access Token e Template ID são obrigatórios" });
+      if (!accessToken) {
+        return res.status(400).json({ error: "Access Token é obrigatório" });
       }
 
       let finalAccessToken = accessToken;
@@ -3151,11 +3156,25 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, {
         apiUrl: apiUrl || 'https://api.vissmed.com/core/v2/api/chats/send-template',
         accessToken: finalAccessToken,
-        templateId,
+        templateId: templateId || '',
         templateComponents: templateComponents || '[]',
         isActive: isActive ?? true,
         autoSendOnAvailability: autoSendOnAvailability ?? true,
         clinicId: effectiveClinicId || null,
+        reminderTemplateId: reminderTemplateId || null,
+        reminderApiUrl: reminderApiUrl || null,
+        reminderTemplateComponents: reminderTemplateComponents || '[]',
+        reminderIsActive: reminderIsActive ?? false,
+        reminderHoursBefore: reminderHoursBefore ?? 5,
+        newAppointmentApiUrl: newAppointmentApiUrl || null,
+        newAppointmentTemplateId: newAppointmentTemplateId || null,
+        newAppointmentTemplateComponents: newAppointmentTemplateComponents || '[]',
+        newAppointmentIsActive: newAppointmentIsActive ?? false,
+        confirmationApiUrl: confirmationApiUrl || null,
+        confirmationTemplateId: confirmationTemplateId || null,
+        confirmationTemplateComponents: confirmationTemplateComponents || '[]',
+        confirmationIsActive: confirmationIsActive ?? false,
+        confirmationDaysBefore: confirmationDaysBefore ?? 1,
       });
       
       res.json(config);
