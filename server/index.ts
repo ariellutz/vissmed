@@ -486,24 +486,34 @@ app.use((req, res, next) => {
       const runAppointmentConfirmations = async () => {
         try {
           const allConfigs = await storage.getAllWhatsappApiConfigs();
+          log(`Appointment confirmations check: found ${allConfigs.length} config(s)`, 'cron');
           
           for (const config of allConfigs) {
-            if (!config.confirmationIsActive || !config.confirmationTemplateId) continue;
+            if (!config.confirmationIsActive || !config.confirmationTemplateId) {
+              log(`Confirmation skipped for clinic ${config.clinicId || 'default'}: active=${config.confirmationIsActive}, templateId=${config.confirmationTemplateId || 'none'}`, 'cron');
+              continue;
+            }
             
             const daysBefore = config.confirmationDaysBefore || 1;
             
             const now = new Date();
             const brtNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+            const pad = (n: number) => String(n).padStart(2, '0');
+
+            const todayStr = `${brtNow.getFullYear()}-${pad(brtNow.getMonth() + 1)}-${pad(brtNow.getDate())}`;
             const targetDate = new Date(brtNow);
             targetDate.setDate(targetDate.getDate() + daysBefore);
-            const pad = (n: number) => String(n).padStart(2, '0');
             const targetDateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
             
-            const upcomingAppointments = await storage.getUpcomingAppointmentsForReminders(targetDateStr, targetDateStr);
+            log(`Confirmation range: from ${todayStr} to ${targetDateStr} (daysBefore=${daysBefore})`, 'cron');
+            
+            const upcomingAppointments = await storage.getUpcomingAppointmentsForReminders(todayStr, targetDateStr);
             
             const clinicAppointments = config.clinicId 
               ? upcomingAppointments.filter((a: any) => a.clinicId === config.clinicId)
               : upcomingAppointments;
+            
+            log(`Found ${clinicAppointments.length} appointment(s) in confirmation range for clinic ${config.clinicId || 'default'}`, 'cron');
             
             let sentCount = 0;
             for (const appointment of clinicAppointments) {
@@ -519,23 +529,25 @@ app.use((req, res, next) => {
                 doctor: appointment.doctor,
                 specialty: appointment.specialty,
               });
-              if (result.success) sentCount++;
+              if (result.success) {
+                sentCount++;
+              } else {
+                log(`Confirmation not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+              }
             }
             
-            if (sentCount > 0) {
-              log(`Sent ${sentCount} appointment confirmation(s) for clinic ${config.clinicId || 'default'}`, 'cron');
-            }
+            log(`Sent ${sentCount} appointment confirmation(s) for clinic ${config.clinicId || 'default'}`, 'cron');
           }
         } catch (error) {
           log(`Error processing appointment confirmations: ${error}`, 'cron');
         }
       };
 
-      cron.schedule('0 8 * * *', runAppointmentConfirmations, {
+      cron.schedule('*/5 * * * *', runAppointmentConfirmations, {
         timezone: 'America/Sao_Paulo'
       });
       runAppointmentConfirmations();
-      log('Appointment confirmations cron job scheduled (runs daily at 8:00 BRT)', 'cron');
+      log('Appointment confirmations cron job scheduled (runs every 5 minutes)', 'cron');
 
       const runTelemedicineCleanup = async () => {
         try {
