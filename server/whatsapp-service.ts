@@ -468,42 +468,25 @@ export async function sendReminderNotification(
       { type: "text", text: endereco },
     ];
 
-    const buttonComponent = (index: number) => ({
-      type: "BUTTON",
-      sub_type: "URL",
-      index,
-      parameters: [{ type: "text", text: `?id=${appointment.id}` }],
-    });
-
     let templateComponents: any[];
 
     if (parsedComponents.length > 0) {
-      templateComponents = parsedComponents.map((comp: any) => {
-        if (comp.type === "BODY") {
-          return { ...comp, parameters: bodyParameters };
-        }
-        if (comp.type === "BUTTON") {
-          return {
-            ...comp,
-            sub_type: "URL",
-            parameters: [{ type: "text", text: `?id=${appointment.id}` }],
-          };
-        }
-        return comp;
-      });
+      templateComponents = parsedComponents
+        .filter((comp: any) => comp.type !== "BUTTON")
+        .map((comp: any) => {
+          if (comp.type === "BODY") {
+            return { ...comp, parameters: bodyParameters };
+          }
+          return comp;
+        });
 
       const hasBody = templateComponents.some((c: any) => c.type === "BODY");
       if (!hasBody) {
         templateComponents.unshift({ type: "BODY", parameters: bodyParameters });
       }
-      const hasButtons = templateComponents.some((c: any) => c.type === "BUTTON");
-      if (!hasButtons) {
-        templateComponents.push(buttonComponent(0));
-      }
     } else {
       templateComponents = [
         { type: "BODY", parameters: bodyParameters },
-        buttonComponent(0),
       ];
     }
 

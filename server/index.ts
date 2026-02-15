@@ -602,6 +602,7 @@ app.use((req, res, next) => {
             let sentCount = 0;
             for (const appointment of clinicAppointments) {
               if (!appointment.patientPhone) continue;
+              if (appointment.status !== 'confirmed') continue;
               
               const [y, mo, d] = appointment.date.split('-').map(Number);
               const [h, mi] = appointment.time.split(':').map(Number);
