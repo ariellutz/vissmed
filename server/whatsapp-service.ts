@@ -206,6 +206,8 @@ export async function sendNewAppointmentNotification(
               text = text.replace(/\{hora\}/gi, appointment.time);
               text = text.replace(/\{medico\}/gi, appointment.doctor);
               text = text.replace(/\{especialidade\}/gi, appointment.specialty || "");
+              text = text.replace(/\{unidade\}/gi, config.clinicName || "");
+              text = text.replace(/\{endereco\}/gi, config.clinicAddress || "");
               return { ...param, text };
             }
             return param;
@@ -449,7 +451,8 @@ export async function processAppointmentReminder(
       formattedDate,
       appointment.time,
       appointment.doctor,
-      appointment.specialty || "",
+      config.clinicName || "",
+      config.clinicAddress || "",
     ];
 
     const templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }> = [
