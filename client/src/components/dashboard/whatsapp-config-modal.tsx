@@ -96,6 +96,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   const [addingReminder, setAddingReminder] = useState(false);
   const [newReminderName, setNewReminderName] = useState("");
   const [newReminderMinutes, setNewReminderMinutes] = useState(1440);
+  const [activeSubTab, setActiveSubTab] = useState("waitlist");
 
   useEffect(() => {
     if (open) {
@@ -346,6 +347,16 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
     }
   };
 
+  const getActiveSubTabLabel = () => {
+    const labels: Record<string, string> = {
+      waitlist: "Fila de Espera",
+      "new-appointment": "Novo Agendamento",
+      confirmation: "Confirmação",
+      reminder: "Lembrete",
+    };
+    return labels[activeSubTab] || activeSubTab;
+  };
+
   const handleSendTest = async () => {
     if (!testPhone.trim()) {
       toast.error("Informe o número de telefone");
@@ -357,7 +368,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ phone: testPhone }),
+        body: JSON.stringify({ phone: testPhone, messageType: activeSubTab }),
       });
       if (res.ok) {
         toast.success("Mensagem de teste enviada");
@@ -522,7 +533,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
               </div>
 
               <div className="border-t pt-3 space-y-2">
-                <Label>Enviar Mensagem de Teste</Label>
+                <Label>Enviar Mensagem de Teste — <span className="font-semibold text-[#019da9]">{getActiveSubTabLabel()}</span></Label>
                 <div className="flex gap-2">
                   <Input
                     data-testid="input-test-phone"
@@ -545,7 +556,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             </div>
 
             <div className="border-t pt-4">
-              <Tabs defaultValue="waitlist" className="w-full">
+              <Tabs value={activeSubTab} onValueChange={setActiveSubTab} className="w-full">
                 <TabsList className="w-full h-auto flex-wrap" data-testid="subtabs-config">
                   <TabsTrigger value="waitlist" data-testid="subtab-waitlist" className="flex-1 text-xs gap-1 px-2 py-1.5">
                     <ListTodo className="w-3.5 h-3.5" />

@@ -3220,29 +3220,49 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(404).json({ error: "Configuração não encontrada" });
       }
       
-      const { phone } = req.body;
+      const { phone, messageType } = req.body;
       if (!phone) {
         return res.status(400).json({ error: "Número de telefone é obrigatório" });
       }
       
+      let templateId: string;
+      let apiUrl: string;
+      let rawComponents: string;
+
+      switch (messageType) {
+        case 'new-appointment':
+          templateId = config.newAppointmentTemplateId || '';
+          apiUrl = config.newAppointmentApiUrl || config.apiUrl;
+          rawComponents = config.newAppointmentTemplateComponents || '[]';
+          break;
+        case 'confirmation':
+          templateId = config.confirmationTemplateId || '';
+          apiUrl = config.confirmationApiUrl || config.apiUrl;
+          rawComponents = config.confirmationTemplateComponents || '[]';
+          break;
+        case 'reminder':
+          templateId = config.reminderTemplateId || '';
+          apiUrl = config.reminderApiUrl || config.apiUrl;
+          rawComponents = config.reminderTemplateComponents || '[]';
+          break;
+        default:
+          templateId = config.templateId;
+          apiUrl = config.apiUrl;
+          rawComponents = config.templateComponents || '[]';
+          break;
+      }
+
+      if (!templateId) {
+        return res.status(400).json({ error: "Template ID não configurado para este tipo de mensagem" });
+      }
+
       let testComponents;
       try {
-        testComponents = JSON.parse(config.templateComponents || '[]');
+        testComponents = JSON.parse(rawComponents);
       } catch {
-        testComponents = [
-          {
-            type: "BODY",
-            parameters: [
-              { type: "text", text: "Paciente Teste" },
-              { type: "text", text: "10/02/2026" },
-              { type: "text", text: "15:00" },
-              { type: "text", text: "Dr. Teste" },
-              { type: "text", text: "Clínica Geral" },
-            ]
-          }
-        ];
+        testComponents = [];
       }
-      const result = await sendWhatsAppTemplate(config.apiUrl, config.accessToken, config.templateId, phone, testComponents);
+      const result = await sendWhatsAppTemplate(apiUrl, config.accessToken, templateId, phone, testComponents);
       res.json(result);
     } catch (error) {
       console.error("Error sending test message:", error);
