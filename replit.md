@@ -124,6 +124,14 @@ Preferred communication style: Simple, everyday language.
 
 ### WhatsApp Integration
 - **API**: Vissmed WhatsApp Cloud API proxy at `api.vissmed.com/core/v2/api/chats/send-template`
+- **4 Message Types**: Each with independent API URL, Template ID, Template Components (JSON), and Active toggle:
+  1. **Fila de Espera** (waitlist): Original type with autoSendOnAvailability option
+  2. **Novo Agendamento** (new appointment): newAppointment* fields
+  3. **Confirmação de Consulta** (confirmation): confirmation* fields + confirmationDaysBefore (default 1)
+  4. **Lembrete** (reminder): reminder* fields + reminderHoursBefore (default 5)
+- **Access Token**: Shared globally across all message types
+- **Config Table**: `whatsapp_api_config` with per-type columns (apiUrl, templateId, templateComponents, isActive for each)
+- **Config UI**: Modal with "Configurações" tab (4 sub-tabs) and "Histórico" tab
 - **Waitlist Template ID**: `698c812cc5423266a074e432` (2 URL buttons: confirmar, cancelar)
 - **Template Components**: BODY with 5 text params (name, date, time, doctor, specialty) + BUTTON sub_type "url" with query params
 - **Confirm/Cancel Pages**: Public routes `/confirmar-agenda?id=` and `/cancelar-agenda?id=` (no auth required)
@@ -131,6 +139,7 @@ Preferred communication style: Simple, everyday language.
 - **Cancel Flow**: Dismisses notification, resets waitlist entry to 'waiting' (only if status is contacted/waiting)
 - **Retry Logic**: Max 3 retries per notification, sentCount only increments on success
 - **Auto-dismiss**: Notifications dismissed when waitlist entry changes to scheduled/cancelled
+- **Note**: Sending logic for new message types (novo agendamento, confirmação, lembrete) not yet implemented - only config UI and storage
 
 ### Appointment Reminders System
 - **Tables**: `appointment_reminders` (schedule config), `sent_reminders` (sent log)
