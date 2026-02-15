@@ -301,50 +301,63 @@ export async function sendConfirmationNotification(
     const [year, month, day] = appointment.date.split("-");
     const formattedDate = `${day}/${month}/${year}`;
 
-    let hasButtons = false;
-    const templateComponents: any[] = parsedComponents.map((comp: any) => {
-      if (comp.type === "BUTTON" && comp.sub_type === "url") {
-        hasButtons = true;
-        return {
-          ...comp,
-          parameters: [{ type: "text", text: `?id=${appointment.id}` }],
-        };
+    let clinicName = "";
+    let clinicAddress = "";
+    if (clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (clinic) {
+        clinicName = clinic.name || "";
+        clinicAddress = clinic.address || "";
       }
-      if (comp.type === "BODY" && comp.parameters) {
-        return {
-          ...comp,
-          parameters: comp.parameters.map((param: any) => {
-            if (param.type === "text" && param.text) {
-              let text = param.text;
-              text = text.replace(/\{nome\}/gi, appointment.patientName);
-              text = text.replace(/\{data\}/gi, formattedDate);
-              text = text.replace(/\{hora\}/gi, appointment.time);
-              text = text.replace(/\{medico\}/gi, appointment.doctor);
-              text = text.replace(/\{especialidade\}/gi, appointment.specialty || "");
-              return { ...param, text };
-            }
-            return param;
-          }),
-        };
-      }
-      return comp;
+    }
+
+    const bodyParameters = [
+      { type: "text", text: appointment.patientName },
+      { type: "text", text: formattedDate },
+      { type: "text", text: appointment.time },
+      { type: "text", text: appointment.doctor },
+      { type: "text", text: clinicName },
+      { type: "text", text: clinicAddress },
+    ];
+
+    const buttonComponent = (index: number) => ({
+      type: "BUTTON",
+      sub_type: "URL",
+      index,
+      parameters: [{ type: "text", text: `?id=${appointment.id}` }],
     });
 
-    if (!hasButtons) {
-      templateComponents.push(
-        {
-          type: "BUTTON",
-          sub_type: "url",
-          index: 0,
-          parameters: [{ type: "text", text: `?id=${appointment.id}` }],
-        },
-        {
-          type: "BUTTON",
-          sub_type: "url",
-          index: 1,
-          parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+    let templateComponents: any[];
+
+    if (parsedComponents.length > 0) {
+      templateComponents = parsedComponents.map((comp: any) => {
+        if (comp.type === "BODY") {
+          return { ...comp, parameters: bodyParameters };
         }
-      );
+        if (comp.type === "BUTTON") {
+          return {
+            ...comp,
+            sub_type: "URL",
+            parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+          };
+        }
+        return comp;
+      });
+
+      const hasBody = templateComponents.some((c: any) => c.type === "BODY");
+      if (!hasBody) {
+        templateComponents.unshift({ type: "BODY", parameters: bodyParameters });
+      }
+      const hasButtons = templateComponents.some((c: any) => c.type === "BUTTON");
+      if (!hasButtons) {
+        templateComponents.push(buttonComponent(0), buttonComponent(1));
+      }
+    } else {
+      templateComponents = [
+        { type: "BODY", parameters: bodyParameters },
+        buttonComponent(0),
+        buttonComponent(1),
+      ];
     }
 
     const result = await sendWhatsAppTemplate(
