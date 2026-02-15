@@ -291,18 +291,20 @@ export async function sendConfirmationNotification(
     }
 
     const apiUrl = config.confirmationApiUrl || config.apiUrl;
-    let templateComponents: any[];
+    let parsedComponents: any[];
     try {
-      templateComponents = JSON.parse(config.confirmationTemplateComponents || '[]');
+      parsedComponents = JSON.parse(config.confirmationTemplateComponents || '[]');
     } catch {
-      templateComponents = [];
+      parsedComponents = [];
     }
 
     const [year, month, day] = appointment.date.split("-");
     const formattedDate = `${day}/${month}/${year}`;
 
-    templateComponents = templateComponents.map((comp: any) => {
+    let hasButtons = false;
+    const templateComponents: any[] = parsedComponents.map((comp: any) => {
       if (comp.type === "BUTTON" && comp.sub_type === "url") {
+        hasButtons = true;
         return {
           ...comp,
           parameters: [{ type: "text", text: `?id=${appointment.id}` }],
@@ -327,6 +329,23 @@ export async function sendConfirmationNotification(
       }
       return comp;
     });
+
+    if (!hasButtons) {
+      templateComponents.push(
+        {
+          type: "BUTTON",
+          sub_type: "url",
+          index: 0,
+          parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+        },
+        {
+          type: "BUTTON",
+          sub_type: "url",
+          index: 1,
+          parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+        }
+      );
+    }
 
     const result = await sendWhatsAppTemplate(
       apiUrl,
