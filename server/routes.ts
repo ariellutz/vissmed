@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
 import { z } from "zod";
-import { sendWhatsAppTemplate, processWaitlistNotification } from "./whatsapp-service";
+import { sendWhatsAppTemplate, processWaitlistNotification, sendNewAppointmentNotification } from "./whatsapp-service";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -128,6 +128,19 @@ export async function registerRoutes(
       console.log(`Telemedicine appointment created from payment: ${appointment.id}`);
 
       emitUpdate('appointments:created');
+
+      if (appointment.patientPhone && appointment.doctor && appointment.date && appointment.time) {
+        sendNewAppointmentNotification(storage, {
+          id: appointment.id,
+          clinicId: appointment.clinicId,
+          patientName: appointment.patientName,
+          patientPhone: appointment.patientPhone,
+          date: appointment.date,
+          time: appointment.time,
+          doctor: appointment.doctor,
+          specialty: appointment.specialty,
+        }).catch(err => console.error("[WhatsApp] Error sending new appointment notification from webhook:", err));
+      }
     } catch (err) {
       console.error('Error creating appointment from webhook:', err);
     }
@@ -890,6 +903,20 @@ export async function registerRoutes(
       }
 
       emitUpdate('appointments:created');
+
+      if (appointment.patientPhone && appointment.doctor && appointment.date && appointment.time) {
+        sendNewAppointmentNotification(storage, {
+          id: appointment.id,
+          clinicId: appointment.clinicId,
+          patientName: appointment.patientName,
+          patientPhone: appointment.patientPhone,
+          date: appointment.date,
+          time: appointment.time,
+          doctor: appointment.doctor,
+          specialty: appointment.specialty,
+        }).catch(err => console.error("[WhatsApp] Error sending new appointment notification:", err));
+      }
+
       res.status(201).json(appointment);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -3662,6 +3689,20 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const appointment = await storage.createAppointment(validatedData);
 
       emitUpdate('appointments:created');
+
+      if (appointment.patientPhone && appointment.doctor && appointment.date && appointment.time) {
+        sendNewAppointmentNotification(storage, {
+          id: appointment.id,
+          clinicId: appointment.clinicId,
+          patientName: appointment.patientName,
+          patientPhone: appointment.patientPhone,
+          date: appointment.date,
+          time: appointment.time,
+          doctor: appointment.doctor,
+          specialty: appointment.specialty,
+        }).catch(err => console.error("[WhatsApp] Error sending new appointment notification:", err));
+      }
+
       res.status(201).json(appointment);
     } catch (error) {
       if (error instanceof z.ZodError) {
