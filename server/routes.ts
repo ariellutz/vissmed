@@ -3167,6 +3167,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         reminderTemplateId, reminderApiUrl, reminderTemplateComponents, reminderIsActive, reminderHoursBefore,
         newAppointmentApiUrl, newAppointmentTemplateId, newAppointmentTemplateComponents, newAppointmentIsActive,
         confirmationApiUrl, confirmationTemplateId, confirmationTemplateComponents, confirmationIsActive, confirmationDaysBefore,
+        clinicName, clinicAddress,
       } = req.body;
       
       debugLog('req.body keys', Object.keys(req.body));
@@ -3217,6 +3218,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
         confirmationTemplateComponents: confirmationTemplateComponents || '[]',
         confirmationIsActive: confirmationIsActive ?? false,
         confirmationDaysBefore: confirmationDaysBefore ?? 1,
+        clinicName: clinicName || null,
+        clinicAddress: clinicAddress || null,
       };
       
       debugLog('dataToSave (all fields)', {
