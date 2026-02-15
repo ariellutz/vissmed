@@ -3144,12 +3144,18 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   // PUT /api/whatsapp/config - Save/Update WhatsApp API config
   app.put("/api/whatsapp/config", async (req, res) => {
+    const debugLog = (msg: string, data?: any) => {
+      const ts = new Date().toISOString();
+      const line = `${ts} [PUT /api/whatsapp/config] ${msg}${data !== undefined ? ' ' + JSON.stringify(data, null, 2) : ''}\n`;
+      try { fs.appendFileSync('/tmp/whatsapp-debug.log', line); } catch {}
+    };
     try {
       if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = (req.session.user as any).clinicId;
       let effectiveClinicId = clinicId;
+      debugLog('Session user', { role: req.session.user.role, clinicId, effectiveClinicId });
       if (!effectiveClinicId && req.session.user.role === 'master') {
         const existingConfig = await storage.getFirstWhatsappApiConfig();
         if (existingConfig) {
@@ -3162,6 +3168,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
         newAppointmentApiUrl, newAppointmentTemplateId, newAppointmentTemplateComponents, newAppointmentIsActive,
         confirmationApiUrl, confirmationTemplateId, confirmationTemplateComponents, confirmationIsActive, confirmationDaysBefore,
       } = req.body;
+      
+      debugLog('req.body keys', Object.keys(req.body));
+      debugLog('Confirmation fields from req.body', {
+        confirmationApiUrl,
+        confirmationTemplateId,
+        confirmationTemplateComponents: typeof confirmationTemplateComponents === 'string' ? confirmationTemplateComponents.substring(0, 200) : confirmationTemplateComponents,
+        confirmationIsActive,
+        confirmationDaysBefore,
+      });
       
       if (!accessToken) {
         return res.status(400).json({ error: "Access Token é obrigatório" });
@@ -3180,7 +3195,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         }
       }
 
-      const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, {
+      const dataToSave = {
         apiUrl: apiUrl || 'https://api.vissmed.com/core/v2/api/chats/send-template',
         accessToken: finalAccessToken,
         templateId: templateId || '',
@@ -3202,10 +3217,31 @@ Responda APENAS com o JSON, sem texto adicional.`;
         confirmationTemplateComponents: confirmationTemplateComponents || '[]',
         confirmationIsActive: confirmationIsActive ?? false,
         confirmationDaysBefore: confirmationDaysBefore ?? 1,
+      };
+      
+      debugLog('dataToSave (all fields)', {
+        ...dataToSave,
+        accessToken: dataToSave.accessToken ? '***' + dataToSave.accessToken.slice(-4) : null,
+      });
+      
+      const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, dataToSave);
+      
+      debugLog('Saved result from DB', {
+        id: config.id,
+        clinicId: config.clinicId,
+        confirmationApiUrl: config.confirmationApiUrl,
+        confirmationTemplateId: config.confirmationTemplateId,
+        confirmationTemplateComponents: config.confirmationTemplateComponents,
+        confirmationIsActive: config.confirmationIsActive,
+        confirmationDaysBefore: config.confirmationDaysBefore,
+        newAppointmentApiUrl: config.newAppointmentApiUrl,
+        newAppointmentIsActive: config.newAppointmentIsActive,
+        reminderIsActive: config.reminderIsActive,
       });
       
       res.json(config);
     } catch (error) {
+      debugLog('ERROR', { message: (error as Error).message, stack: (error as Error).stack });
       console.error("Error saving WhatsApp config:", error);
       res.status(500).json({ error: "Erro ao salvar configuração" });
     }

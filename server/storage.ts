@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
+import fs from "fs";
 import { eq, and, or, ilike, inArray, sql, asc, desc, ne, gte, lte, isNotNull } from "drizzle-orm";
 import { 
   type User, 
@@ -2416,19 +2417,45 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertWhatsappApiConfig(clinicId: string | undefined, data: InsertWhatsappApiConfig): Promise<WhatsappApiConfig> {
+    const debugLog = (msg: string, obj?: any) => {
+      const ts = new Date().toISOString();
+      const line = `${ts} [storage.upsertWhatsappApiConfig] ${msg}${obj !== undefined ? ' ' + JSON.stringify(obj) : ''}\n`;
+      try { fs.appendFileSync('/tmp/whatsapp-debug.log', line); } catch {}
+    };
     const existing = await this.getWhatsappApiConfig(clinicId);
+    debugLog('existing config', existing ? { id: existing.id, clinicId: existing.clinicId, confirmationIsActive: existing.confirmationIsActive, confirmationTemplateId: existing.confirmationTemplateId } : null);
+    debugLog('data keys received', Object.keys(data));
+    debugLog('data confirmation fields', {
+      confirmationApiUrl: (data as any).confirmationApiUrl,
+      confirmationTemplateId: (data as any).confirmationTemplateId,
+      confirmationIsActive: (data as any).confirmationIsActive,
+      confirmationDaysBefore: (data as any).confirmationDaysBefore,
+    });
     if (existing) {
+      const setPayload = { ...data, updatedAt: new Date() };
+      debugLog('UPDATE set payload keys', Object.keys(setPayload));
+      debugLog('UPDATE set payload confirmation', {
+        confirmationApiUrl: (setPayload as any).confirmationApiUrl,
+        confirmationTemplateId: (setPayload as any).confirmationTemplateId,
+        confirmationIsActive: (setPayload as any).confirmationIsActive,
+      });
       const result = await db
         .update(whatsappApiConfig)
-        .set({ ...data, updatedAt: new Date() })
+        .set(setPayload)
         .where(eq(whatsappApiConfig.id, existing.id))
         .returning();
+      debugLog('UPDATE result confirmation', {
+        confirmationApiUrl: result[0]?.confirmationApiUrl,
+        confirmationTemplateId: result[0]?.confirmationTemplateId,
+        confirmationIsActive: result[0]?.confirmationIsActive,
+      });
       return result[0];
     } else {
       const result = await db
         .insert(whatsappApiConfig)
         .values({ ...data, clinicId: clinicId || null })
         .returning();
+      debugLog('INSERT result', { id: result[0]?.id });
       return result[0];
     }
   }

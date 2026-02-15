@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import fs from "fs";
 import { Server as SocketIOServer } from "socket.io";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -300,7 +301,11 @@ app.use((req, res, next) => {
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
       if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+        let responseStr = JSON.stringify(capturedJsonResponse);
+        if (responseStr.length > 2000) {
+          responseStr = responseStr.substring(0, 2000) + `... [truncated ${responseStr.length} chars]`;
+        }
+        logLine += ` :: ${responseStr}`;
       }
 
       log(logLine);
@@ -484,13 +489,27 @@ app.use((req, res, next) => {
       log('Appointment reminders cron job scheduled (every 5 minutes)', 'cron');
 
       const runAppointmentConfirmations = async () => {
+        const debugLog = (msg: string, data?: any) => {
+          const ts = new Date().toISOString();
+          const line = `${ts} [CRON confirmations] ${msg}${data !== undefined ? ' ' + JSON.stringify(data) : ''}\n`;
+          try { fs.appendFileSync('/tmp/whatsapp-debug.log', line); } catch {}
+        };
         try {
           const allConfigs = await storage.getAllWhatsappApiConfigs();
           log(`Appointment confirmations check: found ${allConfigs.length} config(s)`, 'cron');
+          debugLog('Found configs', allConfigs.map(c => ({
+            id: c.id,
+            clinicId: c.clinicId,
+            confirmationIsActive: c.confirmationIsActive,
+            confirmationTemplateId: c.confirmationTemplateId,
+            confirmationApiUrl: c.confirmationApiUrl,
+            confirmationDaysBefore: c.confirmationDaysBefore,
+          })));
           
           for (const config of allConfigs) {
             if (!config.confirmationIsActive || !config.confirmationTemplateId) {
               log(`Confirmation skipped for clinic ${config.clinicId || 'default'}: active=${config.confirmationIsActive}, templateId=${config.confirmationTemplateId || 'none'}`, 'cron');
+              debugLog('Skipping config', { clinicId: config.clinicId, confirmationIsActive: config.confirmationIsActive, confirmationTemplateId: config.confirmationTemplateId });
               continue;
             }
             
@@ -506,6 +525,7 @@ app.use((req, res, next) => {
             const targetDateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
             
             log(`Confirmation range: from ${todayStr} to ${targetDateStr} (daysBefore=${daysBefore})`, 'cron');
+            debugLog('Date range', { todayStr, targetDateStr, daysBefore, clinicId: config.clinicId });
             
             const upcomingAppointments = await storage.getUpcomingAppointmentsForReminders(todayStr, targetDateStr);
             
@@ -514,6 +534,7 @@ app.use((req, res, next) => {
               : upcomingAppointments;
             
             log(`Found ${clinicAppointments.length} appointment(s) in confirmation range for clinic ${config.clinicId || 'default'}`, 'cron');
+            debugLog('Appointments found', { total: upcomingAppointments.length, filtered: clinicAppointments.length });
             
             let sentCount = 0;
             for (const appointment of clinicAppointments) {
@@ -533,13 +554,16 @@ app.use((req, res, next) => {
                 sentCount++;
               } else {
                 log(`Confirmation not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+                debugLog('Confirmation failed', { appointmentId: appointment.id, error: result.error });
               }
             }
             
             log(`Sent ${sentCount} appointment confirmation(s) for clinic ${config.clinicId || 'default'}`, 'cron');
+            debugLog('Sent confirmations', { sentCount, clinicId: config.clinicId });
           }
         } catch (error) {
           log(`Error processing appointment confirmations: ${error}`, 'cron');
+          debugLog('ERROR', { message: (error as Error).message, stack: (error as Error).stack });
         }
       };
 
