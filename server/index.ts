@@ -14,7 +14,7 @@ import { eq, and, isNotNull, lte } from "drizzle-orm";
 import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
-import { processAppointmentReminder, sendConfirmationNotification } from "./whatsapp-service";
+import { processAppointmentReminder, sendConfirmationNotification, sendReminderNotification } from "./whatsapp-service";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
@@ -572,6 +572,77 @@ app.use((req, res, next) => {
       });
       runAppointmentConfirmations();
       log('Appointment confirmations cron job scheduled (runs every 5 minutes)', 'cron');
+
+      const runWhatsappReminders = async () => {
+        try {
+          const allConfigs = await storage.getAllWhatsappApiConfigs();
+          
+          for (const config of allConfigs) {
+            if (!config.reminderIsActive || !config.reminderTemplateId) {
+              continue;
+            }
+            
+            const hoursBefore = config.reminderHoursBefore || 5;
+            
+            const now = new Date();
+            const brtNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+            const pad = (n: number) => String(n).padStart(2, '0');
+
+            const todayStr = `${brtNow.getFullYear()}-${pad(brtNow.getMonth() + 1)}-${pad(brtNow.getDate())}`;
+            const futureDate = new Date(brtNow);
+            futureDate.setHours(futureDate.getHours() + hoursBefore + 1);
+            const futureDateStr = `${futureDate.getFullYear()}-${pad(futureDate.getMonth() + 1)}-${pad(futureDate.getDate())}`;
+            
+            const upcomingAppointments = await storage.getUpcomingAppointmentsForReminders(todayStr, futureDateStr);
+            
+            const clinicAppointments = config.clinicId 
+              ? upcomingAppointments.filter((a: any) => a.clinicId === config.clinicId)
+              : upcomingAppointments;
+            
+            let sentCount = 0;
+            for (const appointment of clinicAppointments) {
+              if (!appointment.patientPhone) continue;
+              
+              const [y, mo, d] = appointment.date.split('-').map(Number);
+              const [h, mi] = appointment.time.split(':').map(Number);
+              const apptDateTime = new Date(y, mo - 1, d, h, mi);
+              
+              const diffMs = apptDateTime.getTime() - brtNow.getTime();
+              const diffHours = diffMs / (1000 * 60 * 60);
+              
+              if (diffHours > 0 && diffHours <= hoursBefore) {
+                const result = await sendReminderNotification(storage, {
+                  id: appointment.id,
+                  clinicId: appointment.clinicId,
+                  patientName: appointment.patientName,
+                  patientPhone: appointment.patientPhone,
+                  date: appointment.date,
+                  time: appointment.time,
+                  doctor: appointment.doctor,
+                  specialty: appointment.specialty,
+                });
+                if (result.success) {
+                  sentCount++;
+                } else {
+                  log(`Reminder not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+                }
+              }
+            }
+            
+            if (sentCount > 0) {
+              log(`Sent ${sentCount} WhatsApp reminder(s) for clinic ${config.clinicId || 'default'}`, 'cron');
+            }
+          }
+        } catch (error) {
+          log(`Error processing WhatsApp reminders: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('*/5 * * * *', runWhatsappReminders, {
+        timezone: 'America/Sao_Paulo'
+      });
+      runWhatsappReminders();
+      log('WhatsApp reminders cron job scheduled (runs every 5 minutes)', 'cron');
 
       const runTelemedicineCleanup = async () => {
         try {

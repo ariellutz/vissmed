@@ -408,6 +408,159 @@ export async function sendConfirmationNotification(
   }
 }
 
+export async function sendReminderNotification(
+  storage: IStorage,
+  appointment: { id: string; clinicId?: string | null; patientName: string; patientPhone?: string | null; date: string; time: string; doctor: string; specialty?: string | null },
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    if (!appointment.patientPhone) {
+      return { success: false, error: "Paciente sem telefone cadastrado" };
+    }
+
+    const clinicId = appointment.clinicId || undefined;
+    const config = await storage.getWhatsappApiConfig(clinicId);
+    if (!config) {
+      return { success: false, error: "WhatsApp config não encontrada" };
+    }
+    if (!config.reminderIsActive) {
+      return { success: false, error: "Disparo de lembrete desativado" };
+    }
+    if (!config.reminderTemplateId) {
+      return { success: false, error: "Template de lembrete não configurado" };
+    }
+
+    const dedupKey = `whatsapp-reminder-${config.id}`;
+    const existing = await storage.getSentReminderByAppointmentAndReminder(appointment.id, dedupKey);
+    if (existing) {
+      return { success: false, error: "Lembrete já enviado" };
+    }
+
+    if (clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic || !clinic.moduleAutoConfirmation) {
+        return { success: false, error: "Módulo de confirmação automática desativado" };
+      }
+      if (clinic.currentMessageCredits <= 0) {
+        return { success: false, error: "Créditos de mensagem esgotados" };
+      }
+    }
+
+    const apiUrl = config.reminderApiUrl || config.apiUrl;
+    let parsedComponents: any[];
+    try {
+      parsedComponents = JSON.parse(config.reminderTemplateComponents || '[]');
+    } catch {
+      parsedComponents = [];
+    }
+
+    const [year, month, day] = appointment.date.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
+
+    const unidade = config.clinicName || "";
+    const endereco = config.clinicAddress || "";
+
+    const bodyParameters = [
+      { type: "text", text: appointment.patientName },
+      { type: "text", text: formattedDate },
+      { type: "text", text: appointment.time },
+      { type: "text", text: appointment.doctor },
+      { type: "text", text: unidade },
+      { type: "text", text: endereco },
+    ];
+
+    const buttonComponent = (index: number) => ({
+      type: "BUTTON",
+      sub_type: "URL",
+      index,
+      parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+    });
+
+    let templateComponents: any[];
+
+    if (parsedComponents.length > 0) {
+      templateComponents = parsedComponents.map((comp: any) => {
+        if (comp.type === "BODY") {
+          return { ...comp, parameters: bodyParameters };
+        }
+        if (comp.type === "BUTTON") {
+          return {
+            ...comp,
+            sub_type: "URL",
+            parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+          };
+        }
+        return comp;
+      });
+
+      const hasBody = templateComponents.some((c: any) => c.type === "BODY");
+      if (!hasBody) {
+        templateComponents.unshift({ type: "BODY", parameters: bodyParameters });
+      }
+      const hasButtons = templateComponents.some((c: any) => c.type === "BUTTON");
+      if (!hasButtons) {
+        templateComponents.push(buttonComponent(0));
+      }
+    } else {
+      templateComponents = [
+        { type: "BODY", parameters: bodyParameters },
+        buttonComponent(0),
+      ];
+    }
+
+    const result = await sendWhatsAppTemplate(
+      apiUrl,
+      config.accessToken,
+      config.reminderTemplateId,
+      appointment.patientPhone,
+      templateComponents
+    );
+
+    const messageDescription = `Lembrete de Consulta: ${appointment.patientName} - ${formattedDate} ${appointment.time} - ${appointment.doctor}`;
+
+    await storage.createWhatsappMessage({
+      clinicId: clinicId || null,
+      notificationId: null,
+      waitingListId: null,
+      patientName: appointment.patientName,
+      phone: appointment.patientPhone,
+      message: messageDescription,
+      status: result.success ? "sent" : "failed",
+      apiResponse: JSON.stringify(result.response || result.error),
+      sentAt: result.success ? new Date() : null,
+    });
+
+    if (result.success) {
+      await storage.createSentReminder({
+        clinicId: clinicId || null,
+        appointmentId: appointment.id,
+        reminderId: dedupKey,
+        patientName: appointment.patientName,
+        patientPhone: appointment.patientPhone,
+        appointmentDate: appointment.date,
+        appointmentTime: appointment.time,
+        doctor: appointment.doctor,
+        specialty: appointment.specialty || null,
+        status: "sent",
+      });
+    }
+
+    if (result.success && clinicId) {
+      const clinic = await storage.getClinic(clinicId);
+      if (clinic && clinic.currentMessageCredits > 0) {
+        await storage.updateClinic(clinicId, {
+          currentMessageCredits: clinic.currentMessageCredits - 1,
+        });
+      }
+    }
+
+    console.log(`[WhatsApp] Reminder notification ${result.success ? 'sent' : 'failed'} for ${appointment.patientName}`);
+    return { success: result.success, error: result.error };
+  } catch (error: any) {
+    console.error("[WhatsApp] Error sending reminder notification:", error);
+    return { success: false, error: error.message || "Erro ao enviar lembrete" };
+  }
+}
+
 export async function processAppointmentReminder(
   storage: IStorage,
   appointment: { id: string; clinicId: string | null; patientName: string; patientPhone: string | null; date: string; time: string; doctor: string; specialty: string | null },
@@ -462,7 +615,7 @@ export async function processAppointmentReminder(
       },
       {
         type: "BUTTON",
-        sub_type: "url",
+        sub_type: "URL",
         index: 0,
         parameters: [{ type: "text", text: `?id=${appointment.id}` }],
       },
