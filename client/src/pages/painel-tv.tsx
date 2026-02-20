@@ -90,46 +90,37 @@ export default function PainelTvPage() {
   const primaryRgb = hexToRgb(config.primaryColor);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [audioUnlocked, setAudioUnlocked] = useState(() => {
-    try { return localStorage.getItem('painel_audio_unlocked') === 'true'; } catch { return false; }
-  });
+  const audioUnlockedRef = useRef(false);
   const dataFetchCountRef = useRef(0);
 
-  const unlockAudio = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.play().then(() => {
-        audioRef.current!.pause();
-        audioRef.current!.currentTime = 0;
-        setAudioUnlocked(true);
-        try { localStorage.setItem('painel_audio_unlocked', 'true'); } catch {}
-      }).catch(() => {});
-    }
-  }, []);
-
   useEffect(() => {
-    if (audioUnlocked && audioRef.current) {
-      const tryUnlock = () => {
-        audioRef.current!.play().then(() => {
+    const unlock = () => {
+      if (audioRef.current && !audioUnlockedRef.current) {
+        audioRef.current.play().then(() => {
           audioRef.current!.pause();
           audioRef.current!.currentTime = 0;
+          audioUnlockedRef.current = true;
         }).catch(() => {});
-      };
-      tryUnlock();
-      const handleInteraction = () => {
-        tryUnlock();
-        document.removeEventListener('click', handleInteraction);
-      };
-      document.addEventListener('click', handleInteraction);
-      return () => document.removeEventListener('click', handleInteraction);
-    }
-  }, [audioUnlocked]);
+      }
+    };
+    unlock();
+    const events = ['click', 'touchstart', 'keydown', 'scroll', 'mousemove'] as const;
+    const handler = () => {
+      unlock();
+      if (audioUnlockedRef.current) {
+        events.forEach(e => document.removeEventListener(e, handler));
+      }
+    };
+    events.forEach(e => document.addEventListener(e, handler, { once: false, passive: true }));
+    return () => { events.forEach(e => document.removeEventListener(e, handler)); };
+  }, []);
 
   const playNotification = useCallback(() => {
-    if (audioRef.current && audioUnlocked) {
+    if (audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch(() => {});
     }
-  }, [audioUnlocked]);
+  }, []);
 
   useEffect(() => {
     dataFetchCountRef.current += 1;
@@ -158,38 +149,6 @@ export default function PainelTvPage() {
       }}
     >
       <audio ref={audioRef} src={notificationSound} preload="auto" style={{ display: 'none' }} />
-
-      {!audioUnlocked && (
-        <div
-          data-testid="painel-tv-audio-overlay"
-          onClick={unlockAudio}
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            right: '24px',
-            zIndex: 9999,
-            background: config.primaryColor,
-            color: '#fff',
-            padding: '16px 28px',
-            borderRadius: '50px',
-            cursor: 'pointer',
-            fontSize: '1.1rem',
-            fontWeight: 700,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            boxShadow: `0 4px 20px rgba(${primaryRgb}, 0.5)`,
-            animation: 'pulseGlow 2s ease-in-out infinite',
-          }}
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-          Ativar Som
-        </div>
-      )}
 
       <style>{`
         @keyframes pulseGlow {
