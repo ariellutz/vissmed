@@ -6764,6 +6764,7 @@ export default function ProntuarioPage() {
     setSaveButtonState('saving');
     
     const onSaveSuccess = () => {
+      skipServerSyncRef.current = true;
       setSaveButtonState('saved');
       setHasSavedProgress(true);
       setLastSavedFormData({ ...attendanceFormData });
