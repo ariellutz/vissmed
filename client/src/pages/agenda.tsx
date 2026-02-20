@@ -4103,8 +4103,10 @@ _Clínica Vissmed_`;
                   </DialogHeader>
                   <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
                     {activeTeamMembers.filter(doc => 
-                      doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
-                      (doc.specialties?.join(', ') || '').toLowerCase().includes(doctorSearchQuery.toLowerCase())
+                      doc.role === 'medico' && (
+                        doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
+                        (doc.specialties?.join(', ') || '').toLowerCase().includes(doctorSearchQuery.toLowerCase())
+                      )
                     ).map((doc) => (
                       <button
                         key={doc.id}
