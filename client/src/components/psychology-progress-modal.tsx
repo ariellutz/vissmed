@@ -9,7 +9,7 @@ import {
   Play, Pause, Square, Volume2, VolumeX, 
   TrendingUp, TrendingDown, Minus, AlertTriangle,
   CheckCircle2, Brain, Activity, Heart, Shield,
-  Target, Loader2, ChartColumn, Sparkles
+  Target, Loader2, ChartColumn, Sparkles, Stethoscope
 } from "lucide-react";
 import {
   LineChart, Line, BarChart, Bar, RadarChart, Radar, PolarGrid,
@@ -246,7 +246,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                 >
-                  <Brain className="h-10 w-10 text-[#4a9f91]" />
+                  <Stethoscope className="h-10 w-10 text-[#4a9f91]" />
                 </motion.div>
               </div>
               <p className="text-sm text-slate-500 mt-6">Analisando histórico psicológico com IA...</p>
