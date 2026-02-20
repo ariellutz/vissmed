@@ -1,0 +1,462 @@
+import React, { useState, useRef, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  Play, Pause, Square, Volume2, VolumeX, 
+  TrendingUp, TrendingDown, Minus, AlertTriangle,
+  CheckCircle2, Brain, Activity, Heart, Shield,
+  Target, Loader2, ChartColumn, Sparkles
+} from "lucide-react";
+import {
+  LineChart, Line, BarChart, Bar, RadarChart, Radar, PolarGrid,
+  PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, CartesianGrid,
+  Tooltip, ResponsiveContainer, Cell, Area, AreaChart
+} from "recharts";
+
+interface ProgressData {
+  overallProgress: number;
+  sessionCount: number;
+  summary: string;
+  narration: string;
+  emotionalEvolution: Array<{ session: number; score: number; label: string }>;
+  areas: Array<{ name: string; score: number; status: string }>;
+  strengths: string[];
+  improvements: string[];
+  riskLevel: string;
+  therapeuticAdherence: number;
+  recommendations: string[];
+}
+
+interface PsychologyProgressModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  clientId: string | null;
+  clientName: string;
+}
+
+export function PsychologyProgressModal({ open, onOpenChange, clientId, clientName }: PsychologyProgressModalProps) {
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<ProgressData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [speechProgress, setSpeechProgress] = useState(0);
+
+  useEffect(() => {
+    if (open && clientId && !data && !loading) {
+      fetchAnalysis();
+    }
+  }, [open, clientId]);
+
+  useEffect(() => {
+    if (!open) {
+      stopNarration();
+      setData(null);
+      setError(null);
+    }
+  }, [open]);
+
+  const fetchAnalysis = async () => {
+    if (!clientId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/psychology-progress/${clientId}`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || 'Erro ao analisar progresso');
+      }
+      const result = await response.json();
+      setData(result);
+    } catch (err: any) {
+      setError(err.message || 'Erro ao carregar análise');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startNarration = () => {
+    if (!data?.narration) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(data.narration);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+    const ptVoice = voices.find(v => v.lang.startsWith('pt'));
+    if (ptVoice) utterance.voice = ptVoice;
+
+    utterance.onend = () => {
+      setIsPlaying(false);
+      setIsPaused(false);
+      setSpeechProgress(0);
+    };
+
+    const words = data.narration.split(' ');
+    let wordIndex = 0;
+    utterance.onboundary = (event) => {
+      if (event.name === 'word') {
+        wordIndex++;
+        setSpeechProgress((wordIndex / words.length) * 100);
+      }
+    };
+
+    utteranceRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+    setIsPlaying(true);
+    setIsPaused(false);
+  };
+
+  const pauseNarration = () => {
+    window.speechSynthesis.pause();
+    setIsPaused(true);
+  };
+
+  const resumeNarration = () => {
+    window.speechSynthesis.resume();
+    setIsPaused(false);
+  };
+
+  const stopNarration = () => {
+    window.speechSynthesis.cancel();
+    setIsPlaying(false);
+    setIsPaused(false);
+    setSpeechProgress(0);
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'melhorando': return <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />;
+      case 'piorando': return <TrendingDown className="h-3.5 w-3.5 text-red-500" />;
+      default: return <Minus className="h-3.5 w-3.5 text-amber-500" />;
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'melhorando': return 'text-emerald-600';
+      case 'piorando': return 'text-red-600';
+      default: return 'text-amber-600';
+    }
+  };
+
+  const getRiskColor = (level: string) => {
+    switch (level) {
+      case 'baixo': return 'bg-emerald-100 text-emerald-700';
+      case 'moderado': return 'bg-amber-100 text-amber-700';
+      case 'alto': return 'bg-red-100 text-red-700';
+      default: return 'bg-slate-100 text-slate-700';
+    }
+  };
+
+  const getProgressColor = (value: number) => {
+    if (value >= 70) return '#10b981';
+    if (value >= 40) return '#f59e0b';
+    return '#ef4444';
+  };
+
+  const CHART_COLORS = ['#4a9f91', '#6366f1', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[900px] p-0 flex flex-col max-h-[90vh] [&>button]:hidden">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+          <DialogTitle className="flex items-center gap-2">
+            <ChartColumn className="h-5 w-5 text-[#4a9f91]" />
+            Status de Acompanhamento
+          </DialogTitle>
+          <p className="text-sm text-slate-500 mt-1">{clientName}</p>
+        </DialogHeader>
+
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
+          {loading && (
+            <div className="flex flex-col items-center justify-center py-20">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              >
+                <Brain className="h-12 w-12 text-[#4a9f91]" />
+              </motion.div>
+              <p className="text-sm text-slate-500 mt-4">Analisando histórico psicológico com IA...</p>
+              <p className="text-xs text-slate-400 mt-1">Isso pode levar alguns segundos</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="flex flex-col items-center justify-center py-20">
+              <AlertTriangle className="h-12 w-12 text-amber-500" />
+              <p className="text-sm text-slate-600 mt-4">{error}</p>
+              <Button onClick={fetchAnalysis} className="mt-4 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" data-testid="btn-retry-analysis">
+                Tentar Novamente
+              </Button>
+            </div>
+          )}
+
+          {data && !loading && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-4 gap-3">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                  className="bg-gradient-to-br from-[#4a9f91]/10 to-[#4a9f91]/5 rounded-xl p-4 text-center"
+                >
+                  <div className="text-2xl font-bold text-[#4a9f91]">{data.overallProgress}%</div>
+                  <div className="text-xs text-slate-500 mt-1">Progresso Geral</div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="bg-gradient-to-br from-indigo-50 to-indigo-50/50 rounded-xl p-4 text-center"
+                >
+                  <div className="text-2xl font-bold text-indigo-600">{data.sessionCount}</div>
+                  <div className="text-xs text-slate-500 mt-1">Sessões</div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="bg-gradient-to-br from-amber-50 to-amber-50/50 rounded-xl p-4 text-center"
+                >
+                  <div className="text-2xl font-bold text-amber-600">{data.therapeuticAdherence}%</div>
+                  <div className="text-xs text-slate-500 mt-1">Adesão Terapêutica</div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className={cn("rounded-xl p-4 text-center", getRiskColor(data.riskLevel))}
+                >
+                  <div className="flex items-center justify-center gap-1">
+                    <Shield className="h-5 w-5" />
+                    <div className="text-lg font-bold capitalize">{data.riskLevel}</div>
+                  </div>
+                  <div className="text-xs mt-1 opacity-80">Nível de Risco</div>
+                </motion.div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="bg-slate-50 rounded-xl p-4"
+              >
+                <div className="flex items-start gap-2">
+                  <Sparkles className="h-4 w-4 text-[#4a9f91] mt-0.5 shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-1">Resumo da IA</h4>
+                    <p className="text-sm text-slate-600 leading-relaxed">{data.summary}</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {data.emotionalEvolution.length > 1 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Activity className="h-4 w-4 text-[#4a9f91]" />
+                    Evolução Emocional
+                  </h4>
+                  <div className="bg-white border border-slate-200 rounded-xl p-4" style={{ height: 220 }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={data.emotionalEvolution}>
+                        <defs>
+                          <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#4a9f91" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="#4a9f91" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                        <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                        <YAxis domain={[0, 10]} tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                        <Tooltip
+                          contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }}
+                          formatter={(value: number) => [`${value}/10`, 'Score Emocional']}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="score"
+                          stroke="#4a9f91"
+                          strokeWidth={2.5}
+                          fill="url(#colorScore)"
+                          dot={{ fill: '#4a9f91', strokeWidth: 2, r: 4 }}
+                          activeDot={{ r: 6, fill: '#4a9f91' }}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </motion.div>
+              )}
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+              >
+                <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                  <Target className="h-4 w-4 text-[#4a9f91]" />
+                  Áreas Avaliadas
+                </h4>
+                <div className="grid grid-cols-2 gap-3">
+                  {data.areas.map((area, i) => (
+                    <div key={i} className="bg-white border border-slate-200 rounded-xl p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-slate-700">{area.name}</span>
+                        <div className="flex items-center gap-1">
+                          {getStatusIcon(area.status)}
+                          <span className={cn("text-xs font-medium capitalize", getStatusColor(area.status))}>
+                            {area.status}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2">
+                        <motion.div
+                          className="h-2 rounded-full"
+                          style={{ backgroundColor: getProgressColor(area.score) }}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${area.score}%` }}
+                          transition={{ duration: 1, delay: 0.8 + i * 0.1 }}
+                        />
+                      </div>
+                      <div className="text-right mt-1">
+                        <span className="text-xs text-slate-500">{area.score}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.9 }}
+                >
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    Pontos Fortes
+                  </h4>
+                  <div className="space-y-2">
+                    {data.strengths.map((item, i) => (
+                      <div key={i} className="flex items-start gap-2 bg-emerald-50 rounded-lg p-2.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                        <span className="text-xs text-emerald-700">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.9 }}
+                >
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-500" />
+                    Pontos a Melhorar
+                  </h4>
+                  <div className="space-y-2">
+                    {data.improvements.map((item, i) => (
+                      <div key={i} className="flex items-start gap-2 bg-amber-50 rounded-lg p-2.5">
+                        <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                        <span className="text-xs text-amber-700">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+
+              {data.recommendations.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1 }}
+                >
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Brain className="h-4 w-4 text-indigo-500" />
+                    Recomendações
+                  </h4>
+                  <div className="bg-indigo-50 rounded-xl p-4 space-y-2">
+                    {data.recommendations.map((rec, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <span className="text-xs font-bold text-indigo-400 mt-0.5 shrink-0">{i + 1}.</span>
+                        <span className="text-xs text-indigo-700">{rec}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="px-6 py-4 border-t shrink-0 bg-white">
+          <div className="flex items-center gap-3">
+            {data && (
+              <div className="flex-1 flex items-center gap-2">
+                {!isPlaying ? (
+                  <Button
+                    onClick={startNarration}
+                    className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2"
+                    data-testid="btn-play-narration"
+                  >
+                    <Play className="h-4 w-4" />
+                    Ouvir Avaliação
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      onClick={isPaused ? resumeNarration : pauseNarration}
+                      size="sm"
+                      className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      data-testid="btn-pause-narration"
+                    >
+                      {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    </Button>
+                    <Button
+                      onClick={stopNarration}
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                      data-testid="btn-stop-narration"
+                    >
+                      <Square className="h-3.5 w-3.5" />
+                    </Button>
+                    <div className="flex-1 bg-slate-100 rounded-full h-1.5 min-w-[100px]">
+                      <motion.div
+                        className="bg-[#4a9f91] h-1.5 rounded-full"
+                        style={{ width: `${speechProgress}%` }}
+                      />
+                    </div>
+                    <Volume2 className="h-4 w-4 text-[#4a9f91] animate-pulse" />
+                  </div>
+                )}
+              </div>
+            )}
+            <Button
+              onClick={() => onOpenChange(false)}
+              variant="outline"
+              className="rounded-full border-slate-200 text-slate-600"
+              data-testid="btn-close-progress"
+            >
+              Fechar
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

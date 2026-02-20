@@ -50,6 +50,7 @@ import {
   Check,
   Video,
   MoreVertical,
+  ChartColumn,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,7 @@ import type { Appointment, Client, PatientNote, MedicalDocument, AttendanceRecor
 import jsPDF from "jspdf";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
 import { SignaturePadModal } from "@/components/signature-pad";
+import { PsychologyProgressModal } from "@/components/psychology-progress-modal";
 
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
@@ -6076,6 +6078,7 @@ export default function ProntuarioPage() {
   const socketRef = useRef<Socket | null>(null);
   const skipServerSyncRef = useRef(false);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
+  const [progressModalOpen, setProgressModalOpen] = useState(false);
   const [recordingModalTrigger, setRecordingModalTrigger] = useState(0);
   const recordingControlsRef = useRef<{ startRecording: (remoteStream?: MediaStream | null) => void; stopRecording: () => void } | null>(null);
   const [recordingBridgeState, setRecordingBridgeState] = useState<{
@@ -8218,6 +8221,15 @@ export default function ProntuarioPage() {
                           <CalendarIcon className="h-4 w-4" />
                           Retorno
                         </button>
+                        <div className="border-t border-slate-200 my-2" />
+                        <button
+                          onClick={() => setProgressModalOpen(true)}
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm transition-all text-[#4a9f91] hover:bg-[#4a9f91]/10 font-medium"
+                          data-testid="btn-status-acompanhamento"
+                        >
+                          <ChartColumn className="h-4 w-4" />
+                          Status de Acompanhamento
+                        </button>
                       </>
                     ) : (
                       <>
@@ -8453,6 +8465,13 @@ export default function ProntuarioPage() {
             </div>
           </DialogContent>
         </Dialog>
+
+        <PsychologyProgressModal
+          open={progressModalOpen}
+          onOpenChange={setProgressModalOpen}
+          clientId={selectedAppointment?.clientId || null}
+          clientName={selectedAppointment?.patientName || ''}
+        />
 
         {/* Botão flutuante de assinatura eletrônica */}
         {currentDoctor && (

@@ -2040,6 +2040,103 @@ export async function registerRoutes(
     }
   });
 
+  // POST /api/psychology-progress/:clientId - Analyze psychology progress with AI
+  app.post("/api/psychology-progress/:clientId", async (req, res) => {
+    if (!req.session?.user) {
+      return res.status(401).json({ error: "Não autenticado" });
+    }
+
+    try {
+      const { clientId } = req.params;
+      const allRecords = await storage.getAttendanceRecordsByClientId(clientId);
+      const psychologyRecords = allRecords.filter(r => r.recordType === 'psicologia');
+
+      if (psychologyRecords.length === 0) {
+        return res.status(400).json({ error: "Nenhum registro psicológico encontrado" });
+      }
+
+      const sessionsData = psychologyRecords.map((r, index) => ({
+        sessionNumber: r.sessionNumber || (index + 1),
+        demandDescription: r.demandDescription || '',
+        mainComplaint: r.mainComplaint || '',
+        emotionalState: r.emotionalState || '',
+        moodAppearance: r.moodAppearance || '',
+        cognitiveAssessment: r.cognitiveAssessment || '',
+        behavioralObservations: r.behavioralObservations || '',
+        familyDynamics: r.familyDynamics || '',
+        socialRelationships: r.socialRelationships || '',
+        riskAssessment: r.riskAssessment || '',
+        therapeuticTechniques: r.therapeuticTechniques || '',
+        therapeuticObjectives: r.therapeuticObjectives || '',
+        diagnosis: r.diagnosis || '',
+        treatmentPlan: r.treatmentPlan || '',
+        sessionEvolution: r.sessionEvolution || '',
+        homeworkAssignments: r.homeworkAssignments || '',
+        observations: r.observations || '',
+        date: r.createdAt,
+      }));
+
+      const prompt = `Você é um psicólogo clínico especialista em análise de progresso terapêutico. Analise os dados das sessões de psicologia abaixo e forneça uma avaliação completa do progresso do paciente.
+
+${psychologyRecords.length === 1 ? 'ATENÇÃO: Há apenas 1 sessão registrada. Faça a análise com os dados disponíveis, mas note que os dados são limitados para avaliar evolução.' : ''}
+
+DADOS DAS SESSÕES:
+${JSON.stringify(sessionsData, null, 2)}
+
+Analise TODOS os campos de cada sessão: sessionNumber, demandDescription, mainComplaint, emotionalState, moodAppearance, cognitiveAssessment, behavioralObservations, familyDynamics, socialRelationships, riskAssessment, therapeuticTechniques, therapeuticObjectives, diagnosis, treatmentPlan, sessionEvolution, homeworkAssignments, observations.
+
+Forneça scores de 0 a 10 para a evolução emocional em cada sessão e analise padrões de progresso.
+
+Retorne APENAS um objeto JSON válido com esta estrutura exata:
+{
+  "overallProgress": (número de 0 a 100 representando o progresso geral),
+  "sessionCount": (número total de sessões),
+  "summary": "(resumo geral do progresso do paciente em português)",
+  "narration": "(texto completo para narração em áudio, avaliação técnica detalhada com 3 a 5 parágrafos em português, linguagem profissional)",
+  "emotionalEvolution": [
+    { "session": 1, "score": (0-10), "label": "Sessão 1" }
+  ],
+  "areas": [
+    { "name": "(nome da área avaliada)", "score": (0-100), "status": "melhorando|estável|piorando" }
+  ],
+  "strengths": ["(pontos fortes do paciente)"],
+  "improvements": ["(pontos que precisam melhorar)"],
+  "riskLevel": "baixo|moderado|alto",
+  "therapeuticAdherence": (número de 0 a 100),
+  "recommendations": ["(recomendações do profissional)"]
+}
+
+Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+      });
+
+      const responseText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+      let analysisData;
+      try {
+        const jsonCleanMatch = responseText.match(/```json\s*([\s\S]*?)```/);
+        const jsonText = jsonCleanMatch ? jsonCleanMatch[1].trim() : responseText.trim();
+        const jsonMatch = jsonText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          analysisData = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error("No JSON found in AI response");
+        }
+      } catch (parseError) {
+        console.error("Error parsing psychology progress AI response:", parseError);
+        return res.status(500).json({ error: "Erro ao processar resposta da IA" });
+      }
+
+      res.json(analysisData);
+    } catch (error) {
+      console.error("Error analyzing psychology progress:", error);
+      res.status(500).json({ error: "Erro ao analisar progresso psicológico" });
+    }
+  });
+
   // Consultation Recording Routes
   
   // Configure multer for audio file uploads
