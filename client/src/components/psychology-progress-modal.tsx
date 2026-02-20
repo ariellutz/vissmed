@@ -279,7 +279,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="bg-slate-50 rounded-xl p-4"
+                className="py-2"
               >
                 <div>
                   <h4 className="text-sm font-semibold text-slate-700 mb-1">Resumo da IA</h4>
@@ -297,7 +297,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                     <Activity className="h-4 w-4 text-[#4a9f91]" />
                     Evolução Emocional
                   </h4>
-                  <div className="bg-white border border-slate-200 rounded-xl p-4" style={{ height: 220 }}>
+                  <div className="py-2" style={{ height: 220 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={data.emotionalEvolution}>
                         <defs>
@@ -339,7 +339,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   {data.areas.map((area, i) => (
-                    <div key={i} className="bg-white border border-slate-200 rounded-xl p-3">
+                    <div key={i} className="py-2">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-medium text-slate-700">{area.name}</span>
                         <div className="flex items-center gap-1">
@@ -378,9 +378,9 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                   </h4>
                   <div className="space-y-2">
                     {data.strengths.map((item, i) => (
-                      <div key={i} className="flex items-start gap-2 bg-emerald-50 rounded-lg p-2.5">
+                      <div key={i} className="flex items-start gap-2 py-1">
                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        <span className="text-xs text-emerald-700">{item}</span>
+                        <span className="text-xs text-slate-600">{item}</span>
                       </div>
                     ))}
                   </div>
@@ -397,9 +397,9 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                   </h4>
                   <div className="space-y-2">
                     {data.improvements.map((item, i) => (
-                      <div key={i} className="flex items-start gap-2 bg-amber-50 rounded-lg p-2.5">
+                      <div key={i} className="flex items-start gap-2 py-1">
                         <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-                        <span className="text-xs text-amber-700">{item}</span>
+                        <span className="text-xs text-slate-600">{item}</span>
                       </div>
                     ))}
                   </div>
@@ -416,11 +416,11 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                     <Brain className="h-4 w-4 text-indigo-500" />
                     Recomendações
                   </h4>
-                  <div className="bg-indigo-50 rounded-xl p-4 space-y-2">
+                  <div className="space-y-1">
                     {data.recommendations.map((rec, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <span className="text-xs font-bold text-indigo-400 mt-0.5 shrink-0">{i + 1}.</span>
-                        <span className="text-xs text-indigo-700">{rec}</span>
+                      <div key={i} className="flex items-start gap-2 py-1">
+                        <span className="text-xs font-bold text-slate-400 mt-0.5 shrink-0">{i + 1}.</span>
+                        <span className="text-xs text-slate-600">{rec}</span>
                       </div>
                     ))}
                   </div>
