@@ -1985,6 +1985,37 @@ export async function registerRoutes(
     }
   });
 
+  // GET /api/attendance-records/last-session/:clientId - Get last psychology session record for a patient
+  app.get("/api/attendance-records/last-session/:clientId", async (req, res) => {
+    try {
+      const clientId = req.params.clientId;
+      const allAppointments = await storage.getAppointments(undefined, undefined, undefined, undefined, clientId);
+      const psychologyAppointments = allAppointments
+        .filter(a => a.specialty?.toLowerCase() === 'psicologia' && a.status === 'completed')
+        .sort((a, b) => {
+          const dateCompare = b.date.localeCompare(a.date);
+          if (dateCompare !== 0) return dateCompare;
+          return (b.time || '').localeCompare(a.time || '');
+        });
+      
+      if (psychologyAppointments.length === 0) {
+        return res.json(null);
+      }
+
+      const records = await storage.getAttendanceRecordsByClientId(clientId);
+      for (const apt of psychologyAppointments) {
+        const record = records.find(r => r.appointmentId === apt.id);
+        if (record) {
+          return res.json(record);
+        }
+      }
+      
+      res.json(null);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching last session" });
+    }
+  });
+
   // GET /api/attendance-records/:appointmentId - Get attendance record for an appointment
   app.get("/api/attendance-records/:appointmentId", async (req, res) => {
     try {

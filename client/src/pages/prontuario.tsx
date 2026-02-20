@@ -1940,6 +1940,8 @@ function AttendanceTab({
     },
   });
   
+  const [cleanModalOpen, setCleanModalOpen] = useState(false);
+  const [cleanFieldSelection, setCleanFieldSelection] = useState<Record<string, boolean>>({});
   const [attendanceTimer, setAttendanceTimer] = useState(0);
   const attendanceTimerRef = useRef<NodeJS.Timeout | null>(null);
   
@@ -5016,15 +5018,96 @@ function AttendanceTab({
             <div className="space-y-3">
               <div className="space-y-1">
                 <Label className="text-xs">Nº Sessão</Label>
-                <Input
-                  type="number"
-                  placeholder="1"
-                  value={formData.sessionNumber}
-                  readOnly
-                  disabled
-                  className="rounded-full h-9 w-32 bg-slate-50"
-                  data-testid="input-session-number"
-                />
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    placeholder="1"
+                    value={formData.sessionNumber}
+                    readOnly
+                    disabled
+                    className="rounded-full h-9 w-20 bg-slate-50"
+                    data-testid="input-session-number"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      if (!appointment.clientId) return;
+                      try {
+                        const res = await fetch(`/api/attendance-records/last-session/${appointment.clientId}`);
+                        if (!res.ok) throw new Error();
+                        const lastRecord = await res.json();
+                        if (!lastRecord) {
+                          toast({ title: "Nenhuma sessão anterior encontrada", variant: "destructive" });
+                          return;
+                        }
+                        const currentSessionNumber = formData.sessionNumber;
+                        onFormDataChange({
+                          ...formData,
+                          sessionNumber: currentSessionNumber,
+                          demandDescription: lastRecord.demandDescription || '',
+                          mainComplaint: lastRecord.mainComplaint || '',
+                          emotionalState: lastRecord.emotionalState || '',
+                          moodAppearance: lastRecord.moodAppearance || '',
+                          cognitiveAssessment: lastRecord.cognitiveAssessment || '',
+                          behavioralObservations: lastRecord.behavioralObservations || '',
+                          familyDynamics: lastRecord.familyDynamics || '',
+                          socialRelationships: lastRecord.socialRelationships || '',
+                          riskAssessment: lastRecord.riskAssessment || '',
+                          therapeuticTechniques: lastRecord.therapeuticTechniques || '',
+                          therapeuticObjectives: lastRecord.therapeuticObjectives || '',
+                          diagnosis: lastRecord.diagnosis || '',
+                          treatmentPlan: lastRecord.treatmentPlan || '',
+                          sessionEvolution: lastRecord.sessionEvolution || '',
+                          homeworkAssignments: lastRecord.homeworkAssignments || '',
+                          observations: lastRecord.observations || '',
+                        });
+                        toast({ title: "Dados da última sessão carregados" });
+                      } catch {
+                        toast({ title: "Erro ao buscar última sessão", variant: "destructive" });
+                      }
+                    }}
+                    disabled={!isEditable}
+                    className="rounded-full h-9 text-xs border-slate-200 text-slate-600 hover:bg-slate-50"
+                    data-testid="btn-last-session"
+                  >
+                    <History className="h-3.5 w-3.5 mr-1" />
+                    Última Sessão
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setCleanFieldSelection({
+                        demandDescription: true,
+                        mainComplaint: true,
+                        emotionalState: true,
+                        moodAppearance: true,
+                        cognitiveAssessment: true,
+                        behavioralObservations: true,
+                        familyDynamics: true,
+                        socialRelationships: true,
+                        riskAssessment: true,
+                        therapeuticTechniques: true,
+                        therapeuticObjectives: true,
+                        diagnosis: true,
+                        treatmentPlan: true,
+                        sessionEvolution: true,
+                        homeworkAssignments: true,
+                        observations: true,
+                      });
+                      setCleanModalOpen(true);
+                    }}
+                    disabled={!isEditable}
+                    className="rounded-full h-9 text-xs border-slate-200 text-slate-600 hover:bg-slate-50"
+                    data-testid="btn-clean-record"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 mr-1" />
+                    Limpar Prontuário
+                  </Button>
+                </div>
                 <span className="text-[10px] text-slate-400">Automático por paciente</span>
               </div>
               <div className="space-y-1">
@@ -5252,6 +5335,100 @@ function AttendanceTab({
         )}
         </div>
       
+      <Dialog open={cleanModalOpen} onOpenChange={setCleanModalOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trash2 className="h-5 w-5 text-[#4a9f91]" />
+              Limpar Prontuário
+            </DialogTitle>
+            <DialogDescription>
+              Selecione os campos que deseja limpar
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-4 max-h-[400px] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b mb-2">
+              <span className="text-xs font-medium text-slate-600">Selecionar/Desmarcar Todos</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const allSelected = Object.values(cleanFieldSelection).every(v => v);
+                  const newSelection: Record<string, boolean> = {};
+                  Object.keys(cleanFieldSelection).forEach(k => { newSelection[k] = !allSelected; });
+                  setCleanFieldSelection(newSelection);
+                }}
+                className="text-xs text-[#4a9f91] hover:underline"
+                data-testid="btn-toggle-all-clean"
+              >
+                {Object.values(cleanFieldSelection).every(v => v) ? 'Desmarcar Todos' : 'Selecionar Todos'}
+              </button>
+            </div>
+            {[
+              { key: 'demandDescription', label: 'Descrição da Demanda' },
+              { key: 'mainComplaint', label: 'Queixa Principal' },
+              { key: 'emotionalState', label: 'Estado Emocional' },
+              { key: 'moodAppearance', label: 'Aparência / Humor' },
+              { key: 'cognitiveAssessment', label: 'Avaliação Cognitiva' },
+              { key: 'behavioralObservations', label: 'Observações Comportamentais' },
+              { key: 'familyDynamics', label: 'Dinâmica Familiar' },
+              { key: 'socialRelationships', label: 'Relações Sociais' },
+              { key: 'riskAssessment', label: 'Avaliação de Risco' },
+              { key: 'therapeuticTechniques', label: 'Técnicas Terapêuticas' },
+              { key: 'therapeuticObjectives', label: 'Objetivos Terapêuticos' },
+              { key: 'diagnosis', label: 'Hipótese Diagnóstica' },
+              { key: 'treatmentPlan', label: 'Plano Terapêutico' },
+              { key: 'sessionEvolution', label: 'Evolução da Sessão' },
+              { key: 'homeworkAssignments', label: 'Tarefas para Casa' },
+              { key: 'observations', label: 'Observações' },
+            ].map(({ key, label }) => (
+              <label key={key} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cleanFieldSelection[key] || false}
+                  onChange={(e) => setCleanFieldSelection(prev => ({ ...prev, [key]: e.target.checked }))}
+                  className="rounded border-slate-300 text-[#4a9f91] focus:ring-[#4a9f91]"
+                  data-testid={`check-clean-${key}`}
+                />
+                <span className="text-sm text-slate-700">{label}</span>
+                {formData[key as keyof AttendanceFormData] ? (
+                  <span className="ml-auto text-[10px] text-green-600">com dados</span>
+                ) : (
+                  <span className="ml-auto text-[10px] text-slate-300">vazio</span>
+                )}
+              </label>
+            ))}
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={() => setCleanModalOpen(false)}
+              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => {
+                const updatedData = { ...formData };
+                Object.entries(cleanFieldSelection).forEach(([key, selected]) => {
+                  if (selected && key in updatedData) {
+                    (updatedData as any)[key] = '';
+                  }
+                });
+                onFormDataChange(updatedData);
+                setCleanModalOpen(false);
+                const count = Object.values(cleanFieldSelection).filter(v => v).length;
+                toast({ title: `${count} campo${count > 1 ? 's' : ''} limpo${count > 1 ? 's' : ''}` });
+              }}
+              className="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-full"
+              data-testid="btn-confirm-clean"
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Limpar Selecionados
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Modal de Seleção de Tipo de Receita - Conforme Portaria SVS/MS nº 344/98 (ANVISA) */}
       <Dialog open={prescricaoModalOpen} onOpenChange={setPrescricaoModalOpen}>
         <DialogContent className="sm:max-w-[550px]" hideCloseButton>
