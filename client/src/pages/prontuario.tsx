@@ -2717,6 +2717,12 @@ function AttendanceTab({
   const [atestadoDataInicio, setAtestadoDataInicio] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [atestadoTipo, setAtestadoTipo] = useState<'afastamento' | 'comparecimento'>('afastamento');
   const [atestadoHoraInicio] = useState<string>(() => appointment?.time || format(new Date(), 'HH:mm'));
+
+  useEffect(() => {
+    if (activeSubMenu === 'declaracao') {
+      setAtestadoTipo('comparecimento');
+    }
+  }, [activeSubMenu]);
   
   // Tipo de Receita conforme Portaria SVS/MS nº 344/98 (ANVISA)
   const [prescricaoTipo, setPrescricaoTipo] = useState<'simples' | 'controle_especial' | 'receita_b' | 'receita_a'>('simples');
@@ -5004,6 +5010,72 @@ function AttendanceTab({
               
               <p className="text-[10px] text-slate-400 text-center italic">
                 Este atestado é válido apenas com assinatura e carimbo do profissional.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {activeSubMenu === 'declaracao' && (
+          <div className="pt-4">
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Declaração de Comparecimento
+            </h4>
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-sm text-slate-600 mb-4">
+                  Preencha os dados abaixo para gerar a declaração de comparecimento do paciente.
+                </p>
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between min-h-[24px]">
+                      <Label className="text-xs">Data do Comparecimento</Label>
+                    </div>
+                    <Input
+                      type="date"
+                      value={atestadoDataInicio}
+                      onChange={(e) => setAtestadoDataInicio(e.target.value)}
+                      disabled={!isEditable}
+                      className="rounded-full h-9"
+                      data-testid="input-declaracao-data"
+                    />
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                    <p className="text-xs text-slate-500 mb-1">Horários (automáticos)</p>
+                    <p className="text-sm text-slate-700">
+                      Início: <span className="font-mono font-medium">{atestadoHoraInicio}</span> • 
+                      Fim: <span className="font-mono text-slate-500">(ao gerar)</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-4 rounded-xl border border-slate-200 bg-white">
+                <h5 className="text-sm font-semibold text-slate-700 mb-2">Prévia da Declaração</h5>
+                <div className="text-xs text-slate-600 space-y-2">
+                  <p><strong>Paciente:</strong> {client?.fullName || appointment.patientName || '-'}</p>
+                  <p><strong>CPF:</strong> {client?.cpf || '-'}</p>
+                  <p className="italic">
+                    "Declaro para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
+                    compareceu a esta unidade de saúde no dia {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}
+                    {` das ${atestadoHoraInicio} às [hora atual]`}, para atendimento."
+                  </p>
+                  <p><strong>Profissional:</strong> {appointment.doctor || '-'}</p>
+                </div>
+              </div>
+              
+              <Button
+                onClick={generateAtestadoPDF}
+                disabled={!isEditable || !client}
+                className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                data-testid="btn-gerar-declaracao"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Gerar Declaração de Comparecimento
+              </Button>
+              
+              <p className="text-[10px] text-slate-400 text-center italic">
+                Esta declaração é válida apenas com assinatura e carimbo do profissional.
               </p>
             </div>
           </div>
@@ -8756,6 +8828,19 @@ export default function ProntuarioPage() {
                         >
                           <Activity className="h-4 w-4" />
                           Evolução
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('declaracao')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'declaracao' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-declaracao"
+                        >
+                          <FileText className="h-4 w-4" />
+                          Declaração
                         </button>
                         <button
                           onClick={() => setProntuarioSubMenu('retorno')}

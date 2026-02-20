@@ -172,7 +172,7 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-type PsychologyTab = 'sessao' | 'estado' | 'relacoes' | 'conduta_psi' | 'evolucao';
+type PsychologyTab = 'sessao' | 'estado' | 'relacoes' | 'conduta_psi' | 'evolucao' | 'declaracao';
 
 const PSI_TABS: { id: PsychologyTab; label: string; icon: React.ReactNode }[] = [
   { id: 'sessao', label: 'Sessão', icon: <FileText className="w-4 h-4" /> },
@@ -180,6 +180,7 @@ const PSI_TABS: { id: PsychologyTab; label: string; icon: React.ReactNode }[] = 
   { id: 'relacoes', label: 'Relações', icon: <User className="w-4 h-4" /> },
   { id: 'conduta_psi', label: 'Conduta', icon: <Stethoscope className="w-4 h-4" /> },
   { id: 'evolucao', label: 'Evolução', icon: <FileCheck className="w-4 h-4" /> },
+  { id: 'declaracao', label: 'Declaração', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
 export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onGeneratePrescription, onGenerateExamRequest, onGenerateAtestado, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf, specialty }: VideoCallProps) {
@@ -1534,6 +1535,40 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 data-testid="vc-textarea-observations-psi"
               />
             </div>
+          </div>
+        );
+      case 'declaracao':
+        return (
+          <div className="space-y-4">
+            <div className="p-3 bg-slate-700/30 rounded-lg border border-slate-600">
+              <p className="text-xs text-slate-400 mb-1">Horários (automáticos)</p>
+              <p className="text-sm text-white">
+                Início: <span className="font-mono">{consultaHoraInicio}</span> • 
+                Fim: <span className="font-mono text-slate-400">(ao gerar)</span>
+              </p>
+            </div>
+            {onGenerateAtestado && (
+              <Button
+                size="sm"
+                onClick={() => handleGenerateWithFeedback('atestado', () => onGenerateAtestado!('comparecimento', consultaHoraInicio, ''))}
+                disabled={buttonStates.atestado === 'loading' || buttonStates.atestado === 'success'}
+                className={cn(
+                  "w-full rounded-full text-white text-xs h-8 mt-4 transition-all duration-300",
+                  buttonStates.atestado === 'success' ? "bg-emerald-500 hover:bg-emerald-500" :
+                  buttonStates.atestado === 'error' ? "bg-red-500 hover:bg-red-500" :
+                  "bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                )}
+                data-testid="vc-btn-gerar-declaracao"
+              >
+                {buttonStates.atestado === 'loading' ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> :
+                 buttonStates.atestado === 'success' ? <CheckCircle2 className="h-3 w-3 mr-1" /> :
+                 buttonStates.atestado === 'error' ? <XCircle className="h-3 w-3 mr-1" /> :
+                 <Download className="h-3 w-3 mr-1" />}
+                {buttonStates.atestado === 'success' ? 'Gerado com sucesso!' :
+                 buttonStates.atestado === 'error' ? 'Falha ao gerar' :
+                 'Gerar Declaração de Comparecimento PDF'}
+              </Button>
+            )}
           </div>
         );
     }
