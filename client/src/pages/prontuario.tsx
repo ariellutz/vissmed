@@ -6096,14 +6096,20 @@ export default function ProntuarioPage() {
 
   const selectedDoctorRecordType = useMemo(() => {
     if (!selectedAppointment) return 'geral';
+    if (selectedAppointment.specialty?.toLowerCase() === 'psicologia') return 'psicologia';
     const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
     return doctor?.medicalRecordType || 'geral';
   }, [selectedAppointment, teamMembers]);
 
   useEffect(() => {
     if (selectedAppointment && dialogOpen) {
-      const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
-      const rt = doctor?.medicalRecordType || 'geral';
+      let rt = 'geral';
+      if (selectedAppointment.specialty?.toLowerCase() === 'psicologia') {
+        rt = 'psicologia';
+      } else {
+        const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
+        rt = doctor?.medicalRecordType || 'geral';
+      }
       if (rt === 'psicologia') {
         setProntuarioSubMenu('demanda');
       } else {
