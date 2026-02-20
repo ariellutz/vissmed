@@ -6046,8 +6046,8 @@ _Clínica Vissmed_`;
                                   className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all"
                                   data-testid="btn-checkin-register-payment"
                                 >
-                                  <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                                    <Wallet className="h-4 w-4 text-green-600" />
+                                  <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0">
+                                    <Wallet className="h-4 w-4 text-[#4a9f91]" />
                                   </div>
                                   <div className="text-left">
                                     <p className="text-sm font-semibold text-slate-800">Registrar</p>
@@ -6076,8 +6076,8 @@ _Clínica Vissmed_`;
                                   className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all"
                                   data-testid="btn-checkin-online-payment"
                                 >
-                                  <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                                    <CreditCard className="h-4 w-4 text-blue-600" />
+                                  <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0">
+                                    <CreditCard className="h-4 w-4 text-[#4a9f91]" />
                                   </div>
                                   <div className="text-left">
                                     <p className="text-sm font-semibold text-slate-800">Online</p>
