@@ -74,6 +74,19 @@ interface VideoCallFormData {
   returnDate: string;
   observations: string;
   certificateDays: string;
+  sessionNumber: string;
+  demandDescription: string;
+  emotionalState: string;
+  moodAppearance: string;
+  cognitiveAssessment: string;
+  behavioralObservations: string;
+  familyDynamics: string;
+  socialRelationships: string;
+  riskAssessment: string;
+  therapeuticTechniques: string;
+  therapeuticObjectives: string;
+  sessionEvolution: string;
+  homeworkAssignments: string;
 }
 
 interface VideoCallProps {
@@ -108,6 +121,7 @@ interface VideoCallProps {
   doctorName?: string;
   doctorCrm?: string;
   doctorCrmUf?: string;
+  specialty?: string;
 }
 
 type MedicalTab = 'anamnese' | 'diagnostico' | 'prescricoes' | 'retorno' | 'atestado';
@@ -125,6 +139,19 @@ interface MedicalFormData {
   certificateText: string;
   certificateDays: string;
   certificateReason: string;
+  sessionNumber: string;
+  demandDescription: string;
+  emotionalState: string;
+  moodAppearance: string;
+  cognitiveAssessment: string;
+  behavioralObservations: string;
+  familyDynamics: string;
+  socialRelationships: string;
+  riskAssessment: string;
+  therapeuticTechniques: string;
+  therapeuticObjectives: string;
+  sessionEvolution: string;
+  homeworkAssignments: string;
 }
 
 const ICE_SERVERS: RTCConfiguration = {
@@ -145,7 +172,18 @@ const TABS: { id: MedicalTab; label: string; icon: React.ReactNode }[] = [
   { id: 'atestado', label: 'Atestado', icon: <FileCheck className="w-4 h-4" /> },
 ];
 
-export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onGeneratePrescription, onGenerateExamRequest, onGenerateAtestado, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf }: VideoCallProps) {
+type PsychologyTab = 'sessao' | 'estado' | 'relacoes' | 'conduta_psi' | 'evolucao';
+
+const PSI_TABS: { id: PsychologyTab; label: string; icon: React.ReactNode }[] = [
+  { id: 'sessao', label: 'Sessão', icon: <FileText className="w-4 h-4" /> },
+  { id: 'estado', label: 'Avaliação', icon: <Brain className="w-4 h-4" /> },
+  { id: 'relacoes', label: 'Relações', icon: <User className="w-4 h-4" /> },
+  { id: 'conduta_psi', label: 'Conduta', icon: <Stethoscope className="w-4 h-4" /> },
+  { id: 'evolucao', label: 'Evolução', icon: <FileCheck className="w-4 h-4" /> },
+];
+
+export default function VideoCall({ roomId, patientName, appointmentId, clientId, onClose, onGeneratePrescription, onGenerateExamRequest, onGenerateAtestado, onOpenRecordingModal, moduleAiTranscription, recordingCreditsCount, externalPrescriptions, onExpandChange, onFormDataChange, initialFormData, onRemoteStreamReady, children, recordingBridgeState, onBridgeStartRecording, onBridgeStopRecording, doctorTeamMemberId, doctorName, doctorCrm, doctorCrmUf, specialty }: VideoCallProps) {
+  const isPsychology = specialty?.toLowerCase() === 'psicologia';
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -158,6 +196,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
   
   const [showMedicalPanel, setShowMedicalPanel] = useState(true);
   const [activeTab, setActiveTab] = useState<MedicalTab>('anamnese');
+  const [activePsiTab, setActivePsiTab] = useState<PsychologyTab>('sessao');
   const [attendanceRecordId, setAttendanceRecordId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -231,6 +270,19 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     certificateDays: initialFormData?.certificateDays || '',
     certificateText: certificateData.certificateText,
     certificateReason: certificateData.certificateReason,
+    sessionNumber: initialFormData?.sessionNumber || '',
+    demandDescription: initialFormData?.demandDescription || '',
+    emotionalState: initialFormData?.emotionalState || '',
+    moodAppearance: initialFormData?.moodAppearance || '',
+    cognitiveAssessment: initialFormData?.cognitiveAssessment || '',
+    behavioralObservations: initialFormData?.behavioralObservations || '',
+    familyDynamics: initialFormData?.familyDynamics || '',
+    socialRelationships: initialFormData?.socialRelationships || '',
+    riskAssessment: initialFormData?.riskAssessment || '',
+    therapeuticTechniques: initialFormData?.therapeuticTechniques || '',
+    therapeuticObjectives: initialFormData?.therapeuticObjectives || '',
+    sessionEvolution: initialFormData?.sessionEvolution || '',
+    homeworkAssignments: initialFormData?.homeworkAssignments || '',
   };
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
@@ -654,6 +706,19 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
       returnDate: newData.returnDate,
       observations: newData.observations,
       certificateDays: newData.certificateDays,
+      sessionNumber: newData.sessionNumber,
+      demandDescription: newData.demandDescription,
+      emotionalState: newData.emotionalState,
+      moodAppearance: newData.moodAppearance,
+      cognitiveAssessment: newData.cognitiveAssessment,
+      behavioralObservations: newData.behavioralObservations,
+      familyDynamics: newData.familyDynamics,
+      socialRelationships: newData.socialRelationships,
+      riskAssessment: newData.riskAssessment,
+      therapeuticTechniques: newData.therapeuticTechniques,
+      therapeuticObjectives: newData.therapeuticObjectives,
+      sessionEvolution: newData.sessionEvolution,
+      homeworkAssignments: newData.homeworkAssignments,
     });
     
     if (autoSaveTimeoutRef.current) {
@@ -1247,6 +1312,207 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
     }
   };
 
+  const renderPsiTabContent = () => {
+    switch (activePsiTab) {
+      case 'sessao':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Nº Sessão</Label>
+              <Input
+                type="number"
+                value={formData.sessionNumber}
+                readOnly
+                disabled
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white w-20"
+                data-testid="vc-input-sessionNumber"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Descrição da Demanda</Label>
+              <Textarea
+                value={formData.demandDescription}
+                onChange={(e) => handleFieldChange('demandDescription', e.target.value)}
+                placeholder="Descreva a demanda do paciente..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+                data-testid="vc-textarea-demandDescription"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Queixa Principal</Label>
+              <Textarea
+                value={formData.mainComplaint}
+                onChange={(e) => handleFieldChange('mainComplaint', e.target.value)}
+                placeholder="Descreva a queixa principal..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-mainComplaint"
+              />
+            </div>
+          </div>
+        );
+      case 'estado':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Estado Emocional</Label>
+              <Textarea
+                value={formData.emotionalState}
+                onChange={(e) => handleFieldChange('emotionalState', e.target.value)}
+                placeholder="Descreva o estado emocional..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-emotionalState"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Aparência / Humor</Label>
+              <Textarea
+                value={formData.moodAppearance}
+                onChange={(e) => handleFieldChange('moodAppearance', e.target.value)}
+                placeholder="Descreva a aparência e humor..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-moodAppearance"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Avaliação Cognitiva</Label>
+              <Textarea
+                value={formData.cognitiveAssessment}
+                onChange={(e) => handleFieldChange('cognitiveAssessment', e.target.value)}
+                placeholder="Descreva a avaliação cognitiva..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-cognitiveAssessment"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Observações Comportamentais</Label>
+              <Textarea
+                value={formData.behavioralObservations}
+                onChange={(e) => handleFieldChange('behavioralObservations', e.target.value)}
+                placeholder="Descreva as observações comportamentais..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-behavioralObservations"
+              />
+            </div>
+          </div>
+        );
+      case 'relacoes':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Dinâmica Familiar</Label>
+              <Textarea
+                value={formData.familyDynamics}
+                onChange={(e) => handleFieldChange('familyDynamics', e.target.value)}
+                placeholder="Descreva a dinâmica familiar..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+                data-testid="vc-textarea-familyDynamics"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Relações Sociais</Label>
+              <Textarea
+                value={formData.socialRelationships}
+                onChange={(e) => handleFieldChange('socialRelationships', e.target.value)}
+                placeholder="Descreva as relações sociais..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[100px] resize-none"
+                data-testid="vc-textarea-socialRelationships"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Avaliação de Risco</Label>
+              <Textarea
+                value={formData.riskAssessment}
+                onChange={(e) => handleFieldChange('riskAssessment', e.target.value)}
+                placeholder="Descreva a avaliação de risco..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-riskAssessment"
+              />
+            </div>
+          </div>
+        );
+      case 'conduta_psi':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Técnicas Terapêuticas</Label>
+              <Textarea
+                value={formData.therapeuticTechniques}
+                onChange={(e) => handleFieldChange('therapeuticTechniques', e.target.value)}
+                placeholder="Descreva as técnicas terapêuticas utilizadas..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-therapeuticTechniques"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Objetivos Terapêuticos</Label>
+              <Textarea
+                value={formData.therapeuticObjectives}
+                onChange={(e) => handleFieldChange('therapeuticObjectives', e.target.value)}
+                placeholder="Descreva os objetivos terapêuticos..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-therapeuticObjectives"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Hipótese Diagnóstica</Label>
+              <Textarea
+                value={formData.diagnosis}
+                onChange={(e) => handleFieldChange('diagnosis', e.target.value)}
+                placeholder="Descreva a hipótese diagnóstica..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[60px] resize-none"
+                data-testid="vc-textarea-diagnosis-psi"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Plano Terapêutico</Label>
+              <Textarea
+                value={formData.treatmentPlan}
+                onChange={(e) => handleFieldChange('treatmentPlan', e.target.value)}
+                placeholder="Descreva o plano terapêutico..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-treatmentPlan-psi"
+              />
+            </div>
+          </div>
+        );
+      case 'evolucao':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-300 text-sm">Evolução da Sessão</Label>
+              <Textarea
+                value={formData.sessionEvolution}
+                onChange={(e) => handleFieldChange('sessionEvolution', e.target.value)}
+                placeholder="Descreva a evolução da sessão..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[120px] resize-none"
+                data-testid="vc-textarea-sessionEvolution"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Tarefas para Casa</Label>
+              <Textarea
+                value={formData.homeworkAssignments}
+                onChange={(e) => handleFieldChange('homeworkAssignments', e.target.value)}
+                placeholder="Descreva as tarefas para casa..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-homeworkAssignments"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-sm">Observações</Label>
+              <Textarea
+                value={formData.observations}
+                onChange={(e) => handleFieldChange('observations', e.target.value)}
+                placeholder="Observações gerais..."
+                className="mt-1 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[80px] resize-none"
+                data-testid="vc-textarea-observations-psi"
+              />
+            </div>
+          </div>
+        );
+    }
+  };
+
   return createPortal(
     <div
       className={cn(
@@ -1384,7 +1650,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
                 )}
               </button>
 
-              {moduleAiTranscription !== false && (
+              {moduleAiTranscription !== false && !isPsychology && (
                 <button
                   type="button"
                   onClick={() => setShowRecordingModal(true)}
@@ -1472,14 +1738,14 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
             </div>
 
             <div className="flex border-b border-slate-700 bg-slate-800/50 overflow-x-auto">
-              {TABS.map((tab) => (
+              {(isPsychology ? PSI_TABS : TABS).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => isPsychology ? setActivePsiTab(tab.id as PsychologyTab) : setActiveTab(tab.id as MedicalTab)}
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                    activeTab === tab.id
+                    (isPsychology ? activePsiTab : activeTab) === tab.id
                       ? "text-[#4a9f91] border-b-2 border-[#4a9f91] bg-slate-700/30"
                       : "text-slate-400 hover:text-white hover:bg-slate-700/20"
                   )}
@@ -1491,7 +1757,7 @@ export default function VideoCall({ roomId, patientName, appointmentId, clientId
             </div>
 
             <div className="flex-1 overflow-y-auto p-4">
-              {renderTabContent()}
+              {isPsychology ? renderPsiTabContent() : renderTabContent()}
             </div>
           </div>
         )}
