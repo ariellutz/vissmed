@@ -75,7 +75,20 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
         throw new Error(err.error || 'Erro ao analisar progresso');
       }
       const result = await response.json();
-      setData(result);
+      const validated: ProgressData = {
+        overallProgress: typeof result.overallProgress === 'number' ? result.overallProgress : 0,
+        sessionCount: typeof result.sessionCount === 'number' ? result.sessionCount : 0,
+        summary: result.summary || 'Análise não disponível',
+        narration: result.narration || '',
+        emotionalEvolution: Array.isArray(result.emotionalEvolution) ? result.emotionalEvolution : [],
+        areas: Array.isArray(result.areas) ? result.areas : [],
+        strengths: Array.isArray(result.strengths) ? result.strengths : [],
+        improvements: Array.isArray(result.improvements) ? result.improvements : [],
+        riskLevel: result.riskLevel || 'baixo',
+        therapeuticAdherence: typeof result.therapeuticAdherence === 'number' ? result.therapeuticAdherence : 0,
+        recommendations: Array.isArray(result.recommendations) ? result.recommendations : [],
+      };
+      setData(validated);
     } catch (err: any) {
       setError(err.message || 'Erro ao carregar análise');
     } finally {
@@ -83,15 +96,24 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
     }
   };
 
-  const startNarration = () => {
-    if (!data?.narration) return;
+  const getVoices = (): Promise<SpeechSynthesisVoice[]> => {
+    return new Promise((resolve) => {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) return resolve(voices);
+      window.speechSynthesis.onvoiceschanged = () => resolve(window.speechSynthesis.getVoices());
+      setTimeout(() => resolve(window.speechSynthesis.getVoices()), 500);
+    });
+  };
+
+  const startNarration = async () => {
+    if (!data?.narration || typeof window === 'undefined' || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(data.narration);
     utterance.lang = 'pt-BR';
     utterance.rate = 0.95;
     utterance.pitch = 1;
 
-    const voices = window.speechSynthesis.getVoices();
+    const voices = await getVoices();
     const ptVoice = voices.find(v => v.lang.startsWith('pt'));
     if (ptVoice) utterance.voice = ptVoice;
 
