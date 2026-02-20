@@ -1946,6 +1946,18 @@ function AttendanceTab({
   
   const [showRoomInput, setShowRoomInput] = useState(false);
   const [callingRoom, setCallingRoom] = useState('');
+  const [recallCooldown, setRecallCooldown] = useState(0);
+
+  useEffect(() => {
+    if (recallCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setRecallCooldown((prev) => {
+        if (prev <= 1) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [recallCooldown]);
   const [cleanModalOpen, setCleanModalOpen] = useState(false);
   const [cleanFieldSelection, setCleanFieldSelection] = useState<Record<string, boolean>>({});
   const [attendanceTimer, setAttendanceTimer] = useState(0);
@@ -4421,12 +4433,21 @@ function AttendanceTab({
                 <>
                   <Button
                     size="sm"
-                    onClick={() => onRecallPatient?.()}
-                    className="rounded-full text-xs h-7 px-3 bg-amber-500 hover:bg-amber-600 text-white"
+                    onClick={() => {
+                      onRecallPatient?.();
+                      setRecallCooldown(15);
+                    }}
+                    disabled={recallCooldown > 0}
+                    className={cn(
+                      "rounded-full text-xs h-7 px-3",
+                      recallCooldown > 0
+                        ? "bg-amber-100 text-amber-500 border border-amber-200 cursor-not-allowed"
+                        : "bg-amber-500 hover:bg-amber-600 text-white"
+                    )}
                     data-testid="btn-recall-patient"
                   >
-                    <Bell className="h-3 w-3 mr-1" />
-                    Chamar Novamente
+                    <Bell className={cn("h-3 w-3 mr-1", recallCooldown > 0 && "animate-bounce")} />
+                    {recallCooldown > 0 ? `Aguarde ${recallCooldown}s` : "Chamar Novamente"}
                   </Button>
                   <span className="text-xs font-medium text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                     {appointment.callingCount || 1}x
