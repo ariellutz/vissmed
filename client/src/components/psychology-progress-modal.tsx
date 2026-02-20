@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Play, Pause, Square, Volume2, VolumeX, 
@@ -39,8 +40,10 @@ interface PsychologyProgressModalProps {
 }
 
 export function PsychologyProgressModal({ open, onOpenChange, clientId, clientName }: PsychologyProgressModalProps) {
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<ProgressData | null>(null);
+  const [cachedClientId, setCachedClientId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -50,15 +53,16 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
   const audioUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (open && clientId && !data && !loading) {
-      fetchAnalysis();
+    if (open && clientId && !loading) {
+      if (!data || cachedClientId !== clientId) {
+        fetchAnalysis();
+      }
     }
   }, [open, clientId]);
 
   useEffect(() => {
     if (!open) {
       stopNarration();
-      setData(null);
       setError(null);
     }
   }, [open]);
@@ -99,6 +103,8 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
         recommendations: Array.isArray(result.recommendations) ? result.recommendations : [],
       };
       setData(validated);
+      setCachedClientId(clientId);
+      queryClient.invalidateQueries({ queryKey: ['recording-credits'] });
     } catch (err: any) {
       setError(err.message || 'Erro ao carregar análise');
     } finally {

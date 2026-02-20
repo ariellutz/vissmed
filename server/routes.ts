@@ -2095,6 +2095,8 @@ export async function registerRoutes(
     }
   });
 
+  const psychologyProgressCache = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
+
   // POST /api/psychology-progress/:clientId - Analyze psychology progress with AI
   app.post("/api/psychology-progress/:clientId", async (req, res) => {
     if (!req.session?.user) {
@@ -2103,11 +2105,23 @@ export async function registerRoutes(
 
     try {
       const { clientId } = req.params;
+      const clinicId = req.session.user.clinicId;
       const allRecords = await storage.getAttendanceRecordsByClientId(clientId);
       const psychologyRecords = allRecords.filter(r => r.recordType === 'psicologia');
 
       if (psychologyRecords.length === 0) {
         return res.status(400).json({ error: "Nenhum registro psicológico encontrado" });
+      }
+
+      const cached = psychologyProgressCache.get(clientId);
+      const cacheValidDuration = 24 * 60 * 60 * 1000;
+      if (cached && cached.sessionCount === psychologyRecords.length && (Date.now() - cached.timestamp) < cacheValidDuration) {
+        return res.json(cached.data);
+      }
+
+      const credits = await storage.useRecordingCredit(clinicId);
+      if (!credits) {
+        return res.status(400).json({ error: "Sem créditos disponíveis" });
       }
 
       const sessionsData = psychologyRecords.map((r, index) => ({
@@ -2184,6 +2198,12 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         console.error("Error parsing psychology progress AI response:", parseError);
         return res.status(500).json({ error: "Erro ao processar resposta da IA" });
       }
+
+      psychologyProgressCache.set(clientId, {
+        data: analysisData,
+        sessionCount: psychologyRecords.length,
+        timestamp: Date.now(),
+      });
 
       res.json(analysisData);
     } catch (error) {
