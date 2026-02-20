@@ -3271,6 +3271,7 @@ export default function AgendaPage() {
   const [convenioVerified, setConvenioVerified] = useState(false);
   const [confirmationChannel, setConfirmationChannel] = useState<string | null>(null);
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
+  const [checkinAfterPayment, setCheckinAfterPayment] = useState(false);
   const [weekPaymentChoiceModalOpen, setWeekPaymentChoiceModalOpen] = useState(false);
   const [weekIsProcessingOnlinePayment, setWeekIsProcessingOnlinePayment] = useState(false);
   const [weekTempPaymentMethod, setWeekTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
@@ -5811,7 +5812,7 @@ _Clínica Vissmed_`;
           </DialogContent>
         </Dialog>
 
-        <Dialog open={weekPaymentModalOpen} onOpenChange={setWeekPaymentModalOpen}>
+        <Dialog open={weekPaymentModalOpen} onOpenChange={(open) => { setWeekPaymentModalOpen(open); if (!open) setCheckinAfterPayment(false); }}>
           <DialogContent className="sm:max-w-[400px] p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
               <DialogTitle className="flex items-center gap-2">
@@ -5899,29 +5900,35 @@ _Clínica Vissmed_`;
               )}
             </div>
             <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t">
-              <Button variant="outline" onClick={() => setWeekPaymentModalOpen(false)} className="rounded-full">
+              <Button variant="outline" onClick={() => { setWeekPaymentModalOpen(false); setCheckinAfterPayment(false); }} className="rounded-full">
                 Cancelar
               </Button>
               <Button 
                 onClick={() => {
                   if (weekEditAppointment && weekEditData) {
+                    const updatePayload: Record<string, any> = {
+                      paymentStatus: 'paid',
+                      paymentMethod: weekTempPaymentMethod,
+                      paymentAmount: weekTempPaymentAmount,
+                    };
+                    if (checkinAfterPayment) {
+                      updatePayload.status = 'checkin';
+                    }
                     const updatedData = { 
                       ...weekEditData, 
                       paymentStatus: 'paid' as const,
                       paymentMethod: weekTempPaymentMethod,
                       paymentAmount: weekTempPaymentAmount,
+                      ...(checkinAfterPayment ? { status: 'checkin' as const } : {}),
                     };
                     setWeekEditData(updatedData);
                     updateMutation.mutate({
                       id: weekEditAppointment.id,
-                      data: {
-                        paymentStatus: 'paid',
-                        paymentMethod: weekTempPaymentMethod,
-                        paymentAmount: weekTempPaymentAmount,
-                      },
+                      data: updatePayload,
                     });
                   }
                   setWeekPaymentModalOpen(false);
+                  setCheckinAfterPayment(false);
                 }}
                 className="bg-green-600 hover:bg-green-700 text-white rounded-full"
                 disabled={!weekTempPaymentAmount || parseFloat(weekTempPaymentAmount) <= 0}
@@ -6076,6 +6083,7 @@ _Clínica Vissmed_`;
                                     setWeekTempPaymentMethod('dinheiro');
                                     setWeekTempPaymentAmount(String(finalPrice));
                                     setWeekTempReceivedAmount('');
+                                    setCheckinAfterPayment(true);
                                     setWeekPaymentModalOpen(true);
                                   }}
                                   className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all"
