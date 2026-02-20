@@ -4801,8 +4801,8 @@ _Clínica Vissmed_`;
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
                          <div ref={weekViewRef} className="overflow-y-auto flex-1">
-                           <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 sticky top-0">
-                             <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 bg-white">
+                           <div className="grid grid-cols-8 border-b border-slate-300 bg-slate-50 z-10 sticky top-0">
+                             <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 bg-slate-50">
                                <span>Hora</span>
                                <Clock className="h-3.5 w-3.5" />
                              </div>
@@ -4811,7 +4811,7 @@ _Clínica Vissmed_`;
                                  key={day.toISOString()} 
                                  className={cn(
                                    "p-2 text-center border-l border-slate-300",
-                                   isToday(day) ? "bg-cyan-50" : "bg-white"
+                                   isToday(day) ? "bg-cyan-100" : "bg-slate-50"
                                  )}
                                >
                                  <div className="text-[10px] text-slate-400 uppercase">
