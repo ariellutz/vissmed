@@ -4726,6 +4726,8 @@ _Clínica Vissmed_`;
                                        <div className="flex items-center gap-1 text-[11px]">
                                          <span className="font-bold text-slate-700">{apt.time}</span>
                                          <span className="font-semibold text-slate-800 truncate flex-1">{apt.patientName}</span>
+                                         <span className="text-slate-300 shrink-0">|</span>
+                                         <span className={cn("text-[9px] font-medium shrink-0", status.color)}>{status.label}</span>
                                          <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
                                        </div>
                                        <div className="flex items-center gap-1 text-[10px] text-slate-500 mt-0.5">
@@ -4733,11 +4735,6 @@ _Clínica Vissmed_`;
                                          {apt.specialty && <span className="text-[#4a9f91] truncate">· {apt.specialty}</span>}
                                          {apt.attendanceType === 'telemedicina' && <Video className="h-3 w-3 text-[#4a9f91] shrink-0" />}
                                        </div>
-                                       {height >= 44 && (
-                                         <div className="mt-0.5">
-                                           <span className={cn("text-[9px] font-medium", status.color)}>{status.label}</span>
-                                         </div>
-                                       )}
                                        </div>
                                        
                                      </div>
