@@ -206,8 +206,8 @@ export default function PainelTvPage() {
           75% { transform: rotate(-15deg); }
         }
         @keyframes tickerScroll {
-          0% { transform: translateX(100%); }
-          100% { transform: translateX(-100%); }
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
         }
       `}</style>
 
@@ -478,8 +478,9 @@ export default function PainelTvPage() {
             width: '100%',
           }}
         >
-          <span style={{ display: 'inline-block', animation: 'tickerScroll 20s linear infinite' }}>
-            {config.tickerMessage}
+          <span style={{ display: 'inline-flex', animation: 'tickerScroll 20s linear infinite', whiteSpace: 'nowrap' }}>
+            <span style={{ paddingRight: '80px' }}>{config.tickerMessage}</span>
+            <span style={{ paddingRight: '80px' }}>{config.tickerMessage}</span>
           </span>
         </div>
       )}
