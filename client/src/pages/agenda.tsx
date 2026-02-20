@@ -3269,6 +3269,7 @@ export default function AgendaPage() {
   const [statusConfirmAppointment, setStatusConfirmAppointment] = useState<Appointment | null>(null);
   const [statusConfirmTarget, setStatusConfirmTarget] = useState<AppointmentStatus>('confirmed');
   const [convenioVerified, setConvenioVerified] = useState(false);
+  const [confirmationChannel, setConfirmationChannel] = useState<string | null>(null);
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
   const [weekPaymentChoiceModalOpen, setWeekPaymentChoiceModalOpen] = useState(false);
   const [weekIsProcessingOnlinePayment, setWeekIsProcessingOnlinePayment] = useState(false);
@@ -4741,7 +4742,7 @@ _Clínica Vissmed_`;
                                              <button
                                                className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
                                                title="Confirmar"
-                                               onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
+                                               onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setConfirmationChannel(apt.confirmationChannel || null); setStatusConfirmModalOpen(true); }}
                                                data-testid={`btn-tooltip-day-confirm-${apt.id}`}
                                              >
                                                <Check className="h-4 w-4" />
@@ -4926,7 +4927,7 @@ _Clínica Vissmed_`;
                                                        <button
                                                          className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
                                                          title="Confirmar"
-                                                         onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
+                                                         onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setConfirmationChannel(apt.confirmationChannel || null); setStatusConfirmModalOpen(true); }}
                                                          data-testid={`btn-tooltip-week-confirm-${apt.id}`}
                                                        >
                                                          <Check className="h-4 w-4" />
@@ -5897,7 +5898,7 @@ _Clínica Vissmed_`;
           </DialogContent>
         </Dialog>
 
-        <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); } }}>
+        <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); setConfirmationChannel(null); } }}>
           <DialogContent className={cn("p-0", statusConfirmTarget === 'checkin' ? "sm:max-w-[450px]" : "sm:max-w-[400px]")}>
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
               <DialogTitle className="flex items-center gap-2">
@@ -6093,25 +6094,67 @@ _Clínica Vissmed_`;
                   )}
 
                   {statusConfirmTarget === 'confirmed' && (
-                    <p className="text-sm text-slate-500">Deseja confirmar este agendamento?</p>
+                    <>
+                      <div className="border-t border-slate-200" />
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium text-slate-600">Canal de Confirmação</Label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[
+                            { value: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+                            { value: 'presencial', label: 'Presencial', icon: User },
+                            { value: 'ligacao', label: 'Ligação', icon: Phone },
+                          ].map(({ value, label, icon: Icon }) => (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => setConfirmationChannel(value)}
+                              className={cn(
+                                "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center",
+                                confirmationChannel === value
+                                  ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                                  : "border-slate-200 hover:border-slate-300"
+                              )}
+                              data-testid={`btn-channel-${value}`}
+                            >
+                              <Icon className={cn("h-5 w-5", confirmationChannel === value ? "text-[#4a9f91]" : "text-slate-400")} />
+                              <span className={cn("text-xs font-medium", confirmationChannel === value ? "text-[#4a9f91]" : "text-slate-600")}>{label}</span>
+                            </button>
+                          ))}
+                        </div>
+                        {statusConfirmAppointment?.confirmationChannel === 'whatsapp' && (
+                          <p className="text-xs text-green-600 flex items-center gap-1 mt-1">
+                            <MessageCircle className="h-3 w-3" />
+                            Confirmado automaticamente via WhatsApp
+                          </p>
+                        )}
+                      </div>
+                    </>
                   )}
                 </>
               )}
             </div>
             <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
-              <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); }} className="flex-1 rounded-full">
+              <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); setConfirmationChannel(null); }} className="flex-1 rounded-full">
                 Voltar
               </Button>
               <Button
                 onClick={() => {
                   if (statusConfirmAppointment) {
-                    handleUpdateAppointment(statusConfirmAppointment.id, { status: statusConfirmTarget });
+                    const updateData: Record<string, any> = { status: statusConfirmTarget };
+                    if (statusConfirmTarget === 'confirmed' && confirmationChannel) {
+                      updateData.confirmationChannel = confirmationChannel;
+                    }
+                    handleUpdateAppointment(statusConfirmAppointment.id, updateData);
                     setStatusConfirmModalOpen(false);
                     setStatusConfirmAppointment(null);
                     setConvenioVerified(false);
+                    setConfirmationChannel(null);
                   }
                 }}
-                disabled={statusConfirmTarget === 'checkin' && statusConfirmAppointment?.paymentType === 'convenio' && !convenioVerified}
+                disabled={
+                  (statusConfirmTarget === 'checkin' && statusConfirmAppointment?.paymentType === 'convenio' && !convenioVerified) ||
+                  (statusConfirmTarget === 'confirmed' && !confirmationChannel)
+                }
                 className={cn("flex-1 rounded-full text-white", statusConfirmTarget === 'confirmed' ? "bg-purple-600 hover:bg-purple-700" : "bg-[#4a9f91] hover:bg-[#5cc4b3]")}
                 data-testid="btn-confirm-status-change"
               >

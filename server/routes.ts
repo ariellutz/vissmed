@@ -3985,6 +3985,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
           status: "confirmed",
           doctor: notification.doctorName,
           specialty: notification.specialty || undefined,
+          confirmationChannel: "whatsapp",
           notes: "Agendado via confirmação WhatsApp (lista de espera)",
         });
 
