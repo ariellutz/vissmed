@@ -4858,11 +4858,15 @@ _Clínica Vissmed_`;
                                return (
                                  <div key={day.toISOString()} className={cn("relative border-l border-slate-300", isTodayCol && "bg-cyan-50/30")}>
                                    {TIMELINE_HOURS_RANGE.map(hour => (
-                                     <div
-                                       key={hour}
-                                       className="absolute left-0 right-0 border-t border-slate-100"
-                                       style={{ top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE }}
-                                     />
+                                     <React.Fragment key={hour}>
+                                       {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(min => (
+                                         <div
+                                           key={min}
+                                           className={`absolute left-0 right-0 border-t ${min === 0 ? 'border-slate-200' : min === 30 ? 'border-slate-100' : 'border-slate-50'}`}
+                                           style={{ top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE }}
+                                         />
+                                       ))}
+                                     </React.Fragment>
                                    ))}
                                    
                                    {showCurrentTimeLine && isTodayCol && (() => {
