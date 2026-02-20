@@ -1,0 +1,231 @@
+ETAPA 1: SCHEMA DO BANCO DE DADOS (shared/schema.ts)
+Execute ANTES de qualquer código frontend ou backend.
+
+1.1 — Adicionar campo medicalRecordType na tabela teamMembers
+No arquivo shared/schema.ts, na definição da tabela teamMembers, adicione o campo:
+
+medicalRecordType: text("medical_record_type").notNull().default('geral'), // geral, psicologia
+Posicione após o campo notes e antes de username.
+
+1.2 — Adicionar campos de psicologia na tabela medicalRecords
+Na tabela medicalRecords (ou equivalente de prontuários), adicione estes campos APÓS os campos clínicos existentes (depois de examRequests):
+
+// Psychology-specific fields
+recordType: text("record_type").notNull().default('geral'), // geral, psicologia
+sessionNumber: integer("session_number"),
+demandDescription: text("demand_description"),
+emotionalState: text("emotional_state"),
+moodAppearance: text("mood_appearance"),
+familyDynamics: text("family_dynamics"),
+socialRelationships: text("social_relationships"),
+cognitiveAssessment: text("cognitive_assessment"),
+behavioralObservations: text("behavioral_observations"),
+therapeuticTechniques: text("therapeutic_techniques"),
+therapeuticObjectives: text("therapeutic_objectives"),
+sessionEvolution: text("session_evolution"),
+riskAssessment: text("risk_assessment"),
+homeworkAssignments: text("homework_assignments"),
+1.3 — Executar migração do banco
+Após modificar o schema, execute npx drizzle-kit push para aplicar as alterações ao banco de dados.
+
+⚠️ ATENÇÃO: NÃO prossiga para as próximas etapas sem confirmar que a migração foi bem-sucedida.
+
+ETAPA 2: BACKEND — Storage e Routes (server/storage.ts e server/routes.ts)
+2.1 — Atualizar interface IStorage
+Adicione o campo medicalRecordType aos métodos que criam/atualizam teamMembers.
+
+2.2 — Atualizar as queries de prontuário
+No storage.ts, garanta que os métodos de criação/atualização de registros médicos incluam TODOS os novos campos de psicologia: recordType, sessionNumber, demandDescription, emotionalState, moodAppearance, familyDynamics, socialRelationships, cognitiveAssessment, behavioralObservations, therapeuticTechniques, therapeuticObjectives, sessionEvolution, riskAssessment, homeworkAssignments
+
+2.3 — Atualizar rotas no routes.ts
+Garanta que as rotas de POST/PUT para prontuários passem todos os novos campos para o storage. Não é necessário criar novas rotas.
+
+ETAPA 3: EQUIPE (client/src/pages/equipe.tsx)
+3.1 — Adicionar campo medicalRecordType ao formulário
+Adicione medicalRecordType: string à interface do formulário com valor padrão 'geral'
+
+No carregamento dos dados existentes, mapeie: medicalRecordType: m.medicalRecordType || 'geral'
+
+No envio do formulário, envie: medicalRecordType: isMedico ? formData.medicalRecordType : 'geral'
+
+Adicione o seletor APENAS para médicos (isMedico === true), APÓS o campo CRM/UF:
+
+{isMedico && (
+  <div className="col-span-2">
+    <Label className="text-slate-700 text-sm font-medium mb-1.5 block">
+      Modelo de Prontuário
+    </Label>
+    <Select
+      value={formData.medicalRecordType}
+      onValueChange={(v) => setFormData(prev => ({ ...prev, medicalRecordType: v }))}
+    >
+      <SelectTrigger className="h-11 rounded-full border-slate-200">
+        <SelectValue placeholder="Selecione o modelo..." />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="geral">Prontuário Geral</SelectItem>
+        <SelectItem value="psicologia">Prontuário de Psicologia</SelectItem>
+      </SelectContent>
+    </Select>
+    <p className="text-xs text-slate-400 mt-1.5">
+      {formData.medicalRecordType === 'psicologia'
+        ? 'Campos específicos para atendimento psicológico'
+        : 'Prontuário médico padrão'}
+    </p>
+  </div>
+)}
+ETAPA 4: PRONTUÁRIO PSICOLÓGICO (client/src/pages/prontuario.tsx)
+4.1 — Expandir AttendanceFormData
+Adicione estes campos ao tipo e ao initialAttendanceForm (todos com valor ""):
+sessionNumber, demandDescription, emotionalState, moodAppearance, familyDynamics, socialRelationships, cognitiveAssessment, behavioralObservations, therapeuticTechniques, therapeuticObjectives, sessionEvolution, riskAssessment, homeworkAssignments
+
+4.2 — Adicionar prop recordType ao componente de formulário
+recordType?: string; // default 'geral'
+4.3 — Determinar tipo de prontuário pelo médico
+const selectedDoctorRecordType = useMemo(() => {
+  if (!selectedAppointment) return 'geral';
+  const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
+  return doctor?.medicalRecordType || 'geral';
+}, [selectedAppointment, teamMembers]);
+E auto-selecionar primeiro submenu:
+
+useEffect(() => {
+  if (selectedAppointment && dialogOpen) {
+    const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
+    const rt = doctor?.medicalRecordType || 'geral';
+    if (rt === 'psicologia') {
+      setProntuarioSubMenu('demanda');
+    }
+  }
+}, [selectedAppointment, dialogOpen, teamMembers]);
+4.4 — Submenus condicionais
+Psicologia → Demanda (ClipboardList), Avaliação (Brain), Relações (Users), Conduta (Stethoscope), Evolução (Activity), Retorno (CalendarIcon)
+
+Geral → Sinais Vitais, Anamnese, Diagnóstico, Prescrições, Retorno, Atestado
+
+4.5 — Seções do formulário psicológico
+Demanda (demanda): Nº Sessão (input number w-32), Descrição da Demanda (textarea 100px), Queixa Principal (mainComplaint — campo compartilhado, textarea 80px)
+
+Avaliação (estado): Estado Emocional, Aparência/Humor, Avaliação Cognitiva, Observações Comportamentais (todos textarea 80px)
+
+Relações (relacoes): Dinâmica Familiar (100px), Relações Sociais (100px), Avaliação de Risco (80px)
+
+Conduta (conduta_psi): Técnicas (80px), Objetivos (80px), Hipótese Diagnóstica (diagnosis — compartilhado, 60px), Plano Terapêutico (treatmentPlan — compartilhado, 80px)
+
+Evolução (evolucao): Evolução da Sessão (120px), Tarefas para Casa (80px), Observações (observations — compartilhado, 80px)
+
+4.6 — Salvar dados psicológicos
+No getRecordData(), incluir recordType: selectedDoctorRecordType e todos os 13 campos convertendo sessionNumber com parseInt() e os demais com || null.
+
+4.7 — Carregar dados existentes
+Mapear todos os campos de existingRecord, convertendo sessionNumber com ?.toString() || ''.
+
+ETAPA 5: AGENDA — TIMELINE CONTÍNUA (client/src/pages/agenda.tsx)
+5.1 — Constantes
+const PIXELS_PER_MINUTE = 2;
+const TIMELINE_START_HOUR = 6;
+const TIMELINE_END_HOUR = 22;
+const TIMELINE_HEIGHT = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE; // 1920px
+const TIMELINE_HOURS_RANGE = Array.from({ length: TIMELINE_END_HOUR - TIMELINE_START_HOUR }, (_, i) => TIMELINE_START_HOUR + i);
+5.2 — Algoritmo de Overlap
+function computeAppointmentLayout(apts: Appointment[]) {
+  const sorted = [...apts].sort((a, b) => a.time.localeCompare(b.time));
+  const toMinutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const items = sorted.map(apt => {
+    const startMin = toMinutes(apt.time);
+    return { apt, startMin, endMin: startMin + (apt.duration || 30) };
+  });
+  const groups: typeof items[] = [];
+  for (const item of items) {
+    let placed = false;
+    for (const group of groups) {
+      if (group.some(g => g.startMin < item.endMin && item.startMin < g.endMin)) {
+        group.push(item); placed = true; break;
+      }
+    }
+    if (!placed) groups.push([item]);
+  }
+  const result: { apt: Appointment; top: number; height: number; left: string; width: string }[] = [];
+  for (const group of groups) {
+    const columns: typeof items[] = [];
+    const colMap = new Map<string | number, number>();
+    for (const item of group) {
+      let col = 0;
+      while (col < columns.length) {
+        if (!columns[col].some(c => c.startMin < item.endMin && item.startMin < c.endMin)) break;
+        col++;
+      }
+      if (col >= columns.length) columns.push([]);
+      columns[col].push(item); colMap.set(item.apt.id, col);
+    }
+    const totalCols = columns.length;
+    for (const item of group) {
+      const col = colMap.get(item.apt.id)!;
+      const top = (item.startMin - TIMELINE_START_HOUR * 60) * PIXELS_PER_MINUTE;
+      const height = (item.endMin - item.startMin) * PIXELS_PER_MINUTE;
+      result.push({ apt: item.apt, top, height, left: `${(col / totalCols) * 100}%`, width: `${(1 / totalCols) * 100}%` });
+    }
+  }
+  return result;
+}
+5.3 — Estrutura da visão "Dia"
+Container div.relative com height: TIMELINE_HEIGHT contendo 5 camadas:
+
+Linhas de hora e subdivisões (5min) com opacidade variável
+Indicadores de indisponibilidade (quando 1 médico filtrado)
+Linha vermelha do horário atual (z-30)
+Área clicável para novo agendamento (z-0, snap a cada 5min)
+Cards posicionados (z-10, pointer-events-none no container, pointer-events-auto nos cards)
+Cards adaptam conteúdo conforme altura: Linha 1 sempre (hora+nome+$), Linha 2 se >=40px (médico+especialidade+ícone), Linha 3 se >=56px (badge status). Mínimo 24px.
+
+5.4 — Tooltips nos cards
+Envolver cards com Tooltip mostrando nome, horário, duração, médico, especialidade, tipo atendimento, status, telefone, e botões de ação.
+
+5.5 — Função isHourUnavailable
+Verifica 3 condições (apenas quando 1 médico filtrado): dia de trabalho, horário de trabalho, breaks/pausas. Usa doctor.workDays, doctor.workHoursStart/End, e array doctorBreaks.
+
+5.6 — Visão "Semana"
+⚠️ CRÍTICO: Cabeçalho dos dias DENTRO do overflow-y-auto com sticky top-0 z-10. Mesma lógica da visão diária aplicada por coluna.
+
+ETAPA 6: DIÁLOGOS DE AÇÃO RÁPIDA
+6.1 — Check-in (3 cenários)
+Já pago: Card verde, confirma direto
+Convênio: Card roxo, checkbox obrigatório de autorização
+Particular: Formulário pagamento (método, valor, troco)
+6.2 — Confirmação (seleção canal)
+Grid 3 colunas: WhatsApp (verde), Telefone (azul), Presencial (teal). Salva no notes.
+
+6.3 — Cancelamento (motivo opcional)
+Textarea opcional. Salva motivo no notes.
+
+6.4 — Regras dos botões hover
+Confirmar (azul): só scheduled
+Check-in (verde): scheduled + confirmed
+Cancelar (vermelho): scheduled + confirmed
+SEMPRE e.stopPropagation()
+ALERTAS DE PROBLEMAS CONHECIDOS
+Alinhamento semanal: Cabeçalho DENTRO do scroll
+sessionNumber: string↔integer nas conversões
+Campos compartilhados: mainComplaint, diagnosis, treatmentPlan, observations — NÃO duplicar
+stopPropagation: obrigatório em todos os botões dentro de cards
+Altura mínima: Math.max(height, 24) para cards
+z-index: 0 (clicável) < 5 (indisponível) < 10 (cards) < 20 (botões hover) < 30 (linha atual)
+Cálculo de top: subtrair TIMELINE_START_HOUR * 60 antes de multiplicar por PIXELS_PER_MINUTE
+Ordem: Schema → Migração → Backend → Frontend
+Fuso horário: new Date(dateStr + 'T12:00:00') para evitar offset
+Checkbox convênio: botão disabled até marcar
+Imports Lucide: Video, MapPin, Check, UserCheck, X, XCircle, CheckCircle2, AlertCircle, MessageCircle, Phone, DollarSign, CreditCard, Wallet, Clock, Stethoscope, Filter, Brain, Activity, ClipboardList, Users
+medicalRecordType default: sempre || 'geral'
+ORDEM DE IMPLEMENTAÇÃO
+Schema + migração
+Backend (storage + routes)
+Equipe (selector medicalRecordType)
+Prontuário psicológico
+Agenda: constantes + overlap algorithm
+Agenda: visão dia (timeline contínua)
+Agenda: botões hover + tooltips
+Agenda: check-in / confirmação / cancelamento
+Agenda: visão semana
+Agenda: correção alinhamento + indisponibilidade
+Testes finais
+Execute cada etapa por completo antes de avançar.

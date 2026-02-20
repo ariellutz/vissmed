@@ -135,6 +135,7 @@ export const teamMembers = pgTable("team_members", {
   workHoursStart: text("work_hours_start").default('08:00'),
   workHoursEnd: text("work_hours_end").default('18:00'),
   notes: text("notes"),
+  medicalRecordType: text("medical_record_type").notNull().default('geral'),
   username: text("username"), // Login username for doctor access
   password: text("password"), // Hashed password for doctor login
   hasLogin: boolean("has_login").default(false), // Whether this team member can login
@@ -386,6 +387,22 @@ export const attendanceRecords = pgTable("attendance_records", {
   treatmentPlan: text("treatment_plan"),
   prescriptions: text("prescriptions"),
   examRequests: text("exam_requests"),
+  
+  // Psychology-specific fields
+  recordType: text("record_type").notNull().default('geral'),
+  sessionNumber: integer("session_number"),
+  demandDescription: text("demand_description"),
+  emotionalState: text("emotional_state"),
+  moodAppearance: text("mood_appearance"),
+  familyDynamics: text("family_dynamics"),
+  socialRelationships: text("social_relationships"),
+  cognitiveAssessment: text("cognitive_assessment"),
+  behavioralObservations: text("behavioral_observations"),
+  therapeuticTechniques: text("therapeutic_techniques"),
+  therapeuticObjectives: text("therapeutic_objectives"),
+  sessionEvolution: text("session_evolution"),
+  riskAssessment: text("risk_assessment"),
+  homeworkAssignments: text("homework_assignments"),
   
   // Follow-up
   returnDate: text("return_date"),
