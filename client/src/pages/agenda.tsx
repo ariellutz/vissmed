@@ -3268,6 +3268,7 @@ export default function AgendaPage() {
   const [statusConfirmModalOpen, setStatusConfirmModalOpen] = useState(false);
   const [statusConfirmAppointment, setStatusConfirmAppointment] = useState<Appointment | null>(null);
   const [statusConfirmTarget, setStatusConfirmTarget] = useState<AppointmentStatus>('confirmed');
+  const [convenioVerified, setConvenioVerified] = useState(false);
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
   const [weekPaymentChoiceModalOpen, setWeekPaymentChoiceModalOpen] = useState(false);
   const [weekIsProcessingOnlinePayment, setWeekIsProcessingOnlinePayment] = useState(false);
@@ -5896,7 +5897,7 @@ _Clínica Vissmed_`;
           </DialogContent>
         </Dialog>
 
-        <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); } }}>
+        <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); } }}>
           <DialogContent className={cn("p-0", statusConfirmTarget === 'checkin' ? "sm:max-w-[450px]" : "sm:max-w-[400px]")}>
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
               <DialogTitle className="flex items-center gap-2">
@@ -5965,18 +5966,32 @@ _Clínica Vissmed_`;
                         </div>
 
                         {statusConfirmAppointment.paymentType === 'convenio' && (
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-slate-600 flex items-center gap-2">
-                              <CreditCard className="h-4 w-4 text-purple-500" />
-                              Convênio
-                            </span>
-                            <span className="text-sm font-semibold text-purple-600">
-                              {(() => {
-                                const conv = convenios.find(c => String(c.id) === String(statusConfirmAppointment.convenioId));
-                                return conv?.name || 'Convênio';
-                              })()}
-                            </span>
-                          </div>
+                          <>
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                                <CreditCard className="h-4 w-4 text-purple-500" />
+                                Convênio
+                              </span>
+                              <span className="text-sm font-semibold text-purple-600">
+                                {(() => {
+                                  const conv = convenios.find(c => String(c.id) === String(statusConfirmAppointment.convenioId));
+                                  return conv?.name || 'Convênio';
+                                })()}
+                              </span>
+                            </div>
+                            <label className="flex items-start gap-3 cursor-pointer bg-purple-50 border border-purple-200 rounded-xl p-3 mt-1">
+                              <input
+                                type="checkbox"
+                                checked={convenioVerified}
+                                onChange={(e) => setConvenioVerified(e.target.checked)}
+                                className="mt-0.5 h-4 w-4 rounded border-purple-300 text-purple-600 accent-purple-600"
+                                data-testid="checkbox-convenio-verified"
+                              />
+                              <span className="text-sm text-purple-700 leading-snug">
+                                Confirmo que verifiquei a carteirinha do conveniado
+                              </span>
+                            </label>
+                          </>
                         )}
 
                         {statusConfirmAppointment.paymentStatus !== 'paid' && (
@@ -6081,7 +6096,7 @@ _Clínica Vissmed_`;
               )}
             </div>
             <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
-              <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); }} className="flex-1 rounded-full">
+              <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); }} className="flex-1 rounded-full">
                 Voltar
               </Button>
               <Button
@@ -6090,8 +6105,10 @@ _Clínica Vissmed_`;
                     handleUpdateAppointment(statusConfirmAppointment.id, { status: statusConfirmTarget });
                     setStatusConfirmModalOpen(false);
                     setStatusConfirmAppointment(null);
+                    setConvenioVerified(false);
                   }
                 }}
+                disabled={statusConfirmTarget === 'checkin' && statusConfirmAppointment?.paymentType === 'convenio' && !convenioVerified}
                 className={cn("flex-1 rounded-full text-white", statusConfirmTarget === 'confirmed' ? "bg-purple-600 hover:bg-purple-700" : "bg-[#4a9f91] hover:bg-[#5cc4b3]")}
                 data-testid="btn-confirm-status-change"
               >
