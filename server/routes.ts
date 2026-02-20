@@ -5,6 +5,7 @@ import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
 import { ai } from "./replit_integrations/image/client";
+import { textToSpeech } from "./replit_integrations/audio/client";
 import { z } from "zod";
 import { sendWhatsAppTemplate, processWaitlistNotification, sendNewAppointmentNotification, sendConfirmationNotification } from "./whatsapp-service";
 import multer from "multer";
@@ -2134,6 +2135,28 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
     } catch (error) {
       console.error("Error analyzing psychology progress:", error);
       res.status(500).json({ error: "Erro ao analisar progresso psicológico" });
+    }
+  });
+
+  app.post("/api/tts", async (req, res) => {
+    if (!req.session?.user) {
+      return res.status(401).json({ error: "Não autenticado" });
+    }
+    const { text } = req.body;
+    if (!text || typeof text !== 'string' || text.trim().length === 0) {
+      return res.status(400).json({ error: "Texto é obrigatório" });
+    }
+    try {
+      const audioBuffer = await textToSpeech(text, "onyx", "mp3");
+      res.set({
+        'Content-Type': 'audio/mpeg',
+        'Content-Length': audioBuffer.length.toString(),
+        'Cache-Control': 'no-cache',
+      });
+      res.send(audioBuffer);
+    } catch (error) {
+      console.error("Error generating TTS:", error);
+      res.status(500).json({ error: "Erro ao gerar áudio" });
     }
   });
 

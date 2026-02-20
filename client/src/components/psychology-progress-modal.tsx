@@ -44,8 +44,10 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [audioLoading, setAudioLoading] = useState(false);
   const [speechProgress, setSpeechProgress] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (open && clientId && !data && !loading) {
@@ -60,6 +62,14 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
       setError(null);
     }
   }, [open]);
+
+  useEffect(() => {
+    return () => {
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
+      }
+    };
+  }, []);
 
   const fetchAnalysis = async () => {
     if (!clientId) return;
@@ -96,60 +106,70 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
     }
   };
 
-  const getVoices = (): Promise<SpeechSynthesisVoice[]> => {
-    return new Promise((resolve) => {
-      const voices = window.speechSynthesis.getVoices();
-      if (voices.length > 0) return resolve(voices);
-      window.speechSynthesis.onvoiceschanged = () => resolve(window.speechSynthesis.getVoices());
-      setTimeout(() => resolve(window.speechSynthesis.getVoices()), 500);
-    });
-  };
-
   const startNarration = async () => {
-    if (!data?.narration || typeof window === 'undefined' || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(data.narration);
-    utterance.lang = 'pt-BR';
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
-
-    const voices = await getVoices();
-    const ptVoice = voices.find(v => v.lang.startsWith('pt'));
-    if (ptVoice) utterance.voice = ptVoice;
-
-    utterance.onend = () => {
-      setIsPlaying(false);
-      setIsPaused(false);
-      setSpeechProgress(0);
-    };
-
-    const words = data.narration.split(' ');
-    let wordIndex = 0;
-    utterance.onboundary = (event) => {
-      if (event.name === 'word') {
-        wordIndex++;
-        setSpeechProgress((wordIndex / words.length) * 100);
+    if (!data?.narration) return;
+    setAudioLoading(true);
+    try {
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ text: data.narration }),
+      });
+      if (!response.ok) throw new Error('Erro ao gerar áudio');
+      const blob = await response.blob();
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
       }
-    };
-
-    utteranceRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
-    setIsPlaying(true);
-    setIsPaused(false);
+      const url = URL.createObjectURL(blob);
+      audioUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.ontimeupdate = () => {
+        if (audio.duration > 0) {
+          setSpeechProgress((audio.currentTime / audio.duration) * 100);
+        }
+      };
+      audio.onended = () => {
+        setIsPlaying(false);
+        setIsPaused(false);
+        setSpeechProgress(0);
+      };
+      audio.onerror = () => {
+        setIsPlaying(false);
+        setIsPaused(false);
+        setAudioLoading(false);
+      };
+      await audio.play();
+      setIsPlaying(true);
+      setIsPaused(false);
+    } catch (err) {
+      console.error('TTS error:', err);
+    } finally {
+      setAudioLoading(false);
+    }
   };
 
   const pauseNarration = () => {
-    window.speechSynthesis.pause();
+    audioRef.current?.pause();
     setIsPaused(true);
   };
 
   const resumeNarration = () => {
-    window.speechSynthesis.resume();
+    audioRef.current?.play();
     setIsPaused(false);
   };
 
   const stopNarration = () => {
-    window.speechSynthesis.cancel();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
     setIsPlaying(false);
     setIsPaused(false);
     setSpeechProgress(0);
@@ -429,7 +449,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
           <div className="flex items-center gap-3">
             {data && (
               <div className="flex-1 flex items-center gap-2">
-                {!isPlaying ? (
+                {!isPlaying && !audioLoading ? (
                   <Button
                     onClick={startNarration}
                     className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2"
@@ -437,6 +457,14 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                   >
                     <Play className="h-4 w-4" />
                     Ouvir Avaliação
+                  </Button>
+                ) : audioLoading ? (
+                  <Button
+                    disabled
+                    className="rounded-full bg-[#4a9f91] text-white gap-2"
+                  >
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Gerando áudio...
                   </Button>
                 ) : (
                   <div className="flex items-center gap-2">
