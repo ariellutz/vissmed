@@ -1948,6 +1948,16 @@ function AttendanceTab({
   const [callingRoom, setCallingRoom] = useState('');
   const [recallCooldown, setRecallCooldown] = useState(0);
 
+  const { data: tvPanelConfig } = useQuery<{ refreshInterval?: number }>({
+    queryKey: ["/api/tv-panel-config"],
+    queryFn: async () => {
+      const res = await fetch("/api/tv-panel-config");
+      if (!res.ok) return { refreshInterval: 15 };
+      return res.json();
+    },
+  });
+  const panelRefreshInterval = tvPanelConfig?.refreshInterval || 15;
+
   useEffect(() => {
     if (recallCooldown <= 0) return;
     const timer = setInterval(() => {
@@ -4435,7 +4445,7 @@ function AttendanceTab({
                     size="sm"
                     onClick={() => {
                       onRecallPatient?.();
-                      setRecallCooldown(15);
+                      setRecallCooldown(panelRefreshInterval);
                     }}
                     disabled={recallCooldown > 0}
                     className={cn(
