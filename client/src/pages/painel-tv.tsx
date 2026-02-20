@@ -218,7 +218,7 @@ export default function PainelTvPage() {
           style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "flex-end", fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", opacity: 0.95 }}
         >
           <span>{capitalizedDate}</span>
-          <svg width="48" height="48" viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
+          <svg width="72" height="72" viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
             <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3" opacity="0.3" />
             <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.15" />
             {[...Array(12)].map((_, i) => {
