@@ -4743,7 +4743,7 @@ _Clínica Vissmed_`;
                                              </button>
                                            )}
                                            <button
-                                             className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 shadow-md"
+                                             className="w-8 h-8 rounded-full bg-[#4a9f91] text-white flex items-center justify-center hover:bg-[#5cc4b3] shadow-md"
                                              title="Check-in"
                                              onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
                                              data-testid={`btn-tooltip-day-checkin-${apt.id}`}
@@ -4928,7 +4928,7 @@ _Clínica Vissmed_`;
                                                        </button>
                                                      )}
                                                      <button
-                                                       className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 shadow-md"
+                                                       className="w-8 h-8 rounded-full bg-[#4a9f91] text-white flex items-center justify-center hover:bg-[#5cc4b3] shadow-md"
                                                        title="Check-in"
                                                        onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
                                                        data-testid={`btn-tooltip-week-checkin-${apt.id}`}
