@@ -323,12 +323,13 @@ export default function PainelTvPage() {
                 const isCalling = item.status === "calling";
                 return (
                   <motion.div
-                    key={item.order}
+                    key={item.patientName + "-" + item.time}
                     data-testid={`painel-tv-queue-item-${item.order}`}
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 30 }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    initial={{ opacity: 0, x: -60, scale: 0.95 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: 80, scale: 0.9, filter: "blur(4px)" }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30, delay: index * 0.06 }}
+                    layout
                     style={{
                       display: "grid",
                       gridTemplateColumns: `80px 1fr ${config.showDoctorName ? "1fr" : ""} ${config.showSpecialty ? "1fr" : ""} ${config.showTime ? "120px" : ""} 200px`,
