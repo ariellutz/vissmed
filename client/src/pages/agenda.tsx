@@ -5979,14 +5979,17 @@ _Clínica Vissmed_`;
                                 })()}
                               </span>
                             </div>
-                            <label className="flex items-start gap-3 cursor-pointer rounded-xl p-3 mt-1">
-                              <input
-                                type="checkbox"
-                                checked={convenioVerified}
-                                onChange={(e) => setConvenioVerified(e.target.checked)}
-                                className="mt-0.5 h-4 w-4 rounded accent-[#4a9f91]"
+                            <label className="flex items-center gap-3 cursor-pointer mt-1">
+                              <div
+                                onClick={() => setConvenioVerified(!convenioVerified)}
+                                className={cn(
+                                  "shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors",
+                                  convenioVerified ? "bg-[#4a9f91] border-[#4a9f91]" : "border-slate-300"
+                                )}
                                 data-testid="checkbox-convenio-verified"
-                              />
+                              >
+                                {convenioVerified && <Check className="h-3 w-3 text-white" />}
+                              </div>
                               <span className="text-sm text-slate-600 leading-snug">
                                 Confirmo que verifiquei a carteirinha do conveniado
                               </span>
