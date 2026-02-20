@@ -4459,7 +4459,7 @@ function AttendanceTab({
                     <Bell className={cn("h-3 w-3 mr-1", recallCooldown > 0 && "animate-bounce")} />
                     {recallCooldown > 0 ? `Aguarde ${recallCooldown}s` : "Chamar Novamente"}
                   </Button>
-                  <span className="text-xs font-medium text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-medium text-amber-600">
                     {appointment.callingCount || 1}x
                   </span>
                 </>
