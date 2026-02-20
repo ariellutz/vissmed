@@ -4714,36 +4714,6 @@ _Clínica Vissmed_`;
                                          </div>
                                        )}
                                        
-                                       {(apt.status === 'scheduled' || apt.status === 'confirmed') && height >= 70 && (
-                                         <div className="flex items-center justify-center gap-2 mt-1 opacity-0 group-hover/card:opacity-100 transition-opacity" style={{ zIndex: 20 }}>
-                                           {apt.status === 'scheduled' && (
-                                             <button
-                                               className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
-                                               title="Confirmar"
-                                               onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
-                                               data-testid={`btn-confirm-${apt.id}`}
-                                             >
-                                               <Check className="h-4 w-4" />
-                                             </button>
-                                           )}
-                                           <button
-                                             className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 shadow-md"
-                                             title="Check-in"
-                                             onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
-                                             data-testid={`btn-checkin-${apt.id}`}
-                                           >
-                                             <UserCheck className="h-4 w-4" />
-                                           </button>
-                                           <button
-                                             className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-md"
-                                             title="Cancelar"
-                                             onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
-                                             data-testid={`btn-cancel-${apt.id}`}
-                                           >
-                                             <X className="h-4 w-4" />
-                                           </button>
-                                         </div>
-                                       )}
                                      </div>
                                    </TooltipTrigger>
                                    <TooltipContent side="right" className="max-w-xs p-0 bg-white border border-slate-200 shadow-lg">
@@ -4929,36 +4899,6 @@ _Clínica Vissmed_`;
                                                  {height >= 40 && (
                                                    <div className="text-slate-500 truncate mt-0.5">
                                                      {apt.time} · {apt.doctor}
-                                                   </div>
-                                                 )}
-                                                 {(apt.status === 'scheduled' || apt.status === 'confirmed') && height >= 50 && (
-                                                   <div className="flex items-center justify-center gap-1.5 mt-0.5 opacity-0 group-hover/wcard:opacity-100 transition-opacity" style={{ zIndex: 20 }}>
-                                                     {apt.status === 'scheduled' && (
-                                                       <button
-                                                         className="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
-                                                         title="Confirmar"
-                                                         onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
-                                                         data-testid={`btn-week-confirm-${apt.id}`}
-                                                       >
-                                                         <Check className="h-3.5 w-3.5" />
-                                                       </button>
-                                                     )}
-                                                     <button
-                                                       className="w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 shadow-md"
-                                                       title="Check-in"
-                                                       onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
-                                                       data-testid={`btn-week-checkin-${apt.id}`}
-                                                     >
-                                                       <UserCheck className="h-3.5 w-3.5" />
-                                                     </button>
-                                                     <button
-                                                       className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-md"
-                                                       title="Cancelar"
-                                                       onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
-                                                       data-testid={`btn-week-cancel-${apt.id}`}
-                                                     >
-                                                       <X className="h-3.5 w-3.5" />
-                                                     </button>
                                                    </div>
                                                  )}
                                                </div>
