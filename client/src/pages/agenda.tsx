@@ -4746,16 +4746,50 @@ _Clínica Vissmed_`;
                                        )}
                                      </div>
                                    </TooltipTrigger>
-                                   <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
-                                     <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
-                                     <div className="text-xs space-y-1 text-slate-600">
-                                       <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
-                                       <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
-                                       {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
-                                       <div className="flex items-center gap-2"><span className="text-slate-400">Tipo:</span><span>{typeLabels[apt.type] || apt.type}</span></div>
-                                       <div className="flex items-center gap-2"><span className="text-slate-400">Status:</span><span className={cn(status.color)}>{status.label}</span></div>
-                                       {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
-                                       {apt.attendanceType === 'telemedicina' && <div className="flex items-center gap-2"><Video className="h-3 w-3 text-[#4a9f91]" /><span className="text-[#4a9f91]">Telemedicina</span></div>}
+                                   <TooltipContent side="right" className="max-w-xs p-0 bg-white border border-slate-200 shadow-lg">
+                                     <div className="flex">
+                                       <div className="p-3 space-y-2 flex-1">
+                                         <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
+                                         <div className="text-xs space-y-1 text-slate-600">
+                                           <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
+                                           <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
+                                           {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
+                                           <div className="flex items-center gap-2"><span className="text-slate-400">Tipo:</span><span>{typeLabels[apt.type] || apt.type}</span></div>
+                                           <div className="flex items-center gap-2"><span className="text-slate-400">Status:</span><span className={cn(status.color)}>{status.label}</span></div>
+                                           {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
+                                           {apt.attendanceType === 'telemedicina' && <div className="flex items-center gap-2"><Video className="h-3 w-3 text-[#4a9f91]" /><span className="text-[#4a9f91]">Telemedicina</span></div>}
+                                         </div>
+                                       </div>
+                                       {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                         <div className="flex flex-col gap-1.5 p-2 border-l border-slate-100 items-center justify-center">
+                                           {apt.status === 'scheduled' && (
+                                             <button
+                                               className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
+                                               title="Confirmar"
+                                               onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
+                                               data-testid={`btn-tooltip-day-confirm-${apt.id}`}
+                                             >
+                                               <Check className="h-4 w-4" />
+                                             </button>
+                                           )}
+                                           <button
+                                             className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 shadow-md"
+                                             title="Check-in"
+                                             onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
+                                             data-testid={`btn-tooltip-day-checkin-${apt.id}`}
+                                           >
+                                             <UserCheck className="h-4 w-4" />
+                                           </button>
+                                           <button
+                                             className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-md"
+                                             title="Cancelar"
+                                             onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
+                                             data-testid={`btn-tooltip-day-cancel-${apt.id}`}
+                                           >
+                                             <X className="h-4 w-4" />
+                                           </button>
+                                         </div>
+                                       )}
                                      </div>
                                    </TooltipContent>
                                  </Tooltip>
@@ -4929,14 +4963,48 @@ _Clínica Vissmed_`;
                                                  )}
                                                </div>
                                              </TooltipTrigger>
-                                             <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
-                                               <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
-                                               <div className="text-xs space-y-1 text-slate-600">
-                                                 <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
-                                                 <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
-                                                 {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
-                                                 <div className="flex items-center gap-2"><span className={cn(status.color)}>{status.label}</span></div>
-                                                 {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
+                                             <TooltipContent side="right" className="max-w-xs p-0 bg-white border border-slate-200 shadow-lg">
+                                               <div className="flex">
+                                                 <div className="p-3 space-y-2 flex-1">
+                                                   <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
+                                                   <div className="text-xs space-y-1 text-slate-600">
+                                                     <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
+                                                     <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
+                                                     {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
+                                                     <div className="flex items-center gap-2"><span className={cn(status.color)}>{status.label}</span></div>
+                                                     {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
+                                                   </div>
+                                                 </div>
+                                                 {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                                   <div className="flex flex-col gap-1.5 p-2 border-l border-slate-100 items-center justify-center">
+                                                     {apt.status === 'scheduled' && (
+                                                       <button
+                                                         className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
+                                                         title="Confirmar"
+                                                         onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
+                                                         data-testid={`btn-tooltip-week-confirm-${apt.id}`}
+                                                       >
+                                                         <Check className="h-4 w-4" />
+                                                       </button>
+                                                     )}
+                                                     <button
+                                                       className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 shadow-md"
+                                                       title="Check-in"
+                                                       onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
+                                                       data-testid={`btn-tooltip-week-checkin-${apt.id}`}
+                                                     >
+                                                       <UserCheck className="h-4 w-4" />
+                                                     </button>
+                                                     <button
+                                                       className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-md"
+                                                       title="Cancelar"
+                                                       onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
+                                                       data-testid={`btn-tooltip-week-cancel-${apt.id}`}
+                                                     >
+                                                       <X className="h-4 w-4" />
+                                                     </button>
+                                                   </div>
+                                                 )}
                                                </div>
                                              </TooltipContent>
                                            </Tooltip>
