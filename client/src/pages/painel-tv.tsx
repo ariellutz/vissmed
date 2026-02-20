@@ -87,8 +87,8 @@ export default function PainelTvPage() {
   const queue = (data?.queue ?? []).slice(0, config.maxItems);
   const primaryRgb = hexToRgb(config.primaryColor);
 
-  const prevCallingRef = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const dataFetchCountRef = useRef(0);
 
   const playNotification = useCallback(() => {
     try {
@@ -101,16 +101,13 @@ export default function PainelTvPage() {
   }, []);
 
   useEffect(() => {
-    const callingKey = queue
-      .filter(item => item.status === "calling")
-      .map(item => `${item.patientName}-${item.callingRoom}`)
-      .sort()
-      .join("|");
-    if (prevCallingRef.current !== null && callingKey !== prevCallingRef.current && callingKey.length > 0) {
+    dataFetchCountRef.current += 1;
+    if (dataFetchCountRef.current <= 1) return;
+    const hasCalling = queue.some(item => item.status === "calling");
+    if (hasCalling) {
       playNotification();
     }
-    prevCallingRef.current = callingKey;
-  }, [queue, playNotification]);
+  }, [data, playNotification]);
 
   const formattedDate = format(currentTime, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
   const capitalizedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
