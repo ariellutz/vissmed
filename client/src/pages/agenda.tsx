@@ -180,11 +180,17 @@ function AppointmentCard({
   onUpdate, 
   onDelete,
   teamMembers = [],
+  onConfirm,
+  onCheckin,
+  onCancel,
 }: { 
   appointment: Appointment, 
   onUpdate: (id: string, data: Partial<Appointment>) => void,
   onDelete: (id: string) => void,
   teamMembers?: TeamMember[],
+  onConfirm?: (apt: Appointment) => void,
+  onCheckin?: (apt: Appointment) => void,
+  onCancel?: (apt: Appointment) => void,
 }) {
   const doctor = teamMembers.find(m => 
     m.name === appointment.doctor || 
@@ -348,6 +354,38 @@ function AppointmentCard({
             </AvatarFallback>
           </Avatar>
           <span className="text-xs text-slate-600 font-medium truncate">{appointment.doctor}</span>
+        </div>
+        <div className="absolute top-1/2 -translate-y-1/2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ zIndex: 20 }}>
+          {(appointment.status === 'scheduled') && onConfirm && (
+            <button
+              className="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 shadow-sm"
+              title="Confirmar"
+              onClick={(e) => { e.stopPropagation(); onConfirm(appointment); }}
+              data-testid={`btn-list-confirm-${appointment.id}`}
+            >
+              <Check className="h-3 w-3" />
+            </button>
+          )}
+          {(appointment.status === 'scheduled' || appointment.status === 'confirmed') && onCheckin && (
+            <button
+              className="w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 shadow-sm"
+              title="Check-in"
+              onClick={(e) => { e.stopPropagation(); onCheckin(appointment); }}
+              data-testid={`btn-list-checkin-${appointment.id}`}
+            >
+              <UserCheck className="h-3 w-3" />
+            </button>
+          )}
+          {(appointment.status === 'scheduled' || appointment.status === 'confirmed') && onCancel && (
+            <button
+              className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-sm"
+              title="Cancelar"
+              onClick={(e) => { e.stopPropagation(); onCancel(appointment); }}
+              data-testid={`btn-list-cancel-${appointment.id}`}
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
         </div>
       </motion.div>
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -790,6 +828,9 @@ function TimeSlot({
   showCurrentTimeLine,
   currentMinuteOffset,
   teamMembers = [],
+  onConfirm,
+  onCheckin,
+  onCancel,
 }: { 
   time: string, 
   appointments: Appointment[], 
@@ -800,6 +841,9 @@ function TimeSlot({
   showCurrentTimeLine?: boolean,
   currentMinuteOffset?: number,
   teamMembers?: TeamMember[],
+  onConfirm?: (apt: Appointment) => void,
+  onCheckin?: (apt: Appointment) => void,
+  onCancel?: (apt: Appointment) => void,
 }) {
   const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
   const brazilDate = new Date(nowBrazil);
@@ -836,7 +880,7 @@ function TimeSlot({
         
         <div className="flex flex-col gap-1">
           {appointments.map(apt => (
-            <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} />
+            <AppointmentCard key={apt.id} appointment={apt} onUpdate={onUpdate} onDelete={onDelete} teamMembers={teamMembers} onConfirm={onConfirm} onCheckin={onCheckin} onCancel={onCancel} />
           ))}
           {!isPastTime && (
             <div 
@@ -3216,6 +3260,12 @@ export default function AgendaPage() {
   const [entriesWithAvailability, setEntriesWithAvailability] = useState<Set<string>>(new Set());
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const [weekEditData, setWeekEditData] = useState<AppointmentFormData | null>(null);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [statusConfirmModalOpen, setStatusConfirmModalOpen] = useState(false);
+  const [statusConfirmAppointment, setStatusConfirmAppointment] = useState<Appointment | null>(null);
+  const [statusConfirmTarget, setStatusConfirmTarget] = useState<AppointmentStatus>('confirmed');
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
   const [weekPaymentChoiceModalOpen, setWeekPaymentChoiceModalOpen] = useState(false);
   const [weekIsProcessingOnlinePayment, setWeekIsProcessingOnlinePayment] = useState(false);
@@ -4669,7 +4719,7 @@ _Clínica Vissmed_`;
                                            <button
                                              className="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 shadow-sm"
                                              title="Confirmar"
-                                             onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'confirmed' }); }}
+                                             onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
                                              data-testid={`btn-confirm-${apt.id}`}
                                            >
                                              <Check className="h-3 w-3" />
@@ -4679,7 +4729,7 @@ _Clínica Vissmed_`;
                                            <button
                                              className="w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 shadow-sm"
                                              title="Check-in"
-                                             onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'checkin' }); }}
+                                             onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
                                              data-testid={`btn-checkin-${apt.id}`}
                                            >
                                              <UserCheck className="h-3 w-3" />
@@ -4689,7 +4739,7 @@ _Clínica Vissmed_`;
                                            <button
                                              className="w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-sm"
                                              title="Cancelar"
-                                             onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'cancelled' }); }}
+                                             onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
                                              data-testid={`btn-cancel-${apt.id}`}
                                            >
                                              <X className="h-3 w-3" />
@@ -4854,7 +4904,7 @@ _Clínica Vissmed_`;
                                                      {(apt.status === 'scheduled') && (
                                                        <button
                                                          className="w-4 h-4 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 shadow-sm"
-                                                         onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'confirmed' }); }}
+                                                         onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
                                                          data-testid={`btn-week-confirm-${apt.id}`}
                                                        >
                                                          <Check className="h-2.5 w-2.5" />
@@ -4863,7 +4913,7 @@ _Clínica Vissmed_`;
                                                      {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
                                                        <button
                                                          className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 shadow-sm"
-                                                         onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'checkin' }); }}
+                                                         onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
                                                          data-testid={`btn-week-checkin-${apt.id}`}
                                                        >
                                                          <UserCheck className="h-2.5 w-2.5" />
@@ -4872,7 +4922,7 @@ _Clínica Vissmed_`;
                                                      {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
                                                        <button
                                                          className="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-sm"
-                                                         onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'cancelled' }); }}
+                                                         onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
                                                          data-testid={`btn-week-cancel-${apt.id}`}
                                                        >
                                                          <X className="h-2.5 w-2.5" />
@@ -5832,6 +5882,112 @@ _Clínica Vissmed_`;
                 disabled={!weekTempPaymentAmount || parseFloat(weekTempPaymentAmount) <= 0}
               >
                 Confirmar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); } }}>
+          <DialogContent className="sm:max-w-[400px] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                {statusConfirmTarget === 'confirmed' ? (
+                  <><CheckCircle2 className="h-5 w-5 text-purple-600" /> Confirmar Agendamento</>
+                ) : (
+                  <><MapPin className="h-5 w-5 text-green-600" /> Registrar Check-in</>
+                )}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                {statusConfirmTarget === 'confirmed' ? 'Confirmar agendamento do paciente' : 'Registrar check-in do paciente'}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="p-6">
+              {statusConfirmAppointment && (
+                <div className={cn("border rounded-xl p-4 space-y-2", statusConfirmTarget === 'confirmed' ? "bg-purple-50 border-purple-200" : "bg-green-50 border-green-200")}>
+                  <p className="font-semibold text-slate-800">{statusConfirmAppointment.patientName}</p>
+                  <div className="text-sm text-slate-600 space-y-1">
+                    <p>{statusConfirmAppointment.date.split('-').reverse().join('/')} às {statusConfirmAppointment.time}</p>
+                    <p>{statusConfirmAppointment.doctor}{statusConfirmAppointment.specialty ? ` · ${statusConfirmAppointment.specialty}` : ''}</p>
+                  </div>
+                </div>
+              )}
+              <p className="text-sm text-slate-500 mt-4">
+                {statusConfirmTarget === 'confirmed' 
+                  ? 'Deseja confirmar este agendamento?' 
+                  : 'Deseja registrar o check-in deste paciente?'}
+              </p>
+            </div>
+            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+              <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); }} className="flex-1 rounded-full">
+                Voltar
+              </Button>
+              <Button
+                onClick={() => {
+                  if (statusConfirmAppointment) {
+                    handleUpdateAppointment(statusConfirmAppointment.id, { status: statusConfirmTarget });
+                    setStatusConfirmModalOpen(false);
+                    setStatusConfirmAppointment(null);
+                  }
+                }}
+                className={cn("flex-1 rounded-full text-white", statusConfirmTarget === 'confirmed' ? "bg-purple-600 hover:bg-purple-700" : "bg-green-600 hover:bg-green-700")}
+                data-testid="btn-confirm-status-change"
+              >
+                {statusConfirmTarget === 'confirmed' ? 'Confirmar' : 'Registrar Check-in'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={cancelModalOpen} onOpenChange={(open) => { if (!open) { setCancelModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); } }}>
+          <DialogContent className="sm:max-w-[420px] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2 text-red-600">
+                <XCircle className="h-5 w-5" />
+                Cancelar Agendamento
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Cancelar agendamento do paciente
+              </DialogDescription>
+            </DialogHeader>
+            <div className="p-6 space-y-4">
+              {cancelModalAppointment && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-3">
+                  <p className="font-medium text-slate-800">{cancelModalAppointment.patientName}</p>
+                  <p className="text-sm text-slate-600">{cancelModalAppointment.date.split('-').reverse().join('/')} às {cancelModalAppointment.time}</p>
+                  <p className="text-sm text-slate-500">{cancelModalAppointment.doctor}</p>
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label>Motivo do Cancelamento <span className="text-red-500">*</span></Label>
+                <Textarea
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Informe o motivo do cancelamento..."
+                  className="min-h-[100px] rounded-xl"
+                  data-testid="input-cancel-reason"
+                />
+              </div>
+            </div>
+            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+              <Button variant="outline" onClick={() => { setCancelModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); }} className="flex-1 rounded-full">
+                Voltar
+              </Button>
+              <Button
+                onClick={() => {
+                  if (cancelModalAppointment && cancelReason.trim()) {
+                    const existingNotes = cancelModalAppointment.notes || '';
+                    const updatedNotes = existingNotes ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}` : `[Cancelamento] ${cancelReason.trim()}`;
+                    handleUpdateAppointment(cancelModalAppointment.id, { status: 'cancelled', notes: updatedNotes });
+                    setCancelModalOpen(false);
+                    setCancelModalAppointment(null);
+                    setCancelReason('');
+                  }
+                }}
+                disabled={!cancelReason.trim()}
+                className="flex-1 rounded-full bg-red-500 hover:bg-red-600 text-white"
+                data-testid="btn-confirm-cancel"
+              >
+                Confirmar Cancelamento
               </Button>
             </DialogFooter>
           </DialogContent>
