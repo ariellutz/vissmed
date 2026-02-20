@@ -339,7 +339,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   {data.areas.map((area, i) => (
-                    <div key={i} className="py-2">
+                    <div key={i} className="bg-white border border-slate-200 rounded-xl p-3">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-medium text-slate-700">{area.name}</span>
                         <div className="flex items-center gap-1">
