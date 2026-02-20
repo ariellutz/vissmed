@@ -179,6 +179,7 @@ export interface IStorage {
 
   // Attendance Records methods
   getAttendanceRecord(appointmentId: string): Promise<AttendanceRecord | undefined>;
+  getAttendanceRecordsByClientId(clientId: string): Promise<AttendanceRecord[]>;
   createAttendanceRecord(record: InsertAttendanceRecord): Promise<AttendanceRecord>;
   updateAttendanceRecord(id: string, record: Partial<InsertAttendanceRecord>): Promise<AttendanceRecord | undefined>;
 
@@ -1326,6 +1327,14 @@ export class DatabaseStorage implements IStorage {
       .from(attendanceRecords)
       .where(eq(attendanceRecords.appointmentId, appointmentId));
     return result[0];
+  }
+
+  async getAttendanceRecordsByClientId(clientId: string): Promise<AttendanceRecord[]> {
+    return await db
+      .select()
+      .from(attendanceRecords)
+      .where(eq(attendanceRecords.clientId, clientId))
+      .orderBy(attendanceRecords.createdAt);
   }
 
   async createAttendanceRecord(record: InsertAttendanceRecord): Promise<AttendanceRecord> {
