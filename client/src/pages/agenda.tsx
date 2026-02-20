@@ -3264,6 +3264,7 @@ export default function AgendaPage() {
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelledDetailAppointment, setCancelledDetailAppointment] = useState<Appointment | null>(null);
   const [statusConfirmModalOpen, setStatusConfirmModalOpen] = useState(false);
   const [statusConfirmAppointment, setStatusConfirmAppointment] = useState<Appointment | null>(null);
   const [statusConfirmTarget, setStatusConfirmTarget] = useState<AppointmentStatus>('confirmed');
@@ -4069,7 +4070,9 @@ _Clínica Vissmed_`;
                        .map(apt => (
                        <div 
                          key={apt.id} 
-                         className="py-2"
+                         className="py-2 cursor-pointer hover:bg-slate-100 rounded-lg px-1 -mx-1 transition-colors"
+                         onClick={() => setCancelledDetailAppointment(apt)}
+                         data-testid={`cancelled-detail-${apt.id}`}
                        >
                          <div className="text-xs font-medium text-slate-800 truncate">{apt.patientName}</div>
                          <div className="text-[10px] text-slate-400">{apt.time || 'Sem horário'} - {apt.status === 'no-show' ? 'Não compareceu' : 'Cancelado'}</div>
@@ -6011,6 +6014,85 @@ _Clínica Vissmed_`;
                 data-testid="btn-confirm-cancel"
               >
                 Confirmar Cancelamento
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!cancelledDetailAppointment} onOpenChange={(open) => { if (!open) setCancelledDetailAppointment(null); }}>
+          <DialogContent className="sm:max-w-[420px] p-0">
+            <DialogHeader className="px-6 py-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                {cancelledDetailAppointment?.status === 'no-show' ? (
+                  <>
+                    <AlertCircle className="h-5 w-5 text-orange-500" />
+                    <span className="text-orange-600">Não Compareceu</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-5 w-5 text-red-500" />
+                    <span className="text-red-600">Cancelado</span>
+                  </>
+                )}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Detalhes do agendamento cancelado
+              </DialogDescription>
+            </DialogHeader>
+            {cancelledDetailAppointment && (
+              <div className="p-6 space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <p className="font-semibold text-slate-800 text-base flex items-center gap-2">
+                      <User className="h-4 w-4 text-slate-400" />
+                      {cancelledDetailAppointment.patientName}
+                    </p>
+                    {cancelledDetailAppointment.specialty && (
+                      <p className="text-sm text-[#4a9f91] font-medium flex items-center gap-2">
+                        <Stethoscope className="h-3.5 w-3.5" />
+                        {cancelledDetailAppointment.specialty}
+                      </p>
+                    )}
+                    <p className="text-sm text-slate-500 flex items-center gap-2">
+                      <UserCheck className="h-3.5 w-3.5 text-slate-400" />
+                      {cancelledDetailAppointment.doctor}
+                    </p>
+                  </div>
+                  <div className="shrink-0 w-20 rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                    <div className={cn(
+                      "text-white text-[10px] font-bold text-center py-1 uppercase tracking-wider",
+                      cancelledDetailAppointment.status === 'no-show' ? "bg-orange-500" : "bg-red-500"
+                    )}>
+                      {(() => {
+                        const [y, m, d] = cancelledDetailAppointment.date.split('-');
+                        const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+                        return format(dateObj, "dd MMM", { locale: ptBR });
+                      })()}
+                    </div>
+                    <div className="bg-white flex flex-col items-center justify-center py-2">
+                      <span className="text-xl font-bold text-slate-800">{cancelledDetailAppointment.time}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="border-t border-slate-200" />
+                <div className="space-y-2">
+                  <Label className="text-slate-600 font-medium">Motivo</Label>
+                  {(() => {
+                    const notes = cancelledDetailAppointment.notes || '';
+                    const cancelMatch = notes.match(/\[Cancelamento\]\s*(.*)/);
+                    const reason = cancelMatch ? cancelMatch[1] : null;
+                    return reason ? (
+                      <p className="text-sm text-slate-700 bg-slate-50 rounded-xl p-3">{reason}</p>
+                    ) : (
+                      <p className="text-sm text-slate-400 italic">Nenhum motivo registrado</p>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+              <Button variant="outline" onClick={() => setCancelledDetailAppointment(null)} className="flex-1 rounded-full">
+                Fechar
               </Button>
             </DialogFooter>
           </DialogContent>
