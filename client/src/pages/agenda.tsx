@@ -4759,6 +4759,36 @@ _Clínica Vissmed_`;
                                        {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
                                        {apt.attendanceType === 'telemedicina' && <div className="flex items-center gap-2"><Video className="h-3 w-3 text-[#4a9f91]" /><span className="text-[#4a9f91]">Telemedicina</span></div>}
                                      </div>
+                                     {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                       <div className="flex gap-2 pt-2 border-t border-slate-100">
+                                         {apt.status === 'scheduled' && (
+                                           <button
+                                             className="flex-1 h-9 rounded-full bg-purple-600 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-purple-700 transition-colors shadow-sm"
+                                             onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
+                                             data-testid={`btn-tooltip-day-confirm-${apt.id}`}
+                                           >
+                                             <Check className="h-3.5 w-3.5" />
+                                             Confirmar
+                                           </button>
+                                         )}
+                                         <button
+                                           className="flex-1 h-9 rounded-full bg-green-600 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-green-700 transition-colors shadow-sm"
+                                           onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
+                                           data-testid={`btn-tooltip-day-checkin-${apt.id}`}
+                                         >
+                                           <UserCheck className="h-3.5 w-3.5" />
+                                           Check-in
+                                         </button>
+                                         <button
+                                           className="flex-1 h-9 rounded-full bg-red-500 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-red-600 transition-colors shadow-sm"
+                                           onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
+                                           data-testid={`btn-tooltip-day-cancel-${apt.id}`}
+                                         >
+                                           <X className="h-3.5 w-3.5" />
+                                           Cancelar
+                                         </button>
+                                       </div>
+                                     )}
                                    </TooltipContent>
                                  </Tooltip>
                                </TooltipProvider>
@@ -4941,6 +4971,36 @@ _Clínica Vissmed_`;
                                                  <div className="flex items-center gap-2"><span className={cn(status.color)}>{status.label}</span></div>
                                                  {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
                                                </div>
+                                               {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                                 <div className="flex gap-2 pt-2 border-t border-slate-100">
+                                                   {apt.status === 'scheduled' && (
+                                                     <button
+                                                       className="flex-1 h-9 rounded-full bg-purple-600 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-purple-700 transition-colors shadow-sm"
+                                                       onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setStatusConfirmModalOpen(true); }}
+                                                       data-testid={`btn-tooltip-week-confirm-${apt.id}`}
+                                                     >
+                                                       <Check className="h-3.5 w-3.5" />
+                                                       Confirmar
+                                                     </button>
+                                                   )}
+                                                   <button
+                                                     className="flex-1 h-9 rounded-full bg-green-600 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-green-700 transition-colors shadow-sm"
+                                                     onClick={(e) => { e.stopPropagation(); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
+                                                     data-testid={`btn-tooltip-week-checkin-${apt.id}`}
+                                                   >
+                                                     <UserCheck className="h-3.5 w-3.5" />
+                                                     Check-in
+                                                   </button>
+                                                   <button
+                                                     className="flex-1 h-9 rounded-full bg-red-500 text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-red-600 transition-colors shadow-sm"
+                                                     onClick={(e) => { e.stopPropagation(); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
+                                                     data-testid={`btn-tooltip-week-cancel-${apt.id}`}
+                                                   >
+                                                     <X className="h-3.5 w-3.5" />
+                                                     Cancelar
+                                                   </button>
+                                                 </div>
+                                               )}
                                              </TooltipContent>
                                            </Tooltip>
                                          </TooltipProvider>
