@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
 import logoVissmed from "@/assets/vissmed-pocket-logo.png";
@@ -80,6 +80,11 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [adminProfileModalOpen, setAdminProfileModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -835,6 +840,62 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                     </Button>
                 )}
                 <img src={logoVissmed} alt="Vissmed Pocket" className="h-8 w-auto" />
+                {(() => {
+                  const hours = currentTime.getHours() % 12;
+                  const minutes = currentTime.getMinutes();
+                  const seconds = currentTime.getSeconds();
+                  const hourAngle = (hours + minutes / 60) * 30;
+                  const minuteAngle = (minutes + seconds / 60) * 6;
+                  const secondAngle = seconds * 6;
+                  const toRad = (deg: number) => (deg - 90) * (Math.PI / 180);
+                  return (
+                    <div className="flex items-center gap-2">
+                      <svg width="32" height="32" viewBox="0 0 100 100" data-testid="header-clock">
+                        <circle cx="50" cy="50" r="46" fill="none" stroke="white" strokeWidth="3" />
+                        {[...Array(12)].map((_, i) => {
+                          const angle = (i * 30) * (Math.PI / 180) - Math.PI / 2;
+                          const isMain = i % 3 === 0;
+                          const outerR = 42;
+                          const innerR = isMain ? 35 : 37;
+                          return (
+                            <line
+                              key={i}
+                              x1={50 + outerR * Math.cos(angle)}
+                              y1={50 + outerR * Math.sin(angle)}
+                              x2={50 + innerR * Math.cos(angle)}
+                              y2={50 + innerR * Math.sin(angle)}
+                              stroke="white"
+                              strokeWidth={isMain ? 3 : 1.5}
+                              strokeLinecap="round"
+                            />
+                          );
+                        })}
+                        <line
+                          x1="50" y1="50"
+                          x2={50 + 22 * Math.cos(toRad(hourAngle))}
+                          y2={50 + 22 * Math.sin(toRad(hourAngle))}
+                          stroke="white" strokeWidth="4" strokeLinecap="round"
+                        />
+                        <line
+                          x1="50" y1="50"
+                          x2={50 + 32 * Math.cos(toRad(minuteAngle))}
+                          y2={50 + 32 * Math.sin(toRad(minuteAngle))}
+                          stroke="white" strokeWidth="3" strokeLinecap="round"
+                        />
+                        <line
+                          x1="50" y1="50"
+                          x2={50 + 34 * Math.cos(toRad(secondAngle))}
+                          y2={50 + 34 * Math.sin(toRad(secondAngle))}
+                          stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round"
+                        />
+                        <circle cx="50" cy="50" r="3" fill="white" />
+                      </svg>
+                      <span className="text-white/90 text-sm font-medium hidden md:block">
+                        {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </div>
+                  );
+                })()}
             </div>
 
             {/* Right Actions */}
