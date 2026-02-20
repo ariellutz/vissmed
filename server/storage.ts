@@ -2232,7 +2232,8 @@ export class DatabaseStorage implements IStorage {
     // Confirmation channels stats
     const channelMap: Map<string, number> = new Map();
     for (const apt of monthAppointments) {
-      const channel = apt.confirmationChannel || 'nao_confirmado';
+      if (!apt.confirmationChannel) continue;
+      const channel = apt.confirmationChannel;
       const current = channelMap.get(channel) || 0;
       channelMap.set(channel, current + 1);
     }
@@ -2240,7 +2241,6 @@ export class DatabaseStorage implements IStorage {
       'whatsapp': 'WhatsApp',
       'presencial': 'Presencial',
       'ligacao': 'Ligação',
-      'nao_confirmado': 'Não Confirmado',
       'online': 'Online',
       'email': 'E-mail',
     };

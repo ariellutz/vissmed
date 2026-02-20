@@ -1301,8 +1301,7 @@ export default function DashboardPage() {
                   'ligacao': '#f59e0b',
                   'online': '#3b82f6',
                   'email': '#8b5cf6',
-                  'nao_confirmado': '#94a3b8',
-                };
+                        };
                 const color = channelColors[ch.channel] || '#94a3b8';
                 const channelIcons: Record<string, string> = {
                   'whatsapp': '💬',
@@ -1310,8 +1309,7 @@ export default function DashboardPage() {
                   'ligacao': '📞',
                   'online': '🌐',
                   'email': '📧',
-                  'nao_confirmado': '—',
-                };
+                        };
                 const icon = channelIcons[ch.channel] || '📋';
                 return (
                   <div key={ch.channel} className="flex items-center gap-3" data-testid={`channel-${ch.channel}`}>
