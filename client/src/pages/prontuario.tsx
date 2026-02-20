@@ -6985,6 +6985,343 @@ export default function ProntuarioPage() {
     return doc.output('datauristring').split(',')[1];
   };
 
+  const generateProntuarioPsicologicoPDF = (): string | null => {
+    if (!selectedAppointment || !selectedClient) return null;
+    
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 20;
+    let y = margin;
+    
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("PRONTUÁRIO PSICOLÓGICO", pageWidth / 2, y, { align: "center" });
+    y += 5;
+    
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "normal");
+    doc.text("Documento oficial conforme Resolução CFP nº 001/2009", pageWidth / 2, y, { align: "center" });
+    y += 8;
+    
+    doc.setDrawColor(0);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 6;
+    
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("IDENTIFICAÇÃO DO PACIENTE", margin, y);
+    y += 5;
+    
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Nome: ${selectedClient.fullName || '-'}`, margin, y);
+    y += 4;
+    doc.text(`Data de Nascimento: ${selectedClient.birthDate ? format(parseISO(selectedClient.birthDate), "dd/MM/yyyy", { locale: ptBR }) : '-'}`, margin, y);
+    doc.text(`CPF: ${selectedClient.cpf || '-'}`, pageWidth / 2, y);
+    y += 4;
+    doc.text(`Telefone: ${selectedClient.phone || '-'}`, margin, y);
+    doc.text(`RG: ${selectedClient.rg || '-'}`, pageWidth / 2, y);
+    y += 4;
+    doc.text(`Endereço: ${selectedClient.address || '-'}`, margin, y);
+    y += 4;
+    doc.text(`Cidade/UF: ${selectedClient.city || '-'}${selectedClient.state ? ` - ${selectedClient.state}` : ''}`, margin, y);
+    y += 6;
+    
+    doc.setDrawColor(200);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 6;
+    
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("DADOS DO ATENDIMENTO", margin, y);
+    y += 5;
+    
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Data: ${format(parseISO(selectedAppointment.date), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
+    doc.text(`Hora: ${selectedAppointment.time}`, pageWidth / 2, y);
+    y += 4;
+    doc.text(`Profissional: ${selectedAppointment.doctor}`, margin, y);
+    y += 4;
+    doc.text(`Especialidade: ${selectedAppointment.specialty || '-'}`, margin, y);
+    y += 6;
+    
+    if (attendanceFormData) {
+      if (attendanceFormData.sessionNumber || attendanceFormData.demandDescription) {
+        doc.setDrawColor(200);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("DADOS DA SESSÃO", margin, y);
+        y += 5;
+        
+        doc.setFontSize(9);
+        if (attendanceFormData.sessionNumber) {
+          doc.setFont("helvetica", "normal");
+          doc.text(`Número da Sessão: ${attendanceFormData.sessionNumber}`, margin, y);
+          y += 4;
+        }
+        
+        if (attendanceFormData.demandDescription) {
+          doc.setFont("helvetica", "bold");
+          doc.text("Descrição da Demanda:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const demandText = doc.splitTextToSize(attendanceFormData.demandDescription, pageWidth - margin * 2);
+          doc.text(demandText, margin, y);
+          y += demandText.length * 3 + 3;
+        }
+      }
+      
+      if (y > pageHeight - 60) {
+        doc.addPage();
+        y = margin;
+      }
+      
+      if (attendanceFormData.emotionalState || attendanceFormData.moodAppearance || attendanceFormData.cognitiveAssessment || attendanceFormData.behavioralObservations) {
+        doc.setDrawColor(200);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("AVALIAÇÃO PSICOLÓGICA", margin, y);
+        y += 5;
+        
+        doc.setFontSize(9);
+        if (attendanceFormData.emotionalState) {
+          doc.setFont("helvetica", "bold");
+          doc.text("Estado Emocional:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const emotionalText = doc.splitTextToSize(attendanceFormData.emotionalState, pageWidth - margin * 2);
+          doc.text(emotionalText, margin, y);
+          y += emotionalText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.moodAppearance) {
+          doc.setFont("helvetica", "bold");
+          doc.text("Humor e Aparência:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const moodText = doc.splitTextToSize(attendanceFormData.moodAppearance, pageWidth - margin * 2);
+          doc.text(moodText, margin, y);
+          y += moodText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.cognitiveAssessment) {
+          if (y > pageHeight - 60) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.setFont("helvetica", "bold");
+          doc.text("Avaliação Cognitiva:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const cognitiveText = doc.splitTextToSize(attendanceFormData.cognitiveAssessment, pageWidth - margin * 2);
+          doc.text(cognitiveText, margin, y);
+          y += cognitiveText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.behavioralObservations) {
+          if (y > pageHeight - 60) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.setFont("helvetica", "bold");
+          doc.text("Observações Comportamentais:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const behavioralText = doc.splitTextToSize(attendanceFormData.behavioralObservations, pageWidth - margin * 2);
+          doc.text(behavioralText, margin, y);
+          y += behavioralText.length * 3 + 3;
+        }
+      }
+      
+      if (y > pageHeight - 60) {
+        doc.addPage();
+        y = margin;
+      }
+      
+      if (attendanceFormData.familyDynamics || attendanceFormData.socialRelationships) {
+        doc.setDrawColor(200);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("CONTEXTO RELACIONAL", margin, y);
+        y += 5;
+        
+        doc.setFontSize(9);
+        if (attendanceFormData.familyDynamics) {
+          doc.setFont("helvetica", "bold");
+          doc.text("Dinâmica Familiar:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const familyText = doc.splitTextToSize(attendanceFormData.familyDynamics, pageWidth - margin * 2);
+          doc.text(familyText, margin, y);
+          y += familyText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.socialRelationships) {
+          if (y > pageHeight - 60) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.setFont("helvetica", "bold");
+          doc.text("Relações Sociais:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const socialText = doc.splitTextToSize(attendanceFormData.socialRelationships, pageWidth - margin * 2);
+          doc.text(socialText, margin, y);
+          y += socialText.length * 3 + 3;
+        }
+      }
+      
+      if (y > pageHeight - 60) {
+        doc.addPage();
+        y = margin;
+      }
+      
+      if (attendanceFormData.therapeuticTechniques || attendanceFormData.therapeuticObjectives) {
+        doc.setDrawColor(200);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("INTERVENÇÕES TERAPÊUTICAS", margin, y);
+        y += 5;
+        
+        doc.setFontSize(9);
+        if (attendanceFormData.therapeuticTechniques) {
+          doc.setFont("helvetica", "bold");
+          doc.text("Técnicas Utilizadas:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const techniquesText = doc.splitTextToSize(attendanceFormData.therapeuticTechniques, pageWidth - margin * 2);
+          doc.text(techniquesText, margin, y);
+          y += techniquesText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.therapeuticObjectives) {
+          if (y > pageHeight - 60) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.setFont("helvetica", "bold");
+          doc.text("Objetivos Terapêuticos:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const objectivesText = doc.splitTextToSize(attendanceFormData.therapeuticObjectives, pageWidth - margin * 2);
+          doc.text(objectivesText, margin, y);
+          y += objectivesText.length * 3 + 3;
+        }
+      }
+      
+      if (y > pageHeight - 60) {
+        doc.addPage();
+        y = margin;
+      }
+      
+      if (attendanceFormData.sessionEvolution || attendanceFormData.riskAssessment || attendanceFormData.homeworkAssignments) {
+        doc.setDrawColor(200);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("EVOLUÇÃO E PLANO", margin, y);
+        y += 5;
+        
+        doc.setFontSize(9);
+        if (attendanceFormData.sessionEvolution) {
+          doc.setFont("helvetica", "bold");
+          doc.text("Evolução da Sessão:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const evolutionText = doc.splitTextToSize(attendanceFormData.sessionEvolution, pageWidth - margin * 2);
+          doc.text(evolutionText, margin, y);
+          y += evolutionText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.riskAssessment) {
+          if (y > pageHeight - 60) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.setFont("helvetica", "bold");
+          doc.text("Avaliação de Risco:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const riskText = doc.splitTextToSize(attendanceFormData.riskAssessment, pageWidth - margin * 2);
+          doc.text(riskText, margin, y);
+          y += riskText.length * 3 + 3;
+        }
+        
+        if (attendanceFormData.homeworkAssignments) {
+          if (y > pageHeight - 60) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.setFont("helvetica", "bold");
+          doc.text("Tarefas para Casa:", margin, y);
+          y += 3;
+          doc.setFont("helvetica", "normal");
+          const homeworkText = doc.splitTextToSize(attendanceFormData.homeworkAssignments, pageWidth - margin * 2);
+          doc.text(homeworkText, margin, y);
+          y += homeworkText.length * 3 + 3;
+        }
+      }
+      
+      if (attendanceFormData.returnDate) {
+        if (y > pageHeight - 60) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.text(`Retorno: ${format(parseISO(attendanceFormData.returnDate), "dd/MM/yyyy", { locale: ptBR })}`, margin, y);
+        y += 4;
+      }
+      
+      if (attendanceFormData.observations) {
+        if (y > pageHeight - 60) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.setFont("helvetica", "bold");
+        doc.text("Observações:", margin, y);
+        y += 3;
+        doc.setFont("helvetica", "normal");
+        const obsText = doc.splitTextToSize(attendanceFormData.observations, pageWidth - margin * 2);
+        doc.text(obsText, margin, y);
+        y += obsText.length * 3 + 3;
+      }
+    }
+    
+    y = pageHeight - 40;
+    doc.setDrawColor(0);
+    doc.line(margin + 20, y, pageWidth - margin - 20, y);
+    y += 4;
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text("Assinatura e Carimbo do(a) Psicólogo(a)", pageWidth / 2, y, { align: "center" });
+    y += 4;
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text(`${selectedAppointment.doctor}`, pageWidth / 2, y, { align: "center" });
+    y += 6;
+    
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "italic");
+    doc.text(`Documento gerado em ${format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}`, pageWidth / 2, y, { align: "center" });
+    
+    return doc.output('datauristring').split(',')[1];
+  };
+
   const handleFinishAttendance = () => {
     if (!selectedAppointment) return;
     
@@ -6998,13 +7335,13 @@ export default function ProntuarioPage() {
     const onFinishSuccess = async () => {
       handleStatusChange('completed');
       
-      const pdfBase64 = generateProntuarioPDF();
+      const pdfBase64 = selectedDoctorRecordType === 'psicologia' ? generateProntuarioPsicologicoPDF() : generateProntuarioPDF();
       if (pdfBase64 && selectedClient) {
         try {
           const documentData = {
             clientId: selectedAppointment.clientId,
             appointmentId: selectedAppointment.id,
-            name: `Prontuário - ${format(new Date(), "dd/MM/yyyy")}`,
+            name: `${selectedDoctorRecordType === 'psicologia' ? 'Prontuário Psicológico' : 'Prontuário'} - ${format(new Date(), "dd/MM/yyyy")}`,
             type: "prontuario",
             description: `Prontuário do atendimento realizado em ${format(new Date(), "dd/MM/yyyy")}`,
             fileName: `prontuario_${selectedClient.fullName?.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`,
