@@ -36,6 +36,7 @@ import {
   Share2,
   CreditCard,
   User,
+  Bell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -74,20 +75,21 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { History, Globe } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
 
-type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
+type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'calling' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
 
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, bg: string, borderColor: string, icon: any }> = {
   'scheduled': { label: 'Agendado', color: 'text-blue-700', bg: 'bg-blue-100', borderColor: 'border-l-blue-600', icon: CalendarIcon },
   'confirmed': { label: 'Confirmado', color: 'text-purple-700', bg: 'bg-purple-100', borderColor: 'border-l-purple-600', icon: CheckCircle2 },
   'checkin': { label: 'Check-in', color: 'text-green-700', bg: 'bg-green-100', borderColor: 'border-l-green-600', icon: MapPin },
+  'calling': { label: 'Chamando', color: 'text-amber-700', bg: 'bg-amber-100', borderColor: 'border-l-amber-600', icon: Bell },
   'in-progress': { label: 'Em Atendimento', color: 'text-purple-700', bg: 'bg-purple-200', borderColor: 'border-l-purple-700', icon: Clock },
   'completed': { label: 'Atendimento Finalizado', color: 'text-slate-700', bg: 'bg-slate-200', borderColor: 'border-l-slate-500', icon: CheckCircle2 },
   'cancelled': { label: 'Cancelado', color: 'text-red-700', bg: 'bg-red-100', borderColor: 'border-l-red-600', icon: XCircle },
   'no-show': { label: 'Não Compareceu', color: 'text-orange-700', bg: 'bg-orange-100', borderColor: 'border-l-orange-600', icon: AlertCircle },
 };
 
-const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed', 'checkin', 'in-progress', 'completed'];
+const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed', 'checkin', 'calling', 'in-progress', 'completed'];
 
 function getStatusTransitions(currentStatus: AppointmentStatus): { forward: AppointmentStatus[], backward: AppointmentStatus[], special: AppointmentStatus[] } {
   const currentIndex = STATUS_ORDER.indexOf(currentStatus);
@@ -254,6 +256,7 @@ function AppointmentCard({
           appointment.status === 'scheduled' && "bg-blue-100",
           appointment.status === 'confirmed' && "bg-purple-100",
           appointment.status === 'checkin' && "bg-green-100",
+          appointment.status === 'calling' && "bg-amber-100 animate-pulse",
           appointment.status === 'in-progress' && "bg-purple-200 cosmic-glow-effect",
           appointment.status === 'completed' && "bg-slate-200",
           appointment.status === 'cancelled' && "bg-red-100",
@@ -4029,7 +4032,7 @@ _Clínica Vissmed_`;
   }, [todayAppointments, user?.role, loggedDoctorName]);
 
   const todayCount = filteredTodayAppointments.length;
-  const confirmedCount = filteredTodayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin').length;
+  const confirmedCount = filteredTodayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin' || a.status === 'calling').length;
   const completedCount = filteredTodayAppointments.filter(a => a.status === 'completed').length;
 
   return (
@@ -4191,6 +4194,7 @@ _Clínica Vissmed_`;
                           key === 'scheduled' && "bg-blue-500",
                           key === 'confirmed' && "bg-purple-500",
                           key === 'checkin' && "bg-green-500",
+                          key === 'calling' && "bg-amber-500",
                           key === 'in-progress' && "bg-purple-500",
                           key === 'completed' && "bg-slate-400",
                           key === 'cancelled' && "bg-red-500",
@@ -4704,6 +4708,7 @@ _Clínica Vissmed_`;
                                          apt.status === 'scheduled' && "border-l-blue-600",
                                          apt.status === 'confirmed' && "border-l-purple-600",
                                          apt.status === 'checkin' && "border-l-green-600",
+                                         apt.status === 'calling' && "border-l-amber-600",
                                          apt.status === 'in-progress' && "border-l-purple-700",
                                          apt.status === 'completed' && "border-l-slate-500",
                                          apt.status === 'cancelled' && "border-l-red-600",
@@ -4718,6 +4723,7 @@ _Clínica Vissmed_`;
                                          apt.status === 'scheduled' && "bg-blue-100",
                                          apt.status === 'confirmed' && "bg-purple-100",
                                          apt.status === 'checkin' && "bg-green-100",
+                                         apt.status === 'calling' && "bg-amber-100 animate-pulse",
                                          apt.status === 'in-progress' && "bg-purple-200 cosmic-glow-effect",
                                          apt.status === 'completed' && "bg-slate-200",
                                          apt.status === 'cancelled' && "bg-red-100",
@@ -4929,6 +4935,7 @@ _Clínica Vissmed_`;
                                                    apt.status === 'scheduled' && "border-l-blue-600",
                                                    apt.status === 'confirmed' && "border-l-purple-600",
                                                    apt.status === 'checkin' && "border-l-green-600",
+                                                   apt.status === 'calling' && "border-l-amber-600",
                                                    apt.status === 'in-progress' && "border-l-purple-700",
                                                    apt.status === 'completed' && "border-l-slate-500",
                                                    apt.status === 'cancelled' && "border-l-red-600",
@@ -4942,6 +4949,7 @@ _Clínica Vissmed_`;
                                                    apt.status === 'scheduled' && "bg-blue-100",
                                                    apt.status === 'confirmed' && "bg-purple-100",
                                                    apt.status === 'checkin' && "bg-green-100",
+                                                   apt.status === 'calling' && "bg-amber-100 animate-pulse",
                                                    apt.status === 'in-progress' && "bg-purple-200 cosmic-glow-effect",
                                                    apt.status === 'completed' && "bg-slate-200",
                                                    apt.status === 'cancelled' && "bg-red-100",

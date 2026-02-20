@@ -51,6 +51,7 @@ import {
   Video,
   MoreVertical,
   ChartColumn,
+  Bell,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -97,12 +98,13 @@ import { useClinicModules } from "@/hooks/use-clinic-modules";
 import { SignaturePadModal } from "@/components/signature-pad";
 import { PsychologyProgressModal } from "@/components/psychology-progress-modal";
 
-type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
+type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'calling' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, icon: any }> = {
   'scheduled': { label: 'Agendado', color: 'text-blue-600', icon: CalendarIcon },
   'confirmed': { label: 'Confirmado', color: 'text-purple-600', icon: CheckCircle2 },
   'checkin': { label: 'Check-in', color: 'text-green-600', icon: MapPin },
+  'calling': { label: 'Chamando', color: 'text-amber-600', icon: Bell },
   'in-progress': { label: 'Em Atendimento', color: 'text-purple-600', icon: Clock },
   'completed': { label: 'Atendimento Finalizado', color: 'text-slate-600', icon: CheckCircle2 },
   'cancelled': { label: 'Cancelado', color: 'text-red-500', icon: X },
@@ -4340,7 +4342,33 @@ function AttendanceTab({
               )}
             </>
           ) : (
-            <span className="text-sm font-medium text-slate-500">Aguardando</span>
+            <div className="flex items-center gap-3">
+              {appointment.status === 'calling' ? (
+                <span className="text-sm font-medium text-amber-600 flex items-center gap-2">
+                  <Bell className="h-4 w-4 animate-bounce" />
+                  Chamando Paciente
+                </span>
+              ) : (
+                <span className="text-sm font-medium text-slate-500">Aguardando</span>
+              )}
+              {(appointment.status === 'checkin' || appointment.status === 'calling') && (
+                <Button
+                  size="sm"
+                  onClick={() => onStatusChange('calling')}
+                  disabled={appointment.status === 'calling'}
+                  className={cn(
+                    "rounded-full text-xs h-7 px-3",
+                    appointment.status === 'calling'
+                      ? "bg-amber-100 text-amber-700 border border-amber-300 cursor-not-allowed"
+                      : "bg-amber-500 hover:bg-amber-600 text-white"
+                  )}
+                  data-testid="btn-call-patient"
+                >
+                  <Bell className="h-3 w-3 mr-1" />
+                  {appointment.status === 'calling' ? 'Chamando...' : 'Chamar'}
+                </Button>
+              )}
+            </div>
           )}
         </div>
 
@@ -7743,6 +7771,7 @@ export default function ProntuarioPage() {
   const groupedAppointments = useMemo(() => {
     const groups: Record<string, Appointment[]> = {
       'in-progress': [],
+      'calling': [],
       'checkin': [],
       'confirmed': [],
       'scheduled': [],
@@ -7766,17 +7795,18 @@ export default function ProntuarioPage() {
     return groups;
   }, [doctorAppointments]);
 
-  const totalActive = groupedAppointments['in-progress'].length + groupedAppointments['checkin'].length + groupedAppointments['confirmed'].length + groupedAppointments['scheduled'].length;
-  const avgWaitTime = groupedAppointments['checkin'].length > 0 ? Math.floor(15 + Math.random() * 10) : 0;
+  const totalActive = groupedAppointments['in-progress'].length + groupedAppointments['calling'].length + groupedAppointments['checkin'].length + groupedAppointments['confirmed'].length + groupedAppointments['scheduled'].length;
+  const avgWaitTime = (groupedAppointments['checkin'].length + groupedAppointments['calling'].length) > 0 ? Math.floor(15 + Math.random() * 10) : 0;
   
   const statusConfig: Record<string, { color: string; icon: React.ReactNode; label: string; priority: number }> = {
     'in-progress': { color: 'text-purple-600', icon: <Clock className="h-4 w-4" />, label: 'Em Atendimento', priority: 1 },
-    'checkin': { color: 'text-emerald-600', icon: <MapPin className="h-4 w-4" />, label: 'Aguardando', priority: 2 },
-    'confirmed': { color: 'text-violet-600', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Confirmado', priority: 3 },
-    'scheduled': { color: 'text-sky-600', icon: <CalendarIcon className="h-4 w-4" />, label: 'Agendado', priority: 4 },
-    'completed': { color: 'text-slate-500', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Finalizado', priority: 5 },
-    'no-show': { color: 'text-orange-600', icon: <UserX className="h-4 w-4" />, label: 'Não Compareceu', priority: 6 },
-    'cancelled': { color: 'text-red-500', icon: <XCircle className="h-4 w-4" />, label: 'Cancelado', priority: 7 },
+    'calling': { color: 'text-amber-600', icon: <Bell className="h-4 w-4" />, label: 'Chamando', priority: 2 },
+    'checkin': { color: 'text-emerald-600', icon: <MapPin className="h-4 w-4" />, label: 'Aguardando', priority: 3 },
+    'confirmed': { color: 'text-violet-600', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Confirmado', priority: 4 },
+    'scheduled': { color: 'text-sky-600', icon: <CalendarIcon className="h-4 w-4" />, label: 'Agendado', priority: 5 },
+    'completed': { color: 'text-slate-500', icon: <CheckCircle2 className="h-4 w-4" />, label: 'Finalizado', priority: 6 },
+    'no-show': { color: 'text-orange-600', icon: <UserX className="h-4 w-4" />, label: 'Não Compareceu', priority: 7 },
+    'cancelled': { color: 'text-red-500', icon: <XCircle className="h-4 w-4" />, label: 'Cancelado', priority: 8 },
   };
 
   const allAppointmentsSorted = [...doctorAppointments].sort((a, b) => {
@@ -8372,7 +8402,7 @@ export default function ProntuarioPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-slate-400" />
-              <span className="text-slate-600">{groupedAppointments['checkin'].length} aguardando</span>
+              <span className="text-slate-600">{groupedAppointments['checkin'].length + groupedAppointments['calling'].length} aguardando</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-slate-400" />
@@ -8436,7 +8466,7 @@ export default function ProntuarioPage() {
             {/* Cards prioritários (in-progress, checkin, confirmed) */}
             <AnimatePresence>
               {allAppointmentsSorted
-                .filter(apt => apt.status === 'in-progress' || apt.status === 'checkin' || apt.status === 'confirmed')
+                .filter(apt => apt.status === 'in-progress' || apt.status === 'calling' || apt.status === 'checkin' || apt.status === 'confirmed')
                 .map((apt, index) => {
                   const config = statusConfig[apt.status] || statusConfig['scheduled'];
                   const isActive = apt.status === 'in-progress';
@@ -9083,7 +9113,7 @@ export default function ProntuarioPage() {
 
             <div className="px-6 py-4 bg-white shrink-0 border-t border-slate-400">
               <div className="flex gap-3">
-                  {selectedAppointment?.status === 'checkin' && (
+                  {(selectedAppointment?.status === 'checkin' || selectedAppointment?.status === 'calling') && (
                     <Button
                       onClick={handleStartAttendance}
                       disabled={createRecordMutation.isPending}
@@ -9176,7 +9206,7 @@ export default function ProntuarioPage() {
                       </Button>
                     </>
                   )}
-                  {(!selectedAppointment || (selectedAppointment.status !== 'checkin' && selectedAppointment.status !== 'in-progress')) && (
+                  {(!selectedAppointment || (selectedAppointment.status !== 'checkin' && selectedAppointment.status !== 'calling' && selectedAppointment.status !== 'in-progress')) && (
                     <Button
                       onClick={() => setDialogOpen(false)}
                       className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
@@ -9287,7 +9317,7 @@ export default function ProntuarioPage() {
                 const paidAppointments = filteredAppointments.filter(apt => apt.paymentStatus === 'paid');
                 const allCompleted = filteredAppointments.filter(apt => apt.status === 'completed');
                 const allInProgress = filteredAppointments.filter(apt => apt.status === 'in-progress');
-                const allCheckin = filteredAppointments.filter(apt => apt.status === 'checkin');
+                const allCheckin = filteredAppointments.filter(apt => apt.status === 'checkin' || apt.status === 'calling');
                 
                 const getAppointmentValue = (apt: Appointment) => {
                   if (apt.paymentType === 'courtesy') return 0;

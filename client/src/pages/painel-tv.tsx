@@ -107,6 +107,15 @@ export default function PainelTvPage() {
           0%, 100% { box-shadow: 0 0 8px rgba(${primaryRgb}, 0.3); }
           50% { box-shadow: 0 0 24px rgba(${primaryRgb}, 0.7); }
         }
+        @keyframes callingPulse {
+          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+          50% { transform: scale(1.05); box-shadow: 0 0 20px 5px rgba(245, 158, 11, 0.4); }
+        }
+        @keyframes bellSwing {
+          0%, 100% { transform: rotate(0deg); }
+          25% { transform: rotate(15deg); }
+          75% { transform: rotate(-15deg); }
+        }
       `}</style>
 
       <header
@@ -211,6 +220,7 @@ export default function PainelTvPage() {
             <AnimatePresence mode="popLayout">
               {queue.map((item: QueueItem, index: number) => {
                 const isInProgress = item.status === "in-progress";
+                const isCalling = item.status === "calling";
                 return (
                   <motion.div
                     key={item.order}
@@ -225,20 +235,22 @@ export default function PainelTvPage() {
                       gap: "8px",
                       padding: "20px 24px",
                       fontSize: "1.3rem",
-                      fontWeight: isInProgress ? 700 : 400,
+                      fontWeight: (isInProgress || isCalling) ? 700 : 400,
                       borderRadius: "12px",
                       marginBottom: "6px",
-                      backgroundColor: isInProgress
+                      backgroundColor: isCalling
+                        ? "rgba(245, 158, 11, 0.2)"
+                        : isInProgress
                         ? `rgba(${primaryRgb}, 0.15)`
                         : index % 2 === 0
                         ? `rgba(255, 255, 255, 0.03)`
                         : `rgba(255, 255, 255, 0.07)`,
-                      border: isInProgress ? `2px solid ${config.primaryColor}88` : "2px solid transparent",
-                      animation: isInProgress ? "pulseGlow 2s ease-in-out infinite" : "none",
+                      border: isCalling ? "2px solid #f59e0b88" : isInProgress ? `2px solid ${config.primaryColor}88` : "2px solid transparent",
+                      animation: isCalling ? "callingPulse 1.5s ease-in-out infinite" : isInProgress ? "pulseGlow 2s ease-in-out infinite" : "none",
                       alignItems: "center",
                     }}
                   >
-                    <span style={{ fontWeight: 700, color: config.primaryColor, fontSize: "1.5rem" }}>
+                    <span style={{ fontWeight: 700, color: isCalling ? "#f59e0b" : config.primaryColor, fontSize: "1.5rem" }}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span data-testid={`painel-tv-patient-name-${item.order}`}>
@@ -260,7 +272,25 @@ export default function PainelTvPage() {
                       </span>
                     )}
                     <span data-testid={`painel-tv-status-${item.order}`}>
-                      {isInProgress ? (
+                      {isCalling ? (
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            background: "#f59e0b",
+                            color: "#fff",
+                            padding: "6px 16px",
+                            borderRadius: "20px",
+                            fontWeight: 700,
+                            fontSize: "1.1rem",
+                            animation: "callingPulse 1s ease-in-out infinite",
+                          }}
+                        >
+                          <span style={{ fontSize: "1.2rem", animation: "bellSwing 0.5s ease-in-out infinite", display: "inline-block" }}>🔔</span>
+                          CHAMANDO
+                        </span>
+                      ) : isInProgress ? (
                         <span
                           style={{
                             display: "inline-flex",

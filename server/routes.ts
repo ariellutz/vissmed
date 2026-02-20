@@ -4599,7 +4599,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         and(
           eq(appointments.clinicId, clinicId),
           eq(appointments.date, today),
-          inArray(appointments.status, ['checkin', 'in-progress'])
+          inArray(appointments.status, ['checkin', 'calling', 'in-progress'])
         )
       ).orderBy(appointments.time);
 

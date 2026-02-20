@@ -85,7 +85,7 @@ export const appointments = pgTable("appointments", {
   duration: integer("duration").notNull().default(30),
   type: text("type").notNull(), // consultation, exam, follow-up, emergency
   attendanceType: text("attendance_type").default('presencial'), // presencial or telemedicina
-  status: text("status").notNull().default('scheduled'), // scheduled, confirmed, checkin, in-progress, completed, cancelled, no-show
+  status: text("status").notNull().default('scheduled'), // scheduled, confirmed, checkin, calling, in-progress, completed, cancelled, no-show
   notes: text("notes"),
   doctor: text("doctor").notNull(),
   specialty: text("specialty"), // specialty of the doctor for this appointment
