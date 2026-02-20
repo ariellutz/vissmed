@@ -4060,7 +4060,7 @@ _Clínica Vissmed_`;
                     <XCircle className="h-4 w-4 text-red-500" />
                     Cancelados - {filteredTodayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length}
                  </h3>
-                 <div className="max-h-40 overflow-y-auto divide-y divide-slate-200">
+                 <div className="divide-y divide-slate-200">
                    {filteredTodayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
                      <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
                    ) : (
