@@ -2145,34 +2145,52 @@ export async function registerRoutes(
         date: r.createdAt,
       }));
 
-      const prompt = `Você é um psicólogo clínico especialista em análise de progresso terapêutico. Analise os dados das sessões de psicologia abaixo e forneça uma avaliação completa do progresso do paciente.
+      const prompt = `Você é um psicólogo clínico especialista em análise de progresso terapêutico. Analise os dados das sessões de psicologia abaixo e forneça uma avaliação clínica completa.
 
-${psychologyRecords.length === 1 ? 'ATENÇÃO: Há apenas 1 sessão registrada. Faça a análise com os dados disponíveis, mas note que os dados são limitados para avaliar evolução.' : ''}
+${psychologyRecords.length === 1 ? 'ATENÇÃO: Há apenas 1 sessão registrada. Faça a análise com os dados disponíveis, mas note que é uma avaliação inicial.' : ''}
 
 DADOS DAS SESSÕES:
 ${JSON.stringify(sessionsData, null, 2)}
 
 Analise TODOS os campos de cada sessão: sessionNumber, demandDescription, mainComplaint, emotionalState, moodAppearance, cognitiveAssessment, behavioralObservations, familyDynamics, socialRelationships, riskAssessment, therapeuticTechniques, therapeuticObjectives, diagnosis, treatmentPlan, sessionEvolution, homeworkAssignments, observations.
 
-Forneça scores de 0 a 10 para a evolução emocional em cada sessão e analise padrões de progresso.
+INSTRUÇÕES IMPORTANTES PARA OS SCORES:
+
+1. "overallProgress" (0-100): Representa o nível geral de bem-estar e funcionamento psicológico do paciente. NÃO é o quanto ele melhorou, mas sim ONDE ele está agora numa escala de saúde mental. Um paciente em início de tratamento com quadro moderado deve estar entre 30-50. Um paciente estável com bom funcionamento entre 60-80.
+
+2. "emotionalEvolution" (0-10 por sessão): Score do estado emocional observado EM CADA SESSÃO. Não comece em 0 — um paciente que chega ao consultório com ansiedade moderada mas funcional pode estar em 4-5. Analise a evolução real sessão a sessão.
+
+3. "areas" com "score" (0-100): Cada score representa o NÍVEL ATUAL DE FUNCIONAMENTO do paciente naquela área específica. NÃO é o quanto melhorou. Exemplos:
+   - Paciente com ansiedade moderada mas que consegue trabalhar: Regulação Emocional ~45-55%
+   - Paciente com relações familiares conflituosas mas presentes: Relações Familiares ~35-50%
+   - Paciente com boa adesão ao tratamento: Adesão Terapêutica ~70-85%
+   - Paciente com distorções cognitivas significativas mas com alguma consciência: Cognição ~30-45%
+   NUNCA use scores abaixo de 15% a menos que o paciente esteja em situação extrema/crise. A maioria dos scores deve estar entre 25-75%.
+
+4. "status" das áreas: Compare com sessões anteriores quando houver mais de uma:
+   - "melhorando": houve progresso visível entre sessões
+   - "estável": sem mudança significativa
+   - "piorando": houve regressão
+
+5. "therapeuticAdherence" (0-100): Baseado na presença nas sessões, cumprimento de tarefas, engajamento. Paciente que comparece regularmente já começa em pelo menos 50%.
 
 Retorne APENAS um objeto JSON válido com esta estrutura exata:
 {
-  "overallProgress": (número de 0 a 100 representando o progresso geral),
+  "overallProgress": (número de 0 a 100 — nível atual de funcionamento),
   "sessionCount": (número total de sessões),
-  "summary": "(resumo geral do progresso do paciente em português)",
-  "narration": "(texto completo para narração em áudio, avaliação técnica detalhada com 3 a 5 parágrafos em português, linguagem profissional)",
+  "summary": "(resumo geral do progresso do paciente em português, 2-3 frases)",
+  "narration": "(texto completo para narração em áudio, avaliação técnica detalhada com 3 a 5 parágrafos em português, linguagem profissional clínica, referenciando dados concretos das sessões)",
   "emotionalEvolution": [
-    { "session": 1, "score": (0-10), "label": "Sessão 1" }
+    { "session": 1, "score": (0-10, NÃO comece em 0), "label": "Sessão 1" }
   ],
   "areas": [
-    { "name": "(nome da área avaliada)", "score": (0-100), "status": "melhorando|estável|piorando" }
+    { "name": "(nome da área)", "score": (0-100, maioria entre 25-75), "status": "melhorando|estável|piorando" }
   ],
-  "strengths": ["(pontos fortes do paciente)"],
-  "improvements": ["(pontos que precisam melhorar)"],
+  "strengths": ["(pontos fortes observados no paciente)"],
+  "improvements": ["(áreas que necessitam maior atenção terapêutica)"],
   "riskLevel": "baixo|moderado|alto",
-  "therapeuticAdherence": (número de 0 a 100),
-  "recommendations": ["(recomendações do profissional)"]
+  "therapeuticAdherence": (número de 0 a 100, mínimo 50 se comparece),
+  "recommendations": ["(recomendações terapêuticas específicas)"]
 }
 
 Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
