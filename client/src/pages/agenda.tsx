@@ -287,7 +287,7 @@ function AppointmentCard({
                 <Video className="h-3.5 w-3.5 text-[#4a9f91]" />
               </button>
             ) : (
-              <Video className="h-3.5 w-3.5 text-[#4a9f91]" title="Telemedicina" />
+              <Video className="h-3.5 w-3.5 text-[#4a9f91]" />
             )
           )}
         </div>
@@ -4828,7 +4828,7 @@ _Clínica Vissmed_`;
                                              <TooltipTrigger asChild>
                                                <div
                                                  className={cn(
-                                                   "absolute rounded-sm border-l-2 px-1 py-0.5 overflow-hidden pointer-events-auto cursor-pointer hover:shadow-md transition-shadow text-[10px]",
+                                                   "absolute rounded-sm border-l-2 px-1 py-0.5 overflow-hidden pointer-events-auto cursor-pointer hover:shadow-md transition-shadow text-[10px] group/wcard",
                                                    apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
                                                    apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
                                                    apt.status === 'checkin' && "bg-green-100 border-l-green-600",
@@ -4847,6 +4847,37 @@ _Clínica Vissmed_`;
                                                  {height >= 40 && (
                                                    <div className="text-slate-500 truncate mt-0.5">
                                                      {apt.time} · {apt.doctor}
+                                                   </div>
+                                                 )}
+                                                 {height >= 30 && (
+                                                   <div className="absolute top-0.5 right-0.5 flex gap-0.5 opacity-0 group-hover/wcard:opacity-100 transition-opacity" style={{ zIndex: 20 }}>
+                                                     {(apt.status === 'scheduled') && (
+                                                       <button
+                                                         className="w-4 h-4 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 shadow-sm"
+                                                         onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'confirmed' }); }}
+                                                         data-testid={`btn-week-confirm-${apt.id}`}
+                                                       >
+                                                         <Check className="h-2.5 w-2.5" />
+                                                       </button>
+                                                     )}
+                                                     {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                                       <button
+                                                         className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 shadow-sm"
+                                                         onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'checkin' }); }}
+                                                         data-testid={`btn-week-checkin-${apt.id}`}
+                                                       >
+                                                         <UserCheck className="h-2.5 w-2.5" />
+                                                       </button>
+                                                     )}
+                                                     {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                                       <button
+                                                         className="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-sm"
+                                                         onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'cancelled' }); }}
+                                                         data-testid={`btn-week-cancel-${apt.id}`}
+                                                       >
+                                                         <X className="h-2.5 w-2.5" />
+                                                       </button>
+                                                     )}
                                                    </div>
                                                  )}
                                                </div>

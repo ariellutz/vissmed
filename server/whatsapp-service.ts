@@ -343,15 +343,9 @@ export async function sendConfirmationNotification(
       if (!hasBody) {
         templateComponents.unshift({ type: "BODY", parameters: bodyParameters });
       }
-      const hasButtons = templateComponents.some((c: any) => c.type === "BUTTON");
-      if (!hasButtons) {
-        templateComponents.push(buttonComponent(0), buttonComponent(1));
-      }
     } else {
       templateComponents = [
         { type: "BODY", parameters: bodyParameters },
-        buttonComponent(0),
-        buttonComponent(1),
       ];
     }
 
