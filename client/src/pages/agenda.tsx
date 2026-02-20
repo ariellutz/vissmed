@@ -5979,15 +5979,15 @@ _Clínica Vissmed_`;
                                 })()}
                               </span>
                             </div>
-                            <label className="flex items-start gap-3 cursor-pointer bg-purple-50 border border-purple-200 rounded-xl p-3 mt-1">
+                            <label className="flex items-start gap-3 cursor-pointer rounded-xl p-3 mt-1">
                               <input
                                 type="checkbox"
                                 checked={convenioVerified}
                                 onChange={(e) => setConvenioVerified(e.target.checked)}
-                                className="mt-0.5 h-4 w-4 rounded border-purple-300 text-purple-600 accent-purple-600"
+                                className="mt-0.5 h-4 w-4 rounded accent-[#4a9f91]"
                                 data-testid="checkbox-convenio-verified"
                               />
-                              <span className="text-sm text-purple-700 leading-snug">
+                              <span className="text-sm text-slate-600 leading-snug">
                                 Confirmo que verifiquei a carteirinha do conveniado
                               </span>
                             </label>
