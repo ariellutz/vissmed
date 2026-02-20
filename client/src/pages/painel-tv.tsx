@@ -12,6 +12,7 @@ interface QueueItem {
   specialty: string;
   time: string;
   status: string;
+  callingRoom?: string | null;
 }
 
 interface PanelConfig {
@@ -288,7 +289,7 @@ export default function PainelTvPage() {
                           }}
                         >
                           <span style={{ fontSize: "1.2rem", animation: "bellSwing 0.5s ease-in-out infinite", display: "inline-block" }}>🔔</span>
-                          CHAMANDO
+                          {item.callingRoom ? `SALA ${item.callingRoom}` : "CHAMANDO"}
                         </span>
                       ) : isInProgress ? (
                         <span

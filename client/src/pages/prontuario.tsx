@@ -1911,7 +1911,7 @@ function AttendanceTab({
 }: {
   appointment: Appointment;
   client: Client | null;
-  onStatusChange: (status: AppointmentStatus) => void;
+  onStatusChange: (status: AppointmentStatus, extraData?: Record<string, any>) => void;
   onFormDataChange: (data: AttendanceFormData) => void;
   formData: AttendanceFormData;
   onAttendanceIdChange: (id: string | null) => void;
@@ -1942,6 +1942,8 @@ function AttendanceTab({
     },
   });
   
+  const [showRoomInput, setShowRoomInput] = useState(false);
+  const [callingRoom, setCallingRoom] = useState('');
   const [cleanModalOpen, setCleanModalOpen] = useState(false);
   const [cleanFieldSelection, setCleanFieldSelection] = useState<Record<string, boolean>>({});
   const [attendanceTimer, setAttendanceTimer] = useState(0);
@@ -4347,25 +4349,81 @@ function AttendanceTab({
                 <span className="text-sm font-medium text-amber-600 flex items-center gap-2">
                   <Bell className="h-4 w-4 animate-bounce" />
                   Chamando Paciente
+                  {appointment.callingRoom && (
+                    <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-xs font-bold border border-amber-300">
+                      Sala {appointment.callingRoom}
+                    </span>
+                  )}
                 </span>
               ) : (
                 <span className="text-sm font-medium text-slate-500">Aguardando</span>
               )}
-              {(appointment.status === 'checkin' || appointment.status === 'calling') && (
+              {appointment.status === 'checkin' && !showRoomInput && (
                 <Button
                   size="sm"
-                  onClick={() => onStatusChange('calling')}
-                  disabled={appointment.status === 'calling'}
-                  className={cn(
-                    "rounded-full text-xs h-7 px-3",
-                    appointment.status === 'calling'
-                      ? "bg-amber-100 text-amber-700 border border-amber-300 cursor-not-allowed"
-                      : "bg-amber-500 hover:bg-amber-600 text-white"
-                  )}
+                  onClick={() => setShowRoomInput(true)}
+                  className="rounded-full text-xs h-7 px-3 bg-amber-500 hover:bg-amber-600 text-white"
                   data-testid="btn-call-patient"
                 >
                   <Bell className="h-3 w-3 mr-1" />
-                  {appointment.status === 'calling' ? 'Chamando...' : 'Chamar'}
+                  Chamar
+                </Button>
+              )}
+              {appointment.status === 'checkin' && showRoomInput && (
+                <div className="flex items-center gap-2">
+                  <Input
+                    placeholder="Nº da sala"
+                    value={callingRoom}
+                    onChange={(e) => setCallingRoom(e.target.value)}
+                    className="h-7 w-24 rounded-full text-xs"
+                    autoFocus
+                    data-testid="input-calling-room"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && callingRoom.trim()) {
+                        onStatusChange('calling', { callingRoom: callingRoom.trim() });
+                        setShowRoomInput(false);
+                      }
+                      if (e.key === 'Escape') {
+                        setShowRoomInput(false);
+                        setCallingRoom('');
+                      }
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      if (callingRoom.trim()) {
+                        onStatusChange('calling', { callingRoom: callingRoom.trim() });
+                        setShowRoomInput(false);
+                      }
+                    }}
+                    disabled={!callingRoom.trim()}
+                    className="rounded-full text-xs h-7 px-3 bg-amber-500 hover:bg-amber-600 text-white"
+                    data-testid="btn-confirm-call"
+                  >
+                    <Bell className="h-3 w-3 mr-1" />
+                    Chamar
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => { setShowRoomInput(false); setCallingRoom(''); }}
+                    className="rounded-full text-xs h-7 px-2 text-slate-400 hover:text-slate-600"
+                    data-testid="btn-cancel-call"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+              )}
+              {appointment.status === 'calling' && (
+                <Button
+                  size="sm"
+                  disabled
+                  className="rounded-full text-xs h-7 px-3 bg-amber-100 text-amber-700 border border-amber-300 cursor-not-allowed"
+                  data-testid="btn-calling-disabled"
+                >
+                  <Bell className="h-3 w-3 mr-1" />
+                  Chamando...
                 </Button>
               )}
             </div>
@@ -7087,13 +7145,13 @@ export default function ProntuarioPage() {
     setDialogOpen(true);
   };
 
-  const handleStatusChange = (status: AppointmentStatus) => {
+  const handleStatusChange = (status: AppointmentStatus, extraData?: Record<string, any>) => {
     if (!selectedAppointment) return;
     updateAppointmentMutation.mutate({
       id: selectedAppointment.id,
-      data: { status },
+      data: { status, ...extraData },
     });
-    setSelectedAppointment({ ...selectedAppointment, status });
+    setSelectedAppointment({ ...selectedAppointment, status, ...extraData });
   };
 
   const getRecordData = () => ({

@@ -4595,6 +4595,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         specialty: appointments.specialty,
         time: appointments.time,
         status: appointments.status,
+        callingRoom: appointments.callingRoom,
       }).from(appointments).where(
         and(
           eq(appointments.clinicId, clinicId),
@@ -4619,6 +4620,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
           specialty: apt.specialty,
           time: apt.time,
           status: apt.status,
+          callingRoom: apt.callingRoom,
         })),
       });
     } catch (error) {
