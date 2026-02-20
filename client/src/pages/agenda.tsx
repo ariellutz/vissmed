@@ -4737,7 +4737,7 @@ _Clínica Vissmed_`;
                                          </div>
                                        </div>
                                        {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
-                                         <div className="flex flex-col gap-1.5 p-2 border-l border-slate-100 items-center justify-center">
+                                         <div className="flex flex-col gap-1.5 p-2 border-l border-slate-300 items-center justify-center">
                                            {apt.status === 'scheduled' && (
                                              <button
                                                className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
@@ -4922,7 +4922,7 @@ _Clínica Vissmed_`;
                                                    </div>
                                                  </div>
                                                  {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
-                                                   <div className="flex flex-col gap-1.5 p-2 border-l border-slate-100 items-center justify-center">
+                                                   <div className="flex flex-col gap-1.5 p-2 border-l border-slate-300 items-center justify-center">
                                                      {apt.status === 'scheduled' && (
                                                        <button
                                                          className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 shadow-md"
