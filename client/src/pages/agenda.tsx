@@ -5956,7 +5956,7 @@ _Clínica Vissmed_`;
             </DialogHeader>
             <div className="p-6 space-y-4">
               {cancelModalAppointment && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3">
+                <div className="rounded-xl p-3">
                   <p className="font-medium text-slate-800">{cancelModalAppointment.patientName}</p>
                   <p className="text-sm text-slate-600">{cancelModalAppointment.date.split('-').reverse().join('/')} às {cancelModalAppointment.time}</p>
                   <p className="text-sm text-slate-500">{cancelModalAppointment.doctor}</p>
