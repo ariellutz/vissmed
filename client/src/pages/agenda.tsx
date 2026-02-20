@@ -4801,7 +4801,7 @@ _Clínica Vissmed_`;
                      <div className="overflow-x-auto flex-1 flex flex-col">
                        <div className="min-w-[800px] flex flex-col h-full">
                          <div ref={weekViewRef} className="overflow-y-auto flex-1">
-                           <div className="grid grid-cols-8 border-b border-slate-300 bg-slate-50 z-10 sticky top-0">
+                           <div className="grid grid-cols-8 border-b border-slate-300 bg-slate-50 z-20 sticky top-0">
                              <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 bg-slate-50">
                                <span>Hora</span>
                                <Clock className="h-3.5 w-3.5" />
