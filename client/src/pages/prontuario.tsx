@@ -2616,11 +2616,21 @@ function AttendanceTab({
   
   const doctor = teamMembers.find(m => m.name === appointment.doctor);
   
+  let returnDuration = 30;
+  if (doctor?.specialtyDurations) {
+    try {
+      const durations = JSON.parse(doctor.specialtyDurations);
+      if (appointment.specialty && durations[appointment.specialty]) {
+        returnDuration = durations[appointment.specialty];
+      }
+    } catch {}
+  }
+  
   const { data: availability = [], isLoading: loadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
-    queryKey: ['availability', doctor?.id, returnDate, 30],
+    queryKey: ['availability', doctor?.id, returnDate, returnDuration],
     queryFn: async () => {
       if (!doctor) return [];
-      const response = await fetch(`/api/availability?doctorId=${doctor.id}&date=${returnDate}&duration=30`);
+      const response = await fetch(`/api/availability?doctorId=${doctor.id}&date=${returnDate}&duration=${returnDuration}`);
       if (!response.ok) return [];
       return response.json();
     },
@@ -2654,7 +2664,7 @@ function AttendanceTab({
       clientId: appointment.clientId,
       date: returnDate,
       time: returnTime,
-      duration: 30,
+      duration: returnDuration,
       type: 'follow-up',
       status: 'scheduled',
       notes: `Retorno${returnPaymentType === 'exempt' ? ' (Isento)' : ''} - consulta anterior em ${format(parseISO(appointment.date), "dd/MM/yyyy")}`,

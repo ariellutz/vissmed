@@ -887,22 +887,37 @@ export class DatabaseStorage implements IStorage {
     const doctor = await this.getTeamMember(doctorId);
     if (!doctor) return [];
 
+    const dayOfWeek = new Date(date).getDay();
+    const dayMapEn = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const dayMapPt = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+
+    if (doctor.workDays && doctor.workDays.length > 0) {
+      const dayEn = dayMapEn[dayOfWeek];
+      const dayPt = dayMapPt[dayOfWeek];
+      const worksOnDay = doctor.workDays.some(d => 
+        d.toLowerCase() === dayEn || d.toLowerCase() === dayPt
+      );
+      if (!worksOnDay) return [];
+    }
+
     const startHour = doctor.workHoursStart || '08:00';
     const endHour = doctor.workHoursEnd || '18:00';
     
     const startMinutes = parseInt(startHour.split(':')[0]) * 60 + parseInt(startHour.split(':')[1]);
     const endMinutes = parseInt(endHour.split(':')[0]) * 60 + parseInt(endHour.split(':')[1]);
     
+    const conditions = [
+      eq(appointments.doctor, doctor.name),
+      eq(appointments.date, date),
+      ne(appointments.status, 'cancelled')
+    ];
+    if (doctor.clinicId) {
+      conditions.push(eq(appointments.clinicId, doctor.clinicId));
+    }
     const dayAppointments = await db
       .select()
       .from(appointments)
-      .where(
-        and(
-          eq(appointments.doctor, doctor.name),
-          eq(appointments.date, date),
-          ne(appointments.status, 'cancelled')
-        )
-      );
+      .where(and(...conditions));
     
     // Build a map of booked time ranges (start time -> end time in minutes)
     const bookedRanges: { start: number; end: number }[] = dayAppointments.map(apt => {
