@@ -35,6 +35,7 @@ import {
   Copy,
   Share2,
   CreditCard,
+  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -5957,12 +5958,12 @@ _Clínica Vissmed_`;
             <div className="p-6 space-y-4">
               {cancelModalAppointment && (
                 <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-800 text-base">{cancelModalAppointment.patientName}</p>
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <p className="font-semibold text-slate-800 text-base flex items-center gap-2"><User className="h-4 w-4 text-slate-400" />{cancelModalAppointment.patientName}</p>
                     {cancelModalAppointment.specialty && (
-                      <p className="text-sm text-[#4a9f91] font-medium mt-0.5">{cancelModalAppointment.specialty}</p>
+                      <p className="text-sm text-[#4a9f91] font-medium flex items-center gap-2"><Stethoscope className="h-3.5 w-3.5" />{cancelModalAppointment.specialty}</p>
                     )}
-                    <p className="text-sm text-slate-500 mt-0.5">{cancelModalAppointment.doctor}</p>
+                    <p className="text-sm text-slate-500 flex items-center gap-2"><UserCheck className="h-3.5 w-3.5 text-slate-400" />{cancelModalAppointment.doctor}</p>
                   </div>
                   <div className="shrink-0 w-20 rounded-xl overflow-hidden shadow-sm border border-slate-200">
                     <div className="bg-red-500 text-white text-[10px] font-bold text-center py-1 uppercase tracking-wider">
