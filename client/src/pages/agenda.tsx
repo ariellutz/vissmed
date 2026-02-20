@@ -5956,10 +5956,26 @@ _Clínica Vissmed_`;
             </DialogHeader>
             <div className="p-6 space-y-4">
               {cancelModalAppointment && (
-                <div className="rounded-xl p-3">
-                  <p className="font-medium text-slate-800">{cancelModalAppointment.patientName}</p>
-                  <p className="text-sm text-slate-600">{cancelModalAppointment.date.split('-').reverse().join('/')} às {cancelModalAppointment.time}</p>
-                  <p className="text-sm text-slate-500">{cancelModalAppointment.doctor}</p>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-800 text-base">{cancelModalAppointment.patientName}</p>
+                    {cancelModalAppointment.specialty && (
+                      <p className="text-sm text-[#4a9f91] font-medium mt-0.5">{cancelModalAppointment.specialty}</p>
+                    )}
+                    <p className="text-sm text-slate-500 mt-0.5">{cancelModalAppointment.doctor}</p>
+                  </div>
+                  <div className="shrink-0 w-20 rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                    <div className="bg-red-500 text-white text-[10px] font-bold text-center py-1 uppercase tracking-wider">
+                      {(() => {
+                        const [y, m, d] = cancelModalAppointment.date.split('-');
+                        const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+                        return format(dateObj, "dd MMM", { locale: ptBR });
+                      })()}
+                    </div>
+                    <div className="bg-white flex flex-col items-center justify-center py-2">
+                      <span className="text-xl font-bold text-slate-800">{cancelModalAppointment.time}</span>
+                    </div>
+                  </div>
                 </div>
               )}
               <div className="space-y-2">
