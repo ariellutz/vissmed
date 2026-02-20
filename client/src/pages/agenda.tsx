@@ -4689,19 +4689,29 @@ _Clínica Vissmed_`;
                                    <TooltipTrigger asChild>
                                      <div
                                        className={cn(
-                                         "absolute rounded-md border-l-3 px-2 py-1 overflow-hidden pointer-events-auto cursor-pointer hover:shadow-lg transition-shadow group/card",
-                                         apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
-                                         apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
-                                         apt.status === 'checkin' && "bg-green-100 border-l-green-600",
-                                         apt.status === 'in-progress' && "bg-purple-200 border-l-purple-700",
-                                         apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
-                                         apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
-                                         apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
+                                         "absolute rounded-md border-l-3 overflow-hidden pointer-events-auto cursor-pointer group/card",
+                                         apt.status === 'scheduled' && "border-l-blue-600",
+                                         apt.status === 'confirmed' && "border-l-purple-600",
+                                         apt.status === 'checkin' && "border-l-green-600",
+                                         apt.status === 'in-progress' && "border-l-purple-700",
+                                         apt.status === 'completed' && "border-l-slate-500",
+                                         apt.status === 'cancelled' && "border-l-red-600",
+                                         apt.status === 'no-show' && "border-l-orange-600"
                                        )}
                                        style={{ top, height, left, width, position: 'absolute' }}
                                        onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
                                        data-testid={`timeline-card-${apt.id}`}
                                      >
+                                       <div className={cn(
+                                         "px-2 py-1 rounded-r-md hover:shadow-lg transition-shadow",
+                                         apt.status === 'scheduled' && "bg-blue-100",
+                                         apt.status === 'confirmed' && "bg-purple-100",
+                                         apt.status === 'checkin' && "bg-green-100",
+                                         apt.status === 'in-progress' && "bg-purple-200",
+                                         apt.status === 'completed' && "bg-slate-200",
+                                         apt.status === 'cancelled' && "bg-red-100",
+                                         apt.status === 'no-show' && "bg-orange-100"
+                                       )}>
                                        <div className="flex items-center gap-1 text-[11px]">
                                          <span className="font-bold text-slate-700">{apt.time}</span>
                                          <span className="font-semibold text-slate-800 truncate flex-1">{apt.patientName}</span>
@@ -4719,6 +4729,7 @@ _Clínica Vissmed_`;
                                            <span className={cn("text-[9px] font-medium", status.color)}>{status.label}</span>
                                          </div>
                                        )}
+                                       </div>
                                        
                                      </div>
                                    </TooltipTrigger>
@@ -4886,18 +4897,28 @@ _Clínica Vissmed_`;
                                              <TooltipTrigger asChild>
                                                <div
                                                  className={cn(
-                                                   "absolute rounded-sm border-l-2 px-1 py-0.5 overflow-hidden pointer-events-auto cursor-pointer hover:shadow-md transition-shadow text-[10px] group/wcard",
-                                                   apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
-                                                   apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
-                                                   apt.status === 'checkin' && "bg-green-100 border-l-green-600",
-                                                   apt.status === 'in-progress' && "bg-purple-200 border-l-purple-700",
-                                                   apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
-                                                   apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
-                                                   apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
+                                                   "absolute rounded-sm border-l-2 overflow-hidden pointer-events-auto cursor-pointer text-[10px] group/wcard",
+                                                   apt.status === 'scheduled' && "border-l-blue-600",
+                                                   apt.status === 'confirmed' && "border-l-purple-600",
+                                                   apt.status === 'checkin' && "border-l-green-600",
+                                                   apt.status === 'in-progress' && "border-l-purple-700",
+                                                   apt.status === 'completed' && "border-l-slate-500",
+                                                   apt.status === 'cancelled' && "border-l-red-600",
+                                                   apt.status === 'no-show' && "border-l-orange-600"
                                                  )}
                                                  style={{ top, height, left, width, position: 'absolute' }}
                                                  onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
                                                >
+                                                 <div className={cn(
+                                                   "px-1 py-0.5 rounded-r-sm hover:shadow-md transition-shadow",
+                                                   apt.status === 'scheduled' && "bg-blue-100",
+                                                   apt.status === 'confirmed' && "bg-purple-100",
+                                                   apt.status === 'checkin' && "bg-green-100",
+                                                   apt.status === 'in-progress' && "bg-purple-200",
+                                                   apt.status === 'completed' && "bg-slate-200",
+                                                   apt.status === 'cancelled' && "bg-red-100",
+                                                   apt.status === 'no-show' && "bg-orange-100"
+                                                 )}>
                                                  <div className="flex items-center gap-0.5">
                                                    <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
                                                    <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
@@ -4907,6 +4928,7 @@ _Clínica Vissmed_`;
                                                      {apt.time} · {apt.doctor}
                                                    </div>
                                                  )}
+                                                 </div>
                                                </div>
                                              </TooltipTrigger>
                                              <TooltipContent side="right" className="max-w-xs p-0 bg-white border border-slate-200 shadow-lg">
