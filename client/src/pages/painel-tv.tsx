@@ -174,9 +174,41 @@ export default function PainelTvPage() {
         </div>
         <div
           data-testid="painel-tv-clock"
-          style={{ textAlign: "right", fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", opacity: 0.95 }}
+          style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "flex-end", fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", opacity: 0.95 }}
         >
-          {capitalizedDate} • {formattedTime}
+          <span>{capitalizedDate}</span>
+          <svg width="48" height="48" viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3" opacity="0.3" />
+            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.15" />
+            {[...Array(12)].map((_, i) => {
+              const angle = (i * 30 - 90) * (Math.PI / 180);
+              const x1 = 50 + 36 * Math.cos(angle);
+              const y1 = 50 + 36 * Math.sin(angle);
+              const x2 = 50 + 42 * Math.cos(angle);
+              const y2 = 50 + 42 * Math.sin(angle);
+              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={i % 3 === 0 ? "3" : "1.5"} strokeLinecap="round" opacity={i % 3 === 0 ? "0.8" : "0.4"} />;
+            })}
+            <line
+              x1="50" y1="50"
+              x2={50 + 24 * Math.cos(((currentTime.getHours() % 12 + currentTime.getMinutes() / 60) * 30 - 90) * (Math.PI / 180))}
+              y2={50 + 24 * Math.sin(((currentTime.getHours() % 12 + currentTime.getMinutes() / 60) * 30 - 90) * (Math.PI / 180))}
+              stroke="currentColor" strokeWidth="4" strokeLinecap="round"
+            />
+            <line
+              x1="50" y1="50"
+              x2={50 + 32 * Math.cos((currentTime.getMinutes() * 6 - 90) * (Math.PI / 180))}
+              y2={50 + 32 * Math.sin((currentTime.getMinutes() * 6 - 90) * (Math.PI / 180))}
+              stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+            />
+            <line
+              x1="50" y1="50"
+              x2={50 + 36 * Math.cos((currentTime.getSeconds() * 6 - 90) * (Math.PI / 180))}
+              y2={50 + 36 * Math.sin((currentTime.getSeconds() * 6 - 90) * (Math.PI / 180))}
+              stroke={config.primaryColor} strokeWidth="1.5" strokeLinecap="round"
+            />
+            <circle cx="50" cy="50" r="3" fill="currentColor" />
+          </svg>
+          <span>{formattedTime}</span>
         </div>
       </header>
 
