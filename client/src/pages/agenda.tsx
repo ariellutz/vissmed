@@ -4832,14 +4832,22 @@ _Clínica Vissmed_`;
                            <div className="grid grid-cols-8 relative" style={{ height: TIMELINE_HEIGHT }}>
                              <div className="relative border-r border-slate-300">
                                {TIMELINE_HOURS_RANGE.map(hour => (
-                                 <div
-                                   key={hour}
-                                   className="absolute left-0 right-0 text-right pr-2"
-                                   style={{ top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE }}
-                                   data-testid={`week-timeslot-${hour.toString().padStart(2,'0')}:00`}
-                                 >
-                                   <span className="text-xs font-medium text-slate-400">{hour.toString().padStart(2, '0')}:00</span>
-                                 </div>
+                                 <React.Fragment key={hour}>
+                                   {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(min => (
+                                     <div
+                                       key={`${hour}-${min}`}
+                                       className="absolute left-0 right-0 text-right pr-2"
+                                       style={{ top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE }}
+                                       {...(min === 0 ? { 'data-testid': `week-timeslot-${hour.toString().padStart(2,'0')}:00` } : {})}
+                                     >
+                                       <span className={cn(
+                                         min === 0 ? "text-[11px] font-medium text-slate-500" : "text-[9px] text-slate-300"
+                                       )}>
+                                         {hour.toString().padStart(2, '0')}:{min.toString().padStart(2, '0')}
+                                       </span>
+                                     </div>
+                                   ))}
+                                 </React.Fragment>
                                ))}
                              </div>
                              {weekDays.map((day) => {
