@@ -849,8 +849,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                   const secondAngle = seconds * 6;
                   const toRad = (deg: number) => (deg - 90) * (Math.PI / 180);
                   return (
-                    <div className="flex items-center gap-2">
-                      <svg width="32" height="32" viewBox="0 0 100 100" data-testid="header-clock">
+                    <div className="flex items-center gap-2.5">
+                      <svg width="44" height="44" viewBox="0 0 100 100" data-testid="header-clock">
                         <circle cx="50" cy="50" r="46" fill="none" stroke="white" strokeWidth="3" />
                         {[...Array(12)].map((_, i) => {
                           const angle = (i * 30) * (Math.PI / 180) - Math.PI / 2;
@@ -890,7 +890,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         />
                         <circle cx="50" cy="50" r="3" fill="white" />
                       </svg>
-                      <span className="text-white/90 text-sm font-medium hidden md:block">
+                      <span className="text-white text-base font-semibold hidden md:block">
                         {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>
