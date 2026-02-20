@@ -445,66 +445,89 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
           )}
         </div>
 
-        <div className="px-6 py-4 border-t shrink-0 bg-white">
-          <div className="flex items-center gap-3">
-            {data && (
-              <div className="flex-1 flex items-center gap-2">
-                {!isPlaying && !audioLoading ? (
-                  <Button
-                    onClick={startNarration}
-                    className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2"
-                    data-testid="btn-play-narration"
-                  >
-                    <Play className="h-4 w-4" />
-                    Ouvir Avaliação
-                  </Button>
-                ) : audioLoading ? (
-                  <Button
-                    disabled
-                    className="rounded-full bg-[#4a9f91] text-white gap-2"
-                  >
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Gerando áudio...
-                  </Button>
-                ) : (
-                  <div className="flex items-center gap-2">
+        <div className="shrink-0 border-t bg-white">
+          {data && (isPlaying || audioLoading) ? (
+            <div className="px-6 py-3 space-y-2">
+              <div className="flex items-center gap-3 w-full">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {audioLoading ? (
+                    <div className="h-9 w-9 rounded-full bg-[#4a9f91] flex items-center justify-center">
+                      <Loader2 className="h-4 w-4 text-white animate-spin" />
+                    </div>
+                  ) : (
                     <Button
                       onClick={isPaused ? resumeNarration : pauseNarration}
-                      size="sm"
-                      className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      size="icon"
+                      className="h-9 w-9 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
                       data-testid="btn-pause-narration"
                     >
                       {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                     </Button>
-                    <Button
-                      onClick={stopNarration}
-                      size="sm"
-                      variant="outline"
-                      className="rounded-full"
-                      data-testid="btn-stop-narration"
-                    >
-                      <Square className="h-3.5 w-3.5" />
-                    </Button>
-                    <div className="flex-1 bg-slate-100 rounded-full h-1.5 min-w-[100px]">
-                      <motion.div
-                        className="bg-[#4a9f91] h-1.5 rounded-full"
-                        style={{ width: `${speechProgress}%` }}
-                      />
-                    </div>
-                    <Volume2 className="h-4 w-4 text-[#4a9f91] animate-pulse" />
+                  )}
+                  <Button
+                    onClick={stopNarration}
+                    size="icon"
+                    variant="ghost"
+                    className="h-9 w-9 rounded-full text-slate-400 hover:text-slate-600"
+                    data-testid="btn-stop-narration"
+                    disabled={audioLoading}
+                  >
+                    <Square className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="w-full bg-slate-100 rounded-full h-2 cursor-pointer">
+                    <motion.div
+                      className="bg-[#4a9f91] h-2 rounded-full"
+                      style={{ width: `${speechProgress}%` }}
+                      transition={{ duration: 0.1 }}
+                    />
                   </div>
-                )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Volume2 className="h-4 w-4 text-[#4a9f91] animate-pulse" />
+                  <span className="text-xs text-slate-400 font-medium tabular-nums w-8 text-right">
+                    {Math.round(speechProgress)}%
+                  </span>
+                </div>
               </div>
-            )}
-            <Button
-              onClick={() => onOpenChange(false)}
-              variant="outline"
-              className="rounded-full border-slate-200 text-slate-600"
-              data-testid="btn-close-progress"
-            >
-              Fechar
-            </Button>
-          </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400">
+                  {audioLoading ? 'Gerando narração com IA...' : isPaused ? 'Pausado' : 'Reproduzindo narração'}
+                </span>
+                <Button
+                  onClick={() => onOpenChange(false)}
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full text-xs text-slate-400 hover:text-slate-600 h-7 px-3"
+                  data-testid="btn-close-progress"
+                >
+                  Fechar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="px-6 py-3 flex gap-3">
+              {data && (
+                <Button
+                  onClick={startNarration}
+                  className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2"
+                  data-testid="btn-play-narration"
+                >
+                  <Volume2 className="h-4 w-4" />
+                  Ouvir Avaliação
+                </Button>
+              )}
+              <Button
+                onClick={() => onOpenChange(false)}
+                variant="outline"
+                className={cn("rounded-full border-slate-200 text-slate-600", data ? "flex-1" : "w-full")}
+                data-testid="btn-close-progress"
+              >
+                Fechar
+              </Button>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
