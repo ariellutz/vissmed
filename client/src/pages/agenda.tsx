@@ -5897,34 +5897,188 @@ _Clínica Vissmed_`;
         </Dialog>
 
         <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); } }}>
-          <DialogContent className="sm:max-w-[400px] p-0">
+          <DialogContent className={cn("p-0", statusConfirmTarget === 'checkin' ? "sm:max-w-[450px]" : "sm:max-w-[400px]")}>
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
               <DialogTitle className="flex items-center gap-2">
                 {statusConfirmTarget === 'confirmed' ? (
                   <><CheckCircle2 className="h-5 w-5 text-purple-600" /> Confirmar Agendamento</>
                 ) : (
-                  <><MapPin className="h-5 w-5 text-green-600" /> Registrar Check-in</>
+                  <><UserCheck className="h-5 w-5 text-[#4a9f91]" /> Registrar Check-in</>
                 )}
               </DialogTitle>
               <DialogDescription className="sr-only">
                 {statusConfirmTarget === 'confirmed' ? 'Confirmar agendamento do paciente' : 'Registrar check-in do paciente'}
               </DialogDescription>
             </DialogHeader>
-            <div className="p-6">
+            <div className="p-6 space-y-4">
               {statusConfirmAppointment && (
-                <div className={cn("border rounded-xl p-4 space-y-2", statusConfirmTarget === 'confirmed' ? "bg-purple-50 border-purple-200" : "bg-green-50 border-green-200")}>
-                  <p className="font-semibold text-slate-800">{statusConfirmAppointment.patientName}</p>
-                  <div className="text-sm text-slate-600 space-y-1">
-                    <p>{statusConfirmAppointment.date.split('-').reverse().join('/')} às {statusConfirmAppointment.time}</p>
-                    <p>{statusConfirmAppointment.doctor}{statusConfirmAppointment.specialty ? ` · ${statusConfirmAppointment.specialty}` : ''}</p>
+                <>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <p className="font-semibold text-slate-800 text-base flex items-center gap-2">
+                        <User className="h-4 w-4 text-slate-400" />
+                        {statusConfirmAppointment.patientName}
+                      </p>
+                      {statusConfirmAppointment.specialty && (
+                        <p className="text-sm text-[#4a9f91] font-medium flex items-center gap-2">
+                          <Stethoscope className="h-3.5 w-3.5" />
+                          {statusConfirmAppointment.specialty}
+                        </p>
+                      )}
+                      <p className="text-sm text-slate-500 flex items-center gap-2">
+                        <UserCheck className="h-3.5 w-3.5 text-slate-400" />
+                        {statusConfirmAppointment.doctor}
+                      </p>
+                    </div>
+                    <div className="shrink-0 w-20 rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                      <div className={cn(
+                        "text-white text-[10px] font-bold text-center py-1 uppercase tracking-wider",
+                        statusConfirmTarget === 'confirmed' ? "bg-purple-600" : "bg-[#4a9f91]"
+                      )}>
+                        {(() => {
+                          const [y, m, d] = statusConfirmAppointment.date.split('-');
+                          const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+                          return format(dateObj, "dd MMM", { locale: ptBR });
+                        })()}
+                      </div>
+                      <div className="bg-white flex flex-col items-center justify-center py-2">
+                        <span className="text-xl font-bold text-slate-800">{statusConfirmAppointment.time}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+
+                  {statusConfirmTarget === 'checkin' && (
+                    <>
+                      <div className="border-t border-slate-200" />
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                            <Wallet className="h-4 w-4 text-slate-400" />
+                            Status de Pagamento
+                          </span>
+                          <span className={cn(
+                            "text-sm font-semibold",
+                            statusConfirmAppointment.paymentStatus === 'paid' ? "text-green-600" : "text-red-500"
+                          )}>
+                            {statusConfirmAppointment.paymentStatus === 'paid' ? 'Pago' : 'Pendente'}
+                          </span>
+                        </div>
+
+                        {statusConfirmAppointment.paymentType === 'convenio' && (
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                              <CreditCard className="h-4 w-4 text-purple-500" />
+                              Convênio
+                            </span>
+                            <span className="text-sm font-semibold text-purple-600">
+                              {(() => {
+                                const conv = convenios.find(c => String(c.id) === String(statusConfirmAppointment.convenioId));
+                                return conv?.name || 'Convênio';
+                              })()}
+                            </span>
+                          </div>
+                        )}
+
+                        {statusConfirmAppointment.paymentStatus !== 'paid' && (
+                          <>
+                            <div className="border-t border-slate-200" />
+                            <div className="space-y-2">
+                              <Label className="text-sm font-medium text-slate-600">Registrar Pagamento</Label>
+                              <div className="grid grid-cols-2 gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const appt = statusConfirmAppointment;
+                                    setStatusConfirmModalOpen(false);
+                                    setStatusConfirmAppointment(null);
+                                    setWeekEditAppointment(appt);
+                                    setWeekEditData({
+                                      patientName: appt.patientName,
+                                      patientPhone: appt.patientPhone || '',
+                                      date: appt.date,
+                                      time: appt.time,
+                                      duration: appt.duration,
+                                      type: appt.type as AppointmentType,
+                                      status: appt.status as AppointmentStatus,
+                                      doctor: appt.doctor,
+                                      specialty: appt.specialty || '',
+                                      paymentType: (appt.paymentType as PaymentType) || 'particular',
+                                      paymentStatus: (appt.paymentStatus as PaymentStatusType) || 'pending',
+                                      paymentMethod: appt.paymentMethod as PaymentMethodType | undefined,
+                                      paymentAmount: appt.paymentAmount || undefined,
+                                      notes: appt.notes || '',
+                                      attendanceType: (appt.attendanceType as 'presencial' | 'telemedicina') || 'presencial',
+                                    });
+                                    const doctorMember = teamMembers.find(m => m.name === appt.doctor);
+                                    const basePrice = doctorMember?.consultationPrice || '';
+                                    let finalPrice = basePrice;
+                                    if (appt.paymentType === 'convenio' && appt.convenioId) {
+                                      const conv = convenios.find(c => String(c.id) === String(appt.convenioId));
+                                      const discountPct = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                                      if (basePrice && discountPct > 0) {
+                                        const basePriceNum = parseFloat(String(basePrice));
+                                        finalPrice = String(basePriceNum - (basePriceNum * discountPct / 100));
+                                      }
+                                    }
+                                    setWeekTempPaymentMethod('dinheiro');
+                                    setWeekTempPaymentAmount(String(finalPrice));
+                                    setWeekTempReceivedAmount('');
+                                    setWeekPaymentModalOpen(true);
+                                  }}
+                                  className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all"
+                                  data-testid="btn-checkin-register-payment"
+                                >
+                                  <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                                    <Wallet className="h-4 w-4 text-green-600" />
+                                  </div>
+                                  <div className="text-left">
+                                    <p className="text-sm font-semibold text-slate-800">Registrar</p>
+                                    <p className="text-[10px] text-slate-500">Presencial</p>
+                                  </div>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    if (!statusConfirmAppointment) return;
+                                    try {
+                                      const res = await fetch(`/api/appointments/${statusConfirmAppointment.id}/checkout`, { method: 'POST' });
+                                      if (!res.ok) {
+                                        const err = await res.json();
+                                        throw new Error(err.error || 'Erro ao criar pagamento');
+                                      }
+                                      const data = await res.json();
+                                      if (data.url) {
+                                        window.open(data.url, '_blank');
+                                        toast({ title: "Link de pagamento aberto", description: "A página de pagamento foi aberta em nova aba" });
+                                      }
+                                    } catch (err: any) {
+                                      toast({ title: "Erro", description: err.message, variant: "destructive" });
+                                    }
+                                  }}
+                                  className="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all"
+                                  data-testid="btn-checkin-online-payment"
+                                >
+                                  <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                                    <CreditCard className="h-4 w-4 text-blue-600" />
+                                  </div>
+                                  <div className="text-left">
+                                    <p className="text-sm font-semibold text-slate-800">Online</p>
+                                    <p className="text-[10px] text-slate-500">PIX ou Cartão</p>
+                                  </div>
+                                </button>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {statusConfirmTarget === 'confirmed' && (
+                    <p className="text-sm text-slate-500">Deseja confirmar este agendamento?</p>
+                  )}
+                </>
               )}
-              <p className="text-sm text-slate-500 mt-4">
-                {statusConfirmTarget === 'confirmed' 
-                  ? 'Deseja confirmar este agendamento?' 
-                  : 'Deseja registrar o check-in deste paciente?'}
-              </p>
             </div>
             <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); }} className="flex-1 rounded-full">
@@ -5938,7 +6092,7 @@ _Clínica Vissmed_`;
                     setStatusConfirmAppointment(null);
                   }
                 }}
-                className={cn("flex-1 rounded-full text-white", statusConfirmTarget === 'confirmed' ? "bg-purple-600 hover:bg-purple-700" : "bg-green-600 hover:bg-green-700")}
+                className={cn("flex-1 rounded-full text-white", statusConfirmTarget === 'confirmed' ? "bg-purple-600 hover:bg-purple-700" : "bg-[#4a9f91] hover:bg-[#5cc4b3]")}
                 data-testid="btn-confirm-status-change"
               >
                 {statusConfirmTarget === 'confirmed' ? 'Confirmar' : 'Registrar Check-in'}
