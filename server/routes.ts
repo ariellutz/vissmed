@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, db } from "./storage";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema } from "@shared/schema";
+import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema, insertTvPanelConfigSchema, clinics, appointments } from "@shared/schema";
+import { eq, and, inArray } from "drizzle-orm";
 import { ai } from "./replit_integrations/image/client";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { z } from "zod";
@@ -4548,6 +4549,81 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error verifying document:", error);
       res.status(500).json({ error: "Erro ao verificar documento" });
+    }
+  });
+
+  app.get("/api/tv-panel-config", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      if (!clinicId) return res.status(401).json({ error: "Não autorizado" });
+      const config = await storage.getTvPanelConfig(clinicId);
+      res.json(config || null);
+    } catch (error) {
+      console.error("Error fetching TV panel config:", error);
+      res.status(500).json({ error: "Erro ao buscar configuração do painel" });
+    }
+  });
+
+  app.put("/api/tv-panel-config", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      if (!clinicId) return res.status(401).json({ error: "Não autorizado" });
+      const parsed = insertTvPanelConfigSchema.parse({ ...req.body, clinicId });
+      const config = await storage.upsertTvPanelConfig(parsed);
+      res.json(config);
+    } catch (error) {
+      console.error("Error saving TV panel config:", error);
+      res.status(500).json({ error: "Erro ao salvar configuração do painel" });
+    }
+  });
+
+  app.get("/api/public/painel/:clinicId", async (req, res) => {
+    try {
+      const { clinicId } = req.params;
+      const config = await storage.getTvPanelConfig(clinicId);
+      
+      const clinic = await db.select({
+        name: clinics.name,
+        logo: clinics.logo,
+      }).from(clinics).where(eq(clinics.id, clinicId));
+      
+      const today = new Date().toISOString().split('T')[0];
+      const queueAppointments = await db.select({
+        id: appointments.id,
+        patientName: appointments.patientName,
+        doctor: appointments.doctor,
+        specialty: appointments.specialty,
+        time: appointments.time,
+        status: appointments.status,
+      }).from(appointments).where(
+        and(
+          eq(appointments.clinicId, clinicId),
+          eq(appointments.date, today),
+          inArray(appointments.status, ['checkin', 'in-progress'])
+        )
+      ).orderBy(appointments.time);
+
+      const maskName = (name: string) => {
+        const parts = name.trim().split(/\s+/);
+        if (parts.length <= 1) return parts[0];
+        return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+      };
+
+      res.json({
+        config: config || null,
+        clinic: clinic[0] || null,
+        queue: queueAppointments.map((apt, idx) => ({
+          order: idx + 1,
+          patientName: maskName(apt.patientName),
+          doctor: apt.doctor,
+          specialty: apt.specialty,
+          time: apt.time,
+          status: apt.status,
+        })),
+      });
+    } catch (error) {
+      console.error("Error fetching TV panel data:", error);
+      res.status(500).json({ error: "Erro ao buscar dados do painel" });
     }
   });
 

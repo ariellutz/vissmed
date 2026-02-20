@@ -62,6 +62,7 @@ import VideochamadaPage from "@/pages/videochamada";
 import PublicBookingPage from "@/pages/public-booking";
 import PaymentConfirmedPage from "@/pages/payment-confirmed";
 import VerificarAssinatura from "@/pages/verificar-assinatura";
+import PainelTvPage from "@/pages/painel-tv";
 
 function Router() {
   const { user } = useAuth();
@@ -122,6 +123,10 @@ function Router() {
 
       <Route path="/verificar-assinatura">
         <VerificarAssinatura />
+      </Route>
+
+      <Route path="/painel/:clinicId">
+        <PainelTvPage />
       </Route>
 
       <Route path="/">

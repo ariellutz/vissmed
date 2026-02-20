@@ -800,3 +800,32 @@ export const insertPaymentTransferSchema = createInsertSchema(paymentTransfers).
 
 export type InsertPaymentTransfer = z.infer<typeof insertPaymentTransferSchema>;
 export type PaymentTransfer = typeof paymentTransfers.$inferSelect;
+
+export const tvPanelConfigs = pgTable("tv_panel_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull(),
+  clinicName: text("clinic_name"),
+  showLogo: boolean("show_logo").notNull().default(true),
+  logoUrl: text("logo_url"),
+  headerMessage: text("header_message").default('Bem-vindo'),
+  footerMessage: text("footer_message"),
+  primaryColor: text("primary_color").notNull().default('#4a9f91'),
+  backgroundColor: text("background_color").notNull().default('#0f172a'),
+  textColor: text("text_color").notNull().default('#ffffff'),
+  showDoctorName: boolean("show_doctor_name").notNull().default(true),
+  showSpecialty: boolean("show_specialty").notNull().default(true),
+  showTime: boolean("show_time").notNull().default(true),
+  showRoom: boolean("show_room").notNull().default(false),
+  maxItems: integer("max_items").notNull().default(8),
+  refreshInterval: integer("refresh_interval").notNull().default(15),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertTvPanelConfigSchema = createInsertSchema(tvPanelConfigs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTvPanelConfig = z.infer<typeof insertTvPanelConfigSchema>;
+export type TvPanelConfig = typeof tvPanelConfigs.$inferSelect;

@@ -79,7 +79,10 @@ import {
   paymentTransfers,
   type SentConfirmation,
   type InsertSentConfirmation,
-  sentConfirmations
+  sentConfirmations,
+  type TvPanelConfig,
+  type InsertTvPanelConfig,
+  tvPanelConfigs
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -88,7 +91,7 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const db = drizzle(pool);
+export const db = drizzle(pool);
 
 export interface IStorage {
   // User methods
@@ -397,6 +400,9 @@ export interface IStorage {
   createPaymentTransfer(transfer: InsertPaymentTransfer): Promise<PaymentTransfer>;
   listPaymentTransfers(clinicId?: string, status?: string): Promise<PaymentTransfer[]>;
   markTransferPaid(id: string): Promise<PaymentTransfer | undefined>;
+
+  getTvPanelConfig(clinicId: string): Promise<TvPanelConfig | undefined>;
+  upsertTvPanelConfig(config: InsertTvPanelConfig): Promise<TvPanelConfig>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2830,6 +2836,21 @@ export class DatabaseStorage implements IStorage {
 
   async getAllWhatsappApiConfigs(): Promise<WhatsappApiConfig[]> {
     return db.select().from(whatsappApiConfig);
+  }
+
+  async getTvPanelConfig(clinicId: string): Promise<TvPanelConfig | undefined> {
+    const result = await db.select().from(tvPanelConfigs).where(eq(tvPanelConfigs.clinicId, clinicId));
+    return result[0];
+  }
+
+  async upsertTvPanelConfig(config: InsertTvPanelConfig): Promise<TvPanelConfig> {
+    const existing = await this.getTvPanelConfig(config.clinicId);
+    if (existing) {
+      const result = await db.update(tvPanelConfigs).set(config).where(eq(tvPanelConfigs.clinicId, config.clinicId)).returning();
+      return result[0];
+    }
+    const result = await db.insert(tvPanelConfigs).values(config).returning();
+    return result[0];
   }
 }
 

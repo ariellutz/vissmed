@@ -14,16 +14,19 @@ import {
   Copy,
   Check,
   ExternalLink,
+  Monitor,
+  Loader2,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import bgDashboard from "@/assets/bg-dashboard-optimized.jpg";
 import { WhatsappConfigModal } from "./whatsapp-config-modal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 const navigationCards = [
   {
@@ -93,6 +96,9 @@ function CardDashboard() {
   const [showWhatsappConfig, setShowWhatsappConfig] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showTvPanelConfig, setShowTvPanelConfig] = useState(false);
+  const [tvCopied, setTvCopied] = useState(false);
+  const queryClient = useQueryClient();
 
   const clinicId = user?.clinicId;
 
@@ -108,6 +114,79 @@ function CardDashboard() {
 
   const clinicSlug = clinicData?.slug;
   const publicUrl = clinicSlug ? `${window.location.origin}/agendar/${clinicSlug}` : (clinicId ? `${window.location.origin}/agendar/${clinicId}` : '');
+
+  const { data: tvPanelConfig } = useQuery({
+    queryKey: ["/api/tv-panel-config"],
+    queryFn: async () => {
+      const res = await fetch("/api/tv-panel-config");
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
+
+  const [tvForm, setTvForm] = useState({
+    headerMessage: 'Bem-vindo',
+    footerMessage: '',
+    primaryColor: '#4a9f91',
+    backgroundColor: '#0f172a',
+    textColor: '#ffffff',
+    showDoctorName: true,
+    showSpecialty: true,
+    showTime: true,
+    maxItems: 8,
+    refreshInterval: 15,
+    isActive: true,
+  });
+
+  React.useEffect(() => {
+    if (tvPanelConfig) {
+      setTvForm({
+        headerMessage: tvPanelConfig.headerMessage || 'Bem-vindo',
+        footerMessage: tvPanelConfig.footerMessage || '',
+        primaryColor: tvPanelConfig.primaryColor || '#4a9f91',
+        backgroundColor: tvPanelConfig.backgroundColor || '#0f172a',
+        textColor: tvPanelConfig.textColor || '#ffffff',
+        showDoctorName: tvPanelConfig.showDoctorName ?? true,
+        showSpecialty: tvPanelConfig.showSpecialty ?? true,
+        showTime: tvPanelConfig.showTime ?? true,
+        maxItems: tvPanelConfig.maxItems || 8,
+        refreshInterval: tvPanelConfig.refreshInterval || 15,
+        isActive: tvPanelConfig.isActive ?? true,
+      });
+    }
+  }, [tvPanelConfig]);
+
+  const saveTvConfig = useMutation({
+    mutationFn: async (config: typeof tvForm) => {
+      const res = await fetch("/api/tv-panel-config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      if (!res.ok) throw new Error("Failed to save");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tv-panel-config"] });
+      toast.success("Configurações salvas com sucesso!");
+      setShowTvPanelConfig(false);
+    },
+    onError: () => {
+      toast.error("Erro ao salvar configurações");
+    },
+  });
+
+  const tvPanelUrl = clinicId ? `${window.location.origin}/painel/${clinicId}` : '';
+  const handleCopyTvLink = async () => {
+    try {
+      await navigator.clipboard.writeText(tvPanelUrl);
+      setTvCopied(true);
+      toast.success("Link copiado!");
+      setTimeout(() => setTvCopied(false), 2000);
+    } catch {
+      toast.error("Erro ao copiar link");
+    }
+  };
 
   const userRole = user?.role || "user";
   const allowedMenus = rolePermissions[userRole] || [];
@@ -173,6 +252,16 @@ function CardDashboard() {
         </div>
         <div className="text-center text-white text-2xl tracking-[0.5em] mt-2">...</div>
       </div>
+      {(userRole === 'admin' || userRole === 'master') && (
+        <button
+          onClick={() => setShowTvPanelConfig(true)}
+          data-testid="button-tv-panel"
+          className="fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
+          title="Painel de Atendimento"
+        >
+          <Monitor className="w-6 h-6" />
+        </button>
+      )}
       {userRole === 'admin' && (
         <button
           onClick={() => setShowWhatsappConfig(true)}
@@ -246,6 +335,211 @@ function CardDashboard() {
         open={showWhatsappConfig}
         onClose={() => setShowWhatsappConfig(false)}
       />
+      <Dialog open={showTvPanelConfig} onOpenChange={setShowTvPanelConfig}>
+        <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0 [&>button[class*='absolute']]:hidden" data-testid="modal-tv-panel-config">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b bg-[#4a9f91] rounded-t-lg shrink-0">
+            <DialogTitle className="text-white flex items-center gap-2">
+              <Monitor className="w-5 h-5" />
+              Painel de Atendimento
+            </DialogTitle>
+            <DialogDescription className="text-white/70 text-sm">
+              Configure as informações exibidas no televisor da clínica
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-5">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Link do Painel</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={tvPanelUrl}
+                  readOnly
+                  className="flex-1 bg-slate-50 text-sm"
+                  data-testid="input-tv-panel-url"
+                />
+                <Button
+                  onClick={handleCopyTvLink}
+                  variant="outline"
+                  className="rounded-full shrink-0 px-4"
+                  data-testid="button-copy-tv-link"
+                >
+                  {tvCopied ? (
+                    <><Check className="w-4 h-4 mr-1 text-green-600" /> Copiado</>
+                  ) : (
+                    <><Copy className="w-4 h-4 mr-1" /> Copiar</>
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Mensagem de Boas-vindas</Label>
+              <Input
+                value={tvForm.headerMessage}
+                onChange={(e) => setTvForm(prev => ({ ...prev, headerMessage: e.target.value }))}
+                placeholder="Ex: Bem-vindo à Clínica Saúde"
+                data-testid="input-header-message"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Mensagem do Rodapé</Label>
+              <Input
+                value={tvForm.footerMessage}
+                onChange={(e) => setTvForm(prev => ({ ...prev, footerMessage: e.target.value }))}
+                placeholder="Ex: Wi-Fi: clinica123 | Senha: 12345"
+                data-testid="input-footer-message"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-2">
+                <Label className="text-xs">Cor Principal</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={tvForm.primaryColor}
+                    onChange={(e) => setTvForm(prev => ({ ...prev, primaryColor: e.target.value }))}
+                    className="w-8 h-8 rounded cursor-pointer border-0"
+                    data-testid="input-primary-color"
+                  />
+                  <span className="text-xs text-slate-500">{tvForm.primaryColor}</span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Cor do Fundo</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={tvForm.backgroundColor}
+                    onChange={(e) => setTvForm(prev => ({ ...prev, backgroundColor: e.target.value }))}
+                    className="w-8 h-8 rounded cursor-pointer border-0"
+                    data-testid="input-bg-color"
+                  />
+                  <span className="text-xs text-slate-500">{tvForm.backgroundColor}</span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Cor do Texto</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={tvForm.textColor}
+                    onChange={(e) => setTvForm(prev => ({ ...prev, textColor: e.target.value }))}
+                    className="w-8 h-8 rounded cursor-pointer border-0"
+                    data-testid="input-text-color"
+                  />
+                  <span className="text-xs text-slate-500">{tvForm.textColor}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-2 border-t">
+              <Label className="text-sm font-medium">Informações Exibidas</Label>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-700">Nome do Médico</span>
+                  <input
+                    type="checkbox"
+                    checked={tvForm.showDoctorName}
+                    onChange={(e) => setTvForm(prev => ({ ...prev, showDoctorName: e.target.checked }))}
+                    className="w-4 h-4 accent-[#4a9f91]"
+                    data-testid="toggle-show-doctor"
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-700">Especialidade</span>
+                  <input
+                    type="checkbox"
+                    checked={tvForm.showSpecialty}
+                    onChange={(e) => setTvForm(prev => ({ ...prev, showSpecialty: e.target.checked }))}
+                    className="w-4 h-4 accent-[#4a9f91]"
+                    data-testid="toggle-show-specialty"
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-700">Horário</span>
+                  <input
+                    type="checkbox"
+                    checked={tvForm.showTime}
+                    onChange={(e) => setTvForm(prev => ({ ...prev, showTime: e.target.checked }))}
+                    className="w-4 h-4 accent-[#4a9f91]"
+                    data-testid="toggle-show-time"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t">
+              <div className="space-y-2">
+                <Label className="text-xs">Máximo de Itens</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={tvForm.maxItems}
+                  onChange={(e) => setTvForm(prev => ({ ...prev, maxItems: parseInt(e.target.value) || 8 }))}
+                  data-testid="input-max-items"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Atualização (segundos)</Label>
+                <Input
+                  type="number"
+                  min={5}
+                  max={120}
+                  value={tvForm.refreshInterval}
+                  onChange={(e) => setTvForm(prev => ({ ...prev, refreshInterval: parseInt(e.target.value) || 15 }))}
+                  data-testid="input-refresh-interval"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t">
+              <div>
+                <span className="text-sm font-medium text-slate-700">Painel Ativo</span>
+                <p className="text-xs text-slate-500">Ative para exibir o painel no televisor</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={tvForm.isActive}
+                onChange={(e) => setTvForm(prev => ({ ...prev, isActive: e.target.checked }))}
+                className="w-4 h-4 accent-[#4a9f91]"
+                data-testid="toggle-panel-active"
+              />
+            </div>
+
+            <Button
+              onClick={() => window.open(tvPanelUrl, '_blank')}
+              variant="outline"
+              className="w-full rounded-full"
+              data-testid="button-preview-tv"
+            >
+              <ExternalLink className="w-4 h-4 mr-2" />
+              Visualizar Painel
+            </Button>
+          </div>
+          <div className="shrink-0 px-6 py-4 border-t flex gap-3">
+            <Button
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={() => setShowTvPanelConfig(false)}
+              data-testid="button-cancel-tv-config"
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+              onClick={() => saveTvConfig.mutate(tvForm)}
+              disabled={saveTvConfig.isPending}
+              data-testid="button-save-tv-config"
+            >
+              {saveTvConfig.isPending ? (
+                <><Loader2 className="w-4 h-4 animate-spin mr-2" />Salvando...</>
+              ) : "Salvar"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

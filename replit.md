@@ -175,3 +175,18 @@ Preferred communication style: Simple, everyday language.
 - **Excludes**: Payment fields, waitlist, client history
 - **Share Feature**: Share icon on Agenda dashboard card with modal showing public URL + copy link
 - **workDays Mapping**: Supports both English ('mon','tue'...) and Portuguese ('segunda','terca'...) day names
+
+### TV Panel (Painel de Atendimento)
+- **Table**: `tv_panel_configs` (per-clinic config for TV display)
+- **Config Fields**: headerMessage, footerMessage, primaryColor, backgroundColor, textColor, showDoctorName, showSpecialty, showTime, maxItems, refreshInterval, isActive
+- **Public Page**: `/painel/:clinicId` - TV-optimized queue display (no auth required)
+- **Component**: `client/src/pages/painel-tv.tsx`
+- **Dashboard Button**: Monitor icon at bottom-left (admin/master only) opens config modal
+- **Config Modal**: In `client/src/components/dashboard/card-dashboard.tsx` with copyable URL, message fields, color pickers, toggle options
+- **Queue Data**: Shows appointments with status 'checkin' (Aguardando) and 'in-progress' (Em Atendimento) for today
+- **Privacy**: Patient names masked server-side (first name + last initial only) in public endpoint
+- **Auto-refresh**: Configurable polling interval (default 15 seconds)
+- **API Routes**:
+  - `GET /api/tv-panel-config` - Authenticated config fetch
+  - `PUT /api/tv-panel-config` - Authenticated config update (Zod validated)
+  - `GET /api/public/painel/:clinicId` - Public queue feed (masked names)

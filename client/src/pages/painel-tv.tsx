@@ -1,0 +1,328 @@
+import { useState, useEffect } from "react";
+import { useParams } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { motion, AnimatePresence } from "framer-motion";
+
+interface QueueItem {
+  order: number;
+  patientName: string;
+  doctor: string;
+  specialty: string;
+  time: string;
+  status: string;
+}
+
+interface PanelConfig {
+  primaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  showDoctorName: boolean;
+  showSpecialty: boolean;
+  showTime: boolean;
+  maxItems: number;
+  refreshInterval: number;
+  headerMessage: string | null;
+  footerMessage: string | null;
+  showLogo: boolean;
+  logoUrl: string | null;
+}
+
+interface PanelData {
+  config: PanelConfig | null;
+  clinic: { name: string; logo: string | null } | null;
+  queue: QueueItem[];
+}
+
+const DEFAULT_CONFIG: PanelConfig = {
+  primaryColor: "#4a9f91",
+  backgroundColor: "#0f172a",
+  textColor: "#ffffff",
+  showDoctorName: true,
+  showSpecialty: true,
+  showTime: true,
+  maxItems: 8,
+  refreshInterval: 15,
+  headerMessage: "Bem-vindo",
+  footerMessage: null,
+  showLogo: true,
+  logoUrl: null,
+};
+
+
+function hexToRgb(hex: string): string {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!result) return "74, 159, 145";
+  return `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`;
+}
+
+export default function PainelTvPage() {
+  const { clinicId } = useParams<{ clinicId: string }>();
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const { data } = useQuery<PanelData>({
+    queryKey: ["/api/public/painel", clinicId],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/painel/${clinicId}`);
+      if (!res.ok) throw new Error("Failed to fetch panel data");
+      return res.json();
+    },
+    refetchInterval: (query) => {
+      const interval = query.state.data?.config?.refreshInterval ?? DEFAULT_CONFIG.refreshInterval;
+      return interval * 1000;
+    },
+    enabled: !!clinicId,
+  });
+
+  const config: PanelConfig = data?.config ? { ...DEFAULT_CONFIG, ...data.config } : DEFAULT_CONFIG;
+  const clinic = data?.clinic;
+  const queue = (data?.queue ?? []).slice(0, config.maxItems);
+  const primaryRgb = hexToRgb(config.primaryColor);
+
+  const formattedDate = format(currentTime, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+  const capitalizedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+  const formattedTime = format(currentTime, "HH:mm:ss");
+
+  return (
+    <div
+      data-testid="painel-tv-container"
+      style={{
+        backgroundColor: config.backgroundColor,
+        color: config.textColor,
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        fontFamily: "'Inter', 'Segoe UI', sans-serif",
+        overflow: "hidden",
+      }}
+    >
+      <style>{`
+        @keyframes pulseGlow {
+          0%, 100% { box-shadow: 0 0 8px rgba(${primaryRgb}, 0.3); }
+          50% { box-shadow: 0 0 24px rgba(${primaryRgb}, 0.7); }
+        }
+      `}</style>
+
+      <header
+        data-testid="painel-tv-header"
+        style={{
+          background: `linear-gradient(135deg, ${config.primaryColor}, ${config.primaryColor}dd)`,
+          padding: "24px 48px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          boxShadow: `0 4px 20px rgba(${primaryRgb}, 0.3)`,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+          {config.showLogo && (clinic?.logo || config.logoUrl) && (
+            <img
+              data-testid="painel-tv-logo"
+              src={clinic?.logo || config.logoUrl || ""}
+              alt="Logo"
+              style={{ height: "56px", objectFit: "contain", borderRadius: "8px" }}
+            />
+          )}
+          <span
+            data-testid="painel-tv-clinic-name"
+            style={{ fontSize: "2rem", fontWeight: 700, letterSpacing: "-0.02em" }}
+          >
+            {clinic?.name || "Clínica"}
+          </span>
+        </div>
+        <div
+          data-testid="painel-tv-clock"
+          style={{ textAlign: "right", fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", opacity: 0.95 }}
+        >
+          {capitalizedDate} • {formattedTime}
+        </div>
+      </header>
+
+      {config.headerMessage && (
+        <div
+          data-testid="painel-tv-header-message"
+          style={{
+            textAlign: "center",
+            padding: "20px 48px",
+            fontSize: "1.8rem",
+            fontWeight: 600,
+            color: config.primaryColor,
+            borderBottom: `1px solid ${config.primaryColor}22`,
+          }}
+        >
+          {config.headerMessage}
+        </div>
+      )}
+
+      <div style={{ flex: 1, padding: "24px 48px", display: "flex", flexDirection: "column" }}>
+        {queue.length === 0 ? (
+          <div
+            data-testid="painel-tv-empty"
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "16px",
+              opacity: 0.6,
+            }}
+          >
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke={config.primaryColor} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span style={{ fontSize: "2rem", fontWeight: 500 }}>Nenhum paciente na fila</span>
+          </div>
+        ) : (
+          <div style={{ flex: 1 }}>
+            <div
+              data-testid="painel-tv-table-header"
+              style={{
+                display: "grid",
+                gridTemplateColumns: `80px 1fr ${config.showDoctorName ? "1fr" : ""} ${config.showSpecialty ? "1fr" : ""} ${config.showTime ? "120px" : ""} 200px`,
+                gap: "8px",
+                padding: "16px 24px",
+                fontSize: "1rem",
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                color: config.primaryColor,
+                borderBottom: `2px solid ${config.primaryColor}44`,
+                marginBottom: "8px",
+              }}
+            >
+              <span>#</span>
+              <span>Paciente</span>
+              {config.showDoctorName && <span>Médico</span>}
+              {config.showSpecialty && <span>Especialidade</span>}
+              {config.showTime && <span>Horário</span>}
+              <span>Status</span>
+            </div>
+
+            <AnimatePresence mode="popLayout">
+              {queue.map((item: QueueItem, index: number) => {
+                const isInProgress = item.status === "in-progress";
+                return (
+                  <motion.div
+                    key={item.order}
+                    data-testid={`painel-tv-queue-item-${item.order}`}
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 30 }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: `80px 1fr ${config.showDoctorName ? "1fr" : ""} ${config.showSpecialty ? "1fr" : ""} ${config.showTime ? "120px" : ""} 200px`,
+                      gap: "8px",
+                      padding: "20px 24px",
+                      fontSize: "1.3rem",
+                      fontWeight: isInProgress ? 700 : 400,
+                      borderRadius: "12px",
+                      marginBottom: "6px",
+                      backgroundColor: isInProgress
+                        ? `rgba(${primaryRgb}, 0.15)`
+                        : index % 2 === 0
+                        ? `rgba(255, 255, 255, 0.03)`
+                        : `rgba(255, 255, 255, 0.07)`,
+                      border: isInProgress ? `2px solid ${config.primaryColor}88` : "2px solid transparent",
+                      animation: isInProgress ? "pulseGlow 2s ease-in-out infinite" : "none",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span style={{ fontWeight: 700, color: config.primaryColor, fontSize: "1.5rem" }}>
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span data-testid={`painel-tv-patient-name-${item.order}`}>
+                      {item.patientName}
+                    </span>
+                    {config.showDoctorName && (
+                      <span data-testid={`painel-tv-doctor-${item.order}`} style={{ opacity: 0.85 }}>
+                        {item.doctor}
+                      </span>
+                    )}
+                    {config.showSpecialty && (
+                      <span data-testid={`painel-tv-specialty-${item.order}`} style={{ opacity: 0.75 }}>
+                        {item.specialty}
+                      </span>
+                    )}
+                    {config.showTime && (
+                      <span data-testid={`painel-tv-time-${item.order}`} style={{ fontVariantNumeric: "tabular-nums" }}>
+                        {item.time}
+                      </span>
+                    )}
+                    <span data-testid={`painel-tv-status-${item.order}`}>
+                      {isInProgress ? (
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            background: config.primaryColor,
+                            color: "#fff",
+                            padding: "6px 16px",
+                            borderRadius: "20px",
+                            fontWeight: 700,
+                            fontSize: "1rem",
+                          }}
+                        >
+                          <span style={{
+                            width: "10px",
+                            height: "10px",
+                            borderRadius: "50%",
+                            backgroundColor: "#fff",
+                            animation: "pulseGlow 1.5s ease-in-out infinite",
+                          }} />
+                          Em Atendimento
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            background: "rgba(255,255,255,0.1)",
+                            color: config.textColor,
+                            padding: "6px 16px",
+                            borderRadius: "20px",
+                            fontSize: "1rem",
+                            opacity: 0.8,
+                          }}
+                        >
+                          Aguardando
+                        </span>
+                      )}
+                    </span>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
+
+      {config.footerMessage && (
+        <footer
+          data-testid="painel-tv-footer"
+          style={{
+            textAlign: "center",
+            padding: "16px 48px",
+            fontSize: "0.95rem",
+            opacity: 0.6,
+            borderTop: `1px solid ${config.primaryColor}22`,
+          }}
+        >
+          {config.footerMessage}
+        </footer>
+      )}
+    </div>
+  );
+}
