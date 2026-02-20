@@ -109,8 +109,8 @@ export default function PainelTvPage() {
           50% { box-shadow: 0 0 24px rgba(${primaryRgb}, 0.7); }
         }
         @keyframes callingPulse {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
-          50% { transform: scale(1.05); box-shadow: 0 0 20px 5px rgba(245, 158, 11, 0.4); }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(${primaryRgb}, 0.7); }
+          50% { transform: scale(1.05); box-shadow: 0 0 20px 5px rgba(${primaryRgb}, 0.4); }
         }
         @keyframes bellSwing {
           0%, 100% { transform: rotate(0deg); }
@@ -240,18 +240,18 @@ export default function PainelTvPage() {
                       borderRadius: "12px",
                       marginBottom: "6px",
                       backgroundColor: isCalling
-                        ? "rgba(245, 158, 11, 0.2)"
+                        ? `rgba(${primaryRgb}, 0.2)`
                         : isInProgress
                         ? `rgba(${primaryRgb}, 0.15)`
                         : index % 2 === 0
                         ? `rgba(255, 255, 255, 0.03)`
                         : `rgba(255, 255, 255, 0.07)`,
-                      border: isCalling ? "2px solid #f59e0b88" : isInProgress ? `2px solid ${config.primaryColor}88` : "2px solid transparent",
+                      border: (isCalling || isInProgress) ? `2px solid ${config.primaryColor}88` : "2px solid transparent",
                       animation: isCalling ? "callingPulse 1.5s ease-in-out infinite" : isInProgress ? "pulseGlow 2s ease-in-out infinite" : "none",
                       alignItems: "center",
                     }}
                   >
-                    <span style={{ fontWeight: 700, color: isCalling ? "#f59e0b" : config.primaryColor, fontSize: "1.5rem" }}>
+                    <span style={{ fontWeight: 700, color: config.primaryColor, fontSize: "1.5rem" }}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span data-testid={`painel-tv-patient-name-${item.order}`}>
@@ -279,7 +279,7 @@ export default function PainelTvPage() {
                             display: "inline-flex",
                             alignItems: "center",
                             gap: "8px",
-                            background: "#f59e0b",
+                            background: config.primaryColor,
                             color: "#fff",
                             padding: "6px 16px",
                             borderRadius: "20px",
