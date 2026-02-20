@@ -245,47 +245,35 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
 
           {data && !loading && (
             <div className="space-y-6">
-              <div className="grid grid-cols-4 gap-3">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 }}
-                  className="bg-gradient-to-br from-[#4a9f91]/10 to-[#4a9f91]/5 rounded-xl p-4 text-center"
-                >
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="flex items-center justify-center py-2"
+              >
+                <div className="text-center px-5">
                   <div className="text-2xl font-bold text-[#4a9f91]">{data.overallProgress}%</div>
-                  <div className="text-xs text-slate-500 mt-1">Progresso Geral</div>
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="bg-gradient-to-br from-indigo-50 to-indigo-50/50 rounded-xl p-4 text-center"
-                >
-                  <div className="text-2xl font-bold text-indigo-600">{data.sessionCount}</div>
-                  <div className="text-xs text-slate-500 mt-1">Sessões</div>
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="bg-gradient-to-br from-amber-50 to-amber-50/50 rounded-xl p-4 text-center"
-                >
-                  <div className="text-2xl font-bold text-amber-600">{data.therapeuticAdherence}%</div>
-                  <div className="text-xs text-slate-500 mt-1">Adesão Terapêutica</div>
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className={cn("rounded-xl p-4 text-center", getRiskColor(data.riskLevel))}
-                >
+                  <div className="text-xs text-slate-400 mt-0.5">Progresso Geral</div>
+                </div>
+                <div className="text-slate-200 text-lg font-light select-none">|</div>
+                <div className="text-center px-5">
+                  <div className="text-2xl font-bold text-slate-700">{data.sessionCount}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Sessões</div>
+                </div>
+                <div className="text-slate-200 text-lg font-light select-none">|</div>
+                <div className="text-center px-5">
+                  <div className="text-2xl font-bold text-slate-700">{data.therapeuticAdherence}%</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Adesão Terapêutica</div>
+                </div>
+                <div className="text-slate-200 text-lg font-light select-none">|</div>
+                <div className="text-center px-5">
                   <div className="flex items-center justify-center gap-1">
-                    <Shield className="h-5 w-5" />
-                    <div className="text-lg font-bold capitalize">{data.riskLevel}</div>
+                    <Shield className="h-4 w-4 text-slate-500" />
+                    <div className="text-lg font-bold text-slate-700 capitalize">{data.riskLevel}</div>
                   </div>
-                  <div className="text-xs mt-1 opacity-80">Nível de Risco</div>
-                </motion.div>
-              </div>
+                  <div className="text-xs text-slate-400 mt-0.5">Nível de Risco</div>
+                </div>
+              </motion.div>
 
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
