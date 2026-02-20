@@ -162,7 +162,7 @@ export default function PainelTvPage() {
               data-testid="painel-tv-logo"
               src={clinic?.logo || config.logoUrl || ""}
               alt="Logo"
-              style={{ height: "56px", objectFit: "contain", borderRadius: "8px" }}
+              style={{ height: "56px", width: "56px", objectFit: "cover", borderRadius: "50%" }}
             />
           )}
           <span
