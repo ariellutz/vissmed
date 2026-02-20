@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage, db } from "./storage";
+import { registerApiV1Routes } from "./api-v1";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema, insertTvPanelConfigSchema, clinics, appointments } from "@shared/schema";
@@ -4652,6 +4653,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
       res.status(500).json({ error: "Erro ao buscar dados do painel" });
     }
   });
+
+  registerApiV1Routes(app);
 
   return httpServer;
 }

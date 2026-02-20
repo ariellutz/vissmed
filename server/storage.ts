@@ -82,7 +82,10 @@ import {
   sentConfirmations,
   type TvPanelConfig,
   type InsertTvPanelConfig,
-  tvPanelConfigs
+  tvPanelConfigs,
+  type ApiKey,
+  type InsertApiKey,
+  apiKeys
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -403,6 +406,13 @@ export interface IStorage {
 
   getTvPanelConfig(clinicId: string): Promise<TvPanelConfig | undefined>;
   upsertTvPanelConfig(config: InsertTvPanelConfig): Promise<TvPanelConfig>;
+
+  // API Keys methods
+  getApiKeys(clinicId: string): Promise<ApiKey[]>;
+  getApiKeyByKey(key: string): Promise<ApiKey | undefined>;
+  createApiKey(apiKey: InsertApiKey): Promise<ApiKey>;
+  deleteApiKey(id: string): Promise<boolean>;
+  updateApiKeyLastUsed(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2851,6 +2861,29 @@ export class DatabaseStorage implements IStorage {
     }
     const result = await db.insert(tvPanelConfigs).values(config).returning();
     return result[0];
+  }
+
+  async getApiKeys(clinicId: string): Promise<ApiKey[]> {
+    return await db.select().from(apiKeys).where(eq(apiKeys.clinicId, clinicId)).orderBy(desc(apiKeys.createdAt));
+  }
+
+  async getApiKeyByKey(key: string): Promise<ApiKey | undefined> {
+    const result = await db.select().from(apiKeys).where(and(eq(apiKeys.key, key), eq(apiKeys.isActive, true)));
+    return result[0];
+  }
+
+  async createApiKey(apiKey: InsertApiKey): Promise<ApiKey> {
+    const result = await db.insert(apiKeys).values(apiKey).returning();
+    return result[0];
+  }
+
+  async deleteApiKey(id: string): Promise<boolean> {
+    const result = await db.delete(apiKeys).where(eq(apiKeys.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async updateApiKeyLastUsed(id: string): Promise<void> {
+    await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, id));
   }
 }
 

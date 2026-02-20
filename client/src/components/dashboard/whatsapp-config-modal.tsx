@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
@@ -101,6 +101,11 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   const [newReminderName, setNewReminderName] = useState("");
   const [newReminderMinutes, setNewReminderMinutes] = useState(1440);
   const [activeSubTab, setActiveSubTab] = useState("waitlist");
+  const [apiKeys, setApiKeys] = useState<Array<{ id: string; name: string; key: string; isActive: boolean; lastUsedAt: string | null; createdAt: string }>>([]);
+  const [loadingApiKeys, setLoadingApiKeys] = useState(false);
+  const [newKeyName, setNewKeyName] = useState("");
+  const [creatingKey, setCreatingKey] = useState(false);
+  const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -109,8 +114,56 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       loadConfig();
       loadMessages();
       loadReminders();
+      loadApiKeys();
     }
   }, [open]);
+
+  const loadApiKeys = async () => {
+    setLoadingApiKeys(true);
+    try {
+      const res = await fetch("/api/v1/keys", { credentials: "include" });
+      if (res.ok) setApiKeys(await res.json());
+    } catch (e) {}
+    setLoadingApiKeys(false);
+  };
+
+  const handleCreateApiKey = async () => {
+    if (!newKeyName.trim()) return;
+    setCreatingKey(true);
+    try {
+      const res = await fetch("/api/v1/keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name: newKeyName.trim() }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNewlyCreatedKey(data.key);
+        setNewKeyName("");
+        loadApiKeys();
+        toast.success("Chave API criada com sucesso!");
+      }
+    } catch (e) {
+      toast.error("Erro ao criar chave API");
+    }
+    setCreatingKey(false);
+  };
+
+  const handleDeleteApiKey = async (id: string) => {
+    try {
+      await fetch(`/api/v1/keys/${id}`, { method: "DELETE", credentials: "include" });
+      setApiKeys(prev => prev.filter(k => k.id !== id));
+      toast.success("Chave removida");
+    } catch (e) {
+      toast.error("Erro ao remover chave");
+    }
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success("Copiado!");
+  };
 
   const loadConfig = async () => {
     try {
@@ -501,6 +554,10 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             <TabsTrigger value="messages" data-testid="tab-messages" className="flex-1">
               Histórico
             </TabsTrigger>
+            <TabsTrigger value="api" data-testid="tab-api" className="flex-1">
+              <Code className="w-3.5 h-3.5 mr-1" />
+              API
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="config" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
@@ -802,6 +859,190 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                 {loadingMessages && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
                 Atualizar
               </Button>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="api" className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 mt-4">
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Key className="w-4 h-4 text-[#019da9]" />
+                  <Label className="text-sm font-semibold">Chaves de Acesso</Label>
+                </div>
+
+                {newlyCreatedKey && (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 space-y-2" data-testid="new-key-alert">
+                    <p className="text-xs font-medium text-green-800">Chave criada! Copie agora, ela não será exibida novamente:</p>
+                    <div className="flex items-center gap-2">
+                      <code className="flex-1 text-xs bg-white border rounded px-2 py-1.5 font-mono break-all text-green-900">{newlyCreatedKey}</code>
+                      <Button size="sm" variant="outline" className="rounded-full shrink-0" onClick={() => copyToClipboard(newlyCreatedKey)} data-testid="btn-copy-new-key">
+                        <Copy className="w-3 h-3" />
+                      </Button>
+                    </div>
+                    <Button size="sm" variant="ghost" className="text-xs text-green-600" onClick={() => setNewlyCreatedKey(null)}>Fechar</Button>
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  <Input
+                    data-testid="input-api-key-name"
+                    placeholder="Nome da chave (ex: Integração WhatsApp)"
+                    value={newKeyName}
+                    onChange={(e) => setNewKeyName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleCreateApiKey()}
+                    className="flex-1"
+                  />
+                  <Button
+                    data-testid="btn-create-api-key"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={handleCreateApiKey}
+                    disabled={creatingKey || !newKeyName.trim()}
+                  >
+                    {creatingKey ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />}
+                    Criar
+                  </Button>
+                </div>
+
+                {loadingApiKeys ? (
+                  <div className="flex items-center justify-center py-4">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#019da9]" />
+                  </div>
+                ) : apiKeys.length === 0 ? (
+                  <div className="text-center py-4 text-muted-foreground text-sm" data-testid="text-no-api-keys">
+                    Nenhuma chave API criada
+                  </div>
+                ) : (
+                  <div className="space-y-2" data-testid="list-api-keys">
+                    {apiKeys.map((k) => (
+                      <div key={k.id} className="flex items-center justify-between border rounded-lg p-3" data-testid={`api-key-${k.id}`}>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">{k.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <code className="text-xs text-muted-foreground font-mono">{k.key}</code>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground">
+                            Criada em {new Date(k.createdAt).toLocaleDateString("pt-BR")}
+                            {k.lastUsedAt && ` • Último uso: ${new Date(k.lastUsedAt).toLocaleDateString("pt-BR")}`}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteApiKey(k.id)}
+                          className="text-red-500 hover:text-red-700 p-1 shrink-0"
+                          data-testid={`btn-delete-key-${k.id}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t pt-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Code className="w-4 h-4 text-[#019da9]" />
+                  <Label className="text-sm font-semibold">Documentação da API</Label>
+                </div>
+
+                <div className="bg-slate-50 rounded-lg p-3 space-y-1">
+                  <p className="text-xs text-muted-foreground">
+                    Autenticação via header <code className="bg-slate-200 px-1 rounded text-[10px]">X-API-Key: sua_chave_aqui</code>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Base URL: <code className="bg-slate-200 px-1 rounded text-[10px]">{window.location.origin}/api/v1</code>
+                    <button onClick={() => copyToClipboard(`${window.location.origin}/api/v1`)} className="ml-1 text-[#019da9] hover:text-[#017d87]">
+                      <Copy className="w-3 h-3 inline" />
+                    </button>
+                  </p>
+                </div>
+
+                <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                  {[
+                    { method: "GET", path: "/appointments", desc: "Listar agendamentos", params: "?date=YYYY-MM-DD&doctor=nome&search=termo&startDate=&endDate=" },
+                    { method: "GET", path: "/appointments/:id", desc: "Buscar agendamento por ID" },
+                    { method: "POST", path: "/appointments", desc: "Criar agendamento", body: "patientName, doctor, date, time, phone, specialty, duration, status, type, convenio" },
+                    { method: "PATCH", path: "/appointments/:id", desc: "Atualizar agendamento" },
+                    { method: "DELETE", path: "/appointments/:id", desc: "Deletar agendamento" },
+                    { method: "GET", path: "/patients", desc: "Listar pacientes", params: "?search=termo" },
+                    { method: "GET", path: "/patients/:id", desc: "Buscar paciente por ID" },
+                    { method: "POST", path: "/patients", desc: "Criar paciente", body: "name, phone, email, cpf, birthDate, gender" },
+                    { method: "PATCH", path: "/patients/:id", desc: "Atualizar paciente" },
+                    { method: "GET", path: "/patients/:id/history", desc: "Histórico de consultas do paciente" },
+                    { method: "GET", path: "/patients/:id/records", desc: "Prontuários do paciente" },
+                    { method: "GET", path: "/patients/:id/notes", desc: "Anotações do paciente" },
+                    { method: "POST", path: "/patients/:id/notes", desc: "Criar anotação", body: "note, type" },
+                    { method: "GET", path: "/team", desc: "Listar equipe", params: "?activeOnly=true" },
+                    { method: "GET", path: "/team/:id", desc: "Buscar membro por ID" },
+                    { method: "POST", path: "/team", desc: "Adicionar membro", body: "name, role, specialty, phone, email, workDays, workHours" },
+                    { method: "PATCH", path: "/team/:id", desc: "Atualizar membro" },
+                    { method: "DELETE", path: "/team/:id", desc: "Remover membro" },
+                    { method: "GET", path: "/convenios", desc: "Listar convênios", params: "?activeOnly=true" },
+                    { method: "GET", path: "/convenios/:id", desc: "Buscar convênio por ID" },
+                    { method: "POST", path: "/convenios", desc: "Criar convênio", body: "name, code, isActive" },
+                    { method: "PATCH", path: "/convenios/:id", desc: "Atualizar convênio" },
+                    { method: "DELETE", path: "/convenios/:id", desc: "Deletar convênio" },
+                    { method: "GET", path: "/availability", desc: "Verificar disponibilidade", params: "?doctorId=ID&date=YYYY-MM-DD&duration=30" },
+                    { method: "GET", path: "/waitlist", desc: "Listar fila de espera", params: "?doctorId=ID" },
+                    { method: "POST", path: "/waitlist", desc: "Adicionar à fila", body: "patientName, phone, doctorId, specialty, preferredDays, preferredTimes" },
+                    { method: "PATCH", path: "/waitlist/:id", desc: "Atualizar entrada" },
+                    { method: "DELETE", path: "/waitlist/:id", desc: "Remover da fila" },
+                    { method: "GET", path: "/dashboard", desc: "Estatísticas do dashboard" },
+                    { method: "GET", path: "/payment-fees", desc: "Consultar taxas de pagamento" },
+                    { method: "PUT", path: "/payment-fees", desc: "Atualizar taxas de pagamento" },
+                    { method: "GET", path: "/schedules", desc: "Listar escalas de trabalho" },
+                    { method: "POST", path: "/schedules", desc: "Criar escala" },
+                    { method: "PATCH", path: "/schedules/:id", desc: "Atualizar escala" },
+                    { method: "DELETE", path: "/schedules/:id", desc: "Deletar escala" },
+                    { method: "GET", path: "/medications", desc: "Listar medicamentos", params: "?search=termo" },
+                    { method: "POST", path: "/medications", desc: "Adicionar medicamento" },
+                    { method: "GET", path: "/breaks", desc: "Listar intervalos", params: "?doctorId=ID&date=YYYY-MM-DD" },
+                    { method: "POST", path: "/breaks", desc: "Criar intervalo" },
+                    { method: "DELETE", path: "/breaks/:id", desc: "Deletar intervalo" },
+                    { method: "GET", path: "/records/:appointmentId", desc: "Buscar prontuário por agendamento" },
+                    { method: "POST", path: "/records", desc: "Criar prontuário" },
+                    { method: "PATCH", path: "/records/:id", desc: "Atualizar prontuário" },
+                  ].map((endpoint, idx) => (
+                    <div key={idx} className="flex items-start gap-2 p-2 rounded-md hover:bg-slate-50 border border-slate-100" data-testid={`endpoint-${idx}`}>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${
+                        endpoint.method === "GET" ? "bg-blue-100 text-blue-700" :
+                        endpoint.method === "POST" ? "bg-green-100 text-green-700" :
+                        endpoint.method === "PATCH" || endpoint.method === "PUT" ? "bg-amber-100 text-amber-700" :
+                        "bg-red-100 text-red-700"
+                      }`}>
+                        {endpoint.method}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1">
+                          <code className="text-xs font-mono text-slate-700">{endpoint.path}</code>
+                          <button onClick={() => copyToClipboard(`${window.location.origin}/api/v1${endpoint.path}`)} className="text-slate-400 hover:text-[#019da9]">
+                            <Copy className="w-2.5 h-2.5" />
+                          </button>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground">{endpoint.desc}</p>
+                        {endpoint.params && <p className="text-[10px] text-slate-400 font-mono">{endpoint.params}</p>}
+                        {endpoint.body && <p className="text-[10px] text-slate-400">Body: {endpoint.body}</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-slate-50 rounded-lg p-3 space-y-2">
+                  <p className="text-xs font-medium text-slate-700">Exemplo de uso (cURL):</p>
+                  <div className="relative">
+                    <pre className="text-[10px] bg-slate-900 text-green-400 p-3 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap">{`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\
+  -H "X-API-Key: vk_sua_chave_aqui"`}</pre>
+                    <button
+                      onClick={() => copyToClipboard(`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\\n  -H "X-API-Key: vk_sua_chave_aqui"`)}
+                      className="absolute top-2 right-2 text-slate-400 hover:text-white"
+                    >
+                      <Copy className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </TabsContent>
         </Tabs>

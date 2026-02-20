@@ -832,3 +832,22 @@ export const insertTvPanelConfigSchema = createInsertSchema(tvPanelConfigs).omit
 
 export type InsertTvPanelConfig = z.infer<typeof insertTvPanelConfigSchema>;
 export type TvPanelConfig = typeof tvPanelConfigs.$inferSelect;
+
+export const apiKeys = pgTable("api_keys", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull(),
+  name: text("name").notNull(),
+  key: text("key").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  lastUsedAt: timestamp("last_used_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertApiKeySchema = createInsertSchema(apiKeys).omit({
+  id: true,
+  lastUsedAt: true,
+  createdAt: true,
+});
+
+export type InsertApiKey = z.infer<typeof insertApiKeySchema>;
+export type ApiKey = typeof apiKeys.$inferSelect;
