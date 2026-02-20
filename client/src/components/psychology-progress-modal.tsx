@@ -206,10 +206,10 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
     }
   };
 
-  const getProgressColor = (value: number) => {
-    if (value >= 70) return '#10b981';
-    if (value >= 40) return '#f59e0b';
-    return '#ef4444';
+  const getProgressColor = (value: number, status?: string) => {
+    if (status === 'piorando') return '#ef4444';
+    if (status === 'melhorando') return '#10b981';
+    return '#4a9f91';
   };
 
   const CHART_COLORS = ['#4a9f91', '#6366f1', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
@@ -379,7 +379,7 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                       <div className="w-full bg-slate-100 rounded-full h-2">
                         <motion.div
                           className="h-2 rounded-full"
-                          style={{ backgroundColor: getProgressColor(area.score) }}
+                          style={{ backgroundColor: getProgressColor(area.score, area.status) }}
                           initial={{ width: 0 }}
                           animate={{ width: `${area.score}%` }}
                           transition={{ duration: 1, delay: 0.8 + i * 0.1 }}
