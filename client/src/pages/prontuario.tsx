@@ -9710,6 +9710,7 @@ export default function ProntuarioPage() {
             patientName={selectedAppointment.patientName}
             appointmentId={selectedAppointment.id}
             clientId={selectedAppointment.clientId || undefined}
+            specialty={selectedAppointment.specialty || undefined}
             doctorTeamMemberId={teamMembers.find(m => m.name === selectedAppointment.doctor)?.id}
             doctorName={selectedAppointment.doctor}
             doctorCrm={teamMembers.find(m => m.name === selectedAppointment.doctor)?.crm || undefined}
@@ -9749,6 +9750,19 @@ export default function ProntuarioPage() {
               returnDate: attendanceFormData.returnDate,
               observations: attendanceFormData.observations,
               certificateDays: attendanceFormData.certificateDays,
+              sessionNumber: attendanceFormData.sessionNumber,
+              demandDescription: attendanceFormData.demandDescription,
+              emotionalState: attendanceFormData.emotionalState,
+              moodAppearance: attendanceFormData.moodAppearance,
+              cognitiveAssessment: attendanceFormData.cognitiveAssessment,
+              behavioralObservations: attendanceFormData.behavioralObservations,
+              familyDynamics: attendanceFormData.familyDynamics,
+              socialRelationships: attendanceFormData.socialRelationships,
+              riskAssessment: attendanceFormData.riskAssessment,
+              therapeuticTechniques: attendanceFormData.therapeuticTechniques,
+              therapeuticObjectives: attendanceFormData.therapeuticObjectives,
+              sessionEvolution: attendanceFormData.sessionEvolution,
+              homeworkAssignments: attendanceFormData.homeworkAssignments,
             }}
             onFormDataChange={(data) => {
               setAttendanceFormData(prev => ({
@@ -9763,6 +9777,19 @@ export default function ProntuarioPage() {
                 returnDate: data.returnDate,
                 observations: data.observations,
                 certificateDays: data.certificateDays,
+                sessionNumber: data.sessionNumber,
+                demandDescription: data.demandDescription,
+                emotionalState: data.emotionalState,
+                moodAppearance: data.moodAppearance,
+                cognitiveAssessment: data.cognitiveAssessment,
+                behavioralObservations: data.behavioralObservations,
+                familyDynamics: data.familyDynamics,
+                socialRelationships: data.socialRelationships,
+                riskAssessment: data.riskAssessment,
+                therapeuticTechniques: data.therapeuticTechniques,
+                therapeuticObjectives: data.therapeuticObjectives,
+                sessionEvolution: data.sessionEvolution,
+                homeworkAssignments: data.homeworkAssignments,
               }));
             }}
           />
