@@ -2637,7 +2637,15 @@ function AttendanceTab({
     enabled: !!doctor && returnModalOpen,
   });
   
-  const availableSlots = availability.filter(slot => slot.available);
+  const availableSlots = availability.filter(slot => {
+    if (!slot.available) return false;
+    if (returnDate === format(new Date(), 'yyyy-MM-dd')) {
+      const now = new Date();
+      const [h, m] = slot.time.split(':').map(Number);
+      if (h < now.getHours() || (h === now.getHours() && m <= now.getMinutes())) return false;
+    }
+    return true;
+  });
   
   const createReturnMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -5666,7 +5674,9 @@ function AttendanceTab({
                   if (value.length === 10) {
                     const [day, month, year] = value.split('/');
                     const parsed = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                    if (!isNaN(parsed.getTime()) && parsed > addDays(new Date(), 0)) {
+                    const todayStart = new Date();
+                    todayStart.setHours(0, 0, 0, 0);
+                    if (!isNaN(parsed.getTime()) && parsed >= todayStart) {
                       setReturnDate(format(parsed, 'yyyy-MM-dd'));
                       setReturnTime('');
                     }

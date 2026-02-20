@@ -887,7 +887,8 @@ export class DatabaseStorage implements IStorage {
     const doctor = await this.getTeamMember(doctorId);
     if (!doctor) return [];
 
-    const dayOfWeek = new Date(date).getDay();
+    const [yr, mo, dy] = date.split('-').map(Number);
+    const dayOfWeek = new Date(yr, mo - 1, dy).getDay();
     const dayMapEn = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     const dayMapPt = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
 
