@@ -2156,41 +2156,55 @@ Analise TODOS os campos de cada sessão: sessionNumber, demandDescription, mainC
 
 INSTRUÇÕES IMPORTANTES PARA OS SCORES:
 
-1. "overallProgress" (0-100): Representa o nível geral de bem-estar e funcionamento psicológico do paciente. NÃO é o quanto ele melhorou, mas sim ONDE ele está agora numa escala de saúde mental. Um paciente em início de tratamento com quadro moderado deve estar entre 30-50. Um paciente estável com bom funcionamento entre 60-80.
+1. "overallProgress" (0-100): Nível geral de bem-estar e funcionamento psicológico ATUAL do paciente. NÃO é o quanto ele melhorou, mas sim ONDE ele está agora. Exemplos calibrados:
+   - Paciente em crise aguda (ideação suicida, surto, incapacidade funcional): 10-20%
+   - Paciente com transtorno severo em início de tratamento (dependência ativa, comprometimento grave): 25-40%
+   - Paciente com quadro moderado, funcional mas com sofrimento significativo: 40-55%
+   - Paciente em evolução positiva, com ganhos terapêuticos visíveis: 55-70%
+   - Paciente com bom funcionamento, manutenção de ganhos: 70-85%
 
-2. "emotionalEvolution" (0-10 por sessão): Score do estado emocional observado EM CADA SESSÃO. Não comece em 0 — um paciente que chega ao consultório com ansiedade moderada mas funcional pode estar em 4-5. Analise a evolução real sessão a sessão.
+2. "emotionalEvolution" (0-10 por sessão): Estado emocional observado EM CADA SESSÃO. Paciente ansioso mas funcional: 4-5. Paciente em sofrimento moderado: 3-4. Use a mesma escala calibrada acima adaptada para 0-10.
 
-3. "areas" com "score" (0-100): Cada score representa o NÍVEL ATUAL DE FUNCIONAMENTO do paciente naquela área específica. NÃO é o quanto melhorou. Exemplos:
-   - Paciente com ansiedade moderada mas que consegue trabalhar: Regulação Emocional ~45-55%
-   - Paciente com relações familiares conflituosas mas presentes: Relações Familiares ~35-50%
-   - Paciente com boa adesão ao tratamento: Adesão Terapêutica ~70-85%
-   - Paciente com distorções cognitivas significativas mas com alguma consciência: Cognição ~30-45%
-   NUNCA use scores abaixo de 15% a menos que o paciente esteja em situação extrema/crise. A maioria dos scores deve estar entre 25-75%.
+3. "areas" com "score" (0-100): NÍVEL ATUAL DE FUNCIONAMENTO em cada área. O score deve refletir como o paciente está AGORA naquela dimensão:
+   - Score 15-30%: Comprometimento severo (ex: dívidas graves com incapacidade de gestão, relações rompidas, impulsos sem controle)
+   - Score 30-50%: Comprometimento moderado (ex: dificuldade financeira mas ciente, relações tensas mas existentes, algum controle parcial)
+   - Score 50-65%: Funcionamento razoável com dificuldades pontuais
+   - Score 65-80%: Bom funcionamento com ajustes necessários
+   - Score 80-100%: Funcionamento saudável/ótimo
 
-4. "status" das áreas: Compare com sessões anteriores quando houver mais de uma:
-   - "melhorando": houve progresso visível entre sessões
-   - "estável": sem mudança significativa
-   - "piorando": houve regressão
+   IMPORTANTE: Os scores das áreas devem ser COERENTES entre si e com o quadro clínico:
+   - Se o paciente tem dependência de jogo ATIVA com dívidas, "Controle de Impulsos" e "Manejo Financeiro" devem refletir a gravidade real (15-30%)
+   - Se busca ajuda e tem consciência do problema, "Motivação para Mudança" deve ser mais alta (45-60%)
+   - A diferença entre áreas deve fazer sentido clínico
 
-5. "therapeuticAdherence" (0-100): Baseado na presença nas sessões, cumprimento de tarefas, engajamento. Paciente que comparece regularmente já começa em pelo menos 50%.
+4. "status" das áreas:
+${psychologyRecords.length === 1 ? `   - Com APENAS 1 SESSÃO, use status que indica a GRAVIDADE ATUAL da área:
+     - "crítico": área com comprometimento severo que requer atenção prioritária (score abaixo de 30%)
+     - "atenção": área com comprometimento moderado (score 30-50%)
+     - "adequado": área com funcionamento razoável ou bom (score acima de 50%)` : `   - Com MÚLTIPLAS SESSÕES, compare com sessões anteriores:
+     - "melhorando": houve progresso visível entre sessões
+     - "estável": sem mudança significativa
+     - "piorando": houve regressão`}
+
+5. "therapeuticAdherence" (0-100): Baseado na presença, cumprimento de tarefas, engajamento. Paciente que comparece e se engaja: mínimo 60%.
 
 Retorne APENAS um objeto JSON válido com esta estrutura exata:
 {
   "overallProgress": (número de 0 a 100 — nível atual de funcionamento),
   "sessionCount": (número total de sessões),
-  "summary": "(resumo geral do progresso do paciente em português, 2-3 frases)",
-  "narration": "(texto completo para narração em áudio, avaliação técnica detalhada com 3 a 5 parágrafos em português, linguagem profissional clínica, referenciando dados concretos das sessões)",
+  "summary": "(resumo clínico do estado atual do paciente em português, 2-3 frases objetivas)",
+  "narration": "(texto completo para narração em áudio, avaliação técnica detalhada com 3 a 5 parágrafos em português, linguagem profissional clínica, referenciando dados concretos das sessões e justificando cada avaliação)",
   "emotionalEvolution": [
-    { "session": 1, "score": (0-10, NÃO comece em 0), "label": "Sessão 1" }
+    { "session": 1, "score": (0-10), "label": "Sessão 1" }
   ],
   "areas": [
-    { "name": "(nome da área)", "score": (0-100, maioria entre 25-75), "status": "melhorando|estável|piorando" }
+    { "name": "(nome da área)", "score": (0-100), "status": "${psychologyRecords.length === 1 ? 'crítico|atenção|adequado' : 'melhorando|estável|piorando'}" }
   ],
   "strengths": ["(pontos fortes observados no paciente)"],
   "improvements": ["(áreas que necessitam maior atenção terapêutica)"],
   "riskLevel": "baixo|moderado|alto",
-  "therapeuticAdherence": (número de 0 a 100, mínimo 50 se comparece),
-  "recommendations": ["(recomendações terapêuticas específicas)"]
+  "therapeuticAdherence": (número de 0 a 100, mínimo 60 se comparece),
+  "recommendations": ["(recomendações terapêuticas específicas e acionáveis)"]
 }
 
 Responda APENAS com o JSON, sem texto adicional, sem markdown.`;

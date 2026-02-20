@@ -185,15 +185,23 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
     switch (status) {
       case 'melhorando': return <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />;
       case 'piorando': return <TrendingDown className="h-3.5 w-3.5 text-red-500" />;
-      default: return <Minus className="h-3.5 w-3.5 text-amber-500" />;
+      case 'estável': return <Minus className="h-3.5 w-3.5 text-amber-500" />;
+      case 'crítico': return <AlertTriangle className="h-3.5 w-3.5 text-red-500" />;
+      case 'atenção': return <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />;
+      case 'adequado': return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />;
+      default: return <Minus className="h-3.5 w-3.5 text-slate-400" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'melhorando': return 'text-emerald-600';
+      case 'adequado': return 'text-emerald-600';
       case 'piorando': return 'text-red-600';
-      default: return 'text-amber-600';
+      case 'crítico': return 'text-red-600';
+      case 'atenção': return 'text-amber-600';
+      case 'estável': return 'text-amber-600';
+      default: return 'text-slate-500';
     }
   };
 
@@ -207,8 +215,9 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
   };
 
   const getProgressColor = (value: number, status?: string) => {
-    if (status === 'piorando') return '#ef4444';
-    if (status === 'melhorando') return '#10b981';
+    if (status === 'piorando' || status === 'crítico') return '#ef4444';
+    if (status === 'melhorando' || status === 'adequado') return '#10b981';
+    if (status === 'atenção') return '#f59e0b';
     return '#4a9f91';
   };
 
