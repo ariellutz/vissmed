@@ -281,12 +281,9 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                 transition={{ delay: 0.5 }}
                 className="bg-slate-50 rounded-xl p-4"
               >
-                <div className="flex items-start gap-2">
-                  <Sparkles className="h-4 w-4 text-[#4a9f91] mt-0.5 shrink-0" />
-                  <div>
-                    <h4 className="text-sm font-semibold text-slate-700 mb-1">Resumo da IA</h4>
-                    <p className="text-sm text-slate-600 leading-relaxed">{data.summary}</p>
-                  </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-700 mb-1">Resumo da IA</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed">{data.summary}</p>
                 </div>
               </motion.div>
 
