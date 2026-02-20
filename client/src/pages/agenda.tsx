@@ -336,9 +336,10 @@ function AppointmentCard({
         
         {/* Coluna 6: Tipo de Pagamento */}
         <span className={cn("text-[10px] font-medium truncate min-w-0 overflow-hidden", 
+          appointment.paymentType === 'courtesy' ? "text-slate-400" :
           appointment.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"
         )}>
-          {appointment.paymentType === 'convenio' ? 'Conv.' : 'Part.'}
+          {appointment.paymentType === 'courtesy' ? 'Cortesia' : appointment.paymentType === 'convenio' ? 'Conv.' : 'Part.'}
         </span>
         
         {/* Coluna 7: Duração */}
@@ -460,7 +461,7 @@ function AppointmentCard({
               <div className="space-y-2">
                 <Label className="text-slate-400">Tipo de Convênio</Label>
                 <Input
-                  value={editData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
+                  value={editData.paymentType === 'courtesy' ? 'Cortesia' : editData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
                   readOnly
                   className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                 />
@@ -514,7 +515,7 @@ function AppointmentCard({
                     if (value === 'paid' && editData.paymentStatus !== 'paid') {
                       setTempPaymentMethod(editData.paymentMethod || 'dinheiro');
                       const doctorMember = teamMembers.find(m => m.name === appointment.doctor);
-                      const basePrice = editData.paymentAmount || doctorMember?.consultationPrice || '';
+                      const basePrice = (editData.paymentType === 'courtesy') ? '0' : (editData.paymentAmount || doctorMember?.consultationPrice || '');
                       let defaultPrice = String(basePrice);
                       if (!editData.paymentAmount && basePrice && editData.paymentType === 'convenio' && appointment.convenioId) {
                         const convenio = convenios.find(c => String(c.id) === String(appointment.convenioId));
@@ -539,7 +540,15 @@ function AppointmentCard({
                   </SelectContent>
                 </Select>
               )}
-              {editData.paymentStatus === 'paid' && editData.paymentMethod && editData.paymentAmount && (
+              {editData.paymentType === 'courtesy' && (
+                <div className="flex items-center gap-1.5 mt-2 text-[11px] text-slate-400">
+                  <CheckCircle2 className="h-3 w-3" />
+                  <span className="font-medium">Cortesia</span>
+                  <span className="text-slate-300">|</span>
+                  <span className="font-semibold">R$ 0,00</span>
+                </div>
+              )}
+              {editData.paymentStatus === 'paid' && editData.paymentMethod && editData.paymentAmount && editData.paymentType !== 'courtesy' && (
                 <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
                   <CheckCircle2 className="h-3 w-3" />
                   <span className="font-medium">Pago</span>
@@ -1161,7 +1170,7 @@ function NewAppointmentDialog({
             if (durations[firstSpecialty]) duration = durations[firstSpecialty];
           } catch (e) {}
         }
-        const basePrice = doctor.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+        const basePrice = (formData.paymentType === 'courtesy') ? 0 : (doctor.consultationPrice ? parseFloat(doctor.consultationPrice) : 0);
         setFormData(prev => ({
           ...prev,
           doctor: doctor.name,
@@ -1704,7 +1713,7 @@ function NewAppointmentDialog({
                       if (lockedDoctorName) {
                         const lockedDoctor = activeTeamMembers.find(m => m.name === lockedDoctorName);
                         if (lockedDoctor) {
-                          const basePrice = lockedDoctor.consultationPrice ? parseFloat(lockedDoctor.consultationPrice) : 0;
+                          const basePrice = (formData.paymentType === 'courtesy') ? 0 : (lockedDoctor.consultationPrice ? parseFloat(lockedDoctor.consultationPrice) : 0);
                           let duration = 30;
                           if (lockedDoctor.specialtyDurations) {
                             try {
@@ -1739,7 +1748,7 @@ function NewAppointmentDialog({
                       } else if (doctors.length === 1) {
                         // Auto-select if only one doctor
                         const doctor = doctors[0];
-                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                        const basePrice = (formData.paymentType === 'courtesy') ? 0 : (doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0);
                         let duration = 30;
                         if (doctor?.specialtyDurations) {
                           try {
@@ -1837,7 +1846,7 @@ function NewAppointmentDialog({
                           key={doctor.id}
                           type="button"
                           onClick={() => {
-                            const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                            const basePrice = (formData.paymentType === 'courtesy') ? 0 : (doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0);
                             let finalPrice = basePrice;
                             if (formData.paymentType === 'convenio' && formData.convenioName && basePrice > 0) {
                               const conv = activeConvenios.find(c => c.name === formData.convenioName);
@@ -2737,7 +2746,7 @@ function NewAppointmentDialog({
                     <Input
                       value={(() => {
                         const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                        const basePrice = doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0;
+                        const basePrice = (formData.paymentType === 'courtesy') ? 0 : (doctor?.consultationPrice ? parseFloat(doctor.consultationPrice) : 0);
                         return basePrice > 0 ? formatCurrencyInput((basePrice * 100).toFixed(0)) : '';
                       })()}
                       readOnly
@@ -5542,7 +5551,7 @@ _Clínica Vissmed_`;
                   <div className="space-y-2">
                     <Label className="text-slate-400">Tipo de Convênio</Label>
                     <Input
-                      value={weekEditData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
+                      value={weekEditData.paymentType === 'courtesy' ? 'Cortesia' : weekEditData.paymentType === 'particular' ? 'Particular' : 'Convênio'}
                       readOnly
                       className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                     />
@@ -5604,7 +5613,7 @@ _Clínica Vissmed_`;
                         if (value === 'paid' && weekEditData.paymentStatus !== 'paid') {
                           setWeekTempPaymentMethod(weekEditData.paymentMethod || 'dinheiro');
                           const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
-                          let defaultPrice = weekEditData.paymentAmount || doctor?.consultationPrice || '';
+                          let defaultPrice = (weekEditData.paymentType === 'courtesy') ? '0' : (weekEditData.paymentAmount || doctor?.consultationPrice || '');
                           if (!weekEditData.paymentAmount && defaultPrice && weekEditData.paymentType === 'convenio' && weekEditAppointment?.convenioId) {
                             const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
                             if (convenio?.discountPercentage) {
@@ -5629,7 +5638,15 @@ _Clínica Vissmed_`;
                   )}
                 </div>
 
-                {weekEditData.paymentStatus === 'paid' && weekEditData.paymentMethod && weekEditData.paymentAmount && (
+                {weekEditData.paymentType === 'courtesy' && (
+                  <div className="flex items-center gap-1.5 mt-2 text-[11px] text-slate-400">
+                    <CheckCircle2 className="h-3 w-3" />
+                    <span className="font-medium">Cortesia</span>
+                    <span className="text-slate-300">|</span>
+                    <span className="font-semibold">R$ 0,00</span>
+                  </div>
+                )}
+                {weekEditData.paymentStatus === 'paid' && weekEditData.paymentMethod && weekEditData.paymentAmount && weekEditData.paymentType !== 'courtesy' && (
                   <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
                     <CheckCircle2 className="h-3 w-3" />
                     <span className="font-medium">Pago</span>

@@ -2684,6 +2684,7 @@ function AttendanceTab({
       doctor: appointment.doctor,
       specialty: appointment.specialty,
       paymentType: returnPaymentType === 'exempt' ? 'courtesy' : appointment.paymentType,
+      paymentAmount: returnPaymentType === 'exempt' ? '0' : undefined,
       paymentStatus: returnPaymentType === 'exempt' ? 'paid' : 'pending',
     });
   };
@@ -9289,6 +9290,7 @@ export default function ProntuarioPage() {
                 const allCheckin = filteredAppointments.filter(apt => apt.status === 'checkin');
                 
                 const getAppointmentValue = (apt: Appointment) => {
+                  if (apt.paymentType === 'courtesy') return 0;
                   if (apt.paymentAmount) return parseFloat(apt.paymentAmount);
                   const doctor = teamMembers.find(m => m.name === apt.doctor);
                   if (doctor?.consultationPrice) return parseFloat(doctor.consultationPrice);
