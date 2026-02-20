@@ -6257,6 +6257,14 @@ export default function ProntuarioPage() {
   const skipServerSyncRef = useRef(false);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
   const [progressModalOpen, setProgressModalOpen] = useState(false);
+  const { data: parentRecordingCredits } = useQuery<{ credits: number }>({
+    queryKey: ['recording-credits'],
+    queryFn: async () => {
+      const response = await fetch('/api/recording-credits');
+      if (!response.ok) throw new Error('Failed to fetch credits');
+      return response.json();
+    },
+  });
   const [recordingModalTrigger, setRecordingModalTrigger] = useState(0);
   const recordingControlsRef = useRef<{ startRecording: (remoteStream?: MediaStream | null) => void; stopRecording: () => void } | null>(null);
   const [recordingBridgeState, setRecordingBridgeState] = useState<{
@@ -8760,14 +8768,20 @@ export default function ProntuarioPage() {
                           Retorno
                         </button>
                         <div className="border-t border-slate-200 my-2" />
-                        <button
-                          onClick={() => setProgressModalOpen(true)}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-sm transition-all text-[#4a9f91] hover:bg-[#4a9f91]/10 font-medium"
-                          data-testid="btn-status-acompanhamento"
-                        >
-                          <ChartColumn className="h-4 w-4" />
-                          Status de Acompanhamento
-                        </button>
+                        <div className="px-2 space-y-2">
+                          <button
+                            onClick={() => setProgressModalOpen(true)}
+                            className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-medium rounded-full bg-[#4a9f91]/10 text-[#4a9f91] hover:bg-[#4a9f91]/20 transition-all"
+                            data-testid="btn-status-acompanhamento"
+                          >
+                            <ChartColumn className="h-3.5 w-3.5" />
+                            Acompanhamento
+                          </button>
+                          <div className="flex items-center justify-center gap-1 text-[10px] text-slate-400">
+                            <Sparkles className="h-3 w-3" />
+                            <span>{parentRecordingCredits?.credits ?? 0} créditos IA</span>
+                          </div>
+                        </div>
                       </>
                     ) : (
                       <>
