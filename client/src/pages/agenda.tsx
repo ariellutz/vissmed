@@ -5978,6 +5978,7 @@ _Clínica Vissmed_`;
                   </div>
                 </div>
               )}
+              <div className="border-t border-slate-200" />
               <div className="space-y-2">
                 <Label>Motivo do Cancelamento <span className="text-red-500">*</span></Label>
                 <Textarea
