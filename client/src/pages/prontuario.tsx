@@ -4374,7 +4374,7 @@ function AttendanceTab({
                   <Bell className="h-4 w-4 animate-bounce" />
                   Chamando Paciente
                   {appointment.callingRoom && (
-                    <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-xs font-bold border border-amber-300">
+                    <span className="text-amber-800 text-xs font-bold">
                       Sala {appointment.callingRoom}
                     </span>
                   )}
