@@ -6566,10 +6566,12 @@ export default function ProntuarioPage() {
   useEffect(() => {
     if (sessionCountData && dialogOpen && selectedDoctorRecordType === 'psicologia') {
       const nextSession = (sessionCountData.count + 1).toString();
-      const currentSessionNum = attendanceFormData.sessionNumber;
-      if (currentSessionNum === '' || currentSessionNum === '0' || currentSessionNum === 'NaN') {
-        setAttendanceFormData(prev => ({ ...prev, sessionNumber: nextSession }));
-      }
+      setAttendanceFormData(prev => {
+        if (prev.sessionNumber !== nextSession) {
+          return { ...prev, sessionNumber: nextSession };
+        }
+        return prev;
+      });
     }
   }, [sessionCountData, dialogOpen, selectedDoctorRecordType]);
 

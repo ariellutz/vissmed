@@ -1979,8 +1979,7 @@ export async function registerRoutes(
       const records = await storage.getAttendanceRecordsByClientId(clientId);
       const psychologySessions = records.filter(r => 
         psychologyAppointmentIds.includes(r.appointmentId) && 
-        r.sessionNumber !== null && r.sessionNumber !== undefined && r.sessionNumber > 0 &&
-        r.appointmentId !== (currentAppointmentId ? parseInt(currentAppointmentId) : undefined)
+        r.appointmentId !== (currentAppointmentId || undefined)
       );
       res.json({ count: psychologySessions.length });
     } catch (error) {
