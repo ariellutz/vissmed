@@ -136,6 +136,7 @@ interface TeamMemberFormData {
   workHoursStart: string;
   workHoursEnd: string;
   notes: string;
+  medicalRecordType: string;
   avatar: string;
   username: string;
   password: string;
@@ -165,6 +166,7 @@ const initialFormData: TeamMemberFormData = {
   workHoursStart: "08:00",
   workHoursEnd: "18:00",
   notes: "",
+  medicalRecordType: "geral",
   avatar: "",
   username: "",
   password: "",
@@ -397,6 +399,7 @@ function TeamMemberDialog({
       workHoursStart: m.workHoursStart || "08:00",
       workHoursEnd: m.workHoursEnd || "18:00",
       notes: m.notes || "",
+      medicalRecordType: m.medicalRecordType || "geral",
       avatar: m.avatar || "",
       username: m.username || "",
       password: "",
@@ -993,6 +996,31 @@ function TeamMemberDialog({
                       />
                     </div>
                   </>
+                )}
+
+                {isMedico && (
+                  <div className="col-span-2">
+                    <Label className="text-slate-700 text-sm font-medium mb-1.5 block">
+                      Modelo de Prontuário
+                    </Label>
+                    <Select
+                      value={formData.medicalRecordType}
+                      onValueChange={(v) => setFormData(prev => ({ ...prev, medicalRecordType: v }))}
+                    >
+                      <SelectTrigger className="h-11 rounded-full border-slate-200" data-testid="select-medical-record-type">
+                        <SelectValue placeholder="Selecione o modelo..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="geral">Prontuário Geral</SelectItem>
+                        <SelectItem value="psicologia">Prontuário de Psicologia</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-slate-400 mt-1.5">
+                      {formData.medicalRecordType === 'psicologia'
+                        ? 'Campos específicos para atendimento psicológico'
+                        : 'Prontuário médico padrão'}
+                    </p>
+                  </div>
                 )}
 
                 <div>
@@ -1705,6 +1733,7 @@ function TeamMemberDialog({
                   workHoursStart: formData.workHoursStart,
                   workHoursEnd: formData.workHoursEnd,
                   notes: formData.notes || null,
+                  medicalRecordType: isMedico ? formData.medicalRecordType : 'geral',
                   avatar: formData.avatar || null,
                   hasLogin: formData.hasLogin,
                   username: formData.hasLogin ? formData.username || null : null,

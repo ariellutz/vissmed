@@ -181,6 +181,19 @@ interface AttendanceFormData {
   returnDate: string;
   observations: string;
   certificateDays: string;
+  sessionNumber: string;
+  demandDescription: string;
+  emotionalState: string;
+  moodAppearance: string;
+  familyDynamics: string;
+  socialRelationships: string;
+  cognitiveAssessment: string;
+  behavioralObservations: string;
+  therapeuticTechniques: string;
+  therapeuticObjectives: string;
+  sessionEvolution: string;
+  riskAssessment: string;
+  homeworkAssignments: string;
 }
 
 const initialAttendanceForm: AttendanceFormData = {
@@ -200,6 +213,19 @@ const initialAttendanceForm: AttendanceFormData = {
   returnDate: "",
   observations: "",
   certificateDays: "",
+  sessionNumber: "",
+  demandDescription: "",
+  emotionalState: "",
+  moodAppearance: "",
+  familyDynamics: "",
+  socialRelationships: "",
+  cognitiveAssessment: "",
+  behavioralObservations: "",
+  therapeuticTechniques: "",
+  therapeuticObjectives: "",
+  sessionEvolution: "",
+  riskAssessment: "",
+  homeworkAssignments: "",
 };
 
 function AppointmentCard({
@@ -1865,6 +1891,7 @@ function AttendanceTab({
   recordingModalTrigger = 0,
   onRecordingStateChange,
   onExposeRecordingControls,
+  recordType = 'geral',
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1884,6 +1911,7 @@ function AttendanceTab({
   recordingModalTrigger?: number;
   onRecordingStateChange?: (state: { isRecording: boolean; recordingDuration: number; audioUrl: string | null; isProcessingAI: boolean; transcriptionText: string; aiResults: any | null; }) => void;
   onExposeRecordingControls?: (controls: { startRecording: (remoteStream?: MediaStream | null) => void; stopRecording: () => void; }) => void;
+  recordType?: string;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -4964,6 +4992,249 @@ function AttendanceTab({
             </div>
           </div>
         )}
+
+        {activeSubMenu === 'demanda' && (
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <ClipboardList className="h-4 w-4" />
+              Demanda
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Nº Sessão</Label>
+                <Input
+                  type="number"
+                  placeholder="1"
+                  value={formData.sessionNumber}
+                  onChange={(e) => onFormDataChange({ ...formData, sessionNumber: e.target.value })}
+                  disabled={!isEditable}
+                  className="rounded-full h-9 w-32"
+                  data-testid="input-session-number"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Descrição da Demanda</Label>
+                <Textarea
+                  placeholder="Descreva a demanda do paciente..."
+                  value={formData.demandDescription}
+                  onChange={(e) => onFormDataChange({ ...formData, demandDescription: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '100px' }}
+                  data-testid="input-demand-description"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Queixa Principal</Label>
+                <Textarea
+                  placeholder="Queixa principal do paciente..."
+                  value={formData.mainComplaint}
+                  onChange={(e) => onFormDataChange({ ...formData, mainComplaint: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-main-complaint-psi"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeSubMenu === 'estado' && (
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Brain className="h-4 w-4" />
+              Avaliação
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Estado Emocional</Label>
+                <Textarea
+                  placeholder="Descreva o estado emocional..."
+                  value={formData.emotionalState}
+                  onChange={(e) => onFormDataChange({ ...formData, emotionalState: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-emotional-state"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Aparência / Humor</Label>
+                <Textarea
+                  placeholder="Descreva aparência e humor..."
+                  value={formData.moodAppearance}
+                  onChange={(e) => onFormDataChange({ ...formData, moodAppearance: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-mood-appearance"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Avaliação Cognitiva</Label>
+                <Textarea
+                  placeholder="Descreva a avaliação cognitiva..."
+                  value={formData.cognitiveAssessment}
+                  onChange={(e) => onFormDataChange({ ...formData, cognitiveAssessment: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-cognitive-assessment"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Observações Comportamentais</Label>
+                <Textarea
+                  placeholder="Descreva observações comportamentais..."
+                  value={formData.behavioralObservations}
+                  onChange={(e) => onFormDataChange({ ...formData, behavioralObservations: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-behavioral-observations"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeSubMenu === 'relacoes' && (
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Relações
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Dinâmica Familiar</Label>
+                <Textarea
+                  placeholder="Descreva a dinâmica familiar..."
+                  value={formData.familyDynamics}
+                  onChange={(e) => onFormDataChange({ ...formData, familyDynamics: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '100px' }}
+                  data-testid="input-family-dynamics"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Relações Sociais</Label>
+                <Textarea
+                  placeholder="Descreva as relações sociais..."
+                  value={formData.socialRelationships}
+                  onChange={(e) => onFormDataChange({ ...formData, socialRelationships: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '100px' }}
+                  data-testid="input-social-relationships"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Avaliação de Risco</Label>
+                <Textarea
+                  placeholder="Descreva a avaliação de risco..."
+                  value={formData.riskAssessment}
+                  onChange={(e) => onFormDataChange({ ...formData, riskAssessment: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-risk-assessment"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeSubMenu === 'conduta_psi' && (
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Stethoscope className="h-4 w-4" />
+              Conduta
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Técnicas Terapêuticas</Label>
+                <Textarea
+                  placeholder="Descreva as técnicas utilizadas..."
+                  value={formData.therapeuticTechniques}
+                  onChange={(e) => onFormDataChange({ ...formData, therapeuticTechniques: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-therapeutic-techniques"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Objetivos Terapêuticos</Label>
+                <Textarea
+                  placeholder="Descreva os objetivos terapêuticos..."
+                  value={formData.therapeuticObjectives}
+                  onChange={(e) => onFormDataChange({ ...formData, therapeuticObjectives: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-therapeutic-objectives"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Hipótese Diagnóstica</Label>
+                <Textarea
+                  placeholder="Hipótese diagnóstica..."
+                  value={formData.diagnosis}
+                  onChange={(e) => onFormDataChange({ ...formData, diagnosis: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '60px' }}
+                  data-testid="input-diagnosis-psi"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Plano Terapêutico</Label>
+                <Textarea
+                  placeholder="Descreva o plano terapêutico..."
+                  value={formData.treatmentPlan}
+                  onChange={(e) => onFormDataChange({ ...formData, treatmentPlan: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-treatment-plan-psi"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeSubMenu === 'evolucao' && (
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Activity className="h-4 w-4" />
+              Evolução
+            </h4>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Evolução da Sessão</Label>
+                <Textarea
+                  placeholder="Descreva a evolução da sessão..."
+                  value={formData.sessionEvolution}
+                  onChange={(e) => onFormDataChange({ ...formData, sessionEvolution: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '120px' }}
+                  data-testid="input-session-evolution"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Tarefas para Casa</Label>
+                <Textarea
+                  placeholder="Tarefas e exercícios para casa..."
+                  value={formData.homeworkAssignments}
+                  onChange={(e) => onFormDataChange({ ...formData, homeworkAssignments: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-homework-assignments"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Observações</Label>
+                <Textarea
+                  placeholder="Observações gerais..."
+                  value={formData.observations}
+                  onChange={(e) => onFormDataChange({ ...formData, observations: e.target.value })}
+                  disabled={!isEditable}
+                  style={{ minHeight: '80px' }}
+                  data-testid="input-observations-psi"
+                />
+              </div>
+            </div>
+          </div>
+        )}
         </div>
       
       {/* Modal de Seleção de Tipo de Receita - Conforme Portaria SVS/MS nº 344/98 (ANVISA) */}
@@ -5823,6 +6094,24 @@ export default function ProntuarioPage() {
     [teamMembers]
   );
 
+  const selectedDoctorRecordType = useMemo(() => {
+    if (!selectedAppointment) return 'geral';
+    const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
+    return doctor?.medicalRecordType || 'geral';
+  }, [selectedAppointment, teamMembers]);
+
+  useEffect(() => {
+    if (selectedAppointment && dialogOpen) {
+      const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
+      const rt = doctor?.medicalRecordType || 'geral';
+      if (rt === 'psicologia') {
+        setProntuarioSubMenu('demanda');
+      } else {
+        setProntuarioSubMenu('vitais');
+      }
+    }
+  }, [selectedAppointment, dialogOpen, teamMembers]);
+
   // Query para dados do cliente selecionado (para videochamada)
   const { data: videoClientData } = useQuery<Client>({
     queryKey: ["/api/clients", selectedAppointment?.clientId],
@@ -6023,6 +6312,19 @@ export default function ProntuarioPage() {
         returnDate: existingRecord.returnDate || '',
         observations: existingRecord.observations || '',
         certificateDays: attendanceFormData.certificateDays || '',
+        sessionNumber: existingRecord.sessionNumber?.toString() || '',
+        demandDescription: existingRecord.demandDescription || '',
+        emotionalState: existingRecord.emotionalState || '',
+        moodAppearance: existingRecord.moodAppearance || '',
+        familyDynamics: existingRecord.familyDynamics || '',
+        socialRelationships: existingRecord.socialRelationships || '',
+        cognitiveAssessment: existingRecord.cognitiveAssessment || '',
+        behavioralObservations: existingRecord.behavioralObservations || '',
+        therapeuticTechniques: existingRecord.therapeuticTechniques || '',
+        therapeuticObjectives: existingRecord.therapeuticObjectives || '',
+        sessionEvolution: existingRecord.sessionEvolution || '',
+        riskAssessment: existingRecord.riskAssessment || '',
+        homeworkAssignments: existingRecord.homeworkAssignments || '',
       };
       setAttendanceFormData(loadedFormData);
       setLastSavedFormData(loadedFormData);
@@ -6395,6 +6697,20 @@ export default function ProntuarioPage() {
     examRequests: attendanceFormData.examRequests || null,
     returnDate: attendanceFormData.returnDate || null,
     observations: attendanceFormData.observations || null,
+    recordType: selectedDoctorRecordType,
+    sessionNumber: attendanceFormData.sessionNumber ? parseInt(attendanceFormData.sessionNumber) : null,
+    demandDescription: attendanceFormData.demandDescription || null,
+    emotionalState: attendanceFormData.emotionalState || null,
+    moodAppearance: attendanceFormData.moodAppearance || null,
+    familyDynamics: attendanceFormData.familyDynamics || null,
+    socialRelationships: attendanceFormData.socialRelationships || null,
+    cognitiveAssessment: attendanceFormData.cognitiveAssessment || null,
+    behavioralObservations: attendanceFormData.behavioralObservations || null,
+    therapeuticTechniques: attendanceFormData.therapeuticTechniques || null,
+    therapeuticObjectives: attendanceFormData.therapeuticObjectives || null,
+    sessionEvolution: attendanceFormData.sessionEvolution || null,
+    riskAssessment: attendanceFormData.riskAssessment || null,
+    homeworkAssignments: attendanceFormData.homeworkAssignments || null,
   });
 
   const handleStartAttendance = () => {
@@ -7790,84 +8106,169 @@ export default function ProntuarioPage() {
                 {activeTab === 'atendimento' && (
                   <div className="flex-1 px-3 py-3 space-y-0 border-t border-slate-400">
                     <p className="text-[10px] text-[#4a9f91] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
-                    <button
-                      onClick={() => setProntuarioSubMenu('vitais')}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
-                        prontuarioSubMenu === 'vitais' 
-                          ? "text-[#4a9f91] font-semibold" 
-                          : "text-slate-600 hover:text-[#4a9f91]"
-                      )}
-                      data-testid="submenu-vitais"
-                    >
-                      <Activity className="h-4 w-4" />
-                      Sinais Vitais
-                    </button>
-                    <button
-                      onClick={() => setProntuarioSubMenu('anamnese')}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
-                        prontuarioSubMenu === 'anamnese' 
-                          ? "text-[#4a9f91] font-semibold" 
-                          : "text-slate-600 hover:text-[#4a9f91]"
-                      )}
-                      data-testid="submenu-anamnese"
-                    >
-                      <Stethoscope className="h-4 w-4" />
-                      Anamnese
-                    </button>
-                    <button
-                      onClick={() => setProntuarioSubMenu('diagnostico')}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
-                        prontuarioSubMenu === 'diagnostico' 
-                          ? "text-[#4a9f91] font-semibold" 
-                          : "text-slate-600 hover:text-[#4a9f91]"
-                      )}
-                      data-testid="submenu-diagnostico"
-                    >
-                      <ClipboardList className="h-4 w-4" />
-                      Diagnóstico
-                    </button>
-                    <button
-                      onClick={() => setProntuarioSubMenu('prescricoes')}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
-                        prontuarioSubMenu === 'prescricoes' 
-                          ? "text-[#4a9f91] font-semibold" 
-                          : "text-slate-600 hover:text-[#4a9f91]"
-                      )}
-                      data-testid="submenu-prescricoes"
-                    >
-                      <Pill className="h-4 w-4" />
-                      Prescrições
-                    </button>
-                    <button
-                      onClick={() => setProntuarioSubMenu('retorno')}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
-                        prontuarioSubMenu === 'retorno' 
-                          ? "text-[#4a9f91] font-semibold" 
-                          : "text-slate-600 hover:text-[#4a9f91]"
-                      )}
-                      data-testid="submenu-retorno"
-                    >
-                      <CalendarIcon className="h-4 w-4" />
-                      Retorno
-                    </button>
-                    <button
-                      onClick={() => setProntuarioSubMenu('atestado')}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
-                        prontuarioSubMenu === 'atestado' 
-                          ? "text-[#4a9f91] font-semibold" 
-                          : "text-slate-600 hover:text-[#4a9f91]"
-                      )}
-                      data-testid="submenu-atestado"
-                    >
-                      <FileText className="h-4 w-4" />
-                      Atestado
-                    </button>
+                    {selectedDoctorRecordType === 'psicologia' ? (
+                      <>
+                        <button
+                          onClick={() => setProntuarioSubMenu('demanda')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'demanda' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-demanda"
+                        >
+                          <ClipboardList className="h-4 w-4" />
+                          Demanda
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('estado')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'estado' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-estado"
+                        >
+                          <Brain className="h-4 w-4" />
+                          Avaliação
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('relacoes')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'relacoes' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-relacoes"
+                        >
+                          <Users className="h-4 w-4" />
+                          Relações
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('conduta_psi')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'conduta_psi' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-conduta-psi"
+                        >
+                          <Stethoscope className="h-4 w-4" />
+                          Conduta
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('evolucao')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'evolucao' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-evolucao"
+                        >
+                          <Activity className="h-4 w-4" />
+                          Evolução
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('retorno')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'retorno' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-retorno-psi"
+                        >
+                          <CalendarIcon className="h-4 w-4" />
+                          Retorno
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => setProntuarioSubMenu('vitais')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'vitais' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-vitais"
+                        >
+                          <Activity className="h-4 w-4" />
+                          Sinais Vitais
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('anamnese')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'anamnese' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-anamnese"
+                        >
+                          <Stethoscope className="h-4 w-4" />
+                          Anamnese
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('diagnostico')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'diagnostico' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-diagnostico"
+                        >
+                          <ClipboardList className="h-4 w-4" />
+                          Diagnóstico
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('prescricoes')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'prescricoes' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-prescricoes"
+                        >
+                          <Pill className="h-4 w-4" />
+                          Prescrições
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('retorno')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'retorno' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-retorno"
+                        >
+                          <CalendarIcon className="h-4 w-4" />
+                          Retorno
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('atestado')}
+                          className={cn(
+                            "w-full flex items-center gap-2 px-3 py-2 text-sm transition-all",
+                            prontuarioSubMenu === 'atestado' 
+                              ? "text-[#4a9f91] font-semibold" 
+                              : "text-slate-600 hover:text-[#4a9f91]"
+                          )}
+                          data-testid="submenu-atestado"
+                        >
+                          <FileText className="h-4 w-4" />
+                          Atestado
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -7902,6 +8303,7 @@ export default function ProntuarioPage() {
                       recordingModalTrigger={recordingModalTrigger}
                       onRecordingStateChange={setRecordingBridgeState}
                       onExposeRecordingControls={(controls) => { recordingControlsRef.current = controls; }}
+                      recordType={selectedDoctorRecordType}
                     />
                   )}
                 </TabsContent>

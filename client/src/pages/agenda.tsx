@@ -3130,6 +3130,56 @@ function NewAppointmentDialog({
   );
 }
 
+const PIXELS_PER_MINUTE = 2;
+const TIMELINE_START_HOUR = 6;
+const TIMELINE_END_HOUR = 22;
+const TIMELINE_HEIGHT = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE;
+const TIMELINE_HOURS_RANGE = Array.from({ length: TIMELINE_END_HOUR - TIMELINE_START_HOUR }, (_, i) => TIMELINE_START_HOUR + i);
+
+function computeAppointmentLayout(apts: Appointment[]) {
+  const sorted = [...apts].sort((a, b) => a.time.localeCompare(b.time));
+  const toMinutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const items = sorted.map(apt => {
+    const startMin = toMinutes(apt.time);
+    return { apt, startMin, endMin: startMin + (apt.duration || 30) };
+  });
+  const groups: typeof items[] = [];
+  for (const item of items) {
+    let placed = false;
+    for (const group of groups) {
+      if (group.some(g => g.startMin < item.endMin && item.startMin < g.endMin)) {
+        group.push(item); placed = true; break;
+      }
+    }
+    if (!placed) groups.push([item]);
+  }
+  const result: { apt: Appointment; top: number; height: number; left: string; width: string }[] = [];
+  for (const group of groups) {
+    const columns: typeof items[] = [];
+    const colMap = new Map<string | number, number>();
+    for (const item of group) {
+      let col = 0;
+      while (col < columns.length) {
+        if (!columns[col].some(c => c.startMin < item.endMin && item.startMin < c.endMin)) break;
+        col++;
+      }
+      if (col >= columns.length) columns.push([]);
+      columns[col].push(item); colMap.set(item.apt.id, col);
+    }
+    const totalCols = columns.length;
+    for (const item of group) {
+      const col = colMap.get(item.apt.id)!;
+      const clampedStart = Math.max(item.startMin, TIMELINE_START_HOUR * 60);
+      const clampedEnd = Math.min(item.endMin, TIMELINE_END_HOUR * 60);
+      if (clampedStart >= TIMELINE_END_HOUR * 60) continue;
+      const top = Math.max(0, (clampedStart - TIMELINE_START_HOUR * 60) * PIXELS_PER_MINUTE);
+      const height = Math.max((clampedEnd - clampedStart) * PIXELS_PER_MINUTE, 24);
+      result.push({ apt: item.apt, top, height, left: `${(col / totalCols) * 100}%`, width: `${(1 / totalCols) * 100}%` });
+    }
+  }
+  return result;
+}
+
 export default function AgendaPage() {
   const { user } = useAuth();
   const { moduleWaitlist, moduleTelemedicine } = useClinicModules();
@@ -3566,29 +3616,18 @@ export default function AgendaPage() {
 
   React.useEffect(() => {
     if (view === 'day' && !isLoading && dayViewRef.current) {
-      if (scrollToHour) {
-        const element = dayViewRef.current.querySelector(`[data-testid="timeslot-${scrollToHour}"]`);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        setScrollToHour(null);
-      } else if (showCurrentTimeLine) {
-        const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
-        const element = dayViewRef.current.querySelector(`[data-testid="timeslot-${currentHour}"]`);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
+      const targetHour = scrollToHour ? parseInt(scrollToHour.split(':')[0]) : new Date().getHours();
+      const scrollTop = Math.max(0, (targetHour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE - 100);
+      dayViewRef.current.scrollTop = scrollTop;
+      if (scrollToHour) setScrollToHour(null);
     }
   }, [view, isLoading, scrollToHour, showCurrentTimeLine]);
 
   React.useEffect(() => {
     if (showCurrentTimeLine && view === 'week' && !isLoadingWeek && weekViewRef.current) {
-      const currentHour = new Date().getHours().toString().padStart(2, '0') + ':00';
-      const element = weekViewRef.current.querySelector(`[data-testid="week-timeslot-${currentHour}"]`);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      const targetHour = new Date().getHours();
+      const scrollTop = Math.max(0, (targetHour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE - 100);
+      weekViewRef.current.scrollTop = scrollTop;
     }
   }, [view, isLoadingWeek, showCurrentTimeLine]);
 
@@ -3873,6 +3912,33 @@ _Clínica Vissmed_`;
   const getWeekAppointmentsForDay = (dayDate: Date) => {
     const dayStr = format(dayDate, 'yyyy-MM-dd');
     return filteredWeekAppointments.filter(apt => apt.date === dayStr);
+  };
+
+  const isHourUnavailable = (hour: number, minute: number, dayDate?: Date) => {
+    if (selectedDoctors.length !== 1) return false;
+    const doctor = activeTeamMembers.find(m => m.name === selectedDoctors[0]);
+    if (!doctor) return false;
+    
+    const checkDate = dayDate || date;
+    const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const ptDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    const dayIndex = checkDate.getDay();
+    const dayName = dayNames[dayIndex];
+    const ptDayName = ptDayNames[dayIndex];
+    
+    if (doctor.workDays && doctor.workDays.length > 0) {
+      const worksToday = doctor.workDays.some(d => 
+        d.toLowerCase() === dayName || d.toLowerCase() === ptDayName
+      );
+      if (!worksToday) return true;
+    }
+    
+    const timeStr = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+    if (doctor.workHoursStart && doctor.workHoursEnd) {
+      if (timeStr < doctor.workHoursStart || timeStr >= doctor.workHoursEnd) return true;
+    }
+    
+    return false;
   };
 
   const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
@@ -4473,7 +4539,7 @@ _Clínica Vissmed_`;
 
            <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
                {view === 'day' ? (
-                 <div ref={dayViewRef} className="p-4 md:p-6 pb-20">
+                 <div ref={dayViewRef} className="p-0 pb-20 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 160px)' }}>
                      {isLoading ? (
                        <div className="flex items-center justify-center h-64">
                          <div className="text-slate-400">Carregando agendamentos...</div>
@@ -4483,33 +4549,177 @@ _Clínica Vissmed_`;
                          <div className="text-red-500">Erro ao carregar agendamentos. Tente novamente.</div>
                        </div>
                      ) : (
-                       <div className="space-y-0">
-                           {hours.map((hour) => {
-                               const now = new Date();
-                               const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
-                               const isCurrentHour = showCurrentTimeLine && isToday(date) && hour === currentHourStr;
-                               const currentMinutes = now.getMinutes();
-                               
-                               return (
-                                 <TimeSlot 
-                                      key={hour} 
-                                      time={hour} 
-                                      appointments={getAppointmentsForHour(hour)} 
-                                      onUpdate={handleUpdateAppointment}
-                                      onDelete={handleDeleteAppointment}
-                                      onQuickAdd={handleQuickAdd}
-                                      date={formattedDate}
-                                      showCurrentTimeLine={isCurrentHour}
-                                      currentMinuteOffset={isCurrentHour ? currentMinutes : undefined}
-                                      teamMembers={teamMembers}
-                                 />
-                               );
+                       <div className="relative" style={{ height: TIMELINE_HEIGHT }}>
+                         {TIMELINE_HOURS_RANGE.map(hour => (
+                           <React.Fragment key={hour}>
+                             <div 
+                               className="absolute left-0 right-0 border-t border-slate-200"
+                               style={{ top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE }}
+                             >
+                               <span className="absolute -top-2.5 left-2 text-xs font-medium text-slate-400 bg-white px-1" data-testid={`timeslot-${hour.toString().padStart(2,'0')}:00`}>
+                                 {hour.toString().padStart(2, '0')}:00
+                               </span>
+                             </div>
+                             {[15, 30, 45].map(min => (
+                               <div
+                                 key={`${hour}-${min}`}
+                                 className="absolute left-16 right-0 border-t border-slate-100"
+                                 style={{ 
+                                   top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE,
+                                   opacity: min === 30 ? 0.6 : 0.3
+                                 }}
+                               />
+                             ))}
+                           </React.Fragment>
+                         ))}
+                         
+                         {selectedDoctors.length === 1 && TIMELINE_HOURS_RANGE.map(hour => {
+                           const unavailable = isHourUnavailable(hour, 0);
+                           if (!unavailable) return null;
+                           return (
+                             <div
+                               key={`unavail-${hour}`}
+                               className="absolute left-16 right-0 bg-slate-100/60"
+                               style={{ 
+                                 top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE,
+                                 height: 60 * PIXELS_PER_MINUTE,
+                                 zIndex: 5
+                               }}
+                             />
+                           );
+                         })}
+                         
+                         {showCurrentTimeLine && isToday(date) && (() => {
+                           const now = new Date();
+                           const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                           const top = (nowMinutes - TIMELINE_START_HOUR * 60) * PIXELS_PER_MINUTE;
+                           if (top < 0 || top > TIMELINE_HEIGHT) return null;
+                           return (
+                             <div className="absolute left-0 right-0 pointer-events-none" style={{ top, zIndex: 30 }}>
+                               <div className="flex items-center">
+                                 <div className="w-3 h-3 rounded-full bg-red-500 -ml-0.5 shadow-md" />
+                                 <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
+                               </div>
+                             </div>
+                           );
+                         })()}
+                         
+                         <div 
+                           className="absolute left-16 right-0 top-0 bottom-0 cursor-pointer"
+                           style={{ zIndex: 0 }}
+                           onClick={(e) => {
+                             const rect = e.currentTarget.getBoundingClientRect();
+                             const y = e.clientY - rect.top;
+                             const totalMinutes = Math.round(y / PIXELS_PER_MINUTE / 5) * 5 + TIMELINE_START_HOUR * 60;
+                             const h = Math.floor(totalMinutes / 60);
+                             const m = totalMinutes % 60;
+                             const timeStr = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                             setQuickAddTime(timeStr);
+                             setQuickAddDate(date);
+                             setNewDialogOpen(true);
+                           }}
+                         />
+                         
+                         <div className="absolute left-16 right-4 top-0 bottom-0 pointer-events-none" style={{ zIndex: 10 }}>
+                           {computeAppointmentLayout(filteredAppointments).map(({ apt, top, height, left, width }) => {
+                             const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                             const doctor = activeTeamMembers.find(m => m.name === apt.doctor);
+                             const typeLabels: Record<string, string> = {
+                               consultation: 'Consulta', exam: 'Exame', 'follow-up': 'Retorno', emergency: 'Urgência'
+                             };
+                             return (
+                               <TooltipProvider key={apt.id}>
+                                 <Tooltip delayDuration={200}>
+                                   <TooltipTrigger asChild>
+                                     <div
+                                       className={cn(
+                                         "absolute rounded-md border-l-3 px-2 py-1 overflow-hidden pointer-events-auto cursor-pointer hover:shadow-lg transition-shadow group/card",
+                                         apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
+                                         apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
+                                         apt.status === 'checkin' && "bg-green-100 border-l-green-600",
+                                         apt.status === 'in-progress' && "bg-purple-200 border-l-purple-700",
+                                         apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
+                                         apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
+                                         apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
+                                       )}
+                                       style={{ top, height, left, width, position: 'absolute' }}
+                                       onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
+                                       data-testid={`timeline-card-${apt.id}`}
+                                     >
+                                       <div className="flex items-center gap-1 text-[11px]">
+                                         <span className="font-bold text-slate-700">{apt.time}</span>
+                                         <span className="font-semibold text-slate-800 truncate flex-1">{apt.patientName}</span>
+                                         <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+                                       </div>
+                                       {height >= 40 && (
+                                         <div className="flex items-center gap-1 text-[10px] text-slate-500 mt-0.5">
+                                           <span className="truncate">{apt.doctor}</span>
+                                           {apt.specialty && <span className="text-[#4a9f91] truncate">· {apt.specialty}</span>}
+                                           {apt.attendanceType === 'telemedicina' && <Video className="h-3 w-3 text-[#4a9f91] shrink-0" />}
+                                         </div>
+                                       )}
+                                       {height >= 56 && (
+                                         <div className="mt-0.5">
+                                           <span className={cn("text-[9px] font-medium", status.color)}>{status.label}</span>
+                                         </div>
+                                       )}
+                                       
+                                       <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover/card:opacity-100 transition-opacity" style={{ zIndex: 20 }}>
+                                         {(apt.status === 'scheduled') && (
+                                           <button
+                                             className="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 shadow-sm"
+                                             title="Confirmar"
+                                             onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'confirmed' }); }}
+                                             data-testid={`btn-confirm-${apt.id}`}
+                                           >
+                                             <Check className="h-3 w-3" />
+                                           </button>
+                                         )}
+                                         {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                           <button
+                                             className="w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 shadow-sm"
+                                             title="Check-in"
+                                             onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'checkin' }); }}
+                                             data-testid={`btn-checkin-${apt.id}`}
+                                           >
+                                             <UserCheck className="h-3 w-3" />
+                                           </button>
+                                         )}
+                                         {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                                           <button
+                                             className="w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 shadow-sm"
+                                             title="Cancelar"
+                                             onClick={(e) => { e.stopPropagation(); handleUpdateAppointment(apt.id, { status: 'cancelled' }); }}
+                                             data-testid={`btn-cancel-${apt.id}`}
+                                           >
+                                             <X className="h-3 w-3" />
+                                           </button>
+                                         )}
+                                       </div>
+                                     </div>
+                                   </TooltipTrigger>
+                                   <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
+                                     <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
+                                     <div className="text-xs space-y-1 text-slate-600">
+                                       <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
+                                       <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
+                                       {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
+                                       <div className="flex items-center gap-2"><span className="text-slate-400">Tipo:</span><span>{typeLabels[apt.type] || apt.type}</span></div>
+                                       <div className="flex items-center gap-2"><span className="text-slate-400">Status:</span><span className={cn(status.color)}>{status.label}</span></div>
+                                       {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
+                                       {apt.attendanceType === 'telemedicina' && <div className="flex items-center gap-2"><Video className="h-3 w-3 text-[#4a9f91]" /><span className="text-[#4a9f91]">Telemedicina</span></div>}
+                                     </div>
+                                   </TooltipContent>
+                                 </Tooltip>
+                               </TooltipProvider>
+                             );
                            })}
+                         </div>
                        </div>
                      )}
                  </div>
                ) : view === 'week' ? (
-                 <div className="p-4 pb-0 h-[calc(100vh-140px)] flex flex-col">
+                 <div className="p-0 h-[calc(100vh-140px)] flex flex-col">
                    {isLoadingWeek ? (
                      <div className="flex items-center justify-center h-64">
                        <div className="text-slate-400">Carregando agendamentos da semana...</div>
@@ -4524,10 +4734,10 @@ _Clínica Vissmed_`;
                          <div ref={weekViewRef} className="overflow-y-auto flex-1">
                            <div className="grid grid-cols-8 border-b border-slate-300 bg-white z-10 sticky top-0">
                              <div className="p-2 text-xs font-medium text-slate-400 text-center flex flex-col items-center gap-1 bg-white">
-                              <span>Hora</span>
-                              <Clock className="h-3.5 w-3.5" />
-                            </div>
-                             {weekDays.map((day, index) => (
+                               <span>Hora</span>
+                               <Clock className="h-3.5 w-3.5" />
+                             </div>
+                             {weekDays.map((day) => (
                                <div 
                                  key={day.toISOString()} 
                                  className={cn(
@@ -4550,176 +4760,115 @@ _Clínica Vissmed_`;
                                </div>
                              ))}
                            </div>
-                           <div className="divide-y divide-slate-300">
-                           {hours.map((hour) => {
-                             const now = new Date();
-                             const currentHourStr = now.getHours().toString().padStart(2, '0') + ':00';
-                             const isCurrentHour = showCurrentTimeLine && hour === currentHourStr;
-                             const currentMinutes = now.getMinutes();
-                             
-                             return (
-                               <div key={hour} className="grid grid-cols-8 min-h-[70px] relative" data-testid={`week-timeslot-${hour}`}>
-                                 <div className="p-2 text-xs font-medium text-slate-400 text-right pr-3 border-r border-slate-300" data-testid={`week-time-label-${hour}`}>
-                                   {hour}
+                           <div className="grid grid-cols-8 relative" style={{ height: TIMELINE_HEIGHT }}>
+                             <div className="relative border-r border-slate-300">
+                               {TIMELINE_HOURS_RANGE.map(hour => (
+                                 <div
+                                   key={hour}
+                                   className="absolute left-0 right-0 text-right pr-2"
+                                   style={{ top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE }}
+                                   data-testid={`week-timeslot-${hour.toString().padStart(2,'0')}:00`}
+                                 >
+                                   <span className="text-xs font-medium text-slate-400">{hour.toString().padStart(2, '0')}:00</span>
                                  </div>
-                                 {weekDays.map((day) => {
-                                   const dayAppts = getWeekAppointmentsForDayAndHour(day, hour);
-                                   const isTodayColumn = isToday(day);
-                                   return (
-                                     <div 
-                                       key={day.toISOString()} 
-                                       className={cn(
-                                         "p-1 border-l border-slate-300 min-h-[70px] relative group/cell",
-                                         isTodayColumn && "bg-cyan-50/30"
-                                       )}
-                                     >
-                                       <button
-                                         onClick={() => {
-                                           setQuickAddDate(day);
-                                           setQuickAddTime(hour);
-                                           setNewDialogOpen(true);
-                                         }}
-                                         className="absolute top-1 right-1 w-5 h-5 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity z-10 shadow-sm"
-                                         data-testid={`button-quick-add-week-${format(day, 'yyyy-MM-dd')}-${hour}`}
-                                       >
-                                         <Plus className="h-3 w-3" />
-                                       </button>
-                                       {isCurrentHour && isTodayColumn && (
-                                         <div 
-                                           className="absolute left-0 right-0 z-20 pointer-events-none"
-                                           style={{ top: `${(currentMinutes / 60) * 100}%` }}
-                                         >
-                                           <div className="flex items-center">
-                                             <div className="w-2 h-2 rounded-full bg-red-500 -ml-1 shadow-md" />
-                                             <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
-                                           </div>
+                               ))}
+                             </div>
+                             {weekDays.map((day) => {
+                               const dayStr = format(day, 'yyyy-MM-dd');
+                               const dayAppts = filteredWeekAppointments.filter(apt => apt.date === dayStr);
+                               const layout = computeAppointmentLayout(dayAppts);
+                               const isTodayCol = isToday(day);
+                               return (
+                                 <div key={day.toISOString()} className={cn("relative border-l border-slate-300", isTodayCol && "bg-cyan-50/30")}>
+                                   {TIMELINE_HOURS_RANGE.map(hour => (
+                                     <div
+                                       key={hour}
+                                       className="absolute left-0 right-0 border-t border-slate-100"
+                                       style={{ top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE }}
+                                     />
+                                   ))}
+                                   
+                                   {showCurrentTimeLine && isTodayCol && (() => {
+                                     const now = new Date();
+                                     const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                                     const top = (nowMinutes - TIMELINE_START_HOUR * 60) * PIXELS_PER_MINUTE;
+                                     if (top < 0 || top > TIMELINE_HEIGHT) return null;
+                                     return (
+                                       <div className="absolute left-0 right-0 pointer-events-none" style={{ top, zIndex: 30 }}>
+                                         <div className="flex items-center">
+                                           <div className="w-2 h-2 rounded-full bg-red-500 -ml-1 shadow-md" />
+                                           <div className="flex-1 h-0.5 bg-red-500 shadow-sm" />
                                          </div>
-                                       )}
-                                       {dayAppts.map(apt => {
-                                         const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                                         const typeLabels: Record<string, string> = {
-                                           consultation: 'Consulta',
-                                           exam: 'Exame',
-                                           'follow-up': 'Retorno',
-                                           emergency: 'Urgência'
-                                         };
-                                         return (
-                                           <TooltipProvider key={apt.id}>
-                                             <Tooltip delayDuration={200}>
-                                               <TooltipTrigger asChild>
-                                                 <div 
-                                                   className={cn(
-                                                     "text-[10px] p-1.5 rounded mb-1 border-l-2 cursor-pointer hover:shadow-sm transition-shadow relative overflow-visible",
-                                                     apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
-                                                     apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
-                                                     apt.status === 'checkin' && "bg-green-100 border-l-green-600",
-                                                     apt.status === 'in-progress' && "bg-purple-200 border-l-purple-700 cosmic-glow-effect",
-                                                     apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
-                                                     apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
-                                                     apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
-                                                   )}
-                                                   onClick={() => setWeekEditAppointment(apt)}
-                                                 >
-                                                   {apt.status === 'in-progress' && (
-                                                     <div className="cosmic-dust-container">
-                                                       <div className="cosmic-particle cosmic-particle-1" />
-                                                       <div className="cosmic-particle cosmic-particle-2" />
-                                                       <div className="cosmic-particle cosmic-particle-3" />
-                                                       <div className="cosmic-particle cosmic-particle-4" />
-                                                       <div className="cosmic-particle cosmic-particle-5" />
-                                                       <div className="cosmic-particle cosmic-particle-6" />
-                                                     </div>
-                                                   )}
-                                                   <div className="flex items-center gap-1">
-                                                     {apt.type === 'emergency' && (
-                                                       <AlertCircle className="h-3 w-3 text-red-500 shrink-0" />
-                                                     )}
-                                                     <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
-                                                   </div>
-                                                   <div className="text-slate-500 truncate flex items-center gap-1">
-                                                    {apt.time}
-                                                    <DollarSign className={cn("h-3 w-3", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
-                                                    {apt.source === 'online' && (
-                                                      <Globe className="h-3 w-3 text-blue-500" />
-                                                    )}
-                                                    {apt.attendanceType === 'telemedicina' && (
-                                                      <Video className="h-3 w-3 text-[#4a9f91]" />
-                                                    )}
-                                                  </div>
+                                       </div>
+                                     );
+                                   })()}
+                                   
+                                   <div 
+                                     className="absolute inset-0 cursor-pointer"
+                                     style={{ zIndex: 0 }}
+                                     onClick={(e) => {
+                                       const rect = e.currentTarget.getBoundingClientRect();
+                                       const y = e.clientY - rect.top;
+                                       const totalMinutes = Math.round(y / PIXELS_PER_MINUTE / 5) * 5 + TIMELINE_START_HOUR * 60;
+                                       const h = Math.floor(totalMinutes / 60);
+                                       const m = totalMinutes % 60;
+                                       const timeStr = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                                       setQuickAddDate(day);
+                                       setQuickAddTime(timeStr);
+                                       setNewDialogOpen(true);
+                                     }}
+                                   />
+                                   
+                                   <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 10 }}>
+                                     {layout.map(({ apt, top, height, left, width }) => {
+                                       const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                                       return (
+                                         <TooltipProvider key={apt.id}>
+                                           <Tooltip delayDuration={200}>
+                                             <TooltipTrigger asChild>
+                                               <div
+                                                 className={cn(
+                                                   "absolute rounded-sm border-l-2 px-1 py-0.5 overflow-hidden pointer-events-auto cursor-pointer hover:shadow-md transition-shadow text-[10px]",
+                                                   apt.status === 'scheduled' && "bg-blue-100 border-l-blue-600",
+                                                   apt.status === 'confirmed' && "bg-purple-100 border-l-purple-600",
+                                                   apt.status === 'checkin' && "bg-green-100 border-l-green-600",
+                                                   apt.status === 'in-progress' && "bg-purple-200 border-l-purple-700",
+                                                   apt.status === 'completed' && "bg-slate-200 border-l-slate-500",
+                                                   apt.status === 'cancelled' && "bg-red-100 border-l-red-600",
+                                                   apt.status === 'no-show' && "bg-orange-100 border-l-orange-600"
+                                                 )}
+                                                 style={{ top, height, left, width, position: 'absolute' }}
+                                                 onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
+                                               >
+                                                 <div className="flex items-center gap-0.5">
+                                                   <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
+                                                   <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
                                                  </div>
-                                               </TooltipTrigger>
-                                               <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
-                                                 <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
-                                                 <div className="text-xs space-y-1 text-slate-600">
-                                                   <div className="flex items-center gap-2">
-                                                     <Clock className="h-3 w-3" />
-                                                     <span>{apt.time} - {apt.duration}min</span>
+                                                 {height >= 40 && (
+                                                   <div className="text-slate-500 truncate mt-0.5">
+                                                     {apt.time} · {apt.doctor}
                                                    </div>
-                                                   <div className="flex items-center gap-2">
-                                                     <Stethoscope className="h-3 w-3" />
-                                                     <span>{apt.doctor}</span>
-                                                   </div>
-                                                   {apt.specialty && (
-                                                     <div className="flex items-center gap-2">
-                                                       <span className="text-slate-400">Especialidade:</span>
-                                                       <span>{apt.specialty}</span>
-                                                     </div>
-                                                   )}
-                                                   <div className="flex items-center gap-2">
-                                                     <span className="text-slate-400">Tipo:</span>
-                                                     <span className={cn("flex items-center gap-1", apt.type === 'emergency' && "text-red-500")}>
-                                                       {apt.type === 'emergency' && <AlertCircle className="h-3 w-3" />}
-                                                       {typeLabels[apt.type] || apt.type}
-                                                     </span>
-                                                   </div>
-                                                   <div className="flex items-center gap-2">
-                                                     <span className="text-slate-400">Pagamento:</span>
-                                                     <span className={apt.paymentType === 'convenio' ? "text-purple-600" : "text-emerald-600"}>
-                                                       {apt.paymentType === 'convenio' ? 'Convênio' : 'Particular'}
-                                                     </span>
-                                                   </div>
-                                                   {apt.attendanceType === 'telemedicina' && (
-                                                     <div className="flex items-center gap-2">
-                                                       <Video className="h-3 w-3 text-[#4a9f91]" />
-                                                       <span className="text-[#4a9f91] font-medium">Telemedicina</span>
-                                                     </div>
-                                                   )}
-                                                   {apt.paymentStatus === 'paid' && apt.paymentAmount && (
-                                                     <div className="flex items-center gap-2">
-                                                       <span className="text-slate-400">Valor Pago:</span>
-                                                       <span className="text-green-600 font-medium">
-                                                         R$ {Number(apt.paymentAmount).toFixed(2).replace('.', ',')}
-                                                       </span>
-                                                     </div>
-                                                   )}
-                                                   <div className="flex items-center gap-2">
-                                                     <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-medium", status.bg, status.color)}>
-                                                       {status.label}
-                                                     </span>
-                                                   </div>
-                                                   {apt.patientPhone && (
-                                                     <div className="flex items-center gap-2">
-                                                       <Phone className="h-3 w-3" />
-                                                       <span>{apt.patientPhone}</span>
-                                                     </div>
-                                                   )}
-                                                   {apt.notes && (
-                                                     <div className="pt-1 border-t border-slate-200 mt-1">
-                                                       <span className="text-slate-400">Obs:</span> {apt.notes}
-                                                     </div>
-                                                   )}
-                                                 </div>
-                                               </TooltipContent>
-                                             </Tooltip>
-                                           </TooltipProvider>
-                                         );
-                                       })}
-                                     </div>
-                                   );
-                                 })}
-                               </div>
-                             );
-                           })}
+                                                 )}
+                                               </div>
+                                             </TooltipTrigger>
+                                             <TooltipContent side="right" className="max-w-xs p-3 space-y-2 bg-white border border-slate-200 shadow-lg">
+                                               <div className="font-semibold text-sm text-slate-800">{apt.patientName}</div>
+                                               <div className="text-xs space-y-1 text-slate-600">
+                                                 <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
+                                                 <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
+                                                 {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
+                                                 <div className="flex items-center gap-2"><span className={cn(status.color)}>{status.label}</span></div>
+                                                 {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
+                                               </div>
+                                             </TooltipContent>
+                                           </Tooltip>
+                                         </TooltipProvider>
+                                       );
+                                     })}
+                                   </div>
+                                 </div>
+                               );
+                             })}
                            </div>
                          </div>
                        </div>
