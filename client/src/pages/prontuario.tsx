@@ -2762,7 +2762,8 @@ function AttendanceTab({
     doctorName: string,
     doctor: TeamMember | undefined,
     signatureData: string | null,
-    verificationCode: string
+    verificationCode: string,
+    appointmentSpecialty?: string
   ): Promise<number> => {
     const pageWidth = doc.internal.pageSize.getWidth();
     const margin = 20;
@@ -2788,6 +2789,13 @@ function AttendanceTab({
     doc.setFont("helvetica", "bold");
     doc.text(doctorName || '-', pageWidth / 2, y, { align: "center" });
     y += 5;
+
+    if (appointmentSpecialty) {
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text(appointmentSpecialty, pageWidth / 2, y, { align: "center" });
+      y += 5;
+    }
 
     if (doctor?.crm) {
       doc.setFontSize(9);
@@ -2936,12 +2944,13 @@ function AttendanceTab({
     
     const genderPrefix = client.gender === 'female' ? 'a' : 'o';
     const genderTitle = client.gender === 'female' ? 'a' : 'o';
+    const consultaTipo = recordType === 'psicologia' ? 'consulta psicológica' : 'consulta médica';
     
     let mainText: string;
     if (isComparecimento) {
       const horaFim = format(new Date(), 'HH:mm');
       const horaTexto = `das ${atestadoHoraInicio} às ${horaFim}`;
-      mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${startDate} ${horaTexto}, para consulta médica.`;
+      mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${startDate} ${horaTexto}, para ${consultaTipo}.`;
     } else {
       mainText = `Atesto para os devidos fins que ${genderPrefix} Sr${genderTitle}. ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} (${days === 1 ? 'um' : days <= 10 ? ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][days] : days}) dia${days > 1 ? 's' : ''}, a partir de ${startDate}, por motivos de saúde.`;
     }
@@ -2966,7 +2975,7 @@ function AttendanceTab({
     const verificationCode = generateVerificationCode();
 
     y += 30;
-    y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
+    y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode, appointment.specialty || undefined);
     
     const tipoArquivo = isComparecimento ? 'comparecimento' : 'atestado';
     const fileName = `${tipoArquivo}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
@@ -3297,7 +3306,7 @@ function AttendanceTab({
         const signatureData = doctor ? await fetchDoctorSignature(doctor.id) : null;
         verificationCode = generateVerificationCode();
         y += 30;
-        y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
+        y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode, appointment.specialty || undefined);
       }
       
       // Tipo de receita para nome do arquivo
@@ -3473,7 +3482,7 @@ function AttendanceTab({
       const verificationCode = generateVerificationCode();
 
       y += 30;
-      y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode);
+      y = await addSignatureAndSeal(doc, y, appointment.doctor || '-', doctor, signatureData, verificationCode, appointment.specialty || undefined);
       
       const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
@@ -4981,7 +4990,7 @@ function AttendanceTab({
                     <p className="italic">
                       "Atesto para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
                       compareceu a esta unidade de saúde no dia {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}
-                      {` das ${atestadoHoraInicio} às [hora atual]`}, para consulta médica."
+                      {` das ${atestadoHoraInicio} às [hora atual]`}, para {recordType === 'psicologia' ? 'consulta psicológica' : 'consulta médica'}."
                     </p>
                   ) : (
                     <>
@@ -5058,7 +5067,7 @@ function AttendanceTab({
                   <p className="italic">
                     "Declaro para os devidos fins que o(a) Sr(a). {(client?.fullName || appointment.patientName || '-').toUpperCase()}{' '}
                     compareceu a esta unidade de saúde no dia {atestadoDataInicio ? format(parseISO(atestadoDataInicio), "dd/MM/yyyy", { locale: ptBR }) : format(new Date(), "dd/MM/yyyy", { locale: ptBR })}
-                    {` das ${atestadoHoraInicio} às [hora atual]`}, para atendimento."
+                    {` das ${atestadoHoraInicio} às [hora atual]`}, para {recordType === 'psicologia' ? 'consulta psicológica' : 'consulta médica'}."
                   </p>
                   <p><strong>Profissional:</strong> {appointment.doctor || '-'}</p>
                 </div>
@@ -7745,7 +7754,8 @@ export default function ProntuarioPage() {
     doctorName: string,
     doctor: TeamMember | undefined,
     signatureData: string | null,
-    verificationCode: string
+    verificationCode: string,
+    appointmentSpecialty?: string
   ): Promise<number> => {
     const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -7770,6 +7780,13 @@ export default function ProntuarioPage() {
     doc.setFont("helvetica", "bold");
     doc.text(doctorName || '-', pageWidth / 2, y, { align: "center" });
     y += 5;
+
+    if (appointmentSpecialty) {
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text(appointmentSpecialty, pageWidth / 2, y, { align: "center" });
+      y += 5;
+    }
 
     if (doctor?.crm) {
       doc.setFontSize(9);
@@ -8013,7 +8030,7 @@ export default function ProntuarioPage() {
       const verificationCode = generateVerificationCodeVideo();
 
       y += 30;
-      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode);
+      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode, selectedAppointment?.specialty || undefined);
       
       const tipoLabel = {
         simples: 'simples',
@@ -8126,7 +8143,7 @@ export default function ProntuarioPage() {
       const verificationCode = generateVerificationCodeVideo();
 
       y += 30;
-      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode);
+      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode, selectedAppointment?.specialty || undefined);
 
       const fileName = `solicitacao_exames_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
       doc.save(fileName);
@@ -8196,13 +8213,14 @@ export default function ProntuarioPage() {
 
       const days = parseInt(attendanceFormData.certificateDays) || 1;
       const currentDate = format(new Date(), "dd/MM/yyyy");
+      const consultaTipo = selectedAppointment?.specialty?.toLowerCase() === 'psicologia' ? 'consulta psicológica' : 'consulta médica';
 
       let mainText: string;
       if (isComparecimento) {
         const horaInicio = consultaHoraInicio || format(new Date(), 'HH:mm');
         const horaFim = format(new Date(), 'HH:mm');
         const horaTexto = `das ${horaInicio} às ${horaFim}`;
-        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate} ${horaTexto}, para consulta médica.`;
+        mainText = `Atesto para os devidos fins que o(a) Sr(a). ${patientName.toUpperCase()} compareceu a esta unidade de saúde no dia ${currentDate} ${horaTexto}, para ${consultaTipo}.`;
       } else {
         mainText = `Atesto para os devidos fins que o(a) Sr(a). ${patientName.toUpperCase()} necessita de afastamento de suas atividades por ${days} dia${days > 1 ? 's' : ''}, a partir de ${currentDate}, por motivos de saúde.`;
       }
@@ -8226,7 +8244,7 @@ export default function ProntuarioPage() {
       const verificationCode = generateVerificationCodeVideo();
 
       y += 30;
-      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode);
+      y = await addSignatureAndSealVideo(doc, y, selectedAppointment?.doctor || '-', doctor, signatureData, verificationCode, selectedAppointment?.specialty || undefined);
 
       const tipoLabel = isComparecimento ? 'comparecimento' : 'afastamento';
       const fileName = `atestado_${tipoLabel}_${patientName.replace(/\s+/g, '_')}_${format(new Date(), 'ddMMyyyy')}.pdf`;
