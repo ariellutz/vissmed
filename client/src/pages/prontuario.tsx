@@ -5020,11 +5020,12 @@ function AttendanceTab({
                   type="number"
                   placeholder="1"
                   value={formData.sessionNumber}
-                  onChange={(e) => onFormDataChange({ ...formData, sessionNumber: e.target.value })}
-                  disabled={!isEditable}
-                  className="rounded-full h-9 w-32"
+                  readOnly
+                  disabled
+                  className="rounded-full h-9 w-32 bg-slate-50"
                   data-testid="input-session-number"
                 />
+                <span className="text-[10px] text-slate-400">Automático por paciente</span>
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Descrição da Demanda</Label>
@@ -6309,6 +6310,17 @@ export default function ProntuarioPage() {
     enabled: !!selectedAppointment?.clientId,
   });
 
+  const { data: sessionCountData } = useQuery<{ count: number }>({
+    queryKey: ["/api/attendance-records/count-sessions", selectedAppointment?.clientId],
+    queryFn: async () => {
+      if (!selectedAppointment?.clientId) return { count: 0 };
+      const res = await fetch(`/api/attendance-records/count-sessions/${selectedAppointment.clientId}`);
+      if (!res.ok) return { count: 0 };
+      return res.json();
+    },
+    enabled: !!selectedAppointment?.clientId && dialogOpen && selectedDoctorRecordType === 'psicologia',
+  });
+
   const { data: existingRecord } = useQuery({
     queryKey: ["/api/attendance-records", selectedAppointment?.id],
     queryFn: async () => {
@@ -6365,6 +6377,15 @@ export default function ProntuarioPage() {
       setLastSavedFormData(loadedFormData);
     }
   }, [existingRecord, dialogOpen, videoCallActive]);
+
+  useEffect(() => {
+    if (sessionCountData && dialogOpen && selectedDoctorRecordType === 'psicologia' && !existingRecord && !attendanceId) {
+      const nextSession = (sessionCountData.count + 1).toString();
+      if (attendanceFormData.sessionNumber === '' || attendanceFormData.sessionNumber === '0') {
+        setAttendanceFormData(prev => ({ ...prev, sessionNumber: nextSession }));
+      }
+    }
+  }, [sessionCountData, dialogOpen, selectedDoctorRecordType, existingRecord, attendanceId]);
 
   // Socket connection for patient online status
   useEffect(() => {

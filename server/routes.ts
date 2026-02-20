@@ -1961,7 +1961,30 @@ export async function registerRoutes(
   });
 
   // Attendance Records Routes
-  
+
+  // GET /api/attendance-records/count-sessions/:clientId - Count completed psychology sessions for a patient
+  app.get("/api/attendance-records/count-sessions/:clientId", async (req, res) => {
+    try {
+      const clientId = req.params.clientId;
+      const allAppointments = await storage.getAppointments(undefined, undefined, undefined, undefined, clientId);
+      const psychologyAppointmentIds = allAppointments
+        .filter(a => a.specialty?.toLowerCase() === 'psicologia' && a.status === 'completed')
+        .map(a => a.id);
+      
+      if (psychologyAppointmentIds.length === 0) {
+        return res.json({ count: 0 });
+      }
+      
+      const records = await storage.getAttendanceRecordsByClientId(clientId);
+      const psychologySessions = records.filter(r => 
+        psychologyAppointmentIds.includes(r.appointmentId) && r.sessionNumber !== null && r.sessionNumber !== undefined
+      );
+      res.json({ count: psychologySessions.length });
+    } catch (error) {
+      res.status(500).json({ message: "Error counting sessions" });
+    }
+  });
+
   // GET /api/attendance-records/:appointmentId - Get attendance record for an appointment
   app.get("/api/attendance-records/:appointmentId", async (req, res) => {
     try {
