@@ -8517,6 +8517,8 @@ export default function ProntuarioPage() {
                 : "sm:max-w-[700px] max-h-[90vh]"
             )}
             hideCloseButton
+            onPointerDownOutside={(e) => e.preventDefault()}
+            onInteractOutside={(e) => e.preventDefault()}
           >
             <AnimatePresence>
               {showFinishAnimation && (
