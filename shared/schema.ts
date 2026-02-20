@@ -99,6 +99,7 @@ export const appointments = pgTable("appointments", {
   telemedicineCallEnded: boolean("telemedicine_call_ended").default(false),
   telemedicineCallEndedAt: timestamp("telemedicine_call_ended_at"),
   callingRoom: text("calling_room"),
+  callingCount: integer("calling_count").default(1),
   confirmationChannel: text("confirmation_channel"), // whatsapp, presencial, ligacao
   source: text("source").default('manual'), // manual, online, waitlist
   createdAt: timestamp("created_at").notNull().defaultNow(),

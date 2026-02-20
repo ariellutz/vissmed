@@ -4577,6 +4577,28 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.patch("/api/appointments/:id/recall", async (req, res) => {
+    if (!req.session?.user) return res.status(401).json({ error: "Not authenticated" });
+    try {
+      const { id } = req.params;
+      const appointment = await db.select().from(appointments).where(eq(appointments.id, id));
+      if (!appointment[0]) return res.status(404).json({ error: "Appointment not found" });
+      const currentCount = appointment[0].callingCount || 1;
+      const updated = await db.update(appointments)
+        .set({ callingCount: currentCount + 1 })
+        .where(eq(appointments.id, id))
+        .returning();
+      const io = req.app.get('io');
+      if (io) {
+        io.emit('appointments:updated');
+      }
+      res.json(updated[0]);
+    } catch (error) {
+      console.error("Error recalling patient:", error);
+      res.status(500).json({ error: "Erro ao rechamar paciente" });
+    }
+  });
+
   app.get("/api/public/painel/:clinicId", async (req, res) => {
     try {
       const { clinicId } = req.params;
@@ -4596,6 +4618,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         time: appointments.time,
         status: appointments.status,
         callingRoom: appointments.callingRoom,
+        callingCount: appointments.callingCount,
       }).from(appointments).where(
         and(
           eq(appointments.clinicId, clinicId),
@@ -4621,6 +4644,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
           time: apt.time,
           status: apt.status,
           callingRoom: apt.callingRoom,
+          callingCount: apt.callingCount,
         })),
       });
     } catch (error) {

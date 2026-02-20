@@ -1908,6 +1908,7 @@ function AttendanceTab({
   onRecordingStateChange,
   onExposeRecordingControls,
   recordType = 'geral',
+  onRecallPatient,
 }: {
   appointment: Appointment;
   client: Client | null;
@@ -1928,6 +1929,7 @@ function AttendanceTab({
   onRecordingStateChange?: (state: { isRecording: boolean; recordingDuration: number; audioUrl: string | null; isProcessingAI: boolean; transcriptionText: string; aiResults: any | null; }) => void;
   onExposeRecordingControls?: (controls: { startRecording: (remoteStream?: MediaStream | null) => void; stopRecording: () => void; }) => void;
   recordType?: string;
+  onRecallPatient?: () => void;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -4416,15 +4418,20 @@ function AttendanceTab({
                 </div>
               )}
               {appointment.status === 'calling' && (
-                <Button
-                  size="sm"
-                  disabled
-                  className="rounded-full text-xs h-7 px-3 bg-amber-100 text-amber-700 border border-amber-300 cursor-not-allowed"
-                  data-testid="btn-calling-disabled"
-                >
-                  <Bell className="h-3 w-3 mr-1" />
-                  Chamando...
-                </Button>
+                <>
+                  <Button
+                    size="sm"
+                    onClick={() => onRecallPatient?.()}
+                    className="rounded-full text-xs h-7 px-3 bg-amber-500 hover:bg-amber-600 text-white"
+                    data-testid="btn-recall-patient"
+                  >
+                    <Bell className="h-3 w-3 mr-1" />
+                    Chamar Novamente
+                  </Button>
+                  <span className="text-xs font-medium text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                    {appointment.callingCount || 1}x
+                  </span>
+                </>
               )}
             </div>
           )}
@@ -7154,6 +7161,24 @@ export default function ProntuarioPage() {
     setSelectedAppointment({ ...selectedAppointment, status, ...extraData });
   };
 
+  const recallPatientMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedAppointment) return;
+      const res = await fetch(`/api/appointments/${selectedAppointment.id}/recall`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Failed to recall');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data && selectedAppointment) {
+        setSelectedAppointment({ ...selectedAppointment, callingCount: data.callingCount });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/appointments'] });
+    },
+  });
+
   const getRecordData = () => ({
     appointmentId: selectedAppointment?.id,
     clientId: selectedAppointment?.clientId,
@@ -9160,6 +9185,7 @@ export default function ProntuarioPage() {
                       onRecordingStateChange={setRecordingBridgeState}
                       onExposeRecordingControls={(controls) => { recordingControlsRef.current = controls; }}
                       recordType={selectedDoctorRecordType}
+                      onRecallPatient={() => recallPatientMutation.mutate()}
                     />
                   )}
                 </TabsContent>

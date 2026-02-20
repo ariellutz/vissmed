@@ -14,6 +14,7 @@ interface QueueItem {
   time: string;
   status: string;
   callingRoom?: string | null;
+  callingCount?: number | null;
 }
 
 interface PanelConfig {
@@ -122,13 +123,28 @@ export default function PainelTvPage() {
     }
   }, []);
 
+  const prevCallingKeyRef = useRef<string>('');
+
   useEffect(() => {
     dataFetchCountRef.current += 1;
-    if (dataFetchCountRef.current <= 1) return;
-    const hasCalling = queue.some(item => item.status === "calling");
-    if (hasCalling) {
+    if (dataFetchCountRef.current <= 1) {
+      const key = queue
+        .filter(item => item.status === "calling")
+        .map(item => `${item.patientName}-${item.callingCount || 0}`)
+        .sort()
+        .join("|");
+      prevCallingKeyRef.current = key;
+      return;
+    }
+    const callingKey = queue
+      .filter(item => item.status === "calling")
+      .map(item => `${item.patientName}-${item.callingCount || 0}`)
+      .sort()
+      .join("|");
+    if (callingKey.length > 0 && callingKey !== prevCallingKeyRef.current) {
       playNotification();
     }
+    prevCallingKeyRef.current = callingKey;
   }, [data, playNotification]);
 
   const formattedDate = format(currentTime, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
