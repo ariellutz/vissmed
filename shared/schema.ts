@@ -98,6 +98,7 @@ export const appointments = pgTable("appointments", {
   telemedicineRoomId: text("telemedicine_room_id"), // Unique room ID for video call
   telemedicineCallEnded: boolean("telemedicine_call_ended").default(false),
   telemedicineCallEndedAt: timestamp("telemedicine_call_ended_at"),
+  confirmationChannel: text("confirmation_channel"), // whatsapp, presencial, ligacao
   source: text("source").default('manual'), // manual, online, waitlist
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
