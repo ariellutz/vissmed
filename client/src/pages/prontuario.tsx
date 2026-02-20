@@ -1011,7 +1011,7 @@ function HistoryTab({
     enabled: !!selectedHistoryAppointment && historyModalOpen,
   });
 
-  const { data: historyDocuments = [] } = useQuery<MedicalDocument[]>({
+  const { data: historyDocuments = [] } = useQuery<(MedicalDocument & { hasFile?: boolean })[]>({
     queryKey: ["/api/medical-documents", "appointment", selectedHistoryAppointment?.id],
     queryFn: async () => {
       if (!selectedHistoryAppointment?.clientId) return [];
@@ -1825,16 +1825,28 @@ function HistoryTab({
                                     <p className="text-xs text-slate-500 truncate">{doc.description}</p>
                                   )}
                                 </div>
-                                {doc.fileData && (
+                                {(doc.fileData || doc.hasFile) && (
                                   <Button
                                     size="icon"
                                     variant="ghost"
                                     className="h-8 w-8 rounded-full"
-                                    onClick={() => {
-                                      const link = document.createElement("a");
-                                      link.href = `data:${doc.mimeType};base64,${doc.fileData}`;
-                                      link.download = doc.fileName || 'documento.pdf';
-                                      link.click();
+                                    onClick={async () => {
+                                      try {
+                                        if (doc.fileData) {
+                                          const link = document.createElement("a");
+                                          link.href = `data:${doc.mimeType};base64,${doc.fileData}`;
+                                          link.download = doc.fileName || 'documento.pdf';
+                                          link.click();
+                                        } else {
+                                          const res = await fetch(`/api/medical-documents/download/${doc.id}`);
+                                          if (!res.ok) throw new Error("Erro ao baixar");
+                                          const data = await res.json();
+                                          const link = document.createElement("a");
+                                          link.href = `data:${data.mimeType};base64,${data.fileData}`;
+                                          link.download = data.fileName || 'documento.pdf';
+                                          link.click();
+                                        }
+                                      } catch {}
                                     }}
                                   >
                                     <Download className="h-4 w-4" />
@@ -5673,7 +5685,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [documentFilter, setDocumentFilter] = useState<string>("all");
 
-  const { data: documents = [] } = useQuery<MedicalDocument[]>({
+  const { data: documents = [] } = useQuery<(MedicalDocument & { hasFile?: boolean })[]>({
     queryKey: ["/api/medical-documents", clientId],
     queryFn: async () => {
       if (!clientId) return [];
@@ -5828,16 +5840,30 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
-                    {doc.fileData && (
+                    {(doc.fileData || doc.hasFile) && (
                       <Button
                         size="icon"
                         variant="ghost"
                         className="h-8 w-8 rounded-full"
-                        onClick={() => {
-                          const link = document.createElement("a");
-                          link.href = `data:${doc.mimeType};base64,${doc.fileData}`;
-                          link.download = doc.fileName;
-                          link.click();
+                        onClick={async () => {
+                          try {
+                            if (doc.fileData) {
+                              const link = document.createElement("a");
+                              link.href = `data:${doc.mimeType};base64,${doc.fileData}`;
+                              link.download = doc.fileName;
+                              link.click();
+                            } else {
+                              const res = await fetch(`/api/medical-documents/download/${doc.id}`);
+                              if (!res.ok) throw new Error("Erro ao baixar");
+                              const data = await res.json();
+                              const link = document.createElement("a");
+                              link.href = `data:${data.mimeType};base64,${data.fileData}`;
+                              link.download = data.fileName;
+                              link.click();
+                            }
+                          } catch {
+                            toast({ title: "Erro ao baixar documento", variant: "destructive" });
+                          }
                         }}
                         data-testid={`btn-download-${doc.id}`}
                       >

@@ -1896,11 +1896,32 @@ export async function registerRoutes(
 
   // Medical Documents Routes
   
-  // GET /api/medical-documents/:clientId - Get medical documents for a client
+  // GET /api/medical-documents/download/:id - Download a specific document's file data (must be before :clientId route)
+  app.get("/api/medical-documents/download/:id", async (req, res) => {
+    try {
+      const document = await storage.getMedicalDocumentById(req.params.id);
+      if (!document) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      if (!document.fileData) {
+        return res.status(404).json({ error: "Arquivo não encontrado" });
+      }
+      res.json({ fileData: document.fileData, mimeType: document.mimeType, fileName: document.fileName });
+    } catch (error) {
+      console.error("Error downloading medical document:", error);
+      res.status(500).json({ error: "Erro ao baixar documento médico" });
+    }
+  });
+
+  // GET /api/medical-documents/:clientId - Get medical documents for a client (without fileData for performance)
   app.get("/api/medical-documents/:clientId", async (req, res) => {
     try {
       const documents = await storage.getMedicalDocuments(req.params.clientId);
-      res.json(documents);
+      const documentsWithoutFileData = documents.map(({ fileData, ...rest }) => ({
+        ...rest,
+        hasFile: !!fileData,
+      }));
+      res.json(documentsWithoutFileData);
     } catch (error) {
       console.error("Error fetching medical documents:", error);
       res.status(500).json({ error: "Erro ao buscar documentos médicos" });
