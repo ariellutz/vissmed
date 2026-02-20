@@ -1986,6 +1986,7 @@ function AttendanceTab({
   const [returnDateDisplay, setReturnDateDisplay] = useState(format(addDays(new Date(), 7), 'dd/MM/yyyy'));
   const [returnTime, setReturnTime] = useState('');
   const [returnPaymentType, setReturnPaymentType] = useState<'charged' | 'exempt'>('exempt');
+  const [returnSuccess, setReturnSuccess] = useState(false);
   
   const [recordingModalOpen, setRecordingModalOpen] = useState(false);
   const [confirmCloseRecordingOpen, setConfirmCloseRecordingOpen] = useState(false);
@@ -2659,8 +2660,12 @@ function AttendanceTab({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
-      setReturnModalOpen(false);
       onFormDataChange({ ...formData, returnDate: returnDate });
+      setReturnSuccess(true);
+      setTimeout(() => {
+        setReturnSuccess(false);
+        setReturnModalOpen(false);
+      }, 2000);
     },
   });
   
@@ -5635,144 +5640,184 @@ function AttendanceTab({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={returnModalOpen} onOpenChange={setReturnModalOpen}>
+      <Dialog open={returnModalOpen} onOpenChange={(open) => { if (!returnSuccess) setReturnModalOpen(open); }}>
         <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
-              Agendar Retorno
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback className="bg-slate-200 text-slate-600">
-                  {appointment.patientName.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="text-sm font-medium text-slate-700">{appointment.patientName}</p>
-                <p className="text-xs text-slate-500">{appointment.doctor} • {appointment.specialty}</p>
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label>Data do Retorno (dd/mm/aaaa)</Label>
-              <Input
-                type="text"
-                placeholder="dd/mm/aaaa"
-                value={returnDateDisplay}
-                onChange={(e) => {
-                  let value = e.target.value.replace(/\D/g, '');
-                  if (value.length > 8) value = value.slice(0, 8);
-                  if (value.length >= 5) {
-                    value = value.slice(0, 2) + '/' + value.slice(2, 4) + '/' + value.slice(4);
-                  } else if (value.length >= 3) {
-                    value = value.slice(0, 2) + '/' + value.slice(2);
-                  }
-                  setReturnDateDisplay(value);
-                  if (value.length === 10) {
-                    const [day, month, year] = value.split('/');
-                    const parsed = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                    const todayStart = new Date();
-                    todayStart.setHours(0, 0, 0, 0);
-                    if (!isNaN(parsed.getTime()) && parsed >= todayStart) {
-                      setReturnDate(format(parsed, 'yyyy-MM-dd'));
-                      setReturnTime('');
-                    }
-                  }
-                }}
-                className="rounded-full"
-                data-testid="input-return-date"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label>Horários Disponíveis</Label>
-              {loadingAvailability ? (
-                <div className="flex items-center justify-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#4a9f91]" />
-                </div>
-              ) : availableSlots.length === 0 ? (
-                <div className="text-center py-4 text-slate-400 text-sm">
-                  Nenhum horário disponível nesta data
-                </div>
-              ) : (
-                <div className="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto">
-                  {availableSlots.map((slot) => (
-                    <Button
-                      key={slot.time}
-                      variant={returnTime === slot.time ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setReturnTime(slot.time)}
-                      className={cn(
-                        "rounded-full text-xs",
-                        returnTime === slot.time 
-                          ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
-                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                      )}
-                      data-testid={`slot-${slot.time}`}
-                    >
-                      {slot.time}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
-            
-            <div className="space-y-2">
-              <Label>Cobrança do Retorno</Label>
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant={returnPaymentType === 'exempt' ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setReturnPaymentType('exempt')}
-                  className={cn(
-                    "flex-1 rounded-full",
-                    returnPaymentType === 'exempt'
-                      ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                  )}
-                  data-testid="btn-exempt"
+          <AnimatePresence mode="wait">
+            {returnSuccess ? (
+              <motion.div
+                key="success"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className="flex flex-col items-center justify-center py-10 gap-4"
+              >
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.1 }}
+                  className="w-20 h-20 rounded-full bg-[#4a9f91]/10 flex items-center justify-center"
                 >
-                  Isento
-                </Button>
-                <Button
-                  type="button"
-                  variant={returnPaymentType === 'charged' ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setReturnPaymentType('charged')}
-                  className={cn(
-                    "flex-1 rounded-full",
-                    returnPaymentType === 'charged'
-                      ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                  )}
-                  data-testid="btn-charged"
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.3 }}
+                  >
+                    <CheckCircle2 className="h-10 w-10 text-[#4a9f91]" />
+                  </motion.div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="text-center"
                 >
-                  Cobrado
-                </Button>
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-3 pt-4 border-t mt-4">
-            <Button
-              variant="outline"
-              onClick={() => setReturnModalOpen(false)}
-              className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
-            >
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleScheduleReturn}
-              disabled={!returnDate || !returnTime || createReturnMutation.isPending}
-              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
-              data-testid="btn-confirm-return"
-            >
-              Agendar Retorno
-            </Button>
-          </div>
+                  <p className="text-lg font-semibold text-slate-800">Retorno Agendado!</p>
+                  <p className="text-sm text-slate-500 mt-1">
+                    {returnDateDisplay} às {returnTime} com {appointment.doctor}
+                  </p>
+                </motion.div>
+              </motion.div>
+            ) : (
+              <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <CalendarIcon className="h-5 w-5 text-[#4a9f91]" />
+                    Agendar Retorno
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback className="bg-slate-200 text-slate-600">
+                        {appointment.patientName.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="text-sm font-medium text-slate-700">{appointment.patientName}</p>
+                      <p className="text-xs text-slate-500">{appointment.doctor} • {appointment.specialty}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Data do Retorno (dd/mm/aaaa)</Label>
+                    <Input
+                      type="text"
+                      placeholder="dd/mm/aaaa"
+                      value={returnDateDisplay}
+                      onChange={(e) => {
+                        let value = e.target.value.replace(/\D/g, '');
+                        if (value.length > 8) value = value.slice(0, 8);
+                        if (value.length >= 5) {
+                          value = value.slice(0, 2) + '/' + value.slice(2, 4) + '/' + value.slice(4);
+                        } else if (value.length >= 3) {
+                          value = value.slice(0, 2) + '/' + value.slice(2);
+                        }
+                        setReturnDateDisplay(value);
+                        if (value.length === 10) {
+                          const [day, month, year] = value.split('/');
+                          const parsed = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                          const todayStart = new Date();
+                          todayStart.setHours(0, 0, 0, 0);
+                          if (!isNaN(parsed.getTime()) && parsed >= todayStart) {
+                            setReturnDate(format(parsed, 'yyyy-MM-dd'));
+                            setReturnTime('');
+                          }
+                        }
+                      }}
+                      className="rounded-full"
+                      data-testid="input-return-date"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Horários Disponíveis</Label>
+                    {loadingAvailability ? (
+                      <div className="flex items-center justify-center py-4">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#4a9f91]" />
+                      </div>
+                    ) : availableSlots.length === 0 ? (
+                      <div className="text-center py-4 text-slate-400 text-sm">
+                        Nenhum horário disponível nesta data
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto">
+                        {availableSlots.map((slot) => (
+                          <Button
+                            key={slot.time}
+                            variant={returnTime === slot.time ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setReturnTime(slot.time)}
+                            className={cn(
+                              "rounded-full text-xs",
+                              returnTime === slot.time 
+                                ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
+                                : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                            )}
+                            data-testid={`slot-${slot.time}`}
+                          >
+                            {slot.time}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Cobrança do Retorno</Label>
+                    <div className="flex gap-3">
+                      <Button
+                        type="button"
+                        variant={returnPaymentType === 'exempt' ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setReturnPaymentType('exempt')}
+                        className={cn(
+                          "flex-1 rounded-full",
+                          returnPaymentType === 'exempt'
+                            ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        )}
+                        data-testid="btn-exempt"
+                      >
+                        Isento
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={returnPaymentType === 'charged' ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setReturnPaymentType('charged')}
+                        className={cn(
+                          "flex-1 rounded-full",
+                          returnPaymentType === 'charged'
+                            ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        )}
+                        data-testid="btn-charged"
+                      >
+                        Cobrado
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-3 pt-4 border-t mt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setReturnModalOpen(false)}
+                    className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    onClick={handleScheduleReturn}
+                    disabled={!returnDate || !returnTime || createReturnMutation.isPending}
+                    className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                    data-testid="btn-confirm-return"
+                  >
+                    Agendar Retorno
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </DialogContent>
       </Dialog>
       <Dialog open={recordingModalOpen} onOpenChange={(open) => {
