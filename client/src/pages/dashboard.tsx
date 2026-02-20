@@ -58,6 +58,7 @@ interface DashboardStats {
     totalSent: number;
   };
   topPaymentMethods: Array<{ method: string; label: string; count: number; percentage: number }>;
+  confirmationChannels: Array<{ channel: string; label: string; count: number; percentage: number }>;
   avgConsultationTime: {
     overall: number;
     byDoctor: Array<{ doctor: string; avgMinutes: number }>;
@@ -1277,6 +1278,74 @@ export default function DashboardPage() {
             )}
           </motion.div>
         </div>
+
+        <motion.div
+          className="rounded-2xl border border-slate-300 p-5 mb-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.75 }}
+          data-testid="card-confirmation-channels"
+        >
+          <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-[#4a9f91]" />
+            Canais de Confirmação
+          </h3>
+          {isLoading ? (
+            <Skeleton className="h-[200px] w-full rounded-xl" />
+          ) : stats?.confirmationChannels && stats.confirmationChannels.length > 0 ? (
+            <div className="space-y-3">
+              {stats.confirmationChannels.map((ch, idx) => {
+                const channelColors: Record<string, string> = {
+                  'whatsapp': '#25D366',
+                  'presencial': '#4a9f91',
+                  'ligacao': '#f59e0b',
+                  'online': '#3b82f6',
+                  'email': '#8b5cf6',
+                  'nao_confirmado': '#94a3b8',
+                };
+                const color = channelColors[ch.channel] || '#94a3b8';
+                const channelIcons: Record<string, string> = {
+                  'whatsapp': '💬',
+                  'presencial': '🏥',
+                  'ligacao': '📞',
+                  'online': '🌐',
+                  'email': '📧',
+                  'nao_confirmado': '—',
+                };
+                const icon = channelIcons[ch.channel] || '📋';
+                return (
+                  <div key={ch.channel} className="flex items-center gap-3" data-testid={`channel-${ch.channel}`}>
+                    <span className="text-lg w-6 text-center shrink-0">{icon}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm text-slate-700 font-medium">{ch.label}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-slate-800">
+                            <AnimatedNumber value={ch.count} duration={1.5} delay={shouldAnimate ? 0.8 + idx * 0.1 : 0} animate={shouldAnimate} />
+                          </span>
+                          <span className="text-[10px] text-slate-400">
+                            (<AnimatedNumber value={ch.percentage} duration={1.5} delay={shouldAnimate ? 0.9 + idx * 0.1 : 0} animate={shouldAnimate} decimals={0} />%)
+                          </span>
+                        </div>
+                      </div>
+                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{ backgroundColor: color }}
+                          initial={{ width: 0 }}
+                          animate={shouldAnimate ? { width: `${ch.percentage}%` } : { width: 0 }}
+                          transition={{ duration: 1.2, delay: 0.8 + idx * 0.1, ease: "easeOut" }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-slate-500 text-sm text-center py-8">Nenhum dado de confirmação disponível</p>
+          )}
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {isLoading ? (

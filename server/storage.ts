@@ -306,6 +306,7 @@ export interface IStorage {
       exam: number;
     };
     topPaymentMethods: Array<{ method: string; label: string; count: number; percentage: number }>;
+    confirmationChannels: Array<{ channel: string; label: string; count: number; percentage: number }>;
     avgConsultationTime: {
       overall: number;
       byDoctor: Array<{ doctor: string; avgMinutes: number }>;
@@ -2011,6 +2012,7 @@ export class DatabaseStorage implements IStorage {
       exam: number;
     };
     topPaymentMethods: Array<{ method: string; label: string; count: number; percentage: number }>;
+    confirmationChannels: Array<{ channel: string; label: string; count: number; percentage: number }>;
     avgConsultationTime: {
       overall: number;
       byDoctor: Array<{ doctor: string; avgMinutes: number }>;
@@ -2227,6 +2229,31 @@ export class DatabaseStorage implements IStorage {
       }))
       .sort((a, b) => b.count - a.count);
 
+    // Confirmation channels stats
+    const channelMap: Map<string, number> = new Map();
+    for (const apt of monthAppointments) {
+      const channel = apt.confirmationChannel || 'nao_confirmado';
+      const current = channelMap.get(channel) || 0;
+      channelMap.set(channel, current + 1);
+    }
+    const channelLabels: Record<string, string> = {
+      'whatsapp': 'WhatsApp',
+      'presencial': 'Presencial',
+      'ligacao': 'Ligação',
+      'nao_confirmado': 'Não Confirmado',
+      'online': 'Online',
+      'email': 'E-mail',
+    };
+    const totalWithChannel = monthAppointments.length;
+    const confirmationChannels = Array.from(channelMap.entries())
+      .map(([channel, count]) => ({
+        channel,
+        label: channelLabels[channel] || channel,
+        count,
+        percentage: totalWithChannel > 0 ? (count / totalWithChannel) * 100 : 0
+      }))
+      .sort((a, b) => b.count - a.count);
+
     // Average consultation time
     const recordConditions = [];
     if (clinicId) {
@@ -2312,6 +2339,7 @@ export class DatabaseStorage implements IStorage {
       topSpecialties,
       appointmentsByType,
       topPaymentMethods,
+      confirmationChannels,
       avgConsultationTime: {
         overall: overallAvg,
         byDoctor
