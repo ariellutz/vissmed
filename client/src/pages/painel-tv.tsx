@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import notificationSound from "@assets/soundreality-notification-tone-443095_1771616032068.mp3";
 
 interface QueueItem {
   order: number;
@@ -85,6 +86,31 @@ export default function PainelTvPage() {
   const clinic = data?.clinic;
   const queue = (data?.queue ?? []).slice(0, config.maxItems);
   const primaryRgb = hexToRgb(config.primaryColor);
+
+  const prevCallingRef = useRef<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playNotification = useCallback(() => {
+    try {
+      if (!audioRef.current) {
+        audioRef.current = new Audio(notificationSound);
+      }
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(() => {});
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const callingKey = queue
+      .filter(item => item.status === "calling")
+      .map(item => `${item.patientName}-${item.callingRoom}`)
+      .sort()
+      .join("|");
+    if (prevCallingRef.current !== null && callingKey !== prevCallingRef.current && callingKey.length > 0) {
+      playNotification();
+    }
+    prevCallingRef.current = callingKey;
+  }, [queue, playNotification]);
 
   const formattedDate = format(currentTime, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
   const capitalizedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
