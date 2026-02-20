@@ -4704,15 +4704,25 @@ _Clínica Vissmed_`;
                                        data-testid={`timeline-card-${apt.id}`}
                                      >
                                        <div className={cn(
-                                         "px-2 py-1 rounded-r-md hover:shadow-lg transition-shadow",
+                                         "px-2 py-1 rounded-r-md hover:shadow-lg transition-shadow relative overflow-hidden",
                                          apt.status === 'scheduled' && "bg-blue-100",
                                          apt.status === 'confirmed' && "bg-purple-100",
                                          apt.status === 'checkin' && "bg-green-100",
-                                         apt.status === 'in-progress' && "bg-purple-200",
+                                         apt.status === 'in-progress' && "bg-purple-200 cosmic-glow-effect",
                                          apt.status === 'completed' && "bg-slate-200",
                                          apt.status === 'cancelled' && "bg-red-100",
                                          apt.status === 'no-show' && "bg-orange-100"
                                        )}>
+                                       {apt.status === 'in-progress' && (
+                                         <div className="cosmic-dust-container">
+                                           <div className="cosmic-particle cosmic-particle-1" />
+                                           <div className="cosmic-particle cosmic-particle-2" />
+                                           <div className="cosmic-particle cosmic-particle-3" />
+                                           <div className="cosmic-particle cosmic-particle-4" />
+                                           <div className="cosmic-particle cosmic-particle-5" />
+                                           <div className="cosmic-particle cosmic-particle-6" />
+                                         </div>
+                                       )}
                                        <div className="flex items-center gap-1 text-[11px]">
                                          <span className="font-bold text-slate-700">{apt.time}</span>
                                          <span className="font-semibold text-slate-800 truncate flex-1">{apt.patientName}</span>
@@ -4923,15 +4933,25 @@ _Clínica Vissmed_`;
                                                  onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
                                                >
                                                  <div className={cn(
-                                                   "px-1 py-0.5 rounded-r-sm hover:shadow-md transition-shadow",
+                                                   "px-1 py-0.5 rounded-r-sm hover:shadow-md transition-shadow relative overflow-hidden",
                                                    apt.status === 'scheduled' && "bg-blue-100",
                                                    apt.status === 'confirmed' && "bg-purple-100",
                                                    apt.status === 'checkin' && "bg-green-100",
-                                                   apt.status === 'in-progress' && "bg-purple-200",
+                                                   apt.status === 'in-progress' && "bg-purple-200 cosmic-glow-effect",
                                                    apt.status === 'completed' && "bg-slate-200",
                                                    apt.status === 'cancelled' && "bg-red-100",
                                                    apt.status === 'no-show' && "bg-orange-100"
                                                  )}>
+                                                 {apt.status === 'in-progress' && (
+                                                   <div className="cosmic-dust-container">
+                                                     <div className="cosmic-particle cosmic-particle-1" />
+                                                     <div className="cosmic-particle cosmic-particle-2" />
+                                                     <div className="cosmic-particle cosmic-particle-3" />
+                                                     <div className="cosmic-particle cosmic-particle-4" />
+                                                     <div className="cosmic-particle cosmic-particle-5" />
+                                                     <div className="cosmic-particle cosmic-particle-6" />
+                                                   </div>
+                                                 )}
                                                  <div className="flex items-center gap-0.5">
                                                    <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
                                                    <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
