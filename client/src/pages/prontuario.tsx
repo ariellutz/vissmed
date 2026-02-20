@@ -6499,7 +6499,7 @@ export default function ProntuarioPage() {
     queryKey: ["/api/attendance-records/count-sessions", selectedAppointment?.clientId],
     queryFn: async () => {
       if (!selectedAppointment?.clientId) return { count: 0 };
-      const res = await fetch(`/api/attendance-records/count-sessions/${selectedAppointment.clientId}`);
+      const res = await fetch(`/api/attendance-records/count-sessions/${selectedAppointment.clientId}?currentAppointmentId=${selectedAppointment.id}`);
       if (!res.ok) return { count: 0 };
       return res.json();
     },
@@ -6564,13 +6564,14 @@ export default function ProntuarioPage() {
   }, [existingRecord, dialogOpen, videoCallActive]);
 
   useEffect(() => {
-    if (sessionCountData && dialogOpen && selectedDoctorRecordType === 'psicologia' && !existingRecord && !attendanceId) {
+    if (sessionCountData && dialogOpen && selectedDoctorRecordType === 'psicologia') {
       const nextSession = (sessionCountData.count + 1).toString();
-      if (attendanceFormData.sessionNumber === '' || attendanceFormData.sessionNumber === '0') {
+      const currentSessionNum = attendanceFormData.sessionNumber;
+      if (currentSessionNum === '' || currentSessionNum === '0' || currentSessionNum === 'NaN') {
         setAttendanceFormData(prev => ({ ...prev, sessionNumber: nextSession }));
       }
     }
-  }, [sessionCountData, dialogOpen, selectedDoctorRecordType, existingRecord, attendanceId]);
+  }, [sessionCountData, dialogOpen, selectedDoctorRecordType]);
 
   // Socket connection for patient online status
   useEffect(() => {

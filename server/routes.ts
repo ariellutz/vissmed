@@ -1966,9 +1966,10 @@ export async function registerRoutes(
   app.get("/api/attendance-records/count-sessions/:clientId", async (req, res) => {
     try {
       const clientId = req.params.clientId;
+      const currentAppointmentId = req.query.currentAppointmentId as string | undefined;
       const allAppointments = await storage.getAppointments(undefined, undefined, undefined, undefined, clientId);
       const psychologyAppointmentIds = allAppointments
-        .filter(a => a.specialty?.toLowerCase() === 'psicologia' && a.status === 'completed')
+        .filter(a => a.specialty?.toLowerCase() === 'psicologia')
         .map(a => a.id);
       
       if (psychologyAppointmentIds.length === 0) {
@@ -1977,7 +1978,9 @@ export async function registerRoutes(
       
       const records = await storage.getAttendanceRecordsByClientId(clientId);
       const psychologySessions = records.filter(r => 
-        psychologyAppointmentIds.includes(r.appointmentId) && r.sessionNumber !== null && r.sessionNumber !== undefined
+        psychologyAppointmentIds.includes(r.appointmentId) && 
+        r.sessionNumber !== null && r.sessionNumber !== undefined && r.sessionNumber > 0 &&
+        r.appointmentId !== (currentAppointmentId ? parseInt(currentAppointmentId) : undefined)
       );
       res.json({ count: psychologySessions.length });
     } catch (error) {
