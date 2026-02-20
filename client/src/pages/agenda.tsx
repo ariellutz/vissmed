@@ -4609,23 +4609,22 @@ _Clínica Vissmed_`;
                        <div className="relative" style={{ height: TIMELINE_HEIGHT }}>
                          {TIMELINE_HOURS_RANGE.map(hour => (
                            <React.Fragment key={hour}>
-                             <div 
-                               className="absolute left-0 right-0 border-t border-slate-200"
-                               style={{ top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE }}
-                             >
-                               <span className="absolute -top-2.5 left-2 text-xs font-medium text-slate-400 bg-white px-1" data-testid={`timeslot-${hour.toString().padStart(2,'0')}:00`}>
-                                 {hour.toString().padStart(2, '0')}:00
-                               </span>
-                             </div>
-                             {[15, 30, 45].map(min => (
+                             {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(min => (
                                <div
                                  key={`${hour}-${min}`}
-                                 className="absolute left-16 right-0 border-t border-slate-100"
-                                 style={{ 
-                                   top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE,
-                                   opacity: min === 30 ? 0.6 : 0.3
-                                 }}
-                               />
+                                 className={`absolute left-0 right-0 border-t ${min === 0 ? 'border-slate-200' : min === 30 ? 'border-slate-100' : 'border-slate-50'}`}
+                                 style={{ top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE }}
+                               >
+                                 {min === 0 ? (
+                                   <span className="absolute -top-2.5 left-2 text-xs font-medium text-slate-400 bg-white px-1" data-testid={`timeslot-${hour.toString().padStart(2,'0')}:00`}>
+                                     {hour.toString().padStart(2, '0')}:00
+                                   </span>
+                                 ) : (
+                                   <span className="absolute -top-2 left-2 text-[9px] text-slate-300 bg-white px-0.5">
+                                     {hour.toString().padStart(2, '0')}:{min.toString().padStart(2, '0')}
+                                   </span>
+                                 )}
+                               </div>
                              ))}
                            </React.Fragment>
                          ))}
