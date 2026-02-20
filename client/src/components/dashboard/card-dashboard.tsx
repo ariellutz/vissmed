@@ -127,6 +127,7 @@ function CardDashboard() {
   const [tvForm, setTvForm] = useState({
     headerMessage: 'Bem-vindo',
     footerMessage: '',
+    tickerMessage: '',
     primaryColor: '#4a9f91',
     backgroundColor: '#0f172a',
     textColor: '#ffffff',
@@ -143,6 +144,7 @@ function CardDashboard() {
       setTvForm({
         headerMessage: tvPanelConfig.headerMessage || 'Bem-vindo',
         footerMessage: tvPanelConfig.footerMessage || '',
+        tickerMessage: tvPanelConfig.tickerMessage || '',
         primaryColor: tvPanelConfig.primaryColor || '#4a9f91',
         backgroundColor: tvPanelConfig.backgroundColor || '#0f172a',
         textColor: tvPanelConfig.textColor || '#ffffff',
@@ -378,6 +380,16 @@ function CardDashboard() {
                 onChange={(e) => setTvForm(prev => ({ ...prev, headerMessage: e.target.value }))}
                 placeholder="Ex: Bem-vindo à Clínica Saúde"
                 data-testid="input-header-message"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Informações Importantes</Label>
+              <Input
+                value={tvForm.tickerMessage}
+                onChange={(e) => setTvForm(prev => ({ ...prev, tickerMessage: e.target.value }))}
+                placeholder="Ex: Não esqueça de trazer seus documentos. Consultas com atraso serão reagendadas."
+                data-testid="input-ticker-message"
               />
             </div>
 

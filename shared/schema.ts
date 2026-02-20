@@ -810,6 +810,7 @@ export const tvPanelConfigs = pgTable("tv_panel_configs", {
   logoUrl: text("logo_url"),
   headerMessage: text("header_message").default('Bem-vindo'),
   footerMessage: text("footer_message"),
+  tickerMessage: text("ticker_message"),
   primaryColor: text("primary_color").notNull().default('#4a9f91'),
   backgroundColor: text("background_color").notNull().default('#0f172a'),
   textColor: text("text_color").notNull().default('#ffffff'),
