@@ -288,7 +288,6 @@ export default function PainelTvPage() {
                             animation: "callingPulse 1s ease-in-out infinite",
                           }}
                         >
-                          <span style={{ fontSize: "1.2rem", animation: "bellSwing 0.5s ease-in-out infinite", display: "inline-block" }}>🔔</span>
                           {item.callingRoom ? `SALA ${item.callingRoom}` : "CHAMANDO"}
                         </span>
                       ) : isInProgress ? (
