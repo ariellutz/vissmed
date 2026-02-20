@@ -221,14 +221,35 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
 
         <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
           {loading && (
-            <div className="flex flex-col items-center justify-center py-20">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              >
-                <Brain className="h-12 w-12 text-[#4a9f91]" />
-              </motion.div>
-              <p className="text-sm text-slate-500 mt-4">Analisando histórico psicológico com IA...</p>
+            <div className="flex flex-col items-center justify-center py-16">
+              <div className="relative w-48 h-48 flex items-center justify-center">
+                {[1, 2, 3, 4, 5].map((ring) => (
+                  <motion.div
+                    key={ring}
+                    className="absolute rounded-full"
+                    style={{
+                      width: ring * 36 + 20,
+                      height: ring * 36 + 20,
+                      border: '2px dashed',
+                      borderColor: `rgba(74, 159, 145, ${0.5 - ring * 0.08})`,
+                    }}
+                    animate={{ rotate: ring % 2 === 0 ? 360 : -360 }}
+                    transition={{
+                      duration: 6 + ring * 2,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                  />
+                ))}
+                <motion.div
+                  className="relative z-10"
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Brain className="h-10 w-10 text-[#4a9f91]" />
+                </motion.div>
+              </div>
+              <p className="text-sm text-slate-500 mt-6">Analisando histórico psicológico com IA...</p>
               <p className="text-xs text-slate-400 mt-1">Isso pode levar alguns segundos</p>
             </div>
           )}
