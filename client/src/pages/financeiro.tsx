@@ -228,6 +228,7 @@ export default function FinanceiroPage() {
         debito_online: "Débito Online (Stripe)",
         apple_pay: "Apple Pay",
         google_pay: "Google Pay",
+        cortesia: "Cortesia",
       };
       const total = Object.values(data).reduce((sum, v) => sum + (v?.revenue || 0), 0);
       const result: PaymentMethodRevenue[] = [];

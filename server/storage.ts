@@ -1828,10 +1828,15 @@ export class DatabaseStorage implements IStorage {
       credito_online: { revenue: 0, count: 0 },
       debito_online: { revenue: 0, count: 0 },
       apple_pay: { revenue: 0, count: 0 },
-      google_pay: { revenue: 0, count: 0 }
+      google_pay: { revenue: 0, count: 0 },
+      cortesia: { revenue: 0, count: 0 }
     };
     
     for (const apt of revenueAppointments) {
+      if (apt.paymentType === 'courtesy') {
+        result.cortesia.count += 1;
+        continue;
+      }
       const amount = parseFloat(apt.paymentAmount || '0') || 0;
       let method = (apt.paymentMethod || 'dinheiro').toLowerCase();
       
