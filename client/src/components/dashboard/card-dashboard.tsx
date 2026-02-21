@@ -257,16 +257,16 @@ function CardDashboard() {
         <div className="md:hidden w-full space-y-2">
           {(() => {
             const allCards = [...row1Cards, ...row2Cards];
-            const renderCard = (card: typeof allCards[0], idx: number, tall?: boolean) => {
+            const renderCard = (card: typeof allCards[0], idx: number, tall?: boolean, customOnClick?: () => void) => {
               const Icon = card.icon;
-              const locked = !allowedMenus.includes(card.id);
+              const locked = !customOnClick && !allowedMenus.includes(card.id);
               return (
                 <motion.div
                   key={card.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.04, duration: 0.25 }}
-                  onClick={() => handleCardClick(card.id, card.path)}
+                  onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
                   data-testid={`nav-card-${card.id}`}
                   className={`rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 relative active:scale-[0.98] bg-[#004c48] transition-transform ${tall ? 'py-8' : 'py-5'}`}
                 >
@@ -289,6 +289,11 @@ function CardDashboard() {
                 </motion.div>
               );
             };
+            const showTv = userRole === 'admin' || userRole === 'master';
+            const showSettings = userRole === 'admin';
+            const extraCards: { id: string; label: string; icon: React.ElementType; onClick: () => void }[] = [];
+            if (showTv) extraCards.push({ id: 'painel-tv', label: 'Painel TV', icon: Monitor, onClick: () => setShowTvPanelConfig(true) });
+            if (showSettings) extraCards.push({ id: 'configuracoes', label: 'Configurações', icon: Settings, onClick: () => setShowWhatsappConfig(true) });
             return (
               <>
                 <div>{renderCard(allCards[0], 0, true)}</div>
@@ -301,7 +306,25 @@ function CardDashboard() {
                   {renderCard(allCards[4], 4)}
                   {renderCard(allCards[5], 5)}
                 </div>
-                <div>{renderCard(allCards[6], 6, true)}</div>
+                {extraCards.length === 2 ? (
+                  <div className="grid grid-cols-3 gap-2">
+                    {renderCard(allCards[6], 6)}
+                    {extraCards.map((ec, i) => renderCard(
+                      { id: ec.id, label: ec.label, icon: ec.icon, path: '', row: 2 } as typeof allCards[0],
+                      7 + i, false, ec.onClick
+                    ))}
+                  </div>
+                ) : extraCards.length === 1 ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {renderCard(allCards[6], 6, true)}
+                    {extraCards.map((ec, i) => renderCard(
+                      { id: ec.id, label: ec.label, icon: ec.icon, path: '', row: 2 } as typeof allCards[0],
+                      7 + i, true, ec.onClick
+                    ))}
+                  </div>
+                ) : (
+                  <div>{renderCard(allCards[6], 6, true)}</div>
+                )}
               </>
             );
           })()}
@@ -311,7 +334,7 @@ function CardDashboard() {
         <button
           onClick={() => setShowTvPanelConfig(true)}
           data-testid="button-tv-panel"
-          className="fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
+          className="hidden md:flex fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
           title="Painel de Atendimento"
         >
           <Monitor className="w-6 h-6" />
@@ -321,7 +344,7 @@ function CardDashboard() {
         <button
           onClick={() => setShowWhatsappConfig(true)}
           data-testid="button-settings"
-          className="fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
+          className="hidden md:flex fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-[#019da9] hover:bg-[#017d87] text-white items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
           title="Configurações"
         >
           <Settings className="w-6 h-6" />
