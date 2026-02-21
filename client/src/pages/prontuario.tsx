@@ -4334,41 +4334,41 @@ function AttendanceTab({
   return (
     <>
       <div className="space-y-6 pb-4">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-400">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-400">
           {isCompleted ? (
             <span className="text-sm font-medium text-emerald-600">Finalizado</span>
           ) : isInProgress ? (
             <>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-purple-600">Em Atendimento</span>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-sm font-medium text-purple-600 shrink-0">Em Atendimento</span>
                 {doctor && (
-                  <div className="flex items-center gap-2 ml-2">
+                  <div className="flex items-center gap-2 ml-2 min-w-0">
                     {doctor.avatar ? (
                       <img 
                         src={doctor.avatar} 
                         alt={doctor.name} 
-                        className="h-16 w-16 rounded-full object-cover border-2 border-purple-300 shadow-sm"
+                        className="h-10 w-10 sm:h-16 sm:w-16 rounded-full object-cover border-2 border-purple-300 shadow-sm shrink-0"
                       />
                     ) : (
-                      <div className="h-16 w-16 rounded-full bg-purple-100 flex items-center justify-center border-2 border-purple-300 shadow-sm">
-                        <span className="text-lg font-semibold text-purple-600">
+                      <div className="h-10 w-10 sm:h-16 sm:w-16 rounded-full bg-purple-100 flex items-center justify-center border-2 border-purple-300 shadow-sm shrink-0">
+                        <span className="text-xs sm:text-lg font-semibold text-purple-600">
                           {doctor.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                         </span>
                       </div>
                     )}
-                    <span className="text-sm text-slate-600">{doctor.name}</span>
+                    <span className="text-xs sm:text-sm text-slate-600 truncate">{doctor.name}</span>
                   </div>
                 )}
               </div>
               {attendanceTimer > 0 && (
-                <span className="font-mono text-lg font-bold bg-slate-100 px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center gap-2">
-                  <Timer className="h-4 w-4" />
+                <span className="font-mono text-sm sm:text-lg font-bold bg-slate-100 px-2 sm:px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center gap-1.5 sm:gap-2 self-end sm:self-auto shrink-0">
+                  <Timer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   {formatAttendanceTime(attendanceTimer)}
                 </span>
               )}
             </>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {appointment.status === 'calling' ? (
                 <span className="text-sm font-medium text-amber-600 flex items-center gap-2">
                   <Bell className="h-4 w-4 animate-bounce" />
@@ -4394,7 +4394,7 @@ function AttendanceTab({
                 </Button>
               )}
               {appointment.status === 'checkin' && showRoomInput && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Input
                     placeholder="Nº da sala"
                     value={callingRoom}
