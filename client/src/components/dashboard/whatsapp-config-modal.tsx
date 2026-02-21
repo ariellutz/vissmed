@@ -547,7 +547,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         </DialogHeader>
 
         <Tabs defaultValue="config" className="flex flex-col flex-1 min-h-0">
-          <TabsList className="w-full shrink-0 mx-6" data-testid="tabs-whatsapp">
+          <TabsList className="shrink-0 mx-6 w-[calc(100%-3rem)]" data-testid="tabs-whatsapp">
             <TabsTrigger value="config" data-testid="tab-config" className="flex-1">
               Configurações
             </TabsTrigger>
