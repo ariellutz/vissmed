@@ -1361,7 +1361,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-xs text-slate-500">Total Agendamentos</span>
+                    <span className="text-xs text-slate-500 whitespace-nowrap">Total Agendamentos</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.appointments.total || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </div>
@@ -1379,7 +1379,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-xs text-slate-500">Total Pacientes</span>
+                    <span className="text-xs text-slate-500 whitespace-nowrap">Total Pacientes</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.patients.total || 0} duration={1.5} delay={shouldAnimate ? 1.1 : 0} animate={shouldAnimate} />
                     </div>
@@ -1397,7 +1397,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-xs text-slate-500">Pacientes Ativos</span>
+                    <span className="text-xs text-slate-500 whitespace-nowrap">Pacientes Ativos</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.patients.active || 0} duration={1.5} delay={shouldAnimate ? 1.2 : 0} animate={shouldAnimate} />
                     </div>
@@ -1416,7 +1416,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-xs text-slate-500">Créditos IA</span>
+                    <span className="text-xs text-slate-500 whitespace-nowrap">Créditos IA</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1.3 : 0} animate={shouldAnimate} />
                     </div>
