@@ -944,108 +944,105 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
               <details className="border-t pt-4">
                 <summary className="flex items-center gap-2 cursor-pointer select-none">
                   <Code className="w-4 h-4 text-[#019da9]" />
-                  <Label className="text-sm font-semibold cursor-pointer">Documentação da API</Label>
+                  <span className="text-sm font-semibold">Documentação da API</span>
                 </summary>
-
                 <div className="space-y-3 mt-3">
-                <div className="bg-slate-50 rounded-lg p-3 space-y-1">
-                  <p className="text-xs text-muted-foreground">
-                    Autenticação via header <code className="bg-slate-200 px-1 rounded text-[10px]">X-API-Key: sua_chave_aqui</code>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Base URL: <code className="bg-slate-200 px-1 rounded text-[10px]">{window.location.origin}/api/v1</code>
-                    <button onClick={() => copyToClipboard(`${window.location.origin}/api/v1`)} className="ml-1 text-[#019da9] hover:text-[#017d87]">
-                      <Copy className="w-3 h-3 inline" />
-                    </button>
-                  </p>
-                </div>
-
-                <div className="space-y-2 max-h-[300px] overflow-y-auto">
-                  {[
-                    { method: "GET", path: "/appointments", desc: "Listar agendamentos", params: "?date=YYYY-MM-DD&doctor=nome&search=termo&startDate=&endDate=" },
-                    { method: "GET", path: "/appointments/:id", desc: "Buscar agendamento por ID" },
-                    { method: "POST", path: "/appointments", desc: "Criar agendamento", body: "patientName, doctor, date, time, phone, specialty, duration, status, type, convenio" },
-                    { method: "PATCH", path: "/appointments/:id", desc: "Atualizar agendamento" },
-                    { method: "DELETE", path: "/appointments/:id", desc: "Deletar agendamento" },
-                    { method: "GET", path: "/patients", desc: "Listar pacientes", params: "?search=termo" },
-                    { method: "GET", path: "/patients/:id", desc: "Buscar paciente por ID" },
-                    { method: "POST", path: "/patients", desc: "Criar paciente", body: "name, phone, email, cpf, birthDate, gender" },
-                    { method: "PATCH", path: "/patients/:id", desc: "Atualizar paciente" },
-                    { method: "GET", path: "/patients/:id/history", desc: "Histórico de consultas do paciente" },
-                    { method: "GET", path: "/patients/:id/records", desc: "Prontuários do paciente" },
-                    { method: "GET", path: "/patients/:id/notes", desc: "Anotações do paciente" },
-                    { method: "POST", path: "/patients/:id/notes", desc: "Criar anotação", body: "note, type" },
-                    { method: "GET", path: "/team", desc: "Listar equipe", params: "?activeOnly=true" },
-                    { method: "GET", path: "/team/:id", desc: "Buscar membro por ID" },
-                    { method: "POST", path: "/team", desc: "Adicionar membro", body: "name, role, specialty, phone, email, workDays, workHours" },
-                    { method: "PATCH", path: "/team/:id", desc: "Atualizar membro" },
-                    { method: "DELETE", path: "/team/:id", desc: "Remover membro" },
-                    { method: "GET", path: "/convenios", desc: "Listar convênios", params: "?activeOnly=true" },
-                    { method: "GET", path: "/convenios/:id", desc: "Buscar convênio por ID" },
-                    { method: "POST", path: "/convenios", desc: "Criar convênio", body: "name, code, isActive" },
-                    { method: "PATCH", path: "/convenios/:id", desc: "Atualizar convênio" },
-                    { method: "DELETE", path: "/convenios/:id", desc: "Deletar convênio" },
-                    { method: "GET", path: "/availability", desc: "Verificar disponibilidade", params: "?doctorId=ID&date=YYYY-MM-DD&duration=30" },
-                    { method: "GET", path: "/waitlist", desc: "Listar fila de espera", params: "?doctorId=ID" },
-                    { method: "POST", path: "/waitlist", desc: "Adicionar à fila", body: "patientName, phone, doctorId, specialty, preferredDays, preferredTimes" },
-                    { method: "PATCH", path: "/waitlist/:id", desc: "Atualizar entrada" },
-                    { method: "DELETE", path: "/waitlist/:id", desc: "Remover da fila" },
-                    { method: "GET", path: "/dashboard", desc: "Estatísticas do dashboard" },
-                    { method: "GET", path: "/payment-fees", desc: "Consultar taxas de pagamento" },
-                    { method: "PUT", path: "/payment-fees", desc: "Atualizar taxas de pagamento" },
-                    { method: "GET", path: "/schedules", desc: "Listar escalas de trabalho" },
-                    { method: "POST", path: "/schedules", desc: "Criar escala" },
-                    { method: "PATCH", path: "/schedules/:id", desc: "Atualizar escala" },
-                    { method: "DELETE", path: "/schedules/:id", desc: "Deletar escala" },
-                    { method: "GET", path: "/medications", desc: "Listar medicamentos", params: "?search=termo" },
-                    { method: "POST", path: "/medications", desc: "Adicionar medicamento" },
-                    { method: "GET", path: "/breaks", desc: "Listar intervalos", params: "?doctorId=ID&date=YYYY-MM-DD" },
-                    { method: "POST", path: "/breaks", desc: "Criar intervalo" },
-                    { method: "DELETE", path: "/breaks/:id", desc: "Deletar intervalo" },
-                    { method: "GET", path: "/records/:appointmentId", desc: "Buscar prontuário por agendamento" },
-                    { method: "POST", path: "/records", desc: "Criar prontuário" },
-                    { method: "PATCH", path: "/records/:id", desc: "Atualizar prontuário" },
-                  ].map((endpoint, idx) => (
-                    <div key={idx} className="flex items-center gap-2 py-1.5" data-testid={`endpoint-${idx}`}>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                        endpoint.method === "GET" ? "text-blue-600" :
-                        endpoint.method === "POST" ? "text-green-600" :
-                        endpoint.method === "PATCH" || endpoint.method === "PUT" ? "text-amber-600" :
-                        "text-red-600"
-                      }`}>
-                        {endpoint.method}
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1">
-                          <code className="text-xs font-mono text-slate-700">{endpoint.path}</code>
-                          <button onClick={() => copyToClipboard(`${window.location.origin}/api/v1${endpoint.path}`)} className="text-slate-400 hover:text-[#019da9]">
-                            <Copy className="w-2.5 h-2.5" />
-                          </button>
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">
+                      Autenticação via header <code className="bg-slate-200 px-1 rounded text-[10px]">X-API-Key: sua_chave_aqui</code>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Base URL: <code className="bg-slate-200 px-1 rounded text-[10px]">{window.location.origin}/api/v1</code>
+                      <button onClick={() => copyToClipboard(`${window.location.origin}/api/v1`)} className="ml-1 text-[#019da9] hover:text-[#017d87]">
+                        <Copy className="w-3 h-3 inline" />
+                      </button>
+                    </p>
+                  </div>
+                  <div className="space-y-0 max-h-[300px] overflow-y-auto">
+                    {[
+                      { method: "GET", path: "/appointments", desc: "Listar agendamentos", params: "?date=YYYY-MM-DD&doctor=nome&search=termo&startDate=&endDate=" },
+                      { method: "GET", path: "/appointments/:id", desc: "Buscar agendamento por ID" },
+                      { method: "POST", path: "/appointments", desc: "Criar agendamento", body: "patientName, doctor, date, time, phone, specialty, duration, status, type, convenio" },
+                      { method: "PATCH", path: "/appointments/:id", desc: "Atualizar agendamento" },
+                      { method: "DELETE", path: "/appointments/:id", desc: "Deletar agendamento" },
+                      { method: "GET", path: "/patients", desc: "Listar pacientes", params: "?search=termo" },
+                      { method: "GET", path: "/patients/:id", desc: "Buscar paciente por ID" },
+                      { method: "POST", path: "/patients", desc: "Criar paciente", body: "name, phone, email, cpf, birthDate, gender" },
+                      { method: "PATCH", path: "/patients/:id", desc: "Atualizar paciente" },
+                      { method: "GET", path: "/patients/:id/history", desc: "Histórico de consultas do paciente" },
+                      { method: "GET", path: "/patients/:id/records", desc: "Prontuários do paciente" },
+                      { method: "GET", path: "/patients/:id/notes", desc: "Anotações do paciente" },
+                      { method: "POST", path: "/patients/:id/notes", desc: "Criar anotação", body: "note, type" },
+                      { method: "GET", path: "/team", desc: "Listar equipe", params: "?activeOnly=true" },
+                      { method: "GET", path: "/team/:id", desc: "Buscar membro por ID" },
+                      { method: "POST", path: "/team", desc: "Adicionar membro", body: "name, role, specialty, phone, email, workDays, workHours" },
+                      { method: "PATCH", path: "/team/:id", desc: "Atualizar membro" },
+                      { method: "DELETE", path: "/team/:id", desc: "Remover membro" },
+                      { method: "GET", path: "/convenios", desc: "Listar convênios", params: "?activeOnly=true" },
+                      { method: "GET", path: "/convenios/:id", desc: "Buscar convênio por ID" },
+                      { method: "POST", path: "/convenios", desc: "Criar convênio", body: "name, code, isActive" },
+                      { method: "PATCH", path: "/convenios/:id", desc: "Atualizar convênio" },
+                      { method: "DELETE", path: "/convenios/:id", desc: "Deletar convênio" },
+                      { method: "GET", path: "/availability", desc: "Verificar disponibilidade", params: "?doctorId=ID&date=YYYY-MM-DD&duration=30" },
+                      { method: "GET", path: "/waitlist", desc: "Listar fila de espera", params: "?doctorId=ID" },
+                      { method: "POST", path: "/waitlist", desc: "Adicionar à fila", body: "patientName, phone, doctorId, specialty, preferredDays, preferredTimes" },
+                      { method: "PATCH", path: "/waitlist/:id", desc: "Atualizar entrada" },
+                      { method: "DELETE", path: "/waitlist/:id", desc: "Remover da fila" },
+                      { method: "GET", path: "/dashboard", desc: "Estatísticas do dashboard" },
+                      { method: "GET", path: "/payment-fees", desc: "Consultar taxas de pagamento" },
+                      { method: "PUT", path: "/payment-fees", desc: "Atualizar taxas de pagamento" },
+                      { method: "GET", path: "/schedules", desc: "Listar escalas de trabalho" },
+                      { method: "POST", path: "/schedules", desc: "Criar escala" },
+                      { method: "PATCH", path: "/schedules/:id", desc: "Atualizar escala" },
+                      { method: "DELETE", path: "/schedules/:id", desc: "Deletar escala" },
+                      { method: "GET", path: "/medications", desc: "Listar medicamentos", params: "?search=termo" },
+                      { method: "POST", path: "/medications", desc: "Adicionar medicamento" },
+                      { method: "GET", path: "/breaks", desc: "Listar intervalos", params: "?doctorId=ID&date=YYYY-MM-DD" },
+                      { method: "POST", path: "/breaks", desc: "Criar intervalo" },
+                      { method: "DELETE", path: "/breaks/:id", desc: "Deletar intervalo" },
+                      { method: "GET", path: "/records/:appointmentId", desc: "Buscar prontuário por agendamento" },
+                      { method: "POST", path: "/records", desc: "Criar prontuário" },
+                      { method: "PATCH", path: "/records/:id", desc: "Atualizar prontuário" },
+                    ].map((endpoint, idx) => (
+                      <div key={idx} className="flex items-center gap-2 py-1.5" data-testid={`endpoint-${idx}`}>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          endpoint.method === "GET" ? "text-blue-600" :
+                          endpoint.method === "POST" ? "text-green-600" :
+                          endpoint.method === "PATCH" || endpoint.method === "PUT" ? "text-amber-600" :
+                          "text-red-600"
+                        }`}>
+                          {endpoint.method}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1">
+                            <code className="text-xs font-mono text-slate-700">{endpoint.path}</code>
+                            <button onClick={() => copyToClipboard(`${window.location.origin}/api/v1${endpoint.path}`)} className="text-slate-400 hover:text-[#019da9]">
+                              <Copy className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground">{endpoint.desc}</p>
+                          {endpoint.params && <p className="text-[10px] text-slate-400 font-mono">{endpoint.params}</p>}
+                          {endpoint.body && <p className="text-[10px] text-slate-400">Body: {endpoint.body}</p>}
                         </div>
-                        <p className="text-[10px] text-muted-foreground">{endpoint.desc}</p>
-                        {endpoint.params && <p className="text-[10px] text-slate-400 font-mono">{endpoint.params}</p>}
-                        {endpoint.body && <p className="text-[10px] text-slate-400">Body: {endpoint.body}</p>}
+                      </div>
+                    ))}
+                  </div>
+                  <details>
+                    <summary className="text-xs font-medium text-slate-700 cursor-pointer py-2 select-none">Exemplo de uso (cURL)</summary>
+                    <div className="mt-2">
+                      <div className="relative">
+                        <pre className="text-[10px] bg-slate-900 text-green-400 p-3 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap">{`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\
+  -H "X-API-Key: vk_sua_chave_aqui"`}</pre>
+                        <button
+                          onClick={() => copyToClipboard(`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\\n  -H "X-API-Key: vk_sua_chave_aqui"`)}
+                          className="absolute top-2 right-2 text-slate-400 hover:text-white"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </button>
                       </div>
                     </div>
-                  ))}
+                  </details>
                 </div>
-
-                <details className="bg-slate-50 rounded-lg">
-                  <summary className="text-xs font-medium text-slate-700 cursor-pointer p-3 select-none">Exemplo de uso (cURL)</summary>
-                  <div className="px-3 pb-3 space-y-2">
-                    <div className="relative">
-                      <pre className="text-[10px] bg-slate-900 text-green-400 p-3 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap">{`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\
-  -H "X-API-Key: vk_sua_chave_aqui"`}</pre>
-                      <button
-                        onClick={() => copyToClipboard(`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\\n  -H "X-API-Key: vk_sua_chave_aqui"`)}
-                        className="absolute top-2 right-2 text-slate-400 hover:text-white"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                </details>
-              </div>
               </details>
             </div>
           </TabsContent>
