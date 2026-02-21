@@ -8505,7 +8505,24 @@ export default function ProntuarioPage() {
         </motion.div>
 
         <div className="flex items-center justify-between mb-6 text-xs flex-wrap gap-4">
-          <div className="flex items-center gap-6 flex-wrap">
+          {/* Mobile: compact select */}
+          <div className="md:hidden w-full">
+            <Select defaultValue="total">
+              <SelectTrigger className="h-8 text-xs rounded-full border-slate-200 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="total">Total: {totalActive}</SelectItem>
+                <SelectItem value="in-progress" disabled>{groupedAppointments['in-progress'].length} em atendimento</SelectItem>
+                <SelectItem value="checkin" disabled>{groupedAppointments['checkin'].length + groupedAppointments['calling'].length} aguardando</SelectItem>
+                <SelectItem value="completed" disabled>{groupedAppointments['completed'].length} finalizados</SelectItem>
+                <SelectItem value="no-show" disabled>{groupedAppointments['no-show'].length} não compareceu</SelectItem>
+                <SelectItem value="cancelled" disabled>{groupedAppointments['cancelled'].length} cancelados</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {/* Desktop: inline stats */}
+          <div className="hidden md:flex items-center gap-6 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-slate-500">Total:</span>
               <span className="font-semibold text-slate-700">{totalActive}</span>
