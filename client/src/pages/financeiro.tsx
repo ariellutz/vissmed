@@ -758,46 +758,46 @@ export default function FinanceiroPage() {
           </div>
 
           {/* KPIs principais */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-6 mb-8 py-4 border-b border-slate-300">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8 py-3 sm:py-4 border-b border-slate-300">
             <div data-testid="card-receita-total">
-              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Receita Total</span>
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Receita Total</span>
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-lg sm:text-xl font-bold text-slate-900" data-testid="text-receita-total">
+                <span className="text-sm sm:text-xl font-bold text-slate-900" data-testid="text-receita-total">
                   {formatCurrency(summary?.totalRevenue || 0)}
                 </span>
               )}
             </div>
             <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div data-testid="card-repasse-medicos">
-              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Repasse Médicos</span>
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Repasse Médicos</span>
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-lg sm:text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
+                <span className="text-sm sm:text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
                   {formatCurrency(totalDoctorPayout)}
                 </span>
               )}
             </div>
             <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div data-testid="card-receita-clinica">
-              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Receita Clínica</span>
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Receita Clínica</span>
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-lg sm:text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
+                <span className="text-sm sm:text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
                   {formatCurrency(totalClinicShare)}
                 </span>
               )}
             </div>
             <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div data-testid="card-ticket-medio">
-              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Ticket Médio</span>
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Ticket Médio</span>
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-lg sm:text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
+                <span className="text-sm sm:text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
                   {formatCurrency(summary?.averageTicket || 0)}
                 </span>
               )}
@@ -806,11 +806,11 @@ export default function FinanceiroPage() {
               <>
                 <span className="text-slate-400 text-xl hidden sm:inline">|</span>
                 <div data-testid="card-taxas-cartao">
-                  <span className="text-xs sm:text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
+                  <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
                   {loadingDoctors ? (
                     <Skeleton className="h-7 w-28" />
                   ) : (
-                    <span className="text-lg sm:text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
+                    <span className="text-sm sm:text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
                       -{formatCurrency(totalFees)}
                     </span>
                   )}
@@ -820,35 +820,35 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Taxas de desempenho */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-6 mb-8" data-testid="taxas-container">
-            <div className="flex items-center gap-2" data-testid="taxa-conclusao">
-              <span className="text-xs sm:text-sm font-medium text-slate-600">Conclusão:</span>
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8" data-testid="taxas-container">
+            <div data-testid="taxa-conclusao">
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block sm:inline">Conclusão</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-base sm:text-lg font-bold text-emerald-600" data-testid="text-taxa-conclusao">
+                <span className="text-sm sm:text-lg font-bold text-emerald-600 block sm:inline sm:ml-2" data-testid="text-taxa-conclusao">
                   {formatPercent(summary?.completionRate || 0)}
                 </span>
               )}
             </div>
             <span className="text-slate-400 text-xl hidden sm:inline">|</span>
-            <div className="flex items-center gap-2" data-testid="taxa-cancelamento">
-              <span className="text-xs sm:text-sm font-medium text-slate-600">Cancelamento:</span>
+            <div data-testid="taxa-cancelamento">
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block sm:inline">Cancelamento</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-base sm:text-lg font-bold text-red-600" data-testid="text-taxa-cancelamento">
+                <span className="text-sm sm:text-lg font-bold text-red-600 block sm:inline sm:ml-2" data-testid="text-taxa-cancelamento">
                   {formatPercent(summary?.cancellationRate || 0)}
                 </span>
               )}
             </div>
             <span className="text-slate-400 text-xl hidden sm:inline">|</span>
-            <div className="flex items-center gap-2" data-testid="taxa-noshow">
-              <span className="text-xs sm:text-sm font-medium text-slate-600">No-Show:</span>
+            <div data-testid="taxa-noshow">
+              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block sm:inline">No-Show</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-base sm:text-lg font-bold text-amber-600" data-testid="text-taxa-noshow">
+                <span className="text-sm sm:text-lg font-bold text-amber-600 block sm:inline sm:ml-2" data-testid="text-taxa-noshow">
                   {formatPercent(summary?.noShowRate || 0)}
                 </span>
               )}
