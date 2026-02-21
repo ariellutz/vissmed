@@ -786,7 +786,7 @@ export default function DashboardPage() {
             <button
               key={opt.key}
               onClick={() => setPeriod(opt.key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+              className={`px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium rounded-full transition-colors ${
                 period === opt.key 
                   ? 'bg-[#4a9f91] text-white' 
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -797,7 +797,7 @@ export default function DashboardPage() {
             </button>
           ))}
           {period === 'custom' && (
-            <div className="flex items-center gap-2 ml-2">
+            <div className="flex flex-col sm:flex-row items-center gap-2 ml-0 sm:ml-2">
               <input
                 type="date"
                 value={customStart}
@@ -816,13 +816,13 @@ export default function DashboardPage() {
             </div>
           )}
           {dateRange.startDate && dateRange.endDate && (
-            <span className="text-[10px] text-slate-400 ml-auto">
+            <span className="text-[10px] text-slate-400 w-full sm:w-auto sm:ml-auto">
               {dateRange.startDate.split('-').reverse().join('/')} — {dateRange.endDate.split('-').reverse().join('/')}
             </span>
           )}
         </div>
         {isLoading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 justify-items-center mb-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 justify-items-center mb-6">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="flex flex-col items-center gap-2">
                 <Skeleton className="w-[120px] h-[120px] rounded-full" />
@@ -831,7 +831,7 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 justify-items-center mb-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 justify-items-center mb-6">
             <DottedCircleProgress
               value={stats?.appointments.completionRate || 0}
               label="Conclusão"
@@ -864,14 +864,14 @@ export default function DashboardPage() {
         )}
 
         <motion.div
-          className="rounded-2xl border border-slate-200 p-5 mb-6"
+          className="rounded-2xl border border-slate-200 p-3 sm:p-5 mb-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
           data-testid="card-appointments-trend"
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold text-slate-800 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[#4a9f91]" />
               Tendência de Atendimentos
             </h3>
@@ -889,15 +889,15 @@ export default function DashboardPage() {
           )}
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
             data-testid="card-patient-distribution"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Users className="h-4 w-4 text-[#4a9f91]" />
               Distribuição de Pacientes
             </h3>
@@ -913,13 +913,13 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
             data-testid="card-appointments-by-type"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-[#4a9f91]" />
               Agendamentos por Tipo
             </h3>
@@ -957,13 +957,13 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
             data-testid="card-ai-usage"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Cpu className="h-4 w-4 text-[#4a9f91]" />
               Uso de IA
             </h3>
@@ -1003,13 +1003,13 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.55 }}
             data-testid="card-message-usage"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-[#4a9f91]" />
               Disparo de Mensagens
             </h3>
@@ -1049,13 +1049,13 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.6 }}
             data-testid="card-payment-methods"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-[#4a9f91]" />
               Formas de Pagamento
             </h3>
@@ -1140,13 +1140,13 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.65 }}
             data-testid="card-avg-consultation-time"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Timer className="h-4 w-4 text-[#4a9f91]" />
               Tempo Médio de Consulta
             </h3>
@@ -1179,15 +1179,15 @@ export default function DashboardPage() {
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mb-6">
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.6 }}
             data-testid="card-top-specialties"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Stethoscope className="h-4 w-4 text-[#4a9f91]" />
               Top Especialidades
             </h3>
@@ -1205,13 +1205,13 @@ export default function DashboardPage() {
           </motion.div>
 
           <motion.div
-            className="rounded-2xl border border-slate-300 p-5"
+            className="rounded-2xl border border-slate-300 p-3 sm:p-5"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.7 }}
             data-testid="card-schedule-occupancy"
           >
-            <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <ClipboardList className="h-4 w-4 text-[#4a9f91]" />
               Ocupação da Agenda
             </h3>
@@ -1222,12 +1222,12 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4">
+                <div className="flex flex-col sm:flex-row items-center justify-between p-3 sm:p-4 gap-2">
                   <div className="flex items-center gap-3">
                     <Calendar className="h-5 w-5 text-[#4a9f91]" />
                     <div>
                       <span className="text-slate-500 text-sm">Ocupação da Agenda Hoje</span>
-                      <div className="text-xl font-bold text-slate-800">
+                      <div className="text-lg sm:text-xl font-bold text-slate-800">
                         <AnimatedNumber value={stats?.scheduleOccupancy.scheduled || 0} duration={1.5} delay={shouldAnimate ? 0.8 : 0} animate={shouldAnimate} />
                         <span className="text-slate-500 text-sm font-normal"> / {stats?.scheduleOccupancy.totalSlots || 0} vagas</span>
                       </div>
@@ -1235,7 +1235,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-bold text-[#5cc4b3]">
+                    <span className="text-xl sm:text-2xl font-bold text-[#5cc4b3]">
                       <AnimatedNumber value={stats?.scheduleOccupancy.occupancyRate || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} decimals={0} />%
                     </span>
                   </div>
@@ -1254,21 +1254,21 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 mt-4">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
                   <div className="text-center p-3 rounded-lg bg-slate-50">
-                    <span className="text-lg font-bold text-slate-800">
+                    <span className="text-base sm:text-lg font-bold text-slate-800">
                       <AnimatedNumber value={stats?.appointments.completed || 0} duration={1.5} delay={shouldAnimate ? 1.2 : 0} animate={shouldAnimate} />
                     </span>
                     <p className="text-[10px] text-slate-500 uppercase">Concluídos</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-slate-50">
-                    <span className="text-lg font-bold text-slate-800">
+                    <span className="text-base sm:text-lg font-bold text-slate-800">
                       <AnimatedNumber value={stats?.appointments.cancelled || 0} duration={1.5} delay={shouldAnimate ? 1.3 : 0} animate={shouldAnimate} />
                     </span>
                     <p className="text-[10px] text-slate-500 uppercase">Cancelados</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-slate-50">
-                    <span className="text-lg font-bold text-slate-800">
+                    <span className="text-base sm:text-lg font-bold text-slate-800">
                       <AnimatedNumber value={stats?.appointments.noShow || 0} duration={1.5} delay={shouldAnimate ? 1.4 : 0} animate={shouldAnimate} />
                     </span>
                     <p className="text-[10px] text-slate-500 uppercase">No-Show</p>
@@ -1280,13 +1280,13 @@ export default function DashboardPage() {
         </div>
 
         <motion.div
-          className="rounded-2xl border border-slate-300 p-5 mb-6"
+          className="rounded-2xl border border-slate-300 p-3 sm:p-5 mb-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.75 }}
           data-testid="card-confirmation-channels"
         >
-          <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+          <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
             <MessageSquare className="h-4 w-4 text-[#4a9f91]" />
             Canais de Confirmação
           </h3>
@@ -1345,7 +1345,7 @@ export default function DashboardPage() {
           )}
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {isLoading ? (
             [...Array(4)].map((_, i) => (
               <Skeleton key={i} className="h-24 rounded-xl" />
@@ -1353,7 +1353,7 @@ export default function DashboardPage() {
           ) : (
             <>
               <motion.div
-                className="p-4"
+                className="p-3 sm:p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.8 }}
@@ -1362,7 +1362,7 @@ export default function DashboardPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Total Agendamentos</span>
-                    <div className="text-2xl font-bold text-slate-800 mt-1">
+                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.appointments.total || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
@@ -1371,7 +1371,7 @@ export default function DashboardPage() {
               </motion.div>
 
               <motion.div
-                className="p-4"
+                className="p-3 sm:p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.9 }}
@@ -1380,7 +1380,7 @@ export default function DashboardPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Total Pacientes</span>
-                    <div className="text-2xl font-bold text-slate-800 mt-1">
+                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.patients.total || 0} duration={1.5} delay={shouldAnimate ? 1.1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
@@ -1389,7 +1389,7 @@ export default function DashboardPage() {
               </motion.div>
 
               <motion.div
-                className="p-4"
+                className="p-3 sm:p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 1.0 }}
@@ -1398,7 +1398,7 @@ export default function DashboardPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Pacientes Ativos</span>
-                    <div className="text-2xl font-bold text-slate-800 mt-1">
+                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.patients.active || 0} duration={1.5} delay={shouldAnimate ? 1.2 : 0} animate={shouldAnimate} />
                     </div>
                     <span className="text-[10px] text-[#5cc4b3]">{(stats?.patients.activeRate || 0).toFixed(0)}% do total</span>
@@ -1408,7 +1408,7 @@ export default function DashboardPage() {
               </motion.div>
 
               <motion.div
-                className="p-4"
+                className="p-3 sm:p-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 1.1 }}
@@ -1417,7 +1417,7 @@ export default function DashboardPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs text-slate-500">Créditos IA</span>
-                    <div className="text-2xl font-bold text-slate-800 mt-1">
+                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1.3 : 0} animate={shouldAnimate} />
                     </div>
                     <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
@@ -1430,7 +1430,7 @@ export default function DashboardPage() {
         </div>
       </div>
       {/* Footer */}
-      <div className="bg-white/70 backdrop-blur-md py-3 px-6 border-t border-slate-300">
+      <div className="bg-white/70 backdrop-blur-md py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-300">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span className="text-xs text-[#4a9f91] font-medium">
             Vissmed - Painel de Gestão
