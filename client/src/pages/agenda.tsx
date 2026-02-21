@@ -2718,55 +2718,60 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label className="text-sm font-medium">Registrar Pagamento</Label>
-                    <p className="text-xs text-slate-500">Opcional - registre o pagamento agora</p>
-                  </div>
-                  {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
-                    <div className="flex items-center gap-2">
-                      <div className="text-right">
-                        <p className="text-xs text-green-600 font-medium">Pago</p>
-                        <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+              <div className="rounded-xl border border-slate-200 overflow-hidden">
+                {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
+                  <div className="p-4 bg-green-50 border-l-4 border-green-500">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-green-700">Pagamento Registrado</p>
+                          <p className="text-xs text-green-600">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+                        </div>
                       </div>
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => setFormData({ ...formData, paymentStatus: 'pending', paymentMethod: undefined })}
-                        className="rounded-full text-xs h-8"
+                        className="rounded-full text-xs h-8 text-slate-500 hover:text-red-500"
                       >
-                        Cancelar
+                        Remover
                       </Button>
                     </div>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setTempPaymentMethod('dinheiro');
-                        setTempReceivedAmount('');
-                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                        if (doctor?.consultationPrice) {
-                          let price = parseFloat(String(doctor.consultationPrice));
-                          if (formData.paymentType === 'convenio' && formData.convenioName) {
-                            const conv = activeConvenios.find(c => c.name === formData.convenioName);
-                            const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
-                            if (disc > 0) price = price * (1 - disc / 100);
-                          }
-                          setFormData(prev => ({ ...prev, paymentAmount: price.toFixed(2) }));
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTempPaymentMethod('dinheiro');
+                      setTempReceivedAmount('');
+                      const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                      if (doctor?.consultationPrice) {
+                        let price = parseFloat(String(doctor.consultationPrice));
+                        if (formData.paymentType === 'convenio' && formData.convenioName) {
+                          const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                          const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                          if (disc > 0) price = price * (1 - disc / 100);
                         }
-                        setPaymentChoiceModalOpen(true);
-                      }}
-                      className="rounded-full text-xs h-8 border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10"
-                    >
-                      <Wallet className="h-3 w-3 mr-1" />
-                      Pagar Agora
-                    </Button>
-                  )}
-                </div>
+                        setFormData(prev => ({ ...prev, paymentAmount: price.toFixed(2) }));
+                      }
+                      setPaymentChoiceModalOpen(true);
+                    }}
+                    className="w-full p-4 flex items-center gap-3 bg-slate-50 hover:bg-[#4a9f91]/5 transition-colors text-left"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-[#4a9f91]/10 flex items-center justify-center shrink-0">
+                      <Wallet className="h-5 w-5 text-[#4a9f91]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-700">Registrar Pagamento</p>
+                      <p className="text-xs text-slate-400">Opcional - toque para registrar</p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-slate-300 shrink-0" />
+                  </button>
+                )}
               </div>
               <Dialog open={paymentChoiceModalOpen} onOpenChange={setPaymentChoiceModalOpen}>
                 <DialogContent className="sm:max-w-[380px] p-0">
