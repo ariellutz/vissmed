@@ -4048,7 +4048,7 @@ _Clínica Vissmed_`;
                 <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
                   <DialogHeader className="p-6 pb-4 shrink-0">
                     <DialogTitle>Filtrar por Status</DialogTitle>
-                    <p className="text-sm text-slate-500 mt-1">Selecione os status que deseja visualizar</p>
+
                   </DialogHeader>
                   <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-2">
                     {Object.entries(STATUS_CONFIG).map(([key, config]) => (
