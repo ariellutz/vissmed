@@ -874,48 +874,48 @@ export default function FinanceiroPage() {
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 py-4 border-b border-slate-300"
                     data-testid={`row-doctor-${index}`}
                   >
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                       {doctor.profileImage ? (
                         <img 
                           src={doctor.profileImage} 
                           alt={doctor.doctorName}
-                          className="w-10 h-10 rounded-full object-cover"
+                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shrink-0"
                         />
                       ) : (
                         <div 
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
+                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white text-xs sm:text-sm font-bold shrink-0"
                           style={{ backgroundColor: "#4a9f91" }}
                         >
                           {doctor.doctorName.split(" ").slice(0, 2).map(n => n[0]).join("")}
                         </div>
                       )}
                       <div>
-                        <span className="font-semibold text-slate-900 block">{doctor.doctorName}</span>
-                        <span className="text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
+                        <span className="font-semibold text-slate-900 block text-xs sm:text-base">{doctor.doctorName}</span>
+                        <span className="text-[10px] sm:text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-6 text-left sm:text-right w-full sm:w-auto">
+                    <div className="grid grid-cols-3 sm:flex sm:items-center gap-x-3 gap-y-2 sm:gap-6 text-left sm:text-right w-full sm:w-auto pl-11 sm:pl-0">
                       <div>
-                        <span className="text-xs text-slate-600 block">Receita Bruta</span>
-                        <span className="font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
+                        <span className="text-[10px] sm:text-xs text-slate-600 block">Receita Bruta</span>
+                        <span className="font-semibold text-slate-900 text-xs sm:text-base">{formatCurrency(doctor.totalRevenue)}</span>
                       </div>
                       {(doctor.totalFees || 0) > 0 && (
                         <div>
-                          <span className="text-xs text-slate-600 block">Taxas</span>
-                          <span className="font-medium text-red-600">-{formatCurrency(doctor.totalFees)}</span>
+                          <span className="text-[10px] sm:text-xs text-slate-600 block">Taxas</span>
+                          <span className="font-medium text-red-600 text-xs sm:text-base">-{formatCurrency(doctor.totalFees)}</span>
                         </div>
                       )}
                       <div>
-                        <span className="text-xs text-slate-600 block">Valor Líquido</span>
-                        <span className="font-semibold text-slate-900">{formatCurrency(doctor.netRevenue)}</span>
+                        <span className="text-[10px] sm:text-xs text-slate-600 block">Valor Líquido</span>
+                        <span className="font-semibold text-slate-900 text-xs sm:text-base">{formatCurrency(doctor.netRevenue)}</span>
                       </div>
                       <div>
-                        <span className="text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
-                        <span className="font-medium text-slate-800">{formatCurrency(doctor.doctorPayout)}</span>
+                        <span className="text-[10px] sm:text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
+                        <span className="font-medium text-slate-800 text-xs sm:text-base">{formatCurrency(doctor.doctorPayout)}</span>
                       </div>
                       <div>
-                        <span className="text-xs text-slate-600 block">Clínica ({formatPercent(doctor.clinicPercentage)})</span>
-                        <span className="font-bold text-[#4a9f91]">{formatCurrency(doctor.clinicShare)}</span>
+                        <span className="text-[10px] sm:text-xs text-slate-600 block">Clínica ({formatPercent(doctor.clinicPercentage)})</span>
+                        <span className="font-bold text-[#4a9f91] text-xs sm:text-base">{formatCurrency(doctor.clinicShare)}</span>
                       </div>
                     </div>
                   </div>
