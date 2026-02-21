@@ -307,7 +307,7 @@ function CardDashboard() {
                     </div>
                   )}
                   <Icon className={`${tall ? 'w-9 h-9' : 'w-7 h-7'} stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
-                  <span className={`${tall ? 'text-xs' : 'text-[11px]'} font-semibold tracking-wide uppercase ${locked ? 'text-white/20' : 'text-white/20'}`} style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
+                  <span className={`${tall ? 'text-[9px]' : 'text-[8px]'} font-semibold tracking-wide uppercase ${locked ? 'text-white/20' : 'text-white/20'}`} style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
                 </motion.div>
               );
             };
