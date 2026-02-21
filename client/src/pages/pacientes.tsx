@@ -1519,7 +1519,7 @@ export default function Pacientes() {
                       /* View Mode */
                       <div className="space-y-6">
                         {/* Personal Data Grid */}
-                        <div className="grid grid-cols-4 gap-x-8 gap-y-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-3 md:gap-y-4">
                           <div>
                             <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-1">Telefone</p>
                             <p className="text-[13px] text-slate-800">{selectedClient.phone ? formatPhone(selectedClient.phone) : '-'}</p>
@@ -1555,7 +1555,7 @@ export default function Pacientes() {
                         </div>
 
                         <div className="border-t border-slate-300 pt-5">
-                          <div className="grid grid-cols-2 gap-8">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                             {/* Left - Address & Emergency */}
                             <div className="space-y-5">
                               <div>
