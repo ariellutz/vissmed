@@ -745,9 +745,6 @@ export default function ConveniosPage() {
               <ClipboardList className="w-6 h-6 text-[#4a9f91]" />
               Atendimentos - {selectedConvenio?.name}
             </DialogTitle>
-            <DialogDescription>
-              Visualize os atendimentos realizados com este convênio
-            </DialogDescription>
           </DialogHeader>
 
           <div className="p-6 pb-4 border-b border-gray-200 shrink-0">
