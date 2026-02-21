@@ -21,7 +21,8 @@ import {
   Send,
   CreditCard,
   Clock,
-  Timer
+  Timer,
+  ChevronDown
 } from "lucide-react";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
@@ -676,6 +677,7 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState<string>('month');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
+  const [periodDropdownOpen, setPeriodDropdownOpen] = useState(false);
 
   const getDateRange = () => {
     const now = new Date();
@@ -774,35 +776,59 @@ export default function DashboardPage() {
     <AdminLayout>
       <div className="p-4 md:p-6 max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center gap-2 mb-6" data-testid="period-selector">
-          {[
-            { key: 'today', label: 'Hoje' },
-            { key: '7days', label: '7 dias' },
-            { key: '30days', label: '30 dias' },
-            { key: 'month', label: 'Este mês' },
-            { key: 'last_month', label: 'Mês anterior' },
-            { key: 'year', label: 'Este ano' },
-            { key: 'custom', label: 'Personalizado' },
-          ].map(opt => (
+          <div className="relative">
             <button
-              key={opt.key}
-              onClick={() => setPeriod(opt.key)}
-              className={`px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium rounded-full transition-colors ${
-                period === opt.key 
-                  ? 'bg-[#4a9f91] text-white' 
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-              data-testid={`period-${opt.key}`}
+              onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}
+              onBlur={() => setTimeout(() => setPeriodDropdownOpen(false), 150)}
+              className="flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#4a9f91] transition-colors"
+              data-testid="period-dropdown-trigger"
             >
-              {opt.label}
+              <Calendar className="w-3.5 h-3.5 text-[#4a9f91]" />
+              {[
+                { key: 'today', label: 'Hoje' },
+                { key: '7days', label: '7 dias' },
+                { key: '30days', label: '30 dias' },
+                { key: 'month', label: 'Este mês' },
+                { key: 'last_month', label: 'Mês anterior' },
+                { key: 'year', label: 'Este ano' },
+                { key: 'custom', label: 'Personalizado' },
+              ].find(o => o.key === period)?.label || 'Este mês'}
+              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${periodDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
-          ))}
+            {periodDropdownOpen && (
+              <div className="absolute top-full left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1 min-w-[160px]">
+                {[
+                  { key: 'today', label: 'Hoje' },
+                  { key: '7days', label: '7 dias' },
+                  { key: '30days', label: '30 dias' },
+                  { key: 'month', label: 'Este mês' },
+                  { key: 'last_month', label: 'Mês anterior' },
+                  { key: 'year', label: 'Este ano' },
+                  { key: 'custom', label: 'Personalizado' },
+                ].map(opt => (
+                  <button
+                    key={opt.key}
+                    onClick={() => { setPeriod(opt.key); setPeriodDropdownOpen(false); }}
+                    className={`w-full text-left px-4 py-2 text-xs transition-colors ${
+                      period === opt.key
+                        ? 'text-[#4a9f91] font-semibold bg-slate-50'
+                        : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                    data-testid={`period-${opt.key}`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {period === 'custom' && (
-            <div className="flex flex-col sm:flex-row items-center gap-2 ml-0 sm:ml-2">
+            <div className="flex flex-col sm:flex-row items-center gap-2">
               <input
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="px-2 py-1 text-xs border border-slate-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#4a9f91]"
+                className="px-3 py-2 text-xs border border-slate-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#4a9f91]"
                 data-testid="custom-start-date"
               />
               <span className="text-xs text-slate-400">até</span>
@@ -810,13 +836,13 @@ export default function DashboardPage() {
                 type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="px-2 py-1 text-xs border border-slate-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#4a9f91]"
+                className="px-3 py-2 text-xs border border-slate-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#4a9f91]"
                 data-testid="custom-end-date"
               />
             </div>
           )}
           {dateRange.startDate && dateRange.endDate && (
-            <span className="text-[10px] text-slate-400 w-full sm:w-auto sm:ml-auto">
+            <span className="text-[10px] text-slate-400 sm:ml-auto">
               {dateRange.startDate.split('-').reverse().join('/')} — {dateRange.endDate.split('-').reverse().join('/')}
             </span>
           )}
