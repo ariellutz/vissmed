@@ -1029,19 +1029,21 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                   ))}
                 </div>
 
-                <div className="bg-slate-50 rounded-lg p-3 space-y-2">
-                  <p className="text-xs font-medium text-slate-700">Exemplo de uso (cURL):</p>
-                  <div className="relative">
-                    <pre className="text-[10px] bg-slate-900 text-green-400 p-3 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap">{`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\
+                <details className="bg-slate-50 rounded-lg">
+                  <summary className="text-xs font-medium text-slate-700 cursor-pointer p-3 select-none">Exemplo de uso (cURL)</summary>
+                  <div className="px-3 pb-3 space-y-2">
+                    <div className="relative">
+                      <pre className="text-[10px] bg-slate-900 text-green-400 p-3 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap">{`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\
   -H "X-API-Key: vk_sua_chave_aqui"`}</pre>
-                    <button
-                      onClick={() => copyToClipboard(`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\\n  -H "X-API-Key: vk_sua_chave_aqui"`)}
-                      className="absolute top-2 right-2 text-slate-400 hover:text-white"
-                    >
-                      <Copy className="w-3 h-3" />
-                    </button>
+                      <button
+                        onClick={() => copyToClipboard(`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\\n  -H "X-API-Key: vk_sua_chave_aqui"`)}
+                        className="absolute top-2 right-2 text-slate-400 hover:text-white"
+                      >
+                        <Copy className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
           </TabsContent>
