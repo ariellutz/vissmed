@@ -850,7 +850,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                   const toRad = (deg: number) => (deg - 90) * (Math.PI / 180);
                   return (
                     <div className="flex items-center gap-2.5">
-                      <svg width="44" height="44" viewBox="0 0 100 100" data-testid="header-clock">
+                      <svg width="44" height="44" viewBox="0 0 100 100" data-testid="header-clock" className="hidden md:block">
                         <circle cx="50" cy="50" r="46" fill="none" stroke="white" strokeWidth="3" />
                         {[...Array(12)].map((_, i) => {
                           const angle = (i * 30) * (Math.PI / 180) - Math.PI / 2;
