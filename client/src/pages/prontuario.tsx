@@ -1449,18 +1449,18 @@ function HistoryTab({
           </div>
         </div>
 
-        <div className="shrink-0 bg-white py-3 px-6 border-t border-slate-400">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              Anotações Clínicas ({notes.length})
+        <div className="shrink-0 bg-white py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-400">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Anotações Clínicas ({notes.length})</span>
             </h4>
             <Button
               onClick={() => setNoteModalOpen(true)}
-              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs sm:text-sm shrink-0"
               data-testid="btn-add-note"
             >
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
               Nova Anotação
             </Button>
           </div>
