@@ -8615,64 +8615,65 @@ export default function ProntuarioPage() {
                         transition={{ delay: index * 0.03 }}
                         whileHover={{ x: 4 }}
                         onClick={() => handleOpenAppointment(apt)}
-                        className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
+                        className="flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
                         data-testid={`queue-card-${apt.id}`}
                       >
-                        <div className="flex items-center gap-4">
-                          <div className={cn(
-                            "flex items-center justify-center",
-                            isActive && "text-purple-600",
-                            isWaiting && "text-emerald-600",
-                            isConfirmed && "text-violet-600"
-                          )}>
-                            {isActive ? <Clock className="h-10 w-10" /> : isConfirmed ? <CheckCircle2 className="h-10 w-10" /> : <MapPin className="h-10 w-10" />}
-                          </div>
-                          <div>
+                        <div className={cn(
+                          "shrink-0 flex items-center justify-center",
+                          isActive && "text-purple-600",
+                          isWaiting && "text-emerald-600",
+                          isConfirmed && "text-violet-600"
+                        )}>
+                          {isActive ? <Clock className="h-8 w-8 sm:h-10 sm:w-10" /> : isConfirmed ? <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10" /> : <MapPin className="h-8 w-8 sm:h-10 sm:w-10" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
                             <h3 className={cn(
-                              "font-medium text-base",
+                              "font-medium text-sm sm:text-base truncate",
                               isActive && "text-purple-600",
                               isWaiting && "text-emerald-600",
                               isConfirmed && "text-violet-600"
                             )}>
                               {apt.patientName}
                             </h3>
-                            <div className="flex items-center gap-2 text-slate-500 text-sm">
-                              <span>{apt.time}</span>
-                              <span>•</span>
-                              <span>{apt.specialty || apt.type}</span>
-                              {apt.doctor && (
-                                <>
-                                  <span>•</span>
-                                  <span>{apt.doctor}</span>
-                                </>
-                              )}
-                              {apt.attendanceType === 'telemedicina' && (
-                                <>
-                                  <span>•</span>
-                                  <span className="flex items-center gap-1 text-[#4a9f91]">
-                                    <Video className="h-3.5 w-3.5" />
-                                    Telemedicina
-                                  </span>
-                                </>
-                              )}
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className={cn("font-medium text-xs sm:text-sm whitespace-nowrap", config.color)}>
+                                {config.label}
+                              </span>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setStatusChangeModal({ open: true, appointment: apt });
+                                }}
+                                className="p-1 rounded-full hover:bg-slate-200 transition-colors"
+                                data-testid={`btn-status-change-${apt.id}`}
+                              >
+                                <MoreVertical className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400" />
+                              </button>
+                              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 text-slate-300 hidden sm:block" />
                             </div>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className={cn("font-medium text-sm", config.color)}>
-                            {config.label}
-                          </span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setStatusChangeModal({ open: true, appointment: apt });
-                            }}
-                            className="p-1 rounded-full hover:bg-slate-200 transition-colors"
-                            data-testid={`btn-status-change-${apt.id}`}
-                          >
-                            <MoreVertical className="h-5 w-5 text-slate-400" />
-                          </button>
-                          <ChevronRight className="h-5 w-5 text-slate-300" />
+                          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-500 text-xs sm:text-sm mt-0.5 flex-wrap">
+                            <span>{apt.time}</span>
+                            <span className="text-slate-300">•</span>
+                            <span className="truncate max-w-[100px] sm:max-w-none">{apt.specialty || apt.type}</span>
+                            {apt.doctor && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="truncate max-w-[80px] sm:max-w-none">{apt.doctor}</span>
+                              </>
+                            )}
+                            {apt.attendanceType === 'telemedicina' && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="flex items-center gap-1 text-[#4a9f91]">
+                                  <Video className="h-3 w-3" />
+                                  <span className="hidden sm:inline">Telemedicina</span>
+                                  <span className="sm:hidden">Tele</span>
+                                </span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </motion.div>
                     </React.Fragment>
@@ -8777,25 +8778,42 @@ export default function ProntuarioPage() {
                         transition={{ delay: index * 0.03 }}
                         whileHover={{ x: 4 }}
                         onClick={() => handleOpenAppointment(apt)}
-                        className="flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
+                        className="flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all hover:bg-slate-50"
                         data-testid={`queue-card-${apt.id}`}
                       >
-                        <div className="flex items-center gap-4">
-                          <div className="rounded-full flex items-center justify-center font-semibold w-8 h-8 text-sm bg-slate-100 text-slate-600">
-                            {apt.patientName.charAt(0)}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-medium text-xs text-slate-800">
+                        <div className="rounded-full flex items-center justify-center font-semibold w-8 h-8 text-sm bg-slate-100 text-slate-600 shrink-0">
+                          {apt.patientName.charAt(0)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="font-medium text-xs text-slate-800 truncate">
                               {apt.patientName}
                             </h3>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className={cn("font-medium flex items-center gap-1.5 text-xs whitespace-nowrap", config.color)}>
+                                {config.icon}
+                                {config.label}
+                              </span>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setStatusChangeModal({ open: true, appointment: apt });
+                                }}
+                                className="p-1 rounded-full hover:bg-slate-200 transition-colors"
+                                data-testid={`btn-status-change-${apt.id}`}
+                              >
+                                <MoreVertical className="h-4 w-4 text-slate-400" />
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-slate-500 text-xs mt-0.5 flex-wrap">
+                            <span>{apt.time}</span>
                             <span className="text-slate-300">•</span>
-                            <span className="text-slate-500 text-xs">{apt.time}</span>
-                            <span className="text-slate-300">•</span>
-                            <span className="text-slate-500 text-xs">{apt.specialty || apt.type}</span>
+                            <span className="truncate max-w-[100px] sm:max-w-none">{apt.specialty || apt.type}</span>
                             {apt.doctor && (
                               <>
                                 <span className="text-slate-300">•</span>
-                                <span className="text-slate-500 text-xs">{apt.doctor}</span>
+                                <span className="truncate max-w-[80px] sm:max-w-none">{apt.doctor}</span>
                               </>
                             )}
                             {apt.attendanceType === 'telemedicina' && (
@@ -8803,27 +8821,12 @@ export default function ProntuarioPage() {
                                 <span className="text-slate-300">•</span>
                                 <span className="flex items-center gap-1 text-[#4a9f91] text-xs">
                                   <Video className="h-3 w-3" />
-                                  Telemedicina
+                                  <span className="hidden sm:inline">Telemedicina</span>
+                                  <span className="sm:hidden">Tele</span>
                                 </span>
                               </>
                             )}
                           </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className={cn("font-medium flex items-center gap-1.5 text-xs", config.color)}>
-                            {config.icon}
-                            {config.label}
-                          </span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setStatusChangeModal({ open: true, appointment: apt });
-                            }}
-                            className="p-1 rounded-full hover:bg-slate-200 transition-colors"
-                            data-testid={`btn-status-change-${apt.id}`}
-                          >
-                            <MoreVertical className="h-4 w-4 text-slate-400" />
-                          </button>
                         </div>
                       </motion.div>
                     </React.Fragment>
