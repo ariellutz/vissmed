@@ -1432,11 +1432,11 @@ export default function DashboardPage() {
       {/* Footer */}
       <div className="bg-white/70 backdrop-blur-md py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-300">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
-          <span className="text-xs text-[#4a9f91] font-medium">
+          <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">
             Vissmed - Painel de Gestão
           </span>
-          <img src={vissmedLogoWhite} alt="Vissmed" className="h-4" style={{ filter: 'brightness(0) saturate(100%) invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg)' }} />
-          <span className="text-xs text-[#4a9f91] font-medium">
+          <img src={vissmedLogoWhite} alt="Vissmed" className="h-3 sm:h-4" style={{ filter: 'brightness(0) saturate(100%) invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg)' }} />
+          <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">
             www.vissmed.com.br
           </span>
         </div>
