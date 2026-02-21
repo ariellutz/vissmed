@@ -925,10 +925,10 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Grid com Convênios e Pagamentos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 mb-8 mt-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 mb-8 mt-6 sm:mt-12">
             {/* Receita por Convênio */}
             <div data-testid="card-receita-por-convenio">
-              <h2 className="text-base sm:text-lg font-bold text-slate-800 mb-4">Receita por Convênio</h2>
+              <h2 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Receita por Convênio</h2>
               {loadingConvenios ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
@@ -942,15 +942,15 @@ export default function FinanceiroPage() {
                   {convenioRevenue.map((convenio, index) => (
                     <div 
                       key={convenio.convenioId || `particular-${index}`} 
-                      className="flex items-center justify-between py-3 border-b border-slate-300"
+                      className="flex items-center justify-between py-2.5 sm:py-3 border-b border-slate-300"
                       data-testid={`row-convenio-${convenio.convenioId || 'particular'}`}
                     >
-                      <div>
-                        <span className="font-semibold text-slate-900">{convenio.convenioName}</span>
-                        <span className="text-sm text-slate-600 ml-2">• {convenio.appointmentCount} atend.</span>
+                      <div className="min-w-0">
+                        <span className="font-semibold text-slate-900 text-xs sm:text-base">{convenio.convenioName}</span>
+                        <span className="text-[10px] sm:text-sm text-slate-600 ml-1 sm:ml-2">• {convenio.appointmentCount} atend.</span>
                       </div>
-                      <div className="text-right">
-                        <span className="font-bold text-slate-900">{formatCurrency(convenio.totalRevenue)}</span>
+                      <div className="text-right shrink-0 ml-2">
+                        <span className="font-bold text-slate-900 text-xs sm:text-base">{formatCurrency(convenio.totalRevenue)}</span>
                       </div>
                     </div>
                   ))}
@@ -960,7 +960,7 @@ export default function FinanceiroPage() {
 
             {/* Formas de Pagamento */}
             <div data-testid="card-formas-pagamento" className="lg:border-l lg:border-slate-300 lg:pl-12">
-              <h2 className="text-base sm:text-lg font-bold text-slate-800 mb-4">Formas de Pagamento</h2>
+              <h2 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Formas de Pagamento</h2>
               {loadingPaymentMethods ? (
                 <div className="space-y-3">
                   {[1, 2, 3, 4].map((i) => (
@@ -976,19 +976,19 @@ export default function FinanceiroPage() {
                     return (
                       <div 
                         key={payment.method} 
-                        className="flex items-center justify-between py-3 border-b border-slate-300"
+                        className="flex items-center justify-between py-2.5 sm:py-3 border-b border-slate-300"
                         data-testid={`row-payment-method-${payment.method}`}
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                           <div 
-                            className="w-3 h-3 rounded-full bg-[#4a9f91]"
+                            className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#4a9f91] shrink-0"
                           />
-                          <span className="font-semibold text-slate-900">{payment.label}</span>
-                          <span className="text-sm text-slate-600">• {payment.count}x</span>
+                          <span className="font-semibold text-slate-900 text-xs sm:text-base">{payment.label}</span>
+                          <span className="text-[10px] sm:text-sm text-slate-600">• {payment.count}x</span>
                         </div>
-                        <div className="text-right">
-                          <span className="font-bold text-slate-900">{formatCurrency(payment.revenue)}</span>
-                          <span className="text-sm text-slate-600 ml-2">({formatPercent(percentage)})</span>
+                        <div className="text-right shrink-0 ml-2">
+                          <span className="font-bold text-slate-900 text-xs sm:text-base">{formatCurrency(payment.revenue)}</span>
+                          <span className="text-[10px] sm:text-sm text-slate-600 ml-1 sm:ml-2">({formatPercent(percentage)})</span>
                         </div>
                       </div>
                     );
