@@ -1359,14 +1359,15 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 0.8 }}
                 data-testid="stat-total-appointments"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                  <Calendar className="h-5 w-5 text-pink-400 mb-1.5 sm:hidden" />
                   <div>
                     <span className="text-xs text-slate-500 whitespace-nowrap">Total Agendamentos</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.appointments.total || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
-                  <Calendar className="h-5 w-5 text-pink-400 mt-0.5" />
+                  <Calendar className="h-5 w-5 text-pink-400 mt-0.5 hidden sm:block" />
                 </div>
               </motion.div>
 
@@ -1377,14 +1378,15 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 0.9 }}
                 data-testid="stat-total-patients"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                  <Users className="h-5 w-5 text-[#4a9f91] mb-1.5 sm:hidden" />
                   <div>
                     <span className="text-xs text-slate-500 whitespace-nowrap">Total Pacientes</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                       <AnimatedNumber value={stats?.patients.total || 0} duration={1.5} delay={shouldAnimate ? 1.1 : 0} animate={shouldAnimate} />
                     </div>
                   </div>
-                  <Users className="h-5 w-5 text-[#4a9f91] mt-0.5" />
+                  <Users className="h-5 w-5 text-[#4a9f91] mt-0.5 hidden sm:block" />
                 </div>
               </motion.div>
 
@@ -1395,7 +1397,8 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 1.0 }}
                 data-testid="stat-active-patients"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                  <UserCheck className="h-5 w-5 text-cyan-400 mb-1.5 sm:hidden" />
                   <div>
                     <span className="text-xs text-slate-500 whitespace-nowrap">Pacientes Ativos</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
@@ -1403,7 +1406,7 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-[#5cc4b3]">{(stats?.patients.activeRate || 0).toFixed(0)}% do total</span>
                   </div>
-                  <UserCheck className="h-5 w-5 text-cyan-400 mt-0.5" />
+                  <UserCheck className="h-5 w-5 text-cyan-400 mt-0.5 hidden sm:block" />
                 </div>
               </motion.div>
 
@@ -1414,7 +1417,8 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4, delay: 1.1 }}
                 data-testid="stat-ai-credits"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                  <Coins className="h-5 w-5 text-purple-400 mb-1.5 sm:hidden" />
                   <div>
                     <span className="text-xs text-slate-500 whitespace-nowrap">Créditos IA</span>
                     <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
@@ -1422,7 +1426,7 @@ export default function DashboardPage() {
                     </div>
                     <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
                   </div>
-                  <Coins className="h-5 w-5 text-purple-400 mt-0.5" />
+                  <Coins className="h-5 w-5 text-purple-400 mt-0.5 hidden sm:block" />
                 </div>
               </motion.div>
             </>
