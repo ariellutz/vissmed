@@ -4694,24 +4694,24 @@ function AttendanceTab({
 
         {activeSubMenu === 'anamnese' && (
           <div className="pt-4">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <ClipboardList className="h-4 w-4" />
                 Anamnese
               </h4>
               {moduleAiTranscription && (
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 text-[16px]" data-testid="text-recording-credits">
+                  <span className="text-slate-500 text-xs sm:text-[16px]" data-testid="text-recording-credits">
                     {recordingCredits?.credits ?? 0} créditos
                   </span>
                   <Button
                     size="sm"
                     onClick={() => setRecordingModalOpen(true)}
                     disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
-                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-md"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-md text-xs sm:text-sm"
                     data-testid="btn-gravar-consulta"
                   >
-                    <Mic className="h-4 w-4 mr-1" />
+                    <Mic className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
                     Gravar Consulta
                   </Button>
                 </div>
