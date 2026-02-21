@@ -1046,8 +1046,8 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Receita por Tipo de Atendimento */}
-          <div data-testid="card-receita-por-tipo" className="mt-[50px] mb-6 pt-8 border-t border-slate-300">
-            <h2 className="text-lg font-bold text-slate-800 mb-4">Tipo de Atendimento</h2>
+          <div data-testid="card-receita-por-tipo" className="mt-6 sm:mt-[50px] mb-6 pt-4 sm:pt-8 border-t border-slate-300">
+            <h2 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Tipo de Atendimento</h2>
             {loadingAppointmentTypes ? (
               <div className="flex gap-8">
                 {[1, 2, 3].map((i) => (
@@ -1057,16 +1057,16 @@ export default function FinanceiroPage() {
             ) : appointmentTypeRevenue.length === 0 ? (
               <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
             ) : (
-              <div className="flex flex-wrap gap-3 sm:gap-8">
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-8">
                 {appointmentTypeRevenue.map((type) => (
                   <div 
                     key={type.type}
-                    className="flex items-center gap-4"
+                    className="flex items-center gap-2 sm:gap-4"
                     data-testid={`card-appointment-type-${type.type}`}
                   >
-                    <span className="font-semibold text-slate-800">{type.label}:</span>
-                    <span className="text-lg sm:text-xl font-bold text-slate-900">{type.count}</span>
-                    <span className="text-lg sm:text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
+                    <span className="font-semibold text-slate-800 text-xs sm:text-base">{type.label}:</span>
+                    <span className="text-sm sm:text-xl font-bold text-slate-900">{type.count}</span>
+                    <span className="text-sm sm:text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
                   </div>
                 ))}
               </div>
