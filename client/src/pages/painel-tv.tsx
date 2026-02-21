@@ -188,8 +188,10 @@ export default function PainelTvPage() {
           .painel-header { padding: 12px 16px !important; }
           .painel-header .clinic-name { font-size: 1.1rem !important; }
           .painel-header .clock-area { font-size: 0.7rem !important; gap: 6px !important; }
+          .painel-header .clock-area .date-text { display: none !important; }
           .painel-header .clock-area svg { width: 36px !important; height: 36px !important; }
-          .painel-header .clinic-logo { height: 32px !important; width: 32px !important; }
+          .painel-header .clinic-logo { height: 36px !important; width: 36px !important; display: block !important; }
+          .painel-date-bar { display: flex !important; }
           .painel-header-message { font-size: 1rem !important; padding: 10px 16px !important; }
           .painel-content { padding: 10px 12px !important; }
           .painel-empty-icon { width: 48px !important; height: 48px !important; }
@@ -264,7 +266,7 @@ export default function PainelTvPage() {
           className="clock-area"
           style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "flex-end", fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", opacity: 0.95 }}
         >
-          <span>{capitalizedDate}</span>
+          <span className="date-text">{capitalizedDate}</span>
           <svg width="72" height="72" viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
             <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3" opacity="0.3" />
             <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.15" />
@@ -299,6 +301,21 @@ export default function PainelTvPage() {
           <span>{formattedTime}</span>
         </div>
       </header>
+
+      <div
+        className="painel-date-bar"
+        style={{
+          display: "none",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "8px 16px",
+          fontSize: "0.8rem",
+          opacity: 0.7,
+          borderBottom: `1px solid ${config.primaryColor}22`,
+        }}
+      >
+        {capitalizedDate}
+      </div>
 
       {config.headerMessage && (
         <div
