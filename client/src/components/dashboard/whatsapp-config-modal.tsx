@@ -529,10 +529,10 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden p-0 [&>button[class*='absolute']]:hidden" data-testid="modal-whatsapp-config">
-        <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b bg-[#4a9f91] rounded-t-lg">
-          <DialogTitle className="flex items-center justify-between text-white" data-testid="text-modal-title">
-            <span className="flex items-center gap-2">
-              <Send className="w-5 h-5" />
+        <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b bg-[#4a9f91] rounded-t-lg space-y-0">
+          <DialogTitle className="flex items-center justify-between gap-3 text-white whitespace-nowrap" data-testid="text-modal-title">
+            <span className="flex items-center gap-2 shrink-0">
+              <Send className="w-5 h-5 shrink-0" />
               Configuração WhatsApp API
             </span>
             <Badge
