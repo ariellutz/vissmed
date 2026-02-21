@@ -217,7 +217,7 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 flex items-center justify-center px-8 overflow-hidden pb-16"
+      className="fixed inset-0 top-20 flex items-center justify-center px-4 md:px-8 overflow-hidden pb-16"
       style={{ 
         backgroundImage: `linear-gradient(rgba(0, 76, 72, 0.6), rgba(0, 76, 72, 0.6)), url(${bgDashboard})`,
         backgroundSize: 'cover',
@@ -227,8 +227,9 @@ function CardDashboard() {
       }}
     >
       <div className="w-full max-w-3xl space-y-3">
-        <div className="text-center text-white text-2xl tracking-[0.5em] mb-2">...</div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="text-center text-white text-2xl tracking-[0.5em] mb-2 hidden md:block">...</div>
+        
+        <div className="hidden md:grid grid-cols-3 gap-3">
           {row1Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -240,8 +241,7 @@ function CardDashboard() {
             />
           ))}
         </div>
-
-        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto">
+        <div className="hidden md:grid grid-cols-4 gap-3 max-w-full mx-auto">
           {row2Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -252,7 +252,21 @@ function CardDashboard() {
             />
           ))}
         </div>
-        <div className="text-center text-white text-2xl tracking-[0.5em] mt-2">...</div>
+        <div className="text-center text-white text-2xl tracking-[0.5em] mt-2 hidden md:block">...</div>
+
+        <div className="md:hidden grid grid-cols-2 gap-2.5">
+          {[...row1Cards, ...row2Cards].map((card, index) => (
+            <NavigationCard
+              key={card.id}
+              card={card}
+              index={index}
+              onClick={() => handleCardClick(card.id, card.path)}
+              isLocked={!allowedMenus.includes(card.id)}
+              onShareClick={card.id === 'agenda' && clinicId ? () => setShareModalOpen(true) : undefined}
+              isMobile
+            />
+          ))}
+        </div>
       </div>
       {(userRole === 'admin' || userRole === 'master') && (
         <button
@@ -568,10 +582,47 @@ interface NavigationCardProps {
   onClick: () => void;
   isLocked?: boolean;
   onShareClick?: () => void;
+  isMobile?: boolean;
 }
 
-function NavigationCard({ card, index, onClick, isLocked = false, onShareClick }: NavigationCardProps) {
+function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, isMobile = false }: NavigationCardProps) {
   const Icon = card.icon;
+
+  if (isMobile) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: index * 0.04, duration: 0.3 }}
+        onClick={onClick}
+        data-testid={`nav-card-${card.id}`}
+        className="rounded-xl cursor-pointer flex items-center gap-3 px-4 py-4 transition-all duration-200 relative active:scale-95 bg-[#004c48] active:bg-[#5cc4b3]"
+      >
+        {onShareClick && !isLocked && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onShareClick();
+            }}
+            data-testid="button-share-agenda-mobile"
+            className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-white/20 transition-colors"
+            title="Compartilhar link de agendamento"
+          >
+            <Share2 className="w-3.5 h-3.5 text-white/70" />
+          </button>
+        )}
+        {isLocked && (
+          <div className="absolute top-2 right-2">
+            <Lock className="w-3.5 h-3.5 text-white/70" />
+          </div>
+        )}
+        <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+          <Icon className={`w-5 h-5 stroke-[1.5] ${isLocked ? "text-white/50" : "text-white"}`} />
+        </div>
+        <span className={`text-sm font-medium ${isLocked ? "text-white/50" : "text-white"}`}>{card.label}</span>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
