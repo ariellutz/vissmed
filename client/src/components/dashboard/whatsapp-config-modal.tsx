@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
@@ -941,8 +941,9 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                 )}
               </div>
 
-              <details className="border-t pt-4">
-                <summary className="flex items-center gap-2 cursor-pointer select-none">
+              <details className="border-t pt-4 group/docs">
+                <summary className="flex items-center gap-2 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="w-4 h-4 text-slate-400 transition-transform group-open/docs:rotate-90" />
                   <Code className="w-4 h-4 text-[#019da9]" />
                   <span className="text-sm font-semibold">Documentação da API</span>
                 </summary>
@@ -1027,8 +1028,11 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                       </div>
                     ))}
                   </div>
-                  <details>
-                    <summary className="text-xs font-medium text-slate-700 cursor-pointer py-2 select-none">Exemplo de uso (cURL)</summary>
+                  <details className="group/curl">
+                    <summary className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer py-2 select-none list-none [&::-webkit-details-marker]:hidden">
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 transition-transform group-open/curl:rotate-90" />
+                      Exemplo de uso (cURL)
+                    </summary>
                     <div className="mt-2">
                       <div className="relative">
                         <pre className="text-[10px] bg-slate-900 text-green-400 p-3 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap">{`curl -X GET "${window.location.origin}/api/v1/appointments?date=2025-01-20" \\
