@@ -390,3 +390,11 @@
 #modal-overlay-root [role="dialog"] {
   z-index: 2147483647 !important;
 }
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

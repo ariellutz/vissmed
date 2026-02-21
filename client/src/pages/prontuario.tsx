@@ -8910,13 +8910,13 @@ export default function ProntuarioPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <DialogHeader className="px-6 pt-6 pb-4 shrink-0 bg-[#4a9f91]">
+            <DialogHeader className="px-3 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 shrink-0 bg-[#4a9f91]">
               <DialogTitle>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-white">{selectedAppointment?.patientName}</span>
-                    <span className="text-white/50">|</span>
-                    <div className="flex items-center gap-2 text-xs font-normal text-white/80">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+                    <span className="text-white truncate">{selectedAppointment?.patientName}</span>
+                    <span className="text-white/50 hidden sm:inline">|</span>
+                    <div className="flex items-center gap-2 text-xs font-normal text-white/80 flex-wrap">
                       {selectedClient?.birthDate && (
                         <>
                           <span className="flex items-center gap-1">
@@ -8966,13 +8966,13 @@ export default function ProntuarioPage() {
                       )}
                     </div>
                   </div>
-                  <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6" />
+                  <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6 hidden sm:block" />
                 </div>
               </DialogTitle>
             </DialogHeader>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex overflow-hidden min-h-0">
-              <div className="w-44 shrink-0 border-r border-slate-400 bg-slate-50 flex flex-col">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col sm:flex-row overflow-hidden min-h-0">
+              <div className="hidden sm:flex w-44 shrink-0 border-r border-slate-400 bg-slate-50 flex-col">
                 <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-0">
                   <TabsTrigger
                     value="dados"
@@ -9205,6 +9205,233 @@ export default function ProntuarioPage() {
                 )}
               </div>
 
+              <div className="sm:hidden shrink-0 border-b border-slate-400 bg-slate-50">
+                <div className="flex overflow-x-auto scrollbar-hide">
+                  <button
+                    onClick={() => setActiveTab('dados')}
+                    className={cn(
+                      "flex items-center gap-1.5 px-4 py-2.5 text-sm whitespace-nowrap transition-all border-b-2",
+                      activeTab === 'dados'
+                        ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                        : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                    )}
+                  >
+                    <User className="h-4 w-4" />
+                    Dados
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('historico')}
+                    className={cn(
+                      "flex items-center gap-1.5 px-4 py-2.5 text-sm whitespace-nowrap transition-all border-b-2",
+                      activeTab === 'historico'
+                        ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                        : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                    )}
+                  >
+                    <Clock className="h-4 w-4" />
+                    Histórico
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('atendimento')}
+                    className={cn(
+                      "flex items-center gap-1.5 px-4 py-2.5 text-sm whitespace-nowrap transition-all border-b-2",
+                      activeTab === 'atendimento'
+                        ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                        : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                    )}
+                  >
+                    <FileText className="h-4 w-4" />
+                    Prontuário
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('documentos')}
+                    className={cn(
+                      "flex items-center gap-1.5 px-4 py-2.5 text-sm whitespace-nowrap transition-all border-b-2",
+                      activeTab === 'documentos'
+                        ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                        : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                    )}
+                  >
+                    <FolderOpen className="h-4 w-4" />
+                    Documentos
+                  </button>
+                </div>
+                {activeTab === 'atendimento' && (
+                  <div className="flex overflow-x-auto scrollbar-hide border-t border-slate-200 bg-white">
+                    {selectedDoctorRecordType === 'psicologia' ? (
+                      <>
+                        <button
+                          onClick={() => setProntuarioSubMenu('demanda')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'demanda'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <ClipboardList className="h-3.5 w-3.5" />
+                          Demanda
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('estado')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'estado'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Brain className="h-3.5 w-3.5" />
+                          Avaliação
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('relacoes')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'relacoes'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Users className="h-3.5 w-3.5" />
+                          Relações
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('conduta_psi')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'conduta_psi'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Stethoscope className="h-3.5 w-3.5" />
+                          Conduta
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('evolucao')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'evolucao'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Activity className="h-3.5 w-3.5" />
+                          Evolução
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('declaracao')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'declaracao'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Declaração
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('retorno')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'retorno'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <CalendarIcon className="h-3.5 w-3.5" />
+                          Retorno
+                        </button>
+                        <button
+                          onClick={() => setProgressModalOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap text-[#4a9f91] font-medium border-b-2 border-transparent"
+                        >
+                          <ChartColumn className="h-3.5 w-3.5" />
+                          Acompanhamento
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => setProntuarioSubMenu('vitais')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'vitais'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Activity className="h-3.5 w-3.5" />
+                          Sinais Vitais
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('anamnese')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'anamnese'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Stethoscope className="h-3.5 w-3.5" />
+                          Anamnese
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('diagnostico')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'diagnostico'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <ClipboardList className="h-3.5 w-3.5" />
+                          Diagnóstico
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('prescricoes')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'prescricoes'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <Pill className="h-3.5 w-3.5" />
+                          Prescrições
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('retorno')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'retorno'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <CalendarIcon className="h-3.5 w-3.5" />
+                          Retorno
+                        </button>
+                        <button
+                          onClick={() => setProntuarioSubMenu('atestado')}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap transition-all border-b-2",
+                            prontuarioSubMenu === 'atestado'
+                              ? "text-[#4a9f91] font-semibold border-[#4a9f91]"
+                              : "text-slate-600 border-transparent hover:text-[#4a9f91]"
+                          )}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Atestado
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="flex-1 flex flex-col overflow-hidden min-h-0">
                 <TabsContent value="dados" className="m-0 h-full flex flex-col overflow-hidden min-h-0">
                   <PatientDataTab client={selectedClient || null} />
@@ -9246,16 +9473,16 @@ export default function ProntuarioPage() {
               </div>
             </Tabs>
 
-            <div className="px-6 py-4 bg-white shrink-0 border-t border-slate-400">
-              <div className="flex gap-3">
+            <div className="px-3 py-2 sm:px-6 sm:py-4 bg-white shrink-0 border-t border-slate-400">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                   {(selectedAppointment?.status === 'checkin' || selectedAppointment?.status === 'calling') && (
                     <Button
                       onClick={handleStartAttendance}
                       disabled={createRecordMutation.isPending}
-                      className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                      className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs sm:text-sm"
                       data-testid="btn-start-attendance"
                     >
-                      <PlayCircle className="h-4 w-4 mr-2" />
+                      <PlayCircle className="h-4 w-4 mr-1 sm:mr-2" />
                       Iniciar Atendimento
                     </Button>
                   )}
@@ -9304,7 +9531,7 @@ export default function ProntuarioPage() {
                         onClick={handleSaveProgress}
                         disabled={saveButtonState !== 'idle' || !hasUnsavedChanges}
                         className={cn(
-                          "flex-1 rounded-full relative overflow-hidden",
+                          "flex-1 rounded-full relative overflow-hidden text-xs sm:text-sm",
                           saveButtonState === 'saved' ? "text-white border-emerald-500" : 
                           hasUnsavedChanges && saveButtonState === 'idle' ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white shadow-md" :
                           "text-slate-400 border-slate-300 hover:bg-slate-50"
@@ -9333,10 +9560,10 @@ export default function ProntuarioPage() {
                       <Button
                         onClick={handleFinishAttendance}
                         disabled={updateRecordMutation.isPending || !hasSavedProgress}
-                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50"
+                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50 text-xs sm:text-sm"
                         data-testid="btn-finish-attendance"
                       >
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        <CheckCircle2 className="h-4 w-4 mr-1 sm:mr-2" />
                         Finalizar Atendimento
                       </Button>
                     </>
