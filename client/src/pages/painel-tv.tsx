@@ -184,10 +184,54 @@ export default function PainelTvPage() {
           0% { transform: translateX(0); }
           100% { transform: translateX(-50%); }
         }
+        @media (max-width: 768px) {
+          .painel-header { padding: 12px 16px !important; }
+          .painel-header .clinic-name { font-size: 1.1rem !important; }
+          .painel-header .clock-area { font-size: 0.7rem !important; gap: 6px !important; }
+          .painel-header .clock-area svg { width: 36px !important; height: 36px !important; }
+          .painel-header .clinic-logo { height: 32px !important; width: 32px !important; }
+          .painel-header-message { font-size: 1rem !important; padding: 10px 16px !important; }
+          .painel-content { padding: 10px 12px !important; }
+          .painel-empty-icon { width: 48px !important; height: 48px !important; }
+          .painel-empty-text { font-size: 1rem !important; }
+          .painel-table-header { display: none !important; }
+          .painel-queue-item {
+            display: flex !important; flex-direction: column !important;
+            gap: 4px !important; padding: 12px 14px !important;
+            font-size: 0.9rem !important; margin-bottom: 8px !important;
+          }
+          .painel-queue-item .queue-order {
+            font-size: 0.85rem !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+          }
+          .painel-queue-item .queue-order .queue-patient {
+            display: inline !important;
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+            color: inherit !important;
+          }
+          .painel-queue-item .queue-patient-desktop { display: none !important; }
+          .painel-queue-item .queue-doctor,
+          .painel-queue-item .queue-specialty,
+          .painel-queue-item .queue-time {
+            font-size: 0.78rem !important;
+            opacity: 0.65 !important;
+          }
+          .painel-queue-item .queue-status span {
+            font-size: 0.78rem !important;
+            padding: 3px 10px !important;
+          }
+          .painel-ticker { font-size: 0.85rem !important; padding: 8px 0 !important; }
+          .painel-footer { padding: 10px 16px !important; font-size: 0.75rem !important; }
+        }
       `}</style>
 
       <header
         data-testid="painel-tv-header"
+        className="painel-header"
         style={{
           background: `linear-gradient(135deg, ${config.primaryColor}, ${config.primaryColor}dd)`,
           padding: "24px 48px",
@@ -201,6 +245,7 @@ export default function PainelTvPage() {
           {config.showLogo && (clinic?.logo || config.logoUrl) && (
             <img
               data-testid="painel-tv-logo"
+              className="clinic-logo"
               src={clinic?.logo || config.logoUrl || ""}
               alt="Logo"
               style={{ height: "56px", width: "56px", objectFit: "cover", borderRadius: "50%" }}
@@ -208,6 +253,7 @@ export default function PainelTvPage() {
           )}
           <span
             data-testid="painel-tv-clinic-name"
+            className="clinic-name"
             style={{ fontSize: "2rem", fontWeight: 700, letterSpacing: "-0.02em" }}
           >
             {clinic?.name || "Clínica"}
@@ -215,6 +261,7 @@ export default function PainelTvPage() {
         </div>
         <div
           data-testid="painel-tv-clock"
+          className="clock-area"
           style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "flex-end", fontSize: "1.3rem", fontVariantNumeric: "tabular-nums", opacity: 0.95 }}
         >
           <span>{capitalizedDate}</span>
@@ -256,6 +303,7 @@ export default function PainelTvPage() {
       {config.headerMessage && (
         <div
           data-testid="painel-tv-header-message"
+          className="painel-header-message"
           style={{
             textAlign: "center",
             padding: "20px 48px",
@@ -269,7 +317,7 @@ export default function PainelTvPage() {
         </div>
       )}
 
-      <div style={{ flex: 1, padding: "24px 48px", display: "flex", flexDirection: "column" }}>
+      <div className="painel-content" style={{ flex: 1, padding: "24px 48px", display: "flex", flexDirection: "column" }}>
         {queue.length === 0 ? (
           <div
             data-testid="painel-tv-empty"
@@ -283,18 +331,19 @@ export default function PainelTvPage() {
               opacity: 0.6,
             }}
           >
-            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke={config.primaryColor} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="painel-empty-icon" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke={config.primaryColor} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
               <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
-            <span style={{ fontSize: "2rem", fontWeight: 500 }}>Nenhum paciente na fila</span>
+            <span className="painel-empty-text" style={{ fontSize: "2rem", fontWeight: 500 }}>Nenhum paciente na fila</span>
           </div>
         ) : (
           <div style={{ flex: 1 }}>
             <div
               data-testid="painel-tv-table-header"
+              className="painel-table-header"
               style={{
                 display: "grid",
                 gridTemplateColumns: `80px 1fr ${config.showDoctorName ? "1fr" : ""} ${config.showSpecialty ? "1fr" : ""} ${config.showTime ? "120px" : ""} 200px`,
@@ -325,6 +374,7 @@ export default function PainelTvPage() {
                   <motion.div
                     key={item.patientName + "-" + item.time}
                     data-testid={`painel-tv-queue-item-${item.order}`}
+                    className="painel-queue-item"
                     initial={{ opacity: 0, x: -60, scale: 0.95 }}
                     animate={{ opacity: 1, x: 0, scale: 1 }}
                     exit={{ opacity: 0, x: 80, scale: 0.9, filter: "blur(4px)" }}
@@ -351,28 +401,31 @@ export default function PainelTvPage() {
                       alignItems: "center",
                     }}
                   >
-                    <span style={{ fontWeight: 700, color: config.primaryColor, fontSize: "1.5rem" }}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span data-testid={`painel-tv-patient-name-${item.order}`}>
+                    <div className="queue-order" style={{ fontWeight: 700, color: config.primaryColor, fontSize: "1.5rem", display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                      <span className="queue-patient" style={{ display: "none" }} data-testid={`painel-tv-patient-name-mobile-${item.order}`}>
+                        {item.patientName}
+                      </span>
+                    </div>
+                    <span className="queue-patient-desktop" data-testid={`painel-tv-patient-name-${item.order}`}>
                       {item.patientName}
                     </span>
                     {config.showDoctorName && (
-                      <span data-testid={`painel-tv-doctor-${item.order}`} style={{ opacity: 0.85 }}>
+                      <span className="queue-doctor" data-testid={`painel-tv-doctor-${item.order}`} style={{ opacity: 0.85 }}>
                         {item.doctor}
                       </span>
                     )}
                     {config.showSpecialty && (
-                      <span data-testid={`painel-tv-specialty-${item.order}`} style={{ opacity: 0.75 }}>
+                      <span className="queue-specialty" data-testid={`painel-tv-specialty-${item.order}`} style={{ opacity: 0.75 }}>
                         {item.specialty}
                       </span>
                     )}
                     {config.showTime && (
-                      <span data-testid={`painel-tv-time-${item.order}`} style={{ fontVariantNumeric: "tabular-nums" }}>
+                      <span className="queue-time" data-testid={`painel-tv-time-${item.order}`} style={{ fontVariantNumeric: "tabular-nums" }}>
                         {item.time}
                       </span>
                     )}
-                    <span data-testid={`painel-tv-status-${item.order}`}>
+                    <span className="queue-status" data-testid={`painel-tv-status-${item.order}`}>
                       {isCalling ? (
                         <span
                           style={{
@@ -442,6 +495,7 @@ export default function PainelTvPage() {
       {config.tickerMessage && (
         <div
           data-testid="painel-tv-ticker"
+          className="painel-ticker"
           style={{
             overflow: 'hidden',
             whiteSpace: 'nowrap' as const,
@@ -464,6 +518,7 @@ export default function PainelTvPage() {
       {config.footerMessage && (
         <footer
           data-testid="painel-tv-footer"
+          className="painel-footer"
           style={{
             textAlign: "center",
             padding: "16px 48px",
