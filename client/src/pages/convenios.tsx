@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -784,45 +785,37 @@ export default function ConveniosPage() {
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="flex flex-wrap gap-2 mt-3 items-center justify-between">
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3"
-                  onClick={() => setUsageDateRange({
-                    start: startOfMonth(new Date()),
-                    end: endOfMonth(new Date()),
-                  })}
-                  data-testid="button-preset-current-month"
-                >
-                  Este mês
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3"
-                  onClick={() => setUsageDateRange({
-                    start: startOfMonth(subMonths(new Date(), 1)),
-                    end: endOfMonth(subMonths(new Date(), 1)),
-                  })}
-                  data-testid="button-preset-previous-month"
-                >
-                  Mês anterior
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3"
-                  onClick={() => setUsageDateRange({
-                    start: startOfMonth(subMonths(new Date(), 2)),
-                    end: endOfMonth(new Date()),
-                  })}
-                  data-testid="button-preset-last-3-months"
-                >
-                  Últimos 3 meses
-                </Button>
-              </div>
+            <div className="flex gap-2 mt-3 items-center justify-between">
+              <Select
+                onValueChange={(value) => {
+                  if (value === "current") {
+                    setUsageDateRange({
+                      start: startOfMonth(new Date()),
+                      end: endOfMonth(new Date()),
+                    });
+                  } else if (value === "previous") {
+                    setUsageDateRange({
+                      start: startOfMonth(subMonths(new Date(), 1)),
+                      end: endOfMonth(subMonths(new Date(), 1)),
+                    });
+                  } else if (value === "last3") {
+                    setUsageDateRange({
+                      start: startOfMonth(subMonths(new Date(), 2)),
+                      end: endOfMonth(new Date()),
+                    });
+                  }
+                }}
+                data-testid="select-period-preset"
+              >
+                <SelectTrigger className="w-auto min-w-[130px] sm:min-w-[160px] rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8">
+                  <SelectValue placeholder="Período rápido" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="current">Este mês</SelectItem>
+                  <SelectItem value="previous">Mês anterior</SelectItem>
+                  <SelectItem value="last3">Últimos 3 meses</SelectItem>
+                </SelectContent>
+              </Select>
               <Button
                 variant="outline"
                 size="sm"
