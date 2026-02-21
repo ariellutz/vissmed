@@ -255,41 +255,56 @@ function CardDashboard() {
         <div className="text-center text-white text-2xl tracking-[0.5em] mt-2 hidden md:block">...</div>
 
         <div className="md:hidden w-full space-y-2">
-          {[...row1Cards, ...row2Cards].map((card, index) => {
-            const Icon = card.icon;
-            const locked = !allowedMenus.includes(card.id);
+          {(() => {
+            const allCards = [...row1Cards, ...row2Cards];
+            const renderCard = (card: typeof allCards[0], idx: number, tall?: boolean) => {
+              const Icon = card.icon;
+              const locked = !allowedMenus.includes(card.id);
+              return (
+                <motion.div
+                  key={card.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.04, duration: 0.25 }}
+                  onClick={() => handleCardClick(card.id, card.path)}
+                  data-testid={`nav-card-${card.id}`}
+                  className={`rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 relative active:scale-[0.98] bg-[#004c48] transition-transform ${tall ? 'py-8' : 'py-5'}`}
+                >
+                  {card.id === 'agenda' && !locked && clinicId && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setShareModalOpen(true); }}
+                      data-testid="button-share-agenda-mobile"
+                      className="absolute top-3 right-3 p-1.5 rounded-full"
+                    >
+                      <Share2 className="w-4 h-4 text-white/60" />
+                    </button>
+                  )}
+                  {locked && (
+                    <div className="absolute top-3 right-3">
+                      <Lock className="w-4 h-4 text-white/40" />
+                    </div>
+                  )}
+                  <Icon className={`${tall ? 'w-8 h-8' : 'w-6 h-6'} stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
+                  <span className={`${tall ? 'text-sm' : 'text-xs'} font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
+                </motion.div>
+              );
+            };
             return (
-              <motion.div
-                key={card.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.04, duration: 0.25 }}
-                onClick={() => handleCardClick(card.id, card.path)}
-                data-testid={`nav-card-${card.id}`}
-                className="rounded-xl cursor-pointer flex items-center gap-4 px-5 py-4 relative active:scale-[0.98] bg-[#004c48] transition-transform"
-              >
-                {card.id === 'agenda' && !locked && clinicId && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShareModalOpen(true);
-                    }}
-                    data-testid="button-share-agenda-mobile"
-                    className="absolute right-4 p-1.5 rounded-full"
-                  >
-                    <Share2 className="w-4 h-4 text-white/60" />
-                  </button>
-                )}
-                {locked && (
-                  <div className="absolute right-4">
-                    <Lock className="w-4 h-4 text-white/40" />
-                  </div>
-                )}
-                <Icon className={`w-6 h-6 stroke-[1.5] shrink-0 ${locked ? 'text-white/40' : 'text-white'}`} />
-                <span className={`text-sm font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
-              </motion.div>
+              <>
+                <div>{renderCard(allCards[0], 0, true)}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {renderCard(allCards[1], 1, true)}
+                  {renderCard(allCards[2], 2, true)}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {renderCard(allCards[3], 3)}
+                  {renderCard(allCards[4], 4)}
+                  {renderCard(allCards[5], 5)}
+                </div>
+                <div>{renderCard(allCards[6], 6, true)}</div>
+              </>
             );
-          })}
+          })()}
         </div>
       </div>
       {(userRole === 'admin' || userRole === 'master') && (
