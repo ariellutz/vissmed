@@ -257,9 +257,31 @@ function CardDashboard() {
         <div className="md:hidden w-full space-y-2.5">
           {(() => {
             const allCards = [...row1Cards, ...row2Cards];
+            const circularCardIds = ['dashboard', 'equipe', 'financeiro'];
             const renderCard = (card: typeof allCards[0], idx: number, tall?: boolean, customOnClick?: () => void) => {
               const Icon = card.icon;
               const locked = !customOnClick && !allowedMenus.includes(card.id);
+              const isCircular = circularCardIds.includes(card.id);
+              if (isCircular) {
+                return (
+                  <motion.div
+                    key={card.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.04, duration: 0.25 }}
+                    onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
+                    data-testid={`nav-card-${card.id}`}
+                    className="cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-[#004c48] transition-transform rounded-full w-20 h-20"
+                  >
+                    {locked && (
+                      <div className="absolute top-1 right-1">
+                        <Lock className="w-3 h-3 text-white/40" />
+                      </div>
+                    )}
+                    <Icon className={`w-7 h-7 stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
+                  </motion.div>
+                );
+              }
               return (
                 <motion.div
                   key={card.id}
@@ -301,7 +323,7 @@ function CardDashboard() {
                   {renderCard(allCards[1], 1, true)}
                   {renderCard(allCards[2], 2, true)}
                 </div>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="flex justify-center gap-4">
                   {renderCard(allCards[3], 3)}
                   {renderCard(allCards[4], 4)}
                   {renderCard(allCards[5], 5)}
