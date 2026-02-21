@@ -353,11 +353,11 @@ function CardDashboard() {
       <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9] hidden md:block">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span>Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
-          <span>Versão 0.5</span>
+          <span>Versão 1.0</span>
         </div>
       </footer>
       <footer className="fixed bottom-0 left-0 right-0 py-2 px-4 text-white/50 text-[10px] md:hidden text-center">
-        Vissmed v0.5
+        Vissmed v1.0
       </footer>
       <Dialog open={shareModalOpen} onOpenChange={setShareModalOpen}>
         <DialogContent className="sm:max-w-[450px] p-0 [&>button[class*='absolute']]:hidden" data-testid="modal-share-agenda">

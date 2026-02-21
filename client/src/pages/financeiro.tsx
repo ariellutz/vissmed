@@ -1080,7 +1080,7 @@ export default function FinanceiroPage() {
               Vissmed - Painel de Gestão
             </span>
             <img src={vissmedLogoWhite} alt="Vissmed" className="h-4" style={{ filter: 'brightness(0) saturate(100%) invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg)' }} />
-            <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">Versão 0.5</span>
+            <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">Versão 1.0</span>
           </div>
         </div>
       </ScrollArea>
