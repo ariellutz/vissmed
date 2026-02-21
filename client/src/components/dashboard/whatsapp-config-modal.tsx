@@ -890,7 +890,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                     value={newKeyName}
                     onChange={(e) => setNewKeyName(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleCreateApiKey()}
-                    className="flex-1"
+                    className="flex-1 rounded-full"
                   />
                   <Button
                     data-testid="btn-create-api-key"
