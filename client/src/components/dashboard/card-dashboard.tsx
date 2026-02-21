@@ -254,7 +254,7 @@ function CardDashboard() {
         </div>
         <div className="text-center text-white text-2xl tracking-[0.5em] mt-2 hidden md:block">...</div>
 
-        <div className="md:hidden w-full space-y-1.5">
+        <div className="md:hidden w-full space-y-2.5">
           {(() => {
             const allCards = [...row1Cards, ...row2Cards];
             const renderCard = (card: typeof allCards[0], idx: number, tall?: boolean, customOnClick?: () => void) => {
@@ -268,24 +268,24 @@ function CardDashboard() {
                   transition={{ delay: idx * 0.04, duration: 0.25 }}
                   onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
                   data-testid={`nav-card-${card.id}`}
-                  className={`rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 relative active:scale-[0.98] bg-[#004c48] transition-transform ${tall ? 'py-5' : 'py-3.5'}`}
+                  className={`rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 relative active:scale-[0.98] bg-[#004c48] transition-transform ${tall ? 'py-10' : 'py-7'}`}
                 >
                   {card.id === 'agenda' && !locked && clinicId && (
                     <button
                       onClick={(e) => { e.stopPropagation(); setShareModalOpen(true); }}
                       data-testid="button-share-agenda-mobile"
-                      className="absolute top-2 right-2 p-1 rounded-full"
+                      className="absolute top-3 right-3 p-1.5 rounded-full"
                     >
-                      <Share2 className="w-3.5 h-3.5 text-white/60" />
+                      <Share2 className="w-4 h-4 text-white/60" />
                     </button>
                   )}
                   {locked && (
-                    <div className="absolute top-2 right-2">
-                      <Lock className="w-3.5 h-3.5 text-white/40" />
+                    <div className="absolute top-3 right-3">
+                      <Lock className="w-4 h-4 text-white/40" />
                     </div>
                   )}
-                  <Icon className={`${tall ? 'w-6 h-6' : 'w-5 h-5'} stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
-                  <span className={`${tall ? 'text-xs' : 'text-[11px]'} font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
+                  <Icon className={`${tall ? 'w-9 h-9' : 'w-7 h-7'} stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
+                  <span className={`${tall ? 'text-base' : 'text-sm'} font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
                 </motion.div>
               );
             };
@@ -297,17 +297,17 @@ function CardDashboard() {
             return (
               <>
                 <div>{renderCard(allCards[0], 0, true)}</div>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2.5">
                   {renderCard(allCards[1], 1, true)}
                   {renderCard(allCards[2], 2, true)}
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-3 gap-2.5">
                   {renderCard(allCards[3], 3)}
                   {renderCard(allCards[4], 4)}
                   {renderCard(allCards[5], 5)}
                 </div>
                 {extraCards.length === 2 ? (
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-3 gap-2.5">
                     {renderCard(allCards[6], 6)}
                     {extraCards.map((ec, i) => renderCard(
                       { id: ec.id, label: ec.label, icon: ec.icon, path: '', row: 2 } as typeof allCards[0],
@@ -315,7 +315,7 @@ function CardDashboard() {
                     ))}
                   </div>
                 ) : extraCards.length === 1 ? (
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-2.5">
                     {renderCard(allCards[6], 6, true)}
                     {extraCards.map((ec, i) => renderCard(
                       { id: ec.id, label: ec.label, icon: ec.icon, path: '', row: 2 } as typeof allCards[0],
