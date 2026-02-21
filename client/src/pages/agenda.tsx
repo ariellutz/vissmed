@@ -1972,7 +1972,7 @@ function NewAppointmentDialog({
                       <History className="h-5 w-5 text-[#4a9f91]" />
                       Histórico de Consultas
                     </DialogTitle>
-                    <p className="text-sm text-slate-500 mt-1">
+                    <p className="text-sm text-slate-500 mt-1 text-left">
                       {selectedClient?.fullName}
                     </p>
                   </DialogHeader>
