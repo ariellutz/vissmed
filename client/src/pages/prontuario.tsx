@@ -8497,8 +8497,8 @@ export default function ProntuarioPage() {
           className="flex items-center justify-between mb-6"
         >
           <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
-              <Users className="h-6 w-6" />
+            <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2">
+              <Users className="h-4 w-4 md:h-6 md:w-6" />
               Fila de Atendimento
             </h1>
           </div>

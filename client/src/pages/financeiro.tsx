@@ -623,8 +623,8 @@ export default function FinanceiroPage() {
           {/* Header com título e filtros */}
           <div className="flex flex-col gap-6 mb-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
-                <Wallet className="h-6 w-6 text-[#4a9f91]" />
+              <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
+                <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
                 Financeiro
               </h1>
 

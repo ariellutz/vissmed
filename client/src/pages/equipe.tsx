@@ -2635,8 +2635,8 @@ export default function EquipePage() {
         <div className="border-b border-slate-200 bg-white sticky top-0 z-20">
           {/* Desktop Header */}
           <div className="hidden md:flex md:items-center md:justify-between md:h-20 md:px-6">
-            <h1 className="text-2xl font-bold text-[#5e6776] flex items-center gap-2">
-              <Users className="h-6 w-6" />
+            <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2">
+              <Users className="h-4 w-4 md:h-6 md:w-6" />
               Equipe
             </h1>
 
