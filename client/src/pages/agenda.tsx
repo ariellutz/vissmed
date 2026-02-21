@@ -4478,7 +4478,7 @@ _Clínica Vissmed_`;
            </div>
            <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
                {view === 'day' ? (
-                 <div ref={dayViewRef} className="p-0 pb-20 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 160px)' }}>
+                 <div ref={dayViewRef} className="p-0 pt-3 pb-20 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 160px)' }}>
                      {isLoading ? (
                        <div className="flex items-center justify-center h-64">
                          <div className="text-slate-400">Carregando agendamentos...</div>
