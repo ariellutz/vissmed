@@ -74,10 +74,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { History, Globe } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
-
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'calling' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
-
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, bg: string, borderColor: string, icon: any }> = {
   'scheduled': { label: 'Agendado', color: 'text-blue-700', bg: 'bg-blue-100', borderColor: 'border-l-blue-600', icon: CalendarIcon },
   'confirmed': { label: 'Confirmado', color: 'text-purple-700', bg: 'bg-purple-100', borderColor: 'border-l-purple-600', icon: CheckCircle2 },
@@ -88,9 +86,7 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, b
   'cancelled': { label: 'Cancelado', color: 'text-red-700', bg: 'bg-red-100', borderColor: 'border-l-red-600', icon: XCircle },
   'no-show': { label: 'Não Compareceu', color: 'text-orange-700', bg: 'bg-orange-100', borderColor: 'border-l-orange-600', icon: AlertCircle },
 };
-
 const STATUS_ORDER: AppointmentStatus[] = ['scheduled', 'confirmed', 'checkin', 'calling', 'in-progress', 'completed'];
-
 function getStatusTransitions(currentStatus: AppointmentStatus): { forward: AppointmentStatus[], backward: AppointmentStatus[], special: AppointmentStatus[] } {
   const currentIndex = STATUS_ORDER.indexOf(currentStatus);
   
@@ -117,12 +113,9 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
   
   return { forward, backward, special };
 }
-
-
 type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid';
 type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'credito_online' | 'debito_online' | 'apple_pay' | 'google_pay';
-
 function formatCurrencyInput(value: string): string {
   const numbers = value.replace(/\D/g, '');
   if (!numbers) return '';
@@ -133,18 +126,15 @@ function formatCurrencyInput(value: string): string {
   });
   return formatted;
 }
-
 function parseCurrencyToNumber(formatted: string): string {
   if (!formatted) return '';
   const cleaned = formatted.replace(/\./g, '').replace(',', '.');
   return cleaned;
 }
-
 const PAYMENT_STATUS_CONFIG: Record<PaymentStatusType, { label: string }> = {
   'pending': { label: 'Pendente' },
   'paid': { label: 'Pago' },
 };
-
 const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
   'dinheiro': { label: 'Dinheiro' },
   'debito': { label: 'Cartão de Débito' },
@@ -156,7 +146,6 @@ const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
   'apple_pay': { label: 'Apple Pay' },
   'google_pay': { label: 'Google Pay' },
 };
-
 interface AppointmentFormData {
   patientName: string;
   patientPhone?: string;
@@ -177,7 +166,6 @@ interface AppointmentFormData {
   notes?: string;
   attendanceType: 'presencial' | 'telemedicina';
 }
-
 function AppointmentCard({ 
   appointment, 
   onUpdate, 
@@ -224,7 +212,6 @@ function AppointmentCard({
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
   const [telemedicineShareModalOpen, setTelemedicineShareModalOpen] = useState(false);
   const { toast } = useToast();
-
   const { data: convenios = [] } = useQuery<Convenio[]>({
     queryKey: ['convenios'],
     queryFn: async () => {
@@ -233,7 +220,6 @@ function AppointmentCard({
       return response.json();
     },
   });
-
   const handleSaveEdit = () => {
     const updateData = {
       ...editData,
@@ -242,7 +228,6 @@ function AppointmentCard({
     onUpdate(appointment.id, updateData as Partial<Appointment>);
     setEditOpen(false);
   };
-
   const transitions = getStatusTransitions(appointment.status as AppointmentStatus);
   
   return (
@@ -421,7 +406,6 @@ function AppointmentCard({
                 className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
               />
             </div>
-
             <div className="grid grid-cols-2 gap-4 opacity-60">
               <div className="space-y-2">
                 <Label className="text-slate-400">Data</Label>
@@ -440,7 +424,6 @@ function AppointmentCard({
                 />
               </div>
             </div>
-
             <div className="grid grid-cols-2 gap-4 opacity-60">
               <div className="space-y-2">
                 <Label className="text-slate-400">Especialista</Label>
@@ -459,7 +442,6 @@ function AppointmentCard({
                 />
               </div>
             </div>
-
             <div className="grid grid-cols-2 gap-4 opacity-60">
               <div className="space-y-2">
                 <Label className="text-slate-400">Tipo de Convênio</Label>
@@ -482,7 +464,6 @@ function AppointmentCard({
                 />
               </div>
             </div>
-
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <CalendarIcon className="h-4 w-4" />
@@ -499,7 +480,6 @@ function AppointmentCard({
                 </SelectContent>
               </Select>
             </div>
-
             <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
               <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && "text-slate-400")}>
                 <Wallet className="h-4 w-4" />
@@ -562,7 +542,6 @@ function AppointmentCard({
                 </div>
               )}
             </div>
-
             <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
               <DialogContent className="sm:max-w-[400px] p-0">
                 <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -677,7 +656,6 @@ function AppointmentCard({
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-
             {appointment.attendanceType === 'telemedicina' && appointment.telemedicineRoomId && (
               <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl">
                 <div className="flex items-center justify-between mb-3">
@@ -729,7 +707,6 @@ function AppointmentCard({
                 </div>
               </div>
             )}
-
             <div className={cn("space-y-2", editData.paymentStatus === 'paid' && editData.status !== 'cancelled' && "opacity-60")}>
               <Label htmlFor="edit-notes" className={editData.paymentStatus === 'paid' && editData.status !== 'cancelled' ? "text-slate-400" : ""}>Observações</Label>
               <Textarea
@@ -830,7 +807,6 @@ function AppointmentCard({
     </>
   );
 }
-
 function TimeSlot({ 
   time, 
   appointments, 
@@ -864,7 +840,6 @@ function TimeSlot({
   const todayBrazil = format(brazilDate, 'yyyy-MM-dd');
   const isToday = date === todayBrazil;
   const isPastTime = isToday && time <= currentTime;
-
   return (
     <div className="flex group min-h-[80px] relative" data-testid={`timeslot-${time}`}>
       <div className="w-16 flex-shrink-0 py-2 pr-4 text-right" data-testid={`time-label-${time}`}>
@@ -910,7 +885,6 @@ function TimeSlot({
     </div>
   );
 }
-
 function MiniCalendar({ 
   selectedDate, 
   onDateSelect,
@@ -928,7 +902,6 @@ function MiniCalendar({
   
   const startDayOfWeek = getDay(monthStart);
   const emptyDays = Array(startDayOfWeek).fill(null);
-
   return (
     <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
       <div className="flex items-center justify-between mb-4">
@@ -992,7 +965,6 @@ function MiniCalendar({
     </div>
   );
 }
-
 function NewAppointmentDialog({ 
   date, 
   defaultTime,
@@ -1023,9 +995,7 @@ function NewAppointmentDialog({
       return response.json();
     },
   });
-
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
-
   const { data: convenios = [] } = useQuery<Convenio[]>({
     queryKey: ['convenios'],
     queryFn: async () => {
@@ -1034,7 +1004,6 @@ function NewAppointmentDialog({
       return response.json();
     },
   });
-
   const activeConvenios = convenios.filter(c => c.isActive);
   
   // Filter team members by attendance type
@@ -1116,7 +1085,6 @@ function NewAppointmentDialog({
     notes: '',
     attendanceType: 'presencial',
   });
-
   const filteredTeamMembersByAttendance = React.useMemo(() => {
     return activeTeamMembers.filter(m => {
       if (selectedAttendanceType === 'presencial') {
@@ -1131,7 +1099,6 @@ function NewAppointmentDialog({
       return true;
     });
   }, [activeTeamMembers, selectedAttendanceType, formData.paymentType, formData.convenioId]);
-
   const uniqueSpecialties = React.useMemo(() => {
     const specialties = new Set<string>();
     if (lockedDoctorName) {
@@ -1148,7 +1115,6 @@ function NewAppointmentDialog({
     }
     return Array.from(specialties).sort();
   }, [filteredTeamMembersByAttendance, lockedDoctorName]);
-
   React.useEffect(() => {
     if (open) {
       setFormData(prev => ({
@@ -1158,7 +1124,6 @@ function NewAppointmentDialog({
       }));
     }
   }, [open, date, defaultTime]);
-
   // Auto-select locked doctor when the dialog opens
   React.useEffect(() => {
     if (open && lockedDoctorName && !formData.doctor) {
@@ -1185,7 +1150,6 @@ function NewAppointmentDialog({
       }
     }
   }, [open, lockedDoctorName, activeTeamMembers]);
-
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
   
   // Get current Brazil time
@@ -1199,7 +1163,6 @@ function NewAppointmentDialog({
   const todayBrazil = format(brazilNow, 'yyyy-MM-dd');
   const isTodaySelected = slotPickerDate === todayBrazil;
   const isFormDateToday = formData.date === todayBrazil;
-
   // Auto-check availability when doctor is selected (for initial time validation)
   const { data: initialAvailability = [] } = useQuery<{ time: string; available: boolean }[]>({
     queryKey: ['availability', selectedDoctor?.id, formData.date, formData.duration],
@@ -1224,7 +1187,6 @@ function NewAppointmentDialog({
     staleTime: 0,
     refetchOnMount: 'always',
   });
-
   useEffect(() => {
     const socket = io({ transports: ["websocket"] });
     const invalidate = () => {
@@ -1282,7 +1244,6 @@ function NewAppointmentDialog({
     
     return availability;
   }, [availability, formData.paymentType, formData.convenioId, selectedDoctor, slotPickerDate]);
-
   // Filter available slots - if today, only show future times
   const availableSlots = convenioFilteredAvailability.filter(slot => {
     if (!slot.available) return false;
@@ -1290,7 +1251,6 @@ function NewAppointmentDialog({
     return true;
   });
   const unavailableSlots = convenioFilteredAvailability.filter(slot => !slot.available);
-
   // Auto-select next available time when doctor is selected and defaultTime is not available
   React.useEffect(() => {
     if (selectedDoctor && formData.date && initialAvailability.length > 0 && formData.time) {
@@ -1321,7 +1281,6 @@ function NewAppointmentDialog({
       }
     }
   }, [selectedDoctor?.id, initialAvailability.length, formData.date]);
-
   // Auto-select first available slot based on Brazil time (America/Sao_Paulo) when picker opens
   React.useEffect(() => {
     if (slotPickerOpen && availableSlots.length > 0 && !isLoadingAvailability) {
@@ -1346,7 +1305,6 @@ function NewAppointmentDialog({
       // If today and all slots are past, don't auto-select anything
     }
   }, [slotPickerOpen, availableSlots.length, isLoadingAvailability, slotPickerDate]);
-
   // Auto-fill phone when waitlist modal opens with a patient name
   React.useEffect(() => {
     if (waitlistModalOpen && formData.patientName && formData.patientName.length >= 2) {
@@ -1367,7 +1325,6 @@ function NewAppointmentDialog({
         .catch(() => {});
     }
   }, [waitlistModalOpen]);
-
   const createMutation = useMutation({
     mutationFn: async (data: AppointmentFormData & { clientId?: string }) => {
       let clientId = data.clientId;
@@ -1422,7 +1379,6 @@ function NewAppointmentDialog({
     onSuccess: async (createdAppointment, variables) => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
-
       if (pendingOnlinePaymentRef.current) {
         pendingOnlinePaymentRef.current = false;
         try {
@@ -1441,7 +1397,6 @@ function NewAppointmentDialog({
           toast({ title: "Erro", description: "Erro ao criar pagamento online", variant: "destructive" });
         }
       }
-
       setCreatedAppointmentInfo({
         patientName: variables.patientName,
         date: variables.date,
@@ -1478,7 +1433,6 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: error.message, variant: "destructive" });
     }
   });
-
   const waitlistMutation = useMutation({
     mutationFn: async (data: {
       patientName: string;
@@ -1518,7 +1472,6 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: error.message, variant: "destructive" });
     }
   });
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.patientName.trim()) {
@@ -1542,7 +1495,6 @@ function NewAppointmentDialog({
       clientId: selectedClient?.id,
     });
   };
-
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1639,7 +1591,6 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
-
               <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
                 <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
                   <DialogHeader className="p-6 pb-4 border-b">
@@ -1705,7 +1656,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Especialidade *</Label>
@@ -1826,7 +1776,6 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
-
               <Dialog open={doctorPickerOpen} onOpenChange={setDoctorPickerOpen}>
                 <DialogContent className="sm:max-w-[400px] rounded-2xl p-0">
                   <DialogHeader className="p-6 pb-4 border-b">
@@ -1902,7 +1851,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <div className="space-y-2">
                 <Label htmlFor="patientName" className="flex items-center justify-between">
                   <span>Nome do Paciente *</span>
@@ -2095,7 +2043,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="patientPhone">WhatsApp *</Label>
@@ -2133,7 +2080,6 @@ function NewAppointmentDialog({
                   />
                 </div>
               </div>
-
               {formData.doctor && (
                 <div className="space-y-2">
                   <Label>Data e Horário *</Label>
@@ -2180,7 +2126,6 @@ function NewAppointmentDialog({
                   </button>
                 </div>
               )}
-
               <Dialog open={slotPickerOpen} onOpenChange={setSlotPickerOpen}>
                 <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
                   <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
@@ -2401,7 +2346,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
                 <DialogContent className="sm:max-w-[450px] max-h-[85vh] flex flex-col p-0">
                   <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
@@ -2690,7 +2634,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <Dialog open={waitlistSuccessModalOpen} onOpenChange={setWaitlistSuccessModalOpen}>
                 <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
                   <div className="p-8 text-center">
@@ -2714,7 +2657,6 @@ function NewAppointmentDialog({
                   </div>
                 </DialogContent>
               </Dialog>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Tipo de Atendimento</Label>
@@ -2740,7 +2682,6 @@ function NewAppointmentDialog({
                   />
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Valor Original (R$)</Label>
@@ -2777,7 +2718,6 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
-
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                 <div className="flex items-center justify-between">
                   <div>
@@ -2828,7 +2768,6 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
-
               <Dialog open={paymentChoiceModalOpen} onOpenChange={setPaymentChoiceModalOpen}>
                 <DialogContent className="sm:max-w-[380px] p-0">
                   <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -2887,7 +2826,6 @@ function NewAppointmentDialog({
                   </div>
                 </DialogContent>
               </Dialog>
-
               <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
                 <DialogContent className="sm:max-w-[400px] p-0">
                   <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -3001,7 +2939,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <div className="space-y-2">
                 <Label htmlFor="notes">Observações</Label>
                 <Textarea
@@ -3014,7 +2951,6 @@ function NewAppointmentDialog({
                 />
               </div>
             </div>
-
             <DialogFooter className="grid grid-cols-2 gap-3 px-6 py-4 border-t shrink-0">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-full w-full">
                 Cancelar
@@ -3186,13 +3122,11 @@ function NewAppointmentDialog({
     </>
   );
 }
-
 const PIXELS_PER_MINUTE = 2;
 const TIMELINE_START_HOUR = 0;
 const TIMELINE_END_HOUR = 24;
 const TIMELINE_HEIGHT = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE;
 const TIMELINE_HOURS_RANGE = Array.from({ length: TIMELINE_END_HOUR - TIMELINE_START_HOUR }, (_, i) => TIMELINE_START_HOUR + i);
-
 function computeAppointmentLayout(apts: Appointment[]) {
   const sorted = [...apts].sort((a, b) => a.time.localeCompare(b.time));
   const toMinutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -3236,7 +3170,6 @@ function computeAppointmentLayout(apts: Appointment[]) {
   }
   return result;
 }
-
 export default function AgendaPage() {
   const { user } = useAuth();
   const { moduleWaitlist, moduleTelemedicine } = useClinicModules();
@@ -3330,7 +3263,6 @@ export default function AgendaPage() {
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
-
   const formattedDate = format(date, 'yyyy-MM-dd');
   
   // Week view: Show 7 days starting from the selected date
@@ -3340,7 +3272,6 @@ export default function AgendaPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(selectedDate, i));
   const weekStart = weekDays[0];
   const weekEnd = weekDays[6];
-
   const { data: appointments = [], isLoading, error } = useQuery<Appointment[]>({
     queryKey: ['appointments', formattedDate, selectedDoctors],
     queryFn: async () => {
@@ -3356,7 +3287,6 @@ export default function AgendaPage() {
     },
     enabled: view === 'day',
   });
-
   const weekStartStr = format(weekStart, 'yyyy-MM-dd');
   const weekEndStr = format(weekEnd, 'yyyy-MM-dd');
   
@@ -3376,7 +3306,6 @@ export default function AgendaPage() {
     },
     enabled: view === 'week',
   });
-
   const { data: allAppointments = [] } = useQuery<Appointment[]>({
     queryKey: ['appointments', 'all'],
     queryFn: async () => {
@@ -3385,7 +3314,6 @@ export default function AgendaPage() {
       return response.json();
     },
   });
-
   // Month view data
   const monthStart = startOfMonth(date);
   const monthEnd = endOfMonth(date);
@@ -3406,7 +3334,6 @@ export default function AgendaPage() {
     },
     enabled: view === 'month',
   });
-
   // Keep refs updated with latest appointments data
   useEffect(() => {
     appointmentsRef.current = appointments;
@@ -3419,10 +3346,8 @@ export default function AgendaPage() {
   useEffect(() => {
     monthAppointmentsRef.current = monthAppointments;
   }, [monthAppointments]);
-
   useEffect(() => {
     const socket = io({ transports: ["websocket"] });
-
     socket.on("team:created", () => {
       queryClient.invalidateQueries({ queryKey: ['team'] });
       queryClient.invalidateQueries({ queryKey: ['availability'] });
@@ -3463,12 +3388,10 @@ export default function AgendaPage() {
     socket.on("notifications:updated", () => {
       queryClient.invalidateQueries({ queryKey: ['/api/waitlist/notifications'] });
     });
-
     return () => {
       socket.disconnect();
     };
   }, [queryClient]);
-
   // Track patient presence for telemedicine appointments
   useEffect(() => {
     const socket = io({ transports: ["websocket"] });
@@ -3520,14 +3443,12 @@ export default function AgendaPage() {
       socket.disconnect();
     };
   }, [weekEditAppointment?.id, weekEditAppointment?.telemedicineRoomId, weekEditAppointment?.attendanceType]);
-
   // Get days of the month for calendar grid
   const getMonthDays = () => {
     const start = startOfWeek(monthStart, { weekStartsOn: 0 });
     const end = endOfWeek(monthEnd, { weekStartsOn: 0 });
     return eachDayOfInterval({ start, end });
   };
-
   const getMonthAppointmentsForDay = (day: Date) => {
     const dayStr = format(day, 'yyyy-MM-dd');
     let filtered = monthAppointments.filter(apt => apt.date === dayStr);
@@ -3536,7 +3457,6 @@ export default function AgendaPage() {
     }
     return filtered;
   };
-
   const todayFormatted = format(new Date(), 'yyyy-MM-dd');
   const { data: todayAppointments = [] } = useQuery<Appointment[]>({
     queryKey: ['appointments', 'today', todayFormatted],
@@ -3546,7 +3466,6 @@ export default function AgendaPage() {
       return response.json();
     },
   });
-
   const { data: teamMembers = [] } = useQuery<TeamMember[]>({
     queryKey: ['team'],
     queryFn: async () => {
@@ -3555,9 +3474,7 @@ export default function AgendaPage() {
       return response.json();
     },
   });
-
   const activeTeamMembers = teamMembers.filter(m => m.isActive);
-
   const { data: convenios = [] } = useQuery<Convenio[]>({
     queryKey: ['convenios'],
     queryFn: async () => {
@@ -3566,7 +3483,6 @@ export default function AgendaPage() {
       return response.json();
     },
   });
-
   // Auto-select logged-in doctor for role 'doctor'
   React.useEffect(() => {
     if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0 && !doctorFilterLocked) {
@@ -3577,7 +3493,6 @@ export default function AgendaPage() {
       }
     }
   }, [user, teamMembers, doctorFilterLocked]);
-
   // Get logged doctor name for NewAppointmentDialog
   const loggedDoctorName = React.useMemo(() => {
     if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0) {
@@ -3586,7 +3501,6 @@ export default function AgendaPage() {
     }
     return '';
   }, [user, teamMembers]);
-
   const { data: waitlistEntries = [] } = useQuery<{
     id: string;
     patientName: string;
@@ -3610,9 +3524,7 @@ export default function AgendaPage() {
       return response.json();
     },
   });
-
   const activeWaitlist = waitlistEntries.filter(e => e.status === 'waiting');
-
   const { data: waitlistNotificationsData = [] } = useQuery<{
     id: string;
     waitingListId: string;
@@ -3627,7 +3539,6 @@ export default function AgendaPage() {
       return response.json();
     },
   });
-
   const waitlistDoctors = React.useMemo(() => {
     const doctors = new Map<string, string>();
     activeWaitlist.forEach(e => {
@@ -3637,7 +3548,6 @@ export default function AgendaPage() {
     });
     return Array.from(doctors.entries()).map(([id, name]) => ({ id, name }));
   }, [activeWaitlist]);
-
   const waitlistSpecialties = React.useMemo(() => {
     const specs = new Set<string>();
     activeWaitlist.forEach(e => {
@@ -3645,7 +3555,6 @@ export default function AgendaPage() {
     });
     return Array.from(specs).sort();
   }, [activeWaitlist]);
-
   const waitlistDates = React.useMemo(() => {
     const dates = new Set<string>();
     activeWaitlist.forEach(e => {
@@ -3656,7 +3565,6 @@ export default function AgendaPage() {
     });
     return Array.from(dates).sort().reverse();
   }, [activeWaitlist]);
-
   const filteredWaitlist = React.useMemo(() => {
     return activeWaitlist.filter(e => {
       if (waitlistFilterDoctor !== 'all' && e.doctorId !== waitlistFilterDoctor) return false;
@@ -3668,7 +3576,6 @@ export default function AgendaPage() {
       return true;
     });
   }, [activeWaitlist, waitlistFilterDoctor, waitlistFilterSpecialty, waitlistFilterDate]);
-
   const appointmentCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
     // Filter by logged doctor if user is a doctor
@@ -3680,7 +3587,6 @@ export default function AgendaPage() {
     });
     return counts;
   }, [allAppointments, user?.role, loggedDoctorName]);
-
   React.useEffect(() => {
     if (view === 'day' && !isLoading && dayViewRef.current) {
       const targetHour = scrollToHour ? parseInt(scrollToHour.split(':')[0]) : new Date().getHours();
@@ -3689,7 +3595,6 @@ export default function AgendaPage() {
       if (scrollToHour) setScrollToHour(null);
     }
   }, [view, isLoading, scrollToHour, showCurrentTimeLine]);
-
   React.useEffect(() => {
     if (showCurrentTimeLine && view === 'week' && !isLoadingWeek && weekViewRef.current) {
       const targetHour = new Date().getHours();
@@ -3697,7 +3602,6 @@ export default function AgendaPage() {
       weekViewRef.current.scrollTop = scrollTop;
     }
   }, [view, isLoadingWeek, showCurrentTimeLine]);
-
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string, data: Partial<Appointment> }) => {
       const response = await fetch(`/api/appointments/${id}`, {
@@ -3715,7 +3619,6 @@ export default function AgendaPage() {
       toast({ title: "Erro", description: "Falha ao atualizar agendamento", variant: "destructive" });
     },
   });
-
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await fetch(`/api/appointments/${id}`, {
@@ -3731,7 +3634,6 @@ export default function AgendaPage() {
       toast({ title: "Erro", description: "Falha ao excluir agendamento", variant: "destructive" });
     },
   });
-
   const deleteWaitlistMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await fetch(`/api/waitlist/${id}`, {
@@ -3747,7 +3649,6 @@ export default function AgendaPage() {
       toast({ title: "Erro", description: "Falha ao remover da lista de espera", variant: "destructive" });
     },
   });
-
   const scheduleFromWaitlistMutation = useMutation({
     mutationFn: async (data: { waitlistId: string; date: string; time: string; patientName: string; doctorId: string; doctorName: string; specialty?: string; contactPhone: string; attendanceType?: string }) => {
       const response = await fetch('/api/appointments', {
@@ -3789,13 +3690,11 @@ export default function AgendaPage() {
       toast({ title: "Erro", description: "Falha ao agendar paciente", variant: "destructive" });
     },
   });
-
   const [availabilityMap, setAvailabilityMap] = useState<Map<string, { date: string; time: string; doctorId: string; doctorName: string }>>(new Map());
   const availabilityFetchTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSyncingRef = React.useRef(false);
   const lastSyncKeyRef = React.useRef<string>('');
   const lastSyncTimeRef = React.useRef<number>(0);
-
   const fetchWaitlistAvailability = React.useCallback(async () => {
     if (activeWaitlist.length === 0) {
       setEntriesWithAvailability(new Set());
@@ -3816,7 +3715,6 @@ export default function AgendaPage() {
       }
       setEntriesWithAvailability(newIds);
       setAvailabilityMap(newMap);
-
       if (results.length > 0) {
         const availabilities = results.map(r => ({
           waitlistId: r.entryId,
@@ -3845,7 +3743,6 @@ export default function AgendaPage() {
       console.error('Error checking waitlist availability:', err);
     }
   }, [activeWaitlist.length]);
-
   const checkAvailability = async (entry: typeof waitlistEntries[0]) => {
     const cachedSlot = availabilityMap.get(entry.id);
     if (cachedSlot) {
@@ -3869,7 +3766,6 @@ export default function AgendaPage() {
       setAvailabilityModal({ open: true, entry, availableSlot: null, noAvailability: true });
     }
   };
-
   React.useEffect(() => {
     if (availabilityFetchTimer.current) {
       clearTimeout(availabilityFetchTimer.current);
@@ -3883,7 +3779,6 @@ export default function AgendaPage() {
       }
     };
   }, [fetchWaitlistAvailability, availabilityCheckTrigger]);
-
   React.useEffect(() => {
     const params = new URLSearchParams(searchString);
     const waitlistId = params.get('waitlistId');
@@ -3896,7 +3791,6 @@ export default function AgendaPage() {
       }
     }
   }, [waitlistEntries, searchString]);
-
   const openWhatsAppWithAvailability = async (entry: typeof waitlistEntries[0]) => {
     const slot = availabilityMap.get(entry.id);
     if (!slot) {
@@ -3910,27 +3804,20 @@ export default function AgendaPage() {
     
     const formattedDate = format(new Date(slot.date + 'T12:00:00'), "dd/MM/yyyy (EEEE)", { locale: ptBR });
     const message = `Olá ${entry.patientName}! 👋
-
 Temos uma ótima notícia! Surgiu uma vaga disponível para sua consulta:
-
 📅 *Data:* ${formattedDate}
 🕐 *Horário:* ${slot.time}Hrs
 👨‍⚕️ *Médico:* ${entry.doctorName}
 ${entry.specialty ? `📋 *Especialidade:* ${entry.specialty}` : ''}
-
 Você pode confirmar este horário? Aguardamos sua resposta para reservar a vaga.
-
 _Clínica Vissmed_`;
-
     const encodedMessage = encodeURIComponent(message);
     const phone = entry.contactPhone.replace(/\D/g, '');
     window.open(`https://wa.me/55${phone}?text=${encodedMessage}`, '_blank');
   };
-
   const hours = Array.from({ length: 24 }, (_, i) => {
     return `${i.toString().padStart(2, '0')}:00`;
   });
-
   const filteredAppointments = React.useMemo(() => {
     let filtered = appointments;
     
@@ -3946,7 +3833,6 @@ _Clínica Vissmed_`;
     
     return filtered;
   }, [appointments, searchQuery, selectedStatuses]);
-
   const filteredWeekAppointments = React.useMemo(() => {
     let filtered = weekAppointments;
     
@@ -3962,25 +3848,21 @@ _Clínica Vissmed_`;
     
     return filtered;
   }, [weekAppointments, searchQuery, selectedStatuses]);
-
   const getAppointmentsForHour = (hour: string) => {
     return filteredAppointments
       .filter(apt => apt.time.startsWith(hour.substring(0, 2)))
       .sort((a, b) => a.time.localeCompare(b.time));
   };
-
   const getWeekAppointmentsForDayAndHour = (dayDate: Date, hour: string) => {
     const dayStr = format(dayDate, 'yyyy-MM-dd');
     return filteredWeekAppointments
       .filter(apt => apt.date === dayStr && apt.time.startsWith(hour.substring(0, 2)))
       .sort((a, b) => a.time.localeCompare(b.time));
   };
-
   const getWeekAppointmentsForDay = (dayDate: Date) => {
     const dayStr = format(dayDate, 'yyyy-MM-dd');
     return filteredWeekAppointments.filter(apt => apt.date === dayStr);
   };
-
   const isHourUnavailable = (hour: number, minute: number, dayDate?: Date) => {
     if (selectedDoctors.length !== 1) return false;
     const doctor = activeTeamMembers.find(m => m.name === selectedDoctors[0]);
@@ -4007,22 +3889,18 @@ _Clínica Vissmed_`;
     
     return false;
   };
-
   const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
     updateMutation.mutate({ id, data });
   };
-
   const handleDeleteAppointment = (id: string) => {
     if (confirm('Tem certeza que deseja excluir este agendamento?')) {
       deleteMutation.mutate(id);
     }
   };
-
   const handleQuickAdd = (time: string) => {
     setQuickAddTime(time);
     setNewDialogOpen(true);
   };
-
   // Filter today appointments by logged doctor if user is a doctor
   const filteredTodayAppointments = React.useMemo(() => {
     if (user?.role === 'doctor' && loggedDoctorName) {
@@ -4030,11 +3908,9 @@ _Clínica Vissmed_`;
     }
     return todayAppointments;
   }, [todayAppointments, user?.role, loggedDoctorName]);
-
   const todayCount = filteredTodayAppointments.length;
   const confirmedCount = filteredTodayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin' || a.status === 'calling').length;
   const completedCount = filteredTodayAppointments.filter(a => a.status === 'completed').length;
-
   return (
     <AdminLayout>
       <div className="flex h-[calc(100dvh-5rem)] flex-col md:flex-row bg-slate-50/50">
@@ -4061,7 +3937,6 @@ _Clínica Vissmed_`;
                 onDateSelect={setDate}
                 appointmentCounts={appointmentCounts}
               />
-
               <Button 
                 onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
                 className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-12 text-[14px] font-semibold border-0"
@@ -4069,7 +3944,6 @@ _Clínica Vissmed_`;
               >
                 <Plus className="mr-2 h-5 w-5" /> Novo Agendamento
               </Button>
-
               <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
                  <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-[#1d293d]">
                     <XCircle className="h-4 w-4 text-red-500" />
@@ -4168,7 +4042,6 @@ _Clínica Vissmed_`;
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-
               <Dialog open={statusFilterModalOpen} onOpenChange={setStatusFilterModalOpen}>
                 <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 flex flex-col max-h-[80vh] [&>button]:hidden">
                   <DialogHeader className="p-6 pb-4 shrink-0">
@@ -4226,7 +4099,6 @@ _Clínica Vissmed_`;
               </Dialog>
            </div>
         </div>
-
         <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-white overflow-hidden">
            <div className="border-b border-border bg-white shrink-0 z-20">
                {/* Desktop Layout */}
@@ -4396,7 +4268,6 @@ _Clínica Vissmed_`;
                            )}
                        </div>
                    </div>
-
                    <div className="flex items-center gap-2">
                        <div className="relative">
                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -4418,7 +4289,6 @@ _Clínica Vissmed_`;
                        </div>
                    </div>
                </div>
-
                {/* Mobile Layout - Reorganized */}
                <div className="md:hidden p-3 space-y-3">
                    {/* Row 1: View toggle + Date navigation */}
@@ -4477,7 +4347,6 @@ _Clínica Vissmed_`;
                            </Button>
                        </div>
                    </div>
-
                    {/* Row 2: Action buttons */}
                    <div className="flex items-center justify-between gap-2">
                        <div className="flex items-center gap-2">
@@ -4586,7 +4455,6 @@ _Clínica Vissmed_`;
                          Novo
                        </Button>
                    </div>
-
                    {/* Row 3: Search */}
                    <div className="relative">
                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -4608,7 +4476,6 @@ _Clínica Vissmed_`;
                    </div>
                </div>
            </div>
-
            <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
                {view === 'day' ? (
                  <div ref={dayViewRef} className="p-0 pb-20 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 160px)' }}>
@@ -4631,8 +4498,8 @@ _Clínica Vissmed_`;
                                  style={{ top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE }}
                                >
                                  {min === 0 ? (
-                                   <span className="absolute -top-2.5 left-2 text-xs font-medium text-slate-400 bg-white px-1" data-testid={`timeslot-${hour.toString().padStart(2,'0')}:00`}>
-                                     {hour.toString().padStart(2, '0')}:00
+                                   <span className="absolute -top-2.5 left-2 text-xs font-medium text-slate-400 bg-white px-1 flex items-center gap-1" data-testid={`timeslot-${hour.toString().padStart(2,'0')}:00`}>
+                                     <Clock className="h-3 w-3 text-slate-300" />{hour.toString().padStart(2, '0')}:00
                                    </span>
                                  ) : (
                                    <span className="absolute -top-2 left-2 text-[9px] text-slate-300 bg-white px-0.5">
@@ -4863,8 +4730,9 @@ _Clínica Vissmed_`;
                                        {...(min === 0 ? { 'data-testid': `week-timeslot-${hour.toString().padStart(2,'0')}:00` } : {})}
                                      >
                                        <span className={cn(
-                                         min === 0 ? "text-[11px] font-medium text-slate-500" : "text-[9px] text-slate-300"
+                                         min === 0 ? "text-[11px] font-medium text-slate-500 flex items-center justify-end gap-0.5" : "text-[9px] text-slate-300"
                                        )}>
+                                         {min === 0 && <Clock className="h-2.5 w-2.5 text-slate-300" />}
                                          {hour.toString().padStart(2, '0')}:{min.toString().padStart(2, '0')}
                                        </span>
                                      </div>
@@ -5136,7 +5004,6 @@ _Clínica Vissmed_`;
                )}
            </div>
         </div>
-
         <NewAppointmentDialog 
           date={quickAddDate || date} 
           defaultTime={quickAddTime}
@@ -5153,7 +5020,6 @@ _Clínica Vissmed_`;
           moduleWaitlist={moduleWaitlist}
           moduleTelemedicine={moduleTelemedicine}
         />
-
         <Dialog open={waitlistModalOpen} onOpenChange={setWaitlistModalOpen}>
           <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 [&>button]:hidden">
             <DialogHeader className="px-6 py-4 border-b shrink-0 space-y-4">
@@ -5331,7 +5197,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog open={!!deleteWaitlistConfirmId} onOpenChange={(open) => !open && setDeleteWaitlistConfirmId(null)}>
           <DialogContent className="max-w-md p-0">
             <DialogHeader className="px-6 py-4 border-b">
@@ -5371,7 +5236,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog open={availabilityModal.open} onOpenChange={(open) => !open && setAvailabilityModal({ open: false, entry: null, availableSlot: null, noAvailability: false })}>
           <DialogContent className="max-w-md p-0">
             <DialogHeader className="px-6 py-4 border-b">
@@ -5486,7 +5350,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog open={!!weekEditAppointment && !!weekEditData} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
           <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
@@ -5516,7 +5379,6 @@ _Clínica Vissmed_`;
                     className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                   />
                 </div>
-
                 <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
                     <Label className="text-slate-400">Data</Label>
@@ -5535,7 +5397,6 @@ _Clínica Vissmed_`;
                     />
                   </div>
                 </div>
-
                 <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
                     <Label className="text-slate-400">Especialista</Label>
@@ -5554,7 +5415,6 @@ _Clínica Vissmed_`;
                     />
                   </div>
                 </div>
-
                 <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
                     <Label className="text-slate-400">Tipo de Convênio</Label>
@@ -5577,7 +5437,6 @@ _Clínica Vissmed_`;
                     />
                   </div>
                 </div>
-
                 <div className={cn("space-y-2", weekEditData.status === 'completed' && "opacity-60")}>
                   <Label className={cn("flex items-center gap-2", weekEditData.status === 'completed' && "text-slate-400")}>
                     <CalendarIcon className="h-4 w-4" />
@@ -5602,7 +5461,6 @@ _Clínica Vissmed_`;
                     </Select>
                   )}
                 </div>
-
                 <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && "opacity-60")}>
                   <Label className={cn("flex items-center gap-2", weekEditData.paymentStatus === 'paid' && "text-slate-400")}>
                     <Wallet className="h-4 w-4" />
@@ -5645,7 +5503,6 @@ _Clínica Vissmed_`;
                     </Select>
                   )}
                 </div>
-
                 {weekEditData.paymentType === 'courtesy' && (
                   <div className="flex items-center gap-1.5 mt-2 text-[11px] text-slate-400">
                     <CheckCircle2 className="h-3 w-3" />
@@ -5664,7 +5521,6 @@ _Clínica Vissmed_`;
                     <span className="font-semibold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                   </div>
                 )}
-
                 {weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId && (
                   <div className="p-4 bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-xl">
                     <div className="flex items-center justify-between mb-3">
@@ -5732,7 +5588,6 @@ _Clínica Vissmed_`;
                     </div>
                   </div>
                 )}
-
                 <div className={cn("space-y-2", weekEditData.paymentStatus === 'paid' && weekEditData.status !== 'cancelled' && "opacity-60")}>
                   <Label className={weekEditData.paymentStatus === 'paid' && weekEditData.status !== 'cancelled' ? "text-slate-400" : ""}>Observações</Label>
                   <Textarea
@@ -5785,7 +5640,6 @@ _Clínica Vissmed_`;
             )}
           </DialogContent>
         </Dialog>
-
         <Dialog open={weekPaymentChoiceModalOpen} onOpenChange={setWeekPaymentChoiceModalOpen}>
           <DialogContent className="sm:max-w-[380px] p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -5852,7 +5706,6 @@ _Clínica Vissmed_`;
             </div>
           </DialogContent>
         </Dialog>
-
         <Dialog open={weekPaymentModalOpen} onOpenChange={(open) => { setWeekPaymentModalOpen(open); if (!open) setCheckinAfterPayment(false); }}>
           <DialogContent className="sm:max-w-[400px] p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -5979,7 +5832,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog open={statusConfirmModalOpen} onOpenChange={(open) => { if (!open) { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); setConfirmationChannel(null); } }}>
           <DialogContent className={cn("p-0", statusConfirmTarget === 'checkin' ? "sm:max-w-[450px]" : "sm:max-w-[400px]")}>
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -6030,7 +5882,6 @@ _Clínica Vissmed_`;
                       </div>
                     </div>
                   </div>
-
                   {statusConfirmTarget === 'checkin' && (
                     <>
                       <div className="border-t border-slate-200" />
@@ -6047,7 +5898,6 @@ _Clínica Vissmed_`;
                             {statusConfirmAppointment.paymentStatus === 'paid' ? 'Pago' : 'Pendente'}
                           </span>
                         </div>
-
                         {statusConfirmAppointment.paymentType === 'convenio' && (
                           <>
                             <div className="flex items-center justify-between">
@@ -6079,7 +5929,6 @@ _Clínica Vissmed_`;
                             </label>
                           </>
                         )}
-
                         {statusConfirmAppointment.paymentStatus !== 'paid' && (
                           <>
                             <div className="border-t border-slate-200" />
@@ -6175,7 +6024,6 @@ _Clínica Vissmed_`;
                       </div>
                     </>
                   )}
-
                   {statusConfirmTarget === 'confirmed' && (
                     <>
                       <div className="border-t border-slate-200" />
@@ -6246,7 +6094,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog open={cancelModalOpen} onOpenChange={(open) => { if (!open) { setCancelModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); } }}>
           <DialogContent className="sm:max-w-[420px] p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b">
@@ -6318,7 +6165,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
         <Dialog open={!!cancelledDetailAppointment} onOpenChange={(open) => { if (!open) setCancelledDetailAppointment(null); }}>
           <DialogContent className="sm:max-w-[420px] p-0">
             <DialogHeader className="px-6 py-4 border-b">
@@ -6397,7 +6243,6 @@ _Clínica Vissmed_`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
       </div>
     </AdminLayout>
   );
