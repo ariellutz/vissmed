@@ -4361,7 +4361,7 @@ function AttendanceTab({
                 )}
               </div>
               {attendanceTimer > 0 && (
-                <span className="font-mono text-sm sm:text-lg font-bold bg-slate-100 px-2 sm:px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center gap-1.5 sm:gap-2 self-end sm:self-auto shrink-0">
+                <span className="font-mono text-sm sm:text-lg font-bold bg-slate-100 px-2 sm:px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center justify-center gap-1.5 sm:gap-2 w-full sm:w-auto sm:shrink-0">
                   <Timer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   {formatAttendanceTime(attendanceTimer)}
                 </span>
