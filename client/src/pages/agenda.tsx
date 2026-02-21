@@ -2291,7 +2291,7 @@ function NewAppointmentDialog({
                               )}
                             </div>
                           ) : (
-                            <div className="grid grid-cols-4 gap-2">
+                            <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
                               {availableSlots.map((slot) => (
                                 <button
                                   key={slot.time}
@@ -2301,14 +2301,14 @@ function NewAppointmentDialog({
                                     setSlotPickerOpen(false);
                                   }}
                                   className={cn(
-                                    "p-2 rounded-lg border-2 text-sm font-medium transition-all",
+                                    "p-2 rounded-lg border-2 text-xs md:text-sm font-medium transition-all truncate",
                                     formData.date === slotPickerDate && formData.time === slot.time
                                       ? "border-[#4a9f91] bg-[#4a9f91] text-white"
                                       : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 text-slate-700"
                                   )}
                                   data-testid={`slot-${slot.time}`}
                                 >
-                                  {slot.time}Hrs
+                                  {slot.time}
                                 </button>
                               ))}
                             </div>
