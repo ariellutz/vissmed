@@ -762,10 +762,10 @@ function TeamMemberDialog({
                   data-testid="input-avatar-file"
                 />
                 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
                   {/* Avatar Preview or Camera */}
                   <div className="flex items-center gap-2">
-                    <div className="w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center shrink-0">
                       {showCamera ? (
                         <video
                           ref={videoRef}
@@ -781,42 +781,42 @@ function TeamMemberDialog({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <UserCircle className="h-12 w-12 text-slate-300" />
+                        <UserCircle className="h-10 w-10 sm:h-12 sm:w-12 text-slate-300" />
                       )}
                     </div>
                     {formData.avatar && !showCamera && (
                       <button
                         type="button"
                         onClick={removeAvatar}
-                        className="w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors"
+                        className="w-7 h-7 sm:w-8 sm:h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors shrink-0"
                         data-testid="button-remove-avatar"
                       >
-                        <X className="h-4 w-4" />
+                        <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
                     )}
                   </div>
                   
                   {/* Action Buttons */}
-                  <div className="flex flex-row gap-2 ml-auto">
+                  <div className="flex flex-row gap-2 sm:ml-auto">
                     {showCamera ? (
                       <>
                         <Button
                           type="button"
                           onClick={capturePhoto}
-                          className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-9 px-4 text-sm"
+                          className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
                           data-testid="button-capture-photo"
                         >
-                          <Check className="h-4 w-4 mr-1.5" />
+                          <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                           Capturar
                         </Button>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={stopCamera}
-                          className="rounded-full h-9 px-4 text-sm"
+                          className="rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
                           data-testid="button-cancel-camera"
                         >
-                          <X className="h-4 w-4 mr-1.5" />
+                          <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                           Cancelar
                         </Button>
                       </>
@@ -826,20 +826,20 @@ function TeamMemberDialog({
                           type="button"
                           variant="outline"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-full h-9 px-4 text-sm"
+                          className="rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
                           data-testid="button-upload-photo"
                         >
-                          <Upload className="h-4 w-4 mr-1.5" />
+                          <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                           Enviar Foto
                         </Button>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={startCamera}
-                          className="rounded-full h-9 px-4 text-sm"
+                          className="rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
                           data-testid="button-open-camera"
                         >
-                          <Camera className="h-4 w-4 mr-1.5" />
+                          <Camera className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                           Tirar Foto
                         </Button>
                       </>
