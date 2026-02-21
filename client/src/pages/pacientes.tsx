@@ -663,16 +663,16 @@ export default function Pacientes() {
                         </Avatar>
                         
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-medium text-slate-700 truncate">{client.fullName}</h3>
-                            <span className={cn("text-[10px]", statusInfo?.color)}>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <h3 className="text-sm font-medium text-slate-700 truncate max-w-[150px] md:max-w-none">{client.fullName}</h3>
+                            <span className={cn("text-[10px] shrink-0", statusInfo?.color)}>
                               {statusInfo?.label}
                             </span>
                             {client.tags && client.tags.length > 0 && (
                               <>
-                                <span className="text-slate-300">|</span>
+                                <span className="text-slate-300 hidden md:inline">|</span>
                                 {client.tags.map((tag, i) => (
-                                  <span key={tag} className="text-[10px] text-[#4a9f91]">
+                                  <span key={tag} className="text-[10px] text-[#4a9f91] hidden md:inline">
                                     {tag}{i < client.tags!.length - 1 && <span className="mx-1 text-slate-300">•</span>}
                                   </span>
                                 ))}
@@ -680,32 +680,32 @@ export default function Pacientes() {
                             )}
                           </div>
                           
-                          <div className="flex items-center gap-3 text-xs text-slate-500">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                             {client.phone && (
                               <span className="flex items-center gap-1">
-                                <Phone className="h-2.5 w-2.5" />
+                                <Phone className="h-2.5 w-2.5 shrink-0" />
                                 {formatPhone(client.phone)}
                               </span>
                             )}
                             {age !== null && (
                               <span className="flex items-center gap-1">
-                                <Calendar className="h-2.5 w-2.5" />
+                                <Calendar className="h-2.5 w-2.5 shrink-0" />
                                 {age} anos
                               </span>
                             )}
                             {convenio && (
-                              <span className="flex items-center gap-1">
-                                <CreditCard className="h-2.5 w-2.5" />
+                              <span className="hidden md:flex items-center gap-1">
+                                <CreditCard className="h-2.5 w-2.5 shrink-0" />
                                 {convenio.name}
                               </span>
                             )}
                             <span className="flex items-center gap-1">
-                              <CalendarCheck className="h-2.5 w-2.5" />
+                              <CalendarCheck className="h-2.5 w-2.5 shrink-0" />
                               {aptCount} consulta{aptCount !== 1 ? 's' : ''}
                             </span>
                             {lastAppointmentDate && (
-                              <span className="flex items-center gap-1">
-                                <Clock className="h-2.5 w-2.5" />
+                              <span className="hidden md:flex items-center gap-1">
+                                <Clock className="h-2.5 w-2.5 shrink-0" />
                                 Última: {format(parseISO(lastAppointmentDate), 'dd/MM/yyyy', { locale: ptBR })}
                               </span>
                             )}
