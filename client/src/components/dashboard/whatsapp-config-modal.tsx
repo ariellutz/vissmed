@@ -529,12 +529,15 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden p-0 [&>button[class*='absolute']]:hidden" data-testid="modal-whatsapp-config">
-        <DialogHeader className="shrink-0 px-6 pt-6 pb-2">
-          <DialogTitle className="flex items-center justify-between text-[#004c48]" data-testid="text-modal-title">
-            Configuração WhatsApp API
+        <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b bg-[#4a9f91] rounded-t-lg">
+          <DialogTitle className="flex items-center justify-between text-white" data-testid="text-modal-title">
+            <span className="flex items-center gap-2">
+              <Send className="w-5 h-5" />
+              Configuração WhatsApp API
+            </span>
             <Badge
               data-testid="status-connection"
-              className={`text-white ${connected ? "bg-green-600" : "bg-red-600"}`}
+              className={`text-white ${connected ? "bg-green-700" : "bg-red-600"}`}
             >
               {connected ? (
                 <><Wifi className="w-3 h-3 mr-1" /> Conectado</>
