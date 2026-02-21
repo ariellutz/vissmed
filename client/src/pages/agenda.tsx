@@ -2727,8 +2727,7 @@ function NewAppointmentDialog({
                           <CheckCircle2 className="h-5 w-5 text-green-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-slate-700">Pagamento Registrado</p>
-                          <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+                          <p className="text-sm font-medium text-slate-700">Pagamento Registrado · <span className="font-normal text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</span></p>
                         </div>
                       </div>
                       <Button
