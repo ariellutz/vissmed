@@ -785,7 +785,7 @@ export default function ConveniosPage() {
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="flex gap-2 mt-3 items-center justify-between">
+            <div className="flex gap-2 mt-3 items-center">
               <Select
                 onValueChange={(value) => {
                   if (value === "current") {
@@ -807,7 +807,7 @@ export default function ConveniosPage() {
                 }}
                 data-testid="select-period-preset"
               >
-                <SelectTrigger className="w-auto min-w-[130px] sm:min-w-[160px] rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8">
+                <SelectTrigger className="flex-1 rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8">
                   <SelectValue placeholder="Período rápido" />
                 </SelectTrigger>
                 <SelectContent>
@@ -819,7 +819,7 @@ export default function ConveniosPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 text-[10px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3"
+                className="flex-1 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 text-[10px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3"
                 onClick={() => {
                   if (!selectedConvenio || convenioAppointments.length === 0) return;
                   
