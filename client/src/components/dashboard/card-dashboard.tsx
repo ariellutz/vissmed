@@ -271,7 +271,7 @@ function CardDashboard() {
                     transition={{ delay: idx * 0.04, duration: 0.25 }}
                     onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
                     data-testid={`nav-card-${card.id}`}
-                    className="cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-[#004c48] transition-transform rounded-full w-20 h-20"
+                    className="cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-[#004c48] transition-transform rounded-full aspect-square w-full"
                   >
                     {locked && (
                       <div className="absolute top-1 right-1">
@@ -323,7 +323,7 @@ function CardDashboard() {
                   {renderCard(allCards[1], 1, true)}
                   {renderCard(allCards[2], 2, true)}
                 </div>
-                <div className="flex justify-center gap-4">
+                <div className="grid grid-cols-3 gap-2.5">
                   {renderCard(allCards[3], 3)}
                   {renderCard(allCards[4], 4)}
                   {renderCard(allCards[5], 5)}
