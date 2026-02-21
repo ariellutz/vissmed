@@ -619,7 +619,7 @@ export default function FinanceiroPage() {
   return (
     <AdminLayout>
       <ScrollArea className="h-[calc(100vh-5rem)]">
-        <div className="p-4 md:p-8 max-w-7xl mx-auto pt-20 pb-12">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto pt-12 sm:pt-20 pb-12">
           {/* Header com título e filtros */}
           <div className="flex flex-col gap-6 mb-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -628,12 +628,12 @@ export default function FinanceiroPage() {
                 Financeiro
               </h1>
 
-              <div className="flex items-center gap-3">
-                <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-full">
                   <Button
                     variant={periodFilter === "hoje" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-24 ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("hoje")}
                     data-testid="button-filter-hoje"
                   >
@@ -642,7 +642,7 @@ export default function FinanceiroPage() {
                   <Button
                     variant={periodFilter === "semana" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-24 ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("semana")}
                     data-testid="button-filter-semana"
                   >
@@ -651,7 +651,7 @@ export default function FinanceiroPage() {
                   <Button
                     variant={periodFilter === "mes" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-24 ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("mes")}
                     data-testid="button-filter-mes"
                   >
@@ -660,7 +660,7 @@ export default function FinanceiroPage() {
                   <Button
                     variant={periodFilter === "custom" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-24 ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("custom")}
                     data-testid="button-filter-custom"
                   >
@@ -671,21 +671,21 @@ export default function FinanceiroPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full px-4 border-slate-300"
+                  className="rounded-full px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
                   onClick={handleExportPDF}
                   data-testid="button-export-pdf"
                 >
-                  <Download className="h-4 w-4 mr-2" />
+                  <Download className="h-4 w-4 mr-1 sm:mr-2" />
                   Exportar PDF
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full px-4 border-slate-300"
+                  className="rounded-full px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
                   onClick={() => setFeesModalOpen(true)}
                   data-testid="button-config-fees"
                 >
-                  <Settings className="h-4 w-4 mr-2" />
+                  <Settings className="h-4 w-4 mr-1 sm:mr-2" />
                   Taxas
                 </Button>
               </div>
@@ -758,59 +758,59 @@ export default function FinanceiroPage() {
           </div>
 
           {/* KPIs principais */}
-          <div className="flex flex-wrap items-center gap-6 mb-8 py-4 border-b border-slate-300">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-6 mb-8 py-4 border-b border-slate-300">
             <div data-testid="card-receita-total">
-              <span className="text-sm font-medium text-slate-600 block">Receita Total</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Receita Total</span>
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-xl font-bold text-slate-900" data-testid="text-receita-total">
+                <span className="text-lg sm:text-xl font-bold text-slate-900" data-testid="text-receita-total">
                   {formatCurrency(summary?.totalRevenue || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl">|</span>
+            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div data-testid="card-repasse-medicos">
-              <span className="text-sm font-medium text-slate-600 block">Repasse Médicos</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Repasse Médicos</span>
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
+                <span className="text-lg sm:text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
                   {formatCurrency(totalDoctorPayout)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl">|</span>
+            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div data-testid="card-receita-clinica">
-              <span className="text-sm font-medium text-slate-600 block">Receita Clínica</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Receita Clínica</span>
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
+                <span className="text-lg sm:text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
                   {formatCurrency(totalClinicShare)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl">|</span>
+            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div data-testid="card-ticket-medio">
-              <span className="text-sm font-medium text-slate-600 block">Ticket Médio</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600 block">Ticket Médio</span>
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
+                <span className="text-lg sm:text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
                   {formatCurrency(summary?.averageTicket || 0)}
                 </span>
               )}
             </div>
             {totalFees > 0 && (
               <>
-                <span className="text-slate-400 text-xl">|</span>
+                <span className="text-slate-400 text-xl hidden sm:inline">|</span>
                 <div data-testid="card-taxas-cartao">
-                  <span className="text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
+                  <span className="text-xs sm:text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
                   {loadingDoctors ? (
                     <Skeleton className="h-7 w-28" />
                   ) : (
-                    <span className="text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
+                    <span className="text-lg sm:text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
                       -{formatCurrency(totalFees)}
                     </span>
                   )}
@@ -820,35 +820,35 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Taxas de desempenho */}
-          <div className="flex flex-wrap items-center gap-6 mb-8" data-testid="taxas-container">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-6 mb-8" data-testid="taxas-container">
             <div className="flex items-center gap-2" data-testid="taxa-conclusao">
-              <span className="text-sm font-medium text-slate-600">Conclusão:</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600">Conclusão:</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-lg font-bold text-emerald-600" data-testid="text-taxa-conclusao">
+                <span className="text-base sm:text-lg font-bold text-emerald-600" data-testid="text-taxa-conclusao">
                   {formatPercent(summary?.completionRate || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl">|</span>
+            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div className="flex items-center gap-2" data-testid="taxa-cancelamento">
-              <span className="text-sm font-medium text-slate-600">Cancelamento:</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600">Cancelamento:</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-lg font-bold text-red-600" data-testid="text-taxa-cancelamento">
+                <span className="text-base sm:text-lg font-bold text-red-600" data-testid="text-taxa-cancelamento">
                   {formatPercent(summary?.cancellationRate || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl">|</span>
+            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
             <div className="flex items-center gap-2" data-testid="taxa-noshow">
-              <span className="text-sm font-medium text-slate-600">No-Show:</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-600">No-Show:</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-lg font-bold text-amber-600" data-testid="text-taxa-noshow">
+                <span className="text-base sm:text-lg font-bold text-amber-600" data-testid="text-taxa-noshow">
                   {formatPercent(summary?.noShowRate || 0)}
                 </span>
               )}
@@ -871,7 +871,7 @@ export default function FinanceiroPage() {
                 {sortedDoctorRevenue.map((doctor, index) => (
                   <div 
                     key={`${doctor.doctorName}-${index}`} 
-                    className="flex items-center justify-between py-4 border-b border-slate-300"
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 py-4 border-b border-slate-300"
                     data-testid={`row-doctor-${index}`}
                   >
                     <div className="flex items-center gap-4">
@@ -894,7 +894,7 @@ export default function FinanceiroPage() {
                         <span className="text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6 text-right">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-6 text-left sm:text-right w-full sm:w-auto">
                       <div>
                         <span className="text-xs text-slate-600 block">Receita Bruta</span>
                         <span className="font-semibold text-slate-900">{formatCurrency(doctor.totalRevenue)}</span>
@@ -925,10 +925,10 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Grid com Convênios e Pagamentos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-8 mt-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 mb-8 mt-12">
             {/* Receita por Convênio */}
             <div data-testid="card-receita-por-convenio">
-              <h2 className="text-lg font-bold text-slate-800 mb-4">Receita por Convênio</h2>
+              <h2 className="text-base sm:text-lg font-bold text-slate-800 mb-4">Receita por Convênio</h2>
               {loadingConvenios ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
@@ -960,7 +960,7 @@ export default function FinanceiroPage() {
 
             {/* Formas de Pagamento */}
             <div data-testid="card-formas-pagamento" className="lg:border-l lg:border-slate-300 lg:pl-12">
-              <h2 className="text-lg font-bold text-slate-800 mb-4">Formas de Pagamento</h2>
+              <h2 className="text-base sm:text-lg font-bold text-slate-800 mb-4">Formas de Pagamento</h2>
               {loadingPaymentMethods ? (
                 <div className="space-y-3">
                   {[1, 2, 3, 4].map((i) => (
@@ -1010,8 +1010,8 @@ export default function FinanceiroPage() {
             ) : (
               <div className="flex flex-col md:flex-row md:divide-x md:divide-slate-300">
                 <div className="p-4 flex-1" data-testid="card-total-dinheiro">
-                  <div className="text-sm text-slate-600 font-medium mb-1">Total Recebido em Dinheiro</div>
-                  <div className="text-2xl font-bold text-slate-900">
+                  <div className="text-xs sm:text-sm text-slate-600 font-medium mb-1">Total Recebido em Dinheiro</div>
+                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
                     {formatCurrency(cashDrawerSummary?.totalCash || 0)}
                   </div>
                   <div className="text-xs text-slate-500 mt-1">
@@ -1020,8 +1020,8 @@ export default function FinanceiroPage() {
                 </div>
                 
                 <div className="p-4 flex-1" data-testid="card-quantidade-pagamentos">
-                  <div className="text-sm text-slate-600 font-medium mb-1">Pagamentos em Dinheiro</div>
-                  <div className="text-2xl font-bold text-slate-900">
+                  <div className="text-xs sm:text-sm text-slate-600 font-medium mb-1">Pagamentos em Dinheiro</div>
+                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
                     {cashDrawerSummary?.cashCount || 0}
                   </div>
                   <div className="text-xs text-slate-500 mt-1">
@@ -1030,8 +1030,8 @@ export default function FinanceiroPage() {
                 </div>
                 
                 <div className="p-4 flex-1" data-testid="card-ticket-medio-dinheiro">
-                  <div className="text-sm text-slate-600 font-medium mb-1">Ticket Médio em Dinheiro</div>
-                  <div className="text-2xl font-bold text-slate-900">
+                  <div className="text-xs sm:text-sm text-slate-600 font-medium mb-1">Ticket Médio em Dinheiro</div>
+                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
                     {formatCurrency((cashDrawerSummary?.cashCount || 0) > 0 
                       ? (cashDrawerSummary?.totalCash || 0) / (cashDrawerSummary?.cashCount || 1)
                       : 0
@@ -1057,7 +1057,7 @@ export default function FinanceiroPage() {
             ) : appointmentTypeRevenue.length === 0 ? (
               <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
             ) : (
-              <div className="flex flex-wrap gap-8">
+              <div className="flex flex-wrap gap-3 sm:gap-8">
                 {appointmentTypeRevenue.map((type) => (
                   <div 
                     key={type.type}
@@ -1065,8 +1065,8 @@ export default function FinanceiroPage() {
                     data-testid={`card-appointment-type-${type.type}`}
                   >
                     <span className="font-semibold text-slate-800">{type.label}:</span>
-                    <span className="text-xl font-bold text-slate-900">{type.count}</span>
-                    <span className="text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
+                    <span className="text-lg sm:text-xl font-bold text-slate-900">{type.count}</span>
+                    <span className="text-lg sm:text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
                   </div>
                 ))}
               </div>
@@ -1074,13 +1074,13 @@ export default function FinanceiroPage() {
           </div>
         </div>
         {/* Footer */}
-        <div className="bg-white/70 backdrop-blur-md py-3 px-6 border-t border-slate-300">
+        <div className="bg-white/70 backdrop-blur-md py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-300">
           <div className="flex items-center justify-between max-w-7xl mx-auto">
-            <span className="text-xs text-[#4a9f91] font-medium">
+            <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">
               Vissmed - Painel de Gestão
             </span>
             <img src={vissmedLogoWhite} alt="Vissmed" className="h-4" style={{ filter: 'brightness(0) saturate(100%) invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg)' }} />
-            <span className="text-xs text-[#4a9f91] font-medium">Versão 0.5</span>
+            <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">Versão 0.5</span>
           </div>
         </div>
       </ScrollArea>
