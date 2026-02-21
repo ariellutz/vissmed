@@ -826,18 +826,26 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
             </div>
           )}
           {/* Glass Header */}
-          <header className="fixed top-0 left-0 right-0 z-50 h-20 px-8 md:px-12 flex items-center justify-between border-b border-[#019da9] bg-[#004c48]">
+          <header className="fixed top-0 left-0 right-0 z-50 h-20 px-4 md:px-12 flex items-center justify-between border-b border-[#019da9] bg-[#004c48]">
             {/* Logo Area */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 md:gap-4">
                 {location !== "/dashboard" && (
-                    <Button 
-                        variant="secondary" 
-                        size="icon" 
-                        onClick={() => setLocation("/dashboard")}
-                        className="rounded-full shadow-sm mr-2 bg-white/20 hover:bg-white/30 text-white border-white/30"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
+                    <>
+                        <button 
+                            onClick={() => setLocation("/dashboard")}
+                            className="md:hidden flex items-center justify-center w-8 h-8 text-white/80 active:text-white"
+                        >
+                            <ArrowLeft className="h-5 w-5" />
+                        </button>
+                        <Button 
+                            variant="secondary" 
+                            size="icon" 
+                            onClick={() => setLocation("/dashboard")}
+                            className="hidden md:flex rounded-full shadow-sm mr-2 bg-white/20 hover:bg-white/30 text-white border-white/30"
+                        >
+                            <ArrowLeft className="h-5 w-5" />
+                        </Button>
+                    </>
                 )}
                 <img src={logoVissmed} alt="Vissmed Pocket" className="h-8 w-auto" />
                 {(() => {
