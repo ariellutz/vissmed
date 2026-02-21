@@ -6223,14 +6223,14 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <FileText className="h-4 w-4" />
             Documentos ({documents.length})
           </h4>
           <Select value={documentFilter} onValueChange={setDocumentFilter}>
-            <SelectTrigger className="w-[180px] h-8 text-xs rounded-full" data-testid="select-document-filter">
+            <SelectTrigger className="w-full sm:w-[180px] h-8 text-xs rounded-full" data-testid="select-document-filter">
               <SelectValue placeholder="Todos" />
             </SelectTrigger>
             <SelectContent>
@@ -6271,21 +6271,21 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
               return (
                 <div
                   key={doc.id}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
+                  className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
                   data-testid={`document-${doc.id}`}
                 >
-                  <div className="h-10 w-10 flex items-center justify-center">
-                    <FileText className="h-5 w-5 text-slate-400" />
+                  <div className="h-8 w-8 sm:h-10 sm:w-10 flex items-center justify-center shrink-0">
+                    <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
-                      <span className="text-[10px] font-medium text-slate-500">{docType.label}</span>
+                    <div className="flex items-center gap-1 sm:gap-2 mb-0.5">
+                      <span className="text-xs sm:text-sm font-medium text-slate-700 truncate">{doc.name}</span>
+                      <span className="text-[10px] font-medium text-slate-500 shrink-0">{docType.label}</span>
                     </div>
                     {doc.description && (
-                      <p className="text-xs text-slate-600 mb-0.5">{doc.description}</p>
+                      <p className="text-xs text-slate-600 mb-0.5 truncate">{doc.description}</p>
                     )}
-                    <p className="text-xs text-slate-400">
+                    <p className="text-[10px] sm:text-xs text-slate-400 truncate">
                       {doc.documentDate && formatBrazilianDate(doc.documentDate)}
                       {doc.doctorName && ` • Dr(a). ${doc.doctorName}`}
                     </p>
@@ -6342,18 +6342,18 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
         })()}
       </div>
 
-      <div className="shrink-0 bg-white py-3 px-6 border-t border-slate-400">
+      <div className="shrink-0 bg-white py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-400">
         <Button
           onClick={() => setUploadDialogOpen(true)}
           disabled={!isEditable}
-          className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50"
+          className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50 text-xs sm:text-sm"
           data-testid="btn-upload-document"
         >
-          <Upload className="h-4 w-4 mr-2" />
+          <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
           Enviar Documento
         </Button>
         {!isEditable && (
-          <p className="text-xs text-slate-400 text-center mt-2">
+          <p className="text-[10px] sm:text-xs text-slate-400 text-center mt-2">
             Inicie o atendimento para enviar documentos
           </p>
         )}
