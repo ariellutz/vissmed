@@ -547,14 +547,14 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         </DialogHeader>
 
         <Tabs defaultValue="config" className="flex flex-col flex-1 min-h-0">
-          <TabsList className="shrink-0 mx-6 w-[calc(100%-3rem)]" data-testid="tabs-whatsapp">
-            <TabsTrigger value="config" data-testid="tab-config" className="flex-1">
+          <TabsList className="shrink-0 mx-6 w-[calc(100%-3rem)] rounded-full" data-testid="tabs-whatsapp">
+            <TabsTrigger value="config" data-testid="tab-config" className="flex-1 rounded-full">
               Configurações
             </TabsTrigger>
-            <TabsTrigger value="messages" data-testid="tab-messages" className="flex-1">
+            <TabsTrigger value="messages" data-testid="tab-messages" className="flex-1 rounded-full">
               Histórico
             </TabsTrigger>
-            <TabsTrigger value="api" data-testid="tab-api" className="flex-1">
+            <TabsTrigger value="api" data-testid="tab-api" className="flex-1 rounded-full">
               <Code className="w-3.5 h-3.5 mr-1" />
               API
             </TabsTrigger>
