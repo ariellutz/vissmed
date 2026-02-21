@@ -2823,9 +2823,6 @@ export default function EquipePage() {
               <Users className="h-5 w-5 text-[#4a9f91]" />
               Selecionar Tipo de Profissional
             </DialogTitle>
-            <p className="text-sm text-slate-500 mt-1">
-              Escolha o tipo de profissional que deseja cadastrar
-            </p>
           </div>
           <div className="p-6 space-y-3">
             <button
