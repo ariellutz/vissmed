@@ -891,7 +891,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         <circle cx="50" cy="50" r="3" fill="white" />
                       </svg>
                       <span className="text-white text-base font-semibold hidden md:block">
-                        {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                        {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false })}
                       </span>
                     </div>
                   );
