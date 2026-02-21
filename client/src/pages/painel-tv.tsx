@@ -190,7 +190,7 @@ export default function PainelTvPage() {
           .painel-header .clock-area { font-size: 0.7rem !important; gap: 6px !important; }
           .painel-header .clock-area .date-text { display: none !important; }
           .painel-header .clock-area svg { width: 36px !important; height: 36px !important; }
-          .painel-header .clinic-logo { height: 36px !important; width: 36px !important; display: block !important; }
+          .painel-header .clinic-logo { height: 36px !important; width: 36px !important; min-height: 36px !important; min-width: 36px !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 1.1rem !important; }
           .painel-date-bar { display: flex !important; }
           .painel-header-message { font-size: 1rem !important; padding: 10px 16px !important; }
           .painel-content { padding: 10px 12px !important; }
@@ -258,6 +258,8 @@ export default function PainelTvPage() {
               style={{
                 height: "56px",
                 width: "56px",
+                minHeight: "56px",
+                minWidth: "56px",
                 borderRadius: "50%",
                 background: "rgba(255,255,255,0.2)",
                 display: "flex",
@@ -266,6 +268,8 @@ export default function PainelTvPage() {
                 fontSize: "1.5rem",
                 fontWeight: 700,
                 flexShrink: 0,
+                lineHeight: 1,
+                textAlign: "center" as const,
               }}
             >
               {(clinic?.name || "C").charAt(0).toUpperCase()}
