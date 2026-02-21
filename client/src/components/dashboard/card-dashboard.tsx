@@ -254,60 +254,42 @@ function CardDashboard() {
         </div>
         <div className="text-center text-white text-2xl tracking-[0.5em] mt-2 hidden md:block">...</div>
 
-        <div className="md:hidden w-full">
-          <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-4 border border-white/20 shadow-2xl">
-            <div className="grid grid-cols-4 gap-2.5 auto-rows-[72px]">
-              {[...row1Cards, ...row2Cards].map((card, index) => {
-                const Icon = card.icon;
-                const isMain = card.id === 'agenda';
-                const isWide = card.id === 'prontuario' || card.id === 'dashboard';
-                const locked = !allowedMenus.includes(card.id);
-                return (
-                  <motion.div
-                    key={card.id}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: index * 0.05, duration: 0.3 }}
-                    onClick={() => handleCardClick(card.id, card.path)}
-                    data-testid={`nav-card-${card.id}`}
-                    className={`rounded-2xl cursor-pointer flex items-center transition-all duration-200 relative active:scale-95 ${
-                      isMain
-                        ? 'col-span-4 row-span-1 bg-[#4a9f91] px-5 gap-4 justify-center'
-                        : isWide
-                          ? 'col-span-2 bg-[#004c48]/80 px-4 gap-3'
-                          : 'col-span-2 bg-[#004c48]/80 px-4 gap-3'
-                    }`}
+        <div className="md:hidden w-full space-y-2">
+          {[...row1Cards, ...row2Cards].map((card, index) => {
+            const Icon = card.icon;
+            const locked = !allowedMenus.includes(card.id);
+            return (
+              <motion.div
+                key={card.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.04, duration: 0.25 }}
+                onClick={() => handleCardClick(card.id, card.path)}
+                data-testid={`nav-card-${card.id}`}
+                className="rounded-xl cursor-pointer flex items-center gap-4 px-5 py-4 relative active:scale-[0.98] bg-[#004c48] transition-transform"
+              >
+                {card.id === 'agenda' && !locked && clinicId && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShareModalOpen(true);
+                    }}
+                    data-testid="button-share-agenda-mobile"
+                    className="absolute right-4 p-1.5 rounded-full"
                   >
-                    {card.id === 'agenda' && !locked && clinicId && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShareModalOpen(true);
-                        }}
-                        data-testid="button-share-agenda-mobile"
-                        className="absolute top-3 right-3 p-1.5 rounded-full bg-white/20 transition-colors"
-                      >
-                        <Share2 className="w-3.5 h-3.5 text-white" />
-                      </button>
-                    )}
-                    {locked && (
-                      <div className="absolute top-3 right-3">
-                        <Lock className="w-3.5 h-3.5 text-white/50" />
-                      </div>
-                    )}
-                    <div className={`shrink-0 rounded-xl flex items-center justify-center ${
-                      isMain ? 'w-12 h-12 bg-white/20' : 'w-10 h-10 bg-white/10'
-                    }`}>
-                      <Icon className={`${isMain ? 'w-6 h-6' : 'w-5 h-5'} stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
-                    </div>
-                    <span className={`font-semibold ${isMain ? 'text-base' : 'text-sm'} ${locked ? 'text-white/40' : 'text-white'}`}>
-                      {card.label}
-                    </span>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
+                    <Share2 className="w-4 h-4 text-white/60" />
+                  </button>
+                )}
+                {locked && (
+                  <div className="absolute right-4">
+                    <Lock className="w-4 h-4 text-white/40" />
+                  </div>
+                )}
+                <Icon className={`w-6 h-6 stroke-[1.5] shrink-0 ${locked ? 'text-white/40' : 'text-white'}`} />
+                <span className={`text-sm font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
       {(userRole === 'admin' || userRole === 'master') && (
