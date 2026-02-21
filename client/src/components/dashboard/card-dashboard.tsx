@@ -217,7 +217,7 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 flex items-center justify-center px-4 md:px-8 overflow-hidden pb-16 md:pb-16 pb-8"
+      className="fixed inset-0 top-20 flex items-center justify-center px-4 md:px-8 overflow-hidden md:pb-16 pb-6 pt-4 md:pt-0"
       style={{ 
         backgroundImage: `linear-gradient(rgba(0, 76, 72, 0.6), rgba(0, 76, 72, 0.6)), url(${bgDashboard})`,
         backgroundSize: 'cover',
@@ -285,7 +285,7 @@ function CardDashboard() {
                     </div>
                   )}
                   <Icon className={`${tall ? 'w-9 h-9' : 'w-7 h-7'} stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
-                  <span className={`${tall ? 'text-base' : 'text-sm'} font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
+                  <span className={`${tall ? 'text-xs' : 'text-[11px]'} font-medium ${locked ? 'text-white/40' : 'text-white'}`}>{card.label}</span>
                 </motion.div>
               );
             };
