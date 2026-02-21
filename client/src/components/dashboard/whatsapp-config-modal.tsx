@@ -941,12 +941,13 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                 )}
               </div>
 
-              <div className="border-t pt-4 space-y-3">
-                <div className="flex items-center gap-2">
+              <details className="border-t pt-4">
+                <summary className="flex items-center gap-2 cursor-pointer select-none">
                   <Code className="w-4 h-4 text-[#019da9]" />
-                  <Label className="text-sm font-semibold">Documentação da API</Label>
-                </div>
+                  <Label className="text-sm font-semibold cursor-pointer">Documentação da API</Label>
+                </summary>
 
+                <div className="space-y-3 mt-3">
                 <div className="bg-slate-50 rounded-lg p-3 space-y-1">
                   <p className="text-xs text-muted-foreground">
                     Autenticação via header <code className="bg-slate-200 px-1 rounded text-[10px]">X-API-Key: sua_chave_aqui</code>
@@ -1045,6 +1046,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                   </div>
                 </details>
               </div>
+              </details>
             </div>
           </TabsContent>
         </Tabs>
