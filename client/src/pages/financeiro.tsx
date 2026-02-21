@@ -668,26 +668,28 @@ export default function FinanceiroPage() {
                     Período
                   </Button>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
-                  onClick={handleExportPDF}
-                  data-testid="button-export-pdf"
-                >
-                  <Download className="h-4 w-4 mr-1 sm:mr-2" />
-                  Exportar PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
-                  onClick={() => setFeesModalOpen(true)}
-                  data-testid="button-config-fees"
-                >
-                  <Settings className="h-4 w-4 mr-1 sm:mr-2" />
-                  Taxas
-                </Button>
+                <div className="flex w-full sm:w-auto gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full flex-1 sm:flex-none px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
+                    onClick={handleExportPDF}
+                    data-testid="button-export-pdf"
+                  >
+                    <Download className="h-4 w-4 mr-1 sm:mr-2" />
+                    Exportar PDF
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full flex-1 sm:flex-none px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
+                    onClick={() => setFeesModalOpen(true)}
+                    data-testid="button-config-fees"
+                  >
+                    <Settings className="h-4 w-4 mr-1 sm:mr-2" />
+                    Taxas
+                  </Button>
+                </div>
               </div>
             </div>
 
