@@ -2720,15 +2720,15 @@ function NewAppointmentDialog({
               </div>
               <div className="rounded-xl border border-slate-200 overflow-hidden">
                 {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
-                  <div className="p-4 bg-green-50 border-l-4 border-green-500">
+                  <div className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0">
                           <CheckCircle2 className="h-5 w-5 text-green-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-green-700">Pagamento Registrado</p>
-                          <p className="text-xs text-green-600">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+                          <p className="text-sm font-medium text-slate-700">Pagamento Registrado</p>
+                          <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
                         </div>
                       </div>
                       <Button
