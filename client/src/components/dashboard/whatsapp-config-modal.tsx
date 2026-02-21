@@ -537,7 +537,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             </span>
             <Badge
               data-testid="status-connection"
-              className={`text-white ${connected ? "bg-green-700" : "bg-red-600"}`}
+              className={`bg-transparent border border-white text-white rounded-full ${connected ? "" : ""}`}
             >
               {connected ? (
                 <><Wifi className="w-3 h-3 mr-1" /> Conectado</>
