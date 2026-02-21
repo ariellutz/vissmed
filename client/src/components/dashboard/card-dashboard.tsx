@@ -487,7 +487,8 @@ function CardDashboard() {
                     type="color"
                     value={tvForm.primaryColor}
                     onChange={(e) => setTvForm(prev => ({ ...prev, primaryColor: e.target.value }))}
-                    className="w-8 h-8 rounded-full cursor-pointer border-0"
+                    className="w-8 h-8 cursor-pointer appearance-none bg-transparent p-0"
+                    style={{ borderRadius: '50%', border: 'none', outline: 'none' }}
                     data-testid="input-primary-color"
                   />
                   <span className="text-xs text-slate-500">{tvForm.primaryColor}</span>
@@ -500,7 +501,8 @@ function CardDashboard() {
                     type="color"
                     value={tvForm.backgroundColor}
                     onChange={(e) => setTvForm(prev => ({ ...prev, backgroundColor: e.target.value }))}
-                    className="w-8 h-8 rounded-full cursor-pointer border-0"
+                    className="w-8 h-8 cursor-pointer appearance-none bg-transparent p-0"
+                    style={{ borderRadius: '50%', border: 'none', outline: 'none' }}
                     data-testid="input-bg-color"
                   />
                   <span className="text-xs text-slate-500">{tvForm.backgroundColor}</span>
@@ -513,7 +515,8 @@ function CardDashboard() {
                     type="color"
                     value={tvForm.textColor}
                     onChange={(e) => setTvForm(prev => ({ ...prev, textColor: e.target.value }))}
-                    className="w-8 h-8 rounded-full cursor-pointer border-0"
+                    className="w-8 h-8 cursor-pointer appearance-none bg-transparent p-0"
+                    style={{ borderRadius: '50%', border: 'none', outline: 'none' }}
                     data-testid="input-text-color"
                   />
                   <span className="text-xs text-slate-500">{tvForm.textColor}</span>
