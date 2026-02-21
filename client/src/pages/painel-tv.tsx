@@ -243,15 +243,33 @@ export default function PainelTvPage() {
           boxShadow: `0 4px 20px rgba(${primaryRgb}, 0.3)`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          {config.showLogo && (clinic?.logo || config.logoUrl) && (
+        <div className="header-left" style={{ display: "flex", alignItems: "center", gap: "20px", minWidth: 0 }}>
+          {config.showLogo && (clinic?.logo || config.logoUrl) ? (
             <img
               data-testid="painel-tv-logo"
               className="clinic-logo"
               src={clinic?.logo || config.logoUrl || ""}
               alt="Logo"
-              style={{ height: "56px", width: "56px", objectFit: "cover", borderRadius: "50%" }}
+              style={{ height: "56px", width: "56px", objectFit: "cover", borderRadius: "50%", flexShrink: 0 }}
             />
+          ) : (
+            <div
+              className="clinic-logo clinic-logo-fallback"
+              style={{
+                height: "56px",
+                width: "56px",
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.2)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "1.5rem",
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            >
+              {(clinic?.name || "C").charAt(0).toUpperCase()}
+            </div>
           )}
           <span
             data-testid="painel-tv-clinic-name"
