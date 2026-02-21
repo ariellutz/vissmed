@@ -4497,13 +4497,14 @@ _Clínica Vissmed_`;
                                  className={`absolute left-0 right-0 border-t ${min === 0 ? 'border-slate-200' : min === 30 ? 'border-slate-100' : 'border-slate-50'}`}
                                  style={{ top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE }}
                                >
-                                 {min === 0 ? (
+                                 {min === 0 && (
                                    <span className="absolute -top-2.5 left-2 text-xs font-medium text-slate-400 bg-white px-1 flex items-center gap-1" data-testid={`timeslot-${hour.toString().padStart(2,'0')}:00`}>
                                      <Clock className="h-3 w-3 text-slate-300" />{hour.toString().padStart(2, '0')}:00
                                    </span>
-                                 ) : (
+                                 )}
+                                 {min === 30 && (
                                    <span className="absolute -top-2 left-2 text-[9px] text-slate-300 bg-white px-0.5">
-                                     {hour.toString().padStart(2, '0')}:{min.toString().padStart(2, '0')}
+                                     {hour.toString().padStart(2, '0')}:30
                                    </span>
                                  )}
                                </div>
@@ -4729,12 +4730,17 @@ _Clínica Vissmed_`;
                                        style={{ top: ((hour - TIMELINE_START_HOUR) * 60 + min) * PIXELS_PER_MINUTE }}
                                        {...(min === 0 ? { 'data-testid': `week-timeslot-${hour.toString().padStart(2,'0')}:00` } : {})}
                                      >
-                                       <span className={cn(
-                                         min === 0 ? "text-[11px] font-medium text-slate-500 flex items-center justify-end gap-0.5" : "text-[9px] text-slate-300"
-                                       )}>
-                                         {min === 0 && <Clock className="h-2.5 w-2.5 text-slate-300" />}
-                                         {hour.toString().padStart(2, '0')}:{min.toString().padStart(2, '0')}
-                                       </span>
+                                       {min === 0 && (
+                                         <span className="text-[11px] font-medium text-slate-500 flex items-center justify-end gap-0.5">
+                                           <Clock className="h-2.5 w-2.5 text-slate-300" />
+                                           {hour.toString().padStart(2, '0')}:00
+                                         </span>
+                                       )}
+                                       {min === 30 && (
+                                         <span className="text-[9px] text-slate-300">
+                                           {hour.toString().padStart(2, '0')}:30
+                                         </span>
+                                       )}
                                      </div>
                                    ))}
                                  </React.Fragment>
