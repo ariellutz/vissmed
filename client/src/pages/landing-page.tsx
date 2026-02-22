@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
+import heroBg from "@/assets/images/hero-bg.jpg";
 import {
   Calendar,
   Bell,
@@ -30,10 +31,6 @@ import {
   Mic,
   Search,
   TrendingUp,
-  Stethoscope,
-  Heart,
-  Shield,
-  Activity,
   ArrowRight,
   ChevronRight,
 } from "lucide-react";
@@ -169,31 +166,6 @@ const aiCards = [
   },
 ];
 
-function FloatingIcon({
-  icon: Icon,
-  className,
-  delay = 0,
-}: {
-  icon: React.ElementType;
-  className: string;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      className={`absolute ${className}`}
-      initial={{ opacity: 0, scale: 0 }}
-      animate={{ opacity: 0.15, scale: 1 }}
-      transition={{ delay, duration: 1, ease: "easeOut" }}
-    >
-      <motion.div
-        animate={{ y: [0, -12, 0] }}
-        transition={{ duration: 4 + delay, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <Icon className="w-10 h-10 md:w-14 md:h-14 text-white" />
-      </motion.div>
-    </motion.div>
-  );
-}
 
 export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -207,17 +179,12 @@ export default function LandingPage() {
       {/* HERO */}
       <section
         className="relative min-h-screen flex flex-col overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #004c48 0%, #4a9f91 100%)" }}
       >
-        {/* Floating icons */}
-        <FloatingIcon icon={Stethoscope} className="top-[18%] left-[8%]" delay={0.2} />
-        <FloatingIcon icon={Heart} className="top-[25%] right-[10%]" delay={0.5} />
-        <FloatingIcon icon={Calendar} className="bottom-[30%] left-[15%]" delay={0.8} />
-        <FloatingIcon icon={Shield} className="top-[40%] right-[20%]" delay={1.1} />
-        <FloatingIcon icon={Activity} className="bottom-[20%] right-[8%]" delay={1.4} />
-        <FloatingIcon icon={Brain} className="top-[60%] left-[5%]" delay={0.6} />
-        <FloatingIcon icon={FileText} className="top-[15%] right-[30%]" delay={1.0} />
-        <FloatingIcon icon={MessageSquare} className="bottom-[35%] right-[35%]" delay={1.3} />
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: `url(${heroBg})` }}
+        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,76,72,0.88) 0%, rgba(74,159,145,0.82) 100%)" }} />
 
         {/* Nav */}
         <nav className="relative z-10 flex items-center justify-between px-6 md:px-12 py-5">
