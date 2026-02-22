@@ -8548,10 +8548,10 @@ export default function ProntuarioPage() {
               <span className="text-slate-600">{groupedAppointments['cancelled'].length} cancelados</span>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
             {isAdminOrMaster && (
               <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
-                <SelectTrigger className="w-[180px] h-8 text-xs rounded-full border-slate-200" data-testid="select-doctor-filter">
+                <SelectTrigger className="flex-1 sm:flex-none sm:w-[180px] h-8 text-xs rounded-full border-slate-200" data-testid="select-doctor-filter">
                   <SelectValue placeholder="Todos os médicos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -8564,7 +8564,7 @@ export default function ProntuarioPage() {
             )}
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="h-8 text-xs rounded-full border-slate-200 gap-2" data-testid="btn-date-picker">
+                <Button variant="outline" className="flex-1 sm:flex-none h-8 text-xs rounded-full border-slate-200 gap-2" data-testid="btn-date-picker">
                   <CalendarIcon className="h-3 w-3" />
                   {format(selectedDate, "dd/MM/yyyy")}
                 </Button>
