@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
@@ -103,9 +103,35 @@ const aiCards = [
   { icon: TrendingUp, title: "Evolução Psicológica", desc: "Gráficos visuais de acompanhamento do paciente" },
 ];
 
+const slides = [
+  {
+    icon: Zap,
+    title: "Plataforma Vissmed",
+    desc: "Plataforma completa de gest\u00e3o para cl\u00ednicas e consult\u00f3rios m\u00e9dicos. Agenda inteligente com linha do tempo 24h, prontu\u00e1rio eletr\u00f4nico com templates especializados, telemedicina com pagamento integrado, WhatsApp 100% automatizado e intelig\u00eancia artificial para transcri\u00e7\u00e3o e an\u00e1lise de consultas. Tudo em um s\u00f3 sistema.",
+  },
+  {
+    icon: Clock,
+    title: "Agenda Inteligente 24h",
+    desc: "Linha do tempo cont\u00ednua com visualiza\u00e7\u00e3o completa do dia. Verifica\u00e7\u00e3o autom\u00e1tica de conflitos, m\u00faltiplos tipos de atendimento, sistema de status em tempo real e integra\u00e7\u00e3o direta com WhatsApp e prontu\u00e1rio.",
+  },
+  {
+    icon: MessageSquare,
+    title: "WhatsApp 100% Automatizado",
+    desc: "Lembretes configuráveis enviados automaticamente antes da consulta. Confirma\u00e7\u00e3o e cancelamento pelo pr\u00f3prio paciente via link no WhatsApp. Fila de espera inteligente com notifica\u00e7\u00e3o de vagas. Zero interven\u00e7\u00e3o manual.",
+  },
+  {
+    icon: Brain,
+    title: "Intelig\u00eancia Artificial M\u00e9dica",
+    desc: "Grave consultas e receba transcri\u00e7\u00e3o instant\u00e2nea. A IA analisa e extrai automaticamente resumo, queixa principal, sintomas, diagn\u00f3stico e plano de tratamento. Aplique as sugest\u00f5es direto no prontu\u00e1rio.",
+  },
+];
+
 export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
   const scrollToFeatures = () => featuresRef.current?.scrollIntoView({ behavior: "smooth" });
+  const [slideIndex, setSlideIndex] = useState(0);
+  const prevSlide = () => setSlideIndex((p) => (p - 1 + slides.length) % slides.length);
+  const nextSlide = () => setSlideIndex((p) => (p + 1) % slides.length);
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: "'Inter', sans-serif" }}>
@@ -241,30 +267,28 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto px-6 md:px-10">
           <AnimatedSection>
             <div className="flex items-start gap-6 md:gap-10">
-              <button className="hidden md:flex w-10 h-10 rounded-full items-center justify-center flex-shrink-0 mt-4 border" style={{ borderColor: "#ccc", color: MID_GRAY }}>
+              <button onClick={prevSlide} className="hidden md:flex w-10 h-10 rounded-full items-center justify-center flex-shrink-0 mt-4 border cursor-pointer hover:border-gray-400 transition-colors" style={{ borderColor: "#ccc", color: MID_GRAY }}>
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: TEAL }}>
-                    <Zap className="w-4 h-4 text-white" />
+                    {(() => { const Icon = slides[slideIndex].icon; return <Icon className="w-4 h-4 text-white" />; })()}
                   </div>
                   <h2 className="text-xl md:text-2xl font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>
-                    Plataforma Vissmed
+                    {slides[slideIndex].title}
                   </h2>
                 </div>
                 <p className="text-sm leading-relaxed" style={{ color: MID_GRAY }}>
-                  Plataforma completa de gestão para clínicas e consultórios médicos. Agenda inteligente com linha do tempo 24h,
-                  prontuário eletrônico com templates especializados, telemedicina com pagamento integrado, WhatsApp 100% automatizado
-                  e inteligência artificial para transcrição e análise de consultas. Tudo em um só sistema.
+                  {slides[slideIndex].desc}
                 </p>
                 <div className="flex items-center gap-2 mt-6">
-                  {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="w-3 h-3 rounded-full" style={{ backgroundColor: i === 1 ? TEAL : "#ccc" }} />
+                  {slides.map((_, i) => (
+                    <button key={i} onClick={() => setSlideIndex(i)} className="w-3 h-3 rounded-full cursor-pointer transition-colors" style={{ backgroundColor: i === slideIndex ? TEAL : "#ccc" }} />
                   ))}
                 </div>
               </div>
-              <button className="hidden md:flex w-10 h-10 rounded-full items-center justify-center flex-shrink-0 mt-4 border" style={{ borderColor: "#ccc", color: MID_GRAY }}>
+              <button onClick={nextSlide} className="hidden md:flex w-10 h-10 rounded-full items-center justify-center flex-shrink-0 mt-4 border cursor-pointer hover:border-gray-400 transition-colors" style={{ borderColor: "#ccc", color: MID_GRAY }}>
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
