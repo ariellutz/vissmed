@@ -642,7 +642,7 @@ export default function LandingPage() {
                   className="w-[220px] rounded-[2.5rem] border-[7px] overflow-hidden relative"
                   style={{ borderColor: DARK, backgroundColor: "#f5f5f5", aspectRatio: "9/19.5" }}
                 >
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 rounded-b-2xl z-10" style={{ backgroundColor: DARK }} />
+                  
                   {phoneScreens.map((screen, i) => (
                     <motion.img
                       key={i}
