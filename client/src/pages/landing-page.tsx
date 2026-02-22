@@ -35,6 +35,8 @@ import {
   ChevronRight,
   ChevronLeft,
   Play,
+  X,
+  Check,
 } from "lucide-react";
 
 const TEAL = "#4a9f91";
@@ -61,18 +63,162 @@ function AnimatedSection({ children, className = "" }: { children: React.ReactNo
 }
 
 const features = [
-  { icon: Clock, title: "Agenda Inteligente", desc: "Agenda contínua 24h com verificação automática de conflitos, múltiplos tipos de atendimento e sistema completo de status em tempo real." },
-  { icon: FileText, title: "Prontuário Eletrônico", desc: "Prontuário médico com histórico completo. Template especializado para Psicologia com demanda, avaliação, plano terapêutico e evolução." },
-  { icon: Brain, title: "Inteligência Artificial", desc: "Transcrição automática de consultas. IA extrai resumo, queixa principal, sintomas, diagnóstico e tratamento automaticamente." },
-  { icon: Video, title: "Telemedicina", desc: "Videochamadas integradas com pagamento online via PIX e cartão. Fluxo completo do agendamento ao prontuário na plataforma." },
-  { icon: MessageSquare, title: "WhatsApp Automatizado", desc: "Lembretes automáticos configuráveis, confirmação e cancelamento direto no WhatsApp. Tudo sem intervenção manual da equipe." },
-  { icon: Users, title: "Gestão de Pacientes", desc: "Cadastro completo com dados pessoais, médicos e convênio. Histórico de consultas, frequência, tags e categorização." },
-  { icon: Monitor, title: "Painel TV", desc: "Display em tempo real da fila de atendimento na recepção. Chamada de pacientes pelo painel com personalização completa." },
-  { icon: Globe, title: "Agendamento Online", desc: "Página pública para pacientes agendarem sozinhos. Link compartilhável com fluxo guiado completo." },
-  { icon: BarChart3, title: "Dashboard", desc: "Painel com indicadores em tempo real, estatísticas de atendimento, tracking de confirmação e relatórios financeiros." },
-  { icon: UserCog, title: "Gestão de Equipe", desc: "Cadastro de profissionais com especialidades e horários. Controle de acesso por perfil com login independente para médicos." },
-  { icon: Code, title: "API REST", desc: "Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua clínica." },
-  { icon: Building2, title: "Multi-clínica", desc: "Suporte a múltiplas unidades com gestão centralizada. Controle todas as suas clínicas em um só painel." },
+  {
+    icon: Clock, title: "Agenda Inteligente",
+    desc: "Agenda contínua 24h com verificação automática de conflitos, múltiplos tipos de atendimento e sistema completo de status em tempo real.",
+    details: [
+      "Linha do tempo contínua de 24 horas com visualização completa",
+      "Verificação automática de conflitos de horário",
+      "Múltiplos tipos de atendimento: presencial, telemedicina, retorno",
+      "Sistema de status em tempo real: agendado, check-in, em atendimento, finalizado",
+      "Integração direta com WhatsApp para confirmações",
+      "Filtro por profissional, especialidade e tipo de atendimento",
+      "Drag and drop para reagendamento rápido",
+    ],
+  },
+  {
+    icon: FileText, title: "Prontuário Eletrônico",
+    desc: "Prontuário médico com histórico completo. Template especializado para Psicologia com demanda, avaliação, plano terapêutico e evolução.",
+    details: [
+      "Histórico completo de atendimentos do paciente",
+      "Template especializado para Psicologia: demanda, avaliação, plano terapêutico",
+      "Evolução por sessão com registro detalhado",
+      "Campos personalizáveis por especialidade",
+      "Anexo de arquivos e documentos",
+      "Impressão de receitas e atestados",
+      "Busca rápida no histórico do paciente",
+    ],
+  },
+  {
+    icon: Brain, title: "Inteligência Artificial",
+    desc: "Transcrição automática de consultas. IA extrai resumo, queixa principal, sintomas, diagnóstico e tratamento automaticamente.",
+    details: [
+      "Gravação de consultas com transcrição instantânea",
+      "IA extrai automaticamente: resumo, queixa principal, sintomas",
+      "Sugestão automática de diagnóstico e plano de tratamento",
+      "Aplique sugestões da IA direto no prontuário com um clique",
+      "Acompanhamento visual de evolução psicológica",
+      "Gráficos de progresso do paciente ao longo das sessões",
+      "Análise de padrões e tendências no tratamento",
+    ],
+  },
+  {
+    icon: Video, title: "Telemedicina",
+    desc: "Videochamadas integradas com pagamento online via PIX e cartão. Fluxo completo do agendamento ao prontuário na plataforma.",
+    details: [
+      "Videochamadas integradas direto na plataforma",
+      "Pagamento online via PIX e cartão de crédito/débito",
+      "Checkout seguro via Stripe com múltiplas opções",
+      "Fluxo completo: agendamento → pagamento → consulta → prontuário",
+      "Sala de espera virtual para o paciente",
+      "Compartilhamento de tela durante a consulta",
+      "Confirmação automática após pagamento aprovado",
+    ],
+  },
+  {
+    icon: MessageSquare, title: "WhatsApp Automatizado",
+    desc: "Lembretes automáticos configuráveis, confirmação e cancelamento direto no WhatsApp. Tudo sem intervenção manual da equipe.",
+    details: [
+      "Lembretes automáticos configuráveis: 48h, 24h, 2h antes",
+      "Confirmação de consulta pelo paciente via link no WhatsApp",
+      "Cancelamento direto com formulário de motivo",
+      "Fila de espera inteligente com notificação de vagas",
+      "Notificação automática de novo agendamento",
+      "Templates personalizáveis por tipo de mensagem",
+      "Histórico completo de mensagens enviadas",
+    ],
+  },
+  {
+    icon: Users, title: "Gestão de Pacientes",
+    desc: "Cadastro completo com dados pessoais, médicos e convênio. Histórico de consultas, frequência, tags e categorização.",
+    details: [
+      "Cadastro completo: dados pessoais, contato, endereço",
+      "Dados médicos e informações de convênio",
+      "Histórico completo de consultas e atendimentos",
+      "Sistema de tags e categorização de pacientes",
+      "Controle de frequência e faltas",
+      "Busca rápida por nome, CPF ou telefone",
+      "Exportação de dados e relatórios",
+    ],
+  },
+  {
+    icon: Monitor, title: "Painel TV",
+    desc: "Display em tempo real da fila de atendimento na recepção. Chamada de pacientes pelo painel com personalização completa.",
+    details: [
+      "Display em tempo real na TV da recepção",
+      "Fila de atendimento com status: aguardando e em atendimento",
+      "Chamada de pacientes com destaque visual",
+      "Personalização completa: cores, mensagens, logo",
+      "Privacidade: nomes parcialmente ocultos automaticamente",
+      "Auto-atualização configurável (intervalo de refresh)",
+      "URL pública para qualquer TV com navegador",
+    ],
+  },
+  {
+    icon: Globe, title: "Agendamento Online",
+    desc: "Página pública para pacientes agendarem sozinhos. Link compartilhável com fluxo guiado completo.",
+    details: [
+      "Página pública sem necessidade de login",
+      "Fluxo guiado: tipo de atendimento → especialidade → profissional",
+      "Seleção de data e horário com disponibilidade em tempo real",
+      "Cadastro automático de novos pacientes",
+      "Link compartilhável por WhatsApp, e-mail ou redes sociais",
+      "Integração com agenda do profissional",
+      "Confirmação instantânea do agendamento",
+    ],
+  },
+  {
+    icon: BarChart3, title: "Dashboard",
+    desc: "Painel com indicadores em tempo real, estatísticas de atendimento, tracking de confirmação e relatórios financeiros.",
+    details: [
+      "Indicadores em tempo real de atendimentos do dia",
+      "Estatísticas de agendamentos, confirmações e faltas",
+      "Tracking de canal de confirmação (WhatsApp, manual, online)",
+      "Relatórios financeiros com receita por período",
+      "Gráficos de ocupação por profissional",
+      "Comparativo mensal de desempenho",
+      "Exportação de relatórios em diferentes formatos",
+    ],
+  },
+  {
+    icon: UserCog, title: "Gestão de Equipe",
+    desc: "Cadastro de profissionais com especialidades e horários. Controle de acesso por perfil com login independente para médicos.",
+    details: [
+      "Cadastro de profissionais com múltiplas especialidades",
+      "Configuração de horários de trabalho por dia da semana",
+      "Login independente para médicos com acesso restrito",
+      "Perfis de acesso: master, admin, usuário, médico",
+      "Foto e informações profissionais",
+      "Configuração de duração padrão de consulta",
+      "Gestão de tipos de atendimento por profissional",
+    ],
+  },
+  {
+    icon: Code, title: "API REST",
+    desc: "Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua clínica.",
+    details: [
+      "API REST completa com documentação",
+      "Endpoints para todos os módulos do sistema",
+      "Autenticação segura via token",
+      "Integração com sistemas externos de ERP e faturamento",
+      "Webhooks para eventos do sistema",
+      "Suporte a operações CRUD completas",
+      "Rate limiting e controle de acesso",
+    ],
+  },
+  {
+    icon: Building2, title: "Multi-clínica",
+    desc: "Suporte a múltiplas unidades com gestão centralizada. Controle todas as suas clínicas em um só painel.",
+    details: [
+      "Gestão centralizada de múltiplas unidades",
+      "Dashboard consolidado de todas as clínicas",
+      "Configurações independentes por unidade",
+      "Profissionais podem atuar em múltiplas unidades",
+      "Relatórios comparativos entre clínicas",
+      "Repasses financeiros por unidade",
+      "Controle de créditos de mensagem por clínica",
+    ],
+  },
 ];
 
 const highlights = [
@@ -131,6 +277,7 @@ export default function LandingPage() {
   const scrollToFeatures = () => featuresRef.current?.scrollIntoView({ behavior: "smooth" });
   const [slideIndex, setSlideIndex] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
   const prevSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p - 1 + slides.length) % slides.length); }, []);
   const nextSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p + 1) % slides.length); }, []);
 
@@ -343,9 +490,9 @@ export default function LandingPage() {
                       <h3 className="text-center text-sm font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
                       <p className="text-center text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
                       <div className="mt-4 text-center">
-                        <span className="inline-block text-[11px] font-semibold px-4 py-1.5 border rounded-sm cursor-default" style={{ borderColor: TEAL, color: TEAL }}>
+                        <button onClick={() => setSelectedFeature(i)} className="inline-block text-[11px] font-semibold px-4 py-1.5 border rounded-sm cursor-pointer hover:bg-[#4a9f91] hover:text-white transition-colors" style={{ borderColor: TEAL, color: TEAL }} data-testid={`button-saiba-mais-${i}`}>
                           Saiba Mais
-                        </span>
+                        </button>
                       </div>
                     </motion.div>
                   ))}
@@ -377,9 +524,9 @@ export default function LandingPage() {
                   <h3 className="text-center text-sm font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
                   <p className="text-center text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
                   <div className="mt-4 text-center">
-                    <span className="inline-block text-[11px] font-semibold px-4 py-1.5 border rounded-sm cursor-default" style={{ borderColor: TEAL, color: TEAL }}>
+                    <button onClick={() => setSelectedFeature(i + 6)} className="inline-block text-[11px] font-semibold px-4 py-1.5 border rounded-sm cursor-pointer hover:bg-[#4a9f91] hover:text-white transition-colors" style={{ borderColor: TEAL, color: TEAL }} data-testid={`button-saiba-mais-${i + 6}`}>
                       Saiba Mais
-                    </span>
+                    </button>
                   </div>
                 </motion.div>
               ))}
@@ -611,6 +758,61 @@ export default function LandingPage() {
           <p className="text-[11px]" style={{ color: "#aaa" }}>&copy; 2026 Vissmed. Todos os direitos reservados.</p>
         </div>
       </footer>
+
+      {selectedFeature !== null && (() => {
+        const f = features[selectedFeature];
+        const Icon = f.icon;
+        return (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" onClick={() => setSelectedFeature(null)}>
+            <div className="absolute inset-0 bg-black/50" />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.2 }}
+              className="relative bg-white rounded-sm w-full max-w-lg max-h-[85vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-6">
+                <div className="flex items-start justify-between mb-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center border-2" style={{ borderColor: TEAL, backgroundColor: `${TEAL}0d` }}>
+                      <Icon className="w-5 h-5" style={{ color: TEAL }} />
+                    </div>
+                    <h3 className="text-lg font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
+                  </div>
+                  <button onClick={() => setSelectedFeature(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer" data-testid="button-close-modal">
+                    <X className="w-4 h-4" style={{ color: MID_GRAY }} />
+                  </button>
+                </div>
+                <p className="text-sm leading-relaxed mb-6" style={{ color: MID_GRAY }}>{f.desc}</p>
+                <div className="space-y-3">
+                  {f.details.map((detail, di) => (
+                    <div key={di} className="flex items-start gap-3">
+                      <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: `${TEAL}15` }}>
+                        <Check className="w-3 h-3" style={{ color: TEAL }} />
+                      </div>
+                      <span className="text-[13px] leading-relaxed" style={{ color: DARK }}>{detail}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-8 pt-5 border-t border-gray-100">
+                  <Link href="/auth">
+                    <span
+                      className="flex items-center justify-center gap-2 w-full py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
+                      style={{ backgroundColor: TEAL }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
+                    >
+                      Começar a Usar
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
