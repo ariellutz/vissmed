@@ -639,25 +639,36 @@ export default function LandingPage() {
             <AnimatedSection className="flex justify-center">
               <div className="relative">
                 <div
-                  className="w-[220px] rounded-[2rem] border-[6px] overflow-hidden relative"
-                  style={{ borderColor: DARK, backgroundColor: "#f5f5f5" }}
+                  className="w-[240px] h-[500px] rounded-[2.5rem] border-[7px] overflow-hidden relative flex flex-col"
+                  style={{ borderColor: DARK, backgroundColor: "#000" }}
                 >
-                  {phoneScreens.map((screen, i) => (
-                    <motion.img
-                      key={i}
-                      src={screen}
-                      alt={`Vissmed tela ${i + 1}`}
-                      className={`w-full h-auto block ${i === 0 ? "" : "absolute inset-0"}`}
-                      style={i !== 0 ? { width: "100%", height: "100%" } : {}}
-                      initial={false}
-                      animate={{ opacity: phoneScreenIndex === i ? 1 : 0 }}
-                      transition={{ duration: 0.6 }}
-                    />
-                  ))}
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-                    {phoneScreens.map((_, i) => (
-                      <div key={i} className="w-2 h-2 rounded-full transition-colors duration-300" style={{ backgroundColor: phoneScreenIndex === i ? TEAL : "rgba(255,255,255,0.4)" }} />
+                  <div className="shrink-0 h-7 flex items-center justify-between px-5 pt-1" style={{ backgroundColor: "#1a1a1a" }}>
+                    <span className="text-[8px] text-white/60 font-medium">9:41</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-3 h-1.5 rounded-sm border border-white/40 relative">
+                        <div className="absolute inset-0.5 rounded-sm" style={{ backgroundColor: TEAL }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex-1 relative overflow-hidden" style={{ backgroundColor: "#f5f5f5" }}>
+                    {phoneScreens.map((screen, i) => (
+                      <motion.img
+                        key={i}
+                        src={screen}
+                        alt={`Vissmed tela ${i + 1}`}
+                        className="absolute inset-0 w-full h-full object-cover object-top"
+                        initial={false}
+                        animate={{ opacity: phoneScreenIndex === i ? 1 : 0 }}
+                        transition={{ duration: 0.6 }}
+                      />
                     ))}
+                  </div>
+                  <div className="shrink-0 h-8 flex items-center justify-center" style={{ backgroundColor: "#1a1a1a" }}>
+                    <div className="flex items-center gap-1.5">
+                      {phoneScreens.map((_, i) => (
+                        <div key={i} className="w-2 h-2 rounded-full transition-colors duration-300" style={{ backgroundColor: phoneScreenIndex === i ? TEAL : "rgba(255,255,255,0.3)" }} />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
