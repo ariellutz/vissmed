@@ -194,17 +194,6 @@ export default function LandingPage() {
             </div>
 
             <div className="text-left md:text-right">
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] mb-5"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#fff" }}
-              >
-                Sua <span style={{ color: TEAL_HOVER, fontStyle: "italic" }}>Clínica</span>
-                <br />
-                Sua <span style={{ color: TEAL_HOVER, fontStyle: "italic" }}>Gestão</span>
-              </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
