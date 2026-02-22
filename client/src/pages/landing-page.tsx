@@ -306,7 +306,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: "'Inter', sans-serif" }}>
-
       {/* ══════════════════ TOP NAV BAR ══════════════════ */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 h-14" style={{ backgroundColor: DARK }}>
         <div className="flex items-center gap-8">
@@ -337,9 +336,7 @@ export default function LandingPage() {
           </span>
         </Link>
       </nav>
-
       <div className="h-14" />
-
       {/* ══════════════════ HERO ══════════════════ */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroBg})` }} />
@@ -424,7 +421,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* ══════════════════ YOUR PROJECT / SLIDER SECTION ══════════════════ */}
       <section className="py-14 md:py-20" style={{ backgroundColor: LIGHTER_BG }}>
         <div className="max-w-5xl mx-auto px-6 md:px-10">
@@ -455,7 +451,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* ══════════════════ FEATURES GRID ══════════════════ */}
       <section ref={featuresRef} id="funcionalidades" className="py-16 md:py-24" style={{ backgroundColor: LIGHTER_BG }}>
         <div className="max-w-6xl mx-auto px-6 md:px-10">
@@ -532,7 +527,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* ══════════════════ WHATSAPP SECTION ══════════════════ */}
       <section id="whatsapp" className="py-14 md:py-20 bg-white">
         <div className="max-w-5xl mx-auto px-6 md:px-10">
@@ -577,7 +571,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* ══════════════════ STATS ROW ══════════════════ */}
       <section className="py-10 md:py-14" style={{ backgroundColor: DARK }}>
         <div className="max-w-6xl mx-auto px-6 md:px-10">
@@ -598,7 +591,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* ══════════════════ MOBILE SECTION ══════════════════ */}
       <section id="mobile" className="py-14 md:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-10">
@@ -671,7 +663,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* ══════════════════ AI SECTION ══════════════════ */}
       <section id="ia" className="py-14 md:py-20" style={{ backgroundColor: LIGHTER_BG }}>
         <div className="max-w-5xl mx-auto px-6 md:px-10">
@@ -708,7 +699,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* ══════════════════ CTA ══════════════════ */}
       <section id="cta" className="relative py-16 md:py-24 overflow-hidden">
         <video
@@ -808,18 +798,16 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* ══════════════════ FOOTER ══════════════════ */}
       <footer className="py-8 border-t border-gray-200 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" style={{ filter: "invert(1)" }} />
-            <span className="text-xs" style={{ color: MID_GRAY }}>Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
+            <span className="text-xs" style={{ color: MID_GRAY }}>Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           </div>
           <p className="text-[11px]" style={{ color: "#aaa" }}>&copy; 2026 Vissmed. Todos os direitos reservados.</p>
         </div>
       </footer>
-
       {selectedFeature !== null && (() => {
         const f = features[selectedFeature];
         const Icon = f.icon;
