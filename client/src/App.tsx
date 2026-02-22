@@ -63,6 +63,7 @@ import PublicBookingPage from "@/pages/public-booking";
 import PaymentConfirmedPage from "@/pages/payment-confirmed";
 import VerificarAssinatura from "@/pages/verificar-assinatura";
 import PainelTvPage from "@/pages/painel-tv";
+import LandingPage from "@/pages/landing-page";
 
 function Router() {
   const { user } = useAuth();
@@ -130,7 +131,7 @@ function Router() {
       </Route>
 
       <Route path="/">
-        <Redirect to="/auth" />
+        <LandingPage />
       </Route>
 
       <Route component={NotFound} />
