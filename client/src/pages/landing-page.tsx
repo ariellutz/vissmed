@@ -769,21 +769,21 @@ export default function LandingPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.2 }}
-              className="relative bg-white rounded-sm w-full max-w-lg max-h-[85vh] overflow-y-auto"
+              className="relative bg-white rounded-sm w-full max-w-lg max-h-[85vh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-5">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center border-2" style={{ borderColor: TEAL, backgroundColor: `${TEAL}0d` }}>
-                      <Icon className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
-                    <h3 className="text-lg font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
+              <div className="shrink-0 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center border-2" style={{ borderColor: TEAL, backgroundColor: `${TEAL}0d` }}>
+                    <Icon className="w-5 h-5" style={{ color: TEAL }} />
                   </div>
-                  <button onClick={() => setSelectedFeature(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer" data-testid="button-close-modal">
-                    <X className="w-4 h-4" style={{ color: MID_GRAY }} />
-                  </button>
+                  <h3 className="text-lg font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
                 </div>
+                <button onClick={() => setSelectedFeature(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer" data-testid="button-close-modal">
+                  <X className="w-4 h-4" style={{ color: MID_GRAY }} />
+                </button>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
                 <p className="text-sm leading-relaxed mb-6" style={{ color: MID_GRAY }}>{f.desc}</p>
                 <div className="space-y-3">
                   {f.details.map((detail, di) => (
@@ -795,19 +795,19 @@ export default function LandingPage() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-8 pt-5 border-t border-gray-100">
-                  <Link href="/auth">
-                    <span
-                      className="flex items-center justify-center gap-2 w-full py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
-                      style={{ backgroundColor: TEAL }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
-                    >
-                      Começar a Usar
-                      <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </Link>
-                </div>
+              </div>
+              <div className="shrink-0 px-6 py-4 border-t border-gray-100">
+                <Link href="/auth">
+                  <span
+                    className="flex items-center justify-center gap-2 w-full py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
+                    style={{ backgroundColor: TEAL }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
+                  >
+                    Começar a Usar
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </Link>
               </div>
             </motion.div>
           </div>
