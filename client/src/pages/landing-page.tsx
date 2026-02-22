@@ -135,7 +135,7 @@ export default function LandingPage() {
           </div>
         </div>
         <Link href="/auth">
-          <span className="px-5 py-1.5 text-xs font-semibold text-white rounded-full" style={{ backgroundColor: TEAL }} data-testid="button-access-system">
+          <span className="px-5 py-2.5 text-xs font-semibold text-white rounded-full" style={{ backgroundColor: TEAL }} data-testid="button-access-system">
             Acessar Sistema
           </span>
         </Link>
