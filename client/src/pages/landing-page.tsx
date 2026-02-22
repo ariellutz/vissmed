@@ -43,6 +43,7 @@ import {
   Play,
   X,
   Check,
+  Menu,
 } from "lucide-react";
 
 const TEAL = "#4a9f91";
@@ -285,6 +286,7 @@ export default function LandingPage() {
   const [autoPlay, setAutoPlay] = useState(true);
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
   const [phoneScreenIndex, setPhoneScreenIndex] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
   const prevSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p - 1 + slides.length) % slides.length); }, []);
   const nextSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p + 1) % slides.length); }, []);
@@ -307,9 +309,9 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: "'Inter', sans-serif" }}>
       {/* ══════════════════ TOP NAV BAR ══════════════════ */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 h-14" style={{ backgroundColor: DARK }}>
+      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 md:px-10 h-14" style={{ backgroundColor: DARK }}>
         <div className="flex items-center gap-8">
-          <img src={logoPocket} alt="Vissmed" className="h-9" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
+          <img src={logoPocket} alt="Vissmed" className="h-9 w-auto object-contain" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
           <div className="hidden md:flex items-center">
             {["Funcionalidades", "WhatsApp", "Mobile", "IA"].map((item, i) => (
               <span key={i} className="flex items-center">
@@ -330,7 +332,7 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-2">
           <button
             onClick={() => document.getElementById("cta")?.scrollIntoView({ behavior: "smooth" })}
             className="w-[110px] text-center py-2.5 text-xs font-semibold text-white rounded-full cursor-pointer"
@@ -345,7 +347,46 @@ export default function LandingPage() {
             </span>
           </Link>
         </div>
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden flex items-center justify-center w-10 h-10 text-white cursor-pointer"
+          data-testid="button-mobile-menu"
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </nav>
+      {mobileMenuOpen && (
+        <div className="fixed top-14 left-0 right-0 z-50 md:hidden" style={{ backgroundColor: DARK }}>
+          <div className="flex flex-col px-6 py-4 gap-1">
+            {["Funcionalidades", "WhatsApp", "Mobile", "IA"].map((item, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  const id = ["funcionalidades", "whatsapp", "mobile", "ia"][i];
+                  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="text-left px-3 py-2.5 text-sm font-medium text-white/70 hover:text-white transition-colors"
+              >
+                {item}
+              </button>
+            ))}
+            <div className="border-t border-white/10 my-2" />
+            <button
+              onClick={() => { setMobileMenuOpen(false); document.getElementById("cta")?.scrollIntoView({ behavior: "smooth" }); }}
+              className="w-full text-center py-2.5 text-sm font-semibold text-white rounded-full cursor-pointer"
+              style={{ backgroundColor: TEAL }}
+            >
+              Fale Conosco
+            </button>
+            <Link href="/auth" onClick={() => setMobileMenuOpen(false)}>
+              <span className="block w-full text-center py-2.5 text-sm font-semibold text-white/80 rounded-full border border-white/20 mt-2 cursor-pointer">
+                Login
+              </span>
+            </Link>
+          </div>
+        </div>
+      )}
       <div className="h-14" />
       {/* ══════════════════ HERO ══════════════════ */}
       <section className="relative overflow-hidden">
