@@ -116,7 +116,7 @@ export default function LandingPage() {
           <img src={logoWhite} alt="Vissmed" className="h-6" data-testid="img-logo" />
           <div className="hidden md:flex items-center">
             {["Funcionalidades", "WhatsApp", "Mobile", "IA"].map((item, i) => (
-              <React.Fragment key={i}>
+              <span key={i} className="flex items-center">
                 {i > 0 && <span className="text-white/30 text-xs">|</span>}
                 <button
                   onClick={() => {
@@ -130,7 +130,7 @@ export default function LandingPage() {
                 >
                   {item}
                 </button>
-              </React.Fragment>
+              </span>
             ))}
           </div>
         </div>
