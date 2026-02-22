@@ -575,7 +575,7 @@ export default function LandingPage() {
           </AnimatedSection>
 
           <AnimatedSection className="text-center mt-8">
-            <div className="inline-flex items-center gap-2 px-5 py-2 border border-gray-200 rounded-sm bg-white">
+            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-sm bg-white">
               <Bell className="w-4 h-4" style={{ color: TEAL }} />
               <span className="text-[12px]" style={{ color: MID_GRAY }}>Fila de espera inteligente com notificação automática de vagas disponíveis</span>
             </div>
