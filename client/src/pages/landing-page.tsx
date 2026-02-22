@@ -59,113 +59,113 @@ const features = [
     icon: Clock,
     title: "Agenda Inteligente 24h",
     description:
-      "Agenda cont\u00ednua com visualiza\u00e7\u00e3o em linha do tempo. Agendamento em tempo real com verifica\u00e7\u00e3o autom\u00e1tica de conflitos, m\u00faltiplos tipos de atendimento e sistema completo de status.",
+      "Agenda contínua com visualização em linha do tempo. Agendamento em tempo real com verificação automática de conflitos, múltiplos tipos de atendimento e sistema completo de status.",
   },
   {
     icon: FileText,
-    title: "Prontu\u00e1rio Eletr\u00f4nico Completo",
+    title: "Prontuário Eletrônico Completo",
     description:
-      "Prontu\u00e1rio m\u00e9dico com hist\u00f3rico completo de consultas. Template especializado para Psicologia com se\u00e7\u00f5es de demanda, avalia\u00e7\u00e3o, rela\u00e7\u00f5es, plano terap\u00eautico e evolu\u00e7\u00e3o.",
+      "Prontuário médico com histórico completo de consultas. Template especializado para Psicologia com seções de demanda, avaliação, relações, plano terapêutico e evolução.",
   },
   {
     icon: Brain,
-    title: "Intelig\u00eancia Artificial",
+    title: "Inteligência Artificial",
     description:
-      "Grava\u00e7\u00e3o e transcri\u00e7\u00e3o autom\u00e1tica de consultas. A IA analisa e extrai resumo, queixa principal, sintomas, diagn\u00f3stico e tratamento. Acompanhamento de evolu\u00e7\u00e3o psicol\u00f3gica com gr\u00e1ficos visuais.",
+      "Gravação e transcrição automática de consultas. A IA analisa e extrai resumo, queixa principal, sintomas, diagnóstico e tratamento. Acompanhamento de evolução psicológica com gráficos visuais.",
   },
   {
     icon: Video,
     title: "Telemedicina",
     description:
-      "Videochamadas integradas diretamente no sistema. Pagamento online via PIX e cart\u00e3o. Fluxo completo do agendamento ao prontu\u00e1rio, tudo sem sair da plataforma.",
+      "Videochamadas integradas diretamente no sistema. Pagamento online via PIX e cartão. Fluxo completo do agendamento ao prontuário, tudo sem sair da plataforma.",
   },
   {
     icon: MessageSquare,
     title: "WhatsApp 100% Automatizado",
     description:
-      "Ap\u00f3s o agendamento, o sistema cuida de tudo. Envia lembretes autom\u00e1ticos configur\u00e1veis, solicita confirma\u00e7\u00e3o ou cancelamento direto no WhatsApp do paciente. Notifica automaticamente quando o paciente n\u00e3o comparece. Tudo sem interven\u00e7\u00e3o manual da equipe.",
+      "Após o agendamento, o sistema cuida de tudo. Envia lembretes automáticos configuráveis, solicita confirmação ou cancelamento direto no WhatsApp do paciente. Notifica automaticamente quando o paciente não comparece. Tudo sem intervenção manual da equipe.",
   },
   {
     icon: Users,
-    title: "Gest\u00e3o de Pacientes",
+    title: "Gestão de Pacientes",
     description:
-      "Cadastro completo com dados pessoais, m\u00e9dicos e conv\u00eanio. Hist\u00f3rico de consultas, frequ\u00eancia, tags e categoriza\u00e7\u00e3o. Notas cl\u00ednicas e acompanhamento cont\u00ednuo.",
+      "Cadastro completo com dados pessoais, médicos e convênio. Histórico de consultas, frequência, tags e categorização. Notas clínicas e acompanhamento contínuo.",
   },
   {
     icon: Monitor,
     title: "Painel TV para Sala de Espera",
     description:
-      "Display em tempo real da fila de atendimento no televisor da recep\u00e7\u00e3o. Chamada de pacientes pelo painel. Personaliza\u00e7\u00e3o completa de cores, mensagens e informa\u00e7\u00f5es exibidas.",
+      "Display em tempo real da fila de atendimento no televisor da recepção. Chamada de pacientes pelo painel. Personalização completa de cores, mensagens e informações exibidas.",
   },
   {
     icon: Globe,
     title: "Agendamento Online",
     description:
-      "P\u00e1gina p\u00fablica para pacientes agendarem sozinhos. Link compartilh\u00e1vel por m\u00e9dico ou cl\u00ednica. Fluxo guiado: tipo de atendimento, especialidade, m\u00e9dico, data/hora e dados do paciente.",
+      "Página pública para pacientes agendarem sozinhos. Link compartilhável por médico ou clínica. Fluxo guiado: tipo de atendimento, especialidade, médico, data/hora e dados do paciente.",
   },
   {
     icon: BarChart3,
     title: "Dashboard e Analytics",
     description:
-      "Painel com indicadores em tempo real. Estat\u00edsticas de atendimento, tracking de canais de confirma\u00e7\u00e3o e relat\u00f3rios financeiros detalhados.",
+      "Painel com indicadores em tempo real. Estatísticas de atendimento, tracking de canais de confirmação e relatórios financeiros detalhados.",
   },
   {
     icon: UserCog,
-    title: "Gest\u00e3o de Equipe",
+    title: "Gestão de Equipe",
     description:
-      "Cadastro de profissionais com especialidades e hor\u00e1rios. Controle de acesso por perfil: master, admin, usu\u00e1rio e m\u00e9dico. Login independente para m\u00e9dicos.",
+      "Cadastro de profissionais com especialidades e horários. Controle de acesso por perfil: master, admin, usuário e médico. Login independente para médicos.",
   },
   {
     icon: Code,
     title: "API REST Completa",
     description:
-      "Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua cl\u00ednica.",
+      "Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua clínica.",
   },
   {
     icon: Building2,
-    title: "Multi-cl\u00ednica",
+    title: "Multi-clínica",
     description:
-      "Suporte a m\u00faltiplas unidades com gest\u00e3o centralizada. Controle todas as suas cl\u00ednicas em um s\u00f3 painel.",
+      "Suporte a múltiplas unidades com gestão centralizada. Controle todas as suas clínicas em um só painel.",
   },
 ];
 
 const statsItems = [
   { icon: Zap, label: "100% Automatizado" },
   { icon: Wifi, label: "Telemedicina Integrada" },
-  { icon: MessageSquare, label: "WhatsApp Autom\u00e1tico" },
-  { icon: Brain, label: "Prontu\u00e1rio com IA" },
+  { icon: MessageSquare, label: "WhatsApp Automático" },
+  { icon: Brain, label: "Prontuário com IA" },
 ];
 
 const whatsappSteps = [
   { icon: Calendar, title: "Agendamento criado", subtitle: "Consulta registrada no sistema" },
-  { icon: Bell, title: "Lembretes autom\u00e1ticos", subtitle: "48h, 24h, 2h antes" },
-  { icon: CheckCircle, title: "Confirma\u00e7\u00e3o pelo paciente", subtitle: "Link direto no WhatsApp" },
-  { icon: AlertCircle, title: "N\u00e3o compareceu?", subtitle: "Notifica\u00e7\u00e3o autom\u00e1tica" },
+  { icon: Bell, title: "Lembretes automáticos", subtitle: "48h, 24h, 2h antes" },
+  { icon: CheckCircle, title: "Confirmação pelo paciente", subtitle: "Link direto no WhatsApp" },
+  { icon: AlertCircle, title: "Não compareceu?", subtitle: "Notificação automática" },
 ];
 
 const mobileFeatures = [
   { icon: CircleDot, text: "Menu circular intuitivo" },
-  { icon: LayoutGrid, text: "Cards de status com a\u00e7\u00f5es r\u00e1pidas" },
-  { icon: SlidersHorizontal, text: "Estat\u00edsticas e filtros adaptados" },
-  { icon: CalendarDays, text: "Agenda completa na palma da m\u00e3o" },
-  { icon: ClipboardList, text: "Prontu\u00e1rio eletr\u00f4nico mobile" },
+  { icon: LayoutGrid, text: "Cards de status com ações rápidas" },
+  { icon: SlidersHorizontal, text: "Estatísticas e filtros adaptados" },
+  { icon: CalendarDays, text: "Agenda completa na palma da mão" },
+  { icon: ClipboardList, text: "Prontuário eletrônico mobile" },
 ];
 
 const aiCards = [
   {
     icon: Mic,
-    title: "Transcri\u00e7\u00e3o Autom\u00e1tica",
-    description: "Grave consultas e receba transcri\u00e7\u00e3o instant\u00e2nea",
+    title: "Transcrição Automática",
+    description: "Grave consultas e receba transcrição instantânea",
   },
   {
     icon: Search,
-    title: "An\u00e1lise Inteligente",
-    description: "IA extrai resumo, diagn\u00f3stico, sintomas e tratamento",
+    title: "Análise Inteligente",
+    description: "IA extrai resumo, diagnóstico, sintomas e tratamento",
   },
   {
     icon: TrendingUp,
-    title: "Evolu\u00e7\u00e3o Psicol\u00f3gica",
-    description: "Gr\u00e1ficos visuais de acompanhamento do paciente",
+    title: "Evolução Psicológica",
+    description: "Gráficos visuais de acompanhamento do paciente",
   },
 ];
 
@@ -245,7 +245,7 @@ export default function LandingPage() {
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white max-w-4xl leading-tight"
             style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
           >
-            Gest\u00e3o Inteligente para Cl\u00ednicas e Consult\u00f3rios M\u00e9dicos
+            Gestão Inteligente para Clínicas e Consultórios Médicos
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -253,7 +253,7 @@ export default function LandingPage() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-6 text-base sm:text-lg md:text-xl text-white/80 max-w-2xl"
           >
-            Automatize agendamentos, prontu\u00e1rios, WhatsApp, telemedicina e muito mais. Tudo em uma \u00fanica plataforma.
+            Automatize agendamentos, prontuários, WhatsApp, telemedicina e muito mais. Tudo em uma única plataforma.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -269,7 +269,7 @@ export default function LandingPage() {
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#fff")}
                 data-testid="button-start-now"
               >
-                Come\u00e7ar Agora
+                Começar Agora
                 <ChevronRight className="w-5 h-5" />
               </span>
             </Link>
@@ -328,10 +328,10 @@ export default function LandingPage() {
               className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              Tudo que sua cl\u00ednica precisa em um s\u00f3 lugar
+              Tudo que sua clínica precisa em um só lugar
             </h2>
             <p className="mt-4 text-slate-600 max-w-2xl mx-auto text-base md:text-lg">
-              Funcionalidades completas para automatizar e otimizar a gest\u00e3o do seu consult\u00f3rio.
+              Funcionalidades completas para automatizar e otimizar a gestão do seu consultório.
             </p>
           </AnimatedSection>
 
@@ -380,7 +380,7 @@ export default function LandingPage() {
               WhatsApp 100% Automatizado
             </h2>
             <p className="mt-4 text-white/70 max-w-xl mx-auto text-base md:text-lg">
-              Sua equipe n\u00e3o precisa fazer nada. O Vissmed cuida de toda a comunica\u00e7\u00e3o.
+              Sua equipe não precisa fazer nada. O Vissmed cuida de toda a comunicação.
             </p>
           </AnimatedSection>
 
@@ -415,7 +415,7 @@ export default function LandingPage() {
             <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/5 border border-white/10">
               <Bell className="w-5 h-5 text-green-400" />
               <span className="text-white/80 text-sm md:text-base">
-                Fila de espera inteligente com notifica\u00e7\u00e3o autom\u00e1tica de vagas dispon\u00edveis
+                Fila de espera inteligente com notificação automática de vagas disponíveis
               </span>
             </div>
           </AnimatedSection>
@@ -431,7 +431,7 @@ export default function LandingPage() {
                 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-4"
                 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
               >
-                Gest\u00e3o Completa no Seu Bolso
+                Gestão Completa no Seu Bolso
               </h2>
               <p className="text-slate-600 text-base md:text-lg mb-8">
                 Interface otimizada para celular com todas as funcionalidades do desktop
@@ -531,10 +531,10 @@ export default function LandingPage() {
               className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              Intelig\u00eancia Artificial a Servi\u00e7o da Sa\u00fade
+              Inteligência Artificial a Serviço da Saúde
             </h2>
             <p className="mt-4 text-slate-600 max-w-xl mx-auto text-base md:text-lg">
-              Tecnologia avan\u00e7ada para otimizar consultas e acompanhamento de pacientes.
+              Tecnologia avançada para otimizar consultas e acompanhamento de pacientes.
             </p>
           </AnimatedSection>
 
@@ -577,10 +577,10 @@ export default function LandingPage() {
               className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              Pronto para transformar sua cl\u00ednica?
+              Pronto para transformar sua clínica?
             </h2>
             <p className="text-white/80 text-base md:text-lg mb-10 max-w-xl mx-auto">
-              Comece a usar o Vissmed hoje mesmo e automatize a gest\u00e3o do seu consult\u00f3rio.
+              Comece a usar o Vissmed hoje mesmo e automatize a gestão do seu consultório.
             </p>
             <Link href="/auth">
               <span
@@ -603,7 +603,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 text-center">
           <img src={logoWhite} alt="Vissmed" className="h-8 mx-auto mb-4" data-testid="img-footer-logo" />
           <p className="text-white/60 text-sm mb-2">
-            Vissmed - Sistema de Gest\u00e3o de Cl\u00ednicas e Consult\u00f3rios M\u00e9dicos
+            Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos
           </p>
           <p className="text-white/40 text-xs">
             &copy; 2026 Vissmed. Todos os direitos reservados.

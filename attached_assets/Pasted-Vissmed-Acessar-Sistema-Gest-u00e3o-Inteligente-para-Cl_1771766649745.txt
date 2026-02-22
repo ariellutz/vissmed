@@ -1,0 +1,94 @@
+Vissmed
+Acessar Sistema
+Gest\u00e3o Inteligente para Cl\u00ednicas e Consult\u00f3rios M\u00e9dicos
+Automatize agendamentos, prontu\u00e1rios, WhatsApp, telemedicina e muito mais. Tudo em uma \u00fanica plataforma.
+
+Come\u00e7ar Agora
+Conhecer Funcionalidades
+100% Automatizado
+Telemedicina Integrada
+WhatsApp Automático
+Prontuário com IA
+Tudo que sua cl\u00ednica precisa em um s\u00f3 lugar
+Funcionalidades completas para automatizar e otimizar a gest\u00e3o do seu consult\u00f3rio.
+
+Agenda Inteligente 24h
+Agenda contínua com visualização em linha do tempo. Agendamento em tempo real com verificação automática de conflitos, múltiplos tipos de atendimento e sistema completo de status.
+
+Prontuário Eletrônico Completo
+Prontuário médico com histórico completo de consultas. Template especializado para Psicologia com seções de demanda, avaliação, relações, plano terapêutico e evolução.
+
+Inteligência Artificial
+Gravação e transcrição automática de consultas. A IA analisa e extrai resumo, queixa principal, sintomas, diagnóstico e tratamento. Acompanhamento de evolução psicológica com gráficos visuais.
+
+Telemedicina
+Videochamadas integradas diretamente no sistema. Pagamento online via PIX e cartão. Fluxo completo do agendamento ao prontuário, tudo sem sair da plataforma.
+
+WhatsApp 100% Automatizado
+Após o agendamento, o sistema cuida de tudo. Envia lembretes automáticos configuráveis, solicita confirmação ou cancelamento direto no WhatsApp do paciente. Notifica automaticamente quando o paciente não comparece. Tudo sem intervenção manual da equipe.
+
+Gestão de Pacientes
+Cadastro completo com dados pessoais, médicos e convênio. Histórico de consultas, frequência, tags e categorização. Notas clínicas e acompanhamento contínuo.
+
+Painel TV para Sala de Espera
+Display em tempo real da fila de atendimento no televisor da recepção. Chamada de pacientes pelo painel. Personalização completa de cores, mensagens e informações exibidas.
+
+Agendamento Online
+Página pública para pacientes agendarem sozinhos. Link compartilhável por médico ou clínica. Fluxo guiado: tipo de atendimento, especialidade, médico, data/hora e dados do paciente.
+
+Dashboard e Analytics
+Painel com indicadores em tempo real. Estatísticas de atendimento, tracking de canais de confirmação e relatórios financeiros detalhados.
+
+Gestão de Equipe
+Cadastro de profissionais com especialidades e horários. Controle de acesso por perfil: master, admin, usuário e médico. Login independente para médicos.
+
+API REST Completa
+Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua clínica.
+
+Multi-clínica
+Suporte a múltiplas unidades com gestão centralizada. Controle todas as suas clínicas em um só painel.
+
+WhatsApp Integration
+WhatsApp 100% Automatizado
+Sua equipe n\u00e3o precisa fazer nada. O Vissmed cuida de toda a comunica\u00e7\u00e3o.
+
+PASSO 1
+Agendamento criado
+Consulta registrada no sistema
+
+PASSO 2
+Lembretes automáticos
+48h, 24h, 2h antes
+
+PASSO 3
+Confirmação pelo paciente
+Link direto no WhatsApp
+
+PASSO 4
+Não compareceu?
+Notificação automática
+
+Fila de espera inteligente com notifica\u00e7\u00e3o autom\u00e1tica de vagas dispon\u00edveis
+Gest\u00e3o Completa no Seu Bolso
+Interface otimizada para celular com todas as funcionalidades do desktop
+
+Menu circular intuitivo
+Cards de status com ações rápidas
+Estatísticas e filtros adaptados
+Agenda completa na palma da mão
+Prontuário eletrônico mobile
+Vissmed
+Intelig\u00eancia Artificial a Servi\u00e7o da Sa\u00fade
+Tecnologia avan\u00e7ada para otimizar consultas e acompanhamento de pacientes.
+
+Transcrição Automática
+Grave consultas e receba transcrição instantânea
+
+Análise Inteligente
+IA extrai resumo, diagnóstico, sintomas e tratamento
+
+Evolução Psicológica
+Gráficos visuais de acompanhamento do paciente
+
+Pronto para transformar sua cl\u00ednica?
+Comece a usar o Vissmed hoje mesmo e automatize a gest\u00e3o do seu consult\u00f3rio.
