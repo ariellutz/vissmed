@@ -480,7 +480,7 @@ export default function LandingPage() {
                       <h3 className="text-center text-sm font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
                       <p className="text-center text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
                       <div className="mt-4 text-center">
-                        <button onClick={() => setSelectedFeature(i)} className="inline-block text-[11px] font-semibold px-4 py-1.5 border rounded-sm cursor-pointer hover:bg-[#4a9f91] hover:text-white transition-colors" style={{ borderColor: TEAL, color: TEAL }} data-testid={`button-saiba-mais-${i}`}>
+                        <button onClick={() => setSelectedFeature(i)} className="inline-block text-[11px] font-semibold px-4 py-1.5 rounded-sm cursor-pointer text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: TEAL }} data-testid={`button-saiba-mais-${i}`}>
                           Saiba Mais
                         </button>
                       </div>
@@ -514,7 +514,7 @@ export default function LandingPage() {
                   <h3 className="text-center text-sm font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
                   <p className="text-center text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
                   <div className="mt-4 text-center">
-                    <button onClick={() => setSelectedFeature(i + 6)} className="inline-block text-[11px] font-semibold px-4 py-1.5 border rounded-sm cursor-pointer hover:bg-[#4a9f91] hover:text-white transition-colors" style={{ borderColor: TEAL, color: TEAL }} data-testid={`button-saiba-mais-${i + 6}`}>
+                    <button onClick={() => setSelectedFeature(i + 6)} className="inline-block text-[11px] font-semibold px-4 py-1.5 rounded-sm cursor-pointer text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: TEAL }} data-testid={`button-saiba-mais-${i + 6}`}>
                       Saiba Mais
                     </button>
                   </div>
