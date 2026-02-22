@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
-import heroBg from "@/assets/images/hero-bg2.png";
+import heroBg from "@/assets/images/hero-bg-new.jpg";
 import {
   Calendar,
   Bell,
