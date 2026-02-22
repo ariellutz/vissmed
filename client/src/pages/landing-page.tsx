@@ -3,6 +3,10 @@ import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
 import heroBg from "@/assets/images/hero-bg-gen7.png";
+import phoneScreen1 from "@assets/001x_1771770249548.png";
+import phoneScreen2 from "@assets/002x_1771770249547.png";
+import phoneScreen3 from "@assets/003x_1771770249546.png";
+import phoneScreen4 from "@assets/004x_1771770249544.png";
 import {
   Calendar,
   Bell,
@@ -278,6 +282,8 @@ export default function LandingPage() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
+  const [phoneScreenIndex, setPhoneScreenIndex] = useState(0);
+  const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
   const prevSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p - 1 + slides.length) % slides.length); }, []);
   const nextSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p + 1) % slides.length); }, []);
 
@@ -288,6 +294,13 @@ export default function LandingPage() {
     }, 5000);
     return () => clearInterval(timer);
   }, [autoPlay]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPhoneScreenIndex((p) => (p + 1) % 4);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: "'Inter', sans-serif" }}>
@@ -626,44 +639,24 @@ export default function LandingPage() {
             <AnimatedSection className="flex justify-center">
               <div className="relative">
                 <div
-                  className="w-[240px] h-[480px] rounded-[2.5rem] border-[7px] p-3 overflow-hidden"
-                  style={{ borderColor: DARK, background: `linear-gradient(180deg, #f8f8f8 0%, ${LIGHT_BG} 100%)` }}
+                  className="w-[240px] h-[480px] rounded-[2.5rem] border-[7px] overflow-hidden relative"
+                  style={{ borderColor: DARK, backgroundColor: "#000" }}
                 >
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 rounded-b-2xl" style={{ backgroundColor: DARK }} />
-                  <div className="mt-7 space-y-2">
-                    <div className="h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: TEAL }}>
-                      <span className="text-white text-[10px] font-bold tracking-wider">VISSMED</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {[
-                        { Icon: Calendar, label: "Agenda" },
-                        { Icon: Users, label: "Pacientes" },
-                        { Icon: FileText, label: "Prontuário" },
-                        { Icon: BarChart3, label: "Dashboard" },
-                      ].map(({ Icon, label }, i) => (
-                        <div key={i} className="bg-white rounded-md p-2 flex flex-col items-center gap-0.5 border border-gray-100">
-                          <Icon className="w-3.5 h-3.5" style={{ color: TEAL }} />
-                          <span className="text-[8px] font-medium" style={{ color: MID_GRAY }}>{label}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex justify-center py-1.5">
-                      <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ border: `2px solid ${TEAL}`, backgroundColor: `${TEAL}08` }}>
-                        <div className="grid grid-cols-3 gap-0.5">
-                          {Array.from({ length: 9 }).map((_, i) => (
-                            <div key={i} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: i % 2 === 0 ? TEAL : `${TEAL}40` }} />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    {[1, 2, 3].map((_, i) => (
-                      <div key={i} className="bg-white rounded-md p-1.5 flex items-center gap-1.5 border border-gray-100">
-                        <div className="w-6 h-6 rounded-full" style={{ backgroundColor: `${TEAL}0d` }} />
-                        <div className="flex-1 space-y-0.5">
-                          <div className="h-1.5 rounded-full bg-gray-200 w-3/4" />
-                          <div className="h-1 rounded-full bg-gray-100 w-1/2" />
-                        </div>
-                      </div>
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 rounded-b-2xl z-10" style={{ backgroundColor: DARK }} />
+                  {phoneScreens.map((screen, i) => (
+                    <motion.img
+                      key={i}
+                      src={screen}
+                      alt={`Vissmed tela ${i + 1}`}
+                      className="absolute inset-0 w-full h-full object-cover object-top"
+                      initial={false}
+                      animate={{ opacity: phoneScreenIndex === i ? 1 : 0 }}
+                      transition={{ duration: 0.6 }}
+                    />
+                  ))}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                    {phoneScreens.map((_, i) => (
+                      <div key={i} className="w-2 h-2 rounded-full transition-colors duration-300" style={{ backgroundColor: phoneScreenIndex === i ? TEAL : "rgba(255,255,255,0.4)" }} />
                     ))}
                   </div>
                 </div>
