@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
+import logoPocket from "@/assets/vissmed-pocket-logo.png";
 import heroBg from "@/assets/images/hero-bg-gen6.png";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
@@ -802,9 +803,7 @@ export default function LandingPage() {
       <footer className="py-8 border-t border-gray-200 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded flex items-center justify-center" style={{ backgroundColor: TEAL }}>
-              <span className="text-white text-[10px] font-black">V</span>
-            </div>
+            <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" />
             <span className="text-xs" style={{ color: MID_GRAY }}>Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           </div>
           <p className="text-[11px]" style={{ color: "#aaa" }}>&copy; 2026 Vissmed. Todos os direitos reservados.</p>
