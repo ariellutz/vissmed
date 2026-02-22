@@ -272,7 +272,8 @@ function CardDashboard() {
                     transition={{ delay: idx * 0.04, duration: 0.25 }}
                     onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
                     data-testid={`nav-card-${card.id}`}
-                    className="cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-[#004c48] transition-transform rounded-full h-full w-auto aspect-square mx-auto"
+                    className="cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-[#004c48] transition-transform rounded-full w-auto aspect-square mx-auto"
+                    style={{ height: '75%', maxHeight: '100%' }}
                   >
                     {locked && (
                       <div className="absolute top-1 right-1">
@@ -324,13 +325,13 @@ function CardDashboard() {
                   {renderCard(allCards[1], 1)}
                   {renderCard(allCards[2], 2)}
                 </div>
-                <div className="flex-[0.7] min-h-0 grid grid-cols-3 gap-[1.5vh]">
+                <div className="flex-1 min-h-0 grid grid-cols-3 gap-[1.5vh] items-center">
                   {renderCard(allCards[3], 3)}
                   {renderCard(allCards[4], 4)}
                   {renderCard(allCards[5], 5)}
                 </div>
                 {extraCards.length === 2 ? (
-                  <div className="flex-[0.7] min-h-0 grid grid-cols-3 gap-[1.5vh]">
+                  <div className="flex-1 min-h-0 grid grid-cols-3 gap-[1.5vh] items-center">
                     {renderCard(allCards[6], 6)}
                     {extraCards.map((ec, i) => renderCard(
                       { id: ec.id, label: ec.label, icon: ec.icon, path: '', row: 2 } as typeof allCards[0],
