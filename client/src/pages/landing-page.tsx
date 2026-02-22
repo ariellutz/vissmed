@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
-import heroBg from "@/assets/images/hero-bg-gen6.png";
+import heroBg from "@/assets/images/hero-bg-gen7.png";
 import {
   Calendar,
   Bell,
@@ -382,16 +382,6 @@ export default function LandingPage() {
             </div>
 
             <div className="text-left md:text-right">
-              <motion.p
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15 }}
-                className="text-sm md:text-base leading-relaxed max-w-md md:ml-auto"
-                style={{ color: "rgba(255,255,255,0.6)" }}
-              >
-                Automatize agendamentos, prontuários, WhatsApp, telemedicina e muito mais.
-                Tudo em uma única plataforma pensada para clínicas e consultórios médicos.
-              </motion.p>
             </div>
           </div>
         </div>
