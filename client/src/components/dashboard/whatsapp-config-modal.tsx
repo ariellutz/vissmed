@@ -1070,7 +1070,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             className={`flex-1 rounded-full text-white transition-colors duration-300 ${
               saveSuccess
                 ? "bg-green-600 hover:bg-green-600"
-                : "bg-[#019da9] hover:bg-[#017d87]"
+                : "bg-[#4a9f91] hover:bg-[#5cc4b3]"
             }`}
             onClick={handleSave}
             disabled={saving || saveSuccess}
