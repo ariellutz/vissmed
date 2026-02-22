@@ -138,46 +138,79 @@ export default function LandingPage() {
       </nav>
 
       {/* ══════════════════ HERO ══════════════════ */}
-      <section className="relative overflow-hidden" style={{ backgroundColor: "#e8e8e8" }}>
-        <div className="absolute inset-0 bg-cover bg-center opacity-15" style={{ backgroundImage: `url(${heroBg})` }} />
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroBg})` }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,41,38,0.85) 0%, rgba(0,76,72,0.75) 50%, rgba(74,159,145,0.65) 100%)" }} />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-10 py-16 md:py-24">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-10 py-20 md:py-32">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
-              <div className="space-y-2 mb-8">
-                {["Agenda inteligente 24h", "WhatsApp 100% automatizado", "Prontuário com IA"].map((t, i) => (
+              <div className="space-y-3 mb-10">
+                {[
+                  { icon: Clock, text: "Agenda inteligente 24h" },
+                  { icon: MessageSquare, text: "WhatsApp 100% automatizado" },
+                  { icon: Brain, text: "Prontuário com IA" },
+                ].map((item, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -25 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.4, delay: i * 0.12 }}
-                    className="flex items-center gap-3"
+                    transition={{ duration: 0.4, delay: 0.3 + i * 0.12 }}
+                    className="flex items-center gap-3 px-4 py-2.5 rounded-sm"
+                    style={{ backgroundColor: "rgba(255,255,255,0.08)", borderLeft: `3px solid ${TEAL}` }}
                   >
-                    <div className="w-0 h-0 flex-shrink-0" style={{ borderTop: "6px solid transparent", borderBottom: "6px solid transparent", borderLeft: `10px solid ${TEAL}` }} />
-                    <span className="text-sm font-medium" style={{ color: DARK }}>{t}</span>
+                    <item.icon className="w-4 h-4 flex-shrink-0" style={{ color: TEAL_HOVER }} />
+                    <span className="text-sm font-medium text-white/90">{item.text}</span>
                   </motion.div>
                 ))}
               </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.7 }}
+                className="flex flex-col sm:flex-row gap-3"
+              >
+                <Link href="/auth">
+                  <span
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
+                    style={{ backgroundColor: TEAL }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
+                    data-testid="button-start-now"
+                  >
+                    Começar Agora
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </Link>
+                <button
+                  onClick={scrollToFeatures}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium text-white/80 border border-white/20 rounded-sm hover:bg-white/10 transition-colors cursor-pointer"
+                  data-testid="button-see-features"
+                >
+                  Funcionalidades
+                </button>
+              </motion.div>
             </div>
 
-            <div className="text-right">
+            <div className="text-left md:text-right">
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-6"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}
+                transition={{ duration: 0.6 }}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] mb-5"
+                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#fff" }}
               >
-                Sua <span style={{ color: TEAL, fontStyle: "italic" }}>Clínica</span>
+                Sua <span style={{ color: TEAL_HOVER, fontStyle: "italic" }}>Clínica</span>
                 <br />
-                Sua <span style={{ color: TEAL, fontStyle: "italic" }}>Gestão</span>
+                Sua <span style={{ color: TEAL_HOVER, fontStyle: "italic" }}>Gestão</span>
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.15 }}
-                className="text-sm md:text-base leading-relaxed mb-8"
-                style={{ color: MID_GRAY }}
+                className="text-sm md:text-base leading-relaxed max-w-md md:ml-auto"
+                style={{ color: "rgba(255,255,255,0.6)" }}
               >
                 Automatize agendamentos, prontuários, WhatsApp, telemedicina e muito mais.
                 Tudo em uma única plataforma pensada para clínicas e consultórios médicos.
@@ -187,20 +220,21 @@ export default function LandingPage() {
         </div>
 
         {/* Bottom tabs bar */}
-        <div className="relative z-10" style={{ backgroundColor: DARK }}>
+        <div className="relative z-10" style={{ backgroundColor: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)" }}>
           <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center">
             {["Início", "Funcionalidades", "WhatsApp", "Contato"].map((tab, i) => (
               <button
                 key={i}
                 onClick={() => {
-                  if (i === 1) scrollToFeatures();
+                  if (i === 0) window.scrollTo({ top: 0, behavior: "smooth" });
+                  else if (i === 1) scrollToFeatures();
                   else if (i === 2) document.getElementById("whatsapp")?.scrollIntoView({ behavior: "smooth" });
                   else if (i === 3) document.getElementById("cta")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="px-5 md:px-6 py-3 text-xs font-medium transition-colors"
-                style={i === 1 ? { backgroundColor: TEAL, color: "#fff" } : { color: "rgba(255,255,255,0.6)" }}
+                className="px-5 md:px-6 py-3.5 text-xs font-medium transition-all duration-200"
+                style={i === 1 ? { backgroundColor: TEAL, color: "#fff" } : { color: "rgba(255,255,255,0.55)" }}
                 onMouseEnter={(e) => { if (i !== 1) e.currentTarget.style.color = "#fff"; }}
-                onMouseLeave={(e) => { if (i !== 1) e.currentTarget.style.color = "rgba(255,255,255,0.6)"; }}
+                onMouseLeave={(e) => { if (i !== 1) e.currentTarget.style.color = "rgba(255,255,255,0.55)"; }}
               >
                 {tab}
               </button>
