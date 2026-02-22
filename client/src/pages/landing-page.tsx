@@ -146,7 +146,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-white" style={{ fontFamily: "'Inter', sans-serif" }}>
 
       {/* ══════════════════ TOP NAV BAR ══════════════════ */}
-      <nav className="relative z-20 flex items-center justify-between px-6 md:px-10 h-14" style={{ backgroundColor: DARK }}>
+      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 h-14" style={{ backgroundColor: DARK }}>
         <div className="flex items-center gap-8">
           <img src={logoWhite} alt="Vissmed" className="h-6" data-testid="img-logo" />
           <div className="hidden md:flex items-center">
@@ -175,6 +175,8 @@ export default function LandingPage() {
           </span>
         </Link>
       </nav>
+
+      <div className="h-14" />
 
       {/* ══════════════════ HERO ══════════════════ */}
       <section className="relative overflow-hidden">
