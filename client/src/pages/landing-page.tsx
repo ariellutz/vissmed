@@ -330,14 +330,21 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
-        <button
-          onClick={() => document.getElementById("cta")?.scrollIntoView({ behavior: "smooth" })}
-          className="px-5 py-2.5 text-xs font-semibold text-white rounded-full cursor-pointer"
-          style={{ backgroundColor: TEAL }}
-          data-testid="button-access-system"
-        >
-          Fale Conosco
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => document.getElementById("cta")?.scrollIntoView({ behavior: "smooth" })}
+            className="px-5 py-2.5 text-xs font-semibold text-white rounded-full cursor-pointer"
+            style={{ backgroundColor: TEAL }}
+            data-testid="button-contact"
+          >
+            Fale Conosco
+          </button>
+          <Link href="/auth">
+            <span className="px-5 py-2.5 text-xs font-semibold text-white/80 rounded-full border border-white/20 hover:bg-white/10 transition-colors cursor-pointer" data-testid="button-login">
+              Login
+            </span>
+          </Link>
+        </div>
       </nav>
       <div className="h-14" />
       {/* ══════════════════ HERO ══════════════════ */}
