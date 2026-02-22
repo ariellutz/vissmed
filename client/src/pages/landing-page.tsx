@@ -639,8 +639,8 @@ export default function LandingPage() {
             <AnimatedSection className="flex justify-center">
               <div className="relative">
                 <div
-                  className="w-[240px] h-[480px] rounded-[2.5rem] border-[7px] overflow-hidden relative"
-                  style={{ borderColor: DARK, backgroundColor: "#000" }}
+                  className="w-[220px] rounded-[2.5rem] border-[7px] overflow-hidden relative"
+                  style={{ borderColor: DARK, backgroundColor: "#f5f5f5", aspectRatio: "9/19.5" }}
                 >
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 rounded-b-2xl z-10" style={{ backgroundColor: DARK }} />
                   {phoneScreens.map((screen, i) => (
@@ -648,7 +648,7 @@ export default function LandingPage() {
                       key={i}
                       src={screen}
                       alt={`Vissmed tela ${i + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover object-top"
+                      className="absolute inset-0 w-full h-full object-contain"
                       initial={false}
                       animate={{ opacity: phoneScreenIndex === i ? 1 : 0 }}
                       transition={{ duration: 0.6 }}
