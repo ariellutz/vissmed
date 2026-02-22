@@ -310,7 +310,7 @@ export default function LandingPage() {
       {/* ══════════════════ TOP NAV BAR ══════════════════ */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 h-14" style={{ backgroundColor: DARK }}>
         <div className="flex items-center gap-8">
-          <img src={logoPocket} alt="Vissmed" className="h-6" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
+          <img src={logoPocket} alt="Vissmed" className="h-9" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
           <div className="hidden md:flex items-center">
             {["Funcionalidades", "WhatsApp", "Mobile", "IA"].map((item, i) => (
               <span key={i} className="flex items-center">
