@@ -324,13 +324,13 @@ function CardDashboard() {
                   {renderCard(allCards[1], 1)}
                   {renderCard(allCards[2], 2)}
                 </div>
-                <div className="flex-1 min-h-0 grid grid-cols-3 gap-[1.5vh]">
+                <div className="flex-[0.7] min-h-0 grid grid-cols-3 gap-[1.5vh]">
                   {renderCard(allCards[3], 3)}
                   {renderCard(allCards[4], 4)}
                   {renderCard(allCards[5], 5)}
                 </div>
                 {extraCards.length === 2 ? (
-                  <div className="flex-1 min-h-0 grid grid-cols-3 gap-[1.5vh]">
+                  <div className="flex-[0.7] min-h-0 grid grid-cols-3 gap-[1.5vh]">
                     {renderCard(allCards[6], 6)}
                     {extraCards.map((ec, i) => renderCard(
                       { id: ec.id, label: ec.label, icon: ec.icon, path: '', row: 2 } as typeof allCards[0],
