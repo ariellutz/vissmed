@@ -639,16 +639,16 @@ export default function LandingPage() {
             <AnimatedSection className="flex justify-center">
               <div className="relative">
                 <div
-                  className="w-[220px] rounded-[2.5rem] border-[7px] overflow-hidden relative"
-                  style={{ borderColor: DARK, backgroundColor: "#f5f5f5", aspectRatio: "9/19.5" }}
+                  className="w-[220px] rounded-[2rem] border-[6px] overflow-hidden relative"
+                  style={{ borderColor: DARK, backgroundColor: "#f5f5f5" }}
                 >
-                  
                   {phoneScreens.map((screen, i) => (
                     <motion.img
                       key={i}
                       src={screen}
                       alt={`Vissmed tela ${i + 1}`}
-                      className="absolute inset-0 w-full h-full object-contain"
+                      className={`w-full h-auto block ${i === 0 ? "" : "absolute inset-0"}`}
+                      style={i !== 0 ? { width: "100%", height: "100%" } : {}}
                       initial={false}
                       animate={{ opacity: phoneScreenIndex === i ? 1 : 0 }}
                       transition={{ duration: 0.6 }}
