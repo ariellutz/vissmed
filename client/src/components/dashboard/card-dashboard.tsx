@@ -750,7 +750,7 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
       <div className="w-10 h-10 flex items-center justify-center">
         <Icon className={`w-8 h-8 stroke-[1.5] ${isLocked ? "text-white/50" : "text-white"}`} />
       </div>
-      <span className={`text-sm font-medium ${isLocked ? "text-white/50" : "text-white"}`}>{card.label}</span>
+      <span className={`text-[8px] font-semibold tracking-wide uppercase ${isLocked ? "text-white/20" : "text-white/20"}`} style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
     </motion.div>
   );
 }
