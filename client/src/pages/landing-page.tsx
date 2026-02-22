@@ -280,10 +280,7 @@ export default function LandingPage() {
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <div className="flex-1">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: TEAL }}>
-                    {(() => { const Icon = slides[slideIndex].icon; return <Icon className="w-4 h-4 text-white" />; })()}
-                  </div>
+                <div className="mb-4">
                   <h2 className="text-xl md:text-2xl font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>
                     {slides[slideIndex].title}
                   </h2>
