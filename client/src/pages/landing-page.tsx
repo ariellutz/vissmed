@@ -724,7 +724,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <AnimatedSection>
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                Pronto para transformar sua <span style={{ color: TEAL, fontStyle: "italic" }}>clínica</span>?
+                Pronto para transformar sua clínica?
               </h2>
               <p className="text-white/50 text-sm mb-8">
                 Comece a usar o Vissmed hoje mesmo e automatize a gestão do seu consultório.
