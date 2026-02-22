@@ -226,7 +226,7 @@ function CardDashboard() {
         backgroundColor: '#004c48'
       }}
     >
-      <div className="w-full max-w-3xl hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%' }}>
+      <div className="w-full hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', maxWidth: 'min(48rem, calc((100vh - 5rem - 4rem - 5rem) * 1.4))' }}>
         <div className="text-center text-white text-2xl tracking-[0.5em] shrink-0">...</div>
         
         <div className="grid grid-cols-3 gap-3 w-full shrink-0">
