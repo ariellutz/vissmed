@@ -503,13 +503,13 @@ function CardDashboard() {
               <div className="space-y-2">
                 <Label className="text-xs">Cor Principal</Label>
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] p-0.5 flex items-center justify-center overflow-hidden">
+                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] overflow-hidden relative cursor-pointer">
                     <input
                       type="color"
                       value={tvForm.primaryColor}
                       onChange={(e) => setTvForm(prev => ({ ...prev, primaryColor: e.target.value }))}
-                      className="w-10 h-10 cursor-pointer appearance-none bg-transparent p-0 border-0"
-                      style={{ borderRadius: '50%', outline: 'none' }}
+                      className="absolute inset-[-8px] w-[calc(100%+16px)] h-[calc(100%+16px)] cursor-pointer appearance-none bg-transparent p-0 border-0"
+                      style={{ outline: 'none' }}
                       data-testid="input-primary-color"
                     />
                   </div>
@@ -519,13 +519,13 @@ function CardDashboard() {
               <div className="space-y-2">
                 <Label className="text-xs">Cor do Fundo</Label>
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] p-0.5 flex items-center justify-center overflow-hidden">
+                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] overflow-hidden relative cursor-pointer">
                     <input
                       type="color"
                       value={tvForm.backgroundColor}
                       onChange={(e) => setTvForm(prev => ({ ...prev, backgroundColor: e.target.value }))}
-                      className="w-10 h-10 cursor-pointer appearance-none bg-transparent p-0 border-0"
-                      style={{ borderRadius: '50%', outline: 'none' }}
+                      className="absolute inset-[-8px] w-[calc(100%+16px)] h-[calc(100%+16px)] cursor-pointer appearance-none bg-transparent p-0 border-0"
+                      style={{ outline: 'none' }}
                       data-testid="input-bg-color"
                     />
                   </div>
@@ -535,13 +535,13 @@ function CardDashboard() {
               <div className="space-y-2">
                 <Label className="text-xs">Cor do Texto</Label>
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] p-0.5 flex items-center justify-center overflow-hidden">
+                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] overflow-hidden relative cursor-pointer">
                     <input
                       type="color"
                       value={tvForm.textColor}
                       onChange={(e) => setTvForm(prev => ({ ...prev, textColor: e.target.value }))}
-                      className="w-10 h-10 cursor-pointer appearance-none bg-transparent p-0 border-0"
-                      style={{ borderRadius: '50%', outline: 'none' }}
+                      className="absolute inset-[-8px] w-[calc(100%+16px)] h-[calc(100%+16px)] cursor-pointer appearance-none bg-transparent p-0 border-0"
+                      style={{ outline: 'none' }}
                       data-testid="input-text-color"
                     />
                   </div>
