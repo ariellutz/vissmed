@@ -455,86 +455,79 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════════════ FEATURES GRID ══════════════════ */}
-      <section ref={featuresRef} id="funcionalidades" className="py-14 md:py-20 bg-white">
+      <section ref={featuresRef} id="funcionalidades" className="py-16 md:py-24" style={{ backgroundColor: LIGHTER_BG }}>
         <div className="max-w-6xl mx-auto px-6 md:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <AnimatedSection className="text-center mb-12">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] mb-3" style={{ color: TEAL }}>Funcionalidades</p>
+            <h2 className="text-2xl md:text-3xl font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>
+              Tudo que sua clínica precisa
+            </h2>
+            <p className="mt-3 text-sm max-w-lg mx-auto" style={{ color: MID_GRAY }}>
+              Ferramentas integradas para otimizar cada etapa do atendimento médico.
+            </p>
+          </AnimatedSection>
 
-            {/* Left sidebar - links */}
-            <div className="lg:col-span-3">
-              <AnimatedSection>
-                <div className="border-l-[3px]" style={{ borderColor: TEAL }}>
-                  {features.slice(0, 6).map((f, i) => (
-                    <div key={i} className="pl-4 py-2.5 border-b border-gray-100">
-                      <p className="text-sm font-semibold" style={{ color: DARK }}>{f.title}</p>
-                      <p className="text-[11px] mt-0.5" style={{ color: "#999" }}>{f.desc.slice(0, 50)}...</p>
-                    </div>
-                  ))}
-                </div>
-              </AnimatedSection>
-            </div>
-
-            {/* Right - feature cards grid */}
-            <div className="lg:col-span-9">
-              <AnimatedSection>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {features.slice(0, 6).map((f, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
-                      transition={{ duration: 0.35, delay: i * 0.06 }}
-                      className="bg-white border border-gray-200 rounded-sm p-5 hover:shadow-md transition-shadow duration-300 group"
-                      data-testid={`card-feature-${i}`}
-                    >
-                      <div className="w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center border-2 group-hover:scale-105 transition-transform duration-300" style={{ borderColor: TEAL, backgroundColor: `${TEAL}0d` }}>
-                        <f.icon className="w-5 h-5" style={{ color: TEAL }} />
-                      </div>
-                      <h3 className="text-center text-sm font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
-                      <p className="text-center text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
-                      <div className="mt-4 text-center">
-                        <button onClick={() => setSelectedFeature(i)} className="inline-block text-[11px] font-semibold px-4 py-1.5 rounded-sm cursor-pointer text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: TEAL }} data-testid={`button-saiba-mais-${i}`}>
-                          Saiba Mais
-                        </button>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </AnimatedSection>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════ MORE FEATURES ROW ══════════════════ */}
-      <section className="py-10 md:py-14" style={{ backgroundColor: LIGHT_BG }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10">
-          <AnimatedSection>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {features.slice(6).map((f, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
+            {features.slice(0, 6).map((f, i) => (
+              <AnimatedSection key={i}>
                 <motion.div
-                  key={i}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.35, delay: i * 0.06 }}
-                  className="bg-white border border-gray-200 rounded-sm p-5 hover:shadow-md transition-shadow duration-300 group"
-                  data-testid={`card-feature-${i + 6}`}
+                  className="bg-white rounded-lg p-6 hover:shadow-lg transition-all duration-300 group h-full"
+                  style={{ border: "1px solid #e8e8e8" }}
+                  data-testid={`card-feature-${i}`}
                 >
-                  <div className="w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center border-2 group-hover:scale-105 transition-transform duration-300" style={{ borderColor: TEAL, backgroundColor: `${TEAL}0d` }}>
-                    <f.icon className="w-5 h-5" style={{ color: TEAL }} />
+                  <div className="flex items-start gap-4 mb-3">
+                    <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300" style={{ backgroundColor: `${TEAL}12` }}>
+                      <f.icon className="w-5 h-5" style={{ color: TEAL }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
+                      <p className="text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
+                    </div>
                   </div>
-                  <h3 className="text-center text-sm font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
-                  <p className="text-center text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
-                  <div className="mt-4 text-center">
-                    <button onClick={() => setSelectedFeature(i + 6)} className="inline-block text-[11px] font-semibold px-4 py-1.5 rounded-sm cursor-pointer text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: TEAL }} data-testid={`button-saiba-mais-${i + 6}`}>
+                  <div className="flex justify-end">
+                    <button onClick={() => setSelectedFeature(i)} className="text-[11px] font-semibold px-4 py-1.5 rounded-full cursor-pointer text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: TEAL }} data-testid={`button-saiba-mais-${i}`}>
                       Saiba Mais
                     </button>
                   </div>
                 </motion.div>
-              ))}
-            </div>
-          </AnimatedSection>
+              </AnimatedSection>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {features.slice(6).map((f, i) => (
+              <AnimatedSection key={i}>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.35, delay: i * 0.06 }}
+                  className="bg-white rounded-lg p-6 hover:shadow-lg transition-all duration-300 group h-full"
+                  style={{ border: "1px solid #e8e8e8" }}
+                  data-testid={`card-feature-${i + 6}`}
+                >
+                  <div className="flex items-start gap-4 mb-3">
+                    <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300" style={{ backgroundColor: `${TEAL}12` }}>
+                      <f.icon className="w-5 h-5" style={{ color: TEAL }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>{f.title}</h3>
+                      <p className="text-[12px] leading-relaxed" style={{ color: MID_GRAY }}>{f.desc}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-end">
+                    <button onClick={() => setSelectedFeature(i + 6)} className="text-[11px] font-semibold px-4 py-1.5 rounded-full cursor-pointer text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: TEAL }} data-testid={`button-saiba-mais-${i + 6}`}>
+                      Saiba Mais
+                    </button>
+                  </div>
+                </motion.div>
+              </AnimatedSection>
+            ))}
+          </div>
         </div>
       </section>
 
