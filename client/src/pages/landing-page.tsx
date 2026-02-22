@@ -855,7 +855,7 @@ export default function LandingPage() {
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
                 >
-                  Começar a Usar
+                  Fale Conosco
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
