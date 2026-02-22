@@ -139,8 +139,8 @@ export default function LandingPage() {
 
       {/* ══════════════════ HERO ══════════════════ */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroBg})`, filter: "hue-rotate(130deg) saturate(0.7)" }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,41,38,0.82) 0%, rgba(0,76,72,0.72) 50%, rgba(74,159,145,0.55) 100%)" }} />
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroBg})` }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(30,10,50,0.55) 0%, rgba(50,20,80,0.4) 50%, rgba(80,30,120,0.3) 100%)" }} />
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-10 py-20 md:py-32">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
