@@ -250,13 +250,10 @@ export default function LandingPage() {
           </motion.div>
         </div>
 
-        {/* Bottom wave */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-            <path
-              d="M0 60C240 20 480 80 720 60C960 40 1200 80 1440 50V100H0V60Z"
-              fill="white"
-            />
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
+          <svg viewBox="0 0 1440 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-[80px] md:h-[120px] block">
+            <path d="M0,180 L0,80 C120,120 240,140 360,130 C480,120 600,70 720,60 C840,50 960,90 1080,100 C1200,110 1320,90 1440,70 L1440,180 Z" fill="white" />
+            <path d="M0,180 L0,110 C160,130 320,150 480,140 C640,130 800,100 960,95 C1120,90 1280,110 1440,100 L1440,180 Z" fill="white" fillOpacity="0.5" />
           </svg>
         </div>
       </section>
