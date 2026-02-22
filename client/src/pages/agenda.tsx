@@ -3218,6 +3218,7 @@ export default function AgendaPage() {
   const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelledDetailAppointment, setCancelledDetailAppointment] = useState<Appointment | null>(null);
+  const [mobileStatsModal, setMobileStatsModal] = useState<{ open: boolean; type: 'today' | 'confirmed' | 'completed' | 'cancelled' }>({ open: false, type: 'today' });
   const [statusConfirmModalOpen, setStatusConfirmModalOpen] = useState(false);
   const [statusConfirmAppointment, setStatusConfirmAppointment] = useState<Appointment | null>(null);
   const [statusConfirmTarget, setStatusConfirmTarget] = useState<AppointmentStatus>('confirmed');
@@ -3919,6 +3920,7 @@ _Clínica Vissmed_`;
   const todayCount = filteredTodayAppointments.length;
   const confirmedCount = filteredTodayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin' || a.status === 'calling').length;
   const completedCount = filteredTodayAppointments.filter(a => a.status === 'completed').length;
+  const cancelledCount = filteredTodayAppointments.filter(a => a.status === 'cancelled' || a.status === 'no-show').length;
   return (
     <AdminLayout>
       <div className="flex h-[calc(100dvh-5rem)] flex-col md:flex-row bg-slate-50/50">
@@ -4357,7 +4359,29 @@ _Clínica Vissmed_`;
                            </Button>
                        </div>
                    </div>
-                   {/* Row 2: Action buttons */}
+                   {/* Row 2: Stats */}
+                   <div className="flex items-center text-center">
+                     <button className="flex-1 p-1 min-w-0 cursor-pointer" onClick={() => setMobileStatsModal({ open: true, type: 'today' })}>
+                       <div className="text-lg font-bold text-slate-800">{todayCount}</div>
+                       <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Hoje</div>
+                     </button>
+                     <div className="text-slate-300 text-lg font-light select-none">|</div>
+                     <button className="flex-1 p-1 min-w-0 cursor-pointer" onClick={() => setMobileStatsModal({ open: true, type: 'confirmed' })}>
+                       <div className="text-lg font-bold text-slate-800">{confirmedCount}</div>
+                       <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Conf.</div>
+                     </button>
+                     <div className="text-slate-300 text-lg font-light select-none">|</div>
+                     <button className="flex-1 p-1 min-w-0 cursor-pointer" onClick={() => setMobileStatsModal({ open: true, type: 'completed' })}>
+                       <div className="text-lg font-bold text-slate-800">{completedCount}</div>
+                       <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Finaliz.</div>
+                     </button>
+                     <div className="text-slate-300 text-lg font-light select-none">|</div>
+                     <button className="flex-1 p-1 min-w-0 cursor-pointer" onClick={() => setMobileStatsModal({ open: true, type: 'cancelled' })}>
+                       <div className="text-lg font-bold text-red-500">{cancelledCount}</div>
+                       <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Canc.</div>
+                     </button>
+                   </div>
+                   {/* Row 3: Action buttons */}
                    <div className="flex items-center justify-between gap-2">
                        <div className="flex items-center gap-2">
                            <Button 
@@ -5363,6 +5387,70 @@ _Clínica Vissmed_`;
                   </Button>
                 </>
               )}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        {/* Mobile Stats Modal */}
+        <Dialog open={mobileStatsModal.open} onOpenChange={(open) => !open && setMobileStatsModal({ ...mobileStatsModal, open: false })}>
+          <DialogContent className="max-w-[90vw] max-h-[70vh] p-0 rounded-2xl flex flex-col [&>button]:hidden">
+            <DialogHeader className="px-4 py-3 border-b shrink-0">
+              <DialogTitle className="text-sm font-semibold">
+                {mobileStatsModal.type === 'today' && `Agendamentos de Hoje (${todayCount})`}
+                {mobileStatsModal.type === 'confirmed' && `Confirmados (${confirmedCount})`}
+                {mobileStatsModal.type === 'completed' && `Finalizados (${completedCount})`}
+                {mobileStatsModal.type === 'cancelled' && `Cancelados (${cancelledCount})`}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto p-3">
+              {(() => {
+                const list = mobileStatsModal.type === 'today' 
+                  ? filteredTodayAppointments
+                  : mobileStatsModal.type === 'confirmed'
+                    ? filteredTodayAppointments.filter(a => a.status === 'confirmed' || a.status === 'checkin' || a.status === 'calling')
+                    : mobileStatsModal.type === 'completed'
+                      ? filteredTodayAppointments.filter(a => a.status === 'completed')
+                      : filteredTodayAppointments.filter(a => a.status === 'cancelled' || a.status === 'no-show');
+                const sorted = [...list].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+                if (sorted.length === 0) {
+                  return (
+                    <div className="flex flex-col items-center justify-center py-8 text-slate-400">
+                      <CalendarIcon className="h-10 w-10 mb-3 opacity-50" />
+                      <p className="text-sm">Nenhum agendamento</p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="space-y-2">
+                    {sorted.map(apt => {
+                      const st = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                      return (
+                        <div
+                          key={apt.id}
+                          className="p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
+                          onClick={() => { setMobileStatsModal({ ...mobileStatsModal, open: false }); setMobileStatusAppointment(apt); }}
+                          data-testid={`mobile-stats-apt-${apt.id}`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-sm text-slate-800 truncate">{apt.patientName}</span>
+                            <span className={cn("text-xs font-medium", st.color)}>{st.label}</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                            <Clock className="h-3 w-3" />
+                            <span>{apt.time} - {apt.duration}min</span>
+                            <span className="text-slate-300">|</span>
+                            <span className="truncate">{apt.doctor}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+            </div>
+            <DialogFooter className="px-4 py-3 border-t shrink-0">
+              <Button variant="outline" onClick={() => setMobileStatsModal({ ...mobileStatsModal, open: false })} className="rounded-full w-full">
+                Fechar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
