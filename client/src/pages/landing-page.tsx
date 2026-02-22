@@ -359,9 +359,9 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: 0.7 }}
                 className="flex flex-col sm:flex-row gap-3"
               >
-                <Link href="/auth">
+                <Link href="/auth" className="w-full sm:w-auto">
                   <span
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
+                    className="flex sm:inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
                     style={{ backgroundColor: TEAL }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
@@ -373,7 +373,7 @@ export default function LandingPage() {
                 </Link>
                 <button
                   onClick={scrollToFeatures}
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium text-white/80 border border-white/20 rounded-sm hover:bg-white/10 transition-colors cursor-pointer"
+                  className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-2 px-7 py-3 text-sm font-medium text-white/80 border border-white/20 rounded-sm hover:bg-white/10 transition-colors cursor-pointer"
                   data-testid="button-see-features"
                 >
                   Funcionalidades
