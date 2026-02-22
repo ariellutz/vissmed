@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
@@ -130,8 +130,17 @@ export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
   const scrollToFeatures = () => featuresRef.current?.scrollIntoView({ behavior: "smooth" });
   const [slideIndex, setSlideIndex] = useState(0);
-  const prevSlide = () => setSlideIndex((p) => (p - 1 + slides.length) % slides.length);
-  const nextSlide = () => setSlideIndex((p) => (p + 1) % slides.length);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const prevSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p - 1 + slides.length) % slides.length); }, []);
+  const nextSlide = useCallback(() => { setAutoPlay(false); setSlideIndex((p) => (p + 1) % slides.length); }, []);
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = setInterval(() => {
+      setSlideIndex((p) => (p + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [autoPlay]);
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: "'Inter', sans-serif" }}>
