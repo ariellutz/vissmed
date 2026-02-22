@@ -226,10 +226,10 @@ function CardDashboard() {
         backgroundColor: '#004c48'
       }}
     >
-      <div className="w-full max-w-3xl md:space-y-3 md:block hidden">
-        <div className="text-center text-white text-2xl tracking-[0.5em] mb-2">...</div>
+      <div className="w-full max-w-3xl hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%' }}>
+        <div className="text-center text-white text-2xl tracking-[0.5em] shrink-0">...</div>
         
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 w-full shrink-0">
           {row1Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -241,7 +241,7 @@ function CardDashboard() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto">
+        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto w-full shrink-0">
           {row2Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -252,7 +252,7 @@ function CardDashboard() {
             />
           ))}
         </div>
-        <div className="text-center text-white text-2xl tracking-[0.5em] mt-2">...</div>
+        <div className="text-center text-white text-2xl tracking-[0.5em] shrink-0">...</div>
       </div>
 
       <div className="md:hidden w-full h-full flex flex-col gap-2" style={{ maxHeight: 'calc(100vh - 5rem - 2rem - 2rem)' }}>
