@@ -17,3 +17,10 @@ export function useIsMobile() {
 
   return !!isMobile
 }
+
+export type DeviceType = "desktop" | "mobile"
+
+export function useDeviceType(): DeviceType {
+  const isMobile = useIsMobile()
+  return isMobile ? "mobile" : "desktop"
+}
