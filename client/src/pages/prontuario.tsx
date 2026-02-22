@@ -8914,7 +8914,12 @@ export default function ProntuarioPage() {
               <DialogTitle>
                 <div className="flex items-center justify-between">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
-                    <span className="text-white truncate">{selectedAppointment?.patientName}</span>
+                    <span className="text-white truncate">
+                      {selectedAppointment?.patientName}
+                      {selectedAppointment?.specialty && (
+                        <span className="sm:hidden text-white/70 font-normal"> - {selectedAppointment.specialty}</span>
+                      )}
+                    </span>
                     <span className="text-white/50 hidden sm:inline">|</span>
                     <div className="flex items-center gap-2 text-xs font-normal text-white/80 flex-wrap">
                       {selectedClient?.birthDate && (
@@ -8959,10 +8964,10 @@ export default function ProntuarioPage() {
                         );
                       })()}
                       {selectedAppointment?.specialty && (
-                        <>
+                        <span className="hidden sm:contents">
                           <span className="text-white/50">|</span>
                           <span className="font-medium">{selectedAppointment.specialty}</span>
-                        </>
+                        </span>
                       )}
                     </div>
                   </div>
