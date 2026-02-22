@@ -114,19 +114,23 @@ export default function LandingPage() {
       <nav className="relative z-20 flex items-center justify-between px-6 md:px-10 h-14" style={{ backgroundColor: DARK }}>
         <div className="flex items-center gap-8">
           <img src={logoWhite} alt="Vissmed" className="h-6" data-testid="img-logo" />
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center">
             {["Funcionalidades", "WhatsApp", "Mobile", "IA"].map((item, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  const id = ["funcionalidades", "whatsapp", "mobile", "ia"][i];
-                  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="px-4 py-1.5 text-xs font-medium text-white/70 hover:text-white transition-colors rounded"
-                style={i === 0 ? { backgroundColor: TEAL, color: "#fff" } : {}}
-              >
-                {item}
-              </button>
+              <React.Fragment key={i}>
+                {i > 0 && <span className="text-white/30 text-xs">|</span>}
+                <button
+                  onClick={() => {
+                    const id = ["funcionalidades", "whatsapp", "mobile", "ia"][i];
+                    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="px-4 py-1.5 text-xs font-medium transition-colors"
+                  style={i === 0 ? { color: TEAL } : { color: "rgba(255,255,255,0.7)" }}
+                  onMouseEnter={(e) => { if (i !== 0) e.currentTarget.style.color = "#fff"; }}
+                  onMouseLeave={(e) => { if (i !== 0) e.currentTarget.style.color = "rgba(255,255,255,0.7)"; }}
+                >
+                  {item}
+                </button>
+              </React.Fragment>
             ))}
           </div>
         </div>
