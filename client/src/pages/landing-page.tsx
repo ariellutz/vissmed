@@ -336,7 +336,7 @@ export default function LandingPage() {
           style={{ backgroundColor: TEAL }}
           data-testid="button-access-system"
         >
-          Acessar Sistema
+          Fale Conosco
         </button>
       </nav>
       <div className="h-14" />
