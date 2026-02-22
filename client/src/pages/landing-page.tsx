@@ -542,10 +542,10 @@ export default function LandingPage() {
       <section id="whatsapp" className="py-14 md:py-20 bg-white">
         <div className="max-w-5xl mx-auto px-6 md:px-10">
           <AnimatedSection className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-sm mb-5" style={{ backgroundColor: `${TEAL}12`, border: `1px solid ${TEAL}30` }}>
-              <MessageSquare className="w-4 h-4" style={{ color: TEAL }} />
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: TEAL }}>WhatsApp</span>
-            </div>
+            <svg className="w-10 h-10 mb-5 mx-auto" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4C12.954 4 4 12.954 4 24c0 3.535.922 6.855 2.535 9.738L4 44l10.533-2.463A19.92 19.92 0 0024 44c11.046 0 20-8.954 20-20S35.046 4 24 4z" fill="#25D366"/>
+              <path d="M34.6 28.8c-.6-.3-3.5-1.7-4-1.9-.5-.2-.9-.3-1.3.3s-1.5 1.9-1.8 2.3c-.3.4-.7.4-1.3.1-.6-.3-2.5-.9-4.7-2.9-1.7-1.6-2.9-3.5-3.2-4.1-.3-.6 0-.9.3-1.2.2-.2.6-.6.8-.9.2-.3.3-.5.5-.9.2-.4.1-.7 0-1-.1-.3-1.3-3.1-1.8-4.2-.5-1.1-.9-1-1.3-1h-1.1c-.4 0-1 .1-1.5.7-.5.6-2 2-2 4.8s2.1 5.6 2.3 6c.3.4 4 6.1 9.7 8.6 1.4.6 2.4 1 3.2 1.2 1.4.4 2.6.4 3.6.2 1.1-.2 3.5-1.4 4-2.8.5-1.4.5-2.5.3-2.8-.1-.3-.5-.4-1.1-.7z" fill="#fff"/>
+            </svg>
             <h2 className="text-2xl md:text-3xl font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: DARK }}>
               Automação Completa de Mensagens
             </h2>
