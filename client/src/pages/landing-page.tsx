@@ -4,6 +4,7 @@ import { motion, useInView } from "framer-motion";
 import logoWhite from "@/assets/vissmed-logo-white.png";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
 import heroBg from "@/assets/images/hero-bg-gen6.png";
+import ctaVideo from "@assets/0_Brain_Medical_1920x1080_1771771353082.mp4";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
 import phoneScreen3 from "@assets/003x_1771770249546.png";
@@ -709,8 +710,17 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════════════ CTA ══════════════════ */}
-      <section id="cta" className="py-16 md:py-24" style={{ backgroundColor: DARK }}>
-        <div className="max-w-5xl mx-auto px-6">
+      <section id="cta" className="relative py-16 md:py-24 overflow-hidden">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+          src={ctaVideo}
+        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,41,38,0.88) 0%, rgba(0,76,72,0.82) 50%, rgba(0,41,38,0.88) 100%)" }} />
+        <div className="relative z-10 max-w-5xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <AnimatedSection>
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
