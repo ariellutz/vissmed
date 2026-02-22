@@ -388,7 +388,7 @@ export default function LandingPage() {
 
         {/* Bottom tabs bar */}
         <div className="relative z-10" style={{ backgroundColor: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)" }}>
-          <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center">
+          <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center overflow-x-auto scrollbar-hide">
             {["Início", "Funcionalidades", "WhatsApp", "Contato"].map((tab, i) => (
               <button
                 key={i}
@@ -398,7 +398,7 @@ export default function LandingPage() {
                   else if (i === 2) document.getElementById("whatsapp")?.scrollIntoView({ behavior: "smooth" });
                   else if (i === 3) document.getElementById("cta")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="px-5 md:px-6 py-3.5 text-xs font-medium transition-all duration-200"
+                className="px-3 md:px-6 py-3.5 text-[11px] md:text-xs font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0"
                 style={i === 1 ? { backgroundColor: TEAL, color: "#fff" } : { color: "rgba(255,255,255,0.55)" }}
                 onMouseEnter={(e) => { if (i !== 1) e.currentTarget.style.color = "#fff"; }}
                 onMouseLeave={(e) => { if (i !== 1) e.currentTarget.style.color = "rgba(255,255,255,0.55)"; }}
