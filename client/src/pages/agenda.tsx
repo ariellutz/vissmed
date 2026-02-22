@@ -5390,31 +5390,31 @@ _Clínica Vissmed_`;
                       {apt.attendanceType === 'telemedicina' && <div className="flex items-center gap-2"><Video className="h-4 w-4 text-[#4a9f91]" /><span className="text-[#4a9f91]">Telemedicina</span></div>}
                     </div>
                   </div>
-                  <div className="flex gap-2 px-4 pb-4">
+                  <div className="flex gap-3 px-4 pb-4 justify-center">
                     {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
                       <>
                         {apt.status === 'scheduled' && (
                           <button
-                            className="flex-1 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center gap-2 text-sm font-medium"
+                            className="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center"
                             onClick={() => { setMobileStatusAppointment(null); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setConfirmationChannel(apt.confirmationChannel || null); setStatusConfirmModalOpen(true); }}
                             data-testid={`btn-mobile-status-confirm-${apt.id}`}
                           >
-                            <Check className="h-4 w-4" /> Confirmar
+                            <Check className="h-4 w-4" />
                           </button>
                         )}
                         <button
-                          className="flex-1 h-10 rounded-full bg-[#4a9f91] text-white flex items-center justify-center gap-2 text-sm font-medium"
+                          className="w-10 h-10 rounded-full bg-[#4a9f91] text-white flex items-center justify-center"
                           onClick={() => { setMobileStatusAppointment(null); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
                           data-testid={`btn-mobile-status-checkin-${apt.id}`}
                         >
-                          <UserCheck className="h-4 w-4" /> Check-in
+                          <UserCheck className="h-4 w-4" />
                         </button>
                         <button
-                          className="flex-1 h-10 rounded-full bg-red-500 text-white flex items-center justify-center gap-2 text-sm font-medium"
+                          className="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center"
                           onClick={() => { setMobileStatusAppointment(null); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
                           data-testid={`btn-mobile-status-cancel-${apt.id}`}
                         >
-                          <X className="h-4 w-4" /> Cancelar
+                          <X className="h-4 w-4" />
                         </button>
                       </>
                     )}
