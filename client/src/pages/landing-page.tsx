@@ -709,27 +709,92 @@ export default function LandingPage() {
 
       {/* ══════════════════ CTA ══════════════════ */}
       <section id="cta" className="py-16 md:py-24" style={{ backgroundColor: DARK }}>
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <AnimatedSection>
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Pronto para transformar sua <span style={{ color: TEAL, fontStyle: "italic" }}>clínica</span>?
-            </h2>
-            <p className="text-white/50 text-sm mb-10 max-w-md mx-auto">
-              Comece a usar o Vissmed hoje mesmo e automatize a gestão do seu consultório.
-            </p>
-            <Link href="/auth">
-              <span
-                className="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
-                style={{ backgroundColor: TEAL }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
-                data-testid="button-cta-access"
-              >
-                Acessar o Sistema
-                <ArrowRight className="w-4 h-4" />
-              </span>
-            </Link>
-          </AnimatedSection>
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <AnimatedSection>
+              <h2 className="text-2xl md:text-3xl font-bold text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Pronto para transformar sua <span style={{ color: TEAL, fontStyle: "italic" }}>clínica</span>?
+              </h2>
+              <p className="text-white/50 text-sm mb-8">
+                Comece a usar o Vissmed hoje mesmo e automatize a gestão do seu consultório.
+              </p>
+              <Link href="/auth">
+                <span
+                  className="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
+                  style={{ backgroundColor: TEAL }}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
+                  data-testid="button-cta-access"
+                >
+                  Acessar o Sistema
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </Link>
+            </AnimatedSection>
+
+            <AnimatedSection>
+              <div className="bg-white/5 rounded-lg p-6 border border-white/10">
+                <h3 className="text-lg font-bold text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Fale Conosco</h3>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const form = e.target as HTMLFormElement;
+                    const nome = (form.elements.namedItem("ctaName") as HTMLInputElement).value;
+                    const email = (form.elements.namedItem("ctaEmail") as HTMLInputElement).value;
+                    const clinica = (form.elements.namedItem("ctaClinic") as HTMLInputElement).value;
+                    const mensagem = (form.elements.namedItem("ctaMessage") as HTMLTextAreaElement).value;
+                    const text = `*Contato via Vissmed*%0A%0A*Nome:* ${encodeURIComponent(nome)}%0A*E-mail:* ${encodeURIComponent(email)}%0A*Clínica:* ${encodeURIComponent(clinica)}%0A*Mensagem:* ${encodeURIComponent(mensagem)}`;
+                    window.open(`https://wa.me/5551983237805?text=${text}`, "_blank");
+                  }}
+                  className="space-y-3"
+                  data-testid="form-cta-contact"
+                >
+                  <input
+                    name="ctaName"
+                    type="text"
+                    required
+                    placeholder="Seu nome"
+                    className="w-full px-4 py-2.5 rounded-sm text-sm bg-white/10 border border-white/15 text-white placeholder-white/40 outline-none focus:border-white/30 transition-colors"
+                    data-testid="input-cta-name"
+                  />
+                  <input
+                    name="ctaEmail"
+                    type="email"
+                    required
+                    placeholder="Seu e-mail"
+                    className="w-full px-4 py-2.5 rounded-sm text-sm bg-white/10 border border-white/15 text-white placeholder-white/40 outline-none focus:border-white/30 transition-colors"
+                    data-testid="input-cta-email"
+                  />
+                  <input
+                    name="ctaClinic"
+                    type="text"
+                    placeholder="Nome da clínica"
+                    className="w-full px-4 py-2.5 rounded-sm text-sm bg-white/10 border border-white/15 text-white placeholder-white/40 outline-none focus:border-white/30 transition-colors"
+                    data-testid="input-cta-clinic"
+                  />
+                  <textarea
+                    name="ctaMessage"
+                    required
+                    placeholder="Sua mensagem"
+                    rows={3}
+                    className="w-full px-4 py-2.5 rounded-sm text-sm bg-white/10 border border-white/15 text-white placeholder-white/40 outline-none focus:border-white/30 transition-colors resize-none"
+                    data-testid="input-cta-message"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-white rounded-sm transition-colors duration-300 cursor-pointer"
+                    style={{ backgroundColor: TEAL }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TEAL_HOVER)}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TEAL)}
+                    data-testid="button-cta-send"
+                  >
+                    Enviar pelo WhatsApp
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.77.46 3.43 1.27 4.87L2 22l5.23-1.23A9.96 9.96 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.18 14.15c-.22.62-1.29 1.18-1.78 1.26-.49.07-.93.2-3.12-.65-2.64-1.03-4.33-3.72-4.46-3.89-.13-.17-1.09-1.45-1.09-2.77s.69-1.96.93-2.23c.25-.27.54-.34.72-.34.18 0 .36 0 .51.01.16.01.38-.06.6.46.22.52.75 1.84.82 1.97.07.13.11.28.02.45-.09.17-.13.28-.27.43-.13.15-.28.33-.4.45-.13.13-.27.27-.12.53.15.27.69 1.13 1.48 1.83.99.87 1.82 1.14 2.09 1.27.27.13.42.11.58-.07.15-.18.67-.78.85-1.05.18-.27.36-.22.6-.13.25.09 1.56.74 1.83.87.27.13.45.2.52.31.07.11.07.65-.15 1.27z"/></svg>
+                  </button>
+                </form>
+              </div>
+            </AnimatedSection>
+          </div>
         </div>
       </section>
 
