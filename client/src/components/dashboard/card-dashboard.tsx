@@ -503,42 +503,48 @@ function CardDashboard() {
               <div className="space-y-2">
                 <Label className="text-xs">Cor Principal</Label>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={tvForm.primaryColor}
-                    onChange={(e) => setTvForm(prev => ({ ...prev, primaryColor: e.target.value }))}
-                    className="w-8 h-8 cursor-pointer appearance-none bg-transparent p-0"
-                    style={{ borderRadius: '50%', border: '1px solid #4a9f91', outline: 'none' }}
-                    data-testid="input-primary-color"
-                  />
+                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] p-0.5 flex items-center justify-center overflow-hidden">
+                    <input
+                      type="color"
+                      value={tvForm.primaryColor}
+                      onChange={(e) => setTvForm(prev => ({ ...prev, primaryColor: e.target.value }))}
+                      className="w-10 h-10 cursor-pointer appearance-none bg-transparent p-0 border-0"
+                      style={{ borderRadius: '50%', outline: 'none' }}
+                      data-testid="input-primary-color"
+                    />
+                  </div>
                   <span className="text-xs text-slate-500">{tvForm.primaryColor}</span>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">Cor do Fundo</Label>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={tvForm.backgroundColor}
-                    onChange={(e) => setTvForm(prev => ({ ...prev, backgroundColor: e.target.value }))}
-                    className="w-8 h-8 cursor-pointer appearance-none bg-transparent p-0"
-                    style={{ borderRadius: '50%', border: '1px solid #4a9f91', outline: 'none' }}
-                    data-testid="input-bg-color"
-                  />
+                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] p-0.5 flex items-center justify-center overflow-hidden">
+                    <input
+                      type="color"
+                      value={tvForm.backgroundColor}
+                      onChange={(e) => setTvForm(prev => ({ ...prev, backgroundColor: e.target.value }))}
+                      className="w-10 h-10 cursor-pointer appearance-none bg-transparent p-0 border-0"
+                      style={{ borderRadius: '50%', outline: 'none' }}
+                      data-testid="input-bg-color"
+                    />
+                  </div>
                   <span className="text-xs text-slate-500">{tvForm.backgroundColor}</span>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">Cor do Texto</Label>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={tvForm.textColor}
-                    onChange={(e) => setTvForm(prev => ({ ...prev, textColor: e.target.value }))}
-                    className="w-8 h-8 cursor-pointer appearance-none bg-transparent p-0"
-                    style={{ borderRadius: '50%', border: '1px solid #4a9f91', outline: 'none' }}
-                    data-testid="input-text-color"
-                  />
+                  <div className="w-9 h-9 rounded-full border border-[#4a9f91] p-0.5 flex items-center justify-center overflow-hidden">
+                    <input
+                      type="color"
+                      value={tvForm.textColor}
+                      onChange={(e) => setTvForm(prev => ({ ...prev, textColor: e.target.value }))}
+                      className="w-10 h-10 cursor-pointer appearance-none bg-transparent p-0 border-0"
+                      style={{ borderRadius: '50%', outline: 'none' }}
+                      data-testid="input-text-color"
+                    />
+                  </div>
                   <span className="text-xs text-slate-500">{tvForm.textColor}</span>
                 </div>
               </div>
