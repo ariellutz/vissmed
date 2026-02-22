@@ -74,6 +74,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { History, Globe } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
+import { useIsMobile } from "@/hooks/use-mobile";
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'calling' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
 type AppointmentType = 'consultation' | 'exam' | 'follow-up' | 'emergency';
 const STATUS_CONFIG: Record<AppointmentStatus, { label: string, color: string, bg: string, borderColor: string, icon: any }> = {
@@ -3209,6 +3210,8 @@ export default function AgendaPage() {
     noAvailability: boolean;
   }>({ open: false, entry: null, availableSlot: null, noAvailability: false });
   const [entriesWithAvailability, setEntriesWithAvailability] = useState<Set<string>>(new Set());
+  const isMobile = useIsMobile();
+  const [mobileStatusAppointment, setMobileStatusAppointment] = useState<Appointment | null>(null);
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const [weekEditData, setWeekEditData] = useState<AppointmentFormData | null>(null);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
@@ -4590,7 +4593,7 @@ _Clínica Vissmed_`;
                                          apt.status === 'no-show' && "border-l-orange-600"
                                        )}
                                        style={{ top, height, left, width, position: 'absolute' }}
-                                       onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
+                                       onClick={(e) => { e.stopPropagation(); if (isMobile) { setMobileStatusAppointment(apt); } else { setWeekEditAppointment(apt); } }}
                                        data-testid={`timeline-card-${apt.id}`}
                                      >
                                        <div className={cn(
@@ -4823,7 +4826,7 @@ _Clínica Vissmed_`;
                                                    apt.status === 'no-show' && "border-l-orange-600"
                                                  )}
                                                  style={{ top, height, left, width, position: 'absolute' }}
-                                                 onClick={(e) => { e.stopPropagation(); setWeekEditAppointment(apt); }}
+                                                 onClick={(e) => { e.stopPropagation(); if (isMobile) { setMobileStatusAppointment(apt); } else { setWeekEditAppointment(apt); } }}
                                                >
                                                  <div className={cn(
                                                    "px-1 py-0.5 rounded-r-sm hover:shadow-md transition-shadow relative overflow-hidden",
@@ -4982,7 +4985,7 @@ _Clínica Vissmed_`;
                                      className="text-[10px] px-1 py-0.5 truncate flex items-center gap-1 cursor-pointer hover:bg-slate-100"
                                      onClick={(e) => {
                                        e.stopPropagation();
-                                       setWeekEditAppointment(apt);
+                                       if (isMobile) { setMobileStatusAppointment(apt); } else { setWeekEditAppointment(apt); }
                                      }}
                                    >
                                      <span className={cn(
@@ -5361,6 +5364,80 @@ _Clínica Vissmed_`;
                 </>
               )}
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        {/* Mobile Status Card Dialog */}
+        <Dialog open={!!mobileStatusAppointment} onOpenChange={(open) => !open && setMobileStatusAppointment(null)}>
+          <DialogContent className="max-w-[90vw] p-0 rounded-2xl [&>button]:hidden">
+            <DialogTitle className="sr-only">Detalhes do Agendamento</DialogTitle>
+            {mobileStatusAppointment && (() => {
+              const apt = mobileStatusAppointment;
+              const status = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+              const typeLabels: Record<string, string> = {
+                consultation: 'Consulta', exam: 'Exame', 'follow-up': 'Retorno', emergency: 'Urgência'
+              };
+              return (
+                <>
+                  <div className="p-4 space-y-3">
+                    <div className="font-semibold text-base text-slate-800">{apt.patientName}</div>
+                    <div className="text-sm space-y-2 text-slate-600">
+                      <div className="flex items-center gap-2"><Clock className="h-4 w-4" /><span>{apt.time} - {apt.duration}min</span></div>
+                      <div className="flex items-center gap-2"><Stethoscope className="h-4 w-4" /><span>{apt.doctor}</span></div>
+                      {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
+                      <div className="flex items-center gap-2"><span className="text-slate-400">Tipo:</span><span>{typeLabels[apt.type] || apt.type}</span></div>
+                      <div className="flex items-center gap-2"><span className="text-slate-400">Status:</span><span className={cn(status.color)}>{status.label}</span></div>
+                      {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-4 w-4" /><span>{apt.patientPhone}</span></div>}
+                      {apt.attendanceType === 'telemedicina' && <div className="flex items-center gap-2"><Video className="h-4 w-4 text-[#4a9f91]" /><span className="text-[#4a9f91]">Telemedicina</span></div>}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 px-4 pb-4">
+                    {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
+                      <>
+                        {apt.status === 'scheduled' && (
+                          <button
+                            className="flex-1 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center gap-2 text-sm font-medium"
+                            onClick={() => { setMobileStatusAppointment(null); setStatusConfirmAppointment(apt); setStatusConfirmTarget('confirmed'); setConfirmationChannel(apt.confirmationChannel || null); setStatusConfirmModalOpen(true); }}
+                            data-testid={`btn-mobile-status-confirm-${apt.id}`}
+                          >
+                            <Check className="h-4 w-4" /> Confirmar
+                          </button>
+                        )}
+                        <button
+                          className="flex-1 h-10 rounded-full bg-[#4a9f91] text-white flex items-center justify-center gap-2 text-sm font-medium"
+                          onClick={() => { setMobileStatusAppointment(null); setStatusConfirmAppointment(apt); setStatusConfirmTarget('checkin'); setStatusConfirmModalOpen(true); }}
+                          data-testid={`btn-mobile-status-checkin-${apt.id}`}
+                        >
+                          <UserCheck className="h-4 w-4" /> Check-in
+                        </button>
+                        <button
+                          className="flex-1 h-10 rounded-full bg-red-500 text-white flex items-center justify-center gap-2 text-sm font-medium"
+                          onClick={() => { setMobileStatusAppointment(null); setCancelModalAppointment(apt); setCancelReason(''); setCancelModalOpen(true); }}
+                          data-testid={`btn-mobile-status-cancel-${apt.id}`}
+                        >
+                          <X className="h-4 w-4" /> Cancelar
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <div className="border-t px-4 py-3 flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1 rounded-full"
+                      onClick={() => setMobileStatusAppointment(null)}
+                    >
+                      Fechar
+                    </Button>
+                    <Button
+                      className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      onClick={() => { const a = mobileStatusAppointment; setMobileStatusAppointment(null); setWeekEditAppointment(a); }}
+                      data-testid={`btn-mobile-status-edit-${apt.id}`}
+                    >
+                      <Edit className="h-4 w-4 mr-2" /> Editar
+                    </Button>
+                  </div>
+                </>
+              );
+            })()}
           </DialogContent>
         </Dialog>
         <Dialog open={!!weekEditAppointment && !!weekEditData} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
