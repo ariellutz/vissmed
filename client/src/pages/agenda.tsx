@@ -6568,13 +6568,13 @@ _Clínica Vissmed_`;
                   })()}
                 </div>
                 {cancelledDetailAppointment.paymentStatus === 'paid' && cancelledDetailAppointment.clientId && (
-                  <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50" data-testid="cancelled-detail-credit-info">
+                  <div className="p-3 rounded-xl border border-[#4a9f91]/20 bg-[#4a9f91]/5" data-testid="cancelled-detail-credit-info">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <Wallet className="h-4 w-4 text-emerald-600" />
-                      <span className="text-sm font-medium text-emerald-700">Crédito do Paciente</span>
+                      <Wallet className="h-4 w-4 text-[#4a9f91]" />
+                      <span className="text-sm font-medium text-[#4a9f91]">Crédito do Paciente</span>
                     </div>
                     <div className="ml-6 space-y-1">
-                      <p className="text-xs text-emerald-600">
+                      <p className="text-xs text-[#4a9f91]">
                         Pagamento de R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi convertido em crédito disponível.
                       </p>
                       {cancelledDetailAppointment.paymentMethod && (
@@ -6597,8 +6597,8 @@ _Clínica Vissmed_`;
                                 <span className="text-purple-500">R$ {convenioAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (cancelado)</span>
                               </div>
                               <div className="flex justify-between text-xs">
-                                <span className="text-emerald-600 font-medium">{patientPct}% paciente:</span>
-                                <span className="text-emerald-600 font-medium">R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (crédito)</span>
+                                <span className="text-[#4a9f91] font-medium">{patientPct}% paciente:</span>
+                                <span className="text-[#4a9f91] font-medium">R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (crédito)</span>
                               </div>
                             </div>
                           );
@@ -6606,9 +6606,9 @@ _Clínica Vissmed_`;
                         return null;
                       })()}
                       {cancelledCreditBalance > 0 && (
-                        <div className="flex items-center justify-between mt-1 pt-1 border-t border-emerald-200">
-                          <span className="text-xs text-emerald-600">Saldo total de créditos:</span>
-                          <span className="text-sm font-bold text-emerald-700">R$ {cancelledCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        <div className="flex items-center justify-between mt-1 pt-1 border-t border-[#4a9f91]/20">
+                          <span className="text-xs text-[#4a9f91]">Saldo total de créditos:</span>
+                          <span className="text-sm font-bold text-[#4a9f91]">R$ {cancelledCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                         </div>
                       )}
                     </div>
