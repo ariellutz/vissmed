@@ -1082,6 +1082,8 @@ function NewAppointmentDialog({
   const pendingOnlinePaymentRef = useRef(false);
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
+  const [creditPopupOpen, setCreditPopupOpen] = useState(false);
+  const [creditPopupShownForDoctor, setCreditPopupShownForDoctor] = useState<string | null>(null);
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
@@ -1225,6 +1227,26 @@ function NewAppointmentDialog({
     }
   }, [open, lockedDoctorName, activeTeamMembers]);
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
+  
+  React.useEffect(() => {
+    if (
+      formData.doctor && 
+      selectedClient && 
+      newAptCreditBalance > 0 && 
+      formData.paymentType !== 'courtesy' &&
+      creditPopupShownForDoctor !== formData.doctor
+    ) {
+      setCreditPopupOpen(true);
+      setCreditPopupShownForDoctor(formData.doctor);
+    }
+  }, [formData.doctor, selectedClient, newAptCreditBalance, formData.paymentType]);
+
+  React.useEffect(() => {
+    if (!open) {
+      setCreditPopupShownForDoctor(null);
+      setCreditPopupOpen(false);
+    }
+  }, [open]);
   
   // Get current Brazil time
   const getBrazilTime = () => {
@@ -1921,6 +1943,68 @@ function NewAppointmentDialog({
                       className="w-full rounded-full"
                     >
                       Cancelar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+              <Dialog open={creditPopupOpen} onOpenChange={setCreditPopupOpen}>
+                <DialogContent className="sm:max-w-[380px] p-0" data-testid="credit-popup-dialog">
+                  <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b">
+                    <DialogTitle className="flex items-center gap-2">
+                      <Wallet className="h-5 w-5 text-[#4a9f91]" />
+                      Crédito Disponível
+                    </DialogTitle>
+                    <DialogDescription className="sr-only">
+                      O paciente possui créditos disponíveis
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="p-6 space-y-4">
+                    <div className="text-center">
+                      <div className="w-16 h-16 rounded-full bg-[#4a9f91]/10 flex items-center justify-center mx-auto mb-3">
+                        <Wallet className="h-8 w-8 text-[#4a9f91]" />
+                      </div>
+                      <p className="text-sm text-slate-600">
+                        <strong>{selectedClient?.fullName || formData.patientName}</strong> possui crédito disponível na clínica.
+                      </p>
+                      <p className="text-2xl font-bold text-[#4a9f91] mt-2" data-testid="text-credit-popup-balance">
+                        R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                    {formData.paymentAmount && (
+                      <div className="bg-slate-50 rounded-xl p-3 space-y-1">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-slate-500">Valor da consulta:</span>
+                          <span className="font-medium text-slate-700">R$ {parseFloat(formData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-[#4a9f91]">Crédito disponível:</span>
+                          <span className="font-medium text-[#4a9f91]">R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        {newAptCreditBalance >= parseFloat(formData.paymentAmount) ? (
+                          <div className="flex justify-between text-sm font-bold border-t border-slate-200 pt-1 mt-1">
+                            <span className="text-[#4a9f91]">Crédito cobre totalmente</span>
+                            <span className="text-[#4a9f91]">a consulta</span>
+                          </div>
+                        ) : (
+                          <div className="flex justify-between text-sm font-bold border-t border-slate-200 pt-1 mt-1">
+                            <span className="text-slate-600">Restante a pagar:</span>
+                            <span className="text-slate-700">R$ {(parseFloat(formData.paymentAmount) - newAptCreditBalance).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <p className="text-xs text-slate-400 text-center">
+                      O paciente pode optar por utilizar o crédito ou pagar por outro método.
+                    </p>
+                  </div>
+                  <DialogFooter className="shrink-0 px-6 py-4 border-t">
+                    <Button
+                      type="button"
+                      onClick={() => setCreditPopupOpen(false)}
+                      className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      data-testid="btn-credit-popup-ok"
+                    >
+                      Entendido
                     </Button>
                   </DialogFooter>
                 </DialogContent>
