@@ -6499,8 +6499,8 @@ _Clínica Vissmed_`;
           </DialogContent>
         </Dialog>
         <Dialog open={!!cancelledDetailAppointment} onOpenChange={(open) => { if (!open) setCancelledDetailAppointment(null); }}>
-          <DialogContent className="sm:max-w-[420px] p-0">
-            <DialogHeader className="px-6 py-4 border-b">
+          <DialogContent className="sm:max-w-[420px] p-0 flex flex-col max-h-[85vh]">
+            <DialogHeader className="shrink-0 px-6 py-4 border-b">
               <DialogTitle className="flex items-center gap-2">
                 {cancelledDetailAppointment?.status === 'no-show' ? (
                   <>
@@ -6519,7 +6519,7 @@ _Clínica Vissmed_`;
               </DialogDescription>
             </DialogHeader>
             {cancelledDetailAppointment && (
-              <div className="p-6 space-y-4">
+              <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <p className="font-semibold text-slate-800 text-base flex items-center gap-2">
@@ -6616,7 +6616,7 @@ _Clínica Vissmed_`;
                 )}
               </div>
             )}
-            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <DialogFooter className="shrink-0 flex gap-3 sm:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => setCancelledDetailAppointment(null)} className="flex-1 rounded-full">
                 Fechar
               </Button>
