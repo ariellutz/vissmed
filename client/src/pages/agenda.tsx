@@ -6590,11 +6590,11 @@ _Clínica Vissmed_`;
                           const baseAmount = parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')) / (patientPct / 100);
                           const convenioAmount = baseAmount * (discountPct / 100);
                           return (
-                            <div className="bg-purple-50 border border-purple-100 rounded-lg p-2 mt-1">
-                              <p className="text-xs text-purple-600 font-medium">{convenio?.name}</p>
+                            <div className="bg-[#4a9f91]/5 border border-[#4a9f91]/15 rounded-lg p-2 mt-1">
+                              <p className="text-xs text-[#4a9f91] font-medium">{convenio?.name}</p>
                               <div className="flex justify-between text-xs mt-0.5">
-                                <span className="text-purple-500">{discountPct}% convênio:</span>
-                                <span className="text-purple-500">R$ {convenioAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (cancelado)</span>
+                                <span className="text-[#4a9f91]/70">{discountPct}% convênio:</span>
+                                <span className="text-[#4a9f91]/70">R$ {convenioAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (cancelado)</span>
                               </div>
                               <div className="flex justify-between text-xs">
                                 <span className="text-[#4a9f91] font-medium">{patientPct}% paciente:</span>
