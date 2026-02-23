@@ -16,12 +16,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { Client, InsertClient, Appointment, PatientNote, TeamMember, Convenio, AttendanceRecord } from "@shared/schema";
+import type { Client, InsertClient, Appointment, PatientNote, TeamMember, Convenio, AttendanceRecord, PatientCredit } from "@shared/schema";
 import { 
   Plus, Search, Users, Phone, Mail, Calendar, Edit2, Trash2, MoreVertical,
   UserCircle, ChevronRight, Heart, AlertTriangle, Clock, FileText, Activity,
   MapPin, CreditCard, X, Save, Filter, Download, Stethoscope, TrendingUp,
-  UserCheck, UserX, CalendarCheck, History, Pill, Syringe, DropletIcon, ChevronDown
+  UserCheck, UserX, CalendarCheck, History, Pill, Syringe, DropletIcon, ChevronDown, Wallet, ArrowUpRight, ArrowDownRight, RotateCcw, DollarSign
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -184,6 +184,11 @@ export default function Pacientes() {
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
   const [prontuarioModalOpen, setProntuarioModalOpen] = useState(false);
   const [selectedAppointmentForProntuario, setSelectedAppointmentForProntuario] = useState<Appointment | null>(null);
+  const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+  const [refundType, setRefundType] = useState<'total' | 'partial' | 'installment'>('total');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundInstallments, setRefundInstallments] = useState('2');
+  const [refundDescription, setRefundDescription] = useState('');
 
   const { data: clients = [], isLoading } = useQuery<Client[]>({
     queryKey: ["/api/clients"],
@@ -241,6 +246,47 @@ export default function Pacientes() {
       return res.json();
     },
     enabled: !!selectedAppointmentForProntuario?.id && prontuarioModalOpen,
+  });
+
+  const { data: patientCreditsData } = useQuery<{ credits: PatientCredit[]; balance: number }>({
+    queryKey: ["/api/patient-credits", selectedClient?.id],
+    queryFn: async () => {
+      if (!selectedClient?.id) return { credits: [], balance: 0 };
+      const res = await fetch(`/api/patient-credits/${selectedClient.id}`);
+      if (!res.ok) return { credits: [], balance: 0 };
+      return res.json();
+    },
+    enabled: !!selectedClient?.id && detailOpen,
+  });
+
+  const patientCreditsList = patientCreditsData?.credits || [];
+  const patientCreditBalance = patientCreditsData?.balance || 0;
+
+  const refundMutation = useMutation({
+    mutationFn: async (data: { clientId: string; amount: number; refundType: string; installments?: number; description?: string }) => {
+      const res = await fetch("/api/patient-credits/refund", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Erro ao processar devolução");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-credits", selectedClient?.id] });
+      setRefundDialogOpen(false);
+      setRefundAmount('');
+      setRefundInstallments('2');
+      setRefundDescription('');
+      setRefundType('total');
+      toast({ title: "Devolução processada com sucesso!" });
+    },
+    onError: (error: Error) => {
+      toast({ title: error.message || "Erro ao processar devolução", variant: "destructive" });
+    },
   });
 
   const createClientMutation = useMutation({
@@ -1207,6 +1253,24 @@ export default function Pacientes() {
                   >
                     Notas Clínicas
                   </button>
+                  <button
+                    onClick={() => setActiveTab("creditos")}
+                    className={cn(
+                      "px-4 py-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5",
+                      activeTab === "creditos" 
+                        ? "border-[#4a9f91] text-[#4a9f91]" 
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    )}
+                    data-testid="tab-credits"
+                  >
+                    <Wallet className="h-3.5 w-3.5" />
+                    Créditos
+                    {patientCreditBalance > 0 && (
+                      <span className="ml-1 bg-emerald-100 text-emerald-700 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                        R$ {patientCreditBalance.toFixed(2)}
+                      </span>
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -1819,6 +1883,103 @@ export default function Pacientes() {
                     })()}
                   </div>
                 )}
+
+                {activeTab === "creditos" && (
+                  <div className="p-6">
+                    <div className="bg-gradient-to-r from-[#4a9f91]/10 to-[#5cc4b3]/10 rounded-2xl p-6 mb-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-[11px] text-slate-500 uppercase tracking-wide mb-1">Saldo de Créditos</p>
+                          <p className={cn(
+                            "text-3xl font-bold",
+                            patientCreditBalance > 0 ? "text-emerald-600" : patientCreditBalance < 0 ? "text-red-600" : "text-slate-400"
+                          )} data-testid="text-credit-balance">
+                            R$ {patientCreditBalance.toFixed(2)}
+                          </p>
+                        </div>
+                        {patientCreditBalance > 0 && (
+                          <Button
+                            onClick={() => {
+                              setRefundType('total');
+                              setRefundAmount(patientCreditBalance.toFixed(2));
+                              setRefundDescription('');
+                              setRefundInstallments('2');
+                              setRefundDialogOpen(true);
+                            }}
+                            variant="outline"
+                            className="rounded-full border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400 gap-2"
+                            size="sm"
+                            data-testid="button-refund-credit"
+                          >
+                            <RotateCcw className="h-4 w-4" />
+                            Devolver Crédito
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-[11px] text-slate-400 uppercase tracking-wide">Histórico de Transações</p>
+                      <span className="text-[13px] font-medium text-slate-500">
+                        {patientCreditsList.length} transaç{patientCreditsList.length !== 1 ? 'ões' : 'ão'}
+                      </span>
+                    </div>
+
+                    {patientCreditsList.length === 0 ? (
+                      <div className="text-center py-12">
+                        <Wallet className="h-12 w-12 mx-auto text-slate-300 mb-3" />
+                        <p className="text-slate-500">Nenhuma transação de crédito registrada</p>
+                        <p className="text-[13px] text-slate-400 mt-1">Créditos são gerados automaticamente ao registrar pagamentos</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {patientCreditsList.map((credit) => {
+                          const isPayment = credit.type === 'payment';
+                          const isConsumption = credit.type === 'consumption';
+                          const isRefund = credit.type === 'refund';
+                          const creditAmount = parseFloat(String(credit.amount));
+                          const creditBalance = parseFloat(String(credit.balance));
+
+                          return (
+                            <div key={credit.id} className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-slate-300 transition-colors" data-testid={`row-credit-${credit.id}`}>
+                              <div className={cn(
+                                "w-9 h-9 rounded-full flex items-center justify-center shrink-0",
+                                isPayment ? "bg-emerald-100" : isConsumption ? "bg-blue-100" : "bg-red-100"
+                              )}>
+                                {isPayment && <ArrowDownRight className="h-4 w-4 text-emerald-600" />}
+                                {isConsumption && <ArrowUpRight className="h-4 w-4 text-blue-600" />}
+                                {isRefund && <RotateCcw className="h-4 w-4 text-red-600" />}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[13px] font-medium text-slate-800 truncate">
+                                  {credit.description || (isPayment ? 'Pagamento' : isConsumption ? 'Consumo de crédito' : 'Devolução')}
+                                </p>
+                                <p className="text-[11px] text-slate-400">
+                                  {format(new Date(credit.createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                                  {credit.paymentMethod && ` • ${credit.paymentMethod}`}
+                                  {isRefund && credit.refundType === 'installment' && credit.refundInstallmentNumber && credit.refundInstallments && (
+                                    <span> • Parcela {credit.refundInstallmentNumber}/{credit.refundInstallments}</span>
+                                  )}
+                                </p>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <p className={cn(
+                                  "text-[13px] font-semibold",
+                                  creditAmount > 0 ? "text-emerald-600" : "text-red-600"
+                                )}>
+                                  {creditAmount > 0 ? '+' : ''}R$ {Math.abs(creditAmount).toFixed(2)}
+                                </p>
+                                <p className="text-[11px] text-slate-400">
+                                  Saldo: R$ {creditBalance.toFixed(2)}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
               </ScrollArea>
 
               {/* Fixed Footer */}
@@ -1961,6 +2122,166 @@ export default function Pacientes() {
               className="bg-red-600 hover:bg-red-700 text-white rounded-full"
             >
               Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Refund Credit Dialog */}
+      <Dialog open={refundDialogOpen} onOpenChange={setRefundDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="h-5 w-5 text-red-600" />
+              Devolver Crédito
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="bg-slate-50 rounded-xl p-4">
+              <p className="text-[11px] text-slate-400 uppercase tracking-wide mb-1">Saldo Atual</p>
+              <p className="text-xl font-bold text-emerald-600" data-testid="text-refund-balance">R$ {patientCreditBalance.toFixed(2)}</p>
+            </div>
+
+            <div>
+              <Label className="mb-2 block">Tipo de Devolução</Label>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => {
+                    setRefundType('total');
+                    setRefundAmount(patientCreditBalance.toFixed(2));
+                  }}
+                  className={cn(
+                    "p-3 rounded-xl border-2 text-center transition-all",
+                    refundType === 'total'
+                      ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                      : "border-slate-200 hover:border-slate-300"
+                  )}
+                  data-testid="button-refund-total"
+                >
+                  <DollarSign className="h-5 w-5 mx-auto mb-1 text-[#4a9f91]" />
+                  <p className="text-xs font-medium text-slate-700">Total</p>
+                </button>
+                <button
+                  onClick={() => {
+                    setRefundType('partial');
+                    setRefundAmount('');
+                  }}
+                  className={cn(
+                    "p-3 rounded-xl border-2 text-center transition-all",
+                    refundType === 'partial'
+                      ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                      : "border-slate-200 hover:border-slate-300"
+                  )}
+                  data-testid="button-refund-partial"
+                >
+                  <CreditCard className="h-5 w-5 mx-auto mb-1 text-[#4a9f91]" />
+                  <p className="text-xs font-medium text-slate-700">Parcial</p>
+                </button>
+                <button
+                  onClick={() => {
+                    setRefundType('installment');
+                    setRefundAmount(patientCreditBalance.toFixed(2));
+                    setRefundInstallments('2');
+                  }}
+                  className={cn(
+                    "p-3 rounded-xl border-2 text-center transition-all",
+                    refundType === 'installment'
+                      ? "border-[#4a9f91] bg-[#4a9f91]/5"
+                      : "border-slate-200 hover:border-slate-300"
+                  )}
+                  data-testid="button-refund-installment"
+                >
+                  <Calendar className="h-5 w-5 mx-auto mb-1 text-[#4a9f91]" />
+                  <p className="text-xs font-medium text-slate-700">Parcelada</p>
+                </button>
+              </div>
+            </div>
+
+            {(refundType === 'partial' || refundType === 'installment') && (
+              <div>
+                <Label>Valor da Devolução (R$)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  max={patientCreditBalance}
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  className="rounded-full"
+                  placeholder="0,00"
+                  data-testid="input-refund-amount"
+                />
+              </div>
+            )}
+
+            {refundType === 'installment' && (
+              <div>
+                <Label>Número de Parcelas</Label>
+                <Select value={refundInstallments} onValueChange={setRefundInstallments}>
+                  <SelectTrigger className="rounded-full" data-testid="select-refund-installments">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[2, 3, 4, 5, 6, 8, 10, 12].map(n => (
+                      <SelectItem key={n} value={String(n)}>
+                        {n}x de R$ {(parseFloat(refundAmount || '0') / n).toFixed(2)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div>
+              <Label>Descrição (opcional)</Label>
+              <Textarea
+                value={refundDescription}
+                onChange={(e) => setRefundDescription(e.target.value)}
+                className="rounded-xl min-h-[60px]"
+                placeholder="Motivo da devolução..."
+                data-testid="input-refund-description"
+              />
+            </div>
+
+            {refundType === 'total' && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p className="text-[13px] text-amber-700 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  Todo o saldo de R$ {patientCreditBalance.toFixed(2)} será devolvido.
+                </p>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRefundDialogOpen(false)} className="rounded-full">
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => {
+                if (!selectedClient) return;
+                const amount = refundType === 'total' ? patientCreditBalance : parseFloat(refundAmount);
+                if (isNaN(amount) || amount <= 0) {
+                  toast({ title: "Informe um valor válido", variant: "destructive" });
+                  return;
+                }
+                if (amount > patientCreditBalance) {
+                  toast({ title: "Valor excede o saldo disponível", variant: "destructive" });
+                  return;
+                }
+                refundMutation.mutate({
+                  clientId: selectedClient.id,
+                  amount,
+                  refundType,
+                  installments: refundType === 'installment' ? parseInt(refundInstallments) : undefined,
+                  description: refundDescription || undefined,
+                });
+              }}
+              disabled={refundMutation.isPending}
+              className="bg-red-600 hover:bg-red-700 text-white rounded-full gap-2"
+              data-testid="button-confirm-refund"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Confirmar Devolução
             </Button>
           </DialogFooter>
         </DialogContent>

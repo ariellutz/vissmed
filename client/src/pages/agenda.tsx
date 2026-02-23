@@ -221,6 +221,17 @@ function AppointmentCard({
       return response.json();
     },
   });
+  const { data: creditBalanceData } = useQuery<{ balance: number }>({
+    queryKey: ['patient-credits', 'balance', appointment.clientId],
+    queryFn: async () => {
+      if (!appointment.clientId) return { balance: 0 };
+      const response = await fetch(`/api/patient-credits/balance/${appointment.clientId}`);
+      if (!response.ok) return { balance: 0 };
+      return response.json();
+    },
+    enabled: !!appointment.clientId,
+  });
+  const creditBalance = creditBalanceData?.balance ?? 0;
   const handleSaveEdit = () => {
     const updateData = {
       ...editData,
@@ -300,6 +311,18 @@ function AppointmentCard({
           <span className="text-sm font-semibold truncate text-slate-700">{appointment.patientName}</span>
           {appointment.patientAge && (
             <span className="text-xs text-slate-400 shrink-0">{appointment.patientAge}a</span>
+          )}
+          {creditBalance > 0 && appointment.status !== 'completed' && (
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0" data-testid={`badge-credit-${appointment.id}`}>
+              <Wallet className="h-2.5 w-2.5" />
+              R${creditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </span>
+          )}
+          {appointment.status === 'completed' && appointment.paymentStatus === 'paid' && (
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0" data-testid={`badge-credit-used-${appointment.id}`}>
+              <CheckCircle2 className="h-2.5 w-2.5" />
+              Crédito
+            </span>
           )}
         </div>
         
@@ -480,7 +503,28 @@ function AppointmentCard({
                   ))}
                 </SelectContent>
               </Select>
+              {editData.status === 'completed' && appointment.status !== 'completed' && creditBalance > 0 && (
+                <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-xl" data-testid="credit-consumption-warning">
+                  <div className="flex items-center gap-2 text-amber-700 text-sm">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span className="font-medium">Ao finalizar, o crédito do paciente será consumido.</span>
+                  </div>
+                </div>
+              )}
             </div>
+            {appointment.clientId && (
+              <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50" data-testid="credit-balance-section">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Wallet className="h-4 w-4 text-emerald-600" />
+                    <span className="text-sm font-medium text-emerald-700">Créditos do Paciente</span>
+                  </div>
+                  <span className={cn("text-sm font-bold", creditBalance > 0 ? "text-emerald-700" : "text-slate-400")} data-testid="text-credit-balance">
+                    R$ {creditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+              </div>
+            )}
             <div className={cn("space-y-2", editData.paymentStatus === 'paid' && "opacity-60")}>
               <Label className={cn("flex items-center gap-2", editData.paymentStatus === 'paid' && "text-slate-400")}>
                 <Wallet className="h-4 w-4" />

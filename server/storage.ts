@@ -85,7 +85,10 @@ import {
   tvPanelConfigs,
   type ApiKey,
   type InsertApiKey,
-  apiKeys
+  apiKeys,
+  type PatientCredit,
+  type InsertPatientCredit,
+  patientCredits
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -414,6 +417,12 @@ export interface IStorage {
   createApiKey(apiKey: InsertApiKey): Promise<ApiKey>;
   deleteApiKey(id: string): Promise<boolean>;
   updateApiKeyLastUsed(id: string): Promise<void>;
+
+  // Patient Credits methods
+  getPatientCredits(clientId: string, clinicId?: string): Promise<PatientCredit[]>;
+  getPatientCreditBalance(clientId: string, clinicId?: string): Promise<number>;
+  createPatientCredit(credit: InsertPatientCredit): Promise<PatientCredit>;
+  getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2912,6 +2921,30 @@ export class DatabaseStorage implements IStorage {
 
   async updateApiKeyLastUsed(id: string): Promise<void> {
     await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, id));
+  }
+
+  async getPatientCredits(clientId: string, clinicId?: string): Promise<PatientCredit[]> {
+    const conditions = [eq(patientCredits.clientId, clientId)];
+    if (clinicId) {
+      conditions.push(eq(patientCredits.clinicId, clinicId));
+    }
+    return db.select().from(patientCredits).where(and(...conditions)).orderBy(desc(patientCredits.createdAt));
+  }
+
+  async getPatientCreditBalance(clientId: string, clinicId?: string): Promise<number> {
+    const credits = await this.getPatientCredits(clientId, clinicId);
+    if (credits.length === 0) return 0;
+    const latest = credits[0];
+    return parseFloat(String(latest.balance)) || 0;
+  }
+
+  async createPatientCredit(credit: InsertPatientCredit): Promise<PatientCredit> {
+    const result = await db.insert(patientCredits).values(credit).returning();
+    return result[0];
+  }
+
+  async getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]> {
+    return db.select().from(patientCredits).where(eq(patientCredits.appointmentId, appointmentId)).orderBy(desc(patientCredits.createdAt));
   }
 }
 

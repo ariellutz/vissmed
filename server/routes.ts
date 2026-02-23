@@ -80,6 +80,30 @@ export async function registerRoutes(
           paymentAmount: paymentAmount || undefined,
         });
 
+        // Credit system: create credit on Stripe payment
+        if (existing.clientId && paymentAmount) {
+          try {
+            const amt = parseFloat(String(paymentAmount));
+            if (amt > 0) {
+              const currentBalance = await storage.getPatientCreditBalance(existing.clientId, existing.clinicId || undefined);
+              const newBalance = currentBalance + amt;
+              await storage.createPatientCredit({
+                clinicId: existing.clinicId,
+                clientId: existing.clientId,
+                appointmentId,
+                type: 'payment',
+                amount: String(amt),
+                balance: String(newBalance),
+                description: `Pagamento online ${existing.doctor} - ${existing.date}`,
+                paymentMethod,
+              });
+              console.log(`[Credits] Created credit of R$${amt} for patient ${existing.clientId} (Stripe)`);
+            }
+          } catch (creditError) {
+            console.error('[Credits] Error creating Stripe payment credit:', creditError);
+          }
+        }
+
         console.log(`Appointment ${appointmentId} paid via Stripe (${paymentMethod})`);
         emitUpdate('appointments:updated');
       } catch (err) {
@@ -947,6 +971,62 @@ export async function registerRoutes(
       const appointment = await storage.updateAppointment(req.params.id, updateData);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      // Credit system: create credit on payment
+      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId) {
+        try {
+          const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+          if (paymentAmount > 0) {
+            const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
+            const hasPaymentCredit = existingCredits.some(c => c.type === 'payment');
+            if (!hasPaymentCredit) {
+              const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+              const newBalance = currentBalance + paymentAmount;
+              await storage.createPatientCredit({
+                clinicId: appointment.clinicId,
+                clientId: appointment.clientId,
+                appointmentId: appointment.id,
+                type: 'payment',
+                amount: String(paymentAmount),
+                balance: String(newBalance),
+                description: `Pagamento consulta ${appointment.doctor} - ${appointment.date}`,
+                paymentMethod: appointment.paymentMethod,
+              });
+              console.log(`[Credits] Created credit of R$${paymentAmount} for patient ${appointment.clientId}`);
+            }
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error creating payment credit:', creditError);
+        }
+      }
+
+      // Credit system: consume credit on completion
+      if (updateData.status === 'completed' && originalAppointment.status !== 'completed' && appointment.clientId) {
+        try {
+          const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+          if (paymentAmount > 0 && appointment.paymentStatus === 'paid') {
+            const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
+            const hasConsumption = existingCredits.some(c => c.type === 'consumption');
+            if (!hasConsumption) {
+              const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+              const newBalance = currentBalance - paymentAmount;
+              await storage.createPatientCredit({
+                clinicId: appointment.clinicId,
+                clientId: appointment.clientId,
+                appointmentId: appointment.id,
+                type: 'consumption',
+                amount: String(-paymentAmount),
+                balance: String(newBalance),
+                description: `Consulta realizada ${appointment.doctor} - ${appointment.date}`,
+                paymentMethod: appointment.paymentMethod,
+              });
+              console.log(`[Credits] Consumed credit of R$${paymentAmount} for patient ${appointment.clientId}`);
+            }
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error consuming credit:', creditError);
+        }
       }
       
       // If appointment was cancelled, check for waiting list entries
@@ -4651,6 +4731,95 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error fetching TV panel data:", error);
       res.status(500).json({ error: "Erro ao buscar dados do painel" });
+    }
+  });
+
+  // Patient Credits Routes
+  app.get("/api/patient-credits/:clientId", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const credits = await storage.getPatientCredits(req.params.clientId, clinicId);
+      const balance = credits.length > 0 ? parseFloat(String(credits[0].balance)) : 0;
+      res.json({ credits, balance });
+    } catch (error) {
+      console.error("Error fetching patient credits:", error);
+      res.status(500).json({ error: "Erro ao buscar créditos do paciente" });
+    }
+  });
+
+  app.get("/api/patient-credits/balance/:clientId", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const balance = await storage.getPatientCreditBalance(req.params.clientId, clinicId);
+      res.json({ balance });
+    } catch (error) {
+      console.error("Error fetching patient credit balance:", error);
+      res.status(500).json({ error: "Erro ao buscar saldo de créditos" });
+    }
+  });
+
+  app.post("/api/patient-credits/refund", async (req, res) => {
+    try {
+      const { clientId, amount, refundType, installments, description } = req.body;
+      if (!clientId || !amount || !refundType) {
+        return res.status(400).json({ error: "clientId, amount e refundType são obrigatórios" });
+      }
+
+      const clinicId = req.session.user?.clinicId;
+      const refundAmount = parseFloat(amount);
+      if (isNaN(refundAmount) || refundAmount <= 0) {
+        return res.status(400).json({ error: "Valor de devolução inválido" });
+      }
+
+      const currentBalance = await storage.getPatientCreditBalance(clientId, clinicId);
+      if (refundAmount > currentBalance) {
+        return res.status(400).json({ error: "Valor de devolução excede o saldo disponível" });
+      }
+
+      const createdCredits = [];
+
+      if (refundType === 'installment' && installments && installments > 1) {
+        const installmentAmount = Math.round((refundAmount / installments) * 100) / 100;
+        let remaining = refundAmount;
+        let runningBalance = currentBalance;
+
+        for (let i = 1; i <= installments; i++) {
+          const thisAmount = i === installments ? remaining : installmentAmount;
+          remaining -= thisAmount;
+          runningBalance -= thisAmount;
+
+          const credit = await storage.createPatientCredit({
+            clinicId,
+            clientId,
+            type: 'refund',
+            amount: String(-thisAmount),
+            balance: String(Math.round(runningBalance * 100) / 100),
+            description: description || `Devolução parcelada ${i}/${installments}`,
+            refundType: 'installment',
+            refundInstallments: installments,
+            refundInstallmentNumber: i,
+          });
+          createdCredits.push(credit);
+        }
+      } else {
+        const newBalance = currentBalance - refundAmount;
+        const credit = await storage.createPatientCredit({
+          clinicId,
+          clientId,
+          type: 'refund',
+          amount: String(-refundAmount),
+          balance: String(Math.round(newBalance * 100) / 100),
+          description: description || (refundType === 'total' ? 'Devolução total' : 'Devolução parcial'),
+          refundType,
+        });
+        createdCredits.push(credit);
+      }
+
+      const newBalance = await storage.getPatientCreditBalance(clientId, clinicId);
+      res.json({ credits: createdCredits, balance: newBalance });
+    } catch (error) {
+      console.error("Error processing refund:", error);
+      res.status(500).json({ error: "Erro ao processar devolução" });
     }
   });
 

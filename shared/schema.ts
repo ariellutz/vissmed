@@ -851,3 +851,27 @@ export const insertApiKeySchema = createInsertSchema(apiKeys).omit({
 
 export type InsertApiKey = z.infer<typeof insertApiKeySchema>;
 export type ApiKey = typeof apiKeys.$inferSelect;
+
+export const patientCredits = pgTable("patient_credits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  clientId: varchar("client_id").notNull(),
+  appointmentId: varchar("appointment_id"),
+  type: text("type").notNull(), // payment, consumption, refund
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  balance: decimal("balance", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
+  paymentMethod: text("payment_method"),
+  refundType: text("refund_type"), // total, partial, installment
+  refundInstallments: integer("refund_installments"),
+  refundInstallmentNumber: integer("refund_installment_number"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertPatientCreditSchema = createInsertSchema(patientCredits).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPatientCredit = z.infer<typeof insertPatientCreditSchema>;
+export type PatientCredit = typeof patientCredits.$inferSelect;

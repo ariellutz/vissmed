@@ -153,6 +153,24 @@ Preferred communication style: Simple, everyday language.
 - **API Routes**: CRUD at `/api/appointment-reminders`, seed defaults at `/api/appointment-reminders/seed-defaults`, sent log at `/api/sent-reminders`
 - **Frontend**: "Lembretes" tab in WhatsApp config modal with schedule management
 
+### Patient Credits System
+- **Table**: `patient_credits` (credit transaction ledger for patients)
+- **Fields**: id, clinicId, clientId, appointmentId, type, amount, balance, description, paymentMethod, refundType, refundInstallments, refundInstallmentNumber, createdAt
+- **Credit Types**: `payment` (credit entry from payment), `consumption` (used when appointment completed), `refund` (partial/total/installment refund)
+- **Flow**: 
+  1. Payment registered (manual or Stripe) → credit created with positive amount
+  2. Appointment completed → credit consumed with negative amount
+  3. Appointment cancelled → credit stays available for future use
+  4. Refund requested → credit reduced (total, partial, or installment)
+- **API Routes**:
+  - `GET /api/patient-credits/:clientId` - Credit history and balance
+  - `GET /api/patient-credits/balance/:clientId` - Balance only
+  - `POST /api/patient-credits/refund` - Process refund (total/partial/installment)
+- **Auto-triggers**: Credit created in PATCH `/api/appointments/:id` on paymentStatus→paid, consumed on status→completed. Also in Stripe webhook handler.
+- **Frontend**:
+  - Agenda: Credit balance badge on appointment cards, credit info in edit dialog, consumption warning on completion
+  - Pacientes: "Créditos" tab with balance, transaction history, and refund dialog (total/partial/installment)
+
 ### Payment Transfers (Repasses) System
 - **Table**: `payment_transfers` (transfer records with clinic, period, amounts, status)
 - **Master Dashboard Section**: "Repasses de Pagamento Online" with month navigation
