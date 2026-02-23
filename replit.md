@@ -167,8 +167,12 @@ Preferred communication style: Simple, everyday language.
   - `GET /api/patient-credits/balance/:clientId` - Balance only
   - `POST /api/patient-credits/refund` - Process refund (total/partial/installment)
 - **Auto-triggers**: Credit created in PATCH `/api/appointments/:id` on paymentStatus→paid, consumed on status→completed. Also in Stripe webhook handler.
+- **Convênio Breakdown**: Credit descriptions include patient percentage. Payment modals show "X% convênio | Y% paciente" split. Cancelled detail shows convênio vs patient portion.
 - **Frontend**:
   - Agenda: Credit balance badge on appointment cards, credit info in edit dialog, consumption warning on completion
+  - Cancel Modal: Shows credit preservation info when cancelling a paid appointment, including convênio breakdown
+  - Cancelled Detail Dialog: Shows credit info with payment amount, method, convênio breakdown, and total credit balance
+  - New Appointment: Auto-shows patient credit availability when selecting a patient with credits; also shows inside payment modal
   - Pacientes: "Créditos" tab with balance, transaction history, and refund dialog (total/partial/installment)
 
 ### Payment Transfers (Repasses) System

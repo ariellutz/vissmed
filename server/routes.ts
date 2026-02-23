@@ -983,6 +983,15 @@ export async function registerRoutes(
             if (!hasPaymentCredit) {
               const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
               const newBalance = currentBalance + paymentAmount;
+              let creditDescription = `Pagamento consulta ${appointment.doctor} - ${appointment.date}`;
+              if (appointment.paymentType === 'convenio' && appointment.convenioId) {
+                const convenio = await storage.getConvenio(appointment.convenioId);
+                if (convenio?.discountPercentage) {
+                  const convPct = parseFloat(String(convenio.discountPercentage));
+                  const patientPct = Math.round((100 - convPct) * 100) / 100;
+                  creditDescription = `Pagamento consulta (${patientPct}% paciente) ${appointment.doctor} - ${appointment.date}`;
+                }
+              }
               await storage.createPatientCredit({
                 clinicId: appointment.clinicId,
                 clientId: appointment.clientId,
@@ -990,7 +999,7 @@ export async function registerRoutes(
                 type: 'payment',
                 amount: String(paymentAmount),
                 balance: String(newBalance),
-                description: `Pagamento consulta ${appointment.doctor} - ${appointment.date}`,
+                description: creditDescription,
                 paymentMethod: appointment.paymentMethod,
               });
               console.log(`[Credits] Created credit of R$${paymentAmount} for patient ${appointment.clientId}`);

@@ -577,13 +577,30 @@ function AppointmentCard({
                 </div>
               )}
               {editData.paymentStatus === 'paid' && editData.paymentMethod && editData.paymentAmount && editData.paymentType !== 'courtesy' && (
-                <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
-                  <CheckCircle2 className="h-3 w-3" />
-                  <span className="font-medium">Pago</span>
-                  <span className="text-green-400">|</span>
-                  <span>{PAYMENT_METHOD_CONFIG[editData.paymentMethod]?.label}</span>
-                  <span className="text-green-400">|</span>
-                  <span className="font-semibold">R$ {parseFloat(editData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                <div className="mt-2 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[11px] text-green-600">
+                    <CheckCircle2 className="h-3 w-3" />
+                    <span className="font-medium">Pago</span>
+                    <span className="text-green-400">|</span>
+                    <span>{PAYMENT_METHOD_CONFIG[editData.paymentMethod]?.label}</span>
+                    <span className="text-green-400">|</span>
+                    <span className="font-semibold">R$ {parseFloat(editData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                  </div>
+                  {editData.paymentType === 'convenio' && appointment.convenioId && (() => {
+                    const convenio = convenios.find(c => String(c.id) === String(appointment.convenioId));
+                    const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                    if (discountPct > 0) {
+                      const patientPct = Math.round((100 - discountPct) * 100) / 100;
+                      return (
+                        <div className="flex items-center gap-1.5 text-[11px] text-purple-500 ml-4" data-testid="convenio-breakdown">
+                          <span>{discountPct}% convênio</span>
+                          <span className="text-purple-300">|</span>
+                          <span className="font-medium">{patientPct}% paciente</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
                 </div>
               )}
             </div>
@@ -616,7 +633,7 @@ function AppointmentCard({
                             <span>-R$ {discountAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                           </div>
                           <div className="flex justify-between text-sm font-bold border-t border-purple-200 pt-1">
-                            <span>Valor final:</span>
+                            <span>Valor final ({Math.round((100 - discountPct) * 100) / 100}% paciente):</span>
                             <span>R$ {finalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                           </div>
                         </div>
@@ -1091,6 +1108,18 @@ function NewAppointmentDialog({
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [showClientSuggestions, setShowClientSuggestions] = useState(false);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  
+  const { data: newAptCreditData } = useQuery<{ balance: number }>({
+    queryKey: ['patient-credits', 'balance', selectedClient?.id],
+    queryFn: async () => {
+      if (!selectedClient?.id) return { balance: 0 };
+      const response = await fetch(`/api/patient-credits/balance/${selectedClient.id}`);
+      if (!response.ok) return { balance: 0 };
+      return response.json();
+    },
+    enabled: !!selectedClient?.id,
+  });
+  const newAptCreditBalance = newAptCreditData?.balance ?? 0;
   
   const { data: clientSuggestions = [] } = useQuery<Client[]>({
     queryKey: ['clients', 'search', clientSearchQuery],
@@ -2727,6 +2756,22 @@ function NewAppointmentDialog({
                   />
                 </div>
               </div>
+              {selectedClient && newAptCreditBalance > 0 && (
+                <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50" data-testid="new-apt-credit-info">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Wallet className="h-4 w-4 text-emerald-600" />
+                      <span className="text-sm font-medium text-emerald-700">Créditos Disponíveis</span>
+                    </div>
+                    <span className="text-sm font-bold text-emerald-700" data-testid="text-new-apt-credit-balance">
+                      R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <p className="text-xs text-emerald-600 mt-1 ml-6">
+                    Este paciente possui créditos de agendamento anterior.
+                  </p>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Valor Original (R$)</Label>
@@ -2756,11 +2801,16 @@ function NewAppointmentDialog({
                       data-testid="input-payment-amount"
                     />
                   </div>
-                  {formData.paymentType === 'convenio' && formData.convenioName && (
-                    <p className="text-xs text-green-600">
-                      Desconto {activeConvenios.find(c => c.name === formData.convenioName)?.discountPercentage || 0}% aplicado
-                    </p>
-                  )}
+                  {formData.paymentType === 'convenio' && formData.convenioName && (() => {
+                    const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                    const discPct = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                    const patPct = Math.round((100 - discPct) * 100) / 100;
+                    return discPct > 0 ? (
+                      <p className="text-xs text-purple-600" data-testid="new-apt-convenio-breakdown">
+                        {discPct}% convênio | {patPct}% paciente
+                      </p>
+                    ) : null;
+                  })()}
                 </div>
               </div>
               <div className="rounded-xl border border-slate-200 overflow-hidden">
@@ -2905,7 +2955,7 @@ function NewAppointmentDialog({
                               <span>-R$ {discountAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                             </div>
                             <div className="flex justify-between text-sm font-bold border-t border-purple-200 pt-1">
-                              <span>Valor final:</span>
+                              <span>Valor final ({Math.round((100 - discountPct) * 100) / 100}% paciente):</span>
                               <span>R$ {finalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                             </div>
                           </div>
@@ -2913,6 +2963,16 @@ function NewAppointmentDialog({
                       }
                       return null;
                     })()}
+                    {selectedClient && newAptCreditBalance > 0 && (
+                      <div className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50">
+                        <div className="flex items-center gap-2">
+                          <Wallet className="h-3.5 w-3.5 text-emerald-600" />
+                          <span className="text-xs font-medium text-emerald-700">
+                            Crédito disponível: R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                     <div className="space-y-2">
                       <Label>Forma de Pagamento</Label>
                       <Select value={tempPaymentMethod} onValueChange={(v: PaymentMethodType) => { setTempPaymentMethod(v); if (v !== 'dinheiro') setTempReceivedAmount(''); }}>
@@ -3536,6 +3596,28 @@ export default function AgendaPage() {
       return response.json();
     },
   });
+  const { data: cancelledCreditData } = useQuery<{ balance: number }>({
+    queryKey: ['patient-credits', 'balance', cancelledDetailAppointment?.clientId],
+    queryFn: async () => {
+      if (!cancelledDetailAppointment?.clientId) return { balance: 0 };
+      const response = await fetch(`/api/patient-credits/balance/${cancelledDetailAppointment.clientId}`);
+      if (!response.ok) return { balance: 0 };
+      return response.json();
+    },
+    enabled: !!cancelledDetailAppointment?.clientId,
+  });
+  const cancelledCreditBalance = cancelledCreditData?.balance ?? 0;
+  const { data: cancelModalCreditData } = useQuery<{ balance: number }>({
+    queryKey: ['patient-credits', 'balance', cancelModalAppointment?.clientId],
+    queryFn: async () => {
+      if (!cancelModalAppointment?.clientId) return { balance: 0 };
+      const response = await fetch(`/api/patient-credits/balance/${cancelModalAppointment.clientId}`);
+      if (!response.ok) return { balance: 0 };
+      return response.json();
+    },
+    enabled: !!cancelModalAppointment?.clientId,
+  });
+  const cancelModalCreditBalance = cancelModalCreditData?.balance ?? 0;
   // Auto-select logged-in doctor for role 'doctor'
   React.useEffect(() => {
     if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0 && !doctorFilterLocked) {
@@ -6352,6 +6434,35 @@ _Clínica Vissmed_`;
                 </div>
               )}
               <div className="border-t border-slate-200" />
+              {cancelModalAppointment?.paymentStatus === 'paid' && cancelModalAppointment?.clientId && (
+                <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50" data-testid="cancel-credit-info">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Wallet className="h-4 w-4 text-emerald-600" />
+                    <span className="text-sm font-medium text-emerald-700">Crédito preservado ao cancelar</span>
+                  </div>
+                  <p className="text-xs text-emerald-600 ml-6">
+                    O pagamento de R$ {parseFloat(String(cancelModalAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} permanecerá como crédito disponível para o paciente.
+                  </p>
+                  {cancelModalAppointment.paymentType === 'convenio' && cancelModalAppointment.convenioId && (() => {
+                    const convenio = convenios.find(c => String(c.id) === String(cancelModalAppointment.convenioId));
+                    const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                    if (discountPct > 0) {
+                      const patientPct = Math.round((100 - discountPct) * 100) / 100;
+                      return (
+                        <p className="text-xs text-purple-600 ml-6 mt-1">
+                          {convenio?.name}: {discountPct}% convênio (cancelado) | {patientPct}% paciente (crédito)
+                        </p>
+                      );
+                    }
+                    return null;
+                  })()}
+                  {cancelModalCreditBalance > 0 && (
+                    <p className="text-xs text-emerald-500 ml-6 mt-1">
+                      Saldo total de créditos: R$ {cancelModalCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="space-y-2">
                 <Label>Motivo do Cancelamento <span className="text-red-500">*</span></Label>
                 <Textarea
@@ -6456,6 +6567,53 @@ _Clínica Vissmed_`;
                     );
                   })()}
                 </div>
+                {cancelledDetailAppointment.paymentStatus === 'paid' && cancelledDetailAppointment.clientId && (
+                  <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50" data-testid="cancelled-detail-credit-info">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <Wallet className="h-4 w-4 text-emerald-600" />
+                      <span className="text-sm font-medium text-emerald-700">Crédito do Paciente</span>
+                    </div>
+                    <div className="ml-6 space-y-1">
+                      <p className="text-xs text-emerald-600">
+                        Pagamento de R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi convertido em crédito disponível.
+                      </p>
+                      {cancelledDetailAppointment.paymentMethod && (
+                        <p className="text-xs text-slate-500">
+                          Método: {PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || cancelledDetailAppointment.paymentMethod}
+                        </p>
+                      )}
+                      {cancelledDetailAppointment.paymentType === 'convenio' && cancelledDetailAppointment.convenioId && (() => {
+                        const convenio = convenios.find(c => String(c.id) === String(cancelledDetailAppointment.convenioId));
+                        const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                        if (discountPct > 0) {
+                          const patientPct = Math.round((100 - discountPct) * 100) / 100;
+                          const baseAmount = parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')) / (patientPct / 100);
+                          const convenioAmount = baseAmount * (discountPct / 100);
+                          return (
+                            <div className="bg-purple-50 border border-purple-100 rounded-lg p-2 mt-1">
+                              <p className="text-xs text-purple-600 font-medium">{convenio?.name}</p>
+                              <div className="flex justify-between text-xs mt-0.5">
+                                <span className="text-purple-500">{discountPct}% convênio:</span>
+                                <span className="text-purple-500">R$ {convenioAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (cancelado)</span>
+                              </div>
+                              <div className="flex justify-between text-xs">
+                                <span className="text-emerald-600 font-medium">{patientPct}% paciente:</span>
+                                <span className="text-emerald-600 font-medium">R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (crédito)</span>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
+                      {cancelledCreditBalance > 0 && (
+                        <div className="flex items-center justify-between mt-1 pt-1 border-t border-emerald-200">
+                          <span className="text-xs text-emerald-600">Saldo total de créditos:</span>
+                          <span className="text-sm font-bold text-emerald-700">R$ {cancelledCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
