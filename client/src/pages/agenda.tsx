@@ -5021,6 +5021,12 @@ _Clínica Vissmed_`;
                                                      {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
                                                      <div className="flex items-center gap-2"><span className={cn(status.color)}>{status.label}</span></div>
                                                      {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
+                                                     {(apt.status === 'cancelled' || apt.status === 'no-show') && apt.paymentStatus === 'paid' && apt.paymentAmount && (
+                                                       <div className="flex items-center gap-1.5 text-[#4a9f91]">
+                                                         <Wallet className="h-3 w-3" />
+                                                         <span>Crédito: R$ {parseFloat(String(apt.paymentAmount)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                                       </div>
+                                                     )}
                                                    </div>
                                                  </div>
                                                  {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
