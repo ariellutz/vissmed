@@ -4516,6 +4516,14 @@ _Clínica Vissmed_`;
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
+                                className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'month' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
+                                onClick={() => setView('month')}
+                            >
+                                Mês
+                            </Button>
+                            <Button 
+                                variant="ghost" 
+                                size="sm" 
                                 className={cn("rounded-full px-3 text-xs font-medium h-7", view === 'week' ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-900")}
                                 onClick={() => setView('week')}
                             >
@@ -4558,46 +4566,14 @@ _Clínica Vissmed_`;
                            >
                                <ChevronRight className="h-4 w-4 text-slate-600" />
                            </Button>
-                           <DropdownMenu>
-                             <DropdownMenuTrigger asChild>
-                               <Button 
-                                 variant="outline" 
-                                 size="sm" 
-                                 className="h-8 px-3 rounded-full border-slate-200 text-xs shrink-0 gap-1"
-                               >
-                                 {view === 'month' ? 'Mês' : view === 'week' ? 'Semana' : 'Dia'}
-                                 <ChevronDown className="h-3 w-3" />
-                               </Button>
-                             </DropdownMenuTrigger>
-                             <DropdownMenuContent align="start">
-                               <DropdownMenuItem 
-                                 onClick={() => {
-                                   setDate(new Date());
-                                   if (view === 'month') setView('week');
-                                 }}
-                               >
-                                 Hoje
-                               </DropdownMenuItem>
-                               <DropdownMenuItem 
-                                 onClick={() => setView('month')}
-                                 className={view === 'month' ? 'bg-slate-100' : ''}
-                               >
-                                 Mês
-                               </DropdownMenuItem>
-                               <DropdownMenuItem 
-                                 onClick={() => setView('week')}
-                                 className={view === 'week' ? 'bg-slate-100' : ''}
-                               >
-                                 Semana
-                               </DropdownMenuItem>
-                               <DropdownMenuItem 
-                                 onClick={() => setView('day')}
-                                 className={view === 'day' ? 'bg-slate-100' : ''}
-                               >
-                                 Dia
-                               </DropdownMenuItem>
-                             </DropdownMenuContent>
-                           </DropdownMenu>
+                           <Button 
+                             variant="outline" 
+                             size="sm" 
+                             className="h-8 px-3 rounded-full border-slate-200 text-xs shrink-0"
+                             onClick={() => setDate(new Date())}
+                           >
+                               Hoje
+                           </Button>
                            <Button 
                              variant="outline" 
                              size="icon" 
