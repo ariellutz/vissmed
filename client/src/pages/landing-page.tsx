@@ -1549,7 +1549,7 @@ export default function LandingPage() {
                     className="flex items-start gap-4 group"
                     data-testid={`tele-feature-${i}`}
                   >
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-lg" style={{ background: `${item.color}15`, border: `1px solid ${item.color}30` }}>
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-lg">
                       <item.icon className="w-5 h-5" style={{ color: item.color }} />
                     </div>
                     <div>
@@ -1588,7 +1588,7 @@ export default function LandingPage() {
                       className="text-center"
                       data-testid={`tele-step-${i}`}
                     >
-                      <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center transition-all duration-300" style={{ background: `${item.color}10`, border: `1px solid ${item.color}25` }}>
+                      <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center transition-all duration-300">
                         <item.icon className="w-7 h-7" style={{ color: item.color }} />
                       </div>
                       <span className="text-[10px] font-bold tracking-widest block mb-1" style={{ color: item.color }}>{item.step}</span>
