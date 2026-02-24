@@ -26,6 +26,7 @@ import {
 import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
 import aiAudioFile from "@/assets/ai-explainer.mp3";
 import historyAudioFile from "@/assets/history-explainer.mp3";
+import mobileAudioFile from "@/assets/mobile-explainer.mp3";
 
 const CYAN = "#00e5ff";
 const TEAL = "#4a9f91";
@@ -649,6 +650,9 @@ export default function LandingPage() {
   const [historyAudioPlaying, setHistoryAudioPlaying] = useState(false);
   const [historyAudioProgress, setHistoryAudioProgress] = useState(0);
   const historyAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [mobileAudioPlaying, setMobileAudioPlaying] = useState(false);
+  const [mobileAudioProgress, setMobileAudioProgress] = useState(0);
+  const mobileAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const audio = new Audio(whatsappAudioFile);
@@ -678,7 +682,16 @@ export default function LandingPage() {
       setHistoryAudioPlaying(false);
       setHistoryAudioProgress(0);
     });
-    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; };
+    const mobileAudio = new Audio(mobileAudioFile);
+    mobileAudioRef.current = mobileAudio;
+    mobileAudio.addEventListener("timeupdate", () => {
+      if (mobileAudio.duration) setMobileAudioProgress(mobileAudio.currentTime / mobileAudio.duration);
+    });
+    mobileAudio.addEventListener("ended", () => {
+      setMobileAudioPlaying(false);
+      setMobileAudioProgress(0);
+    });
+    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; mobileAudio.pause(); mobileAudio.src = ""; };
   }, []);
 
   const toggleWhatsappAudio = () => {
@@ -712,6 +725,17 @@ export default function LandingPage() {
       audio.play();
     }
     setHistoryAudioPlaying(!historyAudioPlaying);
+  };
+
+  const toggleMobileAudio = () => {
+    const audio = mobileAudioRef.current;
+    if (!audio) return;
+    if (mobileAudioPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+    setMobileAudioPlaying(!mobileAudioPlaying);
   };
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
 
@@ -1333,6 +1357,71 @@ export default function LandingPage() {
                     <span className="text-sm font-medium text-white/80">{item.text}</span>
                   </motion.div>
                 ))}
+              </div>
+
+              <div className="mt-8 flex flex-col items-start gap-2">
+                <motion.button
+                  onClick={toggleMobileAudio}
+                  className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
+                  style={{
+                    background: mobileAudioPlaying
+                      ? "rgba(0,229,255,0.15)"
+                      : "rgba(0,229,255,0.08)",
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  data-testid="button-mobile-audio"
+                >
+                  {mobileAudioPlaying && (
+                    <motion.div
+                      className="absolute inset-0 rounded-full"
+                      style={{ border: "1px solid rgba(0,229,255,0.3)" }}
+                      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    />
+                  )}
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
+                    {mobileAudioPlaying ? (
+                      <Pause className="w-5 h-5 text-white" />
+                    ) : (
+                      <Play className="w-5 h-5 text-white ml-0.5" />
+                    )}
+                  </div>
+                  <div className="flex flex-col items-start">
+                    <span className="text-[11px] font-bold text-cyan-400">
+                      {mobileAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
+                    </span>
+                    <span className="text-[9px] text-white/30">Gestão mobile completa</span>
+                  </div>
+                  {mobileAudioPlaying && (
+                    <div className="flex items-center gap-[2px] ml-2">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <motion.div
+                          key={i}
+                          className="w-[3px] rounded-full bg-cyan-400"
+                          animate={{ height: [4, 14, 4] }}
+                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </motion.button>
+                {mobileAudioPlaying && (
+                  <motion.div
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 160 }}
+                    className="h-[3px] rounded-full overflow-hidden ml-3"
+                    style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
+                  >
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{
+                        background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
+                        width: `${mobileAudioProgress * 100}%`,
+                      }}
+                    />
+                  </motion.div>
+                )}
               </div>
             </AnimatedSection>
 
