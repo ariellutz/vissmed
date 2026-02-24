@@ -5943,7 +5943,9 @@ _Clínica Vissmed_`;
                         onClick={() => {
                           setRescheduleMode(true);
                           setRescheduleSelectedTime('');
-                          const validDate = findClosestWorkDay(weekEditData.doctor, weekEditData.date);
+                          const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
+                          const startDate = weekEditData.date < todayStr ? todayStr : weekEditData.date;
+                          const validDate = findClosestWorkDay(weekEditData.doctor, startDate);
                           setRescheduleDate(validDate);
                           fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
                         }}
@@ -5981,11 +5983,18 @@ _Clínica Vissmed_`;
                         variant="outline"
                         size="icon"
                         onClick={() => {
+                          const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
                           const newDate = findNextWorkDay(weekEditData.doctor, rescheduleDate, -1);
+                          if (newDate < todayStr) return;
                           setRescheduleDate(newDate);
                           setRescheduleSelectedTime('');
                           fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
                         }}
+                        disabled={(() => {
+                          const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
+                          const prevDate = findNextWorkDay(weekEditData.doctor, rescheduleDate, -1);
+                          return prevDate < todayStr;
+                        })()}
                         className="rounded-full h-9 w-9 shrink-0"
                       >
                         <ChevronLeft className="h-4 w-4" />
@@ -5994,10 +6003,14 @@ _Clínica Vissmed_`;
                         <input
                           type="date"
                           value={rescheduleDate}
+                          min={format(getBrazilTime(), 'yyyy-MM-dd')}
                           onChange={(e) => {
                             const newDate = e.target.value;
                             if (!newDate) return;
+                            const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
+                            if (newDate < todayStr) return;
                             const validDate = findClosestWorkDay(weekEditData.doctor, newDate);
+                            if (validDate < todayStr) return;
                             if (validDate === rescheduleDate) return;
                             setRescheduleDate(validDate);
                             setRescheduleSelectedTime('');
