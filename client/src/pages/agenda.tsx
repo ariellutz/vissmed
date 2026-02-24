@@ -7471,14 +7471,37 @@ _Clínica Vissmed_`;
                       <span className="text-sm font-medium text-amber-700">Valor Estornado</span>
                     </div>
                     <div className="ml-6 space-y-1">
-                      <p className="text-xs text-amber-600">
-                        O valor de R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi estornado ao paciente.
-                      </p>
-                      {cancelledDetailAppointment.paymentMethod && (
-                        <p className="text-xs text-slate-500">
-                          Método: {PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || cancelledDetailAppointment.paymentMethod}
-                        </p>
-                      )}
+                      {(() => {
+                        const refCashAmount = parseFloat(String(cancelledDetailAppointment.paymentAmount || '0'));
+                        const refCreditMatch = (cancelledDetailAppointment.notes || '').match(/\[Crédito\] Aplicado R\$ ([\d.,]+)/);
+                        const refCreditUsed = refCreditMatch ? parseFloat(refCreditMatch[1].replace('.', '').replace(',', '.')) : 0;
+                        if (refCreditUsed > 0) {
+                          return (
+                            <div className="space-y-0.5">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-amber-500">Crédito restaurado ao paciente:</span>
+                                <span className="text-amber-600 font-medium">R$ {refCreditUsed.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-amber-500">Valor estornado ({PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || 'outro'}):</span>
+                                <span className="text-amber-600 font-medium">R$ {refCashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return (
+                          <>
+                            <p className="text-xs text-amber-600">
+                              O valor de R$ {refCashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi estornado ao paciente.
+                            </p>
+                            {cancelledDetailAppointment.paymentMethod && (
+                              <p className="text-xs text-slate-500">
+                                Método: {PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || cancelledDetailAppointment.paymentMethod}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 )}
@@ -7489,14 +7512,42 @@ _Clínica Vissmed_`;
                       <span className="text-sm font-medium text-[#4a9f91]">Crédito do Paciente</span>
                     </div>
                     <div className="ml-6 space-y-1">
-                      <p className="text-xs text-[#4a9f91]">
-                        Pagamento registrado — R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi convertido em crédito disponível para o paciente.
-                      </p>
-                      {cancelledDetailAppointment.paymentMethod && (
-                        <p className="text-xs text-slate-500">
-                          Método: {PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || cancelledDetailAppointment.paymentMethod}
-                        </p>
-                      )}
+                      {(() => {
+                        const detailCashAmount = parseFloat(String(cancelledDetailAppointment.paymentAmount || '0'));
+                        const detailCreditMatch = (cancelledDetailAppointment.notes || '').match(/\[Crédito\] Aplicado R\$ ([\d.,]+)/);
+                        const detailCreditUsed = detailCreditMatch ? parseFloat(detailCreditMatch[1].replace('.', '').replace(',', '.')) : 0;
+                        const detailTotalCredit = detailCashAmount + detailCreditUsed;
+                        if (detailCreditUsed > 0) {
+                          return (
+                            <div className="space-y-0.5">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-[#4a9f91]/70">Crédito restaurado:</span>
+                                <span className="text-[#4a9f91] font-medium">R$ {detailCreditUsed.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-[#4a9f91]/70">Pagamento convertido ({PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || 'outro'}):</span>
+                                <span className="text-[#4a9f91] font-medium">R$ {detailCashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-xs pt-0.5 border-t border-[#4a9f91]/15">
+                                <span className="text-[#4a9f91] font-medium">Total creditado:</span>
+                                <span className="text-[#4a9f91] font-bold">R$ {detailTotalCredit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return (
+                          <>
+                            <p className="text-xs text-[#4a9f91]">
+                              Pagamento registrado — R$ {detailCashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi convertido em crédito disponível para o paciente.
+                            </p>
+                            {cancelledDetailAppointment.paymentMethod && (
+                              <p className="text-xs text-slate-500">
+                                Método: {PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || cancelledDetailAppointment.paymentMethod}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()}
                       {cancelledDetailAppointment.paymentType === 'convenio' && cancelledDetailAppointment.convenioId && (() => {
                         const convenio = convenios.find(c => String(c.id) === String(cancelledDetailAppointment.convenioId));
                         const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
