@@ -3514,6 +3514,8 @@ export default function AgendaPage() {
   const [isLoadingRescheduleSlots, setIsLoadingRescheduleSlots] = useState(false);
   const [rescheduleSelectedTime, setRescheduleSelectedTime] = useState('');
   const [rescheduleCalendarOpen, setRescheduleCalendarOpen] = useState(false);
+  const [navCalendarOpen, setNavCalendarOpen] = useState(false);
+  const [navCalendarMobileOpen, setNavCalendarMobileOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
@@ -4564,14 +4566,36 @@ _Clínica Vissmed_`;
                            >
                                <ChevronLeft className="h-4 w-4 text-slate-600" />
                            </Button>
-                           <h2 className="font-bold text-slate-800 text-center capitalize text-[12px] w-48">
-                               {view === 'month' 
-                                 ? format(date, "MMMM yyyy", { locale: ptBR })
-                                 : view === 'week' 
-                                   ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
-                                   : format(date, "EEE, d 'de' MMM", { locale: ptBR })
-                               }
-                           </h2>
+                           <Popover open={navCalendarOpen} onOpenChange={setNavCalendarOpen}>
+                             <PopoverTrigger asChild>
+                               <button
+                                 type="button"
+                                 className="font-bold text-slate-800 text-center capitalize text-[12px] w-48 cursor-pointer hover:text-[#4a9f91] transition-colors focus:outline-none"
+                                 data-testid="nav-date-picker"
+                               >
+                                 {view === 'month' 
+                                   ? format(date, "MMMM yyyy", { locale: ptBR })
+                                   : view === 'week' 
+                                     ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
+                                     : format(date, "EEE, d 'de' MMM", { locale: ptBR })
+                                 }
+                               </button>
+                             </PopoverTrigger>
+                             <PopoverContent className="w-auto p-0" align="center">
+                               <CalendarComponent
+                                 locale={ptBR}
+                                 mode="single"
+                                 selected={date}
+                                 onSelect={(selectedDay) => {
+                                   if (selectedDay) {
+                                     setDate(selectedDay);
+                                     setNavCalendarOpen(false);
+                                   }
+                                 }}
+                                 defaultMonth={date}
+                               />
+                             </PopoverContent>
+                           </Popover>
                            <Button 
                              variant="outline" 
                              size="icon" 
@@ -4739,14 +4763,36 @@ _Clínica Vissmed_`;
                            >
                                <ChevronLeft className="h-4 w-4 text-slate-600" />
                            </Button>
-                           <h2 className="font-bold text-slate-800 text-center capitalize text-xs px-2 min-w-[100px]">
-                               {view === 'month' 
-                                 ? format(date, "MMMM yyyy", { locale: ptBR })
-                                 : view === 'week' 
-                                   ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
-                                   : format(date, "EEE, d 'de' MMM", { locale: ptBR })
-                               }
-                           </h2>
+                           <Popover open={navCalendarMobileOpen} onOpenChange={setNavCalendarMobileOpen}>
+                             <PopoverTrigger asChild>
+                               <button
+                                 type="button"
+                                 className="font-bold text-slate-800 text-center capitalize text-xs px-2 min-w-[100px] cursor-pointer hover:text-[#4a9f91] transition-colors focus:outline-none"
+                                 data-testid="nav-date-picker-mobile"
+                               >
+                                 {view === 'month' 
+                                   ? format(date, "MMMM yyyy", { locale: ptBR })
+                                   : view === 'week' 
+                                     ? `${format(weekStart, "d MMM", { locale: ptBR })} - ${format(weekEnd, "d MMM", { locale: ptBR })}`
+                                     : format(date, "EEE, d 'de' MMM", { locale: ptBR })
+                                 }
+                               </button>
+                             </PopoverTrigger>
+                             <PopoverContent className="w-auto p-0" align="center">
+                               <CalendarComponent
+                                 locale={ptBR}
+                                 mode="single"
+                                 selected={date}
+                                 onSelect={(selectedDay) => {
+                                   if (selectedDay) {
+                                     setDate(selectedDay);
+                                     setNavCalendarMobileOpen(false);
+                                   }
+                                 }}
+                                 defaultMonth={date}
+                               />
+                             </PopoverContent>
+                           </Popover>
                            <Button 
                              variant="outline" 
                              size="icon" 
