@@ -72,7 +72,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { History, Globe } from "lucide-react";
+import { History, Globe, CalendarDays, RotateCcw } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
 import { useIsMobile } from "@/hooks/use-mobile";
 type AppointmentStatus = 'scheduled' | 'confirmed' | 'checkin' | 'calling' | 'in-progress' | 'completed' | 'cancelled' | 'no-show';
@@ -115,7 +115,7 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
   return { forward, backward, special };
 }
 type PaymentType = 'particular' | 'convenio';
-type PaymentStatusType = 'pending' | 'paid';
+type PaymentStatusType = 'pending' | 'paid' | 'refunded';
 type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'credito_online' | 'debito_online' | 'apple_pay' | 'google_pay';
 function formatCurrencyInput(value: string): string {
   const numbers = value.replace(/\D/g, '');
@@ -135,6 +135,7 @@ function parseCurrencyToNumber(formatted: string): string {
 const PAYMENT_STATUS_CONFIG: Record<PaymentStatusType, { label: string }> = {
   'pending': { label: 'Pendente' },
   'paid': { label: 'Pago' },
+  'refunded': { label: 'Estornado' },
 };
 const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
   'dinheiro': { label: 'Dinheiro' },
@@ -275,7 +276,7 @@ function AppointmentCard({
         {/* Coluna 1: Horário + Pagamento + Telemedicina */}
         <div className="flex items-center gap-1 min-w-0 overflow-hidden whitespace-nowrap">
           <span className="text-xs font-bold text-slate-600">{appointment.time}</span>
-          <DollarSign className={cn("h-3 w-3 shrink-0", appointment.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+          <DollarSign className={cn("h-3 w-3 shrink-0", appointment.paymentStatus === 'paid' ? "text-green-500" : appointment.paymentStatus === 'refunded' ? "text-amber-500" : "text-red-500")} />
           {appointment.source === 'online' && (
             <Globe className="h-3 w-3 shrink-0 text-blue-500" />
           )}
@@ -3472,6 +3473,8 @@ export default function AgendaPage() {
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelOptionsModalOpen, setCancelOptionsModalOpen] = useState(false);
+  const [cancelRefundModalOpen, setCancelRefundModalOpen] = useState(false);
   const [cancelledDetailAppointment, setCancelledDetailAppointment] = useState<Appointment | null>(null);
   const [mobileStatsModal, setMobileStatsModal] = useState<{ open: boolean; type: 'today' | 'confirmed' | 'completed' | 'cancelled' }>({ open: false, type: 'today' });
   const [statusConfirmModalOpen, setStatusConfirmModalOpen] = useState(false);
@@ -4923,7 +4926,7 @@ _Clínica Vissmed_`;
                                          <span className="font-semibold text-slate-800 truncate flex-1">{apt.patientName}</span>
                                          <span className="text-slate-300 shrink-0">|</span>
                                          <span className={cn("text-[9px] font-medium shrink-0", status.color)}>{status.label}</span>
-                                         <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+                                         <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : apt.paymentStatus === 'refunded' ? "text-amber-500" : "text-red-500")} />
                                        </div>
                                        <div className="flex items-center gap-1 text-[10px] text-slate-500 mt-0.5">
                                          <span className="truncate">{apt.doctor}</span>
@@ -5152,7 +5155,7 @@ _Clínica Vissmed_`;
                                                  )}
                                                  <div className="flex items-center gap-0.5">
                                                    <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
-                                                   <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : "text-red-500")} />
+                                                   <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : apt.paymentStatus === 'refunded' ? "text-amber-500" : "text-red-500")} />
                                                  </div>
                                                  {height >= 40 && (
                                                    <div className="text-slate-500 truncate mt-0.5">
@@ -6371,9 +6374,9 @@ _Clínica Vissmed_`;
                           </span>
                           <span className={cn(
                             "text-sm font-semibold",
-                            statusConfirmAppointment.paymentStatus === 'paid' ? "text-green-600" : "text-red-500"
+                            statusConfirmAppointment.paymentStatus === 'paid' ? "text-green-600" : statusConfirmAppointment.paymentStatus === 'refunded' ? "text-amber-600" : "text-red-500"
                           )}>
-                            {statusConfirmAppointment.paymentStatus === 'paid' ? 'Pago' : 'Pendente'}
+                            {PAYMENT_STATUS_CONFIG[statusConfirmAppointment.paymentStatus as PaymentStatusType]?.label || 'Pendente'}
                           </span>
                         </div>
                         {statusConfirmAppointment.paymentType === 'convenio' && (
@@ -6675,12 +6678,8 @@ _Clínica Vissmed_`;
               <Button
                 onClick={() => {
                   if (cancelModalAppointment && cancelReason.trim()) {
-                    const existingNotes = cancelModalAppointment.notes || '';
-                    const updatedNotes = existingNotes ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}` : `[Cancelamento] ${cancelReason.trim()}`;
-                    handleUpdateAppointment(cancelModalAppointment.id, { status: 'cancelled', notes: updatedNotes });
                     setCancelModalOpen(false);
-                    setCancelModalAppointment(null);
-                    setCancelReason('');
+                    setCancelOptionsModalOpen(true);
                   }
                 }}
                 disabled={!cancelReason.trim()}
@@ -6688,6 +6687,193 @@ _Clínica Vissmed_`;
                 data-testid="btn-confirm-cancel"
               >
                 Confirmar Cancelamento
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={cancelOptionsModalOpen} onOpenChange={(open) => { if (!open) { setCancelOptionsModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); } }}>
+          <DialogContent className="sm:max-w-[420px] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2 text-slate-800">
+                <AlertCircle className="h-5 w-5 text-slate-500" />
+                O que deseja fazer?
+              </DialogTitle>
+              <DialogDescription className="sr-only">Escolha entre reagendar ou cancelar</DialogDescription>
+            </DialogHeader>
+            <div className="p-6 space-y-3">
+              {cancelModalAppointment && (
+                <div className="flex items-center gap-3 pb-3 border-b border-slate-200">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm text-slate-800">{cancelModalAppointment.patientName}</p>
+                    <p className="text-xs text-slate-500">{cancelModalAppointment.doctor} • {cancelModalAppointment.time} • {(() => { const [y,m,d] = cancelModalAppointment.date.split('-'); return format(new Date(Number(y), Number(m)-1, Number(d)), "dd/MM/yyyy"); })()}</p>
+                  </div>
+                </div>
+              )}
+              <button
+                onClick={() => {
+                  setCancelOptionsModalOpen(false);
+                  if (cancelModalAppointment) {
+                    setWeekEditAppointment(cancelModalAppointment);
+                  }
+                  setCancelModalAppointment(null);
+                  setCancelReason('');
+                }}
+                className="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all text-left group"
+                data-testid="btn-reschedule"
+              >
+                <div className="h-10 w-10 rounded-full bg-[#4a9f91]/10 flex items-center justify-center shrink-0">
+                  <CalendarDays className="h-5 w-5 text-[#4a9f91]" />
+                </div>
+                <div>
+                  <p className="font-medium text-sm text-slate-800 group-hover:text-[#4a9f91]">Reagendar</p>
+                  <p className="text-xs text-slate-500">Alterar data/horário do agendamento</p>
+                </div>
+              </button>
+              <button
+                onClick={() => {
+                  if (cancelModalAppointment?.paymentStatus === 'paid' && cancelModalAppointment?.clientId) {
+                    setCancelOptionsModalOpen(false);
+                    setCancelRefundModalOpen(true);
+                  } else if (cancelModalAppointment) {
+                    const existingNotes = cancelModalAppointment.notes || '';
+                    const updatedNotes = existingNotes ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}` : `[Cancelamento] ${cancelReason.trim()}`;
+                    handleUpdateAppointment(cancelModalAppointment.id, { status: 'cancelled', notes: updatedNotes });
+                    setCancelOptionsModalOpen(false);
+                    setCancelModalAppointment(null);
+                    setCancelReason('');
+                  }
+                }}
+                className="w-full flex items-center gap-4 p-4 rounded-xl border border-red-200 hover:border-red-400 hover:bg-red-50 transition-all text-left group"
+                data-testid="btn-cancel-definitive"
+              >
+                <div className="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                  <XCircle className="h-5 w-5 text-red-500" />
+                </div>
+                <div>
+                  <p className="font-medium text-sm text-red-600">Cancelar Agendamento</p>
+                  <p className="text-xs text-slate-500">Cancelar definitivamente este agendamento</p>
+                </div>
+              </button>
+            </div>
+            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+              <Button variant="outline" onClick={() => { setCancelOptionsModalOpen(false); setCancelModalOpen(true); }} className="flex-1 rounded-full" data-testid="btn-cancel-options-back">
+                Voltar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={cancelRefundModalOpen} onOpenChange={(open) => { if (!open) { setCancelRefundModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); } }}>
+          <DialogContent className="sm:max-w-[420px] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2 text-[#4a9f91]">
+                <Wallet className="h-5 w-5" />
+                Pagamento Registrado
+              </DialogTitle>
+              <DialogDescription className="sr-only">Escolha o que fazer com o pagamento</DialogDescription>
+            </DialogHeader>
+            {cancelModalAppointment && (
+              <div className="p-6 space-y-4">
+                <div className="rounded-xl bg-slate-50 p-3 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">Paciente:</span>
+                    <span className="text-sm font-medium text-slate-800">{cancelModalAppointment.patientName}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">Valor pago:</span>
+                    <span className="text-sm font-bold text-[#4a9f91]">R$ {parseFloat(String(cancelModalAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                  </div>
+                  {cancelModalAppointment.paymentMethod && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-slate-500">Método:</span>
+                      <span className="text-xs text-slate-700">{PAYMENT_METHOD_CONFIG[cancelModalAppointment.paymentMethod as PaymentMethodType]?.label || cancelModalAppointment.paymentMethod}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  <button
+                    onClick={async () => {
+                      if (!cancelModalAppointment) return;
+                      try {
+                        const existingNotes = cancelModalAppointment.notes || '';
+                        const updatedNotes = existingNotes 
+                          ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente` 
+                          : `[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente`;
+                        if (cancelModalAppointment.clientId) {
+                          const paymentAmount = parseFloat(String(cancelModalAppointment.paymentAmount || '0'));
+                          if (paymentAmount > 0) {
+                            const balanceRes = await fetch(`/api/patient-credits/balance/${cancelModalAppointment.clientId}`);
+                            if (!balanceRes.ok) throw new Error('Erro ao verificar saldo');
+                            const balanceData = await balanceRes.json();
+                            const currentBalance = balanceData.balance || 0;
+                            if (currentBalance > 0) {
+                              const refundAmount = Math.min(currentBalance, paymentAmount);
+                              const refundRes = await fetch('/api/patient-credits/refund', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  clientId: cancelModalAppointment.clientId,
+                                  amount: refundAmount,
+                                  refundType: 'total',
+                                  description: `Estorno - cancelamento consulta ${cancelModalAppointment.doctor} - ${cancelModalAppointment.date}`
+                                })
+                              });
+                              if (!refundRes.ok) throw new Error('Erro ao processar estorno');
+                            }
+                          }
+                        }
+                        handleUpdateAppointment(cancelModalAppointment.id, { 
+                          status: 'cancelled', 
+                          notes: updatedNotes,
+                          paymentStatus: 'refunded' as PaymentStatusType
+                        });
+                        setCancelRefundModalOpen(false);
+                        setCancelModalAppointment(null);
+                        setCancelReason('');
+                      } catch (error) {
+                        console.error('Error processing cancellation with refund:', error);
+                        toast({ title: 'Erro', description: 'Não foi possível processar o estorno. Tente novamente.', variant: 'destructive' });
+                      }
+                    }}
+                    className="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all text-left group"
+                    data-testid="btn-refund-value"
+                  >
+                    <div className="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                      <RotateCcw className="h-5 w-5 text-amber-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-sm text-slate-800 group-hover:text-[#4a9f91]">Estornar Valor</p>
+                      <p className="text-xs text-slate-500">Devolver o valor ao paciente</p>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!cancelModalAppointment) return;
+                      const existingNotes = cancelModalAppointment.notes || '';
+                      const updatedNotes = existingNotes 
+                        ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}\n[Crédito] Valor mantido como crédito do paciente` 
+                        : `[Cancelamento] ${cancelReason.trim()}\n[Crédito] Valor mantido como crédito do paciente`;
+                      handleUpdateAppointment(cancelModalAppointment.id, { status: 'cancelled', notes: updatedNotes });
+                      setCancelRefundModalOpen(false);
+                      setCancelModalAppointment(null);
+                      setCancelReason('');
+                    }}
+                    className="w-full flex items-center gap-4 p-4 rounded-xl border border-[#4a9f91]/30 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all text-left group"
+                    data-testid="btn-generate-credit"
+                  >
+                    <div className="h-10 w-10 rounded-full bg-[#4a9f91]/10 flex items-center justify-center shrink-0">
+                      <Wallet className="h-5 w-5 text-[#4a9f91]" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-sm text-[#4a9f91]">Gerar Crédito</p>
+                      <p className="text-xs text-slate-500">Manter como crédito para consultas futuras</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+              <Button variant="outline" onClick={() => { setCancelRefundModalOpen(false); setCancelOptionsModalOpen(true); }} className="flex-1 rounded-full" data-testid="btn-refund-back">
+                Voltar
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -6761,6 +6947,24 @@ _Clínica Vissmed_`;
                     );
                   })()}
                 </div>
+                {cancelledDetailAppointment.paymentStatus === 'refunded' && (
+                  <div className="p-3 rounded-xl border border-amber-200 bg-amber-50" data-testid="cancelled-detail-refund-info">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <RotateCcw className="h-4 w-4 text-amber-600" />
+                      <span className="text-sm font-medium text-amber-700">Valor Estornado</span>
+                    </div>
+                    <div className="ml-6 space-y-1">
+                      <p className="text-xs text-amber-600">
+                        O valor de R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi estornado ao paciente.
+                      </p>
+                      {cancelledDetailAppointment.paymentMethod && (
+                        <p className="text-xs text-slate-500">
+                          Método: {PAYMENT_METHOD_CONFIG[cancelledDetailAppointment.paymentMethod as PaymentMethodType]?.label || cancelledDetailAppointment.paymentMethod}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {cancelledDetailAppointment.paymentStatus === 'paid' && cancelledDetailAppointment.clientId && (
                   <div className="p-3 rounded-xl border border-[#4a9f91]/20 bg-[#4a9f91]/5" data-testid="cancelled-detail-credit-info">
                     <div className="flex items-center gap-2 mb-1.5">
