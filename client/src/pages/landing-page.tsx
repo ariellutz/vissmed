@@ -342,15 +342,13 @@ function HeroDashboard() {
     const prev = linePoints[i - 1];
     const prevX = (i - 1) * 16;
     const prevY = 100 - prev;
-    const cpx1 = prevX + 8;
-    const cpx2 = x - 8;
-    return `C${cpx1},${prevY} ${cpx2},${y} ${x},${y}`;
+    return `C${prevX + 8},${prevY} ${x - 8},${y} ${x},${y}`;
   }).join(' ');
   const areaPath = `${linePath} L${(linePoints.length - 1) * 16},100 L0,100 Z`;
 
   const bars = [
-    { label: "Seg", h: 55 }, { label: "Ter", h: 72 }, { label: "Qua", h: 40 },
-    { label: "Qui", h: 85 }, { label: "Sex", h: 65 }, { label: "Sáb", h: 30 },
+    { label: "Seg", h: 50 }, { label: "Ter", h: 68 }, { label: "Qua", h: 38 },
+    { label: "Qui", h: 80 }, { label: "Sex", h: 60 }, { label: "Sáb", h: 28 },
   ];
 
   const donutSegs = [
@@ -362,261 +360,285 @@ function HeroDashboard() {
   const circ = 2 * Math.PI * 44;
 
   return (
-    <div className="relative w-full h-[520px]" data-testid="hero-dashboard">
+    <div className="relative w-full flex flex-col gap-5" data-testid="hero-dashboard">
       <motion.div
-        className="absolute top-0 left-0"
-        initial={{ opacity: 0, y: 15 }}
+        className="flex items-stretch gap-4"
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
       >
-        <div className="flex items-center gap-3 mb-1">
-          <motion.div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center"
-            style={{ background: `linear-gradient(135deg, ${TEAL}15, ${CYAN}15)`, border: `1px solid ${CYAN}25` }}
-            animate={{ boxShadow: [`0 0 0px ${CYAN}00`, `0 0 15px ${CYAN}20`, `0 0 0px ${CYAN}00`] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
-            <span className="text-xl font-black text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>24</span>
-          </motion.div>
-          <div>
-            <p className="text-xs text-white/80 font-bold">Consultas Hoje</p>
-            <div className="flex items-center gap-1.5 mt-0.5">
+        <motion.div
+          className="flex items-center gap-3 flex-1 px-4 py-3 rounded-2xl"
+          style={{ background: `linear-gradient(135deg, ${TEAL}08, ${CYAN}08)`, border: `1px solid ${CYAN}18` }}
+          animate={{ boxShadow: [`0 0 0px ${CYAN}00`, `0 0 20px ${CYAN}10`, `0 0 0px ${CYAN}00`] }}
+          transition={{ duration: 4, repeat: Infinity }}
+        >
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}20, ${CYAN}20)` }}>
+            <span className="text-lg font-black text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>24</span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] text-white/80 font-bold leading-tight">Consultas Hoje</p>
+            <div className="flex items-center gap-1 mt-0.5">
               <motion.div
-                className="w-1.5 h-1.5 rounded-full"
+                className="w-1.5 h-1.5 rounded-full shrink-0"
                 style={{ backgroundColor: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.5)" }}
-                animate={{ scale: [1, 1.3, 1] }}
+                animate={{ scale: [1, 1.4, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
               />
-              <span className="text-[9px] text-green-400/70">18 confirmadas</span>
-              <span className="text-[9px] text-white/15">•</span>
-              <span className="text-[9px] text-amber-400/50">4 pendentes</span>
+              <span className="text-[8px] text-green-400/70 whitespace-nowrap">18 confirmadas</span>
+              <span className="text-[8px] text-white/15">|</span>
+              <span className="text-[8px] text-amber-400/50 whitespace-nowrap">4 pendentes</span>
             </div>
           </div>
-        </div>
+        </motion.div>
+
+        <motion.div
+          className="flex items-center gap-2 px-4 py-3 rounded-2xl"
+          style={{ background: "rgba(34,197,94,0.05)", border: "1px solid rgba(34,197,94,0.12)" }}
+          whileHover={{ borderColor: "rgba(34,197,94,0.25)" }}
+        >
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "rgba(34,197,94,0.08)" }}>
+            <TrendingUp className="w-4 h-4 text-green-400" />
+          </div>
+          <div>
+            <p className="text-sm text-white/90 font-black" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>R$ 48.5k</p>
+            <p className="text-[7px] text-green-400/50 uppercase tracking-wider">receita/mês</p>
+          </div>
+        </motion.div>
       </motion.div>
 
-      <motion.div
-        className="absolute top-[4px] right-0 w-[140px]"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, delay: 0.5 }}
-      >
-        <svg viewBox="0 0 110 110" className="w-full h-auto">
-          <defs>
-            <linearGradient id="heroDonutG1" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={TEAL} />
-              <stop offset="100%" stopColor={CYAN} />
-            </linearGradient>
-          </defs>
-          {donutSegs.map((seg, i) => {
-            const offset = acc;
-            acc += seg.pct;
-            const dashLen = (seg.pct / 100) * circ;
-            const dashGap = circ - dashLen;
-            const dashOffset = -((offset / 100) * circ);
-            return (
-              <motion.circle
-                key={i}
-                cx="55" cy="55" r="44"
-                fill="none"
-                stroke={i === 0 ? "url(#heroDonutG1)" : seg.color}
-                strokeWidth={i === 0 ? "8" : "6"}
-                strokeDasharray={`${dashLen} ${dashGap}`}
-                strokeDashoffset={dashOffset}
-                strokeLinecap="round"
-                transform="rotate(-90 55 55)"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 1, delay: 0.6 + i * 0.15, ease: "easeOut" }}
-                style={{ filter: `drop-shadow(0 0 4px ${seg.color}30)` }}
-              />
-            );
-          })}
-          <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="16" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
-          <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.35)" fontSize="7">consultas/mês</text>
-        </svg>
-        <div className="flex flex-col items-center gap-1 -mt-1">
-          {donutSegs.map((seg, i) => (
-            <motion.div
-              key={i}
-              className="flex items-center gap-1.5"
+      <div className="flex gap-4">
+        <motion.div
+          className="flex-1 min-w-0"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] text-white/40 font-semibold">Receita Mensal</span>
+            <div className="flex items-center gap-1">
+              <TrendingUp className="w-2.5 h-2.5 text-green-400" />
+              <span className="text-[9px] text-green-400 font-bold">+18.4%</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 304 100" className="w-full h-auto overflow-visible">
+            <defs>
+              <linearGradient id="heroLineG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor={TEAL} />
+                <stop offset="100%" stopColor={CYAN} />
+              </linearGradient>
+              <linearGradient id="heroAreaG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={CYAN} stopOpacity="0.15" />
+                <stop offset="100%" stopColor={CYAN} stopOpacity="0" />
+              </linearGradient>
+              <filter id="lineGlow">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            {[0, 25, 50, 75, 100].map((y) => (
+              <line key={y} x1="0" y1={y} x2="304" y2={y} stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
+            ))}
+            <motion.path
+              d={areaPath}
+              fill="url(#heroAreaG)"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1.1 + i * 0.08 }}
-            >
-              <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: seg.color, boxShadow: `0 0 4px ${seg.color}50` }} />
-              <span className="text-[8px] text-white/40">{seg.label}</span>
-              <span className="text-[8px] text-white/60 font-bold">{seg.pct}%</span>
-            </motion.div>
-          ))}
-        </div>
-      </motion.div>
-
-      <motion.div
-        className="absolute top-[100px] left-0 right-0"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.7 }}
-      >
-        <div className="flex items-center justify-between mb-2 px-1">
-          <span className="text-[10px] text-white/40 font-semibold">Receita Mensal</span>
-          <div className="flex items-center gap-1.5">
-            <TrendingUp className="w-3 h-3 text-green-400" />
-            <span className="text-[10px] text-green-400 font-bold">+18.4%</span>
+              transition={{ duration: 1.5, delay: 0.8 }}
+            />
+            <motion.path
+              d={linePath}
+              fill="none"
+              stroke="url(#heroLineG)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              filter="url(#lineGlow)"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 2.5, delay: 0.8, ease: "easeOut" }}
+            />
+            <motion.circle
+              cx={(linePoints.length - 1) * 16}
+              cy={100 - linePoints[linePoints.length - 1]}
+              r="3"
+              fill={CYAN}
+              initial={{ scale: 0 }}
+              animate={{ scale: [1, 1.3, 1] }}
+              transition={{ scale: { duration: 2, repeat: Infinity }, delay: 3.3 }}
+              style={{ filter: `drop-shadow(0 0 8px ${CYAN})` }}
+            />
+            <motion.circle
+              cx={(linePoints.length - 1) * 16}
+              cy={100 - linePoints[linePoints.length - 1]}
+              r="8"
+              fill="none"
+              stroke={CYAN}
+              strokeWidth="0.6"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: [1, 2.5], opacity: [0.4, 0] }}
+              transition={{ duration: 2, repeat: Infinity, delay: 3.3 }}
+            />
+          </svg>
+          <div className="flex items-center justify-between mt-1">
+            <span className="text-[8px] text-white/15">01</span>
+            <span className="text-[8px] text-white/15">10</span>
+            <span className="text-[8px] text-white/15">20</span>
+            <span className="text-[8px] text-white/20">Fev 2026</span>
           </div>
-        </div>
-        <svg viewBox="0 0 304 110" className="w-full h-auto overflow-visible">
-          <defs>
-            <linearGradient id="heroLineG" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor={TEAL} />
-              <stop offset="100%" stopColor={CYAN} />
-            </linearGradient>
-            <linearGradient id="heroAreaG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={CYAN} stopOpacity="0.12" />
-              <stop offset="100%" stopColor={CYAN} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {[0, 25, 50, 75, 100].map((y) => (
-            <line key={y} x1="0" y1={y} x2="304" y2={y} stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
-          ))}
-          <motion.path
-            d={areaPath}
-            fill="url(#heroAreaG)"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.2, delay: 0.9 }}
-          />
-          <motion.path
-            d={linePath}
-            fill="none"
-            stroke="url(#heroLineG)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 2, delay: 0.9, ease: "easeOut" }}
-            style={{ filter: `drop-shadow(0 0 6px ${CYAN}40)` }}
-          />
-          <motion.circle
-            cx={(linePoints.length - 1) * 16}
-            cy={100 - linePoints[linePoints.length - 1]}
-            r="3.5"
-            fill={CYAN}
-            initial={{ scale: 0 }}
-            animate={{ scale: [1, 1.2, 1] }}
-            transition={{ scale: { duration: 2, repeat: Infinity }, delay: 2.9 }}
-            style={{ filter: `drop-shadow(0 0 6px ${CYAN})` }}
-          />
-          <motion.circle
-            cx={(linePoints.length - 1) * 16}
-            cy={100 - linePoints[linePoints.length - 1]}
-            r="8"
-            fill="none"
-            stroke={CYAN}
-            strokeWidth="0.8"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: [1, 2.2], opacity: [0.4, 0] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 2.9 }}
-          />
-        </svg>
-        <div className="flex items-center justify-between mt-1 px-1">
-          <span className="text-[9px] text-white/20">01</span>
-          <span className="text-[9px] text-white/20">10</span>
-          <span className="text-[9px] text-white/20">20</span>
-          <span className="text-[9px] text-white/25 font-medium">Fev 2026</span>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      <motion.div
-        className="absolute top-[280px] left-0"
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 1 }}
-      >
-        <span className="text-[10px] text-white/40 font-semibold">Atendimentos por Dia</span>
-        <div className="flex items-end gap-3 mt-2 h-[90px]">
-          {bars.map((bar, i) => (
-            <div key={i} className="flex flex-col items-center gap-1">
+        <motion.div
+          className="w-[120px] shrink-0"
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.7 }}
+        >
+          <svg viewBox="0 0 110 110" className="w-full h-auto">
+            <defs>
+              <linearGradient id="heroDonutG1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor={TEAL} />
+                <stop offset="100%" stopColor={CYAN} />
+              </linearGradient>
+            </defs>
+            {donutSegs.map((seg, i) => {
+              const offset = acc;
+              acc += seg.pct;
+              const dashLen = (seg.pct / 100) * circ;
+              const dashGap = circ - dashLen;
+              const dashOffset = -((offset / 100) * circ);
+              return (
+                <motion.circle
+                  key={i}
+                  cx="55" cy="55" r="44"
+                  fill="none"
+                  stroke={i === 0 ? "url(#heroDonutG1)" : seg.color}
+                  strokeWidth={i === 0 ? "8" : "6"}
+                  strokeDasharray={`${dashLen} ${dashGap}`}
+                  strokeDashoffset={dashOffset}
+                  strokeLinecap="round"
+                  transform="rotate(-90 55 55)"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 1.2, delay: 0.8 + i * 0.15, ease: "easeOut" }}
+                  style={{ filter: `drop-shadow(0 0 5px ${seg.color}40)` }}
+                />
+              );
+            })}
+            <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="15" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
+            <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.3)" fontSize="6.5">consultas</text>
+          </svg>
+          <div className="flex flex-col gap-0.5 -mt-2">
+            {donutSegs.map((seg, i) => (
               <motion.div
-                className="w-5 rounded-t-sm"
-                style={{ background: `linear-gradient(to top, ${TEAL}60, ${CYAN}90)`, filter: `drop-shadow(0 0 3px ${CYAN}20)` }}
-                initial={{ height: 0 }}
-                animate={{ height: bar.h }}
-                transition={{ duration: 0.5, delay: 1.2 + i * 0.06, ease: "easeOut" }}
-              />
-              <span className="text-[7px] text-white/25">{bar.label}</span>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-
-      <motion.div
-        className="absolute top-[290px] right-0"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", delay: 1.4 }}
-      >
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.15)" }}>
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(34,197,94,0.1)" }}>
-              <TrendingUp className="w-3.5 h-3.5 text-green-400" />
-            </div>
-            <div>
-              <p className="text-xs text-white/80 font-bold">R$ 48.520</p>
-              <p className="text-[8px] text-green-400/50">receita mensal</p>
-            </div>
+                key={i}
+                className="flex items-center gap-1 justify-center"
+                initial={{ opacity: 0, x: 5 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 1.3 + i * 0.08 }}
+              >
+                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: seg.color, boxShadow: `0 0 4px ${seg.color}50` }} />
+                <span className="text-[7px] text-white/35">{seg.label}</span>
+                <span className="text-[7px] text-white/55 font-bold">{seg.pct}%</span>
+              </motion.div>
+            ))}
           </div>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{ background: `rgba(0,229,255,0.04)`, border: `1px solid rgba(0,229,255,0.12)` }}>
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `rgba(0,229,255,0.08)` }}>
+        </motion.div>
+      </div>
+
+      <div className="flex gap-4 items-end">
+        <motion.div
+          className="flex-1 min-w-0"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 1 }}
+        >
+          <span className="text-[10px] text-white/40 font-semibold">Atendimentos por Dia</span>
+          <div className="flex items-end gap-2.5 mt-2 h-[75px]">
+            {bars.map((bar, i) => (
+              <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                <motion.div
+                  className="w-full max-w-[18px] rounded-t-sm relative overflow-hidden"
+                  style={{ background: `linear-gradient(to top, ${TEAL}50, ${CYAN}80)` }}
+                  initial={{ height: 0 }}
+                  animate={{ height: bar.h }}
+                  transition={{ duration: 0.6, delay: 1.2 + i * 0.07, ease: "easeOut" }}
+                >
+                  <motion.div
+                    className="absolute inset-0"
+                    style={{ background: `linear-gradient(to top, transparent, ${CYAN}30)` }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: [0, 0.5, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, delay: 2 + i * 0.3 }}
+                  />
+                </motion.div>
+                <span className="text-[7px] text-white/20">{bar.label}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        <motion.div
+          className="shrink-0 flex flex-col gap-2"
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, delay: 1.3 }}
+        >
+          <motion.div
+            className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
+            style={{ background: `rgba(0,229,255,0.04)`, border: `1px solid rgba(0,229,255,0.10)` }}
+            whileHover={{ borderColor: `rgba(0,229,255,0.25)`, background: `rgba(0,229,255,0.06)` }}
+          >
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: `rgba(0,229,255,0.08)` }}>
               <Users className="w-3.5 h-3.5 text-cyan-400" />
             </div>
             <div>
-              <p className="text-xs text-white/80 font-bold">1.842</p>
-              <p className="text-[8px] text-cyan-400/50">pacientes ativos</p>
+              <p className="text-xs text-white/80 font-bold leading-tight">1.842</p>
+              <p className="text-[7px] text-cyan-400/40 uppercase tracking-wider">pacientes</p>
             </div>
-          </div>
-        </div>
-      </motion.div>
+          </motion.div>
+          <motion.div
+            className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
+            style={{ background: "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.10)" }}
+            whileHover={{ borderColor: "rgba(139,92,246,0.25)" }}
+          >
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(139,92,246,0.08)" }}>
+              <Calendar className="w-3.5 h-3.5 text-purple-400" />
+            </div>
+            <div>
+              <p className="text-xs text-white/80 font-bold leading-tight">96%</p>
+              <p className="text-[7px] text-purple-400/40 uppercase tracking-wider">ocupação</p>
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
 
       <motion.div
-        className="absolute bottom-[30px] left-0 right-0"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ delay: 1.6 }}
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <motion.div
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.5)" }}
-              animate={{ scale: [1, 1.3, 1], opacity: [0.6, 1, 0.6] }}
+              style={{ backgroundColor: "#22c55e", boxShadow: "0 0 8px rgba(34,197,94,0.6)" }}
+              animate={{ scale: [1, 1.4, 1], opacity: [0.5, 1, 0.5] }}
               transition={{ duration: 1.5, repeat: Infinity }}
             />
-            <span className="text-[9px] text-white/30">Sistema online</span>
+            <span className="text-[9px] text-white/25">Sistema online</span>
           </div>
-          <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, transparent, ${CYAN}15, transparent)` }} />
-          <div className="flex items-center gap-1">
-            <Activity className="w-3 h-3 text-cyan-400/25" />
-            <span className="text-[9px] text-white/25">Tempo real</span>
-          </div>
+          <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, transparent, ${CYAN}10, transparent)` }} />
+          <motion.div
+            className="flex items-center gap-1"
+            animate={{ opacity: [0.3, 0.7, 0.3] }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <Activity className="w-3 h-3 text-cyan-400/30" />
+            <span className="text-[9px] text-white/20">Tempo real</span>
+          </motion.div>
         </div>
       </motion.div>
-
-      {[
-        { x: "75%", y: "55%", size: 2.5, delay: 2 },
-        { x: "15%", y: "85%", size: 2, delay: 2.4 },
-        { x: "55%", y: "10%", size: 2, delay: 2.2 },
-        { x: "90%", y: "75%", size: 2.5, delay: 2.6 },
-      ].map((p, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{ left: p.x, top: p.y, width: p.size, height: p.size, backgroundColor: CYAN }}
-          animate={{ opacity: [0, 0.5, 0], scale: [0.5, 1.5, 0.5] }}
-          transition={{ duration: 3.5, repeat: Infinity, delay: p.delay }}
-        />
-      ))}
     </div>
   );
 }
