@@ -4565,7 +4565,7 @@ _Clínica Vissmed_`;
                                  size="sm" 
                                  className="h-8 px-3 rounded-full border-slate-200 text-xs shrink-0 gap-1"
                                >
-                                 {view === 'month' ? 'Mês' : 'Hoje'}
+                                 {view === 'month' ? 'Mês' : view === 'week' ? 'Semana' : 'Dia'}
                                  <ChevronDown className="h-3 w-3" />
                                </Button>
                              </DropdownMenuTrigger>
@@ -4575,7 +4575,6 @@ _Clínica Vissmed_`;
                                    setDate(new Date());
                                    if (view === 'month') setView('week');
                                  }}
-                                 className={view !== 'month' ? 'bg-slate-100' : ''}
                                >
                                  Hoje
                                </DropdownMenuItem>
@@ -4584,6 +4583,18 @@ _Clínica Vissmed_`;
                                  className={view === 'month' ? 'bg-slate-100' : ''}
                                >
                                  Mês
+                               </DropdownMenuItem>
+                               <DropdownMenuItem 
+                                 onClick={() => setView('week')}
+                                 className={view === 'week' ? 'bg-slate-100' : ''}
+                               >
+                                 Semana
+                               </DropdownMenuItem>
+                               <DropdownMenuItem 
+                                 onClick={() => setView('day')}
+                                 className={view === 'day' ? 'bg-slate-100' : ''}
+                               >
+                                 Dia
                                </DropdownMenuItem>
                              </DropdownMenuContent>
                            </DropdownMenu>
