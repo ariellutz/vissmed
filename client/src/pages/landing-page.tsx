@@ -360,7 +360,7 @@ function HeroDashboard() {
   const circ = 2 * Math.PI * 44;
 
   return (
-    <div className="relative w-full flex flex-col gap-5" data-testid="hero-dashboard">
+    <div className="relative w-full flex flex-col gap-7" data-testid="hero-dashboard">
       <motion.div
         className="flex items-stretch gap-4"
         initial={{ opacity: 0, y: 20 }}
@@ -522,11 +522,11 @@ function HeroDashboard() {
             <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="15" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
             <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.3)" fontSize="6.5">consultas</text>
           </svg>
-          <div className="flex flex-col gap-0.5 -mt-2">
+          <div className="flex flex-col gap-0.5 mt-1">
             {donutSegs.map((seg, i) => (
               <motion.div
                 key={i}
-                className="flex items-center gap-1 justify-center"
+                className="flex items-center gap-1 justify-end"
                 initial={{ opacity: 0, x: 5 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 1.3 + i * 0.08 }}
