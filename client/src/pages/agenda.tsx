@@ -3984,6 +3984,7 @@ export default function AgendaPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['patient-credits'] });
     },
     onError: () => {
       toast({ title: "Erro", description: "Falha ao atualizar agendamento", variant: "destructive" });
