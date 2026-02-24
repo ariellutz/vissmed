@@ -6071,28 +6071,12 @@ _Clínica Vissmed_`;
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
                       <div className="flex-1">
-                        <input
-                          type="date"
-                          value={rescheduleDate}
-                          min={format(getBrazilTime(), 'yyyy-MM-dd')}
-                          onChange={(e) => {
-                            const newDate = e.target.value;
-                            if (!newDate) return;
-                            const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
-                            if (newDate < todayStr) return;
-                            const validDate = findClosestWorkDay(weekEditData.doctor, newDate);
-                            if (validDate < todayStr) return;
-                            if (validDate === rescheduleDate) return;
-                            setRescheduleDate(validDate);
-                            setRescheduleSelectedTime('');
-                            fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
-                            if (validDate !== newDate) {
-                              toast({ title: "Data ajustada", description: "A data foi ajustada para o dia de atendimento mais próximo do médico." });
-                            }
-                          }}
-                          className="w-full p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium cursor-pointer hover:border-[#4a9f91] transition-colors focus:outline-none focus:ring-1 focus:ring-[#4a9f91] focus:border-[#4a9f91]"
+                        <div
+                          className="w-full p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium cursor-default"
                           data-testid="input-reschedule-date"
-                        />
+                        >
+                          {rescheduleDate ? format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR }) : ''}
+                        </div>
                       </div>
                       <Button
                         type="button"
