@@ -10,7 +10,6 @@ import whatsappHologramImg from "@/assets/images/whatsapp-hologram.png";
 import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
-import inspirationImg from "@assets/freepik__a-sophisticated-chatbot-represented-as-a-holograph__1_1771958669021.png";
 import ctaVideo from "@assets/0_Brain_Medical_1920x1080_1771771353082.mp4";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
@@ -461,17 +460,6 @@ export default function LandingPage() {
               </motion.div>
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="hidden lg:flex justify-center"
-            >
-              <div className="relative">
-                <div className="absolute -inset-4 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${ACCENT_GLOW} 0%, transparent 70%)` }} />
-                <img src={inspirationImg} alt="Vissmed Technology" className="relative w-[480px] rounded-2xl shadow-2xl" style={{ border: `1px solid ${DARK_CARD_BORDER}` }} />
-              </div>
-            </motion.div>
           </div>
         </div>
 
