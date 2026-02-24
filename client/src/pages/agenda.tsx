@@ -116,7 +116,7 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
 }
 type PaymentType = 'particular' | 'convenio';
 type PaymentStatusType = 'pending' | 'paid' | 'refunded';
-type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'credito_online' | 'debito_online' | 'apple_pay' | 'google_pay';
+type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'credito_online' | 'debito_online' | 'apple_pay' | 'google_pay' | 'credito_paciente';
 function formatCurrencyInput(value: string): string {
   const numbers = value.replace(/\D/g, '');
   if (!numbers) return '';
@@ -147,6 +147,7 @@ const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
   'debito_online': { label: 'Débito Online (Stripe)' },
   'apple_pay': { label: 'Apple Pay' },
   'google_pay': { label: 'Google Pay' },
+  'credito_paciente': { label: 'Crédito do Paciente' },
 };
 interface AppointmentFormData {
   patientName: string;
@@ -3839,6 +3840,17 @@ export default function AgendaPage() {
     enabled: !!cancelModalAppointment?.clientId,
   });
   const cancelModalCreditBalance = cancelModalCreditData?.balance ?? 0;
+  const { data: weekEditCreditData } = useQuery<{ balance: number }>({
+    queryKey: ['patient-credits', 'balance', weekEditAppointment?.clientId],
+    queryFn: async () => {
+      if (!weekEditAppointment?.clientId) return { balance: 0 };
+      const response = await fetch(`/api/patient-credits/balance/${weekEditAppointment.clientId}`);
+      if (!response.ok) return { balance: 0 };
+      return response.json();
+    },
+    enabled: !!weekEditAppointment?.clientId,
+  });
+  const weekEditCreditBalance = weekEditCreditData?.balance ?? 0;
   // Auto-select logged-in doctor for role 'doctor'
   React.useEffect(() => {
     if (user?.role === 'doctor' && user?.teamMemberId && teamMembers.length > 0 && !doctorFilterLocked) {
@@ -5959,6 +5971,14 @@ _Clínica Vissmed_`;
                   </div>
                 ) : (
                   <div className="space-y-3 p-3 rounded-xl border-2 border-[#4a9f91]/30 bg-[#4a9f91]/5">
+                    {weekEditCreditBalance > 0 && weekEditData?.paymentStatus === 'pending' && weekEditAppointment?.clientId && (
+                      <div className="flex items-center gap-2 p-2 rounded-lg bg-[#4a9f91]/10 border border-[#4a9f91]/20">
+                        <Wallet className="h-4 w-4 text-[#4a9f91] shrink-0" />
+                        <span className="text-xs text-[#4a9f91] font-medium">
+                          R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito será abatido automaticamente
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between">
                       <Label className="flex items-center gap-2 text-[#4a9f91] font-medium">
                         <CalendarDays className="h-4 w-4" />
@@ -6339,7 +6359,7 @@ _Clínica Vissmed_`;
                 <Button 
                   onClick={() => {
                     if (weekEditAppointment && weekEditData) {
-                      handleUpdateAppointment(weekEditAppointment.id, {
+                      const updatePayload: Partial<Appointment> = {
                         status: weekEditData.status,
                         paymentStatus: weekEditData.paymentStatus,
                         paymentMethod: weekEditData.paymentMethod,
@@ -6347,7 +6367,26 @@ _Clínica Vissmed_`;
                         notes: weekEditData.notes,
                         date: weekEditData.date,
                         time: weekEditData.time,
-                      });
+                      };
+                      const dateChanged = weekEditData.date !== weekEditAppointment.date || weekEditData.time !== weekEditAppointment.time;
+                      if (dateChanged && weekEditData.paymentStatus === 'pending' && weekEditCreditBalance > 0 && weekEditAppointment.clientId) {
+                        const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
+                        let appointmentPrice = parseFloat(String(doctor?.consultationPrice || '0'));
+                        if (weekEditData.paymentType === 'convenio' && weekEditAppointment.convenioId) {
+                          const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
+                          if (convenio?.discountPercentage) {
+                            appointmentPrice = appointmentPrice * (1 - parseFloat(String(convenio.discountPercentage)) / 100);
+                          }
+                        }
+                        const creditToApply = Math.min(weekEditCreditBalance, appointmentPrice);
+                        if (creditToApply > 0 && creditToApply >= appointmentPrice) {
+                          updatePayload.paymentStatus = 'paid';
+                          updatePayload.paymentMethod = 'credito_paciente';
+                          updatePayload.paymentAmount = String(creditToApply.toFixed(2));
+                          toast({ title: "Crédito aplicado", description: `R$ ${creditToApply.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito foi abatido automaticamente.` });
+                        }
+                      }
+                      handleUpdateAppointment(weekEditAppointment.id, updatePayload);
                       setWeekEditAppointment(null);
                     }
                   }}

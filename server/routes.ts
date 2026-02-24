@@ -973,8 +973,40 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
 
-      // Credit system: create credit on payment
-      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId) {
+      // Credit system: handle payment via patient credit (credito_paciente)
+      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId && appointment.paymentMethod === 'credito_paciente') {
+        try {
+          const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+          if (paymentAmount > 0) {
+            const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
+            const hasConsumption = existingCredits.some(c => c.type === 'consumption');
+            if (!hasConsumption) {
+              const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+              if (currentBalance >= paymentAmount) {
+                const newBalance = currentBalance - paymentAmount;
+                await storage.createPatientCredit({
+                  clinicId: appointment.clinicId,
+                  clientId: appointment.clientId,
+                  appointmentId: appointment.id,
+                  type: 'consumption',
+                  amount: String(-paymentAmount),
+                  balance: String(newBalance),
+                  description: `Crédito utilizado reagendamento ${appointment.doctor} - ${appointment.date}`,
+                  paymentMethod: 'credito_paciente',
+                });
+                console.log(`[Credits] Consumed credit of R$${paymentAmount} for patient ${appointment.clientId} via credito_paciente`);
+              } else {
+                console.warn(`[Credits] Insufficient credit balance (${currentBalance}) for amount ${paymentAmount}`);
+              }
+            }
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error consuming credit:', creditError);
+        }
+      }
+
+      // Credit system: create credit on payment (non-credit methods)
+      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId && appointment.paymentMethod !== 'credito_paciente') {
         try {
           const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
           if (paymentAmount > 0) {
