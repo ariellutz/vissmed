@@ -5985,11 +5985,30 @@ _Clínica Vissmed_`;
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
-                      <div className="flex-1 p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium">
-                        {format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
-                        <span className="text-xs text-slate-500 ml-1">
-                          ({format(new Date(rescheduleDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
-                        </span>
+                      <div className="flex-1 relative">
+                        <input
+                          type="date"
+                          value={rescheduleDate}
+                          onChange={(e) => {
+                            const newDate = e.target.value;
+                            if (!newDate) return;
+                            const validDate = findClosestWorkDay(weekEditData.doctor, newDate);
+                            setRescheduleDate(validDate);
+                            setRescheduleSelectedTime('');
+                            fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
+                            if (validDate !== newDate) {
+                              toast({ title: "Data ajustada", description: "A data foi ajustada para o próximo dia de atendimento do médico." });
+                            }
+                          }}
+                          className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                          data-testid="input-reschedule-date"
+                        />
+                        <div className="p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium cursor-pointer hover:border-[#4a9f91] transition-colors">
+                          {format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                          <span className="text-xs text-slate-500 ml-1">
+                            ({format(new Date(rescheduleDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                          </span>
+                        </div>
                       </div>
                       <Button
                         type="button"
