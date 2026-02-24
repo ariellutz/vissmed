@@ -2907,9 +2907,6 @@ function NewAppointmentDialog({
                       R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
-                  <p className="text-xs text-emerald-600 mt-1 ml-6">
-                    Este paciente possui créditos de agendamento anterior.
-                  </p>
                 </div>
               )}
               {creditApplied && (
