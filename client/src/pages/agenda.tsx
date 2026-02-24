@@ -3473,6 +3473,11 @@ export default function AgendaPage() {
   const [mobileStatusAppointment, setMobileStatusAppointment] = useState<Appointment | null>(null);
   const [weekEditAppointment, setWeekEditAppointment] = useState<Appointment | null>(null);
   const [weekEditData, setWeekEditData] = useState<AppointmentFormData | null>(null);
+  const [rescheduleMode, setRescheduleMode] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleSlots, setRescheduleSlots] = useState<{ time: string; available: boolean }[]>([]);
+  const [isLoadingRescheduleSlots, setIsLoadingRescheduleSlots] = useState(false);
+  const [rescheduleSelectedTime, setRescheduleSelectedTime] = useState('');
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
@@ -3526,10 +3531,36 @@ export default function AgendaPage() {
         notes: weekEditAppointment.notes || '',
         attendanceType: (weekEditAppointment.attendanceType as 'presencial' | 'telemedicina') || 'presencial',
       });
+      setRescheduleMode(false);
+      setRescheduleDate('');
+      setRescheduleSlots([]);
+      setRescheduleSelectedTime('');
     } else {
       setWeekEditData(null);
     }
   }, [weekEditAppointment]);
+
+  const getBrazilTime = () => {
+    const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+    return new Date(nowBrazil);
+  };
+
+  const fetchRescheduleSlots = async (doctorName: string, dateStr: string, duration: number) => {
+    setIsLoadingRescheduleSlots(true);
+    try {
+      const doctor = teamMembers.find(m => m.name === doctorName);
+      if (!doctor) return;
+      const response = await fetch(`/api/availability?doctorId=${doctor.id}&date=${dateStr}&duration=${duration}`);
+      if (!response.ok) throw new Error('Failed to fetch');
+      const slots = await response.json();
+      setRescheduleSlots(slots);
+    } catch (e) {
+      console.error('Error fetching reschedule slots:', e);
+      setRescheduleSlots([]);
+    } finally {
+      setIsLoadingRescheduleSlots(false);
+    }
+  };
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -5846,24 +5877,190 @@ _Clínica Vissmed_`;
                     className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4 opacity-60">
+                {!rescheduleMode ? (
                   <div className="space-y-2">
-                    <Label className="text-slate-400">Data</Label>
-                    <Input
-                      value={weekEditData.date.split('-').reverse().join('/')}
-                      readOnly
-                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
-                    />
+                    <div className={cn("grid grid-cols-2 gap-4", (weekEditData.date !== weekEditAppointment?.date || weekEditData.time !== weekEditAppointment?.time) ? "" : "opacity-60")}>
+                      <div className="space-y-2">
+                        <Label className="text-slate-400">Data</Label>
+                        <Input
+                          value={weekEditData.date.split('-').reverse().join('/')}
+                          readOnly
+                          className={cn("bg-slate-100 cursor-not-allowed rounded-full border-slate-200", (weekEditData.date !== weekEditAppointment?.date) ? "text-[#4a9f91] font-medium border-[#4a9f91]/30" : "text-slate-500")}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-slate-400">Horário</Label>
+                        <Input
+                          value={`${weekEditData.time}Hrs`}
+                          readOnly
+                          className={cn("bg-slate-100 cursor-not-allowed rounded-full border-slate-200", (weekEditData.time !== weekEditAppointment?.time) ? "text-[#4a9f91] font-medium border-[#4a9f91]/30" : "text-slate-500")}
+                        />
+                      </div>
+                    </div>
+                    {(weekEditData.date !== weekEditAppointment?.date || weekEditData.time !== weekEditAppointment?.time) && (
+                      <div className="flex items-center gap-2 text-xs text-[#4a9f91] font-medium">
+                        <Check className="h-3.5 w-3.5" />
+                        Reagendado de {weekEditAppointment?.time}Hrs ({weekEditAppointment?.date.split('-').reverse().join('/')})
+                      </div>
+                    )}
+                    {weekEditData.status !== 'completed' && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setRescheduleMode(true);
+                          setRescheduleDate(weekEditData.date);
+                          setRescheduleSelectedTime('');
+                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
+                          if (doctor) {
+                            fetchRescheduleSlots(weekEditData.doctor, weekEditData.date, weekEditData.duration);
+                          }
+                        }}
+                        className="w-full rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
+                        data-testid="btn-change-datetime"
+                      >
+                        <CalendarDays className="h-4 w-4 mr-2" />
+                        Alterar Data/Horário
+                      </Button>
+                    )}
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-slate-400">Horário</Label>
-                    <Input
-                      value={`${weekEditData.time}Hrs`}
-                      readOnly
-                      className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
-                    />
+                ) : (
+                  <div className="space-y-3 p-3 rounded-xl border-2 border-[#4a9f91]/30 bg-[#4a9f91]/5">
+                    <div className="flex items-center justify-between">
+                      <Label className="flex items-center gap-2 text-[#4a9f91] font-medium">
+                        <CalendarDays className="h-4 w-4" />
+                        Reagendar
+                      </Label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRescheduleMode(false);
+                          setRescheduleDate('');
+                          setRescheduleSlots([]);
+                          setRescheduleSelectedTime('');
+                        }}
+                        className="text-xs text-slate-400 hover:text-slate-600"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
+                          if (!doctor?.workDays?.length) return;
+                          const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                          let currentDate = new Date(rescheduleDate + 'T12:00:00');
+                          for (let i = 0; i < 7; i++) {
+                            currentDate.setDate(currentDate.getDate() - 1);
+                            const dayName = dayMap[currentDate.getDay()];
+                            if (doctor.workDays.includes(dayName)) {
+                              const newDate = format(currentDate, 'yyyy-MM-dd');
+                              setRescheduleDate(newDate);
+                              setRescheduleSelectedTime('');
+                              fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
+                              break;
+                            }
+                          }
+                        }}
+                        className="rounded-full h-9 w-9 shrink-0"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <div className="flex-1 p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium">
+                        {format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                        <span className="text-xs text-slate-500 ml-1">
+                          ({format(new Date(rescheduleDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
+                          if (!doctor?.workDays?.length) return;
+                          const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                          let currentDate = new Date(rescheduleDate + 'T12:00:00');
+                          for (let i = 0; i < 7; i++) {
+                            currentDate.setDate(currentDate.getDate() + 1);
+                            const dayName = dayMap[currentDate.getDay()];
+                            if (doctor.workDays.includes(dayName)) {
+                              const newDate = format(currentDate, 'yyyy-MM-dd');
+                              setRescheduleDate(newDate);
+                              setRescheduleSelectedTime('');
+                              fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
+                              break;
+                            }
+                          }
+                        }}
+                        className="rounded-full h-9 w-9 shrink-0"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    {isLoadingRescheduleSlots ? (
+                      <div className="flex items-center justify-center py-4">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#4a9f91]"></div>
+                      </div>
+                    ) : (() => {
+                      const brazilNow = getBrazilTime();
+                      const currentTime = format(brazilNow, 'HH:mm');
+                      const todayStr = format(brazilNow, 'yyyy-MM-dd');
+                      const isToday = rescheduleDate === todayStr;
+                      const available = rescheduleSlots.filter(s => {
+                        if (!s.available) return false;
+                        if (isToday && s.time <= currentTime) return false;
+                        return true;
+                      });
+                      return available.length === 0 ? (
+                        <div className="text-center py-3">
+                          <p className="text-sm text-slate-500">Nenhum horário disponível nesta data</p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-4 gap-1.5 max-h-[150px] overflow-y-auto">
+                          {available.map((slot) => (
+                            <button
+                              key={slot.time}
+                              type="button"
+                              onClick={() => setRescheduleSelectedTime(slot.time)}
+                              className={cn(
+                                "p-1.5 rounded-lg border text-xs font-medium transition-all",
+                                rescheduleSelectedTime === slot.time
+                                  ? "border-[#4a9f91] bg-[#4a9f91] text-white"
+                                  : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 text-slate-700"
+                              )}
+                              data-testid={`reschedule-slot-${slot.time}`}
+                            >
+                              {slot.time}
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                    {rescheduleSelectedTime && (
+                      <Button
+                        type="button"
+                        onClick={() => {
+                          setWeekEditData({
+                            ...weekEditData,
+                            date: rescheduleDate,
+                            time: rescheduleSelectedTime,
+                          });
+                          setRescheduleMode(false);
+                        }}
+                        className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
+                        data-testid="btn-confirm-reschedule"
+                      >
+                        <Check className="h-4 w-4 mr-2" />
+                        Confirmar {rescheduleSelectedTime}Hrs - {format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM', { locale: ptBR })}
+                      </Button>
+                    )}
                   </div>
-                </div>
+                )}
                 <div className="grid grid-cols-2 gap-4 opacity-60">
                   <div className="space-y-2">
                     <Label className="text-slate-400">Especialista</Label>
@@ -6112,6 +6309,8 @@ _Clínica Vissmed_`;
                         paymentMethod: weekEditData.paymentMethod,
                         paymentAmount: weekEditData.paymentAmount,
                         notes: weekEditData.notes,
+                        date: weekEditData.date,
+                        time: weekEditData.time,
                       });
                       setWeekEditAppointment(null);
                     }
