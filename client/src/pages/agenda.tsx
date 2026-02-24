@@ -4294,6 +4294,21 @@ _Clínica Vissmed_`;
     
     return false;
   };
+  const isDayUnavailable = (dayDate: Date) => {
+    if (selectedDoctors.length !== 1) return false;
+    const doctor = activeTeamMembers.find(m => m.name === selectedDoctors[0]);
+    if (!doctor) return false;
+    if (doctor.workDays && doctor.workDays.length > 0) {
+      const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const ptDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+      const dayIndex = dayDate.getDay();
+      const worksToday = doctor.workDays.some(d => 
+        d.toLowerCase() === dayNames[dayIndex] || d.toLowerCase() === ptDayNames[dayIndex]
+      );
+      if (!worksToday) return true;
+    }
+    return false;
+  };
   const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
     updateMutation.mutate({ id, data });
   };
@@ -4932,16 +4947,25 @@ _Clínica Vissmed_`;
                          {selectedDoctors.length === 1 && TIMELINE_HOURS_RANGE.map(hour => {
                            const unavailable = isHourUnavailable(hour, 0);
                            if (!unavailable) return null;
+                           const prevUnavail = hour > TIMELINE_START_HOUR && isHourUnavailable(hour - 1, 0);
                            return (
                              <div
                                key={`unavail-${hour}`}
-                               className="absolute left-16 right-0 bg-slate-100/60"
+                               className="absolute left-16 right-0 bg-slate-200/70"
                                style={{ 
                                  top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE,
                                  height: 60 * PIXELS_PER_MINUTE,
-                                 zIndex: 5
+                                 zIndex: 5,
+                                 backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 8px, rgba(148,163,184,0.15) 8px, rgba(148,163,184,0.15) 9px)'
                                }}
-                             />
+                             >
+                               {!prevUnavail && (
+                                 <div className="absolute top-1 left-2 flex items-center gap-1 text-[10px] text-slate-400 font-medium select-none">
+                                   <X className="h-3 w-3" />
+                                   Indisponível
+                                 </div>
+                               )}
+                             </div>
                            );
                          })}
                          
@@ -5113,28 +5137,35 @@ _Clínica Vissmed_`;
                                <span>Hora</span>
                                <Clock className="h-3.5 w-3.5" />
                              </div>
-                             {weekDays.map((day) => (
+                             {weekDays.map((day) => {
+                               const dayUnavail = isDayUnavailable(day);
+                               return (
                                <div 
                                  key={day.toISOString()} 
                                  className={cn(
                                    "p-2 text-center border-l border-slate-300",
-                                   isToday(day) ? "bg-cyan-100" : "bg-slate-50"
+                                   dayUnavail ? "bg-slate-200" : isToday(day) ? "bg-cyan-100" : "bg-slate-50"
                                  )}
                                >
-                                 <div className="text-[10px] text-slate-400 uppercase">
+                                 <div className={cn("text-[10px] uppercase", dayUnavail ? "text-slate-400" : "text-slate-400")}>
                                    {format(day, 'EEE', { locale: ptBR })}
                                  </div>
                                  <div className={cn(
                                    "text-sm font-bold",
-                                   isToday(day) ? "text-cyan-600" : "text-slate-700"
+                                   dayUnavail ? "text-slate-400" : isToday(day) ? "text-cyan-600" : "text-slate-700"
                                  )}>
                                    {format(day, 'd')}
                                  </div>
-                                 <div className="text-[10px] text-slate-400">
-                                   {getWeekAppointmentsForDay(day).length} ag.
-                                 </div>
+                                 {dayUnavail ? (
+                                   <div className="text-[9px] text-slate-400 font-medium">Indisponível</div>
+                                 ) : (
+                                   <div className="text-[10px] text-slate-400">
+                                     {getWeekAppointmentsForDay(day).length} ag.
+                                   </div>
+                                 )}
                                </div>
-                             ))}
+                               );
+                             })}
                            </div>
                            <div className="grid grid-cols-8 relative" style={{ height: TIMELINE_HEIGHT }}>
                              <div className="relative border-r border-slate-300">
@@ -5181,6 +5212,30 @@ _Clínica Vissmed_`;
                                        ))}
                                      </React.Fragment>
                                    ))}
+                                   
+                                   {selectedDoctors.length === 1 && TIMELINE_HOURS_RANGE.map(hour => {
+                                     const unavailable = isHourUnavailable(hour, 0, day);
+                                     if (!unavailable) return null;
+                                     const prevUnavail = hour > TIMELINE_START_HOUR && isHourUnavailable(hour - 1, 0, day);
+                                     return (
+                                       <div
+                                         key={`unavail-${hour}`}
+                                         className="absolute left-0 right-0 bg-slate-200/70"
+                                         style={{ 
+                                           top: (hour - TIMELINE_START_HOUR) * 60 * PIXELS_PER_MINUTE,
+                                           height: 60 * PIXELS_PER_MINUTE,
+                                           zIndex: 5,
+                                           backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 8px, rgba(148,163,184,0.15) 8px, rgba(148,163,184,0.15) 9px)'
+                                         }}
+                                       >
+                                         {!prevUnavail && (
+                                           <div className="absolute top-0.5 left-1 text-[8px] text-slate-400 font-medium select-none truncate">
+                                             Indisponível
+                                           </div>
+                                         )}
+                                       </div>
+                                     );
+                                   })}
                                    
                                    {showCurrentTimeLine && isTodayCol && (() => {
                                      const now = new Date();
@@ -5361,16 +5416,19 @@ _Clínica Vissmed_`;
                            const isTodayDay = isToday(day);
                            const dayOfWeek = getDay(day);
                            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                           const dayUnavail = isDayUnavailable(day);
                            
                            return (
                              <div 
                                key={day.toISOString()} 
                                className={cn(
-                                 "border-r border-b border-slate-200 min-h-[100px] p-1 flex flex-col cursor-pointer hover:bg-slate-50 transition-colors",
+                                 "border-r border-b border-slate-200 min-h-[100px] p-1 flex flex-col cursor-pointer hover:bg-slate-50 transition-colors relative",
                                  !isCurrentMonth && "bg-slate-100 opacity-50",
-                                 isWeekend && isCurrentMonth && "bg-slate-50",
-                                 isTodayDay && "bg-[#4a9f91]/10"
+                                 isWeekend && isCurrentMonth && !dayUnavail && "bg-slate-50",
+                                 isTodayDay && !dayUnavail && "bg-[#4a9f91]/10",
+                                 dayUnavail && isCurrentMonth && "bg-slate-200/80"
                                )}
+                               style={dayUnavail && isCurrentMonth ? { backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 8px, rgba(148,163,184,0.12) 8px, rgba(148,163,184,0.12) 9px)' } : undefined}
                                onClick={() => {
                                  setDate(day);
                                  setView('day');
@@ -5379,13 +5437,18 @@ _Clínica Vissmed_`;
                                <div className="flex items-center justify-between mb-1">
                                  <span className={cn(
                                    "text-sm font-medium",
-                                   isTodayDay && "bg-[#4a9f91] text-white rounded-full w-7 h-7 flex items-center justify-center",
-                                   !isTodayDay && isCurrentMonth && "text-slate-700",
+                                   isTodayDay && !dayUnavail && "bg-[#4a9f91] text-white rounded-full w-7 h-7 flex items-center justify-center",
+                                   isTodayDay && dayUnavail && "text-slate-400",
+                                   !isTodayDay && isCurrentMonth && !dayUnavail && "text-slate-700",
+                                   !isTodayDay && isCurrentMonth && dayUnavail && "text-slate-400",
                                    !isCurrentMonth && "text-slate-400"
                                  )}>
                                    {format(day, 'd')}
                                  </span>
-                                 {index < 7 && (
+                                 {dayUnavail && isCurrentMonth && (
+                                   <span className="text-[8px] text-slate-400 font-medium">Indisponível</span>
+                                 )}
+                                 {!dayUnavail && index < 7 && (
                                    <span className="text-[10px] text-slate-400">
                                      {format(day, 'MMM', { locale: ptBR })}
                                    </span>
