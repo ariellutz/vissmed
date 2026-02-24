@@ -1677,64 +1677,74 @@ export default function LandingPage() {
 
       <GlowingLine />
 
-      {/* TELEMEDICINE + DASHBOARD HIGHLIGHT */}
+      {/* SECURITY, MULTI-CLINIC & EXTRAS */}
       <section className="relative py-20 md:py-32">
         <FloatingParticles />
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Mais Poder</p>
-            <h2 className="text-3xl md:text-4xl font-black text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Ferramentas que fazem a diferença
+            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Infraestrutura</p>
+            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              Segurança, controle e{" "}
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
+                escalabilidade
+              </span>
             </h2>
+            <p className="text-sm text-white/40 max-w-2xl mx-auto">
+              Por trás de cada funcionalidade, uma infraestrutura robusta que garante a proteção dos dados, o controle total e o crescimento da sua operação.
+            </p>
           </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <AnimatedSection>
-              <motion.div
-                whileHover={{ borderColor: "rgba(0,229,255,0.3)" }}
-                className="rounded-2xl p-8 h-full transition-all"
-                style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
-              >
-                <div className="flex justify-center mb-6">
-                  <img src={telemedicineHologramImg} alt="Telemedicina" className="w-40 h-40 object-contain" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-3 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Telemedicina Integrada</h3>
-                <p className="text-sm text-white/40 text-center leading-relaxed mb-6">
-                  Videochamadas com pagamento online via PIX e cartão. Do agendamento ao prontuário, tudo na mesma plataforma.
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {["PIX", "Cartão", "Stripe", "Videochamada"].map((tag) => (
-                    <span key={tag} className="text-[10px] font-semibold text-cyan-400/70">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            </AnimatedSection>
-
-            <AnimatedSection delay={0.1}>
-              <motion.div
-                whileHover={{ borderColor: "rgba(0,229,255,0.3)" }}
-                className="rounded-2xl p-8 h-full transition-all"
-                style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
-              >
-                <div className="flex justify-center mb-6">
-                  <img src={dashboardHologramImg} alt="Dashboard" className="w-48 h-36 object-contain" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-3 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Dashboard em Tempo Real</h3>
-                <p className="text-sm text-white/40 text-center leading-relaxed mb-6">
-                  Indicadores, gráficos e relatórios financeiros atualizados em tempo real. Visão completa da sua clínica.
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {["Gráficos", "Relatórios", "Financeiro", "Tempo Real"].map((tag) => (
-                    <span key={tag} className="text-[10px] font-semibold text-cyan-400/70">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            </AnimatedSection>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            {[
+              { icon: Building2, title: "Multi-Clínica", desc: "Gerencie múltiplas unidades com um único painel master. Cada clínica tem seus dados isolados, mas você acompanha tudo de um lugar só." },
+              { icon: Shield, title: "Segurança Total", desc: "Dados criptografados, sessões protegidas e controle de acesso por função. Médicos só veem o que precisam. Administradores controlam tudo." },
+              { icon: Monitor, title: "Painel TV", desc: "Tela de chamada para a recepção. Exibe a fila de atendimento em tempo real com nomes protegidos por privacidade. Configurável por clínica." },
+              { icon: Users, title: "Fila de Espera", desc: "Quando um paciente cancela, o sistema notifica automaticamente via WhatsApp quem está na fila. O paciente confirma e a vaga é preenchida." },
+              { icon: CreditCard, title: "Créditos de Paciente", desc: "Consultas canceladas com pagamento geram crédito automático. O paciente usa o saldo em futuros agendamentos sem burocracia." },
+              { icon: UserCog, title: "Controle de Acesso", desc: "4 níveis de permissão: master, admin, usuário e médico. Cada perfil vê apenas os módulos autorizados. Médicos acessam só agenda e prontuário." },
+            ].map((item, i) => (
+              <AnimatedSection key={i} delay={i * 0.08}>
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  className="rounded-xl p-6 h-full transition-all duration-300"
+                  style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+                  data-testid={`infra-card-${i}`}
+                >
+                  <item.icon className="w-6 h-6 text-cyan-400 mb-4" />
+                  <h3 className="text-sm font-bold text-white mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{item.title}</h3>
+                  <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
+                </motion.div>
+              </AnimatedSection>
+            ))}
           </div>
+
+          <AnimatedSection delay={0.5}>
+            <div className="rounded-2xl p-8 md:p-10 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
+              <div className="absolute top-0 left-0 w-[300px] h-[300px] rounded-full blur-[80px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent)` }} />
+              <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                {[
+                  { value: "256", suffix: "-bit", label: "Criptografia AES" },
+                  { value: "99.9", suffix: "%", label: "Uptime garantido" },
+                  { value: "4", suffix: "", label: "Níveis de acesso" },
+                  { value: "24", suffix: "/7", label: "Monitoramento" },
+                ].map((stat, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: i * 0.1 }}
+                    data-testid={`infra-stat-${i}`}
+                  >
+                    <div className="text-2xl md:text-3xl font-black mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
+                      {stat.value}<span className="text-lg">{stat.suffix}</span>
+                    </div>
+                    <p className="text-[11px] text-white/30 font-medium">{stat.label}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </AnimatedSection>
         </div>
       </section>
 
