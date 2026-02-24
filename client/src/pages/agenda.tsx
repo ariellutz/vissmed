@@ -5970,13 +5970,30 @@ _Clínica Vissmed_`;
                   </div>
                 )}
                 {weekEditData.paymentStatus === 'paid' && weekEditData.paymentMethod && weekEditData.paymentAmount && weekEditData.paymentType !== 'courtesy' && (
-                  <div className="flex items-center gap-1.5 mt-2 text-[11px] text-green-600">
-                    <CheckCircle2 className="h-3 w-3" />
-                    <span className="font-medium">Pago</span>
-                    <span className="text-green-400">|</span>
-                    <span>{PAYMENT_METHOD_CONFIG[weekEditData.paymentMethod]?.label}</span>
-                    <span className="text-green-400">|</span>
-                    <span className="font-semibold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                  <div className="mt-2 space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] text-green-600">
+                      <CheckCircle2 className="h-3 w-3" />
+                      <span className="font-medium">Pago</span>
+                      <span className="text-green-400">|</span>
+                      <span>{PAYMENT_METHOD_CONFIG[weekEditData.paymentMethod]?.label}</span>
+                      <span className="text-green-400">|</span>
+                      <span className="font-semibold">R$ {parseFloat(weekEditData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    {weekEditData.paymentType === 'convenio' && weekEditAppointment?.convenioId && (() => {
+                      const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
+                      const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                      if (discountPct > 0) {
+                        const patientPct = Math.round((100 - discountPct) * 100) / 100;
+                        return (
+                          <div className="flex items-center gap-1.5 text-[11px] text-purple-500 ml-4" data-testid="week-convenio-breakdown">
+                            <span>{discountPct}% convênio</span>
+                            <span className="text-purple-300">|</span>
+                            <span className="font-medium">{patientPct}% paciente</span>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
                   </div>
                 )}
                 {weekEditAppointment?.attendanceType === 'telemedicina' && weekEditAppointment?.telemedicineRoomId && (
@@ -6370,6 +6387,21 @@ _Clínica Vissmed_`;
                                 })()}
                               </span>
                             </div>
+                            {(() => {
+                              const conv = convenios.find(c => String(c.id) === String(statusConfirmAppointment.convenioId));
+                              const discountPct = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                              if (discountPct > 0) {
+                                const patientPct = Math.round((100 - discountPct) * 100) / 100;
+                                return (
+                                  <div className="flex items-center gap-1.5 text-[11px] text-purple-500 ml-6" data-testid="status-confirm-convenio-breakdown">
+                                    <span>{discountPct}% convênio</span>
+                                    <span className="text-purple-300">|</span>
+                                    <span className="font-medium">{patientPct}% paciente</span>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            })()}
                             <label className="flex items-center gap-3 cursor-pointer mt-1">
                               <div
                                 onClick={() => setConvenioVerified(!convenioVerified)}
