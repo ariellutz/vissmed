@@ -1641,6 +1641,235 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="patientName" className="flex items-center justify-between">
+                  <span>Nome do Paciente *</span>
+                  {selectedClient && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setHistoryModalOpen(true)}
+                      className="h-6 px-2 text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
+                      data-testid="button-view-history"
+                    >
+                      <History className="h-4 w-4 mr-1" />
+                      Histórico
+                    </Button>
+                  )}
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="patientName"
+                    value={formData.patientName}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const value = raw.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+                      setFormData({ ...formData, patientName: value });
+                      setClientSearchQuery(value);
+                      setShowClientSuggestions(true);
+                      if (!value) {
+                        setSelectedClient(null);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (clientSearchQuery.length >= 2) {
+                        setShowClientSuggestions(true);
+                      }
+                    }}
+                    onBlur={() => {
+                      setTimeout(() => setShowClientSuggestions(false), 300);
+                    }}
+                    placeholder="Digite o nome ou telefone do paciente"
+                    required
+                    data-testid="input-patient-name"
+                  />
+                  {showClientSuggestions && clientSuggestions.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
+                      {clientSuggestions.map((client) => (
+                        <button
+                          key={client.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            const clientAge = client.birthDate ? 
+                              Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
+                            const updatedFormData: any = {
+                              ...formData,
+                              patientName: client.fullName,
+                              patientPhone: client.phone || '',
+                              patientAge: clientAge?.toString() || '',
+                            };
+                            if (client.convenioId) {
+                              const clientConvenio = activeConvenios.find(c => String(c.id) === String(client.convenioId));
+                              if (clientConvenio) {
+                                updatedFormData.paymentType = 'convenio';
+                                updatedFormData.convenioId = clientConvenio.id as unknown as number;
+                                updatedFormData.convenioName = clientConvenio.name;
+                                if (formData.doctor) {
+                                  const doctorMember = activeTeamMembers.find(m => m.name === formData.doctor);
+                                  if (doctorMember?.consultationPrice) {
+                                    const basePrice = parseFloat(String(doctorMember.consultationPrice));
+                                    const disc = clientConvenio.discountPercentage ? parseFloat(String(clientConvenio.discountPercentage)) : 0;
+                                    const finalPrice = disc > 0 ? basePrice * (1 - disc / 100) : basePrice;
+                                    updatedFormData.paymentAmount = finalPrice > 0 ? formatCurrencyInput((finalPrice * 100).toFixed(0)) : '';
+                                  }
+                                }
+                              }
+                            }
+                            setFormData(updatedFormData);
+                            setSelectedClient(client);
+                            setClientSearchQuery(client.fullName);
+                            setShowClientSuggestions(false);
+                          }}
+                          className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
+                          data-testid={`client-suggestion-${client.id}`}
+                        >
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
+                              {client.fullName.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
+                            <p className="text-sm text-slate-500">
+                              {client.phone && <span>{client.phone}</span>}
+                              {client.birthDate && (() => {
+                                const age = Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+                                return <span> - {age} anos</span>;
+                              })()}
+                            </p>
+                          </div>
+                          <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
+                            Já é Cliente
+                          </Badge>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {selectedClient && (
+                  <p className="text-xs text-[#4a9f91]">
+                    Paciente já cadastrado - dados preenchidos automaticamente
+                  </p>
+                )}
+              </div>
+              
+              <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
+                <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
+                  <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+                    <DialogTitle className="flex items-center gap-2">
+                      <History className="h-5 w-5 text-[#4a9f91]" />
+                      Histórico de Consultas
+                    </DialogTitle>
+                    <p className="text-sm text-slate-500 mt-1 text-left">
+                      {selectedClient?.fullName}
+                    </p>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto px-6 py-4">
+                    {clientHistory.length === 0 ? (
+                      <div className="text-center py-8 text-slate-500">
+                        <History className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                        <p>Nenhuma consulta anterior encontrada</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {/* Estatísticas de Comparecimento */}
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                            <p className="text-xl font-bold text-slate-700">
+                              {clientHistory.filter(a => a.status === 'completed').length}
+                            </p>
+                            <p className="text-xs text-slate-500">Realizadas</p>
+                          </div>
+                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                            <p className="text-xl font-bold text-slate-700">
+                              {clientHistory.filter(a => a.status === 'no-show').length}
+                            </p>
+                            <p className="text-xs text-slate-500">Faltas</p>
+                          </div>
+                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
+                            <p className="text-xl font-bold text-slate-700">
+                              {clientHistory.filter(a => a.status === 'cancelled').length}
+                            </p>
+                            <p className="text-xs text-slate-500">Canceladas</p>
+                          </div>
+                        </div>
+                        
+                        {/* Lista de Consultas */}
+                        <div className="divide-y divide-slate-300">
+                          {clientHistory.map((apt) => {
+                            const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
+                            return (
+                              <div key={apt.id} className="py-2 first:pt-0">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <div className={cn("w-1.5 h-1.5 rounded-full", aptStatus.borderColor?.replace('border-l-', 'bg-'))} />
+                                    <span className="text-xs text-slate-600">
+                                      {apt.date.split('-').reverse().join('/')} - {apt.time}
+                                    </span>
+                                  </div>
+                                  <span className={cn("text-[10px]", aptStatus.color)}>
+                                    {aptStatus.label}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-500 ml-3.5">{apt.doctor} • {apt.specialty || apt.type}</p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <DialogFooter className="p-4 border-t">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setHistoryModalOpen(false)}
+                      className="w-full rounded-full"
+                    >
+                      Fechar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="patientPhone">WhatsApp *</Label>
+                  <Input
+                    id="patientPhone"
+                    value={formData.patientPhone || ''}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+                      let value = digits;
+                      if (digits.length > 2) {
+                        value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+                      }
+                      if (digits.length > 7) {
+                        value = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+                      }
+                      setFormData({ ...formData, patientPhone: value });
+                    }}
+                    placeholder="(00) 00000-0000"
+                    required
+                    data-testid="input-patient-phone"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="patientAge">Idade *</Label>
+                  <Input
+                    id="patientAge"
+                    type="number"
+                    min="0"
+                    max="150"
+                    value={formData.patientAge || ''}
+                    onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
+                    placeholder="Idade"
+                    required
+                    data-testid="input-patient-age"
+                  />
+                </div>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Tipo de Pagamento</Label>
@@ -2065,235 +2294,6 @@ function NewAppointmentDialog({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-              <div className="space-y-2">
-                <Label htmlFor="patientName" className="flex items-center justify-between">
-                  <span>Nome do Paciente *</span>
-                  {selectedClient && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setHistoryModalOpen(true)}
-                      className="h-6 px-2 text-[#4a9f91] hover:text-[#5cc4b3] hover:bg-[#4a9f91]/10"
-                      data-testid="button-view-history"
-                    >
-                      <History className="h-4 w-4 mr-1" />
-                      Histórico
-                    </Button>
-                  )}
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="patientName"
-                    value={formData.patientName}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      const value = raw.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
-                      setFormData({ ...formData, patientName: value });
-                      setClientSearchQuery(value);
-                      setShowClientSuggestions(true);
-                      if (!value) {
-                        setSelectedClient(null);
-                      }
-                    }}
-                    onFocus={() => {
-                      if (clientSearchQuery.length >= 2) {
-                        setShowClientSuggestions(true);
-                      }
-                    }}
-                    onBlur={() => {
-                      setTimeout(() => setShowClientSuggestions(false), 300);
-                    }}
-                    placeholder="Digite o nome ou telefone do paciente"
-                    required
-                    data-testid="input-patient-name"
-                  />
-                  {showClientSuggestions && clientSuggestions.length > 0 && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                      {clientSuggestions.map((client) => (
-                        <button
-                          key={client.id}
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            const clientAge = client.birthDate ? 
-                              Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
-                            const updatedFormData: any = {
-                              ...formData,
-                              patientName: client.fullName,
-                              patientPhone: client.phone || '',
-                              patientAge: clientAge?.toString() || '',
-                            };
-                            if (client.convenioId) {
-                              const clientConvenio = activeConvenios.find(c => String(c.id) === String(client.convenioId));
-                              if (clientConvenio) {
-                                updatedFormData.paymentType = 'convenio';
-                                updatedFormData.convenioId = clientConvenio.id as unknown as number;
-                                updatedFormData.convenioName = clientConvenio.name;
-                                if (formData.doctor) {
-                                  const doctorMember = activeTeamMembers.find(m => m.name === formData.doctor);
-                                  if (doctorMember?.consultationPrice) {
-                                    const basePrice = parseFloat(String(doctorMember.consultationPrice));
-                                    const disc = clientConvenio.discountPercentage ? parseFloat(String(clientConvenio.discountPercentage)) : 0;
-                                    const finalPrice = disc > 0 ? basePrice * (1 - disc / 100) : basePrice;
-                                    updatedFormData.paymentAmount = finalPrice > 0 ? formatCurrencyInput((finalPrice * 100).toFixed(0)) : '';
-                                  }
-                                }
-                              }
-                            }
-                            setFormData(updatedFormData);
-                            setSelectedClient(client);
-                            setClientSearchQuery(client.fullName);
-                            setShowClientSuggestions(false);
-                          }}
-                          className="w-full p-3 text-left hover:bg-[#4a9f91]/10 flex items-center gap-3 border-b border-slate-100 last:border-0"
-                          data-testid={`client-suggestion-${client.id}`}
-                        >
-                          <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-[#4a9f91] text-white text-sm">
-                              {client.fullName.charAt(0).toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-slate-800 truncate">{client.fullName}</p>
-                            <p className="text-sm text-slate-500">
-                              {client.phone && <span>{client.phone}</span>}
-                              {client.birthDate && (() => {
-                                const age = Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-                                return <span> - {age} anos</span>;
-                              })()}
-                            </p>
-                          </div>
-                          <Badge variant="secondary" className="shrink-0 border-0 text-[#4a9f91] bg-transparent">
-                            Já é Cliente
-                          </Badge>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                {selectedClient && (
-                  <p className="text-xs text-[#4a9f91]">
-                    Paciente já cadastrado - dados preenchidos automaticamente
-                  </p>
-                )}
-              </div>
-              
-              <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
-                <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
-                  <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
-                    <DialogTitle className="flex items-center gap-2">
-                      <History className="h-5 w-5 text-[#4a9f91]" />
-                      Histórico de Consultas
-                    </DialogTitle>
-                    <p className="text-sm text-slate-500 mt-1 text-left">
-                      {selectedClient?.fullName}
-                    </p>
-                  </DialogHeader>
-                  <div className="flex-1 overflow-y-auto px-6 py-4">
-                    {clientHistory.length === 0 ? (
-                      <div className="text-center py-8 text-slate-500">
-                        <History className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                        <p>Nenhuma consulta anterior encontrada</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {/* Estatísticas de Comparecimento */}
-                        <div className="grid grid-cols-3 gap-2">
-                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                            <p className="text-xl font-bold text-slate-700">
-                              {clientHistory.filter(a => a.status === 'completed').length}
-                            </p>
-                            <p className="text-xs text-slate-500">Realizadas</p>
-                          </div>
-                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                            <p className="text-xl font-bold text-slate-700">
-                              {clientHistory.filter(a => a.status === 'no-show').length}
-                            </p>
-                            <p className="text-xs text-slate-500">Faltas</p>
-                          </div>
-                          <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                            <p className="text-xl font-bold text-slate-700">
-                              {clientHistory.filter(a => a.status === 'cancelled').length}
-                            </p>
-                            <p className="text-xs text-slate-500">Canceladas</p>
-                          </div>
-                        </div>
-                        
-                        {/* Lista de Consultas */}
-                        <div className="divide-y divide-slate-300">
-                          {clientHistory.map((apt) => {
-                            const aptStatus = STATUS_CONFIG[apt.status as AppointmentStatus] || STATUS_CONFIG['scheduled'];
-                            return (
-                              <div key={apt.id} className="py-2 first:pt-0">
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <div className={cn("w-1.5 h-1.5 rounded-full", aptStatus.borderColor?.replace('border-l-', 'bg-'))} />
-                                    <span className="text-xs text-slate-600">
-                                      {apt.date.split('-').reverse().join('/')} - {apt.time}
-                                    </span>
-                                  </div>
-                                  <span className={cn("text-[10px]", aptStatus.color)}>
-                                    {aptStatus.label}
-                                  </span>
-                                </div>
-                                <p className="text-xs text-slate-500 ml-3.5">{apt.doctor} • {apt.specialty || apt.type}</p>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <DialogFooter className="p-4 border-t">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setHistoryModalOpen(false)}
-                      className="w-full rounded-full"
-                    >
-                      Fechar
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="patientPhone">WhatsApp *</Label>
-                  <Input
-                    id="patientPhone"
-                    value={formData.patientPhone || ''}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
-                      let value = digits;
-                      if (digits.length > 2) {
-                        value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-                      }
-                      if (digits.length > 7) {
-                        value = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-                      }
-                      setFormData({ ...formData, patientPhone: value });
-                    }}
-                    placeholder="(00) 00000-0000"
-                    required
-                    data-testid="input-patient-phone"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="patientAge">Idade *</Label>
-                  <Input
-                    id="patientAge"
-                    type="number"
-                    min="0"
-                    max="150"
-                    value={formData.patientAge || ''}
-                    onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
-                    placeholder="Idade"
-                    required
-                    data-testid="input-patient-age"
-                  />
-                </div>
-              </div>
               {formData.doctor && (
                 <div className="space-y-2">
                   <Label>Data e Horário *</Label>
