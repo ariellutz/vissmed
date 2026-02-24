@@ -3495,6 +3495,7 @@ export default function AgendaPage() {
   const [weekPaymentModalOpen, setWeekPaymentModalOpen] = useState(false);
   const [checkinAfterPayment, setCheckinAfterPayment] = useState(false);
   const [weekPaymentChoiceModalOpen, setWeekPaymentChoiceModalOpen] = useState(false);
+  const [weekCreditPopupOpen, setWeekCreditPopupOpen] = useState(false);
   const [weekIsProcessingOnlinePayment, setWeekIsProcessingOnlinePayment] = useState(false);
   const [weekTempPaymentMethod, setWeekTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [weekTempPaymentAmount, setWeekTempPaymentAmount] = useState('');
@@ -5894,7 +5895,7 @@ _Clínica Vissmed_`;
             })()}
           </DialogContent>
         </Dialog>
-        <Dialog open={!!weekEditAppointment && !!weekEditData} onOpenChange={(open) => !open && setWeekEditAppointment(null)}>
+        <Dialog open={!!weekEditAppointment && !!weekEditData} onOpenChange={(open) => { if (!open) { setWeekEditAppointment(null); setWeekCreditPopupOpen(false); } }}>
           <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
               <DialogTitle className="flex items-center gap-2">
@@ -5992,7 +5993,7 @@ _Clínica Vissmed_`;
                       <div className="flex items-center gap-2 p-2 rounded-lg bg-[#4a9f91]/10 border border-[#4a9f91]/20">
                         <Wallet className="h-4 w-4 text-[#4a9f91] shrink-0" />
                         <span className="text-xs text-[#4a9f91] font-medium">
-                          R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito será abatido automaticamente
+                          Paciente possui R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito disponível
                         </span>
                       </div>
                     )}
@@ -6387,21 +6388,8 @@ _Clínica Vissmed_`;
                       };
                       const dateChanged = weekEditData.date !== weekEditAppointment.date || weekEditData.time !== weekEditAppointment.time;
                       if (dateChanged && weekEditData.paymentStatus === 'pending' && weekEditCreditBalance > 0 && weekEditAppointment.clientId) {
-                        const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
-                        let appointmentPrice = parseFloat(String(doctor?.consultationPrice || '0'));
-                        if (weekEditData.paymentType === 'convenio' && weekEditAppointment.convenioId) {
-                          const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
-                          if (convenio?.discountPercentage) {
-                            appointmentPrice = appointmentPrice * (1 - parseFloat(String(convenio.discountPercentage)) / 100);
-                          }
-                        }
-                        const creditToApply = Math.min(weekEditCreditBalance, appointmentPrice);
-                        if (creditToApply > 0 && creditToApply >= appointmentPrice) {
-                          updatePayload.paymentStatus = 'paid';
-                          updatePayload.paymentMethod = 'credito_paciente';
-                          updatePayload.paymentAmount = String(creditToApply.toFixed(2));
-                          toast({ title: "Crédito aplicado", description: `R$ ${creditToApply.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito foi abatido automaticamente.` });
-                        }
+                        setWeekCreditPopupOpen(true);
+                        return;
                       }
                       handleUpdateAppointment(weekEditAppointment.id, updatePayload);
                       setWeekEditAppointment(null);
@@ -6413,6 +6401,151 @@ _Clínica Vissmed_`;
                 </Button>
               </DialogFooter>
             )}
+          </DialogContent>
+        </Dialog>
+        <Dialog open={weekCreditPopupOpen} onOpenChange={setWeekCreditPopupOpen}>
+          <DialogContent className="sm:max-w-[420px] p-0" data-testid="week-credit-popup-dialog">
+            <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b">
+              <DialogTitle className="flex items-center gap-2">
+                <Wallet className="h-5 w-5 text-[#4a9f91]" />
+                Aplicar Crédito do Paciente
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Escolha se deseja aplicar os créditos do paciente nesta consulta
+              </DialogDescription>
+            </DialogHeader>
+            <div className="p-6 space-y-4">
+              <div className="text-center">
+                <div className="w-16 h-16 rounded-full bg-[#4a9f91]/10 flex items-center justify-center mx-auto mb-3">
+                  <Wallet className="h-8 w-8 text-[#4a9f91]" />
+                </div>
+                <p className="text-sm text-slate-600">
+                  <strong>{weekEditAppointment?.patientName}</strong> possui crédito disponível na clínica.
+                </p>
+                <p className="text-2xl font-bold text-[#4a9f91] mt-2" data-testid="text-week-credit-popup-balance">
+                  R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+              </div>
+              {(() => {
+                const doctor = teamMembers.find(m => m.name === weekEditData?.doctor);
+                let appointmentPrice = parseFloat(String(doctor?.consultationPrice || '0'));
+                if (weekEditData?.paymentType === 'convenio' && weekEditAppointment?.convenioId) {
+                  const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
+                  if (convenio?.discountPercentage) {
+                    appointmentPrice = appointmentPrice * (1 - parseFloat(String(convenio.discountPercentage)) / 100);
+                  }
+                }
+                if (appointmentPrice <= 0) return null;
+                const coversFullAmount = weekEditCreditBalance >= appointmentPrice;
+                const remainingAmount = Math.max(0, appointmentPrice - weekEditCreditBalance);
+                return (
+                  <div className="bg-slate-50 rounded-xl p-3 space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-slate-500">Valor da consulta:</span>
+                      <span className="font-medium text-slate-700">R$ {appointmentPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-[#4a9f91]">Crédito disponível:</span>
+                      <span className="font-medium text-[#4a9f91]">R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    {coversFullAmount ? (
+                      <div className="border-t border-slate-200 pt-2 mt-2">
+                        <div className="flex items-center gap-2 text-[#4a9f91]">
+                          <CheckCircle2 className="h-4 w-4" />
+                          <span className="text-sm font-bold">Crédito cobre 100% da consulta</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="border-t border-slate-200 pt-2 mt-2 space-y-1">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-[#4a9f91] font-medium">Crédito abate:</span>
+                          <span className="font-bold text-[#4a9f91]">R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-slate-600 font-medium">Restante a pagar:</span>
+                          <span className="font-bold text-slate-700">R$ {remainingAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+              <p className="text-xs text-slate-400 text-center">
+                Deseja aplicar o crédito para abater o valor desta consulta?
+              </p>
+            </div>
+            <DialogFooter className="flex gap-3 sm:flex-row shrink-0 px-6 py-4 border-t">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setWeekCreditPopupOpen(false);
+                  if (weekEditAppointment && weekEditData) {
+                    const payload = {
+                      status: weekEditData.status,
+                      paymentStatus: weekEditData.paymentStatus,
+                      paymentMethod: weekEditData.paymentMethod,
+                      paymentAmount: weekEditData.paymentAmount,
+                      notes: weekEditData.notes,
+                      date: weekEditData.date,
+                      time: weekEditData.time,
+                    };
+                    handleUpdateAppointment(weekEditAppointment.id, payload);
+                    setWeekEditAppointment(null);
+                  }
+                }}
+                className="flex-1 rounded-full border-slate-300 text-slate-600 hover:bg-slate-50"
+                data-testid="btn-week-credit-skip"
+              >
+                Não Aplicar
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  setWeekCreditPopupOpen(false);
+                  if (weekEditAppointment && weekEditData) {
+                    const payload: any = {
+                      status: weekEditData.status,
+                      paymentStatus: weekEditData.paymentStatus,
+                      paymentMethod: weekEditData.paymentMethod,
+                      paymentAmount: weekEditData.paymentAmount,
+                      notes: weekEditData.notes,
+                      date: weekEditData.date,
+                      time: weekEditData.time,
+                    };
+                    const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
+                    let appointmentPrice = parseFloat(String(doctor?.consultationPrice || '0'));
+                    if (weekEditData.paymentType === 'convenio' && weekEditAppointment.convenioId) {
+                      const convenio = convenios.find(c => String(c.id) === String(weekEditAppointment.convenioId));
+                      if (convenio?.discountPercentage) {
+                        appointmentPrice = appointmentPrice * (1 - parseFloat(String(convenio.discountPercentage)) / 100);
+                      }
+                    }
+                    const creditToApply = Math.min(weekEditCreditBalance, appointmentPrice);
+                    if (creditToApply > 0) {
+                      if (creditToApply >= appointmentPrice) {
+                        payload.paymentStatus = 'paid';
+                        payload.paymentMethod = 'credito_paciente';
+                        payload.paymentAmount = String(appointmentPrice.toFixed(2));
+                        toast({ title: "Crédito aplicado", description: `R$ ${appointmentPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito cobriu 100% da consulta.` });
+                      } else {
+                        payload.paymentMethod = 'credito_paciente';
+                        payload.paymentAmount = String(creditToApply.toFixed(2));
+                        const remaining = appointmentPrice - creditToApply;
+                        payload.notes = (payload.notes || '') + `\n[Crédito] Aplicado R$ ${creditToApply.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} de crédito. Restante: R$ ${remaining.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+                        toast({ title: "Crédito parcial aplicado", description: `R$ ${creditToApply.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} abatido. Falta R$ ${remaining.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}.` });
+                      }
+                    }
+                    handleUpdateAppointment(weekEditAppointment.id, payload);
+                    setWeekEditAppointment(null);
+                  }
+                }}
+                className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                data-testid="btn-week-credit-apply"
+              >
+                Aplicar Crédito
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
         <Dialog open={weekPaymentChoiceModalOpen} onOpenChange={setWeekPaymentChoiceModalOpen}>
