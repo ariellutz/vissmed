@@ -21,13 +21,14 @@ import {
   Zap, Wifi, Smartphone, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
   ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight, ChevronLeft,
   Play, X, Check, Menu, Shield, Sparkles, Activity, Database, CreditCard,
-  Volume2, Pause,
+  Volume2, Pause, PenTool, Fingerprint, FileBadge, Stamp, Stethoscope,
 } from "lucide-react";
 import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
 import aiAudioFile from "@/assets/ai-explainer.mp3";
 import historyAudioFile from "@/assets/history-explainer.mp3";
 import mobileAudioFile from "@/assets/mobile-explainer.mp3";
 import telemedicineAudioFile from "@/assets/telemedicine-explainer.mp3";
+import signatureAudioFile from "@/assets/signature-explainer.mp3";
 import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 
 const CYAN = "#00e5ff";
@@ -658,6 +659,9 @@ export default function LandingPage() {
   const [teleAudioPlaying, setTeleAudioPlaying] = useState(false);
   const [teleAudioProgress, setTeleAudioProgress] = useState(0);
   const teleAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [sigAudioPlaying, setSigAudioPlaying] = useState(false);
+  const [sigAudioProgress, setSigAudioProgress] = useState(0);
+  const sigAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const audio = new Audio(whatsappAudioFile);
@@ -705,7 +709,16 @@ export default function LandingPage() {
       setTeleAudioPlaying(false);
       setTeleAudioProgress(0);
     });
-    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; mobileAudio.pause(); mobileAudio.src = ""; teleAudio.pause(); teleAudio.src = ""; };
+    const sigAudio = new Audio(signatureAudioFile);
+    sigAudioRef.current = sigAudio;
+    sigAudio.addEventListener("timeupdate", () => {
+      if (sigAudio.duration) setSigAudioProgress(sigAudio.currentTime / sigAudio.duration);
+    });
+    sigAudio.addEventListener("ended", () => {
+      setSigAudioPlaying(false);
+      setSigAudioProgress(0);
+    });
+    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; mobileAudio.pause(); mobileAudio.src = ""; teleAudio.pause(); teleAudio.src = ""; sigAudio.pause(); sigAudio.src = ""; };
   }, []);
 
   const toggleWhatsappAudio = () => {
@@ -762,6 +775,17 @@ export default function LandingPage() {
     }
     setTeleAudioPlaying(!teleAudioPlaying);
   };
+
+  const toggleSigAudio = () => {
+    const audio = sigAudioRef.current;
+    if (!audio) return;
+    if (sigAudioPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+    setSigAudioPlaying(!sigAudioPlaying);
+  };
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
 
   useEffect(() => {
@@ -789,6 +813,7 @@ export default function LandingPage() {
                 { label: "IA", id: "ia" },
                 { label: "Mobile", id: "mobile" },
                 { label: "Telemedicina", id: "telemedicina" },
+                { label: "Assinatura", id: "assinatura" },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -829,8 +854,8 @@ export default function LandingPage() {
           style={{ backgroundColor: "rgba(10,15,26,0.95)", borderColor: DARK_CARD_BORDER }}
         >
           <div className="flex flex-col px-6 py-4 gap-1">
-            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile", "Telemedicina"].map((label, i) => (
-              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile", "telemedicina"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
+            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile", "Telemedicina", "Assinatura"].map((label, i) => (
+              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile", "telemedicina", "assinatura"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
                 {label}
               </button>
             ))}
@@ -1666,6 +1691,172 @@ export default function LandingPage() {
                     style={{
                       background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
                       width: `${teleAudioProgress * 100}%`,
+                    }}
+                  />
+                </motion.div>
+              )}
+            </div>
+          </AnimatedSection>
+        </div>
+      </section>
+
+      <GlowingLine />
+
+      {/* DIGITAL SIGNATURE */}
+      <section id="assinatura" className="relative py-20 md:py-32">
+        <FloatingParticles />
+        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
+          <AnimatedSection className="text-center mb-16">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Documentação Clínica</p>
+            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              Assinatura Digital{" "}
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
+                Integrada
+              </span>
+            </h2>
+            <p className="text-sm text-white/40 max-w-2xl mx-auto">
+              Emita e assine documentos médicos com validade jurídica diretamente pelo sistema. Sem impressão, sem carimbo, sem complicação.
+            </p>
+          </AnimatedSection>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+            <AnimatedSection>
+              <div className="space-y-4">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] mb-6" style={{ color: CYAN }}>Documentos Suportados</p>
+                {[
+                  { icon: ClipboardList, title: "Receitas e Prescrições", desc: "Receita simples, controle especial e uso contínuo. Geradas a partir do prontuário com assinatura digital válida.", color: CYAN },
+                  { icon: FileText, title: "Atestados Médicos", desc: "Atestado de comparecimento, afastamento e declarações diversas. Prontos para download pelo paciente.", color: TEAL },
+                  { icon: Search, title: "Pedidos de Exames", desc: "Exames laboratoriais, de imagem e complementares. Vinculados ao prontuário com rastreabilidade completa.", color: CYAN },
+                  { icon: FileBadge, title: "Laudos e Relatórios", desc: "Relatórios para convênios, seguradoras e encaminhamentos. Formatados automaticamente com dados clínicos.", color: TEAL_LIGHT },
+                  { icon: Stethoscope, title: "Encaminhamentos", desc: "Encaminhamento para especialistas com histórico clínico, exames e diagnóstico do paciente incluídos.", color: CYAN },
+                ].map((item, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -30 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: i * 0.08 }}
+                    className="flex items-start gap-4 group"
+                    data-testid={`sig-doc-${i}`}
+                  >
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-lg">
+                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-white mb-1">{item.title}</h4>
+                      <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </AnimatedSection>
+
+            <AnimatedSection delay={0.2}>
+              <div className="space-y-6">
+                <div className="rounded-2xl p-8 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
+                  <div className="absolute top-0 right-0 w-[200px] h-[200px] rounded-full blur-[60px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent)` }} />
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-3 mb-6">
+                      <Fingerprint className="w-7 h-7 text-cyan-400" />
+                      <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Como Funciona</h3>
+                    </div>
+                    <div className="space-y-5">
+                      {[
+                        { step: "01", text: "O médico preenche o prontuário normalmente durante a consulta" },
+                        { step: "02", text: "O sistema gera o documento automaticamente com os dados clínicos" },
+                        { step: "03", text: "O médico revisa e assina digitalmente com um clique" },
+                        { step: "04", text: "O paciente acessa e baixa o documento pelo sistema" },
+                      ].map((item, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, y: 10 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.3, delay: i * 0.1 }}
+                          className="flex items-start gap-4"
+                          data-testid={`sig-step-${i}`}
+                        >
+                          <span className="text-[10px] font-black tracking-widest mt-1 flex-shrink-0" style={{ color: CYAN }}>{item.step}</span>
+                          <p className="text-sm text-white/50 leading-relaxed">{item.text}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl p-6" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
+                  <div className="flex items-center gap-3 mb-3">
+                    <Shield className="w-5 h-5 text-cyan-400" />
+                    <h4 className="text-sm font-bold text-white">Certificado ICP-Brasil</h4>
+                  </div>
+                  <p className="text-xs text-white/40 leading-relaxed">
+                    Assinatura com certificado digital padrão ICP-Brasil, garantindo autenticidade, integridade e validade jurídica em todo o território nacional.
+                  </p>
+                </div>
+              </div>
+            </AnimatedSection>
+          </div>
+
+          <AnimatedSection delay={0.4}>
+            <div className="mt-10 flex flex-col items-center gap-2">
+              <motion.button
+                onClick={toggleSigAudio}
+                className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
+                style={{
+                  background: sigAudioPlaying
+                    ? "rgba(0,229,255,0.15)"
+                    : "rgba(0,229,255,0.08)",
+                }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                data-testid="button-sig-audio"
+              >
+                {sigAudioPlaying && (
+                  <motion.div
+                    className="absolute inset-0 rounded-full"
+                    style={{ border: "1px solid rgba(0,229,255,0.3)" }}
+                    animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+                )}
+                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
+                  {sigAudioPlaying ? (
+                    <Pause className="w-5 h-5 text-white" />
+                  ) : (
+                    <Play className="w-5 h-5 text-white ml-0.5" />
+                  )}
+                </div>
+                <div className="flex flex-col items-start">
+                  <span className="text-[11px] font-bold text-cyan-400">
+                    {sigAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
+                  </span>
+                  <span className="text-[9px] text-white/30">Assinatura digital e documentos</span>
+                </div>
+                {sigAudioPlaying && (
+                  <div className="flex items-center gap-[2px] ml-2">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <motion.div
+                        key={i}
+                        className="w-[3px] rounded-full bg-cyan-400"
+                        animate={{ height: [4, 14, 4] }}
+                        transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </motion.button>
+              {sigAudioPlaying && (
+                <motion.div
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 160 }}
+                  className="h-[3px] rounded-full overflow-hidden"
+                  style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
+                >
+                  <motion.div
+                    className="h-full rounded-full"
+                    style={{
+                      background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
+                      width: `${sigAudioProgress * 100}%`,
                     }}
                   />
                 </motion.div>
