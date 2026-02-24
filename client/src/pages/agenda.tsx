@@ -3570,7 +3570,12 @@ export default function AgendaPage() {
 
   const findClosestWorkDay = (doctorName: string, fromDate: string): string => {
     if (isDoctorWorkDay(doctorName, fromDate)) return fromDate;
-    return findNextWorkDay(doctorName, fromDate, 1);
+    const forward = findNextWorkDay(doctorName, fromDate, 1);
+    const backward = findNextWorkDay(doctorName, fromDate, -1);
+    const from = new Date(fromDate + 'T12:00:00').getTime();
+    const fwdDiff = Math.abs(new Date(forward + 'T12:00:00').getTime() - from);
+    const bwdDiff = Math.abs(new Date(backward + 'T12:00:00').getTime() - from);
+    return bwdDiff < fwdDiff ? backward : forward;
   };
 
   const fetchRescheduleSlots = async (doctorName: string, dateStr: string, duration: number) => {
@@ -5993,11 +5998,12 @@ _Clínica Vissmed_`;
                             const newDate = e.target.value;
                             if (!newDate) return;
                             const validDate = findClosestWorkDay(weekEditData.doctor, newDate);
+                            if (validDate === rescheduleDate) return;
                             setRescheduleDate(validDate);
                             setRescheduleSelectedTime('');
                             fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
                             if (validDate !== newDate) {
-                              toast({ title: "Data ajustada", description: "A data foi ajustada para o próximo dia de atendimento do médico." });
+                              toast({ title: "Data ajustada", description: "A data foi ajustada para o dia de atendimento mais próximo do médico." });
                             }
                           }}
                           className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
