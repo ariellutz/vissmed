@@ -6033,7 +6033,7 @@ _Clínica Vissmed_`;
                     <div className="flex items-center justify-between">
                       <Label className="flex items-center gap-2 text-[#4a9f91] font-medium">
                         <CalendarDays className="h-4 w-4" />
-                        Reagendar
+                        Reagendar — {rescheduleDate ? format(new Date(rescheduleDate + 'T12:00:00'), 'EEEE', { locale: ptBR }) : ''}
                       </Label>
                       <button
                         type="button"
