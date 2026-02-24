@@ -3545,6 +3545,34 @@ export default function AgendaPage() {
     return new Date(nowBrazil);
   };
 
+  const isDoctorWorkDay = (doctorName: string, dateStr: string): boolean => {
+    const doctor = teamMembers.find(m => m.name === doctorName);
+    if (!doctor?.workDays?.length) return true;
+    const d = new Date(dateStr + 'T12:00:00');
+    const dayMapEn = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const dayMapPt = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    const idx = d.getDay();
+    return doctor.workDays.some((wd: string) => {
+      const lower = wd.toLowerCase();
+      return lower === dayMapEn[idx] || lower === dayMapPt[idx];
+    });
+  };
+
+  const findNextWorkDay = (doctorName: string, fromDate: string, direction: 1 | -1): string => {
+    let current = new Date(fromDate + 'T12:00:00');
+    for (let i = 0; i < 14; i++) {
+      current.setDate(current.getDate() + direction);
+      const dateStr = format(current, 'yyyy-MM-dd');
+      if (isDoctorWorkDay(doctorName, dateStr)) return dateStr;
+    }
+    return fromDate;
+  };
+
+  const findClosestWorkDay = (doctorName: string, fromDate: string): string => {
+    if (isDoctorWorkDay(doctorName, fromDate)) return fromDate;
+    return findNextWorkDay(doctorName, fromDate, 1);
+  };
+
   const fetchRescheduleSlots = async (doctorName: string, dateStr: string, duration: number) => {
     setIsLoadingRescheduleSlots(true);
     try {
@@ -5910,26 +5938,9 @@ _Clínica Vissmed_`;
                         onClick={() => {
                           setRescheduleMode(true);
                           setRescheduleSelectedTime('');
-                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
-                          const dayMapEn: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-                          const dayMapPt: Record<number, string> = { 0: 'domingo', 1: 'segunda', 2: 'terca', 3: 'quarta', 4: 'quinta', 5: 'sexta', 6: 'sabado' };
-                          const isWorkDay = (d: Date) => {
-                            if (!doctor?.workDays?.length) return true;
-                            const idx = d.getDay();
-                            return doctor.workDays.includes(dayMapEn[idx]) || doctor.workDays.includes(dayMapPt[idx]);
-                          };
-                          let startDate = new Date(weekEditData.date + 'T12:00:00');
-                          if (!isWorkDay(startDate)) {
-                            for (let i = 0; i < 7; i++) {
-                              startDate.setDate(startDate.getDate() + 1);
-                              if (isWorkDay(startDate)) break;
-                            }
-                          }
-                          const validDate = format(startDate, 'yyyy-MM-dd');
+                          const validDate = findClosestWorkDay(weekEditData.doctor, weekEditData.date);
                           setRescheduleDate(validDate);
-                          if (doctor) {
-                            fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
-                          }
+                          fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
                         }}
                         className="w-full rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
                         data-testid="btn-change-datetime"
@@ -5965,22 +5976,10 @@ _Clínica Vissmed_`;
                         variant="outline"
                         size="icon"
                         onClick={() => {
-                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
-                          if (!doctor?.workDays?.length) return;
-                          const dayMapEn: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-                          const dayMapPt: Record<number, string> = { 0: 'domingo', 1: 'segunda', 2: 'terca', 3: 'quarta', 4: 'quinta', 5: 'sexta', 6: 'sabado' };
-                          let currentDate = new Date(rescheduleDate + 'T12:00:00');
-                          for (let i = 0; i < 7; i++) {
-                            currentDate.setDate(currentDate.getDate() - 1);
-                            const idx = currentDate.getDay();
-                            if (doctor.workDays.includes(dayMapEn[idx]) || doctor.workDays.includes(dayMapPt[idx])) {
-                              const newDate = format(currentDate, 'yyyy-MM-dd');
-                              setRescheduleDate(newDate);
-                              setRescheduleSelectedTime('');
-                              fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
-                              break;
-                            }
-                          }
+                          const newDate = findNextWorkDay(weekEditData.doctor, rescheduleDate, -1);
+                          setRescheduleDate(newDate);
+                          setRescheduleSelectedTime('');
+                          fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
                         }}
                         className="rounded-full h-9 w-9 shrink-0"
                       >
@@ -5997,22 +5996,10 @@ _Clínica Vissmed_`;
                         variant="outline"
                         size="icon"
                         onClick={() => {
-                          const doctor = teamMembers.find(m => m.name === weekEditData.doctor);
-                          if (!doctor?.workDays?.length) return;
-                          const dayMapEn: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
-                          const dayMapPt: Record<number, string> = { 0: 'domingo', 1: 'segunda', 2: 'terca', 3: 'quarta', 4: 'quinta', 5: 'sexta', 6: 'sabado' };
-                          let currentDate = new Date(rescheduleDate + 'T12:00:00');
-                          for (let i = 0; i < 7; i++) {
-                            currentDate.setDate(currentDate.getDate() + 1);
-                            const idx = currentDate.getDay();
-                            if (doctor.workDays.includes(dayMapEn[idx]) || doctor.workDays.includes(dayMapPt[idx])) {
-                              const newDate = format(currentDate, 'yyyy-MM-dd');
-                              setRescheduleDate(newDate);
-                              setRescheduleSelectedTime('');
-                              fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
-                              break;
-                            }
-                          }
+                          const newDate = findNextWorkDay(weekEditData.doctor, rescheduleDate, 1);
+                          setRescheduleDate(newDate);
+                          setRescheduleSelectedTime('');
+                          fetchRescheduleSlots(weekEditData.doctor, newDate, weekEditData.duration);
                         }}
                         className="rounded-full h-9 w-9 shrink-0"
                       >
