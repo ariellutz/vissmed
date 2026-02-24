@@ -951,8 +951,41 @@ export default function LandingPage() {
             <AnimatedSection delay={0.2}>
               <div className="flex justify-center">
                 <div className="relative">
-                  <div className="absolute -inset-8 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 70%)" }} />
-                  <img src={whatsappHologramImg} alt="WhatsApp Automation" className="relative w-80 md:w-96" />
+                  <div className="absolute -inset-16 rounded-full blur-[80px]" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.2) 0%, transparent 60%)" }} />
+                  <motion.div
+                    className="absolute -inset-12 rounded-full"
+                    style={{ border: "1px solid rgba(34,197,94,0.08)" }}
+                    animate={{ scale: [1, 1.05, 1], opacity: [0.3, 0.6, 0.3] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <motion.div
+                    className="absolute -inset-20 rounded-full"
+                    style={{ border: "1px solid rgba(34,197,94,0.04)" }}
+                    animate={{ scale: [1, 1.03, 1], opacity: [0.2, 0.4, 0.2] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                  />
+                  <motion.img
+                    src={whatsappHologramImg}
+                    alt="WhatsApp Automation"
+                    className="relative w-[420px] md:w-[500px]"
+                    animate={{ y: [0, -12, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  {[
+                    { x: "-10%", y: "20%", delay: 0, size: 4 },
+                    { x: "90%", y: "30%", delay: 1.2, size: 3 },
+                    { x: "15%", y: "80%", delay: 0.6, size: 3.5 },
+                    { x: "80%", y: "75%", delay: 1.8, size: 2.5 },
+                    { x: "50%", y: "5%", delay: 2.2, size: 3 },
+                  ].map((p, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute rounded-full"
+                      style={{ left: p.x, top: p.y, width: p.size, height: p.size, backgroundColor: "#22c55e" }}
+                      animate={{ opacity: [0, 0.7, 0], scale: [0.5, 1.5, 0.5], y: [0, -15, 0] }}
+                      transition={{ duration: 3, repeat: Infinity, delay: p.delay }}
+                    />
+                  ))}
                 </div>
               </div>
             </AnimatedSection>
