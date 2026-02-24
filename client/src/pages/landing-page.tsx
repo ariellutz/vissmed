@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useId } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
@@ -48,14 +48,47 @@ function AnimatedSection({ children, className = "", delay = 0 }: { children: Re
 }
 
 function GlowingLine() {
+  const id = useId();
+  const gradientId = `hb-${id.replace(/:/g, '')}`;
   return (
-    <div className="relative h-px w-full my-16 md:my-24">
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent" />
-      <motion.div
-        className="absolute top-0 h-px w-32 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"
-        animate={{ x: ["0%", "800%", "0%"] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-      />
+    <div className="relative h-8 w-full my-12 md:my-20 flex items-center">
+      <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
+      <svg className="absolute left-0 right-0 top-1/2 -translate-y-1/2 w-full h-8 overflow-visible" preserveAspectRatio="none" viewBox="0 0 1200 32">
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="transparent" />
+            <stop offset="20%" stopColor="rgba(0,229,255,0.3)" />
+            <stop offset="50%" stopColor="rgba(0,229,255,0.9)" />
+            <stop offset="80%" stopColor="rgba(0,229,255,0.3)" />
+            <stop offset="100%" stopColor="transparent" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,16 L350,16 L850,16 L1200,16"
+          fill="none"
+          stroke="rgba(0,229,255,0.15)"
+          strokeWidth="1"
+        />
+        <motion.path
+          d="M0,16 L380,16 L400,16 L415,6 L430,26 L445,6 L460,26 L475,16 L520,16 L540,16 L555,6 L570,26 L585,6 L600,26 L615,16 L630,16 L1200,16"
+          fill="none"
+          stroke={`url(#${gradientId})`}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: [0, 1, 1, 0, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", times: [0, 0.4, 0.6, 0.9, 1] }}
+        />
+        <motion.circle
+          cx="505"
+          cy="16"
+          r="3"
+          fill="rgba(0,229,255,0.8)"
+          animate={{ scale: [1, 1.8, 1, 1.4, 1], opacity: [0.4, 1, 0.4, 0.8, 0.4] }}
+          transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </svg>
     </div>
   );
 }
