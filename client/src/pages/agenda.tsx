@@ -2897,7 +2897,7 @@ function NewAppointmentDialog({
                 </div>
               </div>
               {selectedClient && newAptCreditBalance > 0 && (
-                <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50" data-testid="new-apt-credit-info">
+                <div className="p-3 rounded-xl" data-testid="new-apt-credit-info">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Wallet className="h-4 w-4 text-emerald-600" />
