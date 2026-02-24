@@ -1071,9 +1071,10 @@ export default function LandingPage() {
                   <motion.img
                     src={aiBrainImg}
                     alt="AI Brain"
-                    className="relative w-72 md:w-96"
+                    className="relative w-[420px] md:w-[550px]"
                     animate={{ y: [0, -10, 0] }}
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    style={{ maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)" }}
                   />
                 </div>
               </div>
