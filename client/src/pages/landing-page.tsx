@@ -961,11 +961,10 @@ export default function LandingPage() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: i * 0.1 }}
-                    className="flex items-center gap-4 p-4 rounded-xl transition-all duration-300 hover:border-green-500/30"
-                    style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+                    className="flex items-center gap-4 p-4 rounded-xl transition-all duration-300"
                     data-testid={`whatsapp-step-${i}`}
                   >
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.2)" }}>
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0">
                       <step.icon className="w-5 h-5 text-green-400" />
                     </div>
                     <div>
