@@ -1496,15 +1496,15 @@ export default function LandingPage() {
       <section id="telemedicina" className="relative py-20 md:py-32 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
-          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, #8b5cf6, transparent 70%)` }} />
+          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
         </div>
         <FloatingParticles />
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4" style={{ color: "#a78bfa" }}>Telemedicina</p>
+            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Telemedicina</p>
             <h2 className="text-3xl md:text-5xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
               Consultas a distância,{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(135deg, #a78bfa, #8b5cf6, #00e5ff)" }}>
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
                 sem limites
               </span>
             </h2>
@@ -1517,7 +1517,7 @@ export default function LandingPage() {
             <AnimatedSection>
               <div className="flex justify-center">
                 <div className="relative">
-                  <div className="absolute -inset-10 rounded-full blur-[60px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%)" }} />
+                  <div className="absolute -inset-10 rounded-full blur-[60px]" style={{ background: `radial-gradient(circle, ${ACCENT_GLOW} 0%, transparent 70%)` }} />
                   <motion.img
                     src={telemedicineSectionImg}
                     alt="Telemedicina Vissmed"
@@ -1533,12 +1533,12 @@ export default function LandingPage() {
             <AnimatedSection delay={0.2}>
               <div className="space-y-6">
                 {[
-                  { icon: Globe, title: "Agendamento Online", desc: "O paciente escolhe médico, especialidade e horário pelo link público. Sem ligações, sem espera.", color: "#a78bfa" },
-                  { icon: CreditCard, title: "Pagamento Integrado", desc: "PIX ou cartão de crédito via Stripe. Pagamento confirmado automaticamente antes da consulta.", color: "#8b5cf6" },
-                  { icon: Video, title: "Videochamada no Sistema", desc: "Médico e paciente se conectam direto na plataforma. Prontuário aberto ao lado para registro em tempo real.", color: "#00e5ff" },
-                  { icon: FileText, title: "Prontuário Automático", desc: "Evolução, prescrições, exames e diagnósticos registrados durante a chamada. Tudo salvo automaticamente.", color: "#4a9f91" },
-                  { icon: Brain, title: "IA na Teleconsulta", desc: "Transcrição automática da consulta com análise inteligente. Sugestões de diagnóstico e tratamento em segundos.", color: "#a78bfa" },
-                  { icon: Bell, title: "Lembretes Automáticos", desc: "WhatsApp envia lembretes 48h, 24h e 2h antes. O paciente nunca esquece da consulta.", color: "#22c55e" },
+                  { icon: Globe, title: "Agendamento Online", desc: "O paciente escolhe médico, especialidade e horário pelo link público. Sem ligações, sem espera.", color: CYAN },
+                  { icon: CreditCard, title: "Pagamento Integrado", desc: "PIX ou cartão de crédito via Stripe. Pagamento confirmado automaticamente antes da consulta.", color: TEAL },
+                  { icon: Video, title: "Videochamada no Sistema", desc: "Médico e paciente se conectam direto na plataforma. Prontuário aberto ao lado para registro em tempo real.", color: CYAN },
+                  { icon: FileText, title: "Prontuário Automático", desc: "Evolução, prescrições, exames e diagnósticos registrados durante a chamada. Tudo salvo automaticamente.", color: TEAL_LIGHT },
+                  { icon: Brain, title: "IA na Teleconsulta", desc: "Transcrição automática da consulta com análise inteligente. Sugestões de diagnóstico e tratamento em segundos.", color: CYAN },
+                  { icon: Bell, title: "Lembretes Automáticos", desc: "WhatsApp envia lembretes 48h, 24h e 2h antes. O paciente nunca esquece da consulta.", color: TEAL },
                 ].map((item, i) => (
                   <motion.div
                     key={i}
@@ -1564,7 +1564,7 @@ export default function LandingPage() {
 
           <AnimatedSection delay={0.3}>
             <div className="rounded-2xl p-8 md:p-10 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
-              <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full blur-[80px] opacity-10" style={{ background: "radial-gradient(circle, #8b5cf6, transparent)" }} />
+              <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full blur-[80px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent)` }} />
               <div className="relative z-10">
                 <h3 className="text-xl md:text-2xl font-bold text-white mb-4 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                   Fluxo Completo da Teleconsulta
@@ -1574,10 +1574,10 @@ export default function LandingPage() {
                 </p>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                   {[
-                    { step: "01", label: "Agendamento", desc: "Paciente escolhe horário online", icon: Calendar, color: "#a78bfa" },
-                    { step: "02", label: "Pagamento", desc: "PIX ou cartão via Stripe", icon: CreditCard, color: "#8b5cf6" },
-                    { step: "03", label: "Videochamada", desc: "Consulta com prontuário ao vivo", icon: Video, color: "#00e5ff" },
-                    { step: "04", label: "Prontuário", desc: "Registro completo e automático", icon: FileText, color: "#4a9f91" },
+                    { step: "01", label: "Agendamento", desc: "Paciente escolhe horário online", icon: Calendar, color: CYAN },
+                    { step: "02", label: "Pagamento", desc: "PIX ou cartão via Stripe", icon: CreditCard, color: TEAL },
+                    { step: "03", label: "Videochamada", desc: "Consulta com prontuário ao vivo", icon: Video, color: CYAN },
+                    { step: "04", label: "Prontuário", desc: "Registro completo e automático", icon: FileText, color: TEAL_LIGHT },
                   ].map((item, i) => (
                     <motion.div
                       key={i}
@@ -1613,8 +1613,8 @@ export default function LandingPage() {
                 className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
                 style={{
                   background: teleAudioPlaying
-                    ? "rgba(139,92,246,0.15)"
-                    : "rgba(139,92,246,0.08)",
+                    ? "rgba(0,229,255,0.15)"
+                    : "rgba(0,229,255,0.08)",
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -1623,12 +1623,12 @@ export default function LandingPage() {
                 {teleAudioPlaying && (
                   <motion.div
                     className="absolute inset-0 rounded-full"
-                    style={{ border: "1px solid rgba(139,92,246,0.3)" }}
+                    style={{ border: "1px solid rgba(0,229,255,0.3)" }}
                     animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
                     transition={{ duration: 2, repeat: Infinity }}
                   />
                 )}
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #8b5cf6, #a78bfa)" }}>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
                   {teleAudioPlaying ? (
                     <Pause className="w-5 h-5 text-white" />
                   ) : (
@@ -1636,7 +1636,7 @@ export default function LandingPage() {
                   )}
                 </div>
                 <div className="flex flex-col items-start">
-                  <span className="text-[11px] font-bold" style={{ color: "#a78bfa" }}>
+                  <span className="text-[11px] font-bold text-cyan-400">
                     {teleAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
                   </span>
                   <span className="text-[9px] text-white/30">Como funciona a telemedicina</span>
@@ -1646,8 +1646,7 @@ export default function LandingPage() {
                     {[0, 1, 2, 3, 4].map((i) => (
                       <motion.div
                         key={i}
-                        className="w-[3px] rounded-full"
-                        style={{ backgroundColor: "#a78bfa" }}
+                        className="w-[3px] rounded-full bg-cyan-400"
                         animate={{ height: [4, 14, 4] }}
                         transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
                       />
@@ -1660,12 +1659,12 @@ export default function LandingPage() {
                   initial={{ opacity: 0, width: 0 }}
                   animate={{ opacity: 1, width: 160 }}
                   className="h-[3px] rounded-full overflow-hidden"
-                  style={{ backgroundColor: "rgba(139,92,246,0.15)" }}
+                  style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
                 >
                   <motion.div
                     className="h-full rounded-full"
                     style={{
-                      background: "linear-gradient(90deg, #8b5cf6, #a78bfa)",
+                      background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
                       width: `${teleAudioProgress * 100}%`,
                     }}
                   />
