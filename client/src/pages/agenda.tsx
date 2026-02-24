@@ -5922,6 +5922,22 @@ _Clínica Vissmed_`;
                     className="bg-slate-100 cursor-not-allowed rounded-full text-slate-500 border-slate-200"
                   />
                 </div>
+                {weekEditCreditBalance > 0 && weekEditAppointment.clientId && weekEditData.paymentStatus !== 'paid' && (
+                  <div className="p-3 rounded-xl bg-[#4a9f91]/5 border border-[#4a9f91]/20" data-testid="week-edit-credit-info">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Wallet className="h-4 w-4 text-[#4a9f91]" />
+                        <span className="text-sm font-medium text-[#4a9f91]">Créditos Disponíveis</span>
+                      </div>
+                      <span className="text-sm font-bold text-[#4a9f91]" data-testid="text-week-edit-credit-balance">
+                        R$ {weekEditCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#4a9f91]/70 mt-1 ml-6">
+                      Este paciente possui créditos de agendamento anterior
+                    </p>
+                  </div>
+                )}
                 {!rescheduleMode ? (
                   <div className="space-y-2">
                     <div className={cn("grid grid-cols-2 gap-4", (weekEditData.date !== weekEditAppointment?.date || weekEditData.time !== weekEditAppointment?.time) ? "" : "opacity-60")}>
