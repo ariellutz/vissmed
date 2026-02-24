@@ -27,6 +27,8 @@ import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
 import aiAudioFile from "@/assets/ai-explainer.mp3";
 import historyAudioFile from "@/assets/history-explainer.mp3";
 import mobileAudioFile from "@/assets/mobile-explainer.mp3";
+import telemedicineAudioFile from "@/assets/telemedicine-explainer.mp3";
+import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 
 const CYAN = "#00e5ff";
 const TEAL = "#4a9f91";
@@ -653,6 +655,9 @@ export default function LandingPage() {
   const [mobileAudioPlaying, setMobileAudioPlaying] = useState(false);
   const [mobileAudioProgress, setMobileAudioProgress] = useState(0);
   const mobileAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [teleAudioPlaying, setTeleAudioPlaying] = useState(false);
+  const [teleAudioProgress, setTeleAudioProgress] = useState(0);
+  const teleAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const audio = new Audio(whatsappAudioFile);
@@ -691,7 +696,16 @@ export default function LandingPage() {
       setMobileAudioPlaying(false);
       setMobileAudioProgress(0);
     });
-    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; mobileAudio.pause(); mobileAudio.src = ""; };
+    const teleAudio = new Audio(telemedicineAudioFile);
+    teleAudioRef.current = teleAudio;
+    teleAudio.addEventListener("timeupdate", () => {
+      if (teleAudio.duration) setTeleAudioProgress(teleAudio.currentTime / teleAudio.duration);
+    });
+    teleAudio.addEventListener("ended", () => {
+      setTeleAudioPlaying(false);
+      setTeleAudioProgress(0);
+    });
+    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; mobileAudio.pause(); mobileAudio.src = ""; teleAudio.pause(); teleAudio.src = ""; };
   }, []);
 
   const toggleWhatsappAudio = () => {
@@ -737,6 +751,17 @@ export default function LandingPage() {
     }
     setMobileAudioPlaying(!mobileAudioPlaying);
   };
+
+  const toggleTeleAudio = () => {
+    const audio = teleAudioRef.current;
+    if (!audio) return;
+    if (teleAudioPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+    setTeleAudioPlaying(!teleAudioPlaying);
+  };
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
 
   useEffect(() => {
@@ -763,6 +788,7 @@ export default function LandingPage() {
                 { label: "WhatsApp", id: "whatsapp" },
                 { label: "IA", id: "ia" },
                 { label: "Mobile", id: "mobile" },
+                { label: "Telemedicina", id: "telemedicina" },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -803,8 +829,8 @@ export default function LandingPage() {
           style={{ backgroundColor: "rgba(10,15,26,0.95)", borderColor: DARK_CARD_BORDER }}
         >
           <div className="flex flex-col px-6 py-4 gap-1">
-            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile"].map((label, i) => (
-              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
+            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile", "Telemedicina"].map((label, i) => (
+              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile", "telemedicina"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
                 {label}
               </button>
             ))}
@@ -1461,6 +1487,192 @@ export default function LandingPage() {
               </div>
             </AnimatedSection>
           </div>
+        </div>
+      </section>
+
+      <GlowingLine />
+
+      {/* TELEMEDICINE DEDICATED SECTION */}
+      <section id="telemedicina" className="relative py-20 md:py-32 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
+          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, #8b5cf6, transparent 70%)` }} />
+        </div>
+        <FloatingParticles />
+        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
+          <AnimatedSection className="text-center mb-16">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4" style={{ color: "#a78bfa" }}>Telemedicina</p>
+            <h2 className="text-3xl md:text-5xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              Consultas a distância,{" "}
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(135deg, #a78bfa, #8b5cf6, #00e5ff)" }}>
+                sem limites
+              </span>
+            </h2>
+            <p className="text-sm text-white/40 max-w-2xl mx-auto leading-relaxed">
+              Videochamada integrada com pagamento online, prontuário em tempo real e lembretes automáticos. Do agendamento à prescrição, tudo em uma única plataforma.
+            </p>
+          </AnimatedSection>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-16">
+            <AnimatedSection>
+              <div className="flex justify-center">
+                <div className="relative">
+                  <div className="absolute -inset-10 rounded-full blur-[60px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%)" }} />
+                  <motion.img
+                    src={telemedicineSectionImg}
+                    alt="Telemedicina Vissmed"
+                    className="relative w-[380px] md:w-[480px]"
+                    animate={{ y: [0, -12, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                    style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }}
+                  />
+                </div>
+              </div>
+            </AnimatedSection>
+
+            <AnimatedSection delay={0.2}>
+              <div className="space-y-6">
+                {[
+                  { icon: Globe, title: "Agendamento Online", desc: "O paciente escolhe médico, especialidade e horário pelo link público. Sem ligações, sem espera.", color: "#a78bfa" },
+                  { icon: CreditCard, title: "Pagamento Integrado", desc: "PIX ou cartão de crédito via Stripe. Pagamento confirmado automaticamente antes da consulta.", color: "#8b5cf6" },
+                  { icon: Video, title: "Videochamada no Sistema", desc: "Médico e paciente se conectam direto na plataforma. Prontuário aberto ao lado para registro em tempo real.", color: "#00e5ff" },
+                  { icon: FileText, title: "Prontuário Automático", desc: "Evolução, prescrições, exames e diagnósticos registrados durante a chamada. Tudo salvo automaticamente.", color: "#4a9f91" },
+                  { icon: Brain, title: "IA na Teleconsulta", desc: "Transcrição automática da consulta com análise inteligente. Sugestões de diagnóstico e tratamento em segundos.", color: "#a78bfa" },
+                  { icon: Bell, title: "Lembretes Automáticos", desc: "WhatsApp envia lembretes 48h, 24h e 2h antes. O paciente nunca esquece da consulta.", color: "#22c55e" },
+                ].map((item, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: 30 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: i * 0.08 }}
+                    className="flex items-start gap-4 group"
+                    data-testid={`tele-feature-${i}`}
+                  >
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-lg" style={{ background: `${item.color}15`, border: `1px solid ${item.color}30` }}>
+                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-white mb-1">{item.title}</h4>
+                      <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </AnimatedSection>
+          </div>
+
+          <AnimatedSection delay={0.3}>
+            <div className="rounded-2xl p-8 md:p-10 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
+              <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full blur-[80px] opacity-10" style={{ background: "radial-gradient(circle, #8b5cf6, transparent)" }} />
+              <div className="relative z-10">
+                <h3 className="text-xl md:text-2xl font-bold text-white mb-4 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Fluxo Completo da Teleconsulta
+                </h3>
+                <p className="text-sm text-white/30 text-center mb-10 max-w-xl mx-auto">
+                  Do primeiro clique ao prontuário finalizado — veja como cada etapa funciona de forma integrada.
+                </p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                  {[
+                    { step: "01", label: "Agendamento", desc: "Paciente escolhe horário online", icon: Calendar, color: "#a78bfa" },
+                    { step: "02", label: "Pagamento", desc: "PIX ou cartão via Stripe", icon: CreditCard, color: "#8b5cf6" },
+                    { step: "03", label: "Videochamada", desc: "Consulta com prontuário ao vivo", icon: Video, color: "#00e5ff" },
+                    { step: "04", label: "Prontuário", desc: "Registro completo e automático", icon: FileText, color: "#4a9f91" },
+                  ].map((item, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: i * 0.1 }}
+                      className="text-center"
+                      data-testid={`tele-step-${i}`}
+                    >
+                      <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center transition-all duration-300" style={{ background: `${item.color}10`, border: `1px solid ${item.color}25` }}>
+                        <item.icon className="w-7 h-7" style={{ color: item.color }} />
+                      </div>
+                      <span className="text-[10px] font-bold tracking-widest block mb-1" style={{ color: item.color }}>{item.step}</span>
+                      <h4 className="text-sm font-bold text-white mb-1">{item.label}</h4>
+                      <p className="text-[11px] text-white/30">{item.desc}</p>
+                      {i < 3 && (
+                        <div className="hidden md:block absolute top-1/2 -translate-y-1/2" style={{ right: "-12px" }}>
+                          <ChevronRight className="w-4 h-4 text-white/10" />
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </AnimatedSection>
+
+          <AnimatedSection delay={0.4}>
+            <div className="mt-10 flex flex-col items-center gap-2">
+              <motion.button
+                onClick={toggleTeleAudio}
+                className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
+                style={{
+                  background: teleAudioPlaying
+                    ? "rgba(139,92,246,0.15)"
+                    : "rgba(139,92,246,0.08)",
+                }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                data-testid="button-tele-audio"
+              >
+                {teleAudioPlaying && (
+                  <motion.div
+                    className="absolute inset-0 rounded-full"
+                    style={{ border: "1px solid rgba(139,92,246,0.3)" }}
+                    animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+                )}
+                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #8b5cf6, #a78bfa)" }}>
+                  {teleAudioPlaying ? (
+                    <Pause className="w-5 h-5 text-white" />
+                  ) : (
+                    <Play className="w-5 h-5 text-white ml-0.5" />
+                  )}
+                </div>
+                <div className="flex flex-col items-start">
+                  <span className="text-[11px] font-bold" style={{ color: "#a78bfa" }}>
+                    {teleAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
+                  </span>
+                  <span className="text-[9px] text-white/30">Como funciona a telemedicina</span>
+                </div>
+                {teleAudioPlaying && (
+                  <div className="flex items-center gap-[2px] ml-2">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <motion.div
+                        key={i}
+                        className="w-[3px] rounded-full"
+                        style={{ backgroundColor: "#a78bfa" }}
+                        animate={{ height: [4, 14, 4] }}
+                        transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </motion.button>
+              {teleAudioPlaying && (
+                <motion.div
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 160 }}
+                  className="h-[3px] rounded-full overflow-hidden"
+                  style={{ backgroundColor: "rgba(139,92,246,0.15)" }}
+                >
+                  <motion.div
+                    className="h-full rounded-full"
+                    style={{
+                      background: "linear-gradient(90deg, #8b5cf6, #a78bfa)",
+                      width: `${teleAudioProgress * 100}%`,
+                    }}
+                  />
+                </motion.div>
+              )}
+            </div>
+          </AnimatedSection>
         </div>
       </section>
 
