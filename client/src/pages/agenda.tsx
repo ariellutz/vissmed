@@ -1084,6 +1084,7 @@ function NewAppointmentDialog({
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
   const [creditPopupOpen, setCreditPopupOpen] = useState(false);
   const [creditPopupShownForDoctor, setCreditPopupShownForDoctor] = useState<string | null>(null);
+  const [creditApplied, setCreditApplied] = useState(false);
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
@@ -1245,8 +1246,15 @@ function NewAppointmentDialog({
     if (!open) {
       setCreditPopupShownForDoctor(null);
       setCreditPopupOpen(false);
+      setCreditApplied(false);
     }
   }, [open]);
+
+  React.useEffect(() => {
+    if (creditApplied) {
+      setCreditApplied(false);
+    }
+  }, [formData.doctor, formData.paymentType]);
   
   // Get current Brazil time
   const getBrazilTime = () => {
@@ -1948,14 +1956,14 @@ function NewAppointmentDialog({
                 </DialogContent>
               </Dialog>
               <Dialog open={creditPopupOpen} onOpenChange={setCreditPopupOpen}>
-                <DialogContent className="sm:max-w-[380px] p-0" data-testid="credit-popup-dialog">
+                <DialogContent className="sm:max-w-[420px] p-0" data-testid="credit-popup-dialog">
                   <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b">
                     <DialogTitle className="flex items-center gap-2">
                       <Wallet className="h-5 w-5 text-[#4a9f91]" />
-                      Crédito Disponível
+                      Aplicar Crédito do Paciente
                     </DialogTitle>
                     <DialogDescription className="sr-only">
-                      O paciente possui créditos disponíveis
+                      Escolha se deseja aplicar os créditos do paciente nesta consulta
                     </DialogDescription>
                   </DialogHeader>
                   <div className="p-6 space-y-4">
@@ -1970,41 +1978,89 @@ function NewAppointmentDialog({
                         R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
                     </div>
-                    {formData.paymentAmount && (
-                      <div className="bg-slate-50 rounded-xl p-3 space-y-1">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-slate-500">Valor da consulta:</span>
-                          <span className="font-medium text-slate-700">R$ {parseFloat(formData.paymentAmount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-[#4a9f91]">Crédito disponível:</span>
-                          <span className="font-medium text-[#4a9f91]">R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        {newAptCreditBalance >= parseFloat(formData.paymentAmount) ? (
-                          <div className="flex justify-between text-sm font-bold border-t border-slate-200 pt-1 mt-1">
-                            <span className="text-[#4a9f91]">Crédito cobre totalmente</span>
-                            <span className="text-[#4a9f91]">a consulta</span>
+                    {formData.paymentAmount && (() => {
+                      const consultationAmount = parseFloat(parseCurrencyToNumber(formData.paymentAmount)) || parseFloat(formData.paymentAmount) || 0;
+                      const coversFullAmount = newAptCreditBalance >= consultationAmount && consultationAmount > 0;
+                      const remainingAmount = consultationAmount > 0 ? Math.max(0, consultationAmount - newAptCreditBalance) : 0;
+                      return (
+                        <div className="bg-slate-50 rounded-xl p-3 space-y-1">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-slate-500">Valor da consulta:</span>
+                            <span className="font-medium text-slate-700">R$ {consultationAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                           </div>
-                        ) : (
-                          <div className="flex justify-between text-sm font-bold border-t border-slate-200 pt-1 mt-1">
-                            <span className="text-slate-600">Restante a pagar:</span>
-                            <span className="text-slate-700">R$ {(parseFloat(formData.paymentAmount) - newAptCreditBalance).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-[#4a9f91]">Crédito disponível:</span>
+                            <span className="font-medium text-[#4a9f91]">R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                           </div>
-                        )}
-                      </div>
-                    )}
+                          {coversFullAmount ? (
+                            <div className="border-t border-slate-200 pt-2 mt-2">
+                              <div className="flex items-center gap-2 text-[#4a9f91]">
+                                <CheckCircle2 className="h-4 w-4" />
+                                <span className="text-sm font-bold">Crédito cobre 100% da consulta</span>
+                              </div>
+                            </div>
+                          ) : consultationAmount > 0 ? (
+                            <div className="border-t border-slate-200 pt-2 mt-2 space-y-1">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-[#4a9f91] font-medium">Crédito abate:</span>
+                                <span className="font-bold text-[#4a9f91]">R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-slate-600 font-medium">Restante a pagar:</span>
+                                <span className="font-bold text-slate-700">R$ {remainingAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })()}
                     <p className="text-xs text-slate-400 text-center">
-                      O paciente pode optar por utilizar o crédito ou pagar por outro método.
+                      Deseja aplicar o crédito para abater o valor desta consulta?
                     </p>
                   </div>
-                  <DialogFooter className="shrink-0 px-6 py-4 border-t">
+                  <DialogFooter className="shrink-0 px-6 py-4 border-t flex gap-2">
                     <Button
                       type="button"
+                      variant="outline"
                       onClick={() => setCreditPopupOpen(false)}
-                      className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
-                      data-testid="btn-credit-popup-ok"
+                      className="flex-1 rounded-full border-slate-300 text-slate-600 hover:bg-slate-50"
+                      data-testid="btn-credit-popup-skip"
                     >
-                      Entendido
+                      Não Aplicar
+                    </Button>
+                    <Button
+                      type="button"
+                      disabled={!formData.paymentAmount || (parseFloat(parseCurrencyToNumber(formData.paymentAmount)) || parseFloat(formData.paymentAmount) || 0) <= 0}
+                      onClick={() => {
+                        setCreditApplied(true);
+                        const consultationAmount = formData.paymentAmount
+                          ? (parseFloat(parseCurrencyToNumber(formData.paymentAmount)) || parseFloat(formData.paymentAmount) || 0)
+                          : 0;
+                        if (consultationAmount > 0 && newAptCreditBalance >= consultationAmount) {
+                          setFormData(prev => ({
+                            ...prev,
+                            paymentStatus: 'paid' as PaymentStatusType,
+                            paymentMethod: 'credito' as PaymentMethodType,
+                            notes: prev.notes 
+                              ? `${prev.notes}\n[Crédito] Consulta coberta integralmente por crédito do paciente (R$ ${consultationAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`
+                              : `[Crédito] Consulta coberta integralmente por crédito do paciente (R$ ${consultationAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`
+                          }));
+                        } else if (consultationAmount > 0 && newAptCreditBalance < consultationAmount) {
+                          const remaining = consultationAmount - newAptCreditBalance;
+                          setFormData(prev => ({
+                            ...prev,
+                            paymentAmount: formatCurrencyInput((remaining * 100).toFixed(0)),
+                            notes: prev.notes 
+                              ? `${prev.notes}\n[Crédito] Aplicado R$ ${newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} de crédito. Restante: R$ ${remaining.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
+                              : `[Crédito] Aplicado R$ ${newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} de crédito. Restante: R$ ${remaining.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
+                          }));
+                        }
+                        setCreditPopupOpen(false);
+                      }}
+                      className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                      data-testid="btn-credit-popup-apply"
+                    >
+                      Aplicar Crédito
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -2854,6 +2910,14 @@ function NewAppointmentDialog({
                   <p className="text-xs text-emerald-600 mt-1 ml-6">
                     Este paciente possui créditos de agendamento anterior.
                   </p>
+                </div>
+              )}
+              {creditApplied && (
+                <div className="p-3 rounded-xl bg-[#4a9f91]/10 border border-[#4a9f91]/20" data-testid="credit-applied-indicator">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#4a9f91]" />
+                    <span className="text-sm font-medium text-[#4a9f91]">Crédito aplicado nesta consulta</span>
+                  </div>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-4">
