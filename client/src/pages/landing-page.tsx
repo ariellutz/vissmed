@@ -20,7 +20,9 @@ import {
   Zap, Wifi, Smartphone, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
   ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight, ChevronLeft,
   Play, X, Check, Menu, Shield, Sparkles, Activity, Database, CreditCard,
+  Volume2, Pause,
 } from "lucide-react";
+import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
 
 const CYAN = "#00e5ff";
 const TEAL = "#4a9f91";
@@ -635,6 +637,33 @@ export default function LandingPage() {
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
   const [phoneScreenIndex, setPhoneScreenIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [whatsappAudioPlaying, setWhatsappAudioPlaying] = useState(false);
+  const [whatsappAudioProgress, setWhatsappAudioProgress] = useState(0);
+  const whatsappAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio(whatsappAudioFile);
+    whatsappAudioRef.current = audio;
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) setWhatsappAudioProgress(audio.currentTime / audio.duration);
+    });
+    audio.addEventListener("ended", () => {
+      setWhatsappAudioPlaying(false);
+      setWhatsappAudioProgress(0);
+    });
+    return () => { audio.pause(); audio.src = ""; };
+  }, []);
+
+  const toggleWhatsappAudio = () => {
+    const audio = whatsappAudioRef.current;
+    if (!audio) return;
+    if (whatsappAudioPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+    setWhatsappAudioPlaying(!whatsappAudioPlaying);
+  };
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
 
   useEffect(() => {
@@ -1064,6 +1093,71 @@ export default function LandingPage() {
                     animate={{ scale: [0.8, 1.8], opacity: [0.3, 0] }}
                     transition={{ duration: 3, repeat: Infinity, ease: "easeOut", delay: 1.5 }}
                   />
+
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3">
+                    <motion.button
+                      onClick={toggleWhatsappAudio}
+                      className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
+                      style={{
+                        background: whatsappAudioPlaying
+                          ? "rgba(34,197,94,0.15)"
+                          : "rgba(34,197,94,0.08)",
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      data-testid="button-whatsapp-audio"
+                    >
+                      {whatsappAudioPlaying && (
+                        <motion.div
+                          className="absolute inset-0 rounded-full"
+                          style={{ border: "1px solid rgba(34,197,94,0.3)" }}
+                          animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                          transition={{ duration: 2, repeat: Infinity }}
+                        />
+                      )}
+                      <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #22c55e, #16a34a)" }}>
+                        {whatsappAudioPlaying ? (
+                          <Pause className="w-5 h-5 text-white" />
+                        ) : (
+                          <Play className="w-5 h-5 text-white ml-0.5" />
+                        )}
+                      </div>
+                      <div className="flex flex-col items-start">
+                        <span className="text-[11px] font-bold text-green-400">
+                          {whatsappAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
+                        </span>
+                        <span className="text-[9px] text-white/30">Como funciona a automação</span>
+                      </div>
+                      {whatsappAudioPlaying && (
+                        <div className="flex items-center gap-[2px] ml-2">
+                          {[0, 1, 2, 3, 4].map((i) => (
+                            <motion.div
+                              key={i}
+                              className="w-[3px] rounded-full bg-green-400"
+                              animate={{ height: [4, 14, 4] }}
+                              transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </motion.button>
+                    {whatsappAudioPlaying && (
+                      <motion.div
+                        initial={{ opacity: 0, width: 0 }}
+                        animate={{ opacity: 1, width: 160 }}
+                        className="h-[3px] rounded-full overflow-hidden"
+                        style={{ backgroundColor: "rgba(34,197,94,0.15)" }}
+                      >
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{
+                            background: "linear-gradient(90deg, #22c55e, #16a34a)",
+                            width: `${whatsappAudioProgress * 100}%`,
+                          }}
+                        />
+                      </motion.div>
+                    )}
+                  </div>
                 </div>
               </div>
             </AnimatedSection>
