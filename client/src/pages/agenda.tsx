@@ -1085,7 +1085,7 @@ function NewAppointmentDialog({
   const [tempPaymentMethod, setTempPaymentMethod] = useState<PaymentMethodType>('dinheiro');
   const [tempReceivedAmount, setTempReceivedAmount] = useState('');
   const [creditPopupOpen, setCreditPopupOpen] = useState(false);
-  const [creditPopupShownForDoctor, setCreditPopupShownForDoctor] = useState<string | null>(null);
+  const [creditPopupShownForKey, setCreditPopupShownForKey] = useState<string | null>(null);
   const [creditApplied, setCreditApplied] = useState(false);
   const [appliedCreditAmount, setAppliedCreditAmount] = useState(0);
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
@@ -1234,21 +1234,22 @@ function NewAppointmentDialog({
   const selectedDoctor = activeTeamMembers.find(d => d.name === formData.doctor);
   
   React.useEffect(() => {
+    const popupKey = `${formData.doctor}__${selectedClient?.id}`;
     if (
       formData.doctor && 
       selectedClient && 
       newAptCreditBalance > 0 && 
       formData.paymentType !== 'courtesy' &&
-      creditPopupShownForDoctor !== formData.doctor
+      creditPopupShownForKey !== popupKey
     ) {
       setCreditPopupOpen(true);
-      setCreditPopupShownForDoctor(formData.doctor);
+      setCreditPopupShownForKey(popupKey);
     }
   }, [formData.doctor, selectedClient, newAptCreditBalance, formData.paymentType]);
 
   React.useEffect(() => {
     if (!open) {
-      setCreditPopupShownForDoctor(null);
+      setCreditPopupShownForKey(null);
       setCreditPopupOpen(false);
       setCreditApplied(false);
       setAppliedCreditAmount(0);
