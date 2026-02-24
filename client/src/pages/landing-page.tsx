@@ -2,7 +2,6 @@ import { useRef, useState, useEffect, useId } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
-import heroImg from "@/assets/images/hero-holographic.png";
 import aiBrainImg from "@/assets/images/ai-brain.png";
 import medicalTechImg from "@/assets/images/medical-tech.png";
 import mobileHologramImg from "@/assets/images/mobile-hologram.png";
@@ -334,6 +333,202 @@ const stats = [
   { value: 0, suffix: "", label: "Intervenção Manual", prefix: "" },
 ];
 
+const heroBarData = [
+  { label: "Jan", val: 42 }, { label: "Fev", val: 58 }, { label: "Mar", val: 65 },
+  { label: "Abr", val: 48 }, { label: "Mai", val: 72 }, { label: "Jun", val: 85 },
+  { label: "Jul", val: 68 },
+];
+
+const heroDonutData = [
+  { label: "Presencial", pct: 55, color: TEAL },
+  { label: "Telemedicina", pct: 25, color: CYAN },
+  { label: "Retorno", pct: 20, color: "#8b5cf6" },
+];
+
+const heroAppointments = [
+  { time: "08:00", name: "Maria S.", status: "completed", color: "#22c55e" },
+  { time: "09:30", name: "João P.", status: "in-progress", color: CYAN },
+  { time: "10:00", name: "Ana L.", status: "checkin", color: "#f59e0b" },
+  { time: "11:00", name: "Carlos M.", status: "scheduled", color: "#94a3b8" },
+];
+
+function HeroDashboard() {
+  const donutTotal = heroDonutData.reduce((s, d) => s + d.pct, 0);
+  let donutAcc = 0;
+
+  return (
+    <div className="relative" data-testid="hero-dashboard">
+      <div className="absolute -inset-4 rounded-3xl blur-2xl opacity-30" style={{ background: `radial-gradient(circle at 50% 50%, ${CYAN}40, transparent 70%)` }} />
+
+      <div className="relative rounded-2xl overflow-hidden" style={{ backgroundColor: "rgba(13,21,38,0.95)", border: `1px solid ${DARK_CARD_BORDER}`, boxShadow: `0 0 60px rgba(0,229,255,0.08), 0 20px 60px rgba(0,0,0,0.5)` }}>
+        <div className="flex items-center gap-2 px-5 py-3 border-b" style={{ borderColor: DARK_CARD_BORDER }}>
+          <div className="flex gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
+          </div>
+          <span className="text-[10px] text-white/30 ml-2 font-medium">Vissmed Dashboard</span>
+          <div className="ml-auto flex items-center gap-1.5">
+            <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ backgroundColor: "rgba(0,229,255,0.1)" }}>
+              <Bell className="w-3 h-3 text-cyan-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { label: "Consultas Hoje", value: "24", icon: Calendar, trend: "+12%", trendColor: "#22c55e" },
+              { label: "Confirmadas", value: "18", icon: CheckCircle, trend: "75%", trendColor: CYAN },
+              { label: "Receita Mensal", value: "R$ 48.5k", icon: TrendingUp, trend: "+8%", trendColor: "#22c55e" },
+            ].map((card, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.5 + i * 0.1 }}
+                className="rounded-xl p-3"
+                style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <card.icon className="w-3.5 h-3.5 text-cyan-400/60" />
+                  <span className="text-[9px] font-bold" style={{ color: card.trendColor }}>{card.trend}</span>
+                </div>
+                <p className="text-lg font-black text-white leading-none" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{card.value}</p>
+                <p className="text-[9px] text-white/30 mt-1">{card.label}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-5 gap-3">
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.8 }}
+              className="col-span-3 rounded-xl p-4"
+              style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-bold text-white/60">Atendimentos Mensais</span>
+                <BarChart3 className="w-3 h-3 text-cyan-400/40" />
+              </div>
+              <div className="flex items-end gap-1.5 h-20">
+                {heroBarData.map((bar, i) => (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                    <motion.div
+                      className="w-full rounded-t-sm"
+                      style={{ background: `linear-gradient(to top, ${TEAL}, ${CYAN})`, opacity: 0.8 }}
+                      initial={{ height: 0 }}
+                      animate={{ height: `${bar.val}%` }}
+                      transition={{ duration: 0.8, delay: 1 + i * 0.08, ease: "easeOut" }}
+                    />
+                    <span className="text-[7px] text-white/25">{bar.label}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.9 }}
+              className="col-span-2 rounded-xl p-4"
+              style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+            >
+              <span className="text-[10px] font-bold text-white/60">Tipos</span>
+              <div className="flex justify-center my-3">
+                <svg width="70" height="70" viewBox="0 0 36 36">
+                  {heroDonutData.map((seg, i) => {
+                    const offset = donutAcc;
+                    donutAcc += seg.pct;
+                    return (
+                      <motion.circle
+                        key={i}
+                        cx="18" cy="18" r="14"
+                        fill="none"
+                        stroke={seg.color}
+                        strokeWidth="4"
+                        strokeDasharray={`${(seg.pct / donutTotal) * 88} ${88 - (seg.pct / donutTotal) * 88}`}
+                        strokeDashoffset={`${-((offset / donutTotal) * 88)}`}
+                        strokeLinecap="round"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: 1.2 + i * 0.15 }}
+                      />
+                    );
+                  })}
+                  <text x="18" y="19" textAnchor="middle" dominantBaseline="middle" className="text-[6px] font-bold fill-white">100</text>
+                </svg>
+              </div>
+              <div className="space-y-1">
+                {heroDonutData.map((seg, i) => (
+                  <div key={i} className="flex items-center gap-1.5">
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: seg.color }} />
+                    <span className="text-[8px] text-white/40">{seg.label}</span>
+                    <span className="text-[8px] text-white/60 font-bold ml-auto">{seg.pct}%</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 1 }}
+            className="rounded-xl p-4"
+            style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[10px] font-bold text-white/60">Agenda de Hoje</span>
+              <span className="text-[9px] text-cyan-400/60 font-medium">24/02/2026</span>
+            </div>
+            <div className="space-y-2">
+              {heroAppointments.map((apt, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.4, delay: 1.2 + i * 0.1 }}
+                  className="flex items-center gap-3 py-1.5 px-2 rounded-lg"
+                  style={{ backgroundColor: "rgba(255,255,255,0.02)" }}
+                >
+                  <span className="text-[10px] font-mono text-white/40 w-10">{apt.time}</span>
+                  <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: apt.color }} />
+                  <span className="text-[11px] text-white/70 font-medium flex-1">{apt.name}</span>
+                  <span className="text-[8px] font-bold px-2 py-0.5 rounded-full" style={{ color: apt.color, backgroundColor: `${apt.color}15` }}>
+                    {apt.status === 'completed' ? 'Finalizado' : apt.status === 'in-progress' ? 'Em Atendimento' : apt.status === 'checkin' ? 'Check-in' : 'Agendado'}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 1.6 }}
+            className="flex items-center justify-between px-1"
+          >
+            <div className="flex items-center gap-2">
+              <motion.div
+                className="w-2 h-2 rounded-full bg-green-500"
+                animate={{ scale: [1, 1.3, 1], opacity: [0.6, 1, 0.6] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+              <span className="text-[9px] text-white/30">Sistema online</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <Activity className="w-3 h-3 text-cyan-400/30" />
+              <span className="text-[9px] text-white/30">Tempo real</span>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
@@ -424,10 +619,10 @@ export default function LandingPage() {
       <div className="h-16" />
 
       {/* HERO */}
-      <section className="relative overflow-hidden min-h-[90vh] flex items-center">
-        <div className="absolute inset-0">
-          <img src={heroImg} alt="" className="w-full h-full object-cover opacity-40" />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, rgba(10,15,26,0.9) 0%, rgba(10,15,26,0.7) 40%, rgba(0,40,60,0.8) 100%)` }} />
+      <section className="relative overflow-hidden min-h-[90vh] flex items-center" style={{ background: `linear-gradient(135deg, ${DARK_BG} 0%, #081520 30%, #0a2035 55%, #061a2a 80%, ${DARK_BG} 100%)` }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[120px] opacity-20" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
         </div>
         <FloatingParticles />
 
@@ -482,6 +677,14 @@ export default function LandingPage() {
               </motion.div>
             </div>
 
+            <motion.div
+              initial={{ opacity: 0, x: 40, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="hidden lg:block"
+            >
+              <HeroDashboard />
+            </motion.div>
           </div>
         </div>
 
