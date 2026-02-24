@@ -1474,6 +1474,7 @@ function NewAppointmentDialog({
         patientAge: data.patientAge ? parseInt(data.patientAge) : null,
         paymentAmount: data.paymentAmount || null,
         telemedicineRoomId,
+        creditAppliedAmount: appliedCreditAmount > 0 ? appliedCreditAmount : undefined,
       };
       
       const response = await fetch('/api/appointments', {
@@ -7084,17 +7085,40 @@ _Clínica Vissmed_`;
                 </div>
               )}
               <div className="border-t border-slate-200" />
-              {cancelModalAppointment?.paymentStatus === 'paid' && cancelModalAppointment?.clientId && (
+              {cancelModalAppointment?.paymentStatus === 'paid' && cancelModalAppointment?.clientId && (() => {
+                const cashAmount = parseFloat(String(cancelModalAppointment.paymentAmount || '0'));
+                const creditMatch = (cancelModalAppointment.notes || '').match(/\[Crédito\] Aplicado R\$ ([\d.,]+)/);
+                const creditUsed = creditMatch ? parseFloat(creditMatch[1].replace('.', '').replace(',', '.')) : 0;
+                const totalCreditOnCancel = cashAmount + creditUsed;
+                return (
                 <div className="rounded-xl border border-[#4a9f91]/20 bg-[#4a9f91]/5 overflow-hidden" data-testid="cancel-credit-info">
                   <div className="flex items-center gap-2 px-3 py-2 bg-[#4a9f91]/10">
                     <Wallet className="h-4 w-4 text-[#4a9f91]" />
                     <span className="text-sm font-medium text-[#4a9f91]">Crédito preservado ao cancelar</span>
                   </div>
                   <div className="px-3 py-2.5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500">Valor pago:</span>
-                      <span className="text-sm font-semibold text-[#4a9f91]">R$ {parseFloat(String(cancelModalAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                    </div>
+                    {creditUsed > 0 && (
+                      <>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-slate-500">Crédito utilizado:</span>
+                          <span className="text-xs font-medium text-[#4a9f91]">R$ {creditUsed.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-slate-500">Valor pago ({PAYMENT_METHOD_CONFIG[cancelModalAppointment.paymentMethod as PaymentMethodType]?.label || 'outro'}):</span>
+                          <span className="text-xs font-medium text-[#4a9f91]">R$ {cashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex items-center justify-between pt-1.5 border-t border-[#4a9f91]/15">
+                          <span className="text-xs font-medium text-[#4a9f91]">Total a creditar:</span>
+                          <span className="text-sm font-bold text-[#4a9f91]">R$ {totalCreditOnCancel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                      </>
+                    )}
+                    {creditUsed === 0 && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-slate-500">Valor pago:</span>
+                        <span className="text-sm font-semibold text-[#4a9f91]">R$ {cashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    )}
                     {cancelModalAppointment.paymentType === 'convenio' && cancelModalAppointment.convenioId && (() => {
                       const convenio = convenios.find(c => String(c.id) === String(cancelModalAppointment.convenioId));
                       const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
@@ -7111,13 +7135,14 @@ _Clínica Vissmed_`;
                     })()}
                     {cancelModalCreditBalance > 0 && (
                       <div className="flex items-center justify-between pt-2 border-t border-[#4a9f91]/15">
-                        <span className="text-xs text-[#4a9f91]">Saldo total:</span>
+                        <span className="text-xs text-[#4a9f91]">Saldo atual:</span>
                         <span className="text-sm font-bold text-[#4a9f91]">R$ {cancelModalCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                       </div>
                     )}
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </div>
             <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setCancelModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); }} className="flex-1 rounded-full">
@@ -7242,16 +7267,44 @@ _Clínica Vissmed_`;
                     <span className="text-xs text-slate-500">Paciente:</span>
                     <span className="text-sm font-medium text-slate-800">{cancelModalAppointment.patientName}</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">Valor pago:</span>
-                    <span className="text-sm font-bold text-[#4a9f91]">R$ {parseFloat(String(cancelModalAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                  </div>
-                  {cancelModalAppointment.paymentMethod && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500">Método:</span>
-                      <span className="text-xs text-slate-700">{PAYMENT_METHOD_CONFIG[cancelModalAppointment.paymentMethod as PaymentMethodType]?.label || cancelModalAppointment.paymentMethod}</span>
-                    </div>
-                  )}
+                  {(() => {
+                    const refundCashAmount = parseFloat(String(cancelModalAppointment.paymentAmount || '0'));
+                    const refundCreditMatch = (cancelModalAppointment.notes || '').match(/\[Crédito\] Aplicado R\$ ([\d.,]+)/);
+                    const refundCreditUsed = refundCreditMatch ? parseFloat(refundCreditMatch[1].replace('.', '').replace(',', '.')) : 0;
+                    const refundTotalAmount = refundCashAmount + refundCreditUsed;
+                    if (refundCreditUsed > 0) {
+                      return (
+                        <>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-slate-500">Crédito utilizado:</span>
+                            <span className="text-xs font-medium text-[#4a9f91]">R$ {refundCreditUsed.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-slate-500">Valor pago ({PAYMENT_METHOD_CONFIG[cancelModalAppointment.paymentMethod as PaymentMethodType]?.label || 'outro'}):</span>
+                            <span className="text-xs font-medium text-[#4a9f91]">R$ {refundCashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex items-center justify-between pt-1 border-t border-slate-200">
+                            <span className="text-xs font-medium text-slate-700">Total da consulta:</span>
+                            <span className="text-sm font-bold text-[#4a9f91]">R$ {refundTotalAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        </>
+                      );
+                    }
+                    return (
+                      <>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-slate-500">Valor pago:</span>
+                          <span className="text-sm font-bold text-[#4a9f91]">R$ {refundCashAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        {cancelModalAppointment.paymentMethod && (
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-slate-500">Método:</span>
+                            <span className="text-xs text-slate-700">{PAYMENT_METHOD_CONFIG[cancelModalAppointment.paymentMethod as PaymentMethodType]?.label || cancelModalAppointment.paymentMethod}</span>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className="space-y-3">
                   <button

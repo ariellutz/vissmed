@@ -882,6 +882,9 @@ export async function registerRoutes(
         dataWithRoom.paymentAmount = dataWithRoom.paymentAmount.replace(',', '.');
       }
 
+      const creditAppliedAmount = dataWithRoom.creditAppliedAmount ? parseFloat(String(dataWithRoom.creditAppliedAmount)) : 0;
+      delete dataWithRoom.creditAppliedAmount;
+
       const validatedData = insertAppointmentSchema.parse(dataWithRoom);
 
       // Validate that the time slot is not during a doctor's break
@@ -897,6 +900,30 @@ export async function registerRoutes(
       }
 
       const appointment = await storage.createAppointment(validatedData);
+
+      if (creditAppliedAmount > 0 && appointment.clientId) {
+        try {
+          const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+          if (currentBalance >= creditAppliedAmount) {
+            const newBalance = currentBalance - creditAppliedAmount;
+            await storage.createPatientCredit({
+              clinicId: appointment.clinicId,
+              clientId: appointment.clientId,
+              appointmentId: appointment.id,
+              type: 'consumption',
+              amount: String(-creditAppliedAmount),
+              balance: String(newBalance),
+              description: `Crédito utilizado ${appointment.doctor} - ${appointment.date}`,
+              paymentMethod: appointment.paymentMethod || 'credito_paciente',
+            });
+            console.log(`[Credits] Consumed credit of R$${creditAppliedAmount} for patient ${appointment.clientId} on appointment creation`);
+          } else {
+            console.warn(`[Credits] Insufficient credit balance (${currentBalance}) for amount ${creditAppliedAmount}`);
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error consuming credit on creation:', creditError);
+        }
+      }
 
       if (appointment.doctor && appointment.date && appointment.time && appointment.status !== 'cancelled') {
         const dismissed = await storage.dismissNotificationsForSlot(appointment.doctor, appointment.date, appointment.time, undefined, clinicId);
@@ -982,41 +1009,66 @@ export async function registerRoutes(
         }
       }
 
-      // Credit system: create credit ONLY when a PAID appointment is CANCELLED
-      // Credit represents money the clinic owes the patient (can be used for future appointments)
-      if (updateData.status === 'cancelled' && originalAppointment.status !== 'cancelled' && appointment.clientId && appointment.paymentStatus === 'paid' && appointment.paymentMethod !== 'credito_paciente') {
+      // Credit system: when cancelling, restore consumed credit AND create credit for cash portion
+      if (updateData.status === 'cancelled' && originalAppointment.status !== 'cancelled' && appointment.clientId) {
         try {
-          const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
-          if (paymentAmount > 0) {
-            const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
-            const hasPaymentCredit = existingCredits.some(c => c.type === 'payment');
-            if (!hasPaymentCredit) {
-              const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
-              const newBalance = currentBalance + paymentAmount;
-              let creditDescription = `Consulta cancelada - ${appointment.doctor} - ${appointment.date}`;
-              if (appointment.paymentType === 'convenio' && appointment.convenioId) {
-                const convenio = await storage.getConvenio(appointment.convenioId);
-                if (convenio?.discountPercentage) {
-                  const convPct = parseFloat(String(convenio.discountPercentage));
-                  const patientPct = Math.round((100 - convPct) * 100) / 100;
-                  creditDescription = `Consulta cancelada (${patientPct}% paciente) - ${appointment.doctor} - ${appointment.date}`;
-                }
+          const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
+
+          const consumptionCredits = existingCredits.filter(c => c.type === 'consumption');
+          for (const consumption of consumptionCredits) {
+            const consumedAmount = Math.abs(parseFloat(String(consumption.amount || '0')));
+            if (consumedAmount > 0) {
+              const hasRestoration = existingCredits.some(c => c.type === 'payment' && c.description?.includes('Crédito restaurado'));
+              if (!hasRestoration) {
+                const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+                const newBalance = currentBalance + consumedAmount;
+                await storage.createPatientCredit({
+                  clinicId: appointment.clinicId,
+                  clientId: appointment.clientId,
+                  appointmentId: appointment.id,
+                  type: 'payment',
+                  amount: String(consumedAmount),
+                  balance: String(newBalance),
+                  description: `Crédito restaurado (cancelamento) - ${appointment.doctor} - ${appointment.date}`,
+                  paymentMethod: 'credito_paciente',
+                });
+                console.log(`[Credits] Restored credit of R$${consumedAmount} for patient ${appointment.clientId} (cancelled appointment with consumed credit)`);
               }
-              await storage.createPatientCredit({
-                clinicId: appointment.clinicId,
-                clientId: appointment.clientId,
-                appointmentId: appointment.id,
-                type: 'payment',
-                amount: String(paymentAmount),
-                balance: String(newBalance),
-                description: creditDescription,
-                paymentMethod: appointment.paymentMethod,
-              });
-              console.log(`[Credits] Created credit of R$${paymentAmount} for patient ${appointment.clientId} (cancelled paid appointment)`);
+            }
+          }
+
+          if (appointment.paymentStatus === 'paid' && appointment.paymentMethod !== 'credito_paciente' && appointment.paymentMethod !== 'credito') {
+            const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+            if (paymentAmount > 0) {
+              const hasPaymentCredit = existingCredits.some(c => c.type === 'payment' && !c.description?.includes('Crédito restaurado'));
+              if (!hasPaymentCredit) {
+                const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+                const newBalance = currentBalance + paymentAmount;
+                let creditDescription = `Consulta cancelada - ${appointment.doctor} - ${appointment.date}`;
+                if (appointment.paymentType === 'convenio' && appointment.convenioId) {
+                  const convenio = await storage.getConvenio(appointment.convenioId);
+                  if (convenio?.discountPercentage) {
+                    const convPct = parseFloat(String(convenio.discountPercentage));
+                    const patientPct = Math.round((100 - convPct) * 100) / 100;
+                    creditDescription = `Consulta cancelada (${patientPct}% paciente) - ${appointment.doctor} - ${appointment.date}`;
+                  }
+                }
+                await storage.createPatientCredit({
+                  clinicId: appointment.clinicId,
+                  clientId: appointment.clientId,
+                  appointmentId: appointment.id,
+                  type: 'payment',
+                  amount: String(paymentAmount),
+                  balance: String(newBalance),
+                  description: creditDescription,
+                  paymentMethod: appointment.paymentMethod,
+                });
+                console.log(`[Credits] Created credit of R$${paymentAmount} for patient ${appointment.clientId} (cancelled paid appointment)`);
+              }
             }
           }
         } catch (creditError) {
-          console.error('[Credits] Error creating cancellation credit:', creditError);
+          console.error('[Credits] Error handling cancellation credits:', creditError);
         }
       }
       
