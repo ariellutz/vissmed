@@ -3000,15 +3000,17 @@ function NewAppointmentDialog({
                     onClick={() => {
                       setTempPaymentMethod('dinheiro');
                       setTempReceivedAmount('');
-                      const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
-                      if (doctor?.consultationPrice) {
-                        let price = parseFloat(String(doctor.consultationPrice));
-                        if (formData.paymentType === 'convenio' && formData.convenioName) {
-                          const conv = activeConvenios.find(c => c.name === formData.convenioName);
-                          const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
-                          if (disc > 0) price = price * (1 - disc / 100);
+                      if (!creditApplied) {
+                        const doctor = activeTeamMembers.find(d => d.name === formData.doctor);
+                        if (doctor?.consultationPrice) {
+                          let price = parseFloat(String(doctor.consultationPrice));
+                          if (formData.paymentType === 'convenio' && formData.convenioName) {
+                            const conv = activeConvenios.find(c => c.name === formData.convenioName);
+                            const disc = conv?.discountPercentage ? parseFloat(String(conv.discountPercentage)) : 0;
+                            if (disc > 0) price = price * (1 - disc / 100);
+                          }
+                          setFormData(prev => ({ ...prev, paymentAmount: price.toFixed(2) }));
                         }
-                        setFormData(prev => ({ ...prev, paymentAmount: price.toFixed(2) }));
                       }
                       setPaymentChoiceModalOpen(true);
                     }}
@@ -3092,7 +3094,25 @@ function NewAppointmentDialog({
                     </DialogTitle>
                   </DialogHeader>
                   <div className="p-6 space-y-4">
-                    {formData.paymentType === 'convenio' && formData.convenioName && (() => {
+                    {creditApplied && appliedCreditAmount > 0 && (
+                      <div className="p-3 rounded-xl border border-[#4a9f91]/20 bg-[#4a9f91]/5">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Wallet className="h-4 w-4 text-[#4a9f91]" />
+                          <span className="text-sm font-medium text-[#4a9f91]">Crédito Aplicado</span>
+                        </div>
+                        <div className="ml-6 space-y-0.5">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-[#4a9f91]/70">Crédito utilizado:</span>
+                            <span className="text-[#4a9f91] font-medium">-R$ {appliedCreditAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-xs font-bold border-t border-[#4a9f91]/20 pt-1 mt-1">
+                            <span className="text-slate-700">Restante a pagar:</span>
+                            <span className="text-slate-800">R$ {(parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) || parseFloat(formData.paymentAmount || '0') || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {formData.paymentType === 'convenio' && formData.convenioName && !creditApplied && (() => {
                       const doctorMember = activeTeamMembers.find(m => m.name === formData.doctor);
                       const basePriceVal = doctorMember?.consultationPrice || '';
                       const convenio = activeConvenios.find(c => c.name === formData.convenioName);
@@ -3120,16 +3140,6 @@ function NewAppointmentDialog({
                       }
                       return null;
                     })()}
-                    {selectedClient && newAptCreditBalance > 0 && (
-                      <div className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50">
-                        <div className="flex items-center gap-2">
-                          <Wallet className="h-3.5 w-3.5 text-emerald-600" />
-                          <span className="text-xs font-medium text-emerald-700">
-                            Crédito disponível: R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                          </span>
-                        </div>
-                      </div>
-                    )}
                     <div className="space-y-2">
                       <Label>Forma de Pagamento</Label>
                       <Select value={tempPaymentMethod} onValueChange={(v: PaymentMethodType) => { setTempPaymentMethod(v); if (v !== 'dinheiro') setTempReceivedAmount(''); }}>
@@ -3150,7 +3160,14 @@ function NewAppointmentDialog({
                         type="number"
                         step="0.01"
                         min="0"
-                        value={formData.paymentAmount || ''}
+                        value={(() => {
+                          const raw = formData.paymentAmount || '';
+                          const parsed = parseFloat(parseCurrencyToNumber(raw));
+                          if (!isNaN(parsed)) return parsed.toFixed(2);
+                          const direct = parseFloat(raw);
+                          if (!isNaN(direct)) return direct.toFixed(2);
+                          return '';
+                        })()}
                         readOnly
                         className="rounded-full bg-slate-50"
                       />
@@ -3167,16 +3184,20 @@ function NewAppointmentDialog({
                           placeholder="0,00"
                           className="rounded-full"
                         />
-                        {tempReceivedAmount && formData.paymentAmount && parseFloat(tempReceivedAmount) > parseFloat(formData.paymentAmount) && (
-                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
-                            <div className="flex items-center gap-2 text-amber-700">
-                              <Wallet className="h-4 w-4" />
-                              <span className="text-sm font-medium">
-                                Troco: R$ {(parseFloat(tempReceivedAmount) - parseFloat(formData.paymentAmount)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                              </span>
+                        {(() => {
+                          const paymentVal = parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) || parseFloat(formData.paymentAmount || '0') || 0;
+                          const receivedVal = parseFloat(tempReceivedAmount) || 0;
+                          return tempReceivedAmount && paymentVal > 0 && receivedVal > paymentVal ? (
+                            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
+                              <div className="flex items-center gap-2 text-amber-700">
+                                <Wallet className="h-4 w-4" />
+                                <span className="text-sm font-medium">
+                                  Troco: R$ {(receivedVal - paymentVal).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                </span>
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          ) : null;
+                        })()}
                       </div>
                     )}
                   </div>
@@ -3192,10 +3213,19 @@ function NewAppointmentDialog({
                     <Button 
                       type="button"
                       onClick={() => {
+                        const normalizedAmount = (() => {
+                          const raw = formData.paymentAmount || '';
+                          const parsed = parseFloat(parseCurrencyToNumber(raw));
+                          if (!isNaN(parsed)) return parsed.toFixed(2);
+                          const direct = parseFloat(raw);
+                          if (!isNaN(direct)) return direct.toFixed(2);
+                          return raw;
+                        })();
                         setFormData({ 
                           ...formData, 
                           paymentStatus: 'paid', 
-                          paymentMethod: tempPaymentMethod
+                          paymentMethod: tempPaymentMethod,
+                          paymentAmount: normalizedAmount,
                         });
                         setPaymentModalOpen(false);
                       }}
