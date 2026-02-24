@@ -3830,12 +3830,12 @@ export default function AgendaPage() {
     }
     return filtered;
   };
-  const todayFormatted = format(new Date(), 'yyyy-MM-dd');
+  const selectedDateFormatted = format(date, 'yyyy-MM-dd');
   const { data: todayAppointments = [] } = useQuery<Appointment[]>({
-    queryKey: ['appointments', 'today', todayFormatted],
+    queryKey: ['appointments', 'sidebar', selectedDateFormatted],
     queryFn: async () => {
-      const response = await fetch(`/api/appointments?date=${todayFormatted}`);
-      if (!response.ok) throw new Error('Failed to fetch today appointments');
+      const response = await fetch(`/api/appointments?date=${selectedDateFormatted}`);
+      if (!response.ok) throw new Error('Failed to fetch appointments');
       return response.json();
     },
   });
@@ -4343,7 +4343,7 @@ _Clínica Vissmed_`;
               <div className="flex items-center text-center">
                 <div className="flex-1 p-2 min-w-0">
                   <div className="text-xl font-bold text-slate-800">{todayCount}</div>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">Hoje</div>
+                  <div className="text-[9px] text-slate-500 uppercase tracking-wide truncate">{isToday(date) ? 'Hoje' : format(date, 'dd/MM', { locale: ptBR })}</div>
                 </div>
                 <div className="text-slate-300 text-lg font-light select-none">|</div>
                 <div className="flex-1 p-2 min-w-0">
@@ -4376,7 +4376,7 @@ _Clínica Vissmed_`;
                  </h3>
                  <div className="divide-y divide-slate-200">
                    {filteredTodayAppointments.filter(apt => apt.status === 'cancelled' || apt.status === 'no-show').length === 0 ? (
-                     <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado hoje</p>
+                     <p className="text-xs text-slate-400 text-center py-2">Nenhum agendamento cancelado</p>
                    ) : (
                      filteredTodayAppointments
                        .filter(apt => apt.status === 'cancelled' || apt.status === 'no-show')
