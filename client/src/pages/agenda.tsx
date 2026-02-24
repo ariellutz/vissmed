@@ -129,6 +129,7 @@ function formatCurrencyInput(value: string): string {
 }
 function parseCurrencyToNumber(formatted: string): string {
   if (!formatted) return '';
+  if (/^\d+\.?\d*$/.test(formatted.trim())) return formatted.trim();
   const cleaned = formatted.replace(/\./g, '').replace(',', '.');
   return cleaned;
 }
