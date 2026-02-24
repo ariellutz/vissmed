@@ -6070,7 +6070,7 @@ _Clínica Vissmed_`;
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
-                      <div className="flex-1 relative">
+                      <div className="flex-1">
                         <input
                           type="date"
                           value={rescheduleDate}
@@ -6090,13 +6090,9 @@ _Clínica Vissmed_`;
                               toast({ title: "Data ajustada", description: "A data foi ajustada para o dia de atendimento mais próximo do médico." });
                             }
                           }}
-                          className="w-full h-10 rounded-xl border border-slate-200 bg-white text-sm cursor-pointer hover:border-[#4a9f91] transition-colors focus:outline-none focus:ring-1 focus:ring-[#4a9f91] focus:border-[#4a9f91]"
-                          style={{ color: 'transparent', caretColor: 'transparent' }}
+                          className="w-full p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium cursor-pointer hover:border-[#4a9f91] transition-colors focus:outline-none focus:ring-1 focus:ring-[#4a9f91] focus:border-[#4a9f91]"
                           data-testid="input-reschedule-date"
                         />
-                        <div className="absolute inset-0 flex items-center justify-center text-sm font-medium pointer-events-none">
-                          {rescheduleDate ? format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR }) : ''}
-                        </div>
                       </div>
                       <Button
                         type="button"
