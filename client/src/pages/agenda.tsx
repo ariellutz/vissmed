@@ -2904,16 +2904,19 @@ function NewAppointmentDialog({
                 </div>
               </div>
               {selectedClient && newAptCreditBalance > 0 && (
-                <div className="p-3 rounded-xl" data-testid="new-apt-credit-info">
+                <div className="p-3 rounded-xl bg-[#4a9f91]/5 border border-[#4a9f91]/20" data-testid="new-apt-credit-info">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Wallet className="h-4 w-4 text-emerald-600" />
-                      <span className="text-sm font-medium text-emerald-700">Créditos Disponíveis</span>
+                      <Wallet className="h-4 w-4 text-[#4a9f91]" />
+                      <span className="text-sm font-medium text-[#4a9f91]">Créditos Disponíveis</span>
                     </div>
-                    <span className="text-sm font-bold text-emerald-700" data-testid="text-new-apt-credit-balance">
+                    <span className="text-sm font-bold text-[#4a9f91]" data-testid="text-new-apt-credit-balance">
                       R$ {newAptCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
+                  <p className="text-xs text-[#4a9f91]/70 mt-1 ml-6">
+                    Este paciente possui créditos disponíveis de agendamento anterior
+                  </p>
                 </div>
               )}
               {creditApplied && (
@@ -6973,7 +6976,7 @@ _Clínica Vissmed_`;
                     </div>
                     <div className="ml-6 space-y-1">
                       <p className="text-xs text-[#4a9f91]">
-                        Pagamento de R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi convertido em crédito disponível.
+                        Pagamento registrado — R$ {parseFloat(String(cancelledDetailAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} foi convertido em crédito disponível para o paciente.
                       </p>
                       {cancelledDetailAppointment.paymentMethod && (
                         <p className="text-xs text-slate-500">
