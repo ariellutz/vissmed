@@ -1085,6 +1085,7 @@ function NewAppointmentDialog({
   const [creditPopupOpen, setCreditPopupOpen] = useState(false);
   const [creditPopupShownForDoctor, setCreditPopupShownForDoctor] = useState<string | null>(null);
   const [creditApplied, setCreditApplied] = useState(false);
+  const [appliedCreditAmount, setAppliedCreditAmount] = useState(0);
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
@@ -1122,7 +1123,8 @@ function NewAppointmentDialog({
     },
     enabled: !!selectedClient?.id,
   });
-  const newAptCreditBalance = newAptCreditData?.balance ?? 0;
+  const newAptCreditBalanceRaw = newAptCreditData?.balance ?? 0;
+  const newAptCreditBalance = Math.max(0, newAptCreditBalanceRaw - appliedCreditAmount);
   
   const { data: clientSuggestions = [] } = useQuery<Client[]>({
     queryKey: ['clients', 'search', clientSearchQuery],
@@ -1247,12 +1249,14 @@ function NewAppointmentDialog({
       setCreditPopupShownForDoctor(null);
       setCreditPopupOpen(false);
       setCreditApplied(false);
+      setAppliedCreditAmount(0);
     }
   }, [open]);
 
   React.useEffect(() => {
     if (creditApplied) {
       setCreditApplied(false);
+      setAppliedCreditAmount(0);
     }
   }, [formData.doctor, formData.paymentType]);
   
@@ -2266,6 +2270,7 @@ function NewAppointmentDialog({
                           ? (parseFloat(parseCurrencyToNumber(formData.paymentAmount)) || parseFloat(formData.paymentAmount) || 0)
                           : 0;
                         if (consultationAmount > 0 && newAptCreditBalance >= consultationAmount) {
+                          setAppliedCreditAmount(prev => prev + consultationAmount);
                           setFormData(prev => ({
                             ...prev,
                             paymentStatus: 'paid' as PaymentStatusType,
@@ -2275,6 +2280,7 @@ function NewAppointmentDialog({
                               : `[Crédito] Consulta coberta integralmente por crédito do paciente (R$ ${consultationAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`
                           }));
                         } else if (consultationAmount > 0 && newAptCreditBalance < consultationAmount) {
+                          setAppliedCreditAmount(prev => prev + newAptCreditBalance);
                           const remaining = consultationAmount - newAptCreditBalance;
                           setFormData(prev => ({
                             ...prev,
