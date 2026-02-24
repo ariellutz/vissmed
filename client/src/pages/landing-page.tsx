@@ -6,6 +6,7 @@ import aiBrainImg from "@/assets/images/ai-brain.png";
 import medicalTechImg from "@/assets/images/medical-tech.png";
 import mobileHologramImg from "@/assets/images/mobile-hologram.png";
 import whatsappHologramImg from "@/assets/images/whatsapp-hologram.png";
+import whatsappAutomationImg from "@/assets/images/whatsapp-automation.png";
 import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
@@ -978,187 +979,80 @@ export default function LandingPage() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.2}>
-              <div className="flex justify-center">
-                <div className="relative" style={{ minHeight: 560 }}>
-                  <div className="absolute -inset-24 rounded-full blur-[100px]" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.2) 0%, rgba(34,197,94,0.05) 50%, transparent 70%)" }} />
-
-                  <motion.div
-                    className="absolute -inset-10 rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.06)" }}
-                    animate={{ scale: [1, 1.06, 1], opacity: [0.2, 0.5, 0.2] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                  <motion.div
-                    className="absolute -inset-20 rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.03)" }}
-                    animate={{ scale: [1, 1.04, 1], opacity: [0.15, 0.3, 0.15] }}
-                    transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-                  />
-                  <motion.div
-                    className="absolute -inset-32 rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.02)" }}
-                    animate={{ scale: [1, 1.02, 1], opacity: [0.1, 0.2, 0.1] }}
-                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-                  />
-
+              <div className="flex flex-col items-center gap-8">
+                <div className="relative">
+                  <div className="absolute -inset-12 rounded-full blur-[60px]" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.12) 0%, transparent 70%)" }} />
                   <motion.img
-                    src={whatsappHologramImg}
+                    src={whatsappAutomationImg}
                     alt="WhatsApp Automation"
-                    className="relative w-[480px] md:w-[560px] z-10"
-                    animate={{ y: [0, -14, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative w-[420px] md:w-[500px]"
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                   />
+                </div>
 
-                  {[
-                    { Icon: CheckCircle, x: "-12%", y: "18%", delay: 0, size: 22 },
-                    { Icon: Bell, x: "88%", y: "12%", delay: 1.8, size: 18 },
-                    { Icon: Calendar, x: "-8%", y: "72%", delay: 3.6, size: 20 },
-                    { Icon: MessageSquare, x: "92%", y: "65%", delay: 5.4, size: 17 },
-                    { Icon: Clock, x: "50%", y: "-5%", delay: 7, size: 16 },
-                    { Icon: Shield, x: "85%", y: "42%", delay: 8.5, size: 19 },
-                    { Icon: Users, x: "-5%", y: "45%", delay: 2.8, size: 18 },
-                    { Icon: Zap, x: "42%", y: "92%", delay: 6.2, size: 15 },
-                  ].map((item, i) => (
+                <motion.button
+                  onClick={toggleWhatsappAudio}
+                  className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
+                  style={{
+                    background: whatsappAudioPlaying
+                      ? "rgba(34,197,94,0.15)"
+                      : "rgba(34,197,94,0.08)",
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  data-testid="button-whatsapp-audio"
+                >
+                  {whatsappAudioPlaying && (
                     <motion.div
-                      key={`ico-${i}`}
-                      className="absolute z-20"
-                      style={{ left: item.x, top: item.y }}
-                      animate={{
-                        opacity: [0, 0, 0.6, 0.6, 0.6, 0, 0],
-                        scale: [0.4, 0.4, 1, 1.1, 1, 0.8, 0.4],
-                        y: [8, 8, 0, -3, -6, -12, -12],
-                      }}
-                      transition={{
-                        duration: 10,
-                        repeat: Infinity,
-                        delay: item.delay,
-                        times: [0, 0.05, 0.15, 0.5, 0.8, 0.92, 1],
-                      }}
-                    >
-                      <item.Icon style={{ width: item.size, height: item.size, color: "rgba(34,197,94,0.5)" }} strokeWidth={1.5} />
-                    </motion.div>
-                  ))}
-
-                  {[
-                    { x: "5%", y: "35%", delay: 0.5, dur: 6 },
-                    { x: "88%", y: "50%", delay: 2, dur: 7 },
-                    { x: "45%", y: "0%", delay: 3.5, dur: 5 },
-                    { x: "70%", y: "85%", delay: 1, dur: 8 },
-                    { x: "-5%", y: "80%", delay: 4, dur: 6.5 },
-                    { x: "95%", y: "10%", delay: 5.5, dur: 7.5 },
-                  ].map((wp, i) => (
-                    <motion.div
-                      key={`wp-${i}`}
-                      className="absolute z-10"
-                      style={{ left: wp.x, top: wp.y }}
-                      animate={{
-                        opacity: [0, 0.5, 0.5, 0],
-                        scale: [0.5, 1, 1, 0.5],
-                        y: [10, 0, -5, -15],
-                      }}
-                      transition={{ duration: wp.dur, repeat: Infinity, delay: wp.delay }}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(34,197,94,0.4)">
-                        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.77.46 3.43 1.27 4.87L2 22l5.23-1.23A9.96 9.96 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" />
-                      </svg>
-                    </motion.div>
-                  ))}
-
-                  {[
-                    { x: "-8%", y: "45%", delay: 0, size: 3 },
-                    { x: "92%", y: "40%", delay: 1.5, size: 2.5 },
-                    { x: "20%", y: "90%", delay: 0.8, size: 3.5 },
-                    { x: "75%", y: "5%", delay: 2.2, size: 2 },
-                    { x: "50%", y: "92%", delay: 3, size: 3 },
-                    { x: "10%", y: "10%", delay: 3.8, size: 2.5 },
-                  ].map((p, i) => (
-                    <motion.div
-                      key={`gp-${i}`}
-                      className="absolute rounded-full"
-                      style={{ left: p.x, top: p.y, width: p.size, height: p.size, backgroundColor: "#22c55e" }}
-                      animate={{ opacity: [0, 0.6, 0], scale: [0.5, 1.8, 0.5], y: [0, -20, 0] }}
-                      transition={{ duration: 3.5, repeat: Infinity, delay: p.delay }}
+                      className="absolute inset-0 rounded-full"
+                      style={{ border: "1px solid rgba(34,197,94,0.3)" }}
+                      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 2, repeat: Infinity }}
                     />
-                  ))}
-
-                  <motion.div
-                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.1)" }}
-                    animate={{ scale: [0.8, 1.8], opacity: [0.3, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeOut" }}
-                  />
-                  <motion.div
-                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.1)" }}
-                    animate={{ scale: [0.8, 1.8], opacity: [0.3, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeOut", delay: 1.5 }}
-                  />
-
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-3">
-                    <motion.button
-                      onClick={toggleWhatsappAudio}
-                      className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                      style={{
-                        background: whatsappAudioPlaying
-                          ? "rgba(34,197,94,0.15)"
-                          : "rgba(34,197,94,0.08)",
-                      }}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      data-testid="button-whatsapp-audio"
-                    >
-                      {whatsappAudioPlaying && (
-                        <motion.div
-                          className="absolute inset-0 rounded-full"
-                          style={{ border: "1px solid rgba(34,197,94,0.3)" }}
-                          animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                        />
-                      )}
-                      <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #22c55e, #16a34a)" }}>
-                        {whatsappAudioPlaying ? (
-                          <Pause className="w-5 h-5 text-white" />
-                        ) : (
-                          <Play className="w-5 h-5 text-white ml-0.5" />
-                        )}
-                      </div>
-                      <div className="flex flex-col items-start">
-                        <span className="text-[11px] font-bold text-green-400">
-                          {whatsappAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
-                        </span>
-                        <span className="text-[9px] text-white/30">Como funciona a automação</span>
-                      </div>
-                      {whatsappAudioPlaying && (
-                        <div className="flex items-center gap-[2px] ml-2">
-                          {[0, 1, 2, 3, 4].map((i) => (
-                            <motion.div
-                              key={i}
-                              className="w-[3px] rounded-full bg-green-400"
-                              animate={{ height: [4, 14, 4] }}
-                              transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </motion.button>
-                    {whatsappAudioPlaying && (
-                      <motion.div
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: 160 }}
-                        className="h-[3px] rounded-full overflow-hidden"
-                        style={{ backgroundColor: "rgba(34,197,94,0.15)" }}
-                      >
-                        <motion.div
-                          className="h-full rounded-full"
-                          style={{
-                            background: "linear-gradient(90deg, #22c55e, #16a34a)",
-                            width: `${whatsappAudioProgress * 100}%`,
-                          }}
-                        />
-                      </motion.div>
+                  )}
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #22c55e, #16a34a)" }}>
+                    {whatsappAudioPlaying ? (
+                      <Pause className="w-5 h-5 text-white" />
+                    ) : (
+                      <Play className="w-5 h-5 text-white ml-0.5" />
                     )}
                   </div>
-                </div>
+                  <div className="flex flex-col items-start">
+                    <span className="text-[11px] font-bold text-green-400">
+                      {whatsappAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
+                    </span>
+                    <span className="text-[9px] text-white/30">Como funciona a automação</span>
+                  </div>
+                  {whatsappAudioPlaying && (
+                    <div className="flex items-center gap-[2px] ml-2">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <motion.div
+                          key={i}
+                          className="w-[3px] rounded-full bg-green-400"
+                          animate={{ height: [4, 14, 4] }}
+                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </motion.button>
+                {whatsappAudioPlaying && (
+                  <motion.div
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 160 }}
+                    className="h-[3px] rounded-full overflow-hidden -mt-5"
+                    style={{ backgroundColor: "rgba(34,197,94,0.15)" }}
+                  >
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{
+                        background: "linear-gradient(90deg, #22c55e, #16a34a)",
+                        width: `${whatsappAudioProgress * 100}%`,
+                      }}
+                    />
+                  </motion.div>
+                )}
               </div>
             </AnimatedSection>
           </div>
