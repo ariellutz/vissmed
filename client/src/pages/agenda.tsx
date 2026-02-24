@@ -72,6 +72,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { History, Globe, CalendarDays, RotateCcw } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -3512,6 +3513,7 @@ export default function AgendaPage() {
   const [rescheduleSlots, setRescheduleSlots] = useState<{ time: string; available: boolean }[]>([]);
   const [isLoadingRescheduleSlots, setIsLoadingRescheduleSlots] = useState(false);
   const [rescheduleSelectedTime, setRescheduleSelectedTime] = useState('');
+  const [rescheduleCalendarOpen, setRescheduleCalendarOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelModalAppointment, setCancelModalAppointment] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
@@ -6071,29 +6073,42 @@ _Clínica Vissmed_`;
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
                       <div className="flex-1">
-                        <input
-                          type="date"
-                          lang="pt-BR"
-                          value={rescheduleDate}
-                          min={format(getBrazilTime(), 'yyyy-MM-dd')}
-                          onChange={(e) => {
-                            const newDate = e.target.value;
-                            if (!newDate) return;
-                            const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
-                            if (newDate < todayStr) return;
-                            const validDate = findClosestWorkDay(weekEditData.doctor, newDate);
-                            if (validDate < todayStr) return;
-                            if (validDate === rescheduleDate) return;
-                            setRescheduleDate(validDate);
-                            setRescheduleSelectedTime('');
-                            fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
-                            if (validDate !== newDate) {
-                              toast({ title: "Data ajustada", description: "A data foi ajustada para o dia de atendimento mais próximo do médico." });
-                            }
-                          }}
-                          className="w-full p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium cursor-pointer hover:border-[#4a9f91] transition-colors focus:outline-none focus:ring-1 focus:ring-[#4a9f91] focus:border-[#4a9f91]"
-                          data-testid="input-reschedule-date"
-                        />
+                        <Popover open={rescheduleCalendarOpen} onOpenChange={setRescheduleCalendarOpen}>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="w-full p-2 rounded-xl border border-slate-200 bg-white text-center text-sm font-medium cursor-pointer hover:border-[#4a9f91] transition-colors focus:outline-none focus:ring-1 focus:ring-[#4a9f91] focus:border-[#4a9f91]"
+                              data-testid="input-reschedule-date"
+                            >
+                              {rescheduleDate ? format(new Date(rescheduleDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR }) : 'Selecionar data'}
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="center">
+                            <CalendarComponent
+                              locale={ptBR}
+                              mode="single"
+                              selected={rescheduleDate ? new Date(rescheduleDate + 'T12:00:00') : undefined}
+                              onSelect={(selectedDay) => {
+                                if (!selectedDay) return;
+                                const newDate = format(selectedDay, 'yyyy-MM-dd');
+                                const todayStr = format(getBrazilTime(), 'yyyy-MM-dd');
+                                if (newDate < todayStr) return;
+                                const validDate = findClosestWorkDay(weekEditData.doctor, newDate);
+                                if (validDate < todayStr) return;
+                                if (validDate === rescheduleDate) return;
+                                setRescheduleDate(validDate);
+                                setRescheduleSelectedTime('');
+                                fetchRescheduleSlots(weekEditData.doctor, validDate, weekEditData.duration);
+                                setRescheduleCalendarOpen(false);
+                                if (validDate !== newDate) {
+                                  toast({ title: "Data ajustada", description: "A data foi ajustada para o dia de atendimento mais próximo do médico." });
+                                }
+                              }}
+                              disabled={(day) => day < new Date(format(getBrazilTime(), 'yyyy-MM-dd') + 'T00:00:00')}
+                              defaultMonth={rescheduleDate ? new Date(rescheduleDate + 'T12:00:00') : getBrazilTime()}
+                            />
+                          </PopoverContent>
+                        </Popover>
                       </div>
                       <Button
                         type="button"
