@@ -877,9 +877,9 @@ export default function LandingPage() {
               <AnimatedSection key={i} delay={i * 0.15}>
                 <div className={`flex flex-col md:flex-row items-center gap-8 mb-16 last:mb-0 ${i % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
                   <div className={`flex-1 ${i % 2 === 1 ? 'md:text-right' : ''}`}>
-                    <div className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 text-cyan-400" style={{ backgroundColor: "rgba(0,229,255,0.1)", border: "1px solid rgba(0,229,255,0.2)" }}>
+                    <span className="text-xs font-bold mb-3 text-cyan-400 inline-block">
                       {step.year}
-                    </div>
+                    </span>
                     <h3 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{step.title}</h3>
                     <p className="text-sm text-white/40 leading-relaxed">{step.desc}</p>
                   </div>
@@ -1125,7 +1125,7 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {["PIX", "Cartão", "Stripe", "Videochamada"].map((tag) => (
-                    <span key={tag} className="px-3 py-1 rounded-full text-[10px] font-semibold text-cyan-400" style={{ backgroundColor: "rgba(0,229,255,0.08)", border: "1px solid rgba(0,229,255,0.2)" }}>
+                    <span key={tag} className="text-[10px] font-semibold text-cyan-400/70">
                       {tag}
                     </span>
                   ))}
@@ -1148,7 +1148,7 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {["Gráficos", "Relatórios", "Financeiro", "Tempo Real"].map((tag) => (
-                    <span key={tag} className="px-3 py-1 rounded-full text-[10px] font-semibold text-cyan-400" style={{ backgroundColor: "rgba(0,229,255,0.08)", border: "1px solid rgba(0,229,255,0.2)" }}>
+                    <span key={tag} className="text-[10px] font-semibold text-cyan-400/70">
                       {tag}
                     </span>
                   ))}
