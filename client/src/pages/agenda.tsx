@@ -6624,32 +6624,37 @@ _Clínica Vissmed_`;
               )}
               <div className="border-t border-slate-200" />
               {cancelModalAppointment?.paymentStatus === 'paid' && cancelModalAppointment?.clientId && (
-                <div className="p-3 rounded-xl" data-testid="cancel-credit-info">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Wallet className="h-4 w-4 text-emerald-600" />
-                    <span className="text-sm font-medium text-emerald-700">Crédito preservado ao cancelar</span>
+                <div className="rounded-xl border border-[#4a9f91]/20 bg-[#4a9f91]/5 overflow-hidden" data-testid="cancel-credit-info">
+                  <div className="flex items-center gap-2 px-3 py-2 bg-[#4a9f91]/10">
+                    <Wallet className="h-4 w-4 text-[#4a9f91]" />
+                    <span className="text-sm font-medium text-[#4a9f91]">Crédito preservado ao cancelar</span>
                   </div>
-                  <p className="text-xs text-emerald-600 ml-6">
-                    O pagamento de R$ {parseFloat(String(cancelModalAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} permanecerá como crédito disponível para o paciente.
-                  </p>
-                  {cancelModalAppointment.paymentType === 'convenio' && cancelModalAppointment.convenioId && (() => {
-                    const convenio = convenios.find(c => String(c.id) === String(cancelModalAppointment.convenioId));
-                    const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
-                    if (discountPct > 0) {
-                      const patientPct = Math.round((100 - discountPct) * 100) / 100;
-                      return (
-                        <p className="text-xs text-purple-600 ml-6 mt-1">
-                          {convenio?.name}: {discountPct}% convênio (cancelado) | {patientPct}% paciente (crédito)
-                        </p>
-                      );
-                    }
-                    return null;
-                  })()}
-                  {cancelModalCreditBalance > 0 && (
-                    <p className="text-xs text-emerald-500 ml-6 mt-1">
-                      Saldo total de créditos: R$ {cancelModalCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                    </p>
-                  )}
+                  <div className="px-3 py-2.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-slate-500">Valor pago:</span>
+                      <span className="text-sm font-semibold text-[#4a9f91]">R$ {parseFloat(String(cancelModalAppointment.paymentAmount || '0')).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    {cancelModalAppointment.paymentType === 'convenio' && cancelModalAppointment.convenioId && (() => {
+                      const convenio = convenios.find(c => String(c.id) === String(cancelModalAppointment.convenioId));
+                      const discountPct = convenio?.discountPercentage ? parseFloat(String(convenio.discountPercentage)) : 0;
+                      if (discountPct > 0) {
+                        const patientPct = Math.round((100 - discountPct) * 100) / 100;
+                        return (
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-purple-500">{convenio?.name} ({discountPct}% convênio)</span>
+                            <span className="text-purple-600 font-medium">{patientPct}% paciente</span>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+                    {cancelModalCreditBalance > 0 && (
+                      <div className="flex items-center justify-between pt-2 border-t border-[#4a9f91]/15">
+                        <span className="text-xs text-[#4a9f91]">Saldo total:</span>
+                        <span className="text-sm font-bold text-[#4a9f91]">R$ {cancelModalCreditBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
               <div className="space-y-2">
