@@ -6073,6 +6073,7 @@ _Clínica Vissmed_`;
                       <div className="flex-1">
                         <input
                           type="date"
+                          lang="pt-BR"
                           value={rescheduleDate}
                           min={format(getBrazilTime(), 'yyyy-MM-dd')}
                           onChange={(e) => {
