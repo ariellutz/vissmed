@@ -981,36 +981,32 @@ export default function LandingPage() {
                   />
 
                   {[
-                    { text: "Consulta confirmada", icon: "✓", x: "-15%", y: "15%", delay: 0 },
-                    { text: "Lembrete enviado", icon: "🔔", x: "85%", y: "25%", delay: 2.5 },
-                    { text: "Novo agendamento", icon: "📅", x: "-10%", y: "65%", delay: 5 },
-                    { text: "Paciente confirmou", icon: "✓", x: "80%", y: "70%", delay: 7.5 },
-                  ].map((notif, i) => (
+                    { Icon: CheckCircle, x: "-12%", y: "18%", delay: 0, size: 22 },
+                    { Icon: Bell, x: "88%", y: "12%", delay: 1.8, size: 18 },
+                    { Icon: Calendar, x: "-8%", y: "72%", delay: 3.6, size: 20 },
+                    { Icon: MessageSquare, x: "92%", y: "65%", delay: 5.4, size: 17 },
+                    { Icon: Clock, x: "50%", y: "-5%", delay: 7, size: 16 },
+                    { Icon: Shield, x: "85%", y: "42%", delay: 8.5, size: 19 },
+                    { Icon: Users, x: "-5%", y: "45%", delay: 2.8, size: 18 },
+                    { Icon: Zap, x: "42%", y: "92%", delay: 6.2, size: 15 },
+                  ].map((item, i) => (
                     <motion.div
-                      key={`notif-${i}`}
-                      className="absolute z-20 flex items-center gap-2 px-3 py-1.5 rounded-full whitespace-nowrap"
-                      style={{
-                        left: notif.x,
-                        top: notif.y,
-                        background: "rgba(34,197,94,0.12)",
-                        border: "1px solid rgba(34,197,94,0.2)",
-                        backdropFilter: "blur(8px)",
-                      }}
-                      initial={{ opacity: 0, scale: 0.7, x: 20 }}
+                      key={`ico-${i}`}
+                      className="absolute z-20"
+                      style={{ left: item.x, top: item.y }}
                       animate={{
-                        opacity: [0, 0, 1, 1, 1, 0, 0],
-                        scale: [0.7, 0.7, 1, 1, 1, 0.9, 0.7],
-                        x: [20, 20, 0, 0, 0, -10, -10],
+                        opacity: [0, 0, 0.6, 0.6, 0.6, 0, 0],
+                        scale: [0.4, 0.4, 1, 1.1, 1, 0.8, 0.4],
+                        y: [8, 8, 0, -3, -6, -12, -12],
                       }}
                       transition={{
                         duration: 10,
                         repeat: Infinity,
-                        delay: notif.delay,
-                        times: [0, 0.05, 0.12, 0.5, 0.85, 0.95, 1],
+                        delay: item.delay,
+                        times: [0, 0.05, 0.15, 0.5, 0.8, 0.92, 1],
                       }}
                     >
-                      <span className="text-[10px]">{notif.icon}</span>
-                      <span className="text-[10px] text-green-400 font-semibold">{notif.text}</span>
+                      <item.Icon style={{ width: item.size, height: item.size, color: "rgba(34,197,94,0.5)" }} strokeWidth={1.5} />
                     </motion.div>
                   ))}
 
