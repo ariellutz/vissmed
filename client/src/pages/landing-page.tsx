@@ -79,14 +79,6 @@ function GlowingLine() {
           animate={{ pathLength: [0, 1, 1, 0, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", times: [0, 0.4, 0.6, 0.9, 1] }}
         />
-        <motion.circle
-          cx="505"
-          cy="16"
-          r="3"
-          fill="rgba(0,229,255,0.8)"
-          animate={{ scale: [1, 1.8, 1, 1.4, 1], opacity: [0.4, 1, 0.4, 0.8, 0.4] }}
-          transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-        />
       </svg>
     </div>
   );
