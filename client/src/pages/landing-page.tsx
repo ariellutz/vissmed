@@ -24,6 +24,7 @@ import {
   Volume2, Pause,
 } from "lucide-react";
 import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
+import aiAudioFile from "@/assets/ai-explainer.mp3";
 
 const CYAN = "#00e5ff";
 const TEAL = "#4a9f91";
@@ -641,6 +642,9 @@ export default function LandingPage() {
   const [whatsappAudioPlaying, setWhatsappAudioPlaying] = useState(false);
   const [whatsappAudioProgress, setWhatsappAudioProgress] = useState(0);
   const whatsappAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [aiAudioPlaying, setAiAudioPlaying] = useState(false);
+  const [aiAudioProgress, setAiAudioProgress] = useState(0);
+  const aiAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const audio = new Audio(whatsappAudioFile);
@@ -652,7 +656,16 @@ export default function LandingPage() {
       setWhatsappAudioPlaying(false);
       setWhatsappAudioProgress(0);
     });
-    return () => { audio.pause(); audio.src = ""; };
+    const aiAudio = new Audio(aiAudioFile);
+    aiAudioRef.current = aiAudio;
+    aiAudio.addEventListener("timeupdate", () => {
+      if (aiAudio.duration) setAiAudioProgress(aiAudio.currentTime / aiAudio.duration);
+    });
+    aiAudio.addEventListener("ended", () => {
+      setAiAudioPlaying(false);
+      setAiAudioProgress(0);
+    });
+    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; };
   }, []);
 
   const toggleWhatsappAudio = () => {
@@ -664,6 +677,17 @@ export default function LandingPage() {
       audio.play();
     }
     setWhatsappAudioPlaying(!whatsappAudioPlaying);
+  };
+
+  const toggleAiAudio = () => {
+    const audio = aiAudioRef.current;
+    if (!audio) return;
+    if (aiAudioPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+    setAiAudioPlaying(!aiAudioPlaying);
   };
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
 
@@ -1109,6 +1133,71 @@ export default function LandingPage() {
                     <p className="text-[11px] text-white/40">{card.desc}</p>
                   </motion.div>
                 ))}
+              </div>
+
+              <div className="mt-8 flex flex-col items-start gap-2">
+                <motion.button
+                  onClick={toggleAiAudio}
+                  className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
+                  style={{
+                    background: aiAudioPlaying
+                      ? "rgba(0,229,255,0.15)"
+                      : "rgba(0,229,255,0.08)",
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  data-testid="button-ai-audio"
+                >
+                  {aiAudioPlaying && (
+                    <motion.div
+                      className="absolute inset-0 rounded-full"
+                      style={{ border: "1px solid rgba(0,229,255,0.3)" }}
+                      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    />
+                  )}
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
+                    {aiAudioPlaying ? (
+                      <Pause className="w-5 h-5 text-white" />
+                    ) : (
+                      <Play className="w-5 h-5 text-white ml-0.5" />
+                    )}
+                  </div>
+                  <div className="flex flex-col items-start">
+                    <span className="text-[11px] font-bold text-cyan-400">
+                      {aiAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
+                    </span>
+                    <span className="text-[9px] text-white/30">Como funciona a IA médica</span>
+                  </div>
+                  {aiAudioPlaying && (
+                    <div className="flex items-center gap-[2px] ml-2">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <motion.div
+                          key={i}
+                          className="w-[3px] rounded-full bg-cyan-400"
+                          animate={{ height: [4, 14, 4] }}
+                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </motion.button>
+                {aiAudioPlaying && (
+                  <motion.div
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 160 }}
+                    className="h-[3px] rounded-full overflow-hidden ml-3"
+                    style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
+                  >
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{
+                        background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
+                        width: `${aiAudioProgress * 100}%`,
+                      }}
+                    />
+                  </motion.div>
+                )}
               </div>
             </AnimatedSection>
           </div>
