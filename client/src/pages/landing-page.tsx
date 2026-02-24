@@ -1521,7 +1521,7 @@ export default function LandingPage() {
                   <motion.img
                     src={telemedicineSectionImg}
                     alt="Telemedicina Vissmed"
-                    className="relative w-[380px] md:w-[480px]"
+                    className="relative w-[420px] md:w-[550px]"
                     animate={{ y: [0, -12, 0] }}
                     transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
                     style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }}
