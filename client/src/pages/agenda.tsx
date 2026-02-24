@@ -6891,16 +6891,6 @@ _Clínica Vissmed_`;
                   </div>
                 </div>
               )}
-              <div className="space-y-2">
-                <Label>Motivo do Cancelamento <span className="text-red-500">*</span></Label>
-                <Textarea
-                  value={cancelReason}
-                  onChange={(e) => setCancelReason(e.target.value)}
-                  placeholder="Informe o motivo do cancelamento..."
-                  className="min-h-[100px] rounded-xl"
-                  data-testid="input-cancel-reason"
-                />
-              </div>
             </div>
             <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setCancelModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); }} className="flex-1 rounded-full">
@@ -6908,16 +6898,15 @@ _Clínica Vissmed_`;
               </Button>
               <Button
                 onClick={() => {
-                  if (cancelModalAppointment && cancelReason.trim()) {
+                  if (cancelModalAppointment) {
                     setCancelModalOpen(false);
                     setCancelOptionsModalOpen(true);
                   }
                 }}
-                disabled={!cancelReason.trim()}
                 className="flex-1 rounded-full bg-red-500 hover:bg-red-600 text-white"
                 data-testid="btn-confirm-cancel"
               >
-                Confirmar Cancelamento
+                Continuar
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -6960,8 +6949,19 @@ _Clínica Vissmed_`;
                   <p className="text-xs text-slate-500">Alterar data/horário do agendamento</p>
                 </div>
               </button>
+              <div className="space-y-2 pt-2 border-t border-slate-200">
+                <Label className="text-slate-600">Motivo do Cancelamento <span className="text-red-500">*</span></Label>
+                <Textarea
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Informe o motivo do cancelamento..."
+                  className="min-h-[80px] rounded-xl"
+                  data-testid="input-cancel-reason"
+                />
+              </div>
               <button
                 onClick={() => {
+                  if (!cancelReason.trim()) return;
                   if (cancelModalAppointment?.paymentStatus === 'paid' && cancelModalAppointment?.clientId) {
                     setCancelOptionsModalOpen(false);
                     setCancelRefundModalOpen(true);
@@ -6974,7 +6974,13 @@ _Clínica Vissmed_`;
                     setCancelReason('');
                   }
                 }}
-                className="w-full flex items-center gap-4 p-4 rounded-xl border border-red-200 hover:border-red-400 hover:bg-red-50 transition-all text-left group"
+                disabled={!cancelReason.trim()}
+                className={cn(
+                  "w-full flex items-center gap-4 p-4 rounded-xl border transition-all text-left group",
+                  cancelReason.trim()
+                    ? "border-red-200 hover:border-red-400 hover:bg-red-50"
+                    : "border-slate-200 opacity-50 cursor-not-allowed"
+                )}
                 data-testid="btn-cancel-definitive"
               >
                 <div className="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
@@ -6982,7 +6988,7 @@ _Clínica Vissmed_`;
                 </div>
                 <div>
                   <p className="font-medium text-sm text-red-600">Cancelar Agendamento</p>
-                  <p className="text-xs text-slate-500">Cancelar definitivamente este agendamento</p>
+                  <p className="text-xs text-slate-500">Preencha o motivo acima para cancelar</p>
                 </div>
               </button>
             </div>
