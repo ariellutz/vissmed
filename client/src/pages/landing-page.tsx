@@ -950,42 +950,124 @@ export default function LandingPage() {
 
             <AnimatedSection delay={0.2}>
               <div className="flex justify-center">
-                <div className="relative">
-                  <div className="absolute -inset-16 rounded-full blur-[80px]" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.2) 0%, transparent 60%)" }} />
+                <div className="relative" style={{ minHeight: 560 }}>
+                  <div className="absolute -inset-24 rounded-full blur-[100px]" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.2) 0%, rgba(34,197,94,0.05) 50%, transparent 70%)" }} />
+
                   <motion.div
-                    className="absolute -inset-12 rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.08)" }}
-                    animate={{ scale: [1, 1.05, 1], opacity: [0.3, 0.6, 0.3] }}
+                    className="absolute -inset-10 rounded-full"
+                    style={{ border: "1px solid rgba(34,197,94,0.06)" }}
+                    animate={{ scale: [1, 1.06, 1], opacity: [0.2, 0.5, 0.2] }}
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   />
                   <motion.div
                     className="absolute -inset-20 rounded-full"
-                    style={{ border: "1px solid rgba(34,197,94,0.04)" }}
-                    animate={{ scale: [1, 1.03, 1], opacity: [0.2, 0.4, 0.2] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                    style={{ border: "1px solid rgba(34,197,94,0.03)" }}
+                    animate={{ scale: [1, 1.04, 1], opacity: [0.15, 0.3, 0.15] }}
+                    transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
                   />
+                  <motion.div
+                    className="absolute -inset-32 rounded-full"
+                    style={{ border: "1px solid rgba(34,197,94,0.02)" }}
+                    animate={{ scale: [1, 1.02, 1], opacity: [0.1, 0.2, 0.1] }}
+                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+                  />
+
                   <motion.img
                     src={whatsappHologramImg}
                     alt="WhatsApp Automation"
-                    className="relative w-[420px] md:w-[500px]"
-                    animate={{ y: [0, -12, 0] }}
+                    className="relative w-[480px] md:w-[560px] z-10"
+                    animate={{ y: [0, -14, 0] }}
                     transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
                   />
+
                   {[
-                    { x: "-10%", y: "20%", delay: 0, size: 4 },
-                    { x: "90%", y: "30%", delay: 1.2, size: 3 },
-                    { x: "15%", y: "80%", delay: 0.6, size: 3.5 },
-                    { x: "80%", y: "75%", delay: 1.8, size: 2.5 },
-                    { x: "50%", y: "5%", delay: 2.2, size: 3 },
+                    { text: "Consulta confirmada", icon: "✓", x: "-15%", y: "15%", delay: 0 },
+                    { text: "Lembrete enviado", icon: "🔔", x: "85%", y: "25%", delay: 2.5 },
+                    { text: "Novo agendamento", icon: "📅", x: "-10%", y: "65%", delay: 5 },
+                    { text: "Paciente confirmou", icon: "✓", x: "80%", y: "70%", delay: 7.5 },
+                  ].map((notif, i) => (
+                    <motion.div
+                      key={`notif-${i}`}
+                      className="absolute z-20 flex items-center gap-2 px-3 py-1.5 rounded-full whitespace-nowrap"
+                      style={{
+                        left: notif.x,
+                        top: notif.y,
+                        background: "rgba(34,197,94,0.12)",
+                        border: "1px solid rgba(34,197,94,0.2)",
+                        backdropFilter: "blur(8px)",
+                      }}
+                      initial={{ opacity: 0, scale: 0.7, x: 20 }}
+                      animate={{
+                        opacity: [0, 0, 1, 1, 1, 0, 0],
+                        scale: [0.7, 0.7, 1, 1, 1, 0.9, 0.7],
+                        x: [20, 20, 0, 0, 0, -10, -10],
+                      }}
+                      transition={{
+                        duration: 10,
+                        repeat: Infinity,
+                        delay: notif.delay,
+                        times: [0, 0.05, 0.12, 0.5, 0.85, 0.95, 1],
+                      }}
+                    >
+                      <span className="text-[10px]">{notif.icon}</span>
+                      <span className="text-[10px] text-green-400 font-semibold">{notif.text}</span>
+                    </motion.div>
+                  ))}
+
+                  {[
+                    { x: "5%", y: "35%", delay: 0.5, dur: 6 },
+                    { x: "88%", y: "50%", delay: 2, dur: 7 },
+                    { x: "45%", y: "0%", delay: 3.5, dur: 5 },
+                    { x: "70%", y: "85%", delay: 1, dur: 8 },
+                    { x: "-5%", y: "80%", delay: 4, dur: 6.5 },
+                    { x: "95%", y: "10%", delay: 5.5, dur: 7.5 },
+                  ].map((wp, i) => (
+                    <motion.div
+                      key={`wp-${i}`}
+                      className="absolute z-10"
+                      style={{ left: wp.x, top: wp.y }}
+                      animate={{
+                        opacity: [0, 0.5, 0.5, 0],
+                        scale: [0.5, 1, 1, 0.5],
+                        y: [10, 0, -5, -15],
+                      }}
+                      transition={{ duration: wp.dur, repeat: Infinity, delay: wp.delay }}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(34,197,94,0.4)">
+                        <path d="M12 2C6.48 2 2 6.48 2 12c0 1.77.46 3.43 1.27 4.87L2 22l5.23-1.23A9.96 9.96 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" />
+                      </svg>
+                    </motion.div>
+                  ))}
+
+                  {[
+                    { x: "-8%", y: "45%", delay: 0, size: 3 },
+                    { x: "92%", y: "40%", delay: 1.5, size: 2.5 },
+                    { x: "20%", y: "90%", delay: 0.8, size: 3.5 },
+                    { x: "75%", y: "5%", delay: 2.2, size: 2 },
+                    { x: "50%", y: "92%", delay: 3, size: 3 },
+                    { x: "10%", y: "10%", delay: 3.8, size: 2.5 },
                   ].map((p, i) => (
                     <motion.div
-                      key={i}
+                      key={`gp-${i}`}
                       className="absolute rounded-full"
                       style={{ left: p.x, top: p.y, width: p.size, height: p.size, backgroundColor: "#22c55e" }}
-                      animate={{ opacity: [0, 0.7, 0], scale: [0.5, 1.5, 0.5], y: [0, -15, 0] }}
-                      transition={{ duration: 3, repeat: Infinity, delay: p.delay }}
+                      animate={{ opacity: [0, 0.6, 0], scale: [0.5, 1.8, 0.5], y: [0, -20, 0] }}
+                      transition={{ duration: 3.5, repeat: Infinity, delay: p.delay }}
                     />
                   ))}
+
+                  <motion.div
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full"
+                    style={{ border: "1px solid rgba(34,197,94,0.1)" }}
+                    animate={{ scale: [0.8, 1.8], opacity: [0.3, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeOut" }}
+                  />
+                  <motion.div
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full"
+                    style={{ border: "1px solid rgba(34,197,94,0.1)" }}
+                    animate={{ scale: [0.8, 1.8], opacity: [0.3, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeOut", delay: 1.5 }}
+                  />
                 </div>
               </div>
             </AnimatedSection>
