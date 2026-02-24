@@ -49,35 +49,48 @@ function AnimatedSection({ children, className = "", delay = 0 }: { children: Re
 function GlowingLine() {
   const id = useId();
   const gradientId = `hb-${id.replace(/:/g, '')}`;
+  const maskId = `mask-${id.replace(/:/g, '')}`;
   return (
-    <div className="relative h-8 w-full my-12 md:my-20 flex items-center">
-      <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
+    <div className="relative h-8 w-full my-12 md:my-20 flex items-center overflow-hidden">
+      <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-cyan-500/15 to-transparent" />
       <svg className="absolute left-0 right-0 top-1/2 -translate-y-1/2 w-full h-8 overflow-visible" preserveAspectRatio="none" viewBox="0 0 1200 32">
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="transparent" />
-            <stop offset="20%" stopColor="rgba(0,229,255,0.3)" />
-            <stop offset="50%" stopColor="rgba(0,229,255,0.9)" />
-            <stop offset="80%" stopColor="rgba(0,229,255,0.3)" />
+            <stop offset="30%" stopColor="rgba(0,229,255,0.6)" />
+            <stop offset="50%" stopColor="rgba(0,229,255,1)" />
+            <stop offset="70%" stopColor="rgba(0,229,255,0.6)" />
             <stop offset="100%" stopColor="transparent" />
           </linearGradient>
+          <mask id={maskId}>
+            <motion.rect
+              x="-400"
+              y="0"
+              width="400"
+              height="32"
+              fill="white"
+              animate={{ x: [-400, 1600] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+            />
+          </mask>
         </defs>
         <path
-          d="M0,16 L350,16 L850,16 L1200,16"
+          d="M0,16 L100,16 L115,6 L130,26 L145,6 L160,26 L175,16 L300,16 L315,6 L330,26 L345,6 L360,26 L375,16 L500,16 L515,6 L530,26 L545,6 L560,26 L575,16 L700,16 L715,6 L730,26 L745,6 L760,26 L775,16 L900,16 L915,6 L930,26 L945,6 L960,26 L975,16 L1100,16 L1115,6 L1130,26 L1145,6 L1160,26 L1175,16 L1200,16"
           fill="none"
-          stroke="rgba(0,229,255,0.15)"
+          stroke="rgba(0,229,255,0.08)"
           strokeWidth="1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <motion.path
-          d="M0,16 L380,16 L400,16 L415,6 L430,26 L445,6 L460,26 L475,16 L520,16 L540,16 L555,6 L570,26 L585,6 L600,26 L615,16 L630,16 L1200,16"
+        <path
+          d="M0,16 L100,16 L115,6 L130,26 L145,6 L160,26 L175,16 L300,16 L315,6 L330,26 L345,6 L360,26 L375,16 L500,16 L515,6 L530,26 L545,6 L560,26 L575,16 L700,16 L715,6 L730,26 L745,6 L760,26 L775,16 L900,16 L915,6 L930,26 L945,6 L960,26 L975,16 L1100,16 L1115,6 L1130,26 L1145,6 L1160,26 L1175,16 L1200,16"
           fill="none"
           stroke={`url(#${gradientId})`}
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: [0, 1, 1, 0, 0] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", times: [0, 0.4, 0.6, 0.9, 1] }}
+          mask={`url(#${maskId})`}
+          style={{ filter: "drop-shadow(0 0 4px rgba(0,229,255,0.5))" }}
         />
       </svg>
     </div>
