@@ -129,277 +129,387 @@ async function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+function generateDocsHtml(): string {
+  const e = (s: string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vissmed API v1 - Documentação</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+.top-bar{background:linear-gradient(135deg,#0d2b26,#134e45);border-bottom:1px solid #4a9f9133;padding:20px 0}
+.top-bar .inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top-bar h1{font-size:24px;color:#fff;font-weight:700}
+.top-bar .badge{background:#4a9f91;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:1px}
+.container{max-width:1100px;margin:0 auto;padding:24px}
+.auth-box{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px 24px;margin-bottom:32px}
+.auth-box h2{color:#4a9f91;font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.auth-box code{background:#0f172a;color:#00e5ff;padding:2px 8px;border-radius:6px;font-size:13px;font-family:'Fira Code',monospace}
+.auth-box p{font-size:14px;color:#94a3b8;margin-top:6px}
+.section{margin-bottom:32px}
+.section-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #4a9f9144;display:flex;align-items:center;gap:10px}
+.section-title .icon{width:28px;height:28px;background:#4a9f9122;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.endpoint{background:#1e293b;border:1px solid #334155;border-radius:12px;margin-bottom:12px;overflow:hidden;transition:border-color .2s}
+.endpoint:hover{border-color:#4a9f9166}
+.ep-header{padding:14px 20px;cursor:pointer;display:flex;align-items:center;gap:12px;user-select:none}
+.ep-header:hover{background:#ffffff06}
+.method{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;font-family:'Fira Code',monospace;min-width:56px;text-align:center;letter-spacing:.5px}
+.method.get{background:#064e3b;color:#34d399}
+.method.post{background:#1e3a5f;color:#60a5fa}
+.method.patch{background:#4a3728;color:#fbbf24}
+.method.delete{background:#4a1e1e;color:#f87171}
+.ep-path{font-family:'Fira Code',monospace;font-size:14px;color:#e2e8f0;flex:1}
+.ep-desc{font-size:13px;color:#94a3b8}
+.ep-toggle{color:#64748b;font-size:18px;transition:transform .2s}
+.ep-toggle.open{transform:rotate(180deg)}
+.ep-body{display:none;padding:0 20px 20px;border-top:1px solid #334155}
+.ep-body.open{display:block}
+.sub-title{font-size:12px;font-weight:600;color:#4a9f91;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;background:#0f172a;color:#94a3b8;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:8px 12px;border-top:1px solid #1e293b}
+td:first-child{font-family:'Fira Code',monospace;color:#00e5ff;white-space:nowrap;font-size:12px}
+.req{color:#f87171;font-size:10px;font-weight:700;background:#4a1e1e;padding:1px 6px;border-radius:4px}
+.opt{color:#64748b;font-size:10px}
+.curl-box{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:14px 16px;font-family:'Fira Code',monospace;font-size:12px;color:#94a3b8;overflow-x:auto;position:relative;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.curl-box .kw{color:#c084fc}
+.curl-box .str{color:#34d399}
+.curl-box .flag{color:#60a5fa}
+.copy-btn{position:absolute;top:8px;right:8px;background:#334155;border:none;color:#94a3b8;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;transition:all .2s}
+.copy-btn:hover{background:#4a9f91;color:#fff}
+.note{background:#4a9f9111;border-left:3px solid #4a9f91;padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;color:#94a3b8;margin-top:12px}
+.note strong{color:#4a9f91}
+.codes{display:grid;grid-template-columns:80px 1fr;gap:4px 12px;font-size:13px}
+.codes .code{font-family:'Fira Code',monospace;font-weight:700;padding:2px 8px;border-radius:4px;text-align:center}
+.codes .c2{background:#064e3b;color:#34d399}
+.codes .c4{background:#4a3728;color:#fbbf24}
+.codes .c5{background:#4a1e1e;color:#f87171}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.nav a{color:#94a3b8;text-decoration:none;font-size:13px;padding:6px 14px;border-radius:20px;background:#1e293b;border:1px solid #334155;transition:all .2s}
+.nav a:hover,.nav a.active{background:#4a9f9122;border-color:#4a9f91;color:#4a9f91}
+.footer{text-align:center;padding:32px;color:#475569;font-size:13px;border-top:1px solid #1e293b;margin-top:40px}
+@media(max-width:640px){.top-bar .inner{flex-direction:column;align-items:flex-start}.ep-header{flex-wrap:wrap}.ep-desc{width:100%;margin-top:4px}}
+</style>
+</head>
+<body>
+<div class="top-bar"><div class="inner">
+<h1>Vissmed API</h1>
+<span class="badge">v1</span>
+<span style="color:#94a3b8;font-size:14px;margin-left:auto">Documentação de Integração</span>
+</div></div>
+<div class="container">
+
+<div class="auth-box">
+<h2>&#128274; Autenticação</h2>
+<p>Todas as requisições (exceto esta documentação) devem incluir o header:</p>
+<p style="margin-top:10px"><code>X-API-Key: vk_sua_chave_aqui</code></p>
+<p style="margin-top:8px"><strong style="color:#e2e8f0">Como obter:</strong> Acesse o sistema Vissmed &rarr; Menu &rarr; Integrações &rarr; API Keys &rarr; Gerar nova chave</p>
+<p style="margin-top:4px"><strong style="color:#e2e8f0">Content-Type:</strong> <code>application/json</code></p>
+</div>
+
+<div class="nav">
+<a href="#pacientes">Pacientes</a>
+<a href="#agendamentos">Agendamentos</a>
+<a href="#equipe">Equipe Médica</a>
+<a href="#convenios">Convênios</a>
+<a href="#disponibilidade">Disponibilidade</a>
+<a href="#fila">Fila de Espera</a>
+<a href="#dashboard">Dashboard</a>
+<a href="#outros">Outros</a>
+<a href="#codigos">Códigos HTTP</a>
+</div>
+
+<!-- PACIENTES -->
+<div class="section" id="pacientes">
+<div class="section-title"><span class="icon">&#128100;</span> Pacientes</div>
+
+${endpointCard('GET', '/api/v1/patients', 'Listar todos os pacientes da clínica', `
+<div class="sub-title">Parâmetros Query (opcionais)</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>search</td><td>Buscar por nome ou telefone. Ex: <code>?search=João</code></td></tr>
+</table>
+`)}
+
+${endpointCard('GET', '/api/v1/patients/:id', 'Buscar paciente por ID (UUID)', `
+<div class="sub-title">Parâmetros URL</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>id</td><td>UUID do paciente. Ex: <code>ae9b86db-98cb-47b6-803c-82d29b89319e</code></td></tr>
+</table>
+`)}
+
+${endpointCard('POST', '/api/v1/patients', 'Criar um novo paciente', `
+<div class="sub-title">Campos do Body (JSON)</div>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Obrig.</th><th>Descrição</th></tr>
+<tr><td>fullName</td><td>string</td><td><span class="req">SIM</span></td><td>Nome completo. Também aceita <code>name</code> como alias.</td></tr>
+<tr><td>phone</td><td>string</td><td><span class="opt">não</span></td><td>Telefone com DDD. Aceita qualquer formato: <code>(51) 99999-9999</code>, <code>5551999999999</code></td></tr>
+<tr><td>email</td><td>string</td><td><span class="opt">não</span></td><td>E-mail do paciente</td></tr>
+<tr><td>cpf</td><td>string</td><td><span class="opt">não</span></td><td>CPF. Aceita com ou sem formatação: <code>123.456.789-00</code> ou <code>12345678900</code></td></tr>
+<tr><td>rg</td><td>string</td><td><span class="opt">não</span></td><td>RG (documento de identidade)</td></tr>
+<tr><td>birthDate</td><td>string</td><td><span class="opt">não</span></td><td>Data de nascimento. Aceita: <code>YYYY-MM-DD</code>, <code>DD-MM-YYYY</code>, <code>DD/MM/YYYY</code>. Conversão automática.</td></tr>
+<tr><td>gender</td><td>string</td><td><span class="opt">não</span></td><td>Valores: <code>male</code>, <code>female</code>, <code>other</code>. Aceita PT-BR: <code>masculino</code>, <code>feminino</code>, <code>outro</code>, <code>M</code>, <code>F</code></td></tr>
+<tr><td>address</td><td>string</td><td><span class="opt">não</span></td><td>Endereço (rua/avenida). Ex: <code>Rua das Flores</code></td></tr>
+<tr><td>addressNumber</td><td>string</td><td><span class="opt">não</span></td><td>Número do endereço. Ex: <code>123</code></td></tr>
+<tr><td>city</td><td>string</td><td><span class="opt">não</span></td><td>Cidade. Ex: <code>Porto Alegre</code></td></tr>
+<tr><td>state</td><td>string</td><td><span class="opt">não</span></td><td>Estado (sigla). Ex: <code>RS</code>, <code>SP</code>, <code>RJ</code></td></tr>
+<tr><td>zipCode</td><td>string</td><td><span class="opt">não</span></td><td>CEP. Ex: <code>90000-000</code></td></tr>
+<tr><td>bloodType</td><td>string</td><td><span class="opt">não</span></td><td>Tipo sanguíneo: <code>A+</code> <code>A-</code> <code>B+</code> <code>B-</code> <code>AB+</code> <code>AB-</code> <code>O+</code> <code>O-</code></td></tr>
+<tr><td>allergies</td><td>string[]</td><td><span class="opt">não</span></td><td>Lista de alergias. Ex: <code>["Penicilina", "Dipirona"]</code></td></tr>
+<tr><td>chronicConditions</td><td>string[]</td><td><span class="opt">não</span></td><td>Condições crônicas. Ex: <code>["Hipertensão", "Diabetes"]</code></td></tr>
+<tr><td>medications</td><td>string[]</td><td><span class="opt">não</span></td><td>Medicamentos em uso. Ex: <code>["Losartana 50mg"]</code></td></tr>
+<tr><td>emergencyContactName</td><td>string</td><td><span class="opt">não</span></td><td>Nome do contato de emergência</td></tr>
+<tr><td>emergencyContactPhone</td><td>string</td><td><span class="opt">não</span></td><td>Telefone do contato de emergência</td></tr>
+<tr><td>convenioId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do convênio (via <code>GET /api/v1/convenios</code>)</td></tr>
+<tr><td>convenioNumber</td><td>string</td><td><span class="opt">não</span></td><td>Número da carteirinha do convênio</td></tr>
+<tr><td>status</td><td>string</td><td><span class="opt">não</span></td><td>Status: <code>active</code> (padrão), <code>inactive</code>, <code>blocked</code></td></tr>
+<tr><td>tags</td><td>string[]</td><td><span class="opt">não</span></td><td>Tags. Ex: <code>["VIP", "Gestante"]</code></td></tr>
+<tr><td>notes</td><td>string</td><td><span class="opt">não</span></td><td>Observações gerais (texto livre)</td></tr>
+</table>
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X POST</span> \\
+  <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"name":"João da Silva","phone":"(51) 99999-9999","email":"joao@email.com","cpf":"123.456.789-00","birthDate":"15-05-1990","gender":"masculino","city":"Porto Alegre","state":"RS"}'</span> \\
+  https://sistema.vissmed.com.br/api/v1/patients</div>
+<div class="note"><strong>Notas:</strong> O campo <code>name</code> é alias de <code>fullName</code>. Datas e gênero são normalizados automaticamente. Telefone e CPF aceitam qualquer formatação.</div>
+`)}
+
+${endpointCard('PATCH', '/api/v1/patients/:id', 'Atualizar paciente (envie apenas campos a alterar)', `
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X PATCH</span> \\
+  <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"phone":"(51) 98888-7777","city":"Canoas"}'</span> \\
+  https://sistema.vissmed.com.br/api/v1/patients/UUID_AQUI</div>
+`)}
+
+${endpointCard('GET', '/api/v1/patients/:id/history', 'Histórico de consultas do paciente', '')}
+${endpointCard('GET', '/api/v1/patients/:id/records', 'Prontuários médicos do paciente', '')}
+${endpointCard('GET', '/api/v1/patients/:id/notes', 'Anotações sobre o paciente', '')}
+${endpointCard('POST', '/api/v1/patients/:id/notes', 'Criar anotação sobre o paciente', `
+<div class="sub-title">Campos do Body</div>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Obrig.</th><th>Descrição</th></tr>
+<tr><td>content</td><td>string</td><td><span class="req">SIM</span></td><td>Texto da anotação</td></tr>
+<tr><td>type</td><td>string</td><td><span class="opt">não</span></td><td>Tipo: <code>general</code> (padrão), <code>clinical</code>, <code>administrative</code></td></tr>
+</table>
+`)}
+</div>
+
+<!-- AGENDAMENTOS -->
+<div class="section" id="agendamentos">
+<div class="section-title"><span class="icon">&#128197;</span> Agendamentos</div>
+
+${endpointCard('GET', '/api/v1/appointments', 'Listar agendamentos da clínica', `
+<div class="sub-title">Parâmetros Query (todos opcionais)</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>date</td><td>Filtrar por data (YYYY-MM-DD). Ex: <code>?date=2026-03-15</code></td></tr>
+<tr><td>doctor</td><td>Filtrar por nome do médico. Ex: <code>?doctor=Dr. Carlos</code></td></tr>
+<tr><td>search</td><td>Buscar por nome do paciente</td></tr>
+<tr><td>clientId</td><td>Filtrar por UUID do paciente</td></tr>
+<tr><td>startDate</td><td>Início do período (YYYY-MM-DD). Use com endDate.</td></tr>
+<tr><td>endDate</td><td>Fim do período (YYYY-MM-DD). Use com startDate.</td></tr>
+</table>
+`)}
+
+${endpointCard('GET', '/api/v1/appointments/:id', 'Buscar agendamento por ID', '')}
+
+${endpointCard('POST', '/api/v1/appointments', 'Criar um novo agendamento', `
+<div class="sub-title">Campos do Body (JSON)</div>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Obrig.</th><th>Descrição</th></tr>
+<tr><td>patientName</td><td>string</td><td><span class="req">SIM</span></td><td>Nome do paciente</td></tr>
+<tr><td>date</td><td>string</td><td><span class="req">SIM</span></td><td>Data (YYYY-MM-DD). Ex: <code>2026-03-15</code></td></tr>
+<tr><td>time</td><td>string</td><td><span class="req">SIM</span></td><td>Horário 24h (HH:MM). Ex: <code>14:30</code></td></tr>
+<tr><td>doctor</td><td>string</td><td><span class="req">SIM</span></td><td>Nome do médico cadastrado. Ex: <code>Dr. Carlos Mendes</code></td></tr>
+<tr><td>patientPhone</td><td>string</td><td><span class="opt">não</span></td><td>Telefone do paciente</td></tr>
+<tr><td>duration</td><td>number</td><td><span class="opt">não</span></td><td>Duração em minutos. Padrão: <code>30</code>. Valores: 15, 30, 45, 60</td></tr>
+<tr><td>specialty</td><td>string</td><td><span class="opt">não</span></td><td>Especialidade. Ex: <code>Cardiologia</code>, <code>Clínica Geral</code></td></tr>
+<tr><td>type</td><td>string</td><td><span class="opt">não</span></td><td><code>consultation</code> (padrão), <code>return</code>, <code>exam</code>, <code>procedure</code></td></tr>
+<tr><td>attendanceType</td><td>string</td><td><span class="opt">não</span></td><td><code>presencial</code> (padrão) ou <code>telemedicina</code></td></tr>
+<tr><td>status</td><td>string</td><td><span class="opt">não</span></td><td><code>scheduled</code> (padrão), <code>checkin</code>, <code>in-progress</code>, <code>completed</code>, <code>cancelled</code>, <code>no-show</code></td></tr>
+<tr><td>clientId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do paciente cadastrado (via <code>GET /api/v1/patients</code>)</td></tr>
+<tr><td>paymentType</td><td>string</td><td><span class="opt">não</span></td><td><code>particular</code>, <code>convenio</code>, <code>courtesy</code></td></tr>
+<tr><td>paymentStatus</td><td>string</td><td><span class="opt">não</span></td><td><code>pending</code> (padrão), <code>paid</code>, <code>refunded</code></td></tr>
+<tr><td>paymentMethod</td><td>string</td><td><span class="opt">não</span></td><td><code>dinheiro</code>, <code>pix</code>, <code>credito</code>, <code>debito</code>, <code>pix_online</code>, <code>credito_online</code></td></tr>
+<tr><td>paymentAmount</td><td>string</td><td><span class="opt">não</span></td><td>Valor em reais. Ex: <code>250.00</code> (use ponto decimal)</td></tr>
+<tr><td>convenioId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do convênio (quando paymentType = convenio)</td></tr>
+<tr><td>notes</td><td>string</td><td><span class="opt">não</span></td><td>Observações (texto livre)</td></tr>
+</table>
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X POST</span> \\
+  <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"patientName":"João da Silva","date":"2026-03-15","time":"14:30","doctor":"Dr. Carlos Mendes","specialty":"Clínica Geral","duration":30}'</span> \\
+  https://sistema.vissmed.com.br/api/v1/appointments</div>
+`)}
+
+${endpointCard('PATCH', '/api/v1/appointments/:id', 'Atualizar agendamento (envie apenas campos a alterar)', `
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X PATCH</span> \\
+  <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"status":"completed","notes":"Consulta realizada"}'</span> \\
+  https://sistema.vissmed.com.br/api/v1/appointments/UUID_AQUI</div>
+`)}
+
+${endpointCard('DELETE', '/api/v1/appointments/:id', 'Deletar agendamento permanentemente', '')}
+</div>
+
+<!-- EQUIPE -->
+<div class="section" id="equipe">
+<div class="section-title"><span class="icon">&#129657;</span> Equipe Médica</div>
+${endpointCard('GET', '/api/v1/team', 'Listar equipe médica', `
+<div class="sub-title">Parâmetros Query</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>activeOnly</td><td><code>true</code> para listar apenas membros ativos</td></tr>
+</table>
+`)}
+${endpointCard('GET', '/api/v1/team/:id', 'Buscar membro por ID', '')}
+${endpointCard('POST', '/api/v1/team', 'Criar membro da equipe', '')}
+${endpointCard('PATCH', '/api/v1/team/:id', 'Atualizar membro', '')}
+${endpointCard('DELETE', '/api/v1/team/:id', 'Remover membro', '')}
+</div>
+
+<!-- CONVENIOS -->
+<div class="section" id="convenios">
+<div class="section-title"><span class="icon">&#128196;</span> Convênios</div>
+${endpointCard('GET', '/api/v1/convenios', 'Listar convênios cadastrados', `
+<div class="sub-title">Parâmetros Query</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>activeOnly</td><td><code>true</code> para listar apenas convênios ativos</td></tr>
+</table>
+`)}
+${endpointCard('GET', '/api/v1/convenios/:id', 'Buscar convênio por ID', '')}
+${endpointCard('POST', '/api/v1/convenios', 'Criar convênio', '')}
+${endpointCard('PATCH', '/api/v1/convenios/:id', 'Atualizar convênio', '')}
+${endpointCard('DELETE', '/api/v1/convenios/:id', 'Deletar convênio', '')}
+</div>
+
+<!-- DISPONIBILIDADE -->
+<div class="section" id="disponibilidade">
+<div class="section-title"><span class="icon">&#128336;</span> Disponibilidade</div>
+${endpointCard('GET', '/api/v1/availability', 'Consultar horários disponíveis de um médico', `
+<div class="sub-title">Parâmetros Query</div>
+<table><tr><th>Parâmetro</th><th>Obrig.</th><th>Descrição</th></tr>
+<tr><td>doctorId</td><td><span class="req">SIM</span></td><td>UUID do médico (via <code>GET /api/v1/team</code>)</td></tr>
+<tr><td>date</td><td><span class="req">SIM</span></td><td>Data (YYYY-MM-DD). Ex: <code>2026-03-15</code></td></tr>
+<tr><td>duration</td><td><span class="opt">não</span></td><td>Duração em minutos. Padrão: 30</td></tr>
+</table>
+<div class="sub-title">Resposta</div>
+<div class="curl-box">["08:00", "08:30", "09:00", "09:30", "10:00", ...]</div>
+`)}
+</div>
+
+<!-- FILA DE ESPERA -->
+<div class="section" id="fila">
+<div class="section-title"><span class="icon">&#128203;</span> Fila de Espera</div>
+${endpointCard('GET', '/api/v1/waitlist', 'Listar fila de espera', '')}
+${endpointCard('POST', '/api/v1/waitlist', 'Adicionar à fila de espera', '')}
+${endpointCard('PATCH', '/api/v1/waitlist/:id', 'Atualizar entrada na fila', '')}
+${endpointCard('DELETE', '/api/v1/waitlist/:id', 'Remover da fila', '')}
+</div>
+
+<!-- DASHBOARD -->
+<div class="section" id="dashboard">
+<div class="section-title"><span class="icon">&#128202;</span> Dashboard</div>
+${endpointCard('GET', '/api/v1/dashboard', 'Resumo geral do dia da clínica', `
+<div class="sub-title">Resposta</div>
+<div class="curl-box">{
+  "totalAppointments": 12,
+  "totalPatients": 458,
+  "totalTeam": 8,
+  "totalWaitlist": 3
+}</div>
+`)}
+</div>
+
+<!-- OUTROS -->
+<div class="section" id="outros">
+<div class="section-title"><span class="icon">&#9881;</span> Outros Endpoints</div>
+${endpointCard('GET', '/api/v1/schedules', 'Escalas de trabalho dos médicos', '')}
+${endpointCard('GET', '/api/v1/medications', 'Buscar medicamentos cadastrados', `
+<div class="sub-title">Parâmetros Query</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>search</td><td>Buscar por nome. Ex: <code>?search=losartana</code></td></tr>
+</table>
+`)}
+${endpointCard('GET', '/api/v1/breaks', 'Intervalos/bloqueios dos médicos', `
+<div class="sub-title">Parâmetros Query</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>doctorId</td><td>UUID do médico</td></tr>
+<tr><td>date</td><td>Data (YYYY-MM-DD)</td></tr>
+</table>
+`)}
+${endpointCard('GET', '/api/v1/payment-fees', 'Taxas de pagamento da clínica', '')}
+${endpointCard('GET', '/api/v1/records/:appointmentId', 'Prontuário de uma consulta específica', '')}
+</div>
+
+<!-- CODIGOS HTTP -->
+<div class="section" id="codigos">
+<div class="section-title"><span class="icon">&#128220;</span> Códigos de Resposta HTTP</div>
+<div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px 24px">
+<div class="codes">
+<span class="code c2">200</span><span>OK - Requisição bem-sucedida</span>
+<span class="code c2">201</span><span>Created - Recurso criado com sucesso (POST)</span>
+<span class="code c4">400</span><span>Bad Request - Dados inválidos. A resposta inclui detalhes do erro e campos aceitos.</span>
+<span class="code c4">401</span><span>Unauthorized - API Key ausente. Envie o header X-API-Key.</span>
+<span class="code c4">403</span><span>Forbidden - API Key inválida ou inativa.</span>
+<span class="code c4">404</span><span>Not Found - Recurso não encontrado ou não pertence à sua clínica.</span>
+<span class="code c5">500</span><span>Internal Server Error - Erro interno. Tente novamente ou contate o suporte.</span>
+</div>
+</div>
+</div>
+
+<div class="footer">Vissmed API v1 &mdash; Documentação gerada automaticamente</div>
+</div>
+
+<script>
+document.querySelectorAll('.ep-header').forEach(h=>{
+  h.addEventListener('click',()=>{
+    const body=h.nextElementSibling;
+    const toggle=h.querySelector('.ep-toggle');
+    if(body&&body.classList.contains('ep-body')){
+      body.classList.toggle('open');
+      if(toggle)toggle.classList.toggle('open');
+    }
+  });
+});
+function copyCode(btn){
+  const box=btn.parentElement;
+  const text=box.innerText.replace('Copiar','').trim();
+  navigator.clipboard.writeText(text).then(()=>{btn.textContent='Copiado!';setTimeout(()=>btn.textContent='Copiar',1500)});
+}
+</script>
+</body></html>`;
+}
+
+function endpointCard(method: string, path: string, desc: string, details: string): string {
+  const m = method.toLowerCase();
+  const hasDetails = details.trim().length > 0;
+  return `<div class="endpoint">
+<div class="ep-header">
+<span class="method ${m}">${method}</span>
+<span class="ep-path">${path}</span>
+<span class="ep-desc">${desc}</span>
+${hasDetails ? '<span class="ep-toggle">&#9660;</span>' : ''}
+</div>
+${hasDetails ? `<div class="ep-body">${details}</div>` : ''}
+</div>`;
+}
+
 export function registerApiV1Routes(app: Express) {
 
   // ===== API DOCUMENTATION =====
   app.get("/api/v1/docs", (req, res) => {
-    res.json({
-      titulo: "Vissmed API v1 - Documentação Completa",
-      versao: "v1",
-      autenticacao: {
-        descricao: "Todas as requisições devem incluir o header X-API-Key com a chave da clínica.",
-        header: "X-API-Key",
-        exemplo: "X-API-Key: vk_sua_chave_aqui",
-        como_obter: "Acesse o sistema Vissmed → Menu → Integrações → API Keys → Gerar nova chave",
-      },
-      base_url: "/api/v1",
-      content_type: "application/json",
-
-      endpoints: {
-
-        "1_pacientes": {
-          "GET /api/v1/patients": {
-            descricao: "Listar todos os pacientes da clínica",
-            parametros_query: {
-              search: { obrigatorio: false, descricao: "Texto para buscar por nome ou telefone. Ex: ?search=João" },
-            },
-            resposta: "Array de objetos de pacientes",
-          },
-
-          "GET /api/v1/patients/:id": {
-            descricao: "Buscar um paciente específico pelo ID (UUID)",
-            parametros_url: { id: "UUID do paciente. Ex: ae9b86db-98cb-47b6-803c-82d29b89319e" },
-            resposta: "Objeto do paciente ou 404 se não encontrado",
-          },
-
-          "POST /api/v1/patients": {
-            descricao: "Criar um novo paciente",
-            campos: PATIENT_FIELDS_DOC,
-            exemplo_requisicao: {
-              method: "POST",
-              url: "/api/v1/patients",
-              headers: { "X-API-Key": "vk_sua_chave", "Content-Type": "application/json" },
-              body: {
-                name: "João da Silva",
-                phone: "(51) 99999-9999",
-                email: "joao@email.com",
-                cpf: "123.456.789-00",
-                birthDate: "15-05-1990",
-                gender: "masculino",
-                city: "Porto Alegre",
-                state: "RS",
-              },
-            },
-            notas: [
-              "O campo 'name' é aceito como alias de 'fullName' - pode usar qualquer um dos dois",
-              "birthDate aceita 3 formatos: YYYY-MM-DD, DD-MM-YYYY, DD/MM/YYYY - é convertido automaticamente",
-              "gender aceita em português (masculino, feminino, outro, M, F) - é normalizado automaticamente para male/female/other",
-              "phone aceita qualquer formato - o sistema extrai apenas os dígitos internamente",
-              "cpf aceita com ou sem formatação (123.456.789-00 ou 12345678900)",
-            ],
-          },
-
-          "PATCH /api/v1/patients/:id": {
-            descricao: "Atualizar dados de um paciente existente. Envie apenas os campos que deseja alterar.",
-            parametros_url: { id: "UUID do paciente" },
-            campos: "Mesmos campos do POST /patients, todos opcionais",
-            exemplo_requisicao: {
-              method: "PATCH",
-              url: "/api/v1/patients/ae9b86db-98cb-47b6-803c-82d29b89319e",
-              body: { phone: "(51) 98888-7777", city: "Canoas" },
-            },
-          },
-
-          "GET /api/v1/patients/:id/history": {
-            descricao: "Histórico de consultas do paciente (todos os agendamentos passados)",
-            parametros_url: { id: "UUID do paciente" },
-            resposta: "Array de agendamentos do paciente",
-          },
-
-          "GET /api/v1/patients/:id/records": {
-            descricao: "Prontuários médicos do paciente",
-            parametros_url: { id: "UUID do paciente" },
-            resposta: "Array de prontuários (registros médicos)",
-          },
-
-          "GET /api/v1/patients/:id/notes": {
-            descricao: "Anotações sobre o paciente",
-            parametros_url: { id: "UUID do paciente" },
-          },
-
-          "POST /api/v1/patients/:id/notes": {
-            descricao: "Criar uma anotação sobre o paciente",
-            parametros_url: { id: "UUID do paciente" },
-            campos: {
-              content: { type: "string", obrigatorio: true, descricao: "Texto da anotação" },
-              type: { type: "string", obrigatorio: false, descricao: "Tipo da anotação. Valores aceitos: general (geral), clinical (clínica), administrative (administrativa). Padrão: general" },
-            },
-          },
-        },
-
-        "2_agendamentos": {
-          "GET /api/v1/appointments": {
-            descricao: "Listar agendamentos da clínica",
-            parametros_query: {
-              date: { obrigatorio: false, descricao: "Filtrar por data específica (YYYY-MM-DD). Ex: ?date=2026-03-15" },
-              doctor: { obrigatorio: false, descricao: "Filtrar por nome do médico. Ex: ?doctor=Dr. Carlos" },
-              search: { obrigatorio: false, descricao: "Buscar por nome do paciente. Ex: ?search=João" },
-              clientId: { obrigatorio: false, descricao: "Filtrar por ID do paciente (UUID). Ex: ?clientId=ae9b86db-..." },
-              startDate: { obrigatorio: false, descricao: "Data início do período (YYYY-MM-DD). Use com endDate para consultar um período." },
-              endDate: { obrigatorio: false, descricao: "Data fim do período (YYYY-MM-DD). Use com startDate." },
-            },
-          },
-
-          "GET /api/v1/appointments/:id": {
-            descricao: "Buscar um agendamento específico pelo ID",
-            parametros_url: { id: "UUID do agendamento" },
-          },
-
-          "POST /api/v1/appointments": {
-            descricao: "Criar um novo agendamento",
-            campos: {
-              patientName: { type: "string", obrigatorio: true, descricao: "Nome do paciente. Ex: João da Silva" },
-              patientPhone: { type: "string", obrigatorio: false, descricao: "Telefone do paciente. Ex: (51) 99999-9999 ou 5551999999999" },
-              date: { type: "string", obrigatorio: true, descricao: "Data da consulta no formato YYYY-MM-DD. Ex: 2026-03-15" },
-              time: { type: "string", obrigatorio: true, descricao: "Horário da consulta no formato HH:MM (24h). Ex: 14:30, 09:00" },
-              duration: { type: "number", obrigatorio: false, descricao: "Duração da consulta em minutos. Padrão: 30. Valores comuns: 15, 30, 45, 60" },
-              doctor: { type: "string", obrigatorio: true, descricao: "Nome completo do médico. Ex: Dr. Carlos Mendes. Deve corresponder a um membro da equipe cadastrado." },
-              specialty: { type: "string", obrigatorio: false, descricao: "Especialidade médica. Ex: Cardiologia, Dermatologia, Clínica Geral, Pediatria" },
-              type: { type: "string", obrigatorio: false, descricao: "Tipo de atendimento. Valores aceitos: consultation (consulta, padrão), return (retorno), exam (exame), procedure (procedimento)" },
-              attendanceType: { type: "string", obrigatorio: false, descricao: "Modalidade. Valores aceitos: presencial (padrão), telemedicina" },
-              status: { type: "string", obrigatorio: false, descricao: "Status do agendamento. Valores aceitos: scheduled (agendado, padrão), checkin (check-in feito), in-progress (em atendimento), completed (concluído), cancelled (cancelado), no-show (não compareceu)" },
-              notes: { type: "string", obrigatorio: false, descricao: "Observações sobre a consulta. Texto livre." },
-              clientId: { type: "string", obrigatorio: false, descricao: "UUID do paciente cadastrado. Obtido via GET /api/v1/patients. Se informado, vincula o agendamento ao cadastro do paciente." },
-              paymentType: { type: "string", obrigatorio: false, descricao: "Tipo de pagamento. Valores aceitos: particular (particular), convenio (convênio), courtesy (cortesia)" },
-              paymentStatus: { type: "string", obrigatorio: false, descricao: "Status do pagamento. Valores aceitos: pending (pendente, padrão), paid (pago), refunded (estornado)" },
-              paymentMethod: { type: "string", obrigatorio: false, descricao: "Método de pagamento. Valores aceitos: dinheiro, pix, credito (cartão de crédito), debito (cartão de débito), pix_online, credito_online, debito_online" },
-              paymentAmount: { type: "string", obrigatorio: false, descricao: "Valor do pagamento em reais (como string). Ex: '250.00', '150.50'. Use ponto como separador decimal." },
-              convenioId: { type: "string", obrigatorio: false, descricao: "UUID do convênio. Obtido via GET /api/v1/convenios. Necessário quando paymentType é 'convenio'." },
-              source: { type: "string", obrigatorio: false, descricao: "Origem do agendamento. Valores aceitos: manual, online, api. Padrão para API: 'api'" },
-            },
-            exemplo_requisicao: {
-              method: "POST",
-              url: "/api/v1/appointments",
-              headers: { "X-API-Key": "vk_sua_chave", "Content-Type": "application/json" },
-              body: {
-                patientName: "João da Silva",
-                patientPhone: "(51) 99999-9999",
-                date: "2026-03-15",
-                time: "14:30",
-                duration: 30,
-                doctor: "Dr. Carlos Mendes",
-                specialty: "Clínica Geral",
-                type: "consultation",
-                attendanceType: "presencial",
-                paymentType: "particular",
-                paymentAmount: "250.00",
-              },
-            },
-          },
-
-          "PATCH /api/v1/appointments/:id": {
-            descricao: "Atualizar um agendamento. Envie apenas os campos que deseja alterar.",
-            parametros_url: { id: "UUID do agendamento" },
-            campos: "Mesmos campos do POST /appointments, todos opcionais",
-            exemplo_requisicao: {
-              method: "PATCH",
-              url: "/api/v1/appointments/uuid-aqui",
-              body: { status: "completed", notes: "Consulta realizada com sucesso" },
-            },
-          },
-
-          "DELETE /api/v1/appointments/:id": {
-            descricao: "Deletar um agendamento permanentemente",
-            parametros_url: { id: "UUID do agendamento" },
-            resposta: "{ success: true }",
-          },
-        },
-
-        "3_equipe_medica": {
-          "GET /api/v1/team": {
-            descricao: "Listar todos os membros da equipe médica",
-            parametros_query: {
-              activeOnly: { obrigatorio: false, descricao: "Envie 'true' para listar apenas membros ativos. Ex: ?activeOnly=true" },
-            },
-            resposta: "Array de objetos da equipe (médicos, enfermeiros, etc.)",
-          },
-          "GET /api/v1/team/:id": { descricao: "Buscar membro por ID", parametros_url: { id: "UUID do membro" } },
-          "POST /api/v1/team": { descricao: "Criar membro da equipe" },
-          "PATCH /api/v1/team/:id": { descricao: "Atualizar membro", parametros_url: { id: "UUID do membro" } },
-          "DELETE /api/v1/team/:id": { descricao: "Remover membro da equipe", parametros_url: { id: "UUID do membro" } },
-        },
-
-        "4_convenios": {
-          "GET /api/v1/convenios": {
-            descricao: "Listar todos os convênios cadastrados",
-            parametros_query: {
-              activeOnly: { obrigatorio: false, descricao: "Envie 'true' para listar apenas convênios ativos. Ex: ?activeOnly=true" },
-            },
-            resposta: "Array de convênios com campos: id, name, discountPercentage, isActive, etc.",
-          },
-          "GET /api/v1/convenios/:id": { descricao: "Buscar convênio por ID", parametros_url: { id: "UUID do convênio" } },
-          "POST /api/v1/convenios": { descricao: "Criar um novo convênio" },
-          "PATCH /api/v1/convenios/:id": { descricao: "Atualizar convênio", parametros_url: { id: "UUID do convênio" } },
-          "DELETE /api/v1/convenios/:id": { descricao: "Deletar convênio", parametros_url: { id: "UUID do convênio" } },
-        },
-
-        "5_disponibilidade": {
-          "GET /api/v1/availability": {
-            descricao: "Consultar horários disponíveis de um médico em uma data específica",
-            parametros_query: {
-              doctorId: { obrigatorio: true, descricao: "UUID do médico. Obtido via GET /api/v1/team. Ex: ?doctorId=uuid-aqui" },
-              date: { obrigatorio: true, descricao: "Data para consultar disponibilidade (YYYY-MM-DD). Ex: ?date=2026-03-15" },
-              duration: { obrigatorio: false, descricao: "Duração desejada em minutos. Padrão: 30. Ex: ?duration=60" },
-            },
-            resposta: "Array de horários disponíveis. Ex: ['08:00', '08:30', '09:00', ...]",
-          },
-        },
-
-        "6_fila_de_espera": {
-          "GET /api/v1/waitlist": { descricao: "Listar a fila de espera da clínica" },
-          "POST /api/v1/waitlist": { descricao: "Adicionar paciente à fila de espera" },
-          "PATCH /api/v1/waitlist/:id": { descricao: "Atualizar entrada na fila", parametros_url: { id: "UUID da entrada" } },
-          "DELETE /api/v1/waitlist/:id": { descricao: "Remover da fila de espera", parametros_url: { id: "UUID da entrada" } },
-        },
-
-        "7_dashboard": {
-          "GET /api/v1/dashboard": {
-            descricao: "Resumo geral do dia da clínica",
-            resposta: "Objeto com: totalAppointments (total agendamentos do dia), totalPatients (total pacientes), totalTeam (total equipe), totalWaitlist (total na fila)",
-          },
-        },
-
-        "8_outros": {
-          "GET /api/v1/schedules": { descricao: "Listar escalas de trabalho dos médicos" },
-          "GET /api/v1/medications": {
-            descricao: "Buscar medicamentos cadastrados",
-            parametros_query: { search: { obrigatorio: false, descricao: "Buscar por nome do medicamento. Ex: ?search=losartana" } },
-          },
-          "GET /api/v1/breaks": {
-            descricao: "Listar intervalos/bloqueios dos médicos",
-            parametros_query: {
-              doctorId: { obrigatorio: false, descricao: "UUID do médico" },
-              date: { obrigatorio: false, descricao: "Data (YYYY-MM-DD)" },
-            },
-          },
-          "GET /api/v1/payment-fees": { descricao: "Consultar taxas de pagamento configuradas para a clínica" },
-          "GET /api/v1/records/:appointmentId": { descricao: "Buscar prontuário de uma consulta específica", parametros_url: { appointmentId: "UUID do agendamento" } },
-        },
-      },
-
-      codigos_de_resposta: {
-        "200": "OK - Requisição bem-sucedida",
-        "201": "Created - Recurso criado com sucesso (POST)",
-        "400": "Bad Request - Dados inválidos. Verifique os campos enviados. A resposta inclui detalhes do erro e lista de campos aceitos.",
-        "401": "Unauthorized - API Key ausente. Envie o header X-API-Key.",
-        "403": "Forbidden - API Key inválida ou inativa.",
-        "404": "Not Found - Recurso não encontrado ou não pertence à sua clínica.",
-        "500": "Internal Server Error - Erro interno. Tente novamente ou contate o suporte.",
-      },
-
-      exemplos_curl: {
-        listar_pacientes: "curl -H 'X-API-Key: vk_sua_chave' https://sistema.vissmed.com.br/api/v1/patients",
-        criar_paciente: "curl -X POST -H 'X-API-Key: vk_sua_chave' -H 'Content-Type: application/json' -d '{\"name\":\"João da Silva\",\"phone\":\"(51) 99999-9999\",\"email\":\"joao@email.com\",\"birthDate\":\"15-05-1990\",\"gender\":\"masculino\"}' https://sistema.vissmed.com.br/api/v1/patients",
-        buscar_paciente: "curl -H 'X-API-Key: vk_sua_chave' https://sistema.vissmed.com.br/api/v1/patients/UUID_AQUI",
-        atualizar_paciente: "curl -X PATCH -H 'X-API-Key: vk_sua_chave' -H 'Content-Type: application/json' -d '{\"phone\":\"(51) 98888-7777\"}' https://sistema.vissmed.com.br/api/v1/patients/UUID_AQUI",
-        listar_agendamentos_do_dia: "curl -H 'X-API-Key: vk_sua_chave' 'https://sistema.vissmed.com.br/api/v1/appointments?date=2026-03-15'",
-        criar_agendamento: "curl -X POST -H 'X-API-Key: vk_sua_chave' -H 'Content-Type: application/json' -d '{\"patientName\":\"João\",\"date\":\"2026-03-15\",\"time\":\"14:30\",\"doctor\":\"Dr. Carlos\"}' https://sistema.vissmed.com.br/api/v1/appointments",
-        listar_equipe: "curl -H 'X-API-Key: vk_sua_chave' 'https://sistema.vissmed.com.br/api/v1/team?activeOnly=true'",
-        listar_convenios: "curl -H 'X-API-Key: vk_sua_chave' 'https://sistema.vissmed.com.br/api/v1/convenios?activeOnly=true'",
-        ver_disponibilidade: "curl -H 'X-API-Key: vk_sua_chave' 'https://sistema.vissmed.com.br/api/v1/availability?doctorId=UUID&date=2026-03-15'",
-        ver_documentacao: "curl https://sistema.vissmed.com.br/api/v1/docs",
-      },
-    });
+    const accept = req.headers.accept || '';
+    if (accept.includes('text/html') && !accept.includes('application/json')) {
+      return res.send(generateDocsHtml());
+    }
+    res.json({ message: "Acesse /api/v1/docs no navegador para ver a documentação visual, ou use ?format=json", url: "https://sistema.vissmed.com.br/api/v1/docs" });
   });
 
   // ===== API KEY MANAGEMENT (authenticated via session) =====
