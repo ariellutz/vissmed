@@ -48,8 +48,10 @@ import {
   FolderOpen,
   ChevronDown,
   Coffee,
-  CheckCircle
+  CheckCircle,
+  Lock
 } from "lucide-react";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -2463,9 +2465,20 @@ export default function EquipePage() {
   const [typeSelectionOpen, setTypeSelectionOpen] = useState(false);
   const [selectedProfessionalType, setSelectedProfessionalType] = useState<ProfessionalType>('medico');
   const [filterType, setFilterType] = useState<'todos' | ProfessionalType>('todos');
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [limitModalInfo, setLimitModalInfo] = useState<{ message: string; limit: number; current: number; planTier: string } | null>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const { data: clinicSettings } = useQuery<{ maxTeamMembers?: number; maxConvenios?: number; planTier?: string }>({
+    queryKey: ['/api/clinic-settings'],
+    queryFn: async () => {
+      const res = await fetch('/api/clinic-settings');
+      if (!res.ok) return {};
+      return res.json();
+    }
+  });
 
   const { data: teamMembers = [], isLoading } = useQuery<TeamMember[]>({
     queryKey: ['/api/team'],
@@ -2516,7 +2529,13 @@ export default function EquipePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!res.ok) throw new Error('Failed to create team member');
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        if (errorData.error === 'PLAN_LIMIT_REACHED') {
+          throw { planLimit: true, ...errorData };
+        }
+        throw new Error('Failed to create team member');
+      }
       return res.json();
     },
     onSuccess: (newMember) => {
@@ -2526,8 +2545,14 @@ export default function EquipePage() {
       setDialogOpen(false);
       toast({ title: "Profissional cadastrado com sucesso!" });
     },
-    onError: () => {
-      toast({ title: "Erro ao cadastrar", description: "Tente novamente.", variant: "destructive" });
+    onError: (error: any) => {
+      if (error?.planLimit) {
+        setDialogOpen(false);
+        setLimitModalInfo({ message: error.message, limit: error.limit, current: error.current, planTier: error.planTier });
+        setLimitModalOpen(true);
+      } else {
+        toast({ title: "Erro ao cadastrar", description: "Tente novamente.", variant: "destructive" });
+      }
     }
   });
 
@@ -2588,6 +2613,19 @@ export default function EquipePage() {
   };
   
   const handleOpenNewProfessionalModal = () => {
+    const maxTeam = clinicSettings?.maxTeamMembers ?? 999;
+    const activeCount = teamMembers.filter(m => m.isActive).length;
+    if (maxTeam < 999 && activeCount >= maxTeam) {
+      const planName = clinicSettings?.planTier === 'basic' ? 'Básico' : clinicSettings?.planTier === 'premium' ? 'Premium' : 'Enterprise';
+      setLimitModalInfo({
+        message: `Limite de profissionais atingido. Seu plano ${planName} permite no máximo ${maxTeam} profissional(is).`,
+        limit: maxTeam,
+        current: activeCount,
+        planTier: clinicSettings?.planTier || 'basic'
+      });
+      setLimitModalOpen(true);
+      return;
+    }
     setEditingMember(undefined);
     setTypeSelectionOpen(true);
   };
@@ -2911,6 +2949,43 @@ export default function EquipePage() {
         }}
         member={pausingMember}
       />
+
+      <AlertDialog open={limitModalOpen} onOpenChange={setLimitModalOpen}>
+        <AlertDialogContent className="sm:max-w-[420px]">
+          <AlertDialogHeader>
+            <div className="flex items-center justify-center mb-2">
+              <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center">
+                <Lock className="h-7 w-7 text-amber-600" />
+              </div>
+            </div>
+            <AlertDialogTitle className="text-center text-lg">
+              Limite do Plano Atingido
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-sm text-slate-600">
+              {limitModalInfo?.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {limitModalInfo && (
+            <div className="bg-slate-50 rounded-xl p-4 space-y-2 mx-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-500">Profissionais cadastrados:</span>
+                <span className="font-semibold text-slate-800">{limitModalInfo.current} / {limitModalInfo.limit}</span>
+              </div>
+              <div className="w-full bg-slate-200 rounded-full h-2">
+                <div className="bg-amber-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+              <p className="text-xs text-slate-500 text-center pt-1">
+                Para adicionar mais profissionais, solicite um upgrade do seu plano.
+              </p>
+            </div>
+          )}
+          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+            <AlertDialogCancel className="flex-1 rounded-full" data-testid="button-limit-close">
+              Entendi
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }

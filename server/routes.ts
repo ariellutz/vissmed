@@ -438,7 +438,11 @@ export async function registerRoutes(
             onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
             onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
             onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
-            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0'
+            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0',
+            maxTeamMembers: clinic.maxTeamMembers ?? 999,
+            maxAdminUsers: clinic.maxAdminUsers ?? 999,
+            maxConvenios: clinic.maxConvenios ?? 999,
+            maxApiKeys: clinic.maxApiKeys ?? 999,
           });
         }
       }
@@ -473,13 +477,17 @@ export async function registerRoutes(
             onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
             onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
             onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
-            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0'
+            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0',
+            maxTeamMembers: clinic.maxTeamMembers ?? 999,
+            maxAdminUsers: clinic.maxAdminUsers ?? 999,
+            maxConvenios: clinic.maxConvenios ?? 999,
+            maxApiKeys: clinic.maxApiKeys ?? 999,
           });
         }
       }
       
       // Fallback to user's clinicName field if no clinic found
-      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '', moduleOnlinePayments: false, onlineFeePixPercent: '0', onlineFeeCreditPercent: '0', onlineFeeDebitPercent: '0', onlineFeeApplePayPercent: '0', onlineFeeGooglePayPercent: '0' });
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '', moduleOnlinePayments: false, onlineFeePixPercent: '0', onlineFeeCreditPercent: '0', onlineFeeDebitPercent: '0', onlineFeeApplePayPercent: '0', onlineFeeGooglePayPercent: '0', maxTeamMembers: 999, maxAdminUsers: 999, maxConvenios: 999, maxApiKeys: 999 });
     } catch (error) {
       console.error("Error fetching clinic settings:", error);
       res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
@@ -1275,9 +1283,27 @@ export async function registerRoutes(
   app.post("/api/team", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
+      
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic && clinic.maxTeamMembers && clinic.maxTeamMembers > 0) {
+          const existingMembers = await storage.getTeamMembers(clinicId);
+          const activeCount = existingMembers.filter(m => m.isActive).length;
+          if (activeCount >= clinic.maxTeamMembers) {
+            const planName = clinic.planTier === 'basic' ? 'Básico' : clinic.planTier === 'premium' ? 'Premium' : 'Enterprise';
+            return res.status(403).json({ 
+              error: "PLAN_LIMIT_REACHED",
+              message: `Limite de profissionais atingido. Seu plano ${planName} permite no máximo ${clinic.maxTeamMembers >= 999 ? 'ilimitados' : clinic.maxTeamMembers} profissional(is).`,
+              limit: clinic.maxTeamMembers,
+              current: activeCount,
+              planTier: clinic.planTier
+            });
+          }
+        }
+      }
+
       const validatedData = insertTeamMemberSchema.parse({ ...req.body, clinicId });
       
-      // Hash password if hasLogin is true and password is provided
       if (validatedData.hasLogin && validatedData.password) {
         validatedData.password = await bcrypt.hash(validatedData.password, 10);
       }
@@ -1467,6 +1493,25 @@ export async function registerRoutes(
   app.post("/api/convenios", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
+
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic && clinic.maxConvenios && clinic.maxConvenios > 0 && clinic.maxConvenios < 999) {
+          const existingConvenios = await storage.getConvenios(clinicId);
+          const activeCount = existingConvenios.filter(c => c.isActive).length;
+          if (activeCount >= clinic.maxConvenios) {
+            const planName = clinic.planTier === 'basic' ? 'Básico' : clinic.planTier === 'premium' ? 'Premium' : 'Enterprise';
+            return res.status(403).json({
+              error: "PLAN_LIMIT_REACHED",
+              message: `Limite de convênios atingido. Seu plano ${planName} permite no máximo ${clinic.maxConvenios} convênio(s).`,
+              limit: clinic.maxConvenios,
+              current: activeCount,
+              planTier: clinic.planTier
+            });
+          }
+        }
+      }
+
       const validatedData = insertConvenioSchema.parse({ ...req.body, clinicId });
       const convenio = await storage.createConvenio(validatedData);
       emitUpdate('convenios:created');

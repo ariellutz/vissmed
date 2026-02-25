@@ -38,8 +38,10 @@ import {
   Calendar as CalendarIcon,
   ClipboardList,
   Clock,
-  Download
+  Download,
+  Lock
 } from "lucide-react";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import jsPDF from "jspdf";
 import {
   DropdownMenu,
@@ -104,8 +106,20 @@ export default function ConveniosPage() {
     end: endOfMonth(new Date()),
   });
   
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [limitModalInfo, setLimitModalInfo] = useState<{ message: string; limit: number; current: number } | null>(null);
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const { data: clinicSettings } = useQuery<{ maxConvenios?: number; planTier?: string }>({
+    queryKey: ['/api/clinic-settings'],
+    queryFn: async () => {
+      const res = await fetch('/api/clinic-settings');
+      if (!res.ok) return {};
+      return res.json();
+    }
+  });
 
   const { data: convenios = [], isLoading } = useQuery<Convenio[]>({
     queryKey: ["/api/convenios"],
@@ -132,7 +146,13 @@ export default function ConveniosPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (!response.ok) throw new Error("Failed to create convenio");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (errorData.error === 'PLAN_LIMIT_REACHED') {
+          throw { planLimit: true, ...errorData };
+        }
+        throw new Error("Failed to create convenio");
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -140,8 +160,14 @@ export default function ConveniosPage() {
       toast({ title: "Convênio cadastrado com sucesso!" });
       handleCloseModal();
     },
-    onError: () => {
-      toast({ title: "Erro ao cadastrar convênio", variant: "destructive" });
+    onError: (error: any) => {
+      if (error?.planLimit) {
+        handleCloseModal();
+        setLimitModalInfo({ message: error.message, limit: error.limit, current: error.current });
+        setLimitModalOpen(true);
+      } else {
+        toast({ title: "Erro ao cadastrar convênio", variant: "destructive" });
+      }
     },
   });
 
@@ -190,6 +216,18 @@ export default function ConveniosPage() {
   };
 
   const handleOpenCreateModal = () => {
+    const maxConv = clinicSettings?.maxConvenios ?? 999;
+    const activeCount = convenios.filter(c => c.isActive).length;
+    if (maxConv < 999 && activeCount >= maxConv) {
+      const planName = clinicSettings?.planTier === 'basic' ? 'Básico' : clinicSettings?.planTier === 'premium' ? 'Premium' : 'Enterprise';
+      setLimitModalInfo({
+        message: `Limite de convênios atingido. Seu plano ${planName} permite no máximo ${maxConv} convênio(s).`,
+        limit: maxConv,
+        current: activeCount
+      });
+      setLimitModalOpen(true);
+      return;
+    }
     setFormData(initialFormData);
     setSelectedConvenio(null);
     setIsModalOpen(true);
@@ -1038,6 +1076,43 @@ export default function ConveniosPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={limitModalOpen} onOpenChange={setLimitModalOpen}>
+        <AlertDialogContent className="sm:max-w-[420px]">
+          <AlertDialogHeader>
+            <div className="flex items-center justify-center mb-2">
+              <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center">
+                <Lock className="h-7 w-7 text-amber-600" />
+              </div>
+            </div>
+            <AlertDialogTitle className="text-center text-lg">
+              Limite do Plano Atingido
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-sm text-slate-600">
+              {limitModalInfo?.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {limitModalInfo && (
+            <div className="bg-slate-50 rounded-xl p-4 space-y-2 mx-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-500">Convênios cadastrados:</span>
+                <span className="font-semibold text-slate-800">{limitModalInfo.current} / {limitModalInfo.limit}</span>
+              </div>
+              <div className="w-full bg-slate-200 rounded-full h-2">
+                <div className="bg-amber-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+              <p className="text-xs text-slate-500 text-center pt-1">
+                Para adicionar mais convênios, solicite um upgrade do seu plano.
+              </p>
+            </div>
+          )}
+          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+            <AlertDialogCancel className="flex-1 rounded-full" data-testid="button-limit-close">
+              Entendi
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }
