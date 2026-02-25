@@ -19,6 +19,128 @@ async function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
 
 export function registerApiV1Routes(app: Express) {
 
+  // ===== API DOCUMENTATION =====
+  app.get("/api/v1/docs", (req, res) => {
+    res.json({
+      version: "v1",
+      auth: "Header X-API-Key com a chave da clínica",
+      baseUrl: "/api/v1",
+      endpoints: {
+        patients: {
+          "GET /patients": { description: "Listar todos os pacientes", params: { search: "Filtrar por nome ou telefone (opcional)" } },
+          "GET /patients/:id": { description: "Buscar paciente por ID" },
+          "POST /patients": {
+            description: "Criar paciente",
+            body: {
+              "fullName (ou name)": { type: "string", required: true, description: "Nome completo do paciente" },
+              phone: { type: "string", required: false, description: "Telefone com DDD. Ex: (51) 99999-9999" },
+              email: { type: "string", required: false, description: "E-mail do paciente" },
+              cpf: { type: "string", required: false, description: "CPF. Ex: 123.456.789-00" },
+              rg: { type: "string", required: false, description: "RG do paciente" },
+              birthDate: { type: "string", required: false, description: "Data nascimento (YYYY-MM-DD). Ex: 1990-05-15" },
+              gender: { type: "string", required: false, description: "Sexo: male, female, other" },
+              address: { type: "string", required: false, description: "Endereço (rua/avenida)" },
+              addressNumber: { type: "string", required: false, description: "Número do endereço" },
+              city: { type: "string", required: false, description: "Cidade" },
+              state: { type: "string", required: false, description: "Estado (sigla). Ex: RS, SP" },
+              zipCode: { type: "string", required: false, description: "CEP. Ex: 01234-567" },
+              bloodType: { type: "string", required: false, description: "Tipo sanguíneo: A+, A-, B+, B-, AB+, AB-, O+, O-" },
+              allergies: { type: "string[]", required: false, description: "Alergias. Ex: [\"Penicilina\"]" },
+              chronicConditions: { type: "string[]", required: false, description: "Condições crônicas. Ex: [\"Hipertensão\"]" },
+              medications: { type: "string[]", required: false, description: "Medicamentos. Ex: [\"Losartana 50mg\"]" },
+              emergencyContactName: { type: "string", required: false, description: "Nome contato emergência" },
+              emergencyContactPhone: { type: "string", required: false, description: "Telefone contato emergência" },
+              convenioId: { type: "string", required: false, description: "ID do convênio" },
+              convenioNumber: { type: "string", required: false, description: "Número carteirinha convênio" },
+              tags: { type: "string[]", required: false, description: "Tags. Ex: [\"VIP\", \"Gestante\"]" },
+              notes: { type: "string", required: false, description: "Observações gerais" },
+            },
+          },
+          "PATCH /patients/:id": { description: "Atualizar paciente (mesmos campos do POST, todos opcionais)" },
+          "GET /patients/:id/history": { description: "Histórico de consultas do paciente" },
+          "GET /patients/:id/records": { description: "Prontuários do paciente" },
+          "GET /patients/:id/notes": { description: "Anotações do paciente" },
+          "POST /patients/:id/notes": { description: "Criar anotação", body: { content: { type: "string", required: true }, type: { type: "string", required: false, description: "general, clinical, administrative" } } },
+        },
+        appointments: {
+          "GET /appointments": { description: "Listar agendamentos", params: { date: "Filtrar por data (YYYY-MM-DD)", doctor: "Filtrar por médico", startDate: "Data início período", endDate: "Data fim período", clientId: "Filtrar por paciente" } },
+          "GET /appointments/:id": { description: "Buscar agendamento por ID" },
+          "POST /appointments": {
+            description: "Criar agendamento",
+            body: {
+              patientName: { type: "string", required: true, description: "Nome do paciente" },
+              patientPhone: { type: "string", required: false, description: "Telefone. Ex: (51) 99999-9999" },
+              date: { type: "string", required: true, description: "Data (YYYY-MM-DD). Ex: 2026-03-15" },
+              time: { type: "string", required: true, description: "Horário (HH:MM). Ex: 14:30" },
+              duration: { type: "number", required: false, description: "Duração minutos (padrão: 30)" },
+              doctor: { type: "string", required: true, description: "Nome do médico. Ex: Dr. Carlos Mendes" },
+              specialty: { type: "string", required: false, description: "Especialidade. Ex: Cardiologia" },
+              type: { type: "string", required: false, description: "consultation, return, exam, procedure" },
+              attendanceType: { type: "string", required: false, description: "presencial ou telemedicina" },
+              status: { type: "string", required: false, description: "scheduled, checkin, in-progress, completed, cancelled, no-show" },
+              notes: { type: "string", required: false, description: "Observações" },
+              clientId: { type: "string", required: false, description: "ID do paciente cadastrado" },
+              paymentType: { type: "string", required: false, description: "particular ou convenio" },
+              paymentStatus: { type: "string", required: false, description: "pending, paid, refunded" },
+              paymentMethod: { type: "string", required: false, description: "dinheiro, pix, credito, debito" },
+              paymentAmount: { type: "string", required: false, description: "Valor. Ex: 250.00" },
+              convenioId: { type: "string", required: false, description: "ID do convênio" },
+            },
+          },
+          "PATCH /appointments/:id": { description: "Atualizar agendamento" },
+          "DELETE /appointments/:id": { description: "Deletar agendamento" },
+        },
+        team: {
+          "GET /team": { description: "Listar equipe médica", params: { activeOnly: "true para só ativos" } },
+          "GET /team/:id": { description: "Buscar membro por ID" },
+          "POST /team": { description: "Criar membro da equipe" },
+          "PATCH /team/:id": { description: "Atualizar membro" },
+          "DELETE /team/:id": { description: "Remover membro" },
+        },
+        convenios: {
+          "GET /convenios": { description: "Listar convênios", params: { activeOnly: "true para só ativos" } },
+          "GET /convenios/:id": { description: "Buscar convênio por ID" },
+          "POST /convenios": { description: "Criar convênio" },
+          "PATCH /convenios/:id": { description: "Atualizar convênio" },
+          "DELETE /convenios/:id": { description: "Deletar convênio" },
+        },
+        availability: {
+          "GET /availability": { description: "Horários disponíveis do médico", params: { doctorId: "ID do médico (obrigatório)", date: "Data YYYY-MM-DD (obrigatório)", duration: "Duração minutos (opcional)" } },
+        },
+        waitlist: {
+          "GET /waitlist": { description: "Listar fila de espera" },
+          "POST /waitlist": { description: "Adicionar à fila" },
+          "PATCH /waitlist/:id": { description: "Atualizar entrada" },
+          "DELETE /waitlist/:id": { description: "Remover da fila" },
+        },
+        dashboard: {
+          "GET /dashboard": { description: "Resumo do dia (agendamentos, pacientes, equipe, fila)" },
+        },
+        other: {
+          "GET /schedules": { description: "Escalas de trabalho" },
+          "GET /medications": { description: "Medicamentos", params: { search: "Buscar por nome" } },
+          "GET /breaks": { description: "Intervalos dos médicos", params: { doctorId: "ID do médico", date: "Data" } },
+          "GET /payment-fees": { description: "Taxas de pagamento" },
+          "GET /records/:appointmentId": { description: "Prontuário de uma consulta" },
+        },
+      },
+      examples: {
+        createPatient: {
+          method: "POST",
+          url: "/api/v1/patients",
+          headers: { "X-API-Key": "sua_chave", "Content-Type": "application/json" },
+          body: { name: "João da Silva", phone: "(51) 99999-9999", email: "joao@email.com", cpf: "123.456.789-00", birthDate: "1990-05-15", gender: "male" },
+        },
+        createAppointment: {
+          method: "POST",
+          url: "/api/v1/appointments",
+          headers: { "X-API-Key": "sua_chave", "Content-Type": "application/json" },
+          body: { patientName: "João da Silva", patientPhone: "(51) 99999-9999", date: "2026-03-15", time: "14:30", duration: 30, doctor: "Dr. Carlos Mendes", specialty: "Clínica Geral", type: "consultation", attendanceType: "presencial" },
+        },
+      },
+    });
+  });
+
   // ===== API KEY MANAGEMENT (authenticated via session) =====
   app.get("/api/v1/keys", async (req, res) => {
     if (!req.session?.user) return res.status(401).json({ error: "Not authenticated" });
@@ -83,10 +205,42 @@ export function registerApiV1Routes(app: Express) {
   app.post("/api/v1/appointments", apiKeyAuth, async (req, res) => {
     try {
       const clinicId = (req as any).clinicId;
-      const appointment = await storage.createAppointment({ ...req.body, clinicId });
+      const body = { ...req.body };
+      const missing: string[] = [];
+      if (!body.patientName) missing.push("patientName");
+      if (!body.date) missing.push("date");
+      if (!body.time) missing.push("time");
+      if (!body.doctor) missing.push("doctor");
+      if (missing.length > 0) {
+        return res.status(400).json({
+          error: `Campos obrigatórios ausentes: ${missing.join(", ")}`,
+          fields: {
+            "patientName": { type: "string", required: true, description: "Nome do paciente" },
+            "patientPhone": { type: "string", required: false, description: "Telefone do paciente. Ex: (51) 99999-9999" },
+            "date": { type: "string", required: true, description: "Data da consulta (YYYY-MM-DD). Ex: 2026-03-15" },
+            "time": { type: "string", required: true, description: "Horário da consulta (HH:MM). Ex: 14:30" },
+            "duration": { type: "number", required: false, description: "Duração em minutos (padrão: 30). Ex: 30, 45, 60" },
+            "doctor": { type: "string", required: true, description: "Nome do médico. Ex: Dr. Carlos Mendes" },
+            "specialty": { type: "string", required: false, description: "Especialidade. Ex: Cardiologia, Clínica Geral" },
+            "type": { type: "string", required: false, description: "Tipo: consultation (padrão), return, exam, procedure" },
+            "attendanceType": { type: "string", required: false, description: "Tipo de atendimento: presencial (padrão) ou telemedicina" },
+            "status": { type: "string", required: false, description: "Status: scheduled (padrão), checkin, in-progress, completed, cancelled, no-show" },
+            "notes": { type: "string", required: false, description: "Observações sobre a consulta" },
+            "clientId": { type: "string", required: false, description: "ID do paciente cadastrado (obtido via GET /api/v1/patients)" },
+            "paymentType": { type: "string", required: false, description: "Tipo pagamento: particular, convenio" },
+            "paymentStatus": { type: "string", required: false, description: "Status pagamento: pending (padrão), paid, refunded" },
+            "paymentMethod": { type: "string", required: false, description: "Método: dinheiro, pix, credito, debito, pix_online, credito_online" },
+            "paymentAmount": { type: "string", required: false, description: "Valor em reais. Ex: 250.00" },
+            "convenioId": { type: "string", required: false, description: "ID do convênio (obtido via GET /api/v1/convenios)" },
+            "source": { type: "string", required: false, description: "Origem: manual (padrão), online, api" },
+          }
+        });
+      }
+      if (!body.source) body.source = "api";
+      const appointment = await storage.createAppointment({ ...body, clinicId });
       res.status(201).json(appointment);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao criar agendamento" });
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao criar agendamento", details: error?.message });
     }
   });
 
@@ -145,10 +299,47 @@ export function registerApiV1Routes(app: Express) {
   app.post("/api/v1/patients", apiKeyAuth, async (req, res) => {
     try {
       const clinicId = (req as any).clinicId;
-      const patient = await storage.createClient({ ...req.body, clinicId });
+      const body = { ...req.body };
+      if (body.name && !body.fullName) {
+        body.fullName = body.name;
+        delete body.name;
+      }
+      if (!body.fullName) {
+        return res.status(400).json({ 
+          error: "Campo obrigatório ausente: fullName (ou name)",
+          fields: {
+            "fullName (ou name)": { type: "string", required: true, description: "Nome completo do paciente" },
+            "phone": { type: "string", required: false, description: "Telefone com DDD. Ex: (51) 99999-9999" },
+            "email": { type: "string", required: false, description: "E-mail do paciente" },
+            "cpf": { type: "string", required: false, description: "CPF do paciente. Ex: 123.456.789-00" },
+            "rg": { type: "string", required: false, description: "RG do paciente" },
+            "birthDate": { type: "string", required: false, description: "Data de nascimento (YYYY-MM-DD). Ex: 1990-05-15" },
+            "gender": { type: "string", required: false, description: "Sexo: male, female ou other" },
+            "address": { type: "string", required: false, description: "Endereço (rua/avenida)" },
+            "addressNumber": { type: "string", required: false, description: "Número do endereço" },
+            "city": { type: "string", required: false, description: "Cidade" },
+            "state": { type: "string", required: false, description: "Estado (sigla). Ex: RS, SP" },
+            "zipCode": { type: "string", required: false, description: "CEP. Ex: 01234-567" },
+            "bloodType": { type: "string", required: false, description: "Tipo sanguíneo: A+, A-, B+, B-, AB+, AB-, O+, O-" },
+            "allergies": { type: "string[]", required: false, description: "Lista de alergias. Ex: [\"Penicilina\", \"Dipirona\"]" },
+            "chronicConditions": { type: "string[]", required: false, description: "Condições crônicas. Ex: [\"Hipertensão\", \"Diabetes\"]" },
+            "medications": { type: "string[]", required: false, description: "Medicamentos em uso. Ex: [\"Losartana 50mg\"]" },
+            "emergencyContactName": { type: "string", required: false, description: "Nome do contato de emergência" },
+            "emergencyContactPhone": { type: "string", required: false, description: "Telefone do contato de emergência" },
+            "convenioId": { type: "string", required: false, description: "ID do convênio (obtido via GET /api/v1/convenios)" },
+            "convenioNumber": { type: "string", required: false, description: "Número da carteirinha do convênio" },
+            "tags": { type: "string[]", required: false, description: "Tags do paciente. Ex: [\"VIP\", \"Gestante\"]" },
+            "notes": { type: "string", required: false, description: "Observações gerais sobre o paciente" },
+          }
+        });
+      }
+      if (body.phone) {
+        body.phoneDigits = body.phone.replace(/\D/g, '');
+      }
+      const patient = await storage.createClient({ ...body, clinicId });
       res.status(201).json(patient);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao criar paciente" });
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao criar paciente", details: error?.message });
     }
   });
 
@@ -157,12 +348,20 @@ export function registerApiV1Routes(app: Express) {
       const existing = await storage.getClient(req.params.id);
       if (!existing) return res.status(404).json({ error: "Paciente não encontrado" });
       if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
-      const { clinicId: _, ...updateData } = req.body;
+      const body = { ...req.body };
+      if (body.name && !body.fullName) {
+        body.fullName = body.name;
+        delete body.name;
+      }
+      if (body.phone) {
+        body.phoneDigits = body.phone.replace(/\D/g, '');
+      }
+      const { clinicId: _, ...updateData } = body;
       const patient = await storage.updateClient(req.params.id, updateData);
       if (!patient) return res.status(404).json({ error: "Paciente não encontrado" });
       res.json(patient);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao atualizar paciente" });
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao atualizar paciente", details: error?.message });
     }
   });
 
