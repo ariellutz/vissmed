@@ -21,7 +21,7 @@ import {
   Zap, Wifi, Smartphone, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
   ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight, ChevronLeft,
   Play, X, Check, Menu, Shield, Sparkles, Activity, Database, CreditCard,
-  Volume2, Pause, PenTool, Fingerprint, FileBadge, Stamp, Stethoscope,
+  Volume2, Pause, PenTool, Fingerprint, FileBadge, Stamp, Stethoscope, Star, Rocket,
 } from "lucide-react";
 import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
 import aiAudioFile from "@/assets/ai-explainer.mp3";
@@ -642,6 +642,7 @@ function HeroDashboard() {
 export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
+  const [billingAnnual, setBillingAnnual] = useState(true);
   const [phoneScreenIndex, setPhoneScreenIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [whatsappAudioPlaying, setWhatsappAudioPlaying] = useState(false);
@@ -814,6 +815,7 @@ export default function LandingPage() {
                 { label: "Mobile", id: "mobile" },
                 { label: "Telemedicina", id: "telemedicina" },
                 { label: "Assinatura", id: "assinatura" },
+                { label: "Planos", id: "planos" },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -854,8 +856,8 @@ export default function LandingPage() {
           style={{ backgroundColor: "rgba(10,15,26,0.95)", borderColor: DARK_CARD_BORDER }}
         >
           <div className="flex flex-col px-6 py-4 gap-1">
-            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile", "Telemedicina", "Assinatura"].map((label, i) => (
-              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile", "telemedicina", "assinatura"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
+            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile", "Telemedicina", "Assinatura", "Planos"].map((label, i) => (
+              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile", "telemedicina", "assinatura", "planos"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
                 {label}
               </button>
             ))}
@@ -1861,6 +1863,252 @@ export default function LandingPage() {
                   />
                 </motion.div>
               )}
+            </div>
+          </AnimatedSection>
+        </div>
+      </section>
+
+      <GlowingLine />
+
+      {/* PLANOS / PRICING */}
+      <section id="planos" className="relative py-20 md:py-32 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/3 left-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
+          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
+        </div>
+        <FloatingParticles />
+        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
+          <AnimatedSection className="text-center mb-12">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Planos</p>
+            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              Escolha o plano{" "}
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
+                ideal
+              </span>
+            </h2>
+            <p className="text-sm text-white/40 max-w-lg mx-auto">
+              Todos os planos incluem agenda, prontuário, gestão de pacientes e painel TV. Escale conforme sua clínica cresce.
+            </p>
+          </AnimatedSection>
+
+          <AnimatedSection delay={0.1}>
+            <div className="flex items-center justify-center gap-3 mb-12">
+              <span className={`text-sm font-medium transition-colors ${!billingAnnual ? 'text-white' : 'text-white/40'}`}>Mensal</span>
+              <button
+                onClick={() => setBillingAnnual(!billingAnnual)}
+                className="relative w-14 h-7 rounded-full transition-all duration-300"
+                style={{ background: billingAnnual ? `linear-gradient(135deg, ${TEAL}, ${CYAN})` : 'rgba(255,255,255,0.15)' }}
+                data-testid="toggle-billing"
+              >
+                <motion.div
+                  className="absolute top-1 w-5 h-5 rounded-full bg-white shadow-md"
+                  animate={{ left: billingAnnual ? 32 : 4 }}
+                  transition={{ duration: 0.2 }}
+                />
+              </button>
+              <span className={`text-sm font-medium transition-colors ${billingAnnual ? 'text-white' : 'text-white/40'}`}>Anual</span>
+              {billingAnnual && (
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="text-[10px] font-bold px-3 py-1 rounded-full"
+                  style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})`, color: '#fff' }}
+                >
+                  Economize até 22%
+                </motion.span>
+              )}
+            </div>
+          </AnimatedSection>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                name: "Básico",
+                desc: "Consultórios e clínicas pequenas",
+                priceMonthly: 197,
+                priceAnnual: 167,
+                discount: 15,
+                popular: false,
+                icon: Zap,
+                features: [
+                  { text: "Até 3 profissionais", included: true },
+                  { text: "2 usuários admin", included: true },
+                  { text: "Pacientes ilimitados", included: true },
+                  { text: "Agendamentos ilimitados", included: true },
+                  { text: "Prontuário geral", included: true },
+                  { text: "50 créditos IA/mês", included: true },
+                  { text: "100 créditos WhatsApp/mês", included: true },
+                  { text: "Fila de espera", included: true },
+                  { text: "Agendamento online público", included: true },
+                  { text: "Painel TV", included: true },
+                  { text: "Até 5 convênios", included: true },
+                  { text: "Telemedicina", included: false },
+                  { text: "Pagamento online (Stripe)", included: false },
+                  { text: "API REST v1", included: false },
+                  { text: "IA Psicologia", included: false },
+                ],
+              },
+              {
+                name: "Premium",
+                desc: "Clínicas médias com automação completa",
+                priceMonthly: 397,
+                priceAnnual: 327,
+                discount: 18,
+                popular: true,
+                icon: Star,
+                features: [
+                  { text: "Até 10 profissionais", included: true },
+                  { text: "5 usuários admin", included: true },
+                  { text: "Pacientes ilimitados", included: true },
+                  { text: "Agendamentos ilimitados", included: true },
+                  { text: "Prontuário geral + Psicologia", included: true },
+                  { text: "500 créditos IA/mês", included: true },
+                  { text: "500 créditos WhatsApp/mês", included: true },
+                  { text: "Fila de espera", included: true },
+                  { text: "Agendamento online público", included: true },
+                  { text: "Painel TV", included: true },
+                  { text: "Até 20 convênios", included: true },
+                  { text: "Telemedicina integrada", included: true },
+                  { text: "Pagamento online (PIX, Cartão, Apple/Google Pay)", included: true },
+                  { text: "API REST v1 (2 API Keys)", included: true },
+                  { text: "IA Psicologia + Chat por voz", included: true },
+                  { text: "Assinatura digital", included: true },
+                  { text: "Lembretes automáticos", included: true },
+                  { text: "Suporte WhatsApp 24h", included: true },
+                ],
+              },
+              {
+                name: "Enterprise",
+                desc: "Clínicas grandes e redes multi-unidade",
+                priceMonthly: 697,
+                priceAnnual: 547,
+                discount: 22,
+                popular: false,
+                icon: Rocket,
+                features: [
+                  { text: "Profissionais ilimitados", included: true },
+                  { text: "Usuários admin ilimitados", included: true },
+                  { text: "Pacientes ilimitados", included: true },
+                  { text: "Agendamentos ilimitados", included: true },
+                  { text: "Prontuário completo + Templates", included: true },
+                  { text: "2.000 créditos IA/mês", included: true },
+                  { text: "2.000 créditos WhatsApp/mês", included: true },
+                  { text: "Tudo do Premium +", included: true },
+                  { text: "Convênios ilimitados", included: true },
+                  { text: "API Keys ilimitadas", included: true },
+                  { text: "Dashboard multi-unidade", included: true },
+                  { text: "Repasses automatizados", included: true },
+                  { text: "Text-to-Speech (narração IA)", included: true },
+                  { text: "Suporte prioritário (SLA 4h)", included: true },
+                  { text: "Onboarding + treinamento incluso", included: true },
+                  { text: "Customizações sob consulta", included: true },
+                ],
+              },
+            ].map((plan, i) => (
+              <AnimatedSection key={i} delay={i * 0.1}>
+                <motion.div
+                  whileHover={{ y: -6 }}
+                  className={`rounded-2xl p-[1px] h-full transition-all duration-300 ${plan.popular ? 'shadow-[0_0_40px_rgba(0,229,255,0.15)]' : ''}`}
+                  style={{
+                    background: plan.popular
+                      ? `linear-gradient(135deg, ${TEAL}, ${CYAN})`
+                      : DARK_CARD_BORDER,
+                  }}
+                  data-testid={`card-plan-${plan.name.toLowerCase()}`}
+                >
+                  <div className="rounded-2xl h-full flex flex-col" style={{ backgroundColor: DARK_CARD }}>
+                    {plan.popular && (
+                      <div className="text-center py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white rounded-t-2xl" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
+                        Mais Popular
+                      </div>
+                    )}
+                    <div className="p-6 flex-1 flex flex-col">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, rgba(0,229,255,0.1), rgba(74,159,145,0.1))`, border: `1px solid rgba(0,229,255,0.2)` }}>
+                          <plan.icon className="w-5 h-5 text-cyan-400" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{plan.name}</h3>
+                          <p className="text-[11px] text-white/40">{plan.desc}</p>
+                        </div>
+                      </div>
+
+                      <div className="my-6">
+                        <div className="flex items-end gap-1">
+                          <span className="text-sm text-white/40">R$</span>
+                          <motion.span
+                            key={billingAnnual ? 'annual' : 'monthly'}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-4xl font-black text-white"
+                            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                          >
+                            {billingAnnual ? plan.priceAnnual : plan.priceMonthly}
+                          </motion.span>
+                          <span className="text-sm text-white/40 mb-1">/mês</span>
+                        </div>
+                        {billingAnnual && (
+                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1 flex items-center gap-2">
+                            <span className="text-xs text-white/30 line-through">R$ {plan.priceMonthly}/mês</span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(0,229,255,0.1)', color: CYAN }}>
+                              -{plan.discount}%
+                            </span>
+                          </motion.div>
+                        )}
+                        {billingAnnual && (
+                          <p className="text-[11px] text-white/30 mt-1">
+                            R$ {(plan.priceAnnual * 12).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/ano
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex-1 space-y-2.5 mb-6">
+                        {plan.features.map((f, fi) => (
+                          <div key={fi} className="flex items-start gap-2.5">
+                            {f.included ? (
+                              <Check className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" />
+                            ) : (
+                              <X className="w-4 h-4 text-white/15 flex-shrink-0 mt-0.5" />
+                            )}
+                            <span className={`text-xs leading-relaxed ${f.included ? 'text-white/60' : 'text-white/20'}`}>{f.text}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        onClick={() => scrollTo("cta")}
+                        className={`w-full py-3.5 text-sm font-bold rounded-full transition-all duration-300 ${
+                          plan.popular
+                            ? 'text-white hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] hover:scale-105'
+                            : 'text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10'
+                        }`}
+                        style={plan.popular ? { background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` } : undefined}
+                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                      >
+                        Começar Agora
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatedSection>
+            ))}
+          </div>
+
+          <AnimatedSection delay={0.4}>
+            <div className="mt-12 text-center">
+              <p className="text-xs text-white/30 mb-4">Precisa de mais créditos? Compre pacotes avulsos a qualquer momento.</p>
+              <div className="flex flex-wrap justify-center gap-4">
+                {[
+                  { label: "+100 créditos IA", price: "R$ 49,90" },
+                  { label: "+200 créditos WhatsApp", price: "R$ 39,90" },
+                  { label: "Profissional adicional", price: "a partir de R$ 29,90/mês" },
+                ].map((addon, i) => (
+                  <div key={i} className="flex items-center gap-2 px-4 py-2 rounded-full text-xs" style={{ border: `1px solid ${DARK_CARD_BORDER}`, backgroundColor: 'rgba(255,255,255,0.03)' }} data-testid={`addon-${i}`}>
+                    <span className="text-white/50">{addon.label}</span>
+                    <span className="font-bold text-cyan-400">{addon.price}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </AnimatedSection>
         </div>
