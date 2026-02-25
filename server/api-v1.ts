@@ -304,35 +304,91 @@ export function registerApiV1Routes(app: Express) {
         body.fullName = body.name;
         delete body.name;
       }
+
+      const PATIENT_FIELDS_DOC = {
+        "fullName (ou name)": { type: "string", required: true, description: "Nome completo do paciente" },
+        "phone": { type: "string", required: false, description: "Telefone com DDD. Ex: (51) 99999-9999 ou 5551999999999" },
+        "email": { type: "string", required: false, description: "E-mail do paciente" },
+        "cpf": { type: "string", required: false, description: "CPF do paciente. Ex: 123.456.789-00 ou 12345678900" },
+        "rg": { type: "string", required: false, description: "RG do paciente" },
+        "birthDate": { type: "string", required: false, description: "Data de nascimento. Aceita: YYYY-MM-DD, DD-MM-YYYY ou DD/MM/YYYY. Ex: 1990-05-15, 15-05-1990, 15/05/1990" },
+        "gender": { type: "string", required: false, description: "Sexo: male (masculino), female (feminino) ou other (outro). Também aceita: masculino, feminino, M, F" },
+        "address": { type: "string", required: false, description: "Endereço (rua/avenida)" },
+        "addressNumber": { type: "string", required: false, description: "Número do endereço" },
+        "city": { type: "string", required: false, description: "Cidade" },
+        "state": { type: "string", required: false, description: "Estado (sigla). Ex: RS, SP" },
+        "zipCode": { type: "string", required: false, description: "CEP. Ex: 01234-567" },
+        "bloodType": { type: "string", required: false, description: "Tipo sanguíneo: A+, A-, B+, B-, AB+, AB-, O+, O-" },
+        "allergies": { type: "string[]", required: false, description: "Lista de alergias. Ex: [\"Penicilina\", \"Dipirona\"]" },
+        "chronicConditions": { type: "string[]", required: false, description: "Condições crônicas. Ex: [\"Hipertensão\", \"Diabetes\"]" },
+        "medications": { type: "string[]", required: false, description: "Medicamentos em uso. Ex: [\"Losartana 50mg\"]" },
+        "emergencyContactName": { type: "string", required: false, description: "Nome do contato de emergência" },
+        "emergencyContactPhone": { type: "string", required: false, description: "Telefone do contato de emergência" },
+        "convenioId": { type: "string", required: false, description: "ID do convênio (obtido via GET /api/v1/convenios)" },
+        "convenioNumber": { type: "string", required: false, description: "Número da carteirinha do convênio" },
+        "tags": { type: "string[]", required: false, description: "Tags do paciente. Ex: [\"VIP\", \"Gestante\"]" },
+        "notes": { type: "string", required: false, description: "Observações gerais sobre o paciente" },
+      };
+
       if (!body.fullName) {
         return res.status(400).json({ 
           error: "Campo obrigatório ausente: fullName (ou name)",
-          fields: {
-            "fullName (ou name)": { type: "string", required: true, description: "Nome completo do paciente" },
-            "phone": { type: "string", required: false, description: "Telefone com DDD. Ex: (51) 99999-9999" },
-            "email": { type: "string", required: false, description: "E-mail do paciente" },
-            "cpf": { type: "string", required: false, description: "CPF do paciente. Ex: 123.456.789-00" },
-            "rg": { type: "string", required: false, description: "RG do paciente" },
-            "birthDate": { type: "string", required: false, description: "Data de nascimento (YYYY-MM-DD). Ex: 1990-05-15" },
-            "gender": { type: "string", required: false, description: "Sexo: male, female ou other" },
-            "address": { type: "string", required: false, description: "Endereço (rua/avenida)" },
-            "addressNumber": { type: "string", required: false, description: "Número do endereço" },
-            "city": { type: "string", required: false, description: "Cidade" },
-            "state": { type: "string", required: false, description: "Estado (sigla). Ex: RS, SP" },
-            "zipCode": { type: "string", required: false, description: "CEP. Ex: 01234-567" },
-            "bloodType": { type: "string", required: false, description: "Tipo sanguíneo: A+, A-, B+, B-, AB+, AB-, O+, O-" },
-            "allergies": { type: "string[]", required: false, description: "Lista de alergias. Ex: [\"Penicilina\", \"Dipirona\"]" },
-            "chronicConditions": { type: "string[]", required: false, description: "Condições crônicas. Ex: [\"Hipertensão\", \"Diabetes\"]" },
-            "medications": { type: "string[]", required: false, description: "Medicamentos em uso. Ex: [\"Losartana 50mg\"]" },
-            "emergencyContactName": { type: "string", required: false, description: "Nome do contato de emergência" },
-            "emergencyContactPhone": { type: "string", required: false, description: "Telefone do contato de emergência" },
-            "convenioId": { type: "string", required: false, description: "ID do convênio (obtido via GET /api/v1/convenios)" },
-            "convenioNumber": { type: "string", required: false, description: "Número da carteirinha do convênio" },
-            "tags": { type: "string[]", required: false, description: "Tags do paciente. Ex: [\"VIP\", \"Gestante\"]" },
-            "notes": { type: "string", required: false, description: "Observações gerais sobre o paciente" },
-          }
+          fields: PATIENT_FIELDS_DOC,
         });
       }
+
+      const errors: string[] = [];
+
+      if (body.birthDate) {
+        const dateStr = String(body.birthDate).trim();
+        const ddmmyyyyDash = dateStr.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        const ddmmyyyySlash = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        const yyyymmdd = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        
+        if (ddmmyyyyDash) {
+          body.birthDate = `${ddmmyyyyDash[3]}-${ddmmyyyyDash[2]}-${ddmmyyyyDash[1]}`;
+        } else if (ddmmyyyySlash) {
+          body.birthDate = `${ddmmyyyySlash[3]}-${ddmmyyyySlash[2]}-${ddmmyyyySlash[1]}`;
+        } else if (yyyymmdd) {
+          body.birthDate = dateStr;
+        } else {
+          errors.push("birthDate: formato inválido. Use YYYY-MM-DD, DD-MM-YYYY ou DD/MM/YYYY. Ex: 1990-05-15, 15-05-1990, 15/05/1990");
+        }
+
+        if (!errors.length && body.birthDate) {
+          const [y, m, d] = body.birthDate.split('-').map(Number);
+          const testDate = new Date(y, m - 1, d);
+          if (testDate.getFullYear() !== y || testDate.getMonth() !== m - 1 || testDate.getDate() !== d) {
+            errors.push("birthDate: data inválida. Verifique dia/mês/ano.");
+          }
+        }
+      }
+
+      if (body.gender) {
+        const genderMap: Record<string, string> = {
+          'male': 'male', 'masculino': 'male', 'm': 'male',
+          'female': 'female', 'feminino': 'female', 'f': 'female',
+          'other': 'other', 'outro': 'other',
+        };
+        const normalized = genderMap[String(body.gender).toLowerCase().trim()];
+        if (!normalized) {
+          errors.push("gender: valor inválido. Aceita: male (masculino, M), female (feminino, F), other (outro)");
+        } else {
+          body.gender = normalized;
+        }
+      }
+
+      if (body.bloodType) {
+        const validBlood = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+        if (!validBlood.includes(body.bloodType)) {
+          errors.push(`bloodType: valor inválido. Aceita: ${validBlood.join(', ')}`);
+        }
+      }
+
+      if (errors.length > 0) {
+        return res.status(400).json({ error: "Erro de validação", validation_errors: errors, fields: PATIENT_FIELDS_DOC });
+      }
+
       if (body.phone) {
         body.phoneDigits = body.phone.replace(/\D/g, '');
       }
@@ -353,6 +409,43 @@ export function registerApiV1Routes(app: Express) {
         body.fullName = body.name;
         delete body.name;
       }
+
+      const errors: string[] = [];
+
+      if (body.birthDate) {
+        const dateStr = String(body.birthDate).trim();
+        const ddmmyyyyDash = dateStr.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        const ddmmyyyySlash = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        const yyyymmdd = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (ddmmyyyyDash) {
+          body.birthDate = `${ddmmyyyyDash[3]}-${ddmmyyyyDash[2]}-${ddmmyyyyDash[1]}`;
+        } else if (ddmmyyyySlash) {
+          body.birthDate = `${ddmmyyyySlash[3]}-${ddmmyyyySlash[2]}-${ddmmyyyySlash[1]}`;
+        } else if (yyyymmdd) {
+          body.birthDate = dateStr;
+        } else {
+          errors.push("birthDate: formato inválido. Use YYYY-MM-DD, DD-MM-YYYY ou DD/MM/YYYY");
+        }
+      }
+
+      if (body.gender) {
+        const genderMap: Record<string, string> = {
+          'male': 'male', 'masculino': 'male', 'm': 'male',
+          'female': 'female', 'feminino': 'female', 'f': 'female',
+          'other': 'other', 'outro': 'other',
+        };
+        const normalized = genderMap[String(body.gender).toLowerCase().trim()];
+        if (!normalized) {
+          errors.push("gender: valor inválido. Aceita: male, female, other (ou masculino, feminino, M, F)");
+        } else {
+          body.gender = normalized;
+        }
+      }
+
+      if (errors.length > 0) {
+        return res.status(400).json({ error: "Erro de validação", validation_errors: errors });
+      }
+
       if (body.phone) {
         body.phoneDigits = body.phone.replace(/\D/g, '');
       }
