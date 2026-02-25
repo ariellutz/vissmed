@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info } from "lucide-react";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -51,11 +51,26 @@ interface Clinic {
   state: string;
   planTier: "basic" | "premium" | "enterprise";
   status: "active" | "suspended" | "cancelled";
+  billingCycle?: "monthly" | "annual";
   moduleWaitlist?: boolean;
   moduleAiTranscription?: boolean;
   moduleTelemedicine?: boolean;
   moduleAutoConfirmation?: boolean;
   moduleOnlinePayments?: boolean;
+  modulePublicBooking?: boolean;
+  moduleTvPanel?: boolean;
+  moduleApi?: boolean;
+  modulePsychology?: boolean;
+  moduleVoiceChat?: boolean;
+  moduleSignature?: boolean;
+  moduleReminders?: boolean;
+  moduleTts?: boolean;
+  moduleDashboardMulti?: boolean;
+  moduleRepasses?: boolean;
+  maxTeamMembers?: number;
+  maxAdminUsers?: number;
+  maxConvenios?: number;
+  maxApiKeys?: number;
   onlineFeePixPercent?: string;
   onlineFeeCreditPercent?: string;
   onlineFeeDebitPercent?: string;
@@ -116,23 +131,38 @@ export default function MasterDashboard() {
     city: "",
     state: "",
     plan: "basic" as "basic" | "premium" | "enterprise",
+    billingCycle: "monthly" as "monthly" | "annual",
     status: "active" as "active" | "suspended" | "cancelled",
     moduleWaitlist: true,
     moduleAiTranscription: true,
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
     moduleOnlinePayments: false,
+    modulePublicBooking: true,
+    moduleTvPanel: true,
+    moduleApi: false,
+    modulePsychology: false,
+    moduleVoiceChat: false,
+    moduleSignature: false,
+    moduleReminders: false,
+    moduleTts: false,
+    moduleDashboardMulti: false,
+    moduleRepasses: false,
+    maxTeamMembers: 3,
+    maxAdminUsers: 2,
+    maxConvenios: 5,
+    maxApiKeys: 0,
     onlineFeePixPercent: '0',
     onlineFeeCreditPercent: '0',
     onlineFeeDebitPercent: '0',
     onlineFeeApplePayPercent: '0',
     onlineFeeGooglePayPercent: '0',
-    monthlyCredits: 250,
-    currentCredits: 250,
+    monthlyCredits: 50,
+    currentCredits: 50,
     monthlyMessageCredits: 100,
     currentMessageCredits: 100,
     creditsResetDay: 1,
-    monthlyPrice: "59.90",
+    monthlyPrice: "197.00",
   });
 
   const [repasseMonth, setRepasseMonth] = useState(() => {
@@ -152,10 +182,46 @@ export default function MasterDashboard() {
   const [transactionsClinicName, setTransactionsClinicName] = useState('');
   const [clinicsSectionOpen, setClinicsSectionOpen] = useState(false);
 
-  const planDefaults = {
-    basic: { credits: 250, messageCredits: 100, price: "59.90" },
-    premium: { credits: 350, messageCredits: 200, price: "89.90" },
-    enterprise: { credits: 800, messageCredits: 500, price: "150.00" },
+  const planDefaults: Record<string, {
+    credits: number; messageCredits: number;
+    priceMonthly: string; priceAnnual: string;
+    maxTeamMembers: number; maxAdminUsers: number; maxConvenios: number; maxApiKeys: number;
+    moduleWaitlist: boolean; moduleAiTranscription: boolean; moduleTelemedicine: boolean;
+    moduleAutoConfirmation: boolean; moduleOnlinePayments: boolean; modulePublicBooking: boolean;
+    moduleTvPanel: boolean; moduleApi: boolean; modulePsychology: boolean; moduleVoiceChat: boolean;
+    moduleSignature: boolean; moduleReminders: boolean; moduleTts: boolean;
+    moduleDashboardMulti: boolean; moduleRepasses: boolean;
+  }> = {
+    basic: {
+      credits: 50, messageCredits: 100,
+      priceMonthly: "197.00", priceAnnual: "167.00",
+      maxTeamMembers: 3, maxAdminUsers: 2, maxConvenios: 5, maxApiKeys: 0,
+      moduleWaitlist: true, moduleAiTranscription: true, moduleTelemedicine: false,
+      moduleAutoConfirmation: false, moduleOnlinePayments: false, modulePublicBooking: true,
+      moduleTvPanel: true, moduleApi: false, modulePsychology: false, moduleVoiceChat: false,
+      moduleSignature: false, moduleReminders: false, moduleTts: false,
+      moduleDashboardMulti: false, moduleRepasses: false,
+    },
+    premium: {
+      credits: 500, messageCredits: 500,
+      priceMonthly: "397.00", priceAnnual: "327.00",
+      maxTeamMembers: 10, maxAdminUsers: 5, maxConvenios: 20, maxApiKeys: 2,
+      moduleWaitlist: true, moduleAiTranscription: true, moduleTelemedicine: true,
+      moduleAutoConfirmation: true, moduleOnlinePayments: true, modulePublicBooking: true,
+      moduleTvPanel: true, moduleApi: true, modulePsychology: true, moduleVoiceChat: true,
+      moduleSignature: true, moduleReminders: true, moduleTts: false,
+      moduleDashboardMulti: false, moduleRepasses: false,
+    },
+    enterprise: {
+      credits: 2000, messageCredits: 2000,
+      priceMonthly: "697.00", priceAnnual: "547.00",
+      maxTeamMembers: 999, maxAdminUsers: 999, maxConvenios: 999, maxApiKeys: 999,
+      moduleWaitlist: true, moduleAiTranscription: true, moduleTelemedicine: true,
+      moduleAutoConfirmation: true, moduleOnlinePayments: true, modulePublicBooking: true,
+      moduleTvPanel: true, moduleApi: true, modulePsychology: true, moduleVoiceChat: true,
+      moduleSignature: true, moduleReminders: true, moduleTts: true,
+      moduleDashboardMulti: true, moduleRepasses: true,
+    },
   };
 
   const formatCNPJ = (value: string) => {
@@ -200,20 +266,35 @@ export default function MasterDashboard() {
     city: "",
     state: "",
     plan: "basic" as "basic" | "premium" | "enterprise",
+    billingCycle: "monthly" as "monthly" | "annual",
     moduleWaitlist: true,
     moduleAiTranscription: true,
     moduleTelemedicine: false,
     moduleAutoConfirmation: false,
     moduleOnlinePayments: false,
+    modulePublicBooking: true,
+    moduleTvPanel: true,
+    moduleApi: false,
+    modulePsychology: false,
+    moduleVoiceChat: false,
+    moduleSignature: false,
+    moduleReminders: false,
+    moduleTts: false,
+    moduleDashboardMulti: false,
+    moduleRepasses: false,
+    maxTeamMembers: 3,
+    maxAdminUsers: 2,
+    maxConvenios: 5,
+    maxApiKeys: 0,
     onlineFeePixPercent: '0',
     onlineFeeCreditPercent: '0',
     onlineFeeDebitPercent: '0',
     onlineFeeApplePayPercent: '0',
     onlineFeeGooglePayPercent: '0',
-    monthlyCredits: 250,
+    monthlyCredits: 50,
     monthlyMessageCredits: 100,
     creditsResetDay: 1,
-    monthlyPrice: "59.90",
+    monthlyPrice: "197.00",
     adminName: "",
     adminUsername: "",
     adminPassword: "",
@@ -226,7 +307,26 @@ export default function MasterDashboard() {
       plan: value,
       monthlyCredits: defaults.credits,
       monthlyMessageCredits: defaults.messageCredits,
-      monthlyPrice: defaults.price,
+      monthlyPrice: formData.billingCycle === 'annual' ? defaults.priceAnnual : defaults.priceMonthly,
+      maxTeamMembers: defaults.maxTeamMembers,
+      maxAdminUsers: defaults.maxAdminUsers,
+      maxConvenios: defaults.maxConvenios,
+      maxApiKeys: defaults.maxApiKeys,
+      moduleWaitlist: defaults.moduleWaitlist,
+      moduleAiTranscription: defaults.moduleAiTranscription,
+      moduleTelemedicine: defaults.moduleTelemedicine,
+      moduleAutoConfirmation: defaults.moduleAutoConfirmation,
+      moduleOnlinePayments: defaults.moduleOnlinePayments,
+      modulePublicBooking: defaults.modulePublicBooking,
+      moduleTvPanel: defaults.moduleTvPanel,
+      moduleApi: defaults.moduleApi,
+      modulePsychology: defaults.modulePsychology,
+      moduleVoiceChat: defaults.moduleVoiceChat,
+      moduleSignature: defaults.moduleSignature,
+      moduleReminders: defaults.moduleReminders,
+      moduleTts: defaults.moduleTts,
+      moduleDashboardMulti: defaults.moduleDashboardMulti,
+      moduleRepasses: defaults.moduleRepasses,
     });
   };
 
@@ -277,18 +377,35 @@ export default function MasterDashboard() {
           city: formData.city,
           state: formData.state,
           planTier: formData.plan,
+          billingCycle: formData.billingCycle,
           moduleWaitlist: formData.moduleWaitlist,
           moduleAiTranscription: formData.moduleAiTranscription,
           moduleTelemedicine: formData.moduleTelemedicine,
           moduleAutoConfirmation: formData.moduleAutoConfirmation,
           moduleOnlinePayments: formData.moduleOnlinePayments,
+          modulePublicBooking: formData.modulePublicBooking,
+          moduleTvPanel: formData.moduleTvPanel,
+          moduleApi: formData.moduleApi,
+          modulePsychology: formData.modulePsychology,
+          moduleVoiceChat: formData.moduleVoiceChat,
+          moduleSignature: formData.moduleSignature,
+          moduleReminders: formData.moduleReminders,
+          moduleTts: formData.moduleTts,
+          moduleDashboardMulti: formData.moduleDashboardMulti,
+          moduleRepasses: formData.moduleRepasses,
+          maxTeamMembers: formData.maxTeamMembers,
+          maxAdminUsers: formData.maxAdminUsers,
+          maxConvenios: formData.maxConvenios,
+          maxApiKeys: formData.maxApiKeys,
           onlineFeePixPercent: formData.onlineFeePixPercent,
           onlineFeeCreditPercent: formData.onlineFeeCreditPercent,
           onlineFeeDebitPercent: formData.onlineFeeDebitPercent,
           onlineFeeApplePayPercent: formData.onlineFeeApplePayPercent,
           onlineFeeGooglePayPercent: formData.onlineFeeGooglePayPercent,
           monthlyCredits: formData.monthlyCredits,
+          currentCredits: formData.monthlyCredits,
           monthlyMessageCredits: formData.monthlyMessageCredits,
+          currentMessageCredits: formData.monthlyMessageCredits,
           creditsResetDay: formData.creditsResetDay,
           monthlyPrice: formData.monthlyPrice,
         },
@@ -308,31 +425,18 @@ export default function MasterDashboard() {
       if (response.ok) {
         setIsModalOpen(false);
         setFormData({
-          name: "",
-          cnpj: "",
-          email: "",
-          phone: "",
-          address: "",
-          city: "",
-          state: "",
-          plan: "basic",
-          moduleWaitlist: true,
-          moduleAiTranscription: true,
-          moduleTelemedicine: false,
-          moduleAutoConfirmation: false,
-          moduleOnlinePayments: false,
-          onlineFeePixPercent: '0',
-          onlineFeeCreditPercent: '0',
-          onlineFeeDebitPercent: '0',
-          onlineFeeApplePayPercent: '0',
-          onlineFeeGooglePayPercent: '0',
-          monthlyCredits: 250,
-          monthlyMessageCredits: 100,
-          creditsResetDay: 1,
-          monthlyPrice: "59.90",
-          adminName: "",
-          adminUsername: "",
-          adminPassword: "",
+          name: "", cnpj: "", email: "", phone: "", address: "", city: "", state: "",
+          plan: "basic", billingCycle: "monthly",
+          moduleWaitlist: true, moduleAiTranscription: true, moduleTelemedicine: false,
+          moduleAutoConfirmation: false, moduleOnlinePayments: false, modulePublicBooking: true,
+          moduleTvPanel: true, moduleApi: false, modulePsychology: false, moduleVoiceChat: false,
+          moduleSignature: false, moduleReminders: false, moduleTts: false,
+          moduleDashboardMulti: false, moduleRepasses: false,
+          maxTeamMembers: 3, maxAdminUsers: 2, maxConvenios: 5, maxApiKeys: 0,
+          onlineFeePixPercent: '0', onlineFeeCreditPercent: '0', onlineFeeDebitPercent: '0',
+          onlineFeeApplePayPercent: '0', onlineFeeGooglePayPercent: '0',
+          monthlyCredits: 50, monthlyMessageCredits: 100, creditsResetDay: 1, monthlyPrice: "197.00",
+          adminName: "", adminUsername: "", adminPassword: "",
         });
         fetchClinics();
       }
@@ -350,33 +454,31 @@ export default function MasterDashboard() {
   const handleOpenEditModal = async (clinic: Clinic) => {
     setSelectedClinic(clinic);
     setClinicAdminName("");
-    setEditFormData({
-      name: clinic.name || "",
-      cnpj: clinic.cnpj || "",
-      email: clinic.email || "",
-      phone: clinic.phone || "",
-      address: clinic.address || "",
-      city: clinic.city || "",
-      state: clinic.state || "",
-      plan: clinic.planTier || "basic",
-      status: clinic.status || "active",
-      moduleWaitlist: clinic.moduleWaitlist ?? true,
-      moduleAiTranscription: clinic.moduleAiTranscription ?? true,
-      moduleTelemedicine: clinic.moduleTelemedicine ?? false,
-      moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? false,
-      moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
-      onlineFeePixPercent: clinic.onlineFeePixPercent || '0',
-      onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
-      onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
-      onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
-      onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0',
-      monthlyCredits: clinic.monthlyCredits || 250,
-      currentCredits: clinic.currentCredits ?? clinic.monthlyCredits ?? 250,
-      monthlyMessageCredits: clinic.monthlyMessageCredits || 100,
-      currentMessageCredits: clinic.currentMessageCredits ?? clinic.monthlyMessageCredits ?? 100,
-      creditsResetDay: clinic.creditsResetDay || 1,
-      monthlyPrice: clinic.monthlyPrice || "59.90",
+    const editDefaults = (d: any) => ({
+      name: d.name || "", cnpj: d.cnpj || "", email: d.email || "",
+      phone: d.phone || "", address: d.address || "", city: d.city || "", state: d.state || "",
+      plan: (d.planTier || "basic") as "basic" | "premium" | "enterprise",
+      billingCycle: (d.billingCycle || "monthly") as "monthly" | "annual",
+      status: (d.status || "active") as "active" | "suspended" | "cancelled",
+      moduleWaitlist: d.moduleWaitlist ?? true, moduleAiTranscription: d.moduleAiTranscription ?? true,
+      moduleTelemedicine: d.moduleTelemedicine ?? false, moduleAutoConfirmation: d.moduleAutoConfirmation ?? false,
+      moduleOnlinePayments: d.moduleOnlinePayments ?? false, modulePublicBooking: d.modulePublicBooking ?? true,
+      moduleTvPanel: d.moduleTvPanel ?? true, moduleApi: d.moduleApi ?? false,
+      modulePsychology: d.modulePsychology ?? false, moduleVoiceChat: d.moduleVoiceChat ?? false,
+      moduleSignature: d.moduleSignature ?? false, moduleReminders: d.moduleReminders ?? false,
+      moduleTts: d.moduleTts ?? false, moduleDashboardMulti: d.moduleDashboardMulti ?? false,
+      moduleRepasses: d.moduleRepasses ?? false,
+      maxTeamMembers: d.maxTeamMembers ?? 3, maxAdminUsers: d.maxAdminUsers ?? 2,
+      maxConvenios: d.maxConvenios ?? 5, maxApiKeys: d.maxApiKeys ?? 0,
+      onlineFeePixPercent: d.onlineFeePixPercent || '0', onlineFeeCreditPercent: d.onlineFeeCreditPercent || '0',
+      onlineFeeDebitPercent: d.onlineFeeDebitPercent || '0', onlineFeeApplePayPercent: d.onlineFeeApplePayPercent || '0',
+      onlineFeeGooglePayPercent: d.onlineFeeGooglePayPercent || '0',
+      monthlyCredits: d.monthlyCredits ?? 50, currentCredits: d.currentCredits ?? d.monthlyCredits ?? 50,
+      monthlyMessageCredits: d.monthlyMessageCredits ?? 100,
+      currentMessageCredits: d.currentMessageCredits ?? d.monthlyMessageCredits ?? 100,
+      creditsResetDay: d.creditsResetDay || 1, monthlyPrice: d.monthlyPrice || "197.00",
     });
+    setEditFormData(editDefaults(clinic));
     setIsEditModalOpen(true);
     try {
       const response = await fetch(`/api/master/clinics/${clinic.id}`, {
@@ -384,33 +486,7 @@ export default function MasterDashboard() {
       });
       if (response.ok) {
         const data = await response.json();
-        setEditFormData({
-          name: data.name || "",
-          cnpj: data.cnpj || "",
-          email: data.email || "",
-          phone: data.phone || "",
-          address: data.address || "",
-          city: data.city || "",
-          state: data.state || "",
-          plan: data.planTier || "basic",
-          status: data.status || "active",
-          moduleWaitlist: data.moduleWaitlist ?? true,
-          moduleAiTranscription: data.moduleAiTranscription ?? true,
-          moduleTelemedicine: data.moduleTelemedicine ?? false,
-          moduleAutoConfirmation: data.moduleAutoConfirmation ?? false,
-          moduleOnlinePayments: data.moduleOnlinePayments ?? false,
-          onlineFeePixPercent: data.onlineFeePixPercent || '0',
-          onlineFeeCreditPercent: data.onlineFeeCreditPercent || '0',
-          onlineFeeDebitPercent: data.onlineFeeDebitPercent || '0',
-          onlineFeeApplePayPercent: data.onlineFeeApplePayPercent || '0',
-          onlineFeeGooglePayPercent: data.onlineFeeGooglePayPercent || '0',
-          monthlyCredits: data.monthlyCredits || 250,
-          currentCredits: data.currentCredits ?? data.monthlyCredits ?? 250,
-          monthlyMessageCredits: data.monthlyMessageCredits || 100,
-          currentMessageCredits: data.currentMessageCredits ?? data.monthlyMessageCredits ?? 100,
-          creditsResetDay: data.creditsResetDay || 1,
-          monthlyPrice: data.monthlyPrice || "59.90",
-        });
+        setEditFormData(editDefaults(data));
         if (data.admins && data.admins.length > 0) {
           setClinicAdminName(data.admins[0].name || "");
         }
@@ -439,12 +515,27 @@ export default function MasterDashboard() {
           city: editFormData.city,
           state: editFormData.state,
           planTier: editFormData.plan,
+          billingCycle: editFormData.billingCycle,
           status: editFormData.status,
           moduleWaitlist: editFormData.moduleWaitlist,
           moduleAiTranscription: editFormData.moduleAiTranscription,
           moduleTelemedicine: editFormData.moduleTelemedicine,
           moduleAutoConfirmation: editFormData.moduleAutoConfirmation,
           moduleOnlinePayments: editFormData.moduleOnlinePayments,
+          modulePublicBooking: editFormData.modulePublicBooking,
+          moduleTvPanel: editFormData.moduleTvPanel,
+          moduleApi: editFormData.moduleApi,
+          modulePsychology: editFormData.modulePsychology,
+          moduleVoiceChat: editFormData.moduleVoiceChat,
+          moduleSignature: editFormData.moduleSignature,
+          moduleReminders: editFormData.moduleReminders,
+          moduleTts: editFormData.moduleTts,
+          moduleDashboardMulti: editFormData.moduleDashboardMulti,
+          moduleRepasses: editFormData.moduleRepasses,
+          maxTeamMembers: editFormData.maxTeamMembers,
+          maxAdminUsers: editFormData.maxAdminUsers,
+          maxConvenios: editFormData.maxConvenios,
+          maxApiKeys: editFormData.maxApiKeys,
           onlineFeePixPercent: editFormData.onlineFeePixPercent,
           onlineFeeCreditPercent: editFormData.onlineFeeCreditPercent,
           onlineFeeDebitPercent: editFormData.onlineFeeDebitPercent,
@@ -509,7 +600,26 @@ export default function MasterDashboard() {
       plan: value,
       monthlyCredits: defaults.credits,
       monthlyMessageCredits: defaults.messageCredits,
-      monthlyPrice: defaults.price,
+      monthlyPrice: editFormData.billingCycle === 'annual' ? defaults.priceAnnual : defaults.priceMonthly,
+      maxTeamMembers: defaults.maxTeamMembers,
+      maxAdminUsers: defaults.maxAdminUsers,
+      maxConvenios: defaults.maxConvenios,
+      maxApiKeys: defaults.maxApiKeys,
+      moduleWaitlist: defaults.moduleWaitlist,
+      moduleAiTranscription: defaults.moduleAiTranscription,
+      moduleTelemedicine: defaults.moduleTelemedicine,
+      moduleAutoConfirmation: defaults.moduleAutoConfirmation,
+      moduleOnlinePayments: defaults.moduleOnlinePayments,
+      modulePublicBooking: defaults.modulePublicBooking,
+      moduleTvPanel: defaults.moduleTvPanel,
+      moduleApi: defaults.moduleApi,
+      modulePsychology: defaults.modulePsychology,
+      moduleVoiceChat: defaults.moduleVoiceChat,
+      moduleSignature: defaults.moduleSignature,
+      moduleReminders: defaults.moduleReminders,
+      moduleTts: defaults.moduleTts,
+      moduleDashboardMulti: defaults.moduleDashboardMulti,
+      moduleRepasses: defaults.moduleRepasses,
     });
   };
 
@@ -1137,336 +1247,223 @@ export default function MasterDashboard() {
             <div className="flex-1 min-h-0 overflow-y-auto px-6 pr-4">
               <div className="grid gap-6 py-4">
                 <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Nome da Clínica</Label>
-                    <Input
-                      id="name"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                      data-testid="input-clinic-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="cnpj">CNPJ</Label>
-                    <Input
-                      id="cnpj"
-                      value={formData.cnpj}
-                      onChange={(e) => setFormData({ ...formData, cnpj: formatCNPJ(e.target.value) })}
-                      placeholder="00.000.000/0000-00"
-                      required
-                      data-testid="input-clinic-cnpj"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      required
-                      data-testid="input-clinic-email"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Telefone</Label>
-                    <Input
-                      id="phone"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })}
-                      placeholder="(00) 00000-0000"
-                      required
-                      data-testid="input-clinic-phone"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="address">Endereço</Label>
-                    <Input
-                      id="address"
-                      value={formData.address}
-                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      required
-                      data-testid="input-clinic-address"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="city">Cidade</Label>
-                    <Input
-                      id="city"
-                      value={formData.city}
-                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      required
-                      data-testid="input-clinic-city"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="state">Estado</Label>
-                    <Input
-                      id="state"
-                      value={formData.state}
-                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                      placeholder="RS"
-                      maxLength={2}
-                      required
-                      data-testid="input-clinic-state"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="plan">Plano</Label>
-                    <Select
-                      value={formData.plan}
-                      onValueChange={handlePlanChange}
-                    >
-                      <SelectTrigger data-testid="select-clinic-plan">
-                        <SelectValue placeholder="Selecione o plano" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="basic" data-testid="select-item-basic">Básico</SelectItem>
-                        <SelectItem value="premium" data-testid="select-item-premium">Premium</SelectItem>
-                        <SelectItem value="enterprise" data-testid="select-item-enterprise">Enterprise</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Nome da Clínica</Label>
+                      <Input id="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required data-testid="input-clinic-name" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="cnpj">CNPJ</Label>
+                      <Input id="cnpj" value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: formatCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" required data-testid="input-clinic-cnpj" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email</Label>
+                      <Input id="email" type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required data-testid="input-clinic-email" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Telefone</Label>
+                      <Input id="phone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: formatPhone(e.target.value) })} placeholder="(00) 00000-0000" required data-testid="input-clinic-phone" />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="address">Endereço</Label>
+                      <Input id="address" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} required data-testid="input-clinic-address" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="city">Cidade</Label>
+                      <Input id="city" value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} required data-testid="input-clinic-city" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="state">Estado</Label>
+                      <Input id="state" value={formData.state} onChange={(e) => setFormData({ ...formData, state: e.target.value })} placeholder="RS" maxLength={2} required data-testid="input-clinic-state" />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Módulos do Plano</h3>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="moduleWaitlist"
-                      checked={formData.moduleWaitlist}
-                      onCheckedChange={(checked) => setFormData({ ...formData, moduleWaitlist: !!checked })}
-                      data-testid="checkbox-module-waitlist"
-                    />
-                    <Label htmlFor="moduleWaitlist" className="text-sm font-normal cursor-pointer">
-                      Lista de Espera Inteligente
-                    </Label>
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Plano e Cobrança</h3>
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    {(["basic", "premium", "enterprise"] as const).map((tier) => {
+                      const planInfo = { basic: { name: "Básico", icon: Zap, color: "border-blue-300 bg-blue-50" }, premium: { name: "Premium", icon: Star, color: "border-[#4a9f91] bg-[#4a9f91]/5" }, enterprise: { name: "Enterprise", icon: Rocket, color: "border-purple-300 bg-purple-50" } }[tier];
+                      const PlanIcon = planInfo.icon;
+                      const defaults = planDefaults[tier];
+                      const price = formData.billingCycle === 'annual' ? defaults.priceAnnual : defaults.priceMonthly;
+                      return (
+                        <button key={tier} type="button" onClick={() => handlePlanChange(tier)}
+                          className={`p-3 rounded-xl border-2 text-left transition-all ${formData.plan === tier ? planInfo.color + ' ring-2 ring-[#4a9f91]/30' : 'border-slate-200 hover:border-slate-300'}`}
+                          data-testid={`select-plan-${tier}`}
+                        >
+                          <PlanIcon className={`h-5 w-5 mb-1 ${formData.plan === tier ? 'text-[#4a9f91]' : 'text-slate-400'}`} />
+                          <p className="text-sm font-semibold text-slate-800">{planInfo.name}</p>
+                          <p className="text-xs text-slate-500">R$ {price}/mês</p>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="moduleAiTranscription"
-                      checked={formData.moduleAiTranscription}
-                      onCheckedChange={(checked) => setFormData({ ...formData, moduleAiTranscription: !!checked })}
-                      data-testid="checkbox-module-ai"
-                    />
-                    <Label htmlFor="moduleAiTranscription" className="text-sm font-normal cursor-pointer">
-                      Consulta transcrita por IA
-                    </Label>
+                  <div className="flex items-center gap-3 mb-4">
+                    <Label className="text-sm">Ciclo de cobrança:</Label>
+                    <div className="flex items-center gap-2 bg-slate-100 rounded-full p-1">
+                      <button type="button" onClick={() => { const d = planDefaults[formData.plan]; setFormData({ ...formData, billingCycle: 'monthly', monthlyPrice: d.priceMonthly }); }}
+                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${formData.billingCycle === 'monthly' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>
+                        Mensal
+                      </button>
+                      <button type="button" onClick={() => { const d = planDefaults[formData.plan]; setFormData({ ...formData, billingCycle: 'annual', monthlyPrice: d.priceAnnual }); }}
+                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${formData.billingCycle === 'annual' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>
+                        Anual
+                      </button>
+                    </div>
+                    {formData.billingCycle === 'annual' && (
+                      <span className="text-xs text-[#4a9f91] font-medium">Economia aplicada</span>
+                    )}
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="moduleTelemedicine"
-                      checked={formData.moduleTelemedicine}
-                      onCheckedChange={(checked) => setFormData({ ...formData, moduleTelemedicine: !!checked })}
-                      data-testid="checkbox-module-telemedicine"
-                    />
-                    <Label htmlFor="moduleTelemedicine" className="text-sm font-normal cursor-pointer">
-                      Telemedicina
-                    </Label>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Checkbox
-                      id="moduleAutoConfirmation"
-                      checked={formData.moduleAutoConfirmation}
-                      onCheckedChange={(checked) => setFormData({ ...formData, moduleAutoConfirmation: !!checked })}
-                      data-testid="checkbox-module-auto-confirmation"
-                    />
-                    <Label htmlFor="moduleAutoConfirmation" className="text-sm font-normal cursor-pointer">
-                      Confirmação de Agenda Automatizada
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="moduleOnlinePayments"
-                      checked={formData.moduleOnlinePayments}
-                      onCheckedChange={(checked) => setFormData({ ...formData, moduleOnlinePayments: !!checked })}
-                    />
-                    <Label htmlFor="moduleOnlinePayments" className="text-sm font-normal cursor-pointer">
-                      Pagamentos Online (Stripe)
-                    </Label>
-                  </div>
-                  {formData.moduleOnlinePayments && (
-                    <div className="ml-6 mt-2 p-3 bg-blue-50 rounded-lg space-y-3 border border-blue-200/50">
-                      <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Taxas por Transação Online (%)</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <Label className="text-xs">PIX</Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.onlineFeePixPercent}
-                            onChange={(e) => setFormData({ ...formData, onlineFeePixPercent: e.target.value })}
-                            className="h-8 text-sm"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs">Crédito</Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.onlineFeeCreditPercent}
-                            onChange={(e) => setFormData({ ...formData, onlineFeeCreditPercent: e.target.value })}
-                            className="h-8 text-sm"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs">Débito</Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.onlineFeeDebitPercent}
-                            onChange={(e) => setFormData({ ...formData, onlineFeeDebitPercent: e.target.value })}
-                            className="h-8 text-sm"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs">Apple Pay</Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.onlineFeeApplePayPercent}
-                            onChange={(e) => setFormData({ ...formData, onlineFeeApplePayPercent: e.target.value })}
-                            className="h-8 text-sm"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs">Google Pay</Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value={formData.onlineFeeGooglePayPercent}
-                            onChange={(e) => setFormData({ ...formData, onlineFeeGooglePayPercent: e.target.value })}
-                            className="h-8 text-sm"
-                          />
-                        </div>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-1">Resumo do Plano</h3>
+                  <p className="text-xs text-slate-400 mb-3">Funcionalidades incluídas no plano selecionado. Você pode personalizar abaixo.</p>
+                  <div className="bg-slate-50 rounded-xl p-4 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">Profissionais</Label>
+                        <Input type="number" min={1} value={formData.maxTeamMembers >= 999 ? '' : formData.maxTeamMembers}
+                          placeholder="Ilimitado"
+                          onChange={(e) => setFormData({ ...formData, maxTeamMembers: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-max-team" />
+                        <p className="text-[10px] text-slate-400">{formData.maxTeamMembers >= 999 ? 'Ilimitado' : `Até ${formData.maxTeamMembers}`}</p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">Usuários Admin</Label>
+                        <Input type="number" min={1} value={formData.maxAdminUsers >= 999 ? '' : formData.maxAdminUsers}
+                          placeholder="Ilimitado"
+                          onChange={(e) => setFormData({ ...formData, maxAdminUsers: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-max-admin" />
+                        <p className="text-[10px] text-slate-400">{formData.maxAdminUsers >= 999 ? 'Ilimitado' : `Até ${formData.maxAdminUsers}`}</p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">Convênios</Label>
+                        <Input type="number" min={0} value={formData.maxConvenios >= 999 ? '' : formData.maxConvenios}
+                          placeholder="Ilimitado"
+                          onChange={(e) => setFormData({ ...formData, maxConvenios: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-max-convenios" />
+                        <p className="text-[10px] text-slate-400">{formData.maxConvenios >= 999 ? 'Ilimitado' : `Até ${formData.maxConvenios}`}</p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">API Keys</Label>
+                        <Input type="number" min={0} value={formData.maxApiKeys >= 999 ? '' : formData.maxApiKeys}
+                          placeholder="Ilimitado"
+                          onChange={(e) => setFormData({ ...formData, maxApiKeys: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-max-api-keys" />
+                        <p className="text-[10px] text-slate-400">{formData.maxApiKeys >= 999 ? 'Ilimitado' : formData.maxApiKeys === 0 ? 'Não incluso' : `Até ${formData.maxApiKeys}`}</p>
                       </div>
                     </div>
-                  )}
-                  <div className="grid grid-cols-2 gap-4 mt-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="monthlyCredits">Créditos Mensais de IA</Label>
-                      <Input
-                        id="monthlyCredits"
-                        type="number"
-                        value={formData.monthlyCredits}
-                        onChange={(e) => setFormData({ ...formData, monthlyCredits: parseInt(e.target.value) || 0 })}
-                        data-testid="input-monthly-credits"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="monthlyMessageCredits">Créditos de Disparo de Mensagens</Label>
-                      <Input
-                        id="monthlyMessageCredits"
-                        type="number"
-                        value={formData.monthlyMessageCredits}
-                        onChange={(e) => setFormData({ ...formData, monthlyMessageCredits: parseInt(e.target.value) || 0 })}
-                        data-testid="input-monthly-message-credits"
-                      />
+                    <div className="border-t border-slate-200 pt-3">
+                      <p className="text-xs font-semibold text-slate-600 mb-2">Módulos</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { key: 'moduleWaitlist' as const, label: 'Fila de Espera', icon: Users },
+                          { key: 'moduleAiTranscription' as const, label: 'Transcrição IA', icon: Brain },
+                          { key: 'moduleTelemedicine' as const, label: 'Telemedicina', icon: Monitor },
+                          { key: 'moduleAutoConfirmation' as const, label: 'Confirmação Automática', icon: CheckCircle2 },
+                          { key: 'moduleOnlinePayments' as const, label: 'Pagamento Online', icon: CreditCard },
+                          { key: 'modulePublicBooking' as const, label: 'Agendamento Público', icon: Globe },
+                          { key: 'moduleTvPanel' as const, label: 'Painel TV', icon: Monitor },
+                          { key: 'moduleApi' as const, label: 'API REST v1', icon: Globe },
+                          { key: 'modulePsychology' as const, label: 'IA Psicologia', icon: Brain },
+                          { key: 'moduleVoiceChat' as const, label: 'Chat por Voz', icon: Mic },
+                          { key: 'moduleSignature' as const, label: 'Assinatura Digital', icon: FileSignature },
+                          { key: 'moduleReminders' as const, label: 'Lembretes Automáticos', icon: Bell },
+                          { key: 'moduleTts' as const, label: 'Text-to-Speech', icon: Volume2 },
+                          { key: 'moduleDashboardMulti' as const, label: 'Dashboard Multi-unidade', icon: LayoutDashboard },
+                          { key: 'moduleRepasses' as const, label: 'Repasses Automatizados', icon: ArrowLeftRight },
+                        ].map(({ key, label, icon: Icon }) => (
+                          <label key={key} className="flex items-center gap-2 py-1 cursor-pointer">
+                            <Checkbox checked={formData[key]} onCheckedChange={(checked) => setFormData({ ...formData, [key]: !!checked })} />
+                            <Icon className="h-3.5 w-3.5 text-slate-400" />
+                            <span className="text-xs text-slate-600">{label}</span>
+                          </label>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 mt-4">
+                </div>
+
+                {formData.moduleOnlinePayments && (
+                  <div className="border-t border-slate-200 pt-4">
+                    <h3 className="text-sm font-semibold text-gray-700 mb-3">Taxas por Transação Online (%)</h3>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        { key: 'onlineFeePixPercent' as const, label: 'PIX' },
+                        { key: 'onlineFeeCreditPercent' as const, label: 'Crédito' },
+                        { key: 'onlineFeeDebitPercent' as const, label: 'Débito' },
+                        { key: 'onlineFeeApplePayPercent' as const, label: 'Apple Pay' },
+                        { key: 'onlineFeeGooglePayPercent' as const, label: 'Google Pay' },
+                      ].map(({ key, label }) => (
+                        <div key={key} className="space-y-1">
+                          <Label className="text-xs">{label}</Label>
+                          <Input type="number" step="0.01" min="0" max="100" value={formData[key]}
+                            onChange={(e) => setFormData({ ...formData, [key]: e.target.value })} className="h-8 text-sm" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Créditos e Cobrança</h3>
+                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="creditsResetDay">Dia de Renovação</Label>
-                      <Select
-                        value={String(formData.creditsResetDay)}
-                        onValueChange={(value) => setFormData({ ...formData, creditsResetDay: parseInt(value) })}
-                      >
-                        <SelectTrigger id="creditsResetDay" data-testid="select-credits-reset-day">
+                      <Label className="text-xs text-slate-500">Créditos IA / mês</Label>
+                      <Input type="number" value={formData.monthlyCredits} onChange={(e) => setFormData({ ...formData, monthlyCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm" data-testid="input-monthly-credits" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Créditos WhatsApp / mês</Label>
+                      <Input type="number" value={formData.monthlyMessageCredits} onChange={(e) => setFormData({ ...formData, monthlyMessageCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm" data-testid="input-monthly-message-credits" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Dia de Renovação</Label>
+                      <Select value={String(formData.creditsResetDay)} onValueChange={(value) => setFormData({ ...formData, creditsResetDay: parseInt(value) })}>
+                        <SelectTrigger className="h-8 text-sm" data-testid="select-credits-reset-day">
                           <SelectValue placeholder="Selecionar dia" />
                         </SelectTrigger>
                         <SelectContent>
                           {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                            <SelectItem key={day} value={String(day)}>
-                              Dia {day}
-                            </SelectItem>
+                            <SelectItem key={day} value={String(day)}>Dia {day}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="monthlyPrice">Valor Mensal (R$)</Label>
-                      <Input
-                        id="monthlyPrice"
-                        type="text"
-                        value={formData.monthlyPrice}
-                        onChange={(e) => setFormData({ ...formData, monthlyPrice: e.target.value })}
-                        data-testid="input-monthly-price"
-                      />
+                      <Label className="text-xs text-slate-500">Valor Mensal (R$)</Label>
+                      <Input type="text" value={formData.monthlyPrice} onChange={(e) => setFormData({ ...formData, monthlyPrice: e.target.value })} className="h-8 text-sm" data-testid="input-monthly-price" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados do Administrador</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="adminName">Nome do Admin</Label>
+                      <Input id="adminName" value={formData.adminName} onChange={(e) => setFormData({ ...formData, adminName: e.target.value })} required data-testid="input-admin-name" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="adminUsername">Usuário</Label>
+                      <Input id="adminUsername" value={formData.adminUsername} onChange={(e) => setFormData({ ...formData, adminUsername: e.target.value })} required data-testid="input-admin-username" />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="adminPassword">Senha</Label>
+                      <Input id="adminPassword" type="password" value={formData.adminPassword} onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })} required data-testid="input-admin-password" />
                     </div>
                   </div>
                 </div>
               </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados do Administrador</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="adminName">Nome do Admin</Label>
-                    <Input
-                      id="adminName"
-                      value={formData.adminName}
-                      onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
-                      required
-                      data-testid="input-admin-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="adminUsername">Usuário</Label>
-                    <Input
-                      id="adminUsername"
-                      value={formData.adminUsername}
-                      onChange={(e) => setFormData({ ...formData, adminUsername: e.target.value })}
-                      required
-                      data-testid="input-admin-username"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="adminPassword">Senha</Label>
-                    <Input
-                      id="adminPassword"
-                      type="password"
-                      value={formData.adminPassword}
-                      onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
-                      required
-                      data-testid="input-admin-password"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
             </div>
 
             <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 sm:flex-row">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsModalOpen(false)}
-                className="flex-1 rounded-full"
-                data-testid="button-cancel"
-              >
+              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} className="flex-1 rounded-full" data-testid="button-cancel">
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex-1 rounded-full"
-                data-testid="button-submit-clinic"
-              >
+              <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" data-testid="button-submit-clinic">
                 {isSubmitting ? "Criando..." : "Criar Clínica"}
               </Button>
             </DialogFooter>
@@ -1478,7 +1475,16 @@ export default function MasterDashboard() {
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0" hideCloseButton data-testid="modal-edit-clinic">
           <DialogHeader className="shrink-0 bg-[#4a9f91] text-white px-6 py-4 rounded-t-lg">
-            <DialogTitle className="text-white">Editar Clínica</DialogTitle>
+            <DialogTitle className="text-white flex items-center gap-2">
+              Editar Clínica
+              {editFormData.plan && (
+                <span className={`text-xs px-2 py-0.5 rounded-full ${
+                  editFormData.plan === 'enterprise' ? 'bg-purple-500/30' : editFormData.plan === 'premium' ? 'bg-yellow-500/30' : 'bg-white/20'
+                }`}>
+                  {editFormData.plan === 'basic' ? 'Básico' : editFormData.plan === 'premium' ? 'Premium' : 'Enterprise'}
+                </span>
+              )}
+            </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit} className="flex flex-col flex-1 min-h-0">
             <div className="flex-1 min-h-0 overflow-y-auto px-6 pr-4">
@@ -1488,114 +1494,40 @@ export default function MasterDashboard() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="edit-name">Nome da Clínica</Label>
-                      <Input
-                        id="edit-name"
-                        value={editFormData.name}
-                        onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-                        required
-                        data-testid="input-edit-clinic-name"
-                      />
+                      <Input id="edit-name" value={editFormData.name} onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })} required data-testid="input-edit-clinic-name" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="edit-cnpj">CNPJ</Label>
-                      <Input
-                        id="edit-cnpj"
-                        value={editFormData.cnpj}
-                        onChange={(e) => setEditFormData({ ...editFormData, cnpj: formatCNPJ(e.target.value) })}
-                        placeholder="00.000.000/0000-00"
-                        required
-                        data-testid="input-edit-clinic-cnpj"
-                      />
+                      <Input id="edit-cnpj" value={editFormData.cnpj} onChange={(e) => setEditFormData({ ...editFormData, cnpj: formatCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" required data-testid="input-edit-clinic-cnpj" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="edit-email">Email</Label>
-                      <Input
-                        id="edit-email"
-                        type="email"
-                        value={editFormData.email}
-                        onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-                        required
-                        data-testid="input-edit-clinic-email"
-                      />
+                      <Input id="edit-email" type="email" value={editFormData.email} onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })} required data-testid="input-edit-clinic-email" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="edit-phone">Telefone</Label>
-                      <Input
-                        id="edit-phone"
-                        value={editFormData.phone}
-                        onChange={(e) => setEditFormData({ ...editFormData, phone: formatPhone(e.target.value) })}
-                        placeholder="(00) 00000-0000"
-                        required
-                        data-testid="input-edit-clinic-phone"
-                      />
+                      <Input id="edit-phone" value={editFormData.phone} onChange={(e) => setEditFormData({ ...editFormData, phone: formatPhone(e.target.value) })} placeholder="(00) 00000-0000" required data-testid="input-edit-clinic-phone" />
                     </div>
                     <div className="space-y-2 col-span-2">
                       <Label htmlFor="edit-address">Endereço</Label>
-                      <Input
-                        id="edit-address"
-                        value={editFormData.address}
-                        onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
-                        required
-                        data-testid="input-edit-clinic-address"
-                      />
+                      <Input id="edit-address" value={editFormData.address} onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })} required data-testid="input-edit-clinic-address" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="edit-city">Cidade</Label>
-                      <Input
-                        id="edit-city"
-                        value={editFormData.city}
-                        onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })}
-                        required
-                        data-testid="input-edit-clinic-city"
-                      />
+                      <Input id="edit-city" value={editFormData.city} onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })} required data-testid="input-edit-clinic-city" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="edit-state">Estado</Label>
-                      <Input
-                        id="edit-state"
-                        value={editFormData.state}
-                        onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
-                        placeholder="RS"
-                        maxLength={2}
-                        required
-                        data-testid="input-edit-clinic-state"
-                      />
+                      <Input id="edit-state" value={editFormData.state} onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })} placeholder="RS" maxLength={2} required data-testid="input-edit-clinic-state" />
                     </div>
                     <div className="space-y-2 col-span-2">
-                      <Label htmlFor="edit-admin">Administrador</Label>
-                      <Input
-                        id="edit-admin"
-                        value={clinicAdminName || "Não definido"}
-                        disabled
-                        className="bg-slate-50"
-                        data-testid="input-edit-clinic-admin"
-                      />
+                      <Label>Administrador</Label>
+                      <Input value={clinicAdminName || "Não definido"} disabled className="bg-slate-50" data-testid="input-edit-clinic-admin" />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="edit-plan">Plano</Label>
-                      <Select
-                        value={editFormData.plan}
-                        onValueChange={handleEditPlanChange}
-                      >
-                        <SelectTrigger data-testid="select-edit-clinic-plan">
-                          <SelectValue placeholder="Selecione o plano" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="basic">Básico</SelectItem>
-                          <SelectItem value="premium">Premium</SelectItem>
-                          <SelectItem value="enterprise">Enterprise</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-status">Status</Label>
-                      <Select
-                        value={editFormData.status}
-                        onValueChange={(value: "active" | "suspended" | "cancelled") => setEditFormData({ ...editFormData, status: value })}
-                      >
-                        <SelectTrigger data-testid="select-edit-clinic-status">
-                          <SelectValue placeholder="Selecione o status" />
-                        </SelectTrigger>
+                      <Label>Status</Label>
+                      <Select value={editFormData.status} onValueChange={(value: "active" | "suspended" | "cancelled") => setEditFormData({ ...editFormData, status: value })}>
+                        <SelectTrigger data-testid="select-edit-clinic-status"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="active">Ativa</SelectItem>
                           <SelectItem value="suspended">Suspensa</SelectItem>
@@ -1606,261 +1538,207 @@ export default function MasterDashboard() {
                   </div>
                 </div>
 
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Módulos do Plano</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        id="edit-moduleWaitlist"
-                        checked={editFormData.moduleWaitlist}
-                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleWaitlist: !!checked })}
-                        data-testid="checkbox-edit-module-waitlist"
-                      />
-                      <Label htmlFor="edit-moduleWaitlist" className="text-sm font-normal cursor-pointer">
-                        Lista de Espera Inteligente
-                      </Label>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        id="edit-moduleAiTranscription"
-                        checked={editFormData.moduleAiTranscription}
-                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleAiTranscription: !!checked })}
-                        data-testid="checkbox-edit-module-ai"
-                      />
-                      <Label htmlFor="edit-moduleAiTranscription" className="text-sm font-normal cursor-pointer">
-                        Consulta transcrita por IA
-                      </Label>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        id="edit-moduleTelemedicine"
-                        checked={editFormData.moduleTelemedicine}
-                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleTelemedicine: !!checked })}
-                        data-testid="checkbox-edit-module-telemedicine"
-                      />
-                      <Label htmlFor="edit-moduleTelemedicine" className="text-sm font-normal cursor-pointer">
-                        Telemedicina
-                      </Label>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        id="edit-moduleAutoConfirmation"
-                        checked={editFormData.moduleAutoConfirmation}
-                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleAutoConfirmation: !!checked })}
-                        data-testid="checkbox-edit-module-auto-confirmation"
-                      />
-                      <Label htmlFor="edit-moduleAutoConfirmation" className="text-sm font-normal cursor-pointer">
-                        Confirmação de Agenda Automatizada
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="edit-moduleOnlinePayments"
-                        checked={editFormData.moduleOnlinePayments}
-                        onCheckedChange={(checked) => setEditFormData({ ...editFormData, moduleOnlinePayments: !!checked })}
-                      />
-                      <Label htmlFor="edit-moduleOnlinePayments" className="text-sm font-normal cursor-pointer">
-                        Pagamentos Online (Stripe)
-                      </Label>
-                    </div>
-                    {editFormData.moduleOnlinePayments && (
-                      <div className="ml-6 mt-2 p-3 bg-blue-50 rounded-lg space-y-3 border border-blue-200/50">
-                        <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Taxas por Transação Online (%)</p>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="space-y-1">
-                            <Label className="text-xs">PIX</Label>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              max="100"
-                              value={editFormData.onlineFeePixPercent}
-                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeePixPercent: e.target.value })}
-                              className="h-8 text-sm"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-xs">Crédito</Label>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              max="100"
-                              value={editFormData.onlineFeeCreditPercent}
-                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeCreditPercent: e.target.value })}
-                              className="h-8 text-sm"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-xs">Débito</Label>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              max="100"
-                              value={editFormData.onlineFeeDebitPercent}
-                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeDebitPercent: e.target.value })}
-                              className="h-8 text-sm"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-xs">Apple Pay</Label>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              max="100"
-                              value={editFormData.onlineFeeApplePayPercent}
-                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeApplePayPercent: e.target.value })}
-                              className="h-8 text-sm"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-xs">Google Pay</Label>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              max="100"
-                              value={editFormData.onlineFeeGooglePayPercent}
-                              onChange={(e) => setEditFormData({ ...editFormData, onlineFeeGooglePayPercent: e.target.value })}
-                              className="h-8 text-sm"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    <div className="grid grid-cols-2 gap-4 mt-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-monthlyCredits">Limite Mensal de IA</Label>
-                        <Input
-                          id="edit-monthlyCredits"
-                          type="number"
-                          value={editFormData.monthlyCredits}
-                          onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })}
-                          data-testid="input-edit-monthly-credits"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-currentCredits">Créditos Atuais de IA</Label>
-                        <Input
-                          id="edit-currentCredits"
-                          type="number"
-                          value={editFormData.currentCredits}
-                          onChange={(e) => setEditFormData({ ...editFormData, currentCredits: parseInt(e.target.value) || 0 })}
-                          data-testid="input-edit-current-credits"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 mt-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-currentMessageCredits">Créditos de Disparo de Mensagens</Label>
-                        <Input
-                          id="edit-currentMessageCredits"
-                          type="number"
-                          value={editFormData.currentMessageCredits}
-                          onChange={(e) => setEditFormData({ ...editFormData, currentMessageCredits: parseInt(e.target.value) || 0 })}
-                          data-testid="input-edit-current-message-credits"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 mt-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-creditsResetDay">Dia de Renovação</Label>
-                        <Select
-                          value={String(editFormData.creditsResetDay)}
-                          onValueChange={(value) => setEditFormData({ ...editFormData, creditsResetDay: parseInt(value) })}
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Plano e Cobrança</h3>
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    {(["basic", "premium", "enterprise"] as const).map((tier) => {
+                      const planInfo = { basic: { name: "Básico", icon: Zap, color: "border-blue-300 bg-blue-50" }, premium: { name: "Premium", icon: Star, color: "border-[#4a9f91] bg-[#4a9f91]/5" }, enterprise: { name: "Enterprise", icon: Rocket, color: "border-purple-300 bg-purple-50" } }[tier];
+                      const PlanIcon = planInfo.icon;
+                      const defaults = planDefaults[tier];
+                      const price = editFormData.billingCycle === 'annual' ? defaults.priceAnnual : defaults.priceMonthly;
+                      return (
+                        <button key={tier} type="button" onClick={() => handleEditPlanChange(tier)}
+                          className={`p-3 rounded-xl border-2 text-left transition-all ${editFormData.plan === tier ? planInfo.color + ' ring-2 ring-[#4a9f91]/30' : 'border-slate-200 hover:border-slate-300'}`}
+                          data-testid={`select-edit-plan-${tier}`}
                         >
-                          <SelectTrigger id="edit-creditsResetDay" data-testid="select-edit-credits-reset-day">
-                            <SelectValue placeholder="Selecionar dia" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                              <SelectItem key={day} value={String(day)}>
-                                Dia {day}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          <PlanIcon className={`h-5 w-5 mb-1 ${editFormData.plan === tier ? 'text-[#4a9f91]' : 'text-slate-400'}`} />
+                          <p className="text-sm font-semibold text-slate-800">{planInfo.name}</p>
+                          <p className="text-xs text-slate-500">R$ {price}/mês</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <Label className="text-sm">Ciclo:</Label>
+                    <div className="flex items-center gap-2 bg-slate-100 rounded-full p-1">
+                      <button type="button" onClick={() => { const d = planDefaults[editFormData.plan]; setEditFormData({ ...editFormData, billingCycle: 'monthly', monthlyPrice: d.priceMonthly }); }}
+                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${editFormData.billingCycle === 'monthly' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>
+                        Mensal
+                      </button>
+                      <button type="button" onClick={() => { const d = planDefaults[editFormData.plan]; setEditFormData({ ...editFormData, billingCycle: 'annual', monthlyPrice: d.priceAnnual }); }}
+                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${editFormData.billingCycle === 'annual' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>
+                        Anual
+                      </button>
+                    </div>
+                    {editFormData.billingCycle === 'annual' && <span className="text-xs text-[#4a9f91] font-medium">Economia aplicada</span>}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-1">Limites e Módulos</h3>
+                  <p className="text-xs text-slate-400 mb-3">Personalize os limites e módulos da clínica</p>
+                  <div className="bg-slate-50 rounded-xl p-4 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">Profissionais</Label>
+                        <Input type="number" min={1} value={editFormData.maxTeamMembers >= 999 ? '' : editFormData.maxTeamMembers}
+                          placeholder="Ilimitado" onChange={(e) => setEditFormData({ ...editFormData, maxTeamMembers: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-edit-max-team" />
+                        <p className="text-[10px] text-slate-400">{editFormData.maxTeamMembers >= 999 ? 'Ilimitado' : `Até ${editFormData.maxTeamMembers}`}</p>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="edit-monthlyPrice">Valor Mensal (R$)</Label>
-                        <Input
-                          id="edit-monthlyPrice"
-                          type="text"
-                          value={editFormData.monthlyPrice}
-                          onChange={(e) => setEditFormData({ ...editFormData, monthlyPrice: e.target.value })}
-                          data-testid="input-edit-monthly-price"
-                        />
+                        <Label className="text-xs text-slate-500">Usuários Admin</Label>
+                        <Input type="number" min={1} value={editFormData.maxAdminUsers >= 999 ? '' : editFormData.maxAdminUsers}
+                          placeholder="Ilimitado" onChange={(e) => setEditFormData({ ...editFormData, maxAdminUsers: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-edit-max-admin" />
+                        <p className="text-[10px] text-slate-400">{editFormData.maxAdminUsers >= 999 ? 'Ilimitado' : `Até ${editFormData.maxAdminUsers}`}</p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">Convênios</Label>
+                        <Input type="number" min={0} value={editFormData.maxConvenios >= 999 ? '' : editFormData.maxConvenios}
+                          placeholder="Ilimitado" onChange={(e) => setEditFormData({ ...editFormData, maxConvenios: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-edit-max-convenios" />
+                        <p className="text-[10px] text-slate-400">{editFormData.maxConvenios >= 999 ? 'Ilimitado' : `Até ${editFormData.maxConvenios}`}</p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs text-slate-500">API Keys</Label>
+                        <Input type="number" min={0} value={editFormData.maxApiKeys >= 999 ? '' : editFormData.maxApiKeys}
+                          placeholder="Ilimitado" onChange={(e) => setEditFormData({ ...editFormData, maxApiKeys: parseInt(e.target.value) || 999 })}
+                          className="h-8 text-sm" data-testid="input-edit-max-api-keys" />
+                        <p className="text-[10px] text-slate-400">{editFormData.maxApiKeys >= 999 ? 'Ilimitado' : editFormData.maxApiKeys === 0 ? 'Não incluso' : `Até ${editFormData.maxApiKeys}`}</p>
+                      </div>
+                    </div>
+                    <div className="border-t border-slate-200 pt-3">
+                      <p className="text-xs font-semibold text-slate-600 mb-2">Módulos</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { key: 'moduleWaitlist' as const, label: 'Fila de Espera', icon: Users },
+                          { key: 'moduleAiTranscription' as const, label: 'Transcrição IA', icon: Brain },
+                          { key: 'moduleTelemedicine' as const, label: 'Telemedicina', icon: Monitor },
+                          { key: 'moduleAutoConfirmation' as const, label: 'Confirmação Automática', icon: CheckCircle2 },
+                          { key: 'moduleOnlinePayments' as const, label: 'Pagamento Online', icon: CreditCard },
+                          { key: 'modulePublicBooking' as const, label: 'Agendamento Público', icon: Globe },
+                          { key: 'moduleTvPanel' as const, label: 'Painel TV', icon: Monitor },
+                          { key: 'moduleApi' as const, label: 'API REST v1', icon: Globe },
+                          { key: 'modulePsychology' as const, label: 'IA Psicologia', icon: Brain },
+                          { key: 'moduleVoiceChat' as const, label: 'Chat por Voz', icon: Mic },
+                          { key: 'moduleSignature' as const, label: 'Assinatura Digital', icon: FileSignature },
+                          { key: 'moduleReminders' as const, label: 'Lembretes Automáticos', icon: Bell },
+                          { key: 'moduleTts' as const, label: 'Text-to-Speech', icon: Volume2 },
+                          { key: 'moduleDashboardMulti' as const, label: 'Dashboard Multi-unidade', icon: LayoutDashboard },
+                          { key: 'moduleRepasses' as const, label: 'Repasses Automatizados', icon: ArrowLeftRight },
+                        ].map(({ key, label, icon: Icon }) => (
+                          <label key={key} className="flex items-center gap-2 py-1 cursor-pointer">
+                            <Checkbox checked={editFormData[key]} onCheckedChange={(checked) => setEditFormData({ ...editFormData, [key]: !!checked })} />
+                            <Icon className="h-3.5 w-3.5 text-slate-400" />
+                            <span className="text-xs text-slate-600">{label}</span>
+                          </label>
+                        ))}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-4 border-t border-slate-200">
+                {editFormData.moduleOnlinePayments && (
+                  <div className="border-t border-slate-200 pt-4">
+                    <h3 className="text-sm font-semibold text-gray-700 mb-3">Taxas por Transação Online (%)</h3>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        { key: 'onlineFeePixPercent' as const, label: 'PIX' },
+                        { key: 'onlineFeeCreditPercent' as const, label: 'Crédito' },
+                        { key: 'onlineFeeDebitPercent' as const, label: 'Débito' },
+                        { key: 'onlineFeeApplePayPercent' as const, label: 'Apple Pay' },
+                        { key: 'onlineFeeGooglePayPercent' as const, label: 'Google Pay' },
+                      ].map(({ key, label }) => (
+                        <div key={key} className="space-y-1">
+                          <Label className="text-xs">{label}</Label>
+                          <Input type="number" step="0.01" min="0" max="100" value={editFormData[key]}
+                            onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })} className="h-8 text-sm" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Créditos e Cobrança</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Limite Mensal IA</Label>
+                      <Input type="number" value={editFormData.monthlyCredits} onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm" data-testid="input-edit-monthly-credits" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Créditos Atuais IA</Label>
+                      <div className="flex gap-2">
+                        <Input type="number" value={editFormData.currentCredits} onChange={(e) => setEditFormData({ ...editFormData, currentCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm flex-1" data-testid="input-edit-current-credits" />
+                        <Button type="button" variant="outline" className="h-8 px-2 text-xs rounded-full" onClick={() => setEditFormData({ ...editFormData, currentCredits: editFormData.monthlyCredits })}>
+                          Resetar
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Limite Mensal WhatsApp</Label>
+                      <Input type="number" value={editFormData.monthlyMessageCredits} onChange={(e) => setEditFormData({ ...editFormData, monthlyMessageCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm" data-testid="input-edit-monthly-message-credits" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Créditos Atuais WhatsApp</Label>
+                      <div className="flex gap-2">
+                        <Input type="number" value={editFormData.currentMessageCredits} onChange={(e) => setEditFormData({ ...editFormData, currentMessageCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm flex-1" data-testid="input-edit-current-message-credits" />
+                        <Button type="button" variant="outline" className="h-8 px-2 text-xs rounded-full" onClick={() => setEditFormData({ ...editFormData, currentMessageCredits: editFormData.monthlyMessageCredits })}>
+                          Resetar
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Dia de Renovação</Label>
+                      <Select value={String(editFormData.creditsResetDay)} onValueChange={(value) => setEditFormData({ ...editFormData, creditsResetDay: parseInt(value) })}>
+                        <SelectTrigger className="h-8 text-sm" data-testid="select-edit-credits-reset-day"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                            <SelectItem key={day} value={String(day)}>Dia {day}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Valor Mensal (R$)</Label>
+                      <Input type="text" value={editFormData.monthlyPrice} onChange={(e) => setEditFormData({ ...editFormData, monthlyPrice: e.target.value })} className="h-8 text-sm" data-testid="input-edit-monthly-price" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4">
                   <h3 className="text-sm font-semibold text-teal-700 mb-2">Acesso à Clínica</h3>
                   <p className="text-xs text-slate-500 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
-                  <Button
-                    type="button"
-                    className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
-                    onClick={handleEnterClinic}
-                    disabled={isEnteringClinic}
-                    data-testid="button-enter-clinic"
-                  >
+                  <Button type="button" className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" onClick={handleEnterClinic} disabled={isEnteringClinic} data-testid="button-enter-clinic">
                     <DoorOpen className="w-4 h-4 mr-2" />
                     {isEnteringClinic ? "Acessando..." : "Entrar na Clínica"}
                   </Button>
                 </div>
 
-                <div className="p-4 border-t border-slate-200">
+                <div className="border-t border-slate-200 pt-4">
                   <h3 className="text-sm font-semibold text-amber-700 mb-3">Alterar Senha do Administrador</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label htmlFor="admin-newPassword" className="text-xs">Nova Senha</Label>
-                      <Input
-                        id="admin-newPassword"
-                        type="password"
-                        value={adminPasswordData.newPassword}
-                        onChange={(e) => setAdminPasswordData({ ...adminPasswordData, newPassword: e.target.value })}
-                        placeholder="Mínimo 6 caracteres"
-                        data-testid="input-admin-new-password"
-                      />
+                      <Label className="text-xs">Nova Senha</Label>
+                      <Input type="password" value={adminPasswordData.newPassword} onChange={(e) => setAdminPasswordData({ ...adminPasswordData, newPassword: e.target.value })} placeholder="Mínimo 6 caracteres" data-testid="input-admin-new-password" />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="admin-confirmPassword" className="text-xs">Confirmar Senha</Label>
-                      <Input
-                        id="admin-confirmPassword"
-                        type="password"
-                        value={adminPasswordData.confirmPassword}
-                        onChange={(e) => setAdminPasswordData({ ...adminPasswordData, confirmPassword: e.target.value })}
-                        placeholder="Repita a senha"
-                        data-testid="input-admin-confirm-password"
-                      />
+                      <Label className="text-xs">Confirmar Senha</Label>
+                      <Input type="password" value={adminPasswordData.confirmPassword} onChange={(e) => setAdminPasswordData({ ...adminPasswordData, confirmPassword: e.target.value })} placeholder="Repita a senha" data-testid="input-admin-confirm-password" />
                     </div>
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="rounded-full mt-3 border-amber-300 text-amber-700 hover:bg-amber-100"
-                    onClick={handleResetAdminPassword}
-                    disabled={isResettingAdminPassword || !adminPasswordData.newPassword || !adminPasswordData.confirmPassword}
-                    data-testid="button-reset-admin-password"
-                  >
+                  <Button type="button" variant="outline" className="rounded-full mt-3 border-amber-300 text-amber-700 hover:bg-amber-100"
+                    onClick={handleResetAdminPassword} disabled={isResettingAdminPassword || !adminPasswordData.newPassword || !adminPasswordData.confirmPassword} data-testid="button-reset-admin-password">
                     <Key className="w-4 h-4 mr-2" />
                     {isResettingAdminPassword ? "Alterando..." : "Alterar Senha"}
                   </Button>
                 </div>
 
-                <div className="p-4 border-t border-slate-200">
+                <div className="border-t border-slate-200 pt-4">
                   <h3 className="text-sm font-semibold text-red-700 mb-2">Zona de Perigo</h3>
                   <p className="text-xs text-slate-500 mb-3">Esta ação não pode ser desfeita. Todos os dados da clínica serão excluídos permanentemente.</p>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    className="rounded-full"
-                    onClick={() => setIsDeleteDialogOpen(true)}
-                    data-testid="button-delete-clinic"
-                  >
+                  <Button type="button" variant="destructive" className="rounded-full" onClick={() => setIsDeleteDialogOpen(true)} data-testid="button-delete-clinic">
                     <Trash2 className="w-4 h-4 mr-2" />
                     Excluir Clínica
                   </Button>
@@ -1869,21 +1747,10 @@ export default function MasterDashboard() {
             </div>
 
             <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 sm:flex-row">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsEditModalOpen(false)}
-                className="flex-1 rounded-full"
-                data-testid="button-edit-cancel"
-              >
+              <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)} className="flex-1 rounded-full" data-testid="button-edit-cancel">
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex-1 rounded-full"
-                data-testid="button-edit-submit"
-              >
+              <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" data-testid="button-edit-submit">
                 {isSubmitting ? "Salvando..." : "Salvar Alterações"}
               </Button>
             </DialogFooter>
