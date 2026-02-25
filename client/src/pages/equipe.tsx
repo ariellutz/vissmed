@@ -356,7 +356,8 @@ function TeamMemberDialog({
   member,
   onSave,
   isPending,
-  selectedProfessionalType
+  selectedProfessionalType,
+  planTier
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -364,6 +365,7 @@ function TeamMemberDialog({
   onSave: (data: Partial<InsertTeamMember>) => void;
   isPending: boolean;
   selectedProfessionalType: ProfessionalType;
+  planTier?: string;
 }) {
   const getFormDataFromMember = (m?: TeamMember, roleOverride?: ProfessionalType): TeamMemberFormData => {
     if (!m) return { ...initialFormData, role: roleOverride || 'medico' };
@@ -1009,7 +1011,9 @@ function TeamMemberDialog({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="geral">Prontuário Geral</SelectItem>
-                        <SelectItem value="psicologia">Prontuário de Psicologia</SelectItem>
+                        {planTier !== 'basic' && (
+                          <SelectItem value="psicologia">Prontuário de Psicologia</SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-slate-400 mt-1.5">
@@ -2928,6 +2932,7 @@ export default function EquipePage() {
         onSave={handleSave}
         isPending={createMutation.isPending || updateMutation.isPending}
         selectedProfessionalType={selectedProfessionalType}
+        planTier={clinicSettings?.planTier}
       />
 
       <DeleteConfirmDialog
