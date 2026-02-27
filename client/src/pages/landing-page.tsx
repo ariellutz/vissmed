@@ -561,6 +561,7 @@ export default function LandingPage() {
         <div className="absolute inset-0">
           <img src={heroBgImg} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${DARK_BG}e6 0%, ${DARK_BG}b3 40%, ${DARK_BG}80 60%, ${DARK_BG}b3 80%, ${DARK_BG}e6 100%)` }} />
+          <div className="absolute bottom-0 left-0 right-0 h-40" style={{ background: `linear-gradient(to bottom, transparent, ${DARK_BG})` }} />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
