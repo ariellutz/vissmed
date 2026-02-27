@@ -985,8 +985,10 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
 
-      // Credit system: consume credit when paying via patient credit (credito_paciente)
-      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId && appointment.paymentMethod === 'credito_paciente') {
+      // Credit system: consume credit when paying via patient credit
+      const notesCreditUsed = (appointment.notes || '').includes('[Crédito]');
+      const methodIsCredit = appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito';
+      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId && (methodIsCredit || notesCreditUsed)) {
         try {
           const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
           if (paymentAmount > 0) {
@@ -1049,7 +1051,8 @@ export async function registerRoutes(
             console.log(`[Credits] Skipping credit restoration - payment was refunded for patient ${appointment.clientId}`);
           }
 
-          if (appointment.paymentStatus === 'paid' && appointment.paymentMethod !== 'credito_paciente' && appointment.paymentMethod !== 'credito') {
+          const wasPaidWithCredit = methodIsCredit || (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+          if (appointment.paymentStatus === 'paid' && !wasPaidWithCredit) {
             const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
             if (paymentAmount > 0) {
               const hasPaymentCredit = existingCredits.some(c => c.type === 'payment' && !c.description?.includes('Crédito restaurado'));
