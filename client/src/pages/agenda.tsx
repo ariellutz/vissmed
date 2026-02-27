@@ -1092,8 +1092,7 @@ function NewAppointmentDialog({
   const [appliedCreditAmount, setAppliedCreditAmount] = useState(0);
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
-  const [slotPickerDateText, setSlotPickerDateText] = useState('');
-  const [isEditingSlotDate, setIsEditingSlotDate] = useState(false);
+  const slotPickerDateInputRef = React.useRef<HTMLInputElement>(null);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistContactPhone, setWaitlistContactPhone] = useState('');
   const [waitlistAcceptAnyDoctor, setWaitlistAcceptAnyDoctor] = useState(false);
@@ -2449,58 +2448,29 @@ function NewAppointmentDialog({
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <div className="flex-1">
-                          <div className="relative">
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              placeholder="dd/mm/aaaa"
-                              value={isEditingSlotDate ? slotPickerDateText : format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy')}
-                              onFocus={() => {
-                                setIsEditingSlotDate(true);
-                                setSlotPickerDateText(format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy'));
-                              }}
-                              onChange={(e) => {
-                                const raw = e.target.value.replace(/\D/g, '');
-                                let masked = '';
-                                if (raw.length > 0) masked += raw.slice(0, 2);
-                                if (raw.length > 2) masked += '/' + raw.slice(2, 4);
-                                if (raw.length > 4) masked += '/' + raw.slice(4, 8);
-                                setSlotPickerDateText(masked);
-                                if (raw.length === 8) {
-                                  const day = parseInt(raw.slice(0, 2));
-                                  const month = parseInt(raw.slice(2, 4));
-                                  const year = parseInt(raw.slice(4, 8));
-                                  if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 2020) {
-                                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                                    const parsed = new Date(dateStr + 'T12:00:00');
-                                    if (!isNaN(parsed.getTime())) {
-                                      const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
-                                      const todayStr = format(new Date(nowBrazil), 'yyyy-MM-dd');
-                                      if (dateStr >= todayStr) {
-                                        setSlotPickerDate(dateStr);
-                                        setIsEditingSlotDate(false);
-                                      }
-                                    }
-                                  }
-                                }
-                              }}
-                              onBlur={() => {
-                                setIsEditingSlotDate(false);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  (e.target as HTMLInputElement).blur();
-                                }
-                              }}
-                              className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium hover:border-[#4a9f91] transition-colors focus:outline-none focus:border-[#4a9f91] focus:ring-1 focus:ring-[#4a9f91]"
-                              data-testid="input-slot-picker-date"
-                            />
-                            <div className="text-center mt-1">
-                              <span className="text-xs text-slate-500">
-                                {format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })}
-                              </span>
-                            </div>
+                        <div className="flex-1 relative overflow-visible">
+                          <input
+                            ref={slotPickerDateInputRef}
+                            type="date"
+                            value={slotPickerDate}
+                            min={format(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })), 'yyyy-MM-dd')}
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                setSlotPickerDate(e.target.value);
+                              }
+                            }}
+                            className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer z-10"
+                            tabIndex={-1}
+                            data-testid="input-slot-picker-date-hidden"
+                          />
+                          <div
+                            className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium cursor-pointer hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
+                            data-testid="input-slot-picker-date"
+                          >
+                            {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                            <span className="text-xs text-slate-500 ml-2">
+                              ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                            </span>
                           </div>
                         </div>
                         <Button
