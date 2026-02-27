@@ -158,7 +158,7 @@ export interface IStorage {
   dismissNotificationsForWaitlistEntry(waitlistId: string): Promise<number>;
 
   // Availability methods
-  getDoctorAvailability(doctorId: string, date: string, duration?: number): Promise<{ time: string; available: boolean }[]>;
+  getDoctorAvailability(doctorId: string, date: string, duration?: number, overrideStart?: string, overrideEnd?: string): Promise<{ time: string; available: boolean }[]>;
   isTimeDuringBreak(doctorId: string, date: string, time: string): Promise<boolean>;
   checkAndCreateWaitlistNotifications(doctorId: string, date: string, time: string): Promise<WaitlistNotification[]>;
   checkAllWaitlistAvailability(clinicId?: string): Promise<{ entryId: string; slot: { date: string; time: string; doctorId: string; doctorName: string } }[]>;
@@ -909,7 +909,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Availability methods
-  async getDoctorAvailability(doctorId: string, date: string, duration: number = 30): Promise<{ time: string; available: boolean }[]> {
+  async getDoctorAvailability(doctorId: string, date: string, duration: number = 30, overrideStart?: string, overrideEnd?: string): Promise<{ time: string; available: boolean }[]> {
     const doctor = await this.getTeamMember(doctorId);
     if (!doctor) return [];
 
@@ -918,7 +918,7 @@ export class DatabaseStorage implements IStorage {
     const dayMapEn = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     const dayMapPt = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
 
-    if (doctor.workDays && doctor.workDays.length > 0) {
+    if (!overrideStart && doctor.workDays && doctor.workDays.length > 0) {
       const dayEn = dayMapEn[dayOfWeek];
       const dayPt = dayMapPt[dayOfWeek];
       const worksOnDay = doctor.workDays.some(d => 
@@ -927,8 +927,8 @@ export class DatabaseStorage implements IStorage {
       if (!worksOnDay) return [];
     }
 
-    const startHour = doctor.workHoursStart || '08:00';
-    const endHour = doctor.workHoursEnd || '18:00';
+    const startHour = overrideStart || doctor.workHoursStart || '08:00';
+    const endHour = overrideEnd || doctor.workHoursEnd || '18:00';
     
     const startMinutes = parseInt(startHour.split(':')[0]) * 60 + parseInt(startHour.split(':')[1]);
     const endMinutes = parseInt(endHour.split(':')[0]) * 60 + parseInt(endHour.split(':')[1]);

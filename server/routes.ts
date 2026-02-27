@@ -1579,7 +1579,7 @@ export async function registerRoutes(
   // GET /api/availability - Get available time slots for a doctor on a date
   app.get("/api/availability", async (req, res) => {
     try {
-      const { doctorId, date, duration } = req.query;
+      const { doctorId, date, duration, overrideStart, overrideEnd } = req.query;
       if (!doctorId || !date) {
         return res.status(400).json({ error: "doctorId and date are required" });
       }
@@ -1587,7 +1587,13 @@ export async function registerRoutes(
       if (isNaN(durationMinutes) || durationMinutes < 5 || durationMinutes > 480) {
         durationMinutes = 30;
       }
-      const availability = await storage.getDoctorAvailability(doctorId as string, date as string, durationMinutes);
+      const availability = await storage.getDoctorAvailability(
+        doctorId as string, 
+        date as string, 
+        durationMinutes,
+        overrideStart as string | undefined,
+        overrideEnd as string | undefined
+      );
       res.json(availability);
     } catch (error) {
       console.error("Error fetching availability:", error);

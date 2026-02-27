@@ -1288,11 +1288,51 @@ function NewAppointmentDialog({
     enabled: !!selectedDoctor && !!formData.date && open,
   });
   
+  const convenioOverride = React.useMemo(() => {
+    if (formData.paymentType !== 'convenio' || !formData.convenioId || !selectedDoctor) return null;
+    const convId = String(formData.convenioId);
+    let schedules: Record<string, any> = {};
+    try {
+      if (selectedDoctor.convenioSchedules) {
+        schedules = typeof selectedDoctor.convenioSchedules === 'string' 
+          ? JSON.parse(selectedDoctor.convenioSchedules) 
+          : selectedDoctor.convenioSchedules;
+      }
+    } catch (e) {}
+    const schedule = schedules[convId];
+    if (!schedule || schedule.type !== 'custom') return null;
+    const blocks = schedule.blocks || schedule.timeBlocks || [];
+    if (blocks.length === 0) return null;
+    const dateObj = new Date(slotPickerDate + 'T12:00:00');
+    const dayOfWeek = dateObj.getDay();
+    const shortDayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const longDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    const shortDay = shortDayNames[dayOfWeek];
+    const longDay = longDayNames[dayOfWeek];
+    const matchingBlocks = blocks.filter((block: any) => {
+      const blockDays = block.days || schedule.days || [];
+      return blockDays.includes(shortDay) || blockDays.includes(longDay);
+    });
+    if (matchingBlocks.length === 0) return { noMatch: true } as any;
+    let earliest = '23:59';
+    let latest = '00:00';
+    matchingBlocks.forEach((b: any) => {
+      if (b.startTime < earliest) earliest = b.startTime;
+      if (b.endTime > latest) latest = b.endTime;
+    });
+    return { startTime: earliest, endTime: latest, blocks: matchingBlocks };
+  }, [formData.paymentType, formData.convenioId, selectedDoctor, slotPickerDate]);
+
   const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
-    queryKey: ['availability', selectedDoctor?.id, slotPickerDate, formData.duration],
+    queryKey: ['availability', selectedDoctor?.id, slotPickerDate, formData.duration, convenioOverride?.startTime, convenioOverride?.endTime],
     queryFn: async () => {
       if (!selectedDoctor) return [];
-      const response = await fetch(`/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}&duration=${formData.duration}`);
+      if (convenioOverride?.noMatch) return [];
+      let url = `/api/availability?doctorId=${selectedDoctor.id}&date=${slotPickerDate}&duration=${formData.duration}`;
+      if (convenioOverride?.startTime && convenioOverride?.endTime) {
+        url += `&overrideStart=${convenioOverride.startTime}&overrideEnd=${convenioOverride.endTime}`;
+      }
+      const response = await fetch(url);
       if (!response.ok) throw new Error('Failed to fetch availability');
       return response.json();
     },
@@ -1322,51 +1362,19 @@ function NewAppointmentDialog({
   }, [queryClient]);
   
   const convenioFilteredAvailability = React.useMemo(() => {
-    if (formData.paymentType !== 'convenio' || !formData.convenioId || !selectedDoctor) return availability;
-    
-    const convId = String(formData.convenioId);
-    let schedules: Record<string, any> = {};
-    try {
-      if (selectedDoctor.convenioSchedules) {
-        schedules = typeof selectedDoctor.convenioSchedules === 'string' 
-          ? JSON.parse(selectedDoctor.convenioSchedules) 
-          : selectedDoctor.convenioSchedules;
-      }
-    } catch (e) {}
-    
-    const schedule = schedules[convId];
-    if (!schedule || schedule.type === 'clinic') return availability;
-    
-    if (schedule.type === 'custom') {
-      const dateObj = new Date(slotPickerDate + 'T12:00:00');
-      const dayOfWeek = dateObj.getDay();
-      const shortDayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-      const longDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
-      const shortDay = shortDayNames[dayOfWeek];
-      const longDay = longDayNames[dayOfWeek];
-      
-      const blocks = schedule.blocks || schedule.timeBlocks || [];
-      if (blocks.length === 0) return availability;
-      
-      const matchingBlocks = blocks.filter((block: any) => {
-        const blockDays = block.days || schedule.days || [];
-        return blockDays.includes(shortDay) || blockDays.includes(longDay);
-      });
-      
-      if (matchingBlocks.length === 0) return [];
-      
+    if (!convenioOverride || convenioOverride.noMatch) return availability;
+    if (convenioOverride.blocks && convenioOverride.blocks.length > 1) {
       return availability.filter(slot => {
         const slotMinutes = parseInt(slot.time.split(':')[0]) * 60 + parseInt(slot.time.split(':')[1]);
-        return matchingBlocks.some((block: any) => {
+        return convenioOverride.blocks.some((block: any) => {
           const blockStart = parseInt(block.startTime.split(':')[0]) * 60 + parseInt(block.startTime.split(':')[1]);
           const blockEnd = parseInt(block.endTime.split(':')[0]) * 60 + parseInt(block.endTime.split(':')[1]);
           return slotMinutes >= blockStart && slotMinutes < blockEnd;
         });
       });
     }
-    
     return availability;
-  }, [availability, formData.paymentType, formData.convenioId, selectedDoctor, slotPickerDate]);
+  }, [availability, convenioOverride]);
   // Filter available slots - if today, only show future times
   const availableSlots = convenioFilteredAvailability.filter(slot => {
     if (!slot.available) return false;
