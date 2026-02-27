@@ -2475,7 +2475,11 @@ function NewAppointmentDialog({
                               disabled={(day) => {
                                 const nowBrazil = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
                                 const today = new Date(nowBrazil.getFullYear(), nowBrazil.getMonth(), nowBrazil.getDate());
-                                return day < today;
+                                if (day < today) return true;
+                                const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                                const dayName = dayMap[day.getDay()];
+                                if (effectiveWorkDays.length > 0 && !effectiveWorkDays.includes(dayName)) return true;
+                                return false;
                               }}
                               locale={ptBR}
                               defaultMonth={new Date(slotPickerDate + 'T12:00:00')}
