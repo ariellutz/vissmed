@@ -1339,15 +1339,18 @@ function NewAppointmentDialog({
     
     if (schedule.type === 'custom') {
       const dateObj = new Date(slotPickerDate + 'T12:00:00');
-      const dayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
-      const dayName = dayNames[dateObj.getDay()];
+      const dayOfWeek = dateObj.getDay();
+      const shortDayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const longDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+      const shortDay = shortDayNames[dayOfWeek];
+      const longDay = longDayNames[dayOfWeek];
       
       const blocks = schedule.blocks || schedule.timeBlocks || [];
       if (blocks.length === 0) return availability;
       
       const matchingBlocks = blocks.filter((block: any) => {
         const blockDays = block.days || schedule.days || [];
-        return blockDays.includes(dayName);
+        return blockDays.includes(shortDay) || blockDays.includes(longDay);
       });
       
       if (matchingBlocks.length === 0) return [];
