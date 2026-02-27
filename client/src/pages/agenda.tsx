@@ -2447,24 +2447,25 @@ function NewAppointmentDialog({
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <div className="flex-1 relative">
-                          <input
-                            type="date"
-                            value={slotPickerDate}
-                            min={format(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })), 'yyyy-MM-dd')}
-                            onChange={(e) => {
-                              if (e.target.value) {
-                                setSlotPickerDate(e.target.value);
-                              }
-                            }}
-                            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
-                            data-testid="input-slot-picker-date"
-                          />
-                          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium cursor-pointer hover:border-[#4a9f91] transition-colors">
-                            {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
-                            <span className="text-xs text-slate-500 ml-2">
-                              ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
-                            </span>
+                        <div className="flex-1">
+                          <div className="relative">
+                            <input
+                              type="date"
+                              value={slotPickerDate}
+                              min={format(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })), 'yyyy-MM-dd')}
+                              onChange={(e) => {
+                                if (e.target.value) {
+                                  setSlotPickerDate(e.target.value);
+                                }
+                              }}
+                              className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium cursor-pointer hover:border-[#4a9f91] transition-colors focus:outline-none focus:border-[#4a9f91] focus:ring-1 focus:ring-[#4a9f91] [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                              data-testid="input-slot-picker-date"
+                            />
+                            <div className="text-center mt-1">
+                              <span className="text-xs text-slate-500">
+                                {format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })}
+                              </span>
+                            </div>
                           </div>
                         </div>
                         <Button
