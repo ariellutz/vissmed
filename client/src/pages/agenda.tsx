@@ -1288,7 +1288,7 @@ function NewAppointmentDialog({
     enabled: !!selectedDoctor && !!formData.date && open,
   });
   
-  const convenioOverride = React.useMemo(() => {
+  const convenioScheduleData = React.useMemo(() => {
     if (formData.paymentType !== 'convenio' || !formData.convenioId || !selectedDoctor) return null;
     const convId = String(formData.convenioId);
     let schedules: Record<string, any> = {};
@@ -1303,6 +1303,21 @@ function NewAppointmentDialog({
     if (!schedule || schedule.type !== 'custom') return null;
     const blocks = schedule.blocks || schedule.timeBlocks || [];
     if (blocks.length === 0) return null;
+    const allDays = new Set<string>();
+    const longToShort: Record<string, string> = { 'domingo': 'sun', 'segunda': 'mon', 'terca': 'tue', 'quarta': 'wed', 'quinta': 'thu', 'sexta': 'fri', 'sabado': 'sat' };
+    blocks.forEach((block: any) => {
+      const blockDays = block.days || schedule.days || [];
+      blockDays.forEach((d: string) => {
+        const normalized = longToShort[d.toLowerCase()] || d.toLowerCase();
+        allDays.add(normalized);
+      });
+    });
+    return { blocks, allDays: Array.from(allDays) };
+  }, [formData.paymentType, formData.convenioId, selectedDoctor]);
+
+  const convenioOverride = React.useMemo(() => {
+    if (!convenioScheduleData) return null;
+    const { blocks } = convenioScheduleData;
     const dateObj = new Date(slotPickerDate + 'T12:00:00');
     const dayOfWeek = dateObj.getDay();
     const shortDayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -1310,7 +1325,7 @@ function NewAppointmentDialog({
     const shortDay = shortDayNames[dayOfWeek];
     const longDay = longDayNames[dayOfWeek];
     const matchingBlocks = blocks.filter((block: any) => {
-      const blockDays = block.days || schedule.days || [];
+      const blockDays = block.days || [];
       return blockDays.includes(shortDay) || blockDays.includes(longDay);
     });
     if (matchingBlocks.length === 0) return { noMatch: true } as any;
@@ -1321,7 +1336,14 @@ function NewAppointmentDialog({
       if (b.endTime > latest) latest = b.endTime;
     });
     return { startTime: earliest, endTime: latest, blocks: matchingBlocks };
-  }, [formData.paymentType, formData.convenioId, selectedDoctor, slotPickerDate]);
+  }, [convenioScheduleData, slotPickerDate]);
+
+  const effectiveWorkDays = React.useMemo(() => {
+    const baseDays = selectedDoctor?.workDays || [];
+    if (!convenioScheduleData?.allDays) return baseDays;
+    const combined = new Set([...baseDays, ...convenioScheduleData.allDays]);
+    return Array.from(combined);
+  }, [selectedDoctor?.workDays, convenioScheduleData]);
 
   const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
     queryKey: ['availability', selectedDoctor?.id, slotPickerDate, formData.duration, convenioOverride?.startTime, convenioOverride?.endTime],
@@ -2335,12 +2357,11 @@ function NewAppointmentDialog({
                       const brazilDate = new Date(nowBrazil);
                       const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
                       
-                      // Find first valid work day from today (or today if it's a work day)
                       let targetDate = new Date(brazilDate);
-                      if (selectedDoctor?.workDays?.length) {
+                      if (effectiveWorkDays.length) {
                         for (let i = 0; i < 7; i++) {
                           const dayName = dayMap[targetDate.getDay()];
-                          if (selectedDoctor.workDays.includes(dayName)) {
+                          if (effectiveWorkDays.includes(dayName)) {
                             break;
                           }
                           targetDate.setDate(targetDate.getDate() + 1);
@@ -2390,14 +2411,13 @@ function NewAppointmentDialog({
                           variant="outline"
                           size="icon"
                           onClick={() => {
-                            if (!selectedDoctor?.workDays?.length) return;
+                            if (!effectiveWorkDays.length) return;
                             const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
                             let currentDate = new Date(slotPickerDate + 'T12:00:00');
-                            // Find previous valid work day (max 7 days back)
                             for (let i = 0; i < 7; i++) {
                               currentDate.setDate(currentDate.getDate() - 1);
                               const dayName = dayMap[currentDate.getDay()];
-                              if (selectedDoctor.workDays.includes(dayName)) {
+                              if (effectiveWorkDays.includes(dayName)) {
                                 setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
                                 break;
                               }
@@ -2418,14 +2438,13 @@ function NewAppointmentDialog({
                           variant="outline"
                           size="icon"
                           onClick={() => {
-                            if (!selectedDoctor?.workDays?.length) return;
+                            if (!effectiveWorkDays.length) return;
                             const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
                             let currentDate = new Date(slotPickerDate + 'T12:00:00');
-                            // Find next valid work day (max 7 days forward)
                             for (let i = 0; i < 7; i++) {
                               currentDate.setDate(currentDate.getDate() + 1);
                               const dayName = dayMap[currentDate.getDay()];
-                              if (selectedDoctor.workDays.includes(dayName)) {
+                              if (effectiveWorkDays.includes(dayName)) {
                                 setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
                                 break;
                               }
