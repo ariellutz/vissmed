@@ -71,8 +71,8 @@ import { useRealtime } from "@/hooks/use-realtime";
 import { useAuth } from "@/hooks/use-auth";
 import type { Appointment, TeamMember, Convenio, WaitingList, WaitlistNotification, Client } from "@shared/schema";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { History, Globe, CalendarDays, RotateCcw } from "lucide-react";
 import { useClinicModules } from "@/hooks/use-clinic-modules";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -1092,7 +1092,7 @@ function NewAppointmentDialog({
   const [appliedCreditAmount, setAppliedCreditAmount] = useState(0);
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
   const [slotPickerDate, setSlotPickerDate] = useState(format(date, 'yyyy-MM-dd'));
-  const slotPickerDateInputRef = React.useRef<HTMLInputElement>(null);
+  const [slotPickerCalendarOpen, setSlotPickerCalendarOpen] = useState(false);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [waitlistContactPhone, setWaitlistContactPhone] = useState('');
   const [waitlistAcceptAnyDoctor, setWaitlistAcceptAnyDoctor] = useState(false);
@@ -2448,31 +2448,40 @@ function NewAppointmentDialog({
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <div className="flex-1 relative overflow-visible">
-                          <input
-                            ref={slotPickerDateInputRef}
-                            type="date"
-                            value={slotPickerDate}
-                            min={format(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })), 'yyyy-MM-dd')}
-                            onChange={(e) => {
-                              if (e.target.value) {
-                                setSlotPickerDate(e.target.value);
-                              }
-                            }}
-                            className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer z-10"
-                            tabIndex={-1}
-                            data-testid="input-slot-picker-date-hidden"
-                          />
-                          <div
-                            className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium cursor-pointer hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
-                            data-testid="input-slot-picker-date"
-                          >
-                            {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
-                            <span className="text-xs text-slate-500 ml-2">
-                              ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
-                            </span>
-                          </div>
-                        </div>
+                        <Popover open={slotPickerCalendarOpen} onOpenChange={setSlotPickerCalendarOpen}>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium cursor-pointer hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
+                              data-testid="input-slot-picker-date"
+                            >
+                              {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                              <span className="text-xs text-slate-500 ml-2">
+                                ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                              </span>
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="center">
+                            <CalendarComponent
+                              mode="single"
+                              selected={new Date(slotPickerDate + 'T12:00:00')}
+                              onSelect={(day) => {
+                                if (day) {
+                                  setSlotPickerDate(format(day, 'yyyy-MM-dd'));
+                                  setSlotPickerCalendarOpen(false);
+                                }
+                              }}
+                              disabled={(day) => {
+                                const nowBrazil = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+                                const today = new Date(nowBrazil.getFullYear(), nowBrazil.getMonth(), nowBrazil.getDate());
+                                return day < today;
+                              }}
+                              locale={ptBR}
+                              defaultMonth={new Date(slotPickerDate + 'T12:00:00')}
+                              data-testid="slot-picker-calendar"
+                            />
+                          </PopoverContent>
+                        </Popover>
                         <Button
                           type="button"
                           variant="outline"
