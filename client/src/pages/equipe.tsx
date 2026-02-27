@@ -117,6 +117,12 @@ interface ConvenioSchedule {
   blocks?: ConvenioScheduleBlock[];
 }
 
+interface WorkScheduleBlock {
+  days: string[];
+  startTime: string;
+  endTime: string;
+}
+
 interface TeamMemberFormData {
   name: string;
   cpf: string;
@@ -137,6 +143,7 @@ interface TeamMemberFormData {
   workDays: string[];
   workHoursStart: string;
   workHoursEnd: string;
+  workScheduleBlocks: WorkScheduleBlock[];
   notes: string;
   medicalRecordType: string;
   avatar: string;
@@ -167,6 +174,7 @@ const initialFormData: TeamMemberFormData = {
   workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   workHoursStart: "08:00",
   workHoursEnd: "18:00",
+  workScheduleBlocks: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri'], startTime: '08:00', endTime: '18:00' }],
   notes: "",
   medicalRecordType: "geral",
   avatar: "",
@@ -397,6 +405,9 @@ function TeamMemberDialog({
       workDays: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'],
       workHoursStart: m.workHoursStart || "08:00",
       workHoursEnd: m.workHoursEnd || "18:00",
+      workScheduleBlocks: m.workScheduleBlocks 
+        ? (typeof m.workScheduleBlocks === 'string' ? JSON.parse(m.workScheduleBlocks) : m.workScheduleBlocks)
+        : [{ days: m.workDays || ['mon', 'tue', 'wed', 'thu', 'fri'], startTime: m.workHoursStart || '08:00', endTime: m.workHoursEnd || '18:00' }],
       notes: m.notes || "",
       medicalRecordType: m.medicalRecordType || "geral",
       avatar: m.avatar || "",
@@ -642,9 +653,10 @@ function TeamMemberDialog({
       attendsTelemedicine: isMedico ? formData.attendsTelemedicine : false,
       acceptedConvenios: isMedico ? formData.acceptedConvenios : [],
       convenioSchedules: isMedico ? JSON.stringify(formData.convenioSchedules) : null,
-      workDays: formData.workDays,
-      workHoursStart: formData.workHoursStart,
-      workHoursEnd: formData.workHoursEnd,
+      workDays: formData.workScheduleBlocks.flatMap(b => b.days).filter((v, i, a) => a.indexOf(v) === i),
+      workHoursStart: formData.workScheduleBlocks[0]?.startTime || formData.workHoursStart,
+      workHoursEnd: formData.workScheduleBlocks[0]?.endTime || formData.workHoursEnd,
+      workScheduleBlocks: JSON.stringify(formData.workScheduleBlocks),
       notes: formData.notes || null,
       avatar: formData.avatar || null,
       hasLogin: formData.hasLogin,
@@ -1127,80 +1139,155 @@ function TeamMemberDialog({
                   Disponibilidade
                 </h3>
 
-                <div className="mb-4">
-                  <Label className="text-slate-700 text-sm font-medium mb-2 block">
-                    Dias de atendimento
-                  </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {WORK_DAYS.map(day => (
-                      <button
-                        key={day.value}
-                        type="button"
-                        onClick={() => toggleWorkDay(day.value)}
-                        className={cn(
-                          "px-4 py-2 rounded-full text-sm font-medium transition-all",
-                          formData.workDays.includes(day.value)
-                            ? "bg-[#4a9f91] text-white shadow-md"
-                            : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                        )}
-                        data-testid={`toggle-day-${day.value}`}
-                      >
-                        {day.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <div className="space-y-3">
+                  {formData.workScheduleBlocks.map((block, blockIndex) => {
+                    const dayLabelsMap: Record<string, string> = { mon: 'Seg', tue: 'Ter', wed: 'Qua', thu: 'Qui', fri: 'Sex', sat: 'Sáb', sun: 'Dom' };
+                    return (
+                      <div key={blockIndex} className="bg-slate-50 rounded-2xl p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Bloco {blockIndex + 1}</span>
+                          {formData.workScheduleBlocks.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setFormData(prev => ({
+                                ...prev,
+                                workScheduleBlocks: prev.workScheduleBlocks.filter((_, i) => i !== blockIndex)
+                              }))}
+                              className="text-slate-400 hover:text-red-500 transition-colors"
+                              data-testid={`remove-block-${blockIndex}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="start" className="text-slate-700 text-sm font-medium mb-1.5 block">
-                      Horário início
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="start"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="08:00"
-                        value={formData.workHoursStart}
-                        onChange={(e) => handleTimeChange('workHoursStart', e.target.value)}
-                        onBlur={() => normalizeTimeOnBlur('workHoursStart')}
-                        className="h-11 rounded-full border-slate-200 pr-14"
-                        data-testid="input-hours-start"
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">Hrs</span>
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="end" className="text-slate-700 text-sm font-medium mb-1.5 block">
-                      Horário término
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="end"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="18:00"
-                        value={formData.workHoursEnd}
-                        onChange={(e) => handleTimeChange('workHoursEnd', e.target.value)}
-                        onBlur={() => normalizeTimeOnBlur('workHoursEnd')}
-                        className="h-11 rounded-full border-slate-200 pr-14"
-                        data-testid="input-hours-end"
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">Hrs</span>
-                    </div>
-                  </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {WORK_DAYS.map(day => (
+                            <button
+                              key={day.value}
+                              type="button"
+                              onClick={() => {
+                                setFormData(prev => {
+                                  const newBlocks = [...prev.workScheduleBlocks];
+                                  const currentBlock = { ...newBlocks[blockIndex] };
+                                  currentBlock.days = currentBlock.days.includes(day.value)
+                                    ? currentBlock.days.filter(d => d !== day.value)
+                                    : [...currentBlock.days, day.value];
+                                  newBlocks[blockIndex] = currentBlock;
+                                  return { ...prev, workScheduleBlocks: newBlocks };
+                                });
+                              }}
+                              className={cn(
+                                "px-3 py-1.5 rounded-full text-xs font-medium transition-all",
+                                block.days.includes(day.value)
+                                  ? "bg-[#4a9f91] text-white shadow-md"
+                                  : "bg-white text-slate-500 hover:bg-slate-200 border border-slate-200"
+                              )}
+                              data-testid={`toggle-day-${blockIndex}-${day.value}`}
+                            >
+                              {day.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label className="text-slate-600 text-xs mb-1 block">Início</Label>
+                            <div className="relative">
+                              <Input
+                                type="text"
+                                inputMode="numeric"
+                                placeholder="08:00"
+                                value={block.startTime}
+                                onChange={(e) => {
+                                  const val = e.target.value.replace(/[^\d:]/g, '');
+                                  if (val.length <= 5) {
+                                    const formatted = val.length === 2 && !val.includes(':') ? val + ':' : val;
+                                    setFormData(prev => {
+                                      const newBlocks = [...prev.workScheduleBlocks];
+                                      newBlocks[blockIndex] = { ...newBlocks[blockIndex], startTime: formatted };
+                                      return { ...prev, workScheduleBlocks: newBlocks };
+                                    });
+                                  }
+                                }}
+                                onBlur={() => {
+                                  setFormData(prev => {
+                                    const newBlocks = [...prev.workScheduleBlocks];
+                                    const b = newBlocks[blockIndex];
+                                    const parts = b.startTime.replace(/[^\d]/g, '');
+                                    if (parts.length >= 3) {
+                                      const h = Math.min(23, parseInt(parts.substring(0, 2)));
+                                      const m = Math.min(59, parseInt(parts.substring(2, 4) || '0'));
+                                      newBlocks[blockIndex] = { ...b, startTime: `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}` };
+                                    }
+                                    return { ...prev, workScheduleBlocks: newBlocks };
+                                  });
+                                }}
+                                className="h-9 rounded-full border-slate-200 text-sm pr-10"
+                                data-testid={`input-block-start-${blockIndex}`}
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">Hrs</span>
+                            </div>
+                          </div>
+                          <div>
+                            <Label className="text-slate-600 text-xs mb-1 block">Término</Label>
+                            <div className="relative">
+                              <Input
+                                type="text"
+                                inputMode="numeric"
+                                placeholder="18:00"
+                                value={block.endTime}
+                                onChange={(e) => {
+                                  const val = e.target.value.replace(/[^\d:]/g, '');
+                                  if (val.length <= 5) {
+                                    const formatted = val.length === 2 && !val.includes(':') ? val + ':' : val;
+                                    setFormData(prev => {
+                                      const newBlocks = [...prev.workScheduleBlocks];
+                                      newBlocks[blockIndex] = { ...newBlocks[blockIndex], endTime: formatted };
+                                      return { ...prev, workScheduleBlocks: newBlocks };
+                                    });
+                                  }
+                                }}
+                                onBlur={() => {
+                                  setFormData(prev => {
+                                    const newBlocks = [...prev.workScheduleBlocks];
+                                    const b = newBlocks[blockIndex];
+                                    const parts = b.endTime.replace(/[^\d]/g, '');
+                                    if (parts.length >= 3) {
+                                      const h = Math.min(23, parseInt(parts.substring(0, 2)));
+                                      const m = Math.min(59, parseInt(parts.substring(2, 4) || '0'));
+                                      newBlocks[blockIndex] = { ...b, endTime: `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}` };
+                                    }
+                                    return { ...prev, workScheduleBlocks: newBlocks };
+                                  });
+                                }}
+                                className="h-9 rounded-full border-slate-200 text-sm pr-10"
+                                data-testid={`input-block-end-${blockIndex}`}
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">Hrs</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-[10px] text-slate-400">
+                          {block.days.map(d => dayLabelsMap[d] || d).join(', ') || 'Nenhum dia'} • {block.startTime} - {block.endTime}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <Button 
                   type="button" 
                   variant="outline" 
-                  className="mt-4 rounded-full h-11 w-full"
-                  onClick={handleSavePreset}
-                  disabled={createPresetMutation.isPending}
-                  data-testid="button-save-schedule"
+                  className="mt-3 rounded-full h-10 w-full text-sm"
+                  onClick={() => setFormData(prev => ({
+                    ...prev,
+                    workScheduleBlocks: [...prev.workScheduleBlocks, { days: [], startTime: '08:00', endTime: '18:00' }]
+                  }))}
+                  data-testid="button-add-schedule-block"
                 >
-                  {createPresetMutation.isPending ? 'Salvando...' : 'Salvar Horário'}
+                  + Adicionar Bloco de Horário
                 </Button>
 
                 {schedulePresets.length > 0 && (

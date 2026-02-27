@@ -4277,46 +4277,60 @@ _Clínica Vissmed_`;
     const dayStr = format(dayDate, 'yyyy-MM-dd');
     return filteredWeekAppointments.filter(apt => apt.date === dayStr);
   };
+  const getDoctorScheduleBlocks = (doctor: any) => {
+    if (doctor.workScheduleBlocks) {
+      const blocks = typeof doctor.workScheduleBlocks === 'string' 
+        ? JSON.parse(doctor.workScheduleBlocks) 
+        : doctor.workScheduleBlocks;
+      if (Array.isArray(blocks) && blocks.length > 0) return blocks;
+    }
+    if (doctor.workDays && doctor.workDays.length > 0) {
+      return [{ days: doctor.workDays, startTime: doctor.workHoursStart || '08:00', endTime: doctor.workHoursEnd || '18:00' }];
+    }
+    return [];
+  };
+
   const isHourUnavailable = (hour: number, minute: number, dayDate?: Date) => {
     if (selectedDoctors.length !== 1) return false;
     const doctor = activeTeamMembers.find(m => m.name === selectedDoctors[0]);
     if (!doctor) return false;
     
+    const blocks = getDoctorScheduleBlocks(doctor);
+    if (blocks.length === 0) return false;
+    
     const checkDate = dayDate || date;
     const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-    const ptDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
     const dayIndex = checkDate.getDay();
     const dayName = dayNames[dayIndex];
-    const ptDayName = ptDayNames[dayIndex];
     
-    if (doctor.workDays && doctor.workDays.length > 0) {
-      const worksToday = doctor.workDays.some(d => 
-        d.toLowerCase() === dayName || d.toLowerCase() === ptDayName
-      );
-      if (!worksToday) return true;
-    }
+    const matchingBlocks = blocks.filter((b: any) => 
+      b.days && b.days.some((d: string) => d.toLowerCase() === dayName)
+    );
+    if (matchingBlocks.length === 0) return true;
     
     const timeStr = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-    if (doctor.workHoursStart && doctor.workHoursEnd) {
-      if (timeStr < doctor.workHoursStart || timeStr >= doctor.workHoursEnd) return true;
-    }
-    
-    return false;
+    const inAnyBlock = matchingBlocks.some((b: any) => 
+      timeStr >= (b.startTime || '00:00') && timeStr < (b.endTime || '23:59')
+    );
+    return !inAnyBlock;
   };
+
   const isDayUnavailable = (dayDate: Date) => {
     if (selectedDoctors.length !== 1) return false;
     const doctor = activeTeamMembers.find(m => m.name === selectedDoctors[0]);
     if (!doctor) return false;
-    if (doctor.workDays && doctor.workDays.length > 0) {
-      const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-      const ptDayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
-      const dayIndex = dayDate.getDay();
-      const worksToday = doctor.workDays.some(d => 
-        d.toLowerCase() === dayNames[dayIndex] || d.toLowerCase() === ptDayNames[dayIndex]
-      );
-      if (!worksToday) return true;
-    }
-    return false;
+    
+    const blocks = getDoctorScheduleBlocks(doctor);
+    if (blocks.length === 0) return false;
+    
+    const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const dayIndex = dayDate.getDay();
+    const dayName = dayNames[dayIndex];
+    
+    const worksToday = blocks.some((b: any) => 
+      b.days && b.days.some((d: string) => d.toLowerCase() === dayName)
+    );
+    return !worksToday;
   };
   const handleUpdateAppointment = (id: string, data: Partial<Appointment>) => {
     updateMutation.mutate({ id, data });

@@ -152,6 +152,7 @@ export const teamMembers = pgTable("team_members", {
   workDays: text("work_days").array(), // Array of days: ['mon', 'tue', 'wed', 'thu', 'fri']
   workHoursStart: text("work_hours_start").default('08:00'),
   workHoursEnd: text("work_hours_end").default('18:00'),
+  workScheduleBlocks: text("work_schedule_blocks"), // JSON: [{ days: ['mon','tue'], startTime: '08:00', endTime: '18:00' }]
   notes: text("notes"),
   medicalRecordType: text("medical_record_type").notNull().default('geral'),
   username: text("username"), // Login username for doctor access
