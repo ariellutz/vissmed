@@ -1339,6 +1339,30 @@ export async function registerRoutes(
     try {
       const partialSchema = insertTeamMemberSchema.partial();
       const validatedData = partialSchema.parse(req.body);
+
+      if (validatedData.role === 'gerente') {
+        const existingMember = await storage.getTeamMember(req.params.id);
+        if (existingMember && existingMember.role !== 'gerente') {
+          const clinicId = existingMember.clinicId;
+          if (clinicId) {
+            const clinic = await storage.getClinic(clinicId);
+            if (clinic && clinic.maxAdminUsers && clinic.maxAdminUsers > 0 && clinic.maxAdminUsers < 999) {
+              const allMembers = await storage.getTeamMembers(clinicId);
+              const gerenteCount = allMembers.filter(m => m.isActive && m.role === 'gerente').length;
+              if (gerenteCount >= clinic.maxAdminUsers) {
+                const planName = clinic.planTier === 'basic' ? 'Básico' : clinic.planTier === 'premium' ? 'Premium' : 'Enterprise';
+                return res.status(403).json({
+                  error: "PLAN_LIMIT_REACHED",
+                  message: `Limite de usuários admin (gerência) atingido. Seu plano ${planName} permite no máximo ${clinic.maxAdminUsers} profissional(is) com cargo de gerência.`,
+                  limit: clinic.maxAdminUsers,
+                  current: gerenteCount,
+                  planTier: clinic.planTier
+                });
+              }
+            }
+          }
+        }
+      }
       
       // Hash password if provided
       if (validatedData.password) {
