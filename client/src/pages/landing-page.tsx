@@ -106,34 +106,6 @@ function GlowingLine() {
   );
 }
 
-function FloatingParticles() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {Array.from({ length: 20 }).map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-1 h-1 rounded-full"
-          style={{
-            backgroundColor: i % 3 === 0 ? CYAN : i % 3 === 1 ? TEAL : "rgba(255,255,255,0.3)",
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
-          animate={{
-            y: [0, -30, 0],
-            opacity: [0.2, 0.8, 0.2],
-            scale: [1, 1.5, 1],
-          }}
-          transition={{
-            duration: 3 + Math.random() * 4,
-            repeat: Infinity,
-            delay: Math.random() * 3,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-    </div>
-  );
-}
 
 function AnimatedCounter({ target, suffix = "", prefix = "" }: { target: number; suffix?: string; prefix?: string }) {
   const [count, setCount] = useState(0);
@@ -589,7 +561,6 @@ export default function LandingPage() {
           <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[120px] opacity-20" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
           <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
         </div>
-        <FloatingParticles />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
           <div className="max-w-3xl mx-auto text-center">
@@ -665,7 +636,6 @@ export default function LandingPage() {
 
       {/* FEATURES */}
       <section ref={featuresRef} id="funcionalidades" className="relative py-20 md:py-32">
-        <FloatingParticles />
         <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-16">
             <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Funcionalidades</p>
@@ -826,7 +796,7 @@ export default function LandingPage() {
 
       {/* WHATSAPP */}
       <section id="whatsapp" className="relative py-20 md:py-32">
-        <FloatingParticles />
+
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <AnimatedSection>
@@ -1223,7 +1193,7 @@ export default function LandingPage() {
           <div className="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
           <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
         </div>
-        <FloatingParticles />
+
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-16">
             <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Telemedicina</p>
@@ -1404,7 +1374,7 @@ export default function LandingPage() {
 
       {/* DIGITAL SIGNATURE */}
       <section id="assinatura" className="relative py-20 md:py-32">
-        <FloatingParticles />
+
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-16">
             <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Documentação Clínica</p>
@@ -1574,7 +1544,7 @@ export default function LandingPage() {
           <div className="absolute top-1/3 left-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
           <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
         </div>
-        <FloatingParticles />
+
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-12">
             <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Planos</p>
@@ -1816,7 +1786,7 @@ export default function LandingPage() {
 
       {/* SECURITY, MULTI-CLINIC & EXTRAS */}
       <section className="relative py-20 md:py-32">
-        <FloatingParticles />
+
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
           <AnimatedSection className="text-center mb-16">
             <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Infraestrutura</p>
@@ -1891,7 +1861,7 @@ export default function LandingPage() {
       <section id="cta" className="relative py-20 md:py-32 overflow-hidden">
         <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover opacity-30" src={ctaVideo} />
         <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, rgba(10,15,26,0.95) 0%, rgba(0,40,60,0.9) 50%, rgba(10,15,26,0.95) 100%)` }} />
-        <FloatingParticles />
+
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
