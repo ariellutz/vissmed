@@ -573,23 +573,16 @@ export default function LandingPage() {
       {/* STATS */}
       <section className="relative py-16 md:py-20" style={{ backgroundColor: DARK_CARD }}>
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-7 gap-y-8 items-center">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {stats.map((s, i) => (
-              <Fragment key={i}>
-                {i > 0 && (
-                  <div className="hidden lg:flex justify-center">
-                    <div className="w-px h-14" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}90, transparent)` }} />
+              <AnimatedSection key={i} delay={i * 0.1}>
+                <div className={`text-center ${i > 0 ? 'lg:border-l' : ''}`} style={i > 0 ? { borderColor: `${CYAN}40` } : undefined}>
+                  <div className="text-4xl md:text-5xl font-black mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
+                    <AnimatedCounter target={s.value} suffix={s.suffix} prefix={s.prefix || ""} />
                   </div>
-                )}
-                <AnimatedSection delay={i * 0.1}>
-                  <div className="text-center">
-                    <div className="text-4xl md:text-5xl font-black mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
-                      <AnimatedCounter target={s.value} suffix={s.suffix} prefix={s.prefix || ""} />
-                    </div>
-                    <p className="text-sm text-white/40 font-medium">{s.label}</p>
-                  </div>
-                </AnimatedSection>
-              </Fragment>
+                  <p className="text-sm text-white/40 font-medium">{s.label}</p>
+                </div>
+              </AnimatedSection>
             ))}
           </div>
         </div>
