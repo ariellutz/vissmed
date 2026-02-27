@@ -565,54 +565,6 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
-          <div className="max-w-2xl text-left">
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
-              <span className="text-white">O Futuro da</span>
-              <br />
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                Gestão Clínica
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-base md:text-lg text-white/50 mb-10 max-w-xl leading-relaxed"
-            >
-              Plataforma completa com inteligência artificial, automação total via WhatsApp, telemedicina integrada e prontuário eletrônico inteligente. Tudo em um só sistema.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.35 }}
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <button
-                onClick={() => scrollTo("cta")}
-                className="group flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:scale-105"
-                style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
-                data-testid="button-start-now"
-              >
-                Começar Agora
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-              <button
-                onClick={() => featuresRef.current?.scrollIntoView({ behavior: "smooth" })}
-                className="flex items-center justify-center gap-2 px-8 py-4 text-sm font-medium text-cyan-400 border border-cyan-500/30 rounded-full hover:bg-cyan-500/10 transition-all"
-                data-testid="button-see-features"
-              >
-                Ver Funcionalidades
-              </button>
-            </motion.div>
-          </div>
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
