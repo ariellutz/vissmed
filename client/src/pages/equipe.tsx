@@ -2475,7 +2475,7 @@ export default function EquipePage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: clinicSettings } = useQuery<{ maxTeamMembers?: number; maxConvenios?: number; planTier?: string }>({
+  const { data: clinicSettings } = useQuery<{ maxTeamMembers?: number; maxAdminUsers?: number; maxConvenios?: number; planTier?: string }>({
     queryKey: ['/api/clinic-settings'],
     queryFn: async () => {
       const res = await fetch('/api/clinic-settings');
@@ -2635,6 +2635,22 @@ export default function EquipePage() {
   };
   
   const handleSelectProfessionalType = (type: ProfessionalType) => {
+    if (type === 'gerente') {
+      const maxAdmin = clinicSettings?.maxAdminUsers ?? 999;
+      const gerenteCount = teamMembers.filter(m => m.isActive && m.role === 'gerente').length;
+      if (maxAdmin < 999 && gerenteCount >= maxAdmin) {
+        const planName = clinicSettings?.planTier === 'basic' ? 'Básico' : clinicSettings?.planTier === 'premium' ? 'Premium' : 'Enterprise';
+        setLimitModalInfo({
+          message: `Limite de usuários admin (gerência) atingido. Seu plano ${planName} permite no máximo ${maxAdmin} profissional(is) com cargo de gerência.`,
+          limit: maxAdmin,
+          current: gerenteCount,
+          planTier: clinicSettings?.planTier || 'basic'
+        });
+        setTypeSelectionOpen(false);
+        setLimitModalOpen(true);
+        return;
+      }
+    }
     setSelectedProfessionalType(type);
     setTypeSelectionOpen(false);
     setDialogOpen(true);
@@ -2897,20 +2913,41 @@ export default function EquipePage() {
               </div>
             </button>
             
-            <button
-              type="button"
-              onClick={() => handleSelectProfessionalType('gerente')}
-              className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all flex items-center gap-4 text-left group"
-              data-testid="select-type-gerente"
-            >
-              <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center group-hover:bg-[#4a9f91]/20 transition-colors">
-                <Building2 className="h-6 w-6 text-[#4a9f91]" />
-              </div>
-              <div className="flex-1">
-                <div className="font-semibold text-slate-900">{ROLE_LABELS.gerente}</div>
-                <div className="text-sm text-slate-500">{ROLE_DESCRIPTIONS.gerente}</div>
-              </div>
-            </button>
+            {(() => {
+              const maxAdmin = clinicSettings?.maxAdminUsers ?? 999;
+              const gerenteCount = teamMembers.filter(m => m.isActive && m.role === 'gerente').length;
+              const gerenteLimitReached = maxAdmin < 999 && gerenteCount >= maxAdmin;
+              return (
+                <button
+                  type="button"
+                  onClick={() => handleSelectProfessionalType('gerente')}
+                  className={cn(
+                    "w-full p-4 rounded-2xl border-2 transition-all flex items-center gap-4 text-left group",
+                    gerenteLimitReached
+                      ? "border-slate-100 bg-slate-50 cursor-not-allowed opacity-60"
+                      : "border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5"
+                  )}
+                  data-testid="select-type-gerente"
+                >
+                  <div className={cn(
+                    "w-12 h-12 rounded-full flex items-center justify-center transition-colors",
+                    gerenteLimitReached ? "bg-slate-100" : "bg-[#4a9f91]/10 group-hover:bg-[#4a9f91]/20"
+                  )}>
+                    <Building2 className={cn("h-6 w-6", gerenteLimitReached ? "text-slate-400" : "text-[#4a9f91]")} />
+                  </div>
+                  <div className="flex-1">
+                    <div className={cn("font-semibold", gerenteLimitReached ? "text-slate-400" : "text-slate-900")}>{ROLE_LABELS.gerente}</div>
+                    <div className="text-sm text-slate-500">{ROLE_DESCRIPTIONS.gerente}</div>
+                    {gerenteLimitReached && (
+                      <div className="text-xs text-amber-600 mt-1 flex items-center gap-1">
+                        <Lock className="h-3 w-3" />
+                        Limite atingido ({gerenteCount}/{maxAdmin})
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })()}
           </div>
           <div className="p-4 border-t border-slate-200">
             <DialogClose asChild>

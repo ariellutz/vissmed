@@ -1286,11 +1286,12 @@ export async function registerRoutes(
       
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
-        if (clinic && clinic.maxTeamMembers && clinic.maxTeamMembers > 0) {
+        if (clinic) {
           const existingMembers = await storage.getTeamMembers(clinicId);
           const activeCount = existingMembers.filter(m => m.isActive).length;
-          if (activeCount >= clinic.maxTeamMembers) {
-            const planName = clinic.planTier === 'basic' ? 'Básico' : clinic.planTier === 'premium' ? 'Premium' : 'Enterprise';
+          const planName = clinic.planTier === 'basic' ? 'Básico' : clinic.planTier === 'premium' ? 'Premium' : 'Enterprise';
+
+          if (clinic.maxTeamMembers && clinic.maxTeamMembers > 0 && activeCount >= clinic.maxTeamMembers) {
             return res.status(403).json({ 
               error: "PLAN_LIMIT_REACHED",
               message: `Limite de profissionais atingido. Seu plano ${planName} permite no máximo ${clinic.maxTeamMembers >= 999 ? 'ilimitados' : clinic.maxTeamMembers} profissional(is).`,
@@ -1298,6 +1299,19 @@ export async function registerRoutes(
               current: activeCount,
               planTier: clinic.planTier
             });
+          }
+
+          if (req.body.role === 'gerente' && clinic.maxAdminUsers && clinic.maxAdminUsers > 0 && clinic.maxAdminUsers < 999) {
+            const gerenteCount = existingMembers.filter(m => m.isActive && m.role === 'gerente').length;
+            if (gerenteCount >= clinic.maxAdminUsers) {
+              return res.status(403).json({
+                error: "PLAN_LIMIT_REACHED",
+                message: `Limite de usuários admin (gerência) atingido. Seu plano ${planName} permite no máximo ${clinic.maxAdminUsers} profissional(is) com cargo de gerência.`,
+                limit: clinic.maxAdminUsers,
+                current: gerenteCount,
+                planTier: clinic.planTier
+              });
+            }
           }
         }
       }
