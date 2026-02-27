@@ -11,6 +11,7 @@ import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
 import ctaVideo from "@assets/0_Brain_Medical_1920x1080_1771771353082.mp4";
+import heroBgImg from "@assets/7841939_3734243_1772201916820.jpg";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
 import phoneScreen3 from "@assets/003x_1771770249546.png";
@@ -556,10 +557,10 @@ export default function LandingPage() {
       <div className="h-16" />
 
       {/* HERO */}
-      <section className="relative overflow-hidden min-h-[90vh] flex items-center" style={{ background: `linear-gradient(135deg, ${DARK_BG} 0%, #081520 30%, #0a2035 55%, #061a2a 80%, ${DARK_BG} 100%)` }}>
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[120px] opacity-20" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
-          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
+      <section className="relative overflow-hidden min-h-[90vh] flex items-center">
+        <div className="absolute inset-0">
+          <img src={heroBgImg} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${DARK_BG}e6 0%, ${DARK_BG}b3 40%, ${DARK_BG}80 60%, ${DARK_BG}b3 80%, ${DARK_BG}e6 100%)` }} />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
