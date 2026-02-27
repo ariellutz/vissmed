@@ -3591,17 +3591,29 @@ export default function AgendaPage() {
     return new Date(nowBrazil);
   };
 
+  const getDoctorScheduleBlocks = (doctor: any) => {
+    if (doctor.workScheduleBlocks) {
+      const blocks = typeof doctor.workScheduleBlocks === 'string' 
+        ? JSON.parse(doctor.workScheduleBlocks) 
+        : doctor.workScheduleBlocks;
+      if (Array.isArray(blocks) && blocks.length > 0) return blocks;
+    }
+    if (doctor.workDays && doctor.workDays.length > 0) {
+      return [{ days: doctor.workDays, startTime: doctor.workHoursStart || '08:00', endTime: doctor.workHoursEnd || '18:00' }];
+    }
+    return [];
+  };
+
   const isDoctorWorkDay = (doctorName: string, dateStr: string): boolean => {
     const doctor = teamMembers.find(m => m.name === doctorName);
-    if (!doctor?.workDays?.length) return true;
+    if (!doctor) return true;
+    const blocks = getDoctorScheduleBlocks(doctor);
+    if (blocks.length === 0) return true;
     const d = new Date(dateStr + 'T12:00:00');
     const dayMapEn = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-    const dayMapPt = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
     const idx = d.getDay();
-    return doctor.workDays.some((wd: string) => {
-      const lower = wd.toLowerCase();
-      return lower === dayMapEn[idx] || lower === dayMapPt[idx];
-    });
+    const dayName = dayMapEn[idx];
+    return blocks.some((b: any) => b.days && b.days.some((bd: string) => bd.toLowerCase() === dayName));
   };
 
   const findNextWorkDay = (doctorName: string, fromDate: string, direction: 1 | -1): string => {
@@ -4276,18 +4288,6 @@ _Clínica Vissmed_`;
   const getWeekAppointmentsForDay = (dayDate: Date) => {
     const dayStr = format(dayDate, 'yyyy-MM-dd');
     return filteredWeekAppointments.filter(apt => apt.date === dayStr);
-  };
-  const getDoctorScheduleBlocks = (doctor: any) => {
-    if (doctor.workScheduleBlocks) {
-      const blocks = typeof doctor.workScheduleBlocks === 'string' 
-        ? JSON.parse(doctor.workScheduleBlocks) 
-        : doctor.workScheduleBlocks;
-      if (Array.isArray(blocks) && blocks.length > 0) return blocks;
-    }
-    if (doctor.workDays && doctor.workDays.length > 0) {
-      return [{ days: doctor.workDays, startTime: doctor.workHoursStart || '08:00', endTime: doctor.workHoursEnd || '18:00' }];
-    }
-    return [];
   };
 
   const isHourUnavailable = (hour: number, minute: number, dayDate?: Date) => {

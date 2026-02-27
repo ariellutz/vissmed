@@ -510,21 +510,24 @@ function TeamMemberDialog({
   };
 
   const handleSavePreset = () => {
-    const autoName = generatePresetName(formData.workDays, formData.workHoursStart, formData.workHoursEnd);
+    const block = formData.workScheduleBlocks[formData.workScheduleBlocks.length - 1] || { days: formData.workDays, startTime: formData.workHoursStart, endTime: formData.workHoursEnd };
+    const autoName = generatePresetName(block.days, block.startTime, block.endTime);
     createPresetMutation.mutate({
       name: autoName,
-      workDays: formData.workDays,
-      workHoursStart: formData.workHoursStart,
-      workHoursEnd: formData.workHoursEnd
+      workDays: block.days,
+      workHoursStart: block.startTime,
+      workHoursEnd: block.endTime
     });
   };
 
   const handleApplyPreset = (preset: WorkSchedulePreset) => {
+    const newBlock = { days: preset.workDays || [], startTime: preset.workHoursStart || '08:00', endTime: preset.workHoursEnd || '18:00' };
     setFormData(prev => ({
       ...prev,
-      workDays: preset.workDays || [],
-      workHoursStart: preset.workHoursStart || '08:00',
-      workHoursEnd: preset.workHoursEnd || '18:00'
+      workDays: [...new Set([...prev.workScheduleBlocks.flatMap(b => b.days), ...newBlock.days])],
+      workHoursStart: prev.workScheduleBlocks[0]?.startTime || newBlock.startTime,
+      workHoursEnd: prev.workScheduleBlocks[0]?.endTime || newBlock.endTime,
+      workScheduleBlocks: [...prev.workScheduleBlocks, newBlock]
     }));
   };
 
