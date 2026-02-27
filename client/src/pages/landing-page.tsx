@@ -577,7 +577,7 @@ export default function LandingPage() {
             {stats.map((s, i) => (
               <Fragment key={i}>
                 {i > 0 && (
-                  <div className="hidden lg:block w-px h-16 mx-8" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}30, transparent)` }} />
+                  <div className="hidden lg:block w-px h-16 mx-8" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}, transparent)` }} />
                 )}
                 <AnimatedSection delay={i * 0.1} className="flex-1 min-w-0">
                   <div className="text-center">
