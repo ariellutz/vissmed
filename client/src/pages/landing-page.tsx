@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useId } from "react";
+import { useRef, useState, useEffect, useId, Fragment } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
@@ -575,7 +575,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="flex items-center justify-center gap-0">
             {stats.map((s, i) => (
-              <React.Fragment key={i}>
+              <Fragment key={i}>
                 {i > 0 && (
                   <div className="hidden lg:block w-px h-16 mx-8" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}30, transparent)` }} />
                 )}
@@ -587,7 +587,7 @@ export default function LandingPage() {
                     <p className="text-sm text-white/40 font-medium">{s.label}</p>
                   </div>
                 </AnimatedSection>
-              </React.Fragment>
+              </Fragment>
             ))}
           </div>
         </div>
