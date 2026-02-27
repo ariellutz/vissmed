@@ -1337,17 +1337,24 @@ function NewAppointmentDialog({
     const schedule = schedules[convId];
     if (!schedule || schedule.type === 'clinic') return availability;
     
-    if (schedule.type === 'custom' && schedule.timeBlocks) {
+    if (schedule.type === 'custom') {
       const dateObj = new Date(slotPickerDate + 'T12:00:00');
       const dayNames = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
       const dayName = dayNames[dateObj.getDay()];
       
-      const days = schedule.days || [];
-      if (!days.includes(dayName)) return [];
+      const blocks = schedule.blocks || schedule.timeBlocks || [];
+      if (blocks.length === 0) return availability;
+      
+      const matchingBlocks = blocks.filter((block: any) => {
+        const blockDays = block.days || schedule.days || [];
+        return blockDays.includes(dayName);
+      });
+      
+      if (matchingBlocks.length === 0) return [];
       
       return availability.filter(slot => {
         const slotMinutes = parseInt(slot.time.split(':')[0]) * 60 + parseInt(slot.time.split(':')[1]);
-        return schedule.timeBlocks.some((block: any) => {
+        return matchingBlocks.some((block: any) => {
           const blockStart = parseInt(block.startTime.split(':')[0]) * 60 + parseInt(block.startTime.split(':')[1]);
           const blockEnd = parseInt(block.endTime.split(':')[0]) * 60 + parseInt(block.endTime.split(':')[1]);
           return slotMinutes >= blockStart && slotMinutes < blockEnd;
