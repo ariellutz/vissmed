@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useClinicModules } from "@/hooks/use-clinic-modules";
 import { io } from "socket.io-client";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parse } from "date-fns";
@@ -420,6 +421,7 @@ function TeamMemberDialog({
   };
   
   const isMedico = selectedProfessionalType === 'medico';
+  const { moduleTelemedicine } = useClinicModules();
 
   const [formData, setFormData] = useState<TeamMemberFormData>(getFormDataFromMember(member));
   const [showCamera, setShowCamera] = useState(false);
@@ -1426,7 +1428,7 @@ function TeamMemberDialog({
                 />
               </div>
 
-              {isMedico && (
+              {isMedico && moduleTelemedicine && (
                 <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
                   <div className="font-medium text-slate-900">Tipo de Atendimento</div>
                   <div className="text-xs text-slate-500 mb-2">Selecione as modalidades de atendimento</div>
