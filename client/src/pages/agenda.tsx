@@ -1341,10 +1341,11 @@ function NewAppointmentDialog({
 
   const effectiveWorkDays = React.useMemo(() => {
     const baseDays = selectedDoctor?.workDays || [];
-    if (!convenioScheduleData?.allDays) return baseDays;
-    const combined = new Set([...baseDays, ...convenioScheduleData.allDays]);
-    return Array.from(combined);
-  }, [selectedDoctor?.workDays, convenioScheduleData]);
+    if (formData.paymentType === 'convenio' && convenioScheduleData?.allDays) {
+      return convenioScheduleData.allDays;
+    }
+    return baseDays;
+  }, [selectedDoctor?.workDays, convenioScheduleData, formData.paymentType]);
 
   const { data: availability = [], isLoading: isLoadingAvailability } = useQuery<{ time: string; available: boolean }[]>({
     queryKey: ['availability', selectedDoctor?.id, slotPickerDate, formData.duration, convenioOverride?.startTime, convenioOverride?.endTime],
