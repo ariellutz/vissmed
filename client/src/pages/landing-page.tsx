@@ -347,297 +347,6 @@ const stats = [
   { value: 0, suffix: "", label: "Intervenção Manual", prefix: "" },
 ];
 
-function HeroDashboard() {
-  const linePoints = [25, 38, 30, 52, 45, 62, 50, 70, 60, 55, 68, 78, 65, 82, 74, 70, 80, 88, 76, 85];
-  const linePath = linePoints.map((p, i) => {
-    const x = i * 16;
-    const y = 100 - p;
-    if (i === 0) return `M${x},${y}`;
-    const prev = linePoints[i - 1];
-    const prevX = (i - 1) * 16;
-    const prevY = 100 - prev;
-    return `C${prevX + 8},${prevY} ${x - 8},${y} ${x},${y}`;
-  }).join(' ');
-  const areaPath = `${linePath} L${(linePoints.length - 1) * 16},100 L0,100 Z`;
-
-  const bars = [
-    { label: "Seg", h: 50 }, { label: "Ter", h: 68 }, { label: "Qua", h: 38 },
-    { label: "Qui", h: 80 }, { label: "Sex", h: 60 }, { label: "Sáb", h: 28 },
-  ];
-
-  const donutSegs = [
-    { pct: 55, color: TEAL, label: "Presencial" },
-    { pct: 25, color: CYAN, label: "Telemedicina" },
-    { pct: 20, color: "#a78bfa", label: "Retorno" },
-  ];
-  let acc = 0;
-  const circ = 2 * Math.PI * 44;
-
-  return (
-    <div className="relative w-full flex flex-col gap-7" data-testid="hero-dashboard">
-      <motion.div
-        className="flex items-stretch gap-4"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-      >
-        <div className="flex items-center gap-3 flex-1">
-          <motion.div
-            className="w-12 h-12 rounded-xl flex items-center justify-center"
-            style={{ background: `linear-gradient(135deg, ${TEAL}18, ${CYAN}18)` }}
-            animate={{ boxShadow: [`0 0 0px ${CYAN}00`, `0 0 15px ${CYAN}15`, `0 0 0px ${CYAN}00`] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
-            <span className="text-lg font-black text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>24</span>
-          </motion.div>
-          <div className="min-w-0">
-            <p className="text-[11px] text-white/80 font-bold leading-tight">Consultas Hoje</p>
-            <div className="flex items-center gap-1 mt-0.5">
-              <motion.div
-                className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.5)" }}
-                animate={{ scale: [1, 1.4, 1] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              />
-              <span className="text-[8px] text-green-400/70 whitespace-nowrap">18 confirmadas</span>
-              <span className="text-[8px] text-white/15">|</span>
-              <span className="text-[8px] text-amber-400/50 whitespace-nowrap">4 pendentes</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-green-400" />
-          <div>
-            <p className="text-sm text-white/90 font-black" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>R$ 48.5k</p>
-            <p className="text-[7px] text-green-400/50 uppercase tracking-wider">receita/mês</p>
-          </div>
-        </div>
-      </motion.div>
-
-      <div className="flex gap-4">
-        <motion.div
-          className="flex-1 min-w-0"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] text-white/40 font-semibold">Receita Mensal</span>
-            <div className="flex items-center gap-1">
-              <TrendingUp className="w-2.5 h-2.5 text-green-400" />
-              <span className="text-[9px] text-green-400 font-bold">+18.4%</span>
-            </div>
-          </div>
-          <svg viewBox="0 0 304 100" className="w-full h-auto overflow-visible">
-            <defs>
-              <linearGradient id="heroLineG" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor={TEAL} />
-                <stop offset="100%" stopColor={CYAN} />
-              </linearGradient>
-              <linearGradient id="heroAreaG" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={CYAN} stopOpacity="0.15" />
-                <stop offset="100%" stopColor={CYAN} stopOpacity="0" />
-              </linearGradient>
-              <filter id="lineGlow">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-            {[0, 25, 50, 75, 100].map((y) => (
-              <line key={y} x1="0" y1={y} x2="304" y2={y} stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
-            ))}
-            <motion.path
-              d={areaPath}
-              fill="url(#heroAreaG)"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1.5, delay: 0.8 }}
-            />
-            <motion.path
-              d={linePath}
-              fill="none"
-              stroke="url(#heroLineG)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              filter="url(#lineGlow)"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 2.5, delay: 0.8, ease: "easeOut" }}
-            />
-            <motion.circle
-              cx={(linePoints.length - 1) * 16}
-              cy={100 - linePoints[linePoints.length - 1]}
-              r="3"
-              fill={CYAN}
-              initial={{ scale: 0 }}
-              animate={{ scale: [1, 1.3, 1] }}
-              transition={{ scale: { duration: 2, repeat: Infinity }, delay: 3.3 }}
-              style={{ filter: `drop-shadow(0 0 8px ${CYAN})` }}
-            />
-            <motion.circle
-              cx={(linePoints.length - 1) * 16}
-              cy={100 - linePoints[linePoints.length - 1]}
-              r="8"
-              fill="none"
-              stroke={CYAN}
-              strokeWidth="0.6"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [1, 2.5], opacity: [0.4, 0] }}
-              transition={{ duration: 2, repeat: Infinity, delay: 3.3 }}
-            />
-          </svg>
-          <div className="flex items-center justify-between mt-1">
-            <span className="text-[8px] text-white/15">01</span>
-            <span className="text-[8px] text-white/15">10</span>
-            <span className="text-[8px] text-white/15">20</span>
-            <span className="text-[8px] text-white/20">Fev 2026</span>
-          </div>
-        </motion.div>
-
-        <motion.div
-          className="w-[120px] shrink-0"
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.7 }}
-        >
-          <svg viewBox="0 0 110 110" className="w-full h-auto">
-            <defs>
-              <linearGradient id="heroDonutG1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={TEAL} />
-                <stop offset="100%" stopColor={CYAN} />
-              </linearGradient>
-            </defs>
-            {donutSegs.map((seg, i) => {
-              const offset = acc;
-              acc += seg.pct;
-              const dashLen = (seg.pct / 100) * circ;
-              const dashGap = circ - dashLen;
-              const dashOffset = -((offset / 100) * circ);
-              return (
-                <motion.circle
-                  key={i}
-                  cx="55" cy="55" r="44"
-                  fill="none"
-                  stroke={i === 0 ? "url(#heroDonutG1)" : seg.color}
-                  strokeWidth={i === 0 ? "8" : "6"}
-                  strokeDasharray={`${dashLen} ${dashGap}`}
-                  strokeDashoffset={dashOffset}
-                  strokeLinecap="round"
-                  transform="rotate(-90 55 55)"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 1.2, delay: 0.8 + i * 0.15, ease: "easeOut" }}
-                  style={{ filter: `drop-shadow(0 0 5px ${seg.color}40)` }}
-                />
-              );
-            })}
-            <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="15" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
-            <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.3)" fontSize="6.5">consultas</text>
-          </svg>
-          <div className="flex flex-col gap-0.5 mt-1">
-            {donutSegs.map((seg, i) => (
-              <motion.div
-                key={i}
-                className="flex items-center gap-1 justify-end"
-                initial={{ opacity: 0, x: 5 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.3 + i * 0.08 }}
-              >
-                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: seg.color, boxShadow: `0 0 4px ${seg.color}50` }} />
-                <span className="text-[7px] text-white/35">{seg.label}</span>
-                <span className="text-[7px] text-white/55 font-bold">{seg.pct}%</span>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-
-      <div className="flex gap-4 items-end">
-        <motion.div
-          className="flex-1 min-w-0"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1 }}
-        >
-          <span className="text-[10px] text-white/40 font-semibold">Atendimentos por Dia</span>
-          <div className="flex items-end gap-2.5 mt-2 h-[75px]">
-            {bars.map((bar, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                <motion.div
-                  className="w-full max-w-[18px] rounded-t-sm relative overflow-hidden"
-                  style={{ background: `linear-gradient(to top, ${TEAL}50, ${CYAN}80)` }}
-                  initial={{ height: 0 }}
-                  animate={{ height: bar.h }}
-                  transition={{ duration: 0.6, delay: 1.2 + i * 0.07, ease: "easeOut" }}
-                >
-                  <motion.div
-                    className="absolute inset-0"
-                    style={{ background: `linear-gradient(to top, transparent, ${CYAN}30)` }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: [0, 0.5, 0] }}
-                    transition={{ duration: 2, repeat: Infinity, delay: 2 + i * 0.3 }}
-                  />
-                </motion.div>
-                <span className="text-[7px] text-white/20">{bar.label}</span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.div
-          className="shrink-0 flex flex-col gap-3"
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 1.3 }}
-        >
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-cyan-400/60" />
-            <div>
-              <p className="text-xs text-white/80 font-bold leading-tight">1.842</p>
-              <p className="text-[7px] text-cyan-400/35 uppercase tracking-wider">pacientes</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-purple-400/60" />
-            <div>
-              <p className="text-xs text-white/80 font-bold leading-tight">96%</p>
-              <p className="text-[7px] text-purple-400/35 uppercase tracking-wider">ocupação</p>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6 }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <motion.div
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: "#22c55e", boxShadow: "0 0 8px rgba(34,197,94,0.6)" }}
-              animate={{ scale: [1, 1.4, 1], opacity: [0.5, 1, 0.5] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
-            <span className="text-[9px] text-white/25">Sistema online</span>
-          </div>
-          <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, transparent, ${CYAN}10, transparent)` }} />
-          <motion.div
-            className="flex items-center gap-1"
-            animate={{ opacity: [0.3, 0.7, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
-            <Activity className="w-3 h-3 text-cyan-400/30" />
-            <span className="text-[9px] text-white/20">Tempo real</span>
-          </motion.div>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
 
 export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -883,63 +592,52 @@ export default function LandingPage() {
         <FloatingParticles />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
-                <span className="text-white">O Futuro da</span>
-                <br />
-                <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                  Gestão Clínica
-                </span>
-              </motion.h1>
+          <div className="max-w-3xl mx-auto text-center">
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              <span className="text-white">O Futuro da</span>
+              <br />
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
+                Gestão Clínica
+              </span>
+            </motion.h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-base md:text-lg text-white/50 mb-10 max-w-xl leading-relaxed"
-              >
-                Plataforma completa com inteligência artificial, automação total via WhatsApp, telemedicina integrada e prontuário eletrônico inteligente. Tudo em um só sistema.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.35 }}
-                className="flex flex-col sm:flex-row gap-4"
-              >
-                <button
-                  onClick={() => scrollTo("cta")}
-                  className="group flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:scale-105"
-                  style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
-                  data-testid="button-start-now"
-                >
-                  Começar Agora
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
-                <button
-                  onClick={() => featuresRef.current?.scrollIntoView({ behavior: "smooth" })}
-                  className="flex items-center justify-center gap-2 px-8 py-4 text-sm font-medium text-cyan-400 border border-cyan-500/30 rounded-full hover:bg-cyan-500/10 transition-all"
-                  data-testid="button-see-features"
-                >
-                  Ver Funcionalidades
-                </button>
-              </motion.div>
-            </div>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-base md:text-lg text-white/50 mb-10 max-w-xl mx-auto leading-relaxed"
+            >
+              Plataforma completa com inteligência artificial, automação total via WhatsApp, telemedicina integrada e prontuário eletrônico inteligente. Tudo em um só sistema.
+            </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, x: 40, scale: 0.95 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="hidden lg:block"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.35 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center"
             >
-              <HeroDashboard />
+              <button
+                onClick={() => scrollTo("cta")}
+                className="group flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:scale-105"
+                style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
+                data-testid="button-start-now"
+              >
+                Começar Agora
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                onClick={() => featuresRef.current?.scrollIntoView({ behavior: "smooth" })}
+                className="flex items-center justify-center gap-2 px-8 py-4 text-sm font-medium text-cyan-400 border border-cyan-500/30 rounded-full hover:bg-cyan-500/10 transition-all"
+                data-testid="button-see-features"
+              >
+                Ver Funcionalidades
+              </button>
             </motion.div>
           </div>
         </div>
