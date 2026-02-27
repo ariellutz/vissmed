@@ -573,13 +573,15 @@ export default function LandingPage() {
       {/* STATS */}
       <section className="relative py-16 md:py-20" style={{ backgroundColor: DARK_CARD }}>
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="flex items-center justify-center gap-0">
+          <div className="grid grid-cols-2 lg:grid-cols-7 gap-y-8 items-center">
             {stats.map((s, i) => (
               <Fragment key={i}>
                 {i > 0 && (
-                  <div className="hidden lg:block w-px h-16 mx-8" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}, transparent)` }} />
+                  <div className="hidden lg:flex justify-center">
+                    <div className="w-px h-14" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}90, transparent)` }} />
+                  </div>
                 )}
-                <AnimatedSection delay={i * 0.1} className="flex-1 min-w-0">
+                <AnimatedSection delay={i * 0.1}>
                   <div className="text-center">
                     <div className="text-4xl md:text-5xl font-black mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
                       <AnimatedCounter target={s.value} suffix={s.suffix} prefix={s.prefix || ""} />
