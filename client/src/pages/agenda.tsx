@@ -2410,15 +2410,35 @@ function NewAppointmentDialog({
                           type="button"
                           variant="outline"
                           size="icon"
-                          onClick={() => {
-                            if (!effectiveWorkDays.length) return;
+                          disabled={(() => {
+                            if (!effectiveWorkDays.length) return true;
                             const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                            const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+                            const todayStr = format(new Date(nowBrazil), 'yyyy-MM-dd');
                             let currentDate = new Date(slotPickerDate + 'T12:00:00');
                             for (let i = 0; i < 7; i++) {
                               currentDate.setDate(currentDate.getDate() - 1);
                               const dayName = dayMap[currentDate.getDay()];
                               if (effectiveWorkDays.includes(dayName)) {
-                                setSlotPickerDate(format(currentDate, 'yyyy-MM-dd'));
+                                return format(currentDate, 'yyyy-MM-dd') < todayStr;
+                              }
+                            }
+                            return true;
+                          })()}
+                          onClick={() => {
+                            if (!effectiveWorkDays.length) return;
+                            const dayMap: Record<number, string> = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+                            const nowBrazil = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
+                            const todayStr = format(new Date(nowBrazil), 'yyyy-MM-dd');
+                            let currentDate = new Date(slotPickerDate + 'T12:00:00');
+                            for (let i = 0; i < 7; i++) {
+                              currentDate.setDate(currentDate.getDate() - 1);
+                              const dayName = dayMap[currentDate.getDay()];
+                              if (effectiveWorkDays.includes(dayName)) {
+                                const candidate = format(currentDate, 'yyyy-MM-dd');
+                                if (candidate >= todayStr) {
+                                  setSlotPickerDate(candidate);
+                                }
                                 break;
                               }
                             }
@@ -2427,11 +2447,25 @@ function NewAppointmentDialog({
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <div className="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium">
-                          {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
-                          <span className="text-xs text-slate-500 ml-2">
-                            ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
-                          </span>
+                        <div className="flex-1 relative">
+                          <input
+                            type="date"
+                            value={slotPickerDate}
+                            min={format(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })), 'yyyy-MM-dd')}
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                setSlotPickerDate(e.target.value);
+                              }
+                            }}
+                            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+                            data-testid="input-slot-picker-date"
+                          />
+                          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center font-medium cursor-pointer hover:border-[#4a9f91] transition-colors">
+                            {format(new Date(slotPickerDate + 'T12:00:00'), 'dd/MM/yyyy', { locale: ptBR })}
+                            <span className="text-xs text-slate-500 ml-2">
+                              ({format(new Date(slotPickerDate + 'T12:00:00'), 'EEEE', { locale: ptBR })})
+                            </span>
+                          </div>
                         </div>
                         <Button
                           type="button"
