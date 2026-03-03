@@ -154,6 +154,7 @@ const PAYMENT_METHOD_CONFIG: Record<string, { label: string }> = {
 interface AppointmentFormData {
   patientName: string;
   patientPhone?: string;
+  patientCpf?: string;
   patientAge?: string;
   date: string;
   time: string;
@@ -1156,6 +1157,7 @@ function NewAppointmentDialog({
   const [formData, setFormData] = useState<AppointmentFormData>({
     patientName: '',
     patientPhone: '',
+    patientCpf: '',
     patientAge: '',
     date: format(date, 'yyyy-MM-dd'),
     time: defaultTime || '',
@@ -1634,6 +1636,11 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: "Nome do paciente é obrigatório", variant: "destructive" });
       return;
     }
+    const cpfDigits = (formData.patientCpf || '').replace(/\D/g, '');
+    if (!cpfDigits || cpfDigits.length !== 11) {
+      toast({ title: "Erro", description: "CPF é obrigatório e deve ter 11 dígitos", variant: "destructive" });
+      return;
+    }
     if (!formData.doctor) {
       toast({ title: "Erro", description: "Selecione um especialista", variant: "destructive" });
       return;
@@ -1750,6 +1757,7 @@ function NewAppointmentDialog({
                               ...formData,
                               patientName: client.fullName,
                               patientPhone: client.phone || '',
+                              patientCpf: client.cpf || '',
                               patientAge: clientAge?.toString() || '',
                             };
                             if (client.convenioId) {
@@ -1921,6 +1929,24 @@ function NewAppointmentDialog({
                     data-testid="input-patient-age"
                   />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="patientCpf">CPF *</Label>
+                <Input
+                  id="patientCpf"
+                  value={formData.patientCpf || ''}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+                    let value = digits;
+                    if (digits.length > 3) value = `${digits.slice(0, 3)}.${digits.slice(3)}`;
+                    if (digits.length > 6) value = `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+                    if (digits.length > 9) value = `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+                    setFormData({ ...formData, patientCpf: value });
+                  }}
+                  placeholder="000.000.000-00"
+                  required
+                  data-testid="input-patient-cpf"
+                />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">

@@ -166,6 +166,7 @@ export default function PublicBookingPage() {
 
   const [patientName, setPatientName] = useState("");
   const [patientPhone, setPatientPhone] = useState("");
+  const [patientCpf, setPatientCpf] = useState("");
   const [patientAge, setPatientAge] = useState("");
   const [appointmentType, setAppointmentType] =
     useState<AppointmentType>("consultation");
@@ -414,6 +415,7 @@ export default function PublicBookingPage() {
       clinicId,
       patientName: patientName.trim(),
       patientPhone: submitPhone || null,
+      patientCpf: patientCpf.replace(/\D/g, '') || null,
       patientAge: patientAge ? Number(patientAge) : null,
       date: dateStr,
       time: selectedTime,
@@ -1096,6 +1098,7 @@ export default function PublicBookingPage() {
                           if (selectedClientData) {
                             setSelectedClientData(null);
                             setPatientPhone("");
+                            setPatientCpf("");
                             setRealPhone("");
                             setPatientAge("");
                           }
@@ -1130,6 +1133,16 @@ export default function PublicBookingPage() {
                                 const rawPhone = client.phone || "";
                                 setRealPhone(rawPhone);
                                 setPatientPhone(rawPhone ? maskPhone(rawPhone) : "");
+                                if (client.cpf) {
+                                  const cpfDigits = client.cpf.replace(/\D/g, '');
+                                  let formatted = cpfDigits;
+                                  if (cpfDigits.length > 3) formatted = `${cpfDigits.slice(0, 3)}.${cpfDigits.slice(3)}`;
+                                  if (cpfDigits.length > 6) formatted = `${cpfDigits.slice(0, 3)}.${cpfDigits.slice(3, 6)}.${cpfDigits.slice(6)}`;
+                                  if (cpfDigits.length > 9) formatted = `${cpfDigits.slice(0, 3)}.${cpfDigits.slice(3, 6)}.${cpfDigits.slice(6, 9)}-${cpfDigits.slice(9)}`;
+                                  setPatientCpf(formatted);
+                                } else {
+                                  setPatientCpf("");
+                                }
                                 setSelectedClientData({ id: client.id, phone: client.phone, convenioId: client.convenioId, convenioNumber: client.convenioNumber });
                                 if (client.convenioNumber) {
                                   setConvenioNumber(client.convenioNumber);
@@ -1226,6 +1239,32 @@ export default function PublicBookingPage() {
                     )}
                   </div>
 
+                  <div className="space-y-2">
+                    <Label className="text-sm text-gray-600">CPF *</Label>
+                    <Input
+                      value={patientCpf}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+                        let formatted = digits;
+                        if (digits.length > 3) formatted = `${digits.slice(0, 3)}.${digits.slice(3)}`;
+                        if (digits.length > 6) formatted = `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+                        if (digits.length > 9) formatted = `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+                        setPatientCpf(formatted);
+                      }}
+                      placeholder="000.000.000-00"
+                      className={cn(
+                        "rounded-full",
+                        formErrors.patientCpf && "border-red-400"
+                      )}
+                      data-testid="input-patient-cpf"
+                    />
+                    {formErrors.patientCpf && (
+                      <p className="text-xs text-red-500" data-testid="error-patient-cpf">
+                        {formErrors.patientCpf}
+                      </p>
+                    )}
+                  </div>
+
                   {paymentType === 'convenio' && selectedClientData?.convenioNumber && selectedClientData.convenioId === convenioId && (
                     <div className="space-y-2">
                       <Label className="text-sm text-gray-600">
@@ -1268,6 +1307,12 @@ export default function PublicBookingPage() {
                         errors.patientAge = "Idade é obrigatória";
                       } else if (isNaN(Number(patientAge)) || Number(patientAge) < 0 || Number(patientAge) > 150) {
                         errors.patientAge = "Idade inválida";
+                      }
+                      const cpfDigits = patientCpf.replace(/\D/g, '');
+                      if (!cpfDigits) {
+                        errors.patientCpf = "CPF é obrigatório";
+                      } else if (cpfDigits.length !== 11) {
+                        errors.patientCpf = "CPF deve ter 11 dígitos";
                       }
                       setFormErrors(errors);
                       if (Object.keys(errors).length > 0) return;

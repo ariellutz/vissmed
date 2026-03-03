@@ -93,6 +93,7 @@ export const appointments = pgTable("appointments", {
   clientId: varchar("client_id"), // Reference to clients table
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone"),
+  patientCpf: text("patient_cpf"),
   patientAge: integer("patient_age"),
   patientAvatar: text("patient_avatar"),
   date: text("date").notNull(), // YYYY-MM-DD
