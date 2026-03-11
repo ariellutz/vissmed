@@ -576,6 +576,7 @@ export async function registerRoutes(
         moduleTelemedicine: true,
         moduleAutoConfirmation: true,
         moduleOnlinePayments: true,
+        modulePublicBooking: true,
         monthlyCredits: 150,
         monthlyPrice: "59.90"
       });
@@ -589,6 +590,7 @@ export async function registerRoutes(
         moduleTelemedicine: true,
         moduleAutoConfirmation: true,
         moduleOnlinePayments: true,
+        modulePublicBooking: true,
         monthlyCredits: 999,
         monthlyPrice: "0"
       });
@@ -607,6 +609,7 @@ export async function registerRoutes(
             moduleTelemedicine: clinic.moduleTelemedicine ?? true,
             moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
             moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            modulePublicBooking: clinic.modulePublicBooking ?? true,
             monthlyCredits: clinic.monthlyCredits ?? 150,
             monthlyPrice: clinic.monthlyPrice ?? "59.90"
           });
@@ -624,6 +627,7 @@ export async function registerRoutes(
             moduleTelemedicine: clinic.moduleTelemedicine ?? true,
             moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
             moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            modulePublicBooking: clinic.modulePublicBooking ?? true,
             monthlyCredits: clinic.monthlyCredits ?? 150,
             monthlyPrice: clinic.monthlyPrice ?? "59.90"
           });
@@ -636,6 +640,7 @@ export async function registerRoutes(
         moduleTelemedicine: true,
         moduleAutoConfirmation: true,
         moduleOnlinePayments: false,
+        modulePublicBooking: true,
         monthlyCredits: 150,
         monthlyPrice: "59.90"
       });

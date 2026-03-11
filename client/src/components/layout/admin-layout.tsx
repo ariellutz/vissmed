@@ -441,7 +441,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const { moduleWaitlist, moduleAiTranscription } = useClinicModules();
+  const { moduleWaitlist, moduleAiTranscription, moduleTelemedicine, moduleAutoConfirmation, moduleOnlinePayments, modulePublicBooking, monthlyCredits } = useClinicModules();
 
   // Fetch waitlist notifications
   const { data: allNotifications = [] } = useQuery<WaitlistNotification[]>({
