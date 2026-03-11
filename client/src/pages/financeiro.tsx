@@ -45,7 +45,8 @@ import {
   CreditCard,
   Stethoscope,
   RotateCcw,
-  Search
+  Search,
+  ArrowLeft
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,7 @@ import { useToast } from "@/hooks/use-toast";
 import jsPDF from "jspdf";
 import { cn } from "@/lib/utils";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
+import vissmedPocketLogo from "@/assets/vissmed-pocket-logo.png";
 
 type PeriodFilter = "hoje" | "semana" | "mes" | "custom";
 
@@ -1471,9 +1473,16 @@ export default function FinanceiroPage() {
         <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b bg-white shrink-0">
             <div className="flex items-center gap-3">
-              <div className={cn("w-10 h-10 rounded-full flex items-center justify-center", currentCashSession ? "bg-emerald-100" : "bg-slate-100")}>
-                <DollarSign className={cn("h-5 w-5", currentCashSession ? "text-emerald-600" : "text-slate-500")} />
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full h-9 w-9 p-0"
+                onClick={() => setCaixaOpen(false)}
+                data-testid="btn-back-financeiro"
+              >
+                <ArrowLeft className="h-5 w-5 text-slate-600" />
+              </Button>
+              <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-8 w-auto" />
               <div>
                 <h2 className="text-lg font-bold text-slate-800">Fluxo de Caixa</h2>
                 <p className="text-xs text-slate-500">
