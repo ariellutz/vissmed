@@ -1691,7 +1691,7 @@ export default function FinanceiroPage() {
                                 variant="ghost"
                                 size="sm"
                                 className="h-7 w-7 p-0 text-slate-400 hover:text-[#4a9f91] shrink-0"
-                                onClick={(e) => {
+                                onClick={async (e) => {
                                   e.stopPropagation();
                                   setNfseTransaction(tx);
                                   const parts = (tx.description || '').split(' - ');
@@ -1707,6 +1707,33 @@ export default function FinanceiroPage() {
                                   });
                                   setNfseResult(null);
                                   setNfseModal(true);
+                                  if (tx.appointmentId) {
+                                    try {
+                                      const aptRes = await fetch(`/api/appointments/${tx.appointmentId}`, { credentials: 'include' });
+                                      if (aptRes.ok) {
+                                        const apt = await aptRes.json();
+                                        if (apt.clientId) {
+                                          const clientRes = await fetch(`/api/clients/${apt.clientId}`, { credentials: 'include' });
+                                          if (clientRes.ok) {
+                                            const client = await clientRes.json();
+                                            const cpfRaw = (client.cpf || '').replace(/\D/g, '');
+                                            let cpfFormatted = cpfRaw;
+                                            if (cpfRaw.length <= 11) {
+                                              cpfFormatted = cpfRaw.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                                            } else {
+                                              cpfFormatted = cpfRaw.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+                                            }
+                                            setNfseForm(prev => ({
+                                              ...prev,
+                                              cpf_cnpj: cpfRaw ? cpfFormatted : prev.cpf_cnpj,
+                                              nome: client.name || prev.nome,
+                                              email: client.email || prev.email,
+                                            }));
+                                          }
+                                        }
+                                      }
+                                    } catch {}
+                                  }
                                 }}
                                 title="Emitir NFS-e"
                                 data-testid={`btn-nfse-${tx.id}`}
