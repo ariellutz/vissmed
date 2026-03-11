@@ -1486,15 +1486,15 @@ export default function FinanceiroPage() {
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <div>
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-bold text-white">Fluxo de Caixa</h2>
-                <p className="text-xs text-white/70">
+                <span className="text-xs text-white/70">
                   {currentCashSession ? (
-                    <>Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })} • <span className="text-white font-medium">Caixa Aberto</span></>
+                    <>— Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })} • <span className="text-white font-medium">Caixa Aberto</span></>
                   ) : (
-                    <span className="text-white/50">Caixa Fechado</span>
+                    <span className="text-white/50">— Caixa Fechado</span>
                   )}
-                </p>
+                </span>
               </div>
             </div>
             <div className="flex items-center gap-2">
