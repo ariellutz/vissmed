@@ -753,9 +753,9 @@ export default function LandingPage() {
       {/* NAV */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b" style={{ backgroundColor: "transparent", borderColor: "rgba(255,255,255,0.06)" }}>
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
-          <div className="flex items-center gap-8">
-            <img src={logoPocket} alt="Vissmed" className="h-9 w-auto" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
-            <div className="hidden lg:flex items-center gap-0.5">
+          <div className="flex items-center gap-8 min-w-0">
+            <img src={logoPocket} alt="Vissmed" className="h-9 w-auto shrink-0" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
+            <div className="hidden lg:flex items-center gap-0.5 min-w-0 overflow-x-auto">
               {[
                 { label: "Funcionalidades", id: "funcionalidades" },
                 { label: "História", id: "historia" },
@@ -776,7 +776,7 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <button
               onClick={() => scrollTo("cta")}
               className="w-[120px] py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all text-center"
