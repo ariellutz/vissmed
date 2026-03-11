@@ -489,7 +489,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
           <div className="flex items-center gap-8">
             <img src={logoPocket} alt="Vissmed" className="h-9 w-auto" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden lg:flex items-center gap-0.5">
               {[
                 { label: "Funcionalidades", id: "funcionalidades" },
                 { label: "História", id: "historia" },
@@ -503,29 +503,29 @@ export default function LandingPage() {
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className="px-4 py-2 text-xs font-medium text-white/60 hover:text-cyan-400 transition-colors rounded-lg"
+                  className="px-3 py-2 text-[11px] font-medium text-white/60 hover:text-cyan-400 transition-colors rounded-lg whitespace-nowrap"
                 >
                   {item.label}
                 </button>
               ))}
             </div>
           </div>
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={() => scrollTo("cta")}
-              className="px-6 py-2.5 text-xs font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,229,255,0.3)]"
+              className="w-[120px] py-2.5 text-xs font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,229,255,0.3)] text-center"
               style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
               data-testid="button-contact"
             >
               Fale Conosco
             </button>
             <Link href="/auth">
-              <span className="inline-block px-6 py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all cursor-pointer" data-testid="button-login">
+              <span className="inline-block w-[120px] py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all cursor-pointer text-center" data-testid="button-login">
                 Login
               </span>
             </Link>
           </div>
-          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-white p-2" data-testid="button-mobile-menu">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden text-white p-2" data-testid="button-mobile-menu">
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -535,7 +535,7 @@ export default function LandingPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="fixed top-16 left-0 right-0 z-50 md:hidden border-b backdrop-blur-xl"
+          className="fixed top-16 left-0 right-0 z-50 lg:hidden border-b backdrop-blur-xl"
           style={{ backgroundColor: "rgba(10,15,26,0.95)", borderColor: DARK_CARD_BORDER }}
         >
           <div className="flex flex-col px-6 py-4 gap-1">
