@@ -22,7 +22,10 @@ import {
   CreditCard,
   Clock,
   Timer,
-  ChevronDown
+  ChevronDown,
+  Phone,
+  Globe,
+  Mail
 } from "lucide-react";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
 
@@ -1306,14 +1309,14 @@ export default function DashboardPage() {
         </div>
 
         <motion.div
-          className="rounded-2xl border border-slate-300 p-3 sm:p-5 mb-6"
+          className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 mb-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.75 }}
           data-testid="card-confirmation-channels"
         >
           <h3 className="text-sm sm:text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-[#4a9f91]" />
+            <MessageSquare className="h-4 w-4 text-slate-400 stroke-[1.5]" />
             Canais de Confirmação
           </h3>
           {isLoading ? (
@@ -1321,25 +1324,19 @@ export default function DashboardPage() {
           ) : stats?.confirmationChannels && stats.confirmationChannels.length > 0 ? (
             <div className="space-y-3">
               {stats.confirmationChannels.map((ch, idx) => {
-                const channelColors: Record<string, string> = {
-                  'whatsapp': '#25D366',
-                  'presencial': '#4a9f91',
-                  'ligacao': '#f59e0b',
-                  'online': '#3b82f6',
-                  'email': '#8b5cf6',
-                        };
-                const color = channelColors[ch.channel] || '#94a3b8';
-                const channelIcons: Record<string, string> = {
-                  'whatsapp': '💬',
-                  'presencial': '🏥',
-                  'ligacao': '📞',
-                  'online': '🌐',
-                  'email': '📧',
-                        };
-                const icon = channelIcons[ch.channel] || '📋';
+                const channelIcons: Record<string, typeof MessageSquare> = {
+                  'whatsapp': MessageSquare,
+                  'presencial': Users,
+                  'ligacao': Phone,
+                  'online': Globe,
+                  'email': Mail,
+                };
+                const IconComponent = channelIcons[ch.channel] || MessageSquare;
                 return (
                   <div key={ch.channel} className="flex items-center gap-3" data-testid={`channel-${ch.channel}`}>
-                    <span className="text-lg w-6 text-center shrink-0">{icon}</span>
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+                      <IconComponent className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
+                    </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-sm text-slate-700 font-medium">{ch.label}</span>
@@ -1352,10 +1349,9 @@ export default function DashboardPage() {
                           </span>
                         </div>
                       </div>
-                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full rounded-full"
-                          style={{ backgroundColor: color }}
+                          className="h-full rounded-full bg-[#4a9f91]"
                           initial={{ width: 0 }}
                           animate={shouldAnimate ? { width: `${ch.percentage}%` } : { width: 0 }}
                           transition={{ duration: 1.2, delay: 0.8 + idx * 0.1, ease: "easeOut" }}
