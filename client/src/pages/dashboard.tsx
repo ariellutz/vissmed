@@ -1371,90 +1371,37 @@ export default function DashboardPage() {
           )}
         </motion.div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {isLoading ? (
             [...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-xl" />
+              <Skeleton key={i} className="h-20 rounded-xl" />
             ))
           ) : (
             <>
-              <motion.div
-                className="p-3 sm:p-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.8 }}
-                data-testid="stat-total-appointments"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
-                  <Calendar className="h-5 w-5 text-pink-400 mb-1.5 sm:hidden" />
-                  <div>
-                    <span className="text-xs text-slate-500 whitespace-nowrap">Total Agendamentos</span>
-                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
-                      <AnimatedNumber value={stats?.appointments.total || 0} duration={1.5} delay={shouldAnimate ? 1 : 0} animate={shouldAnimate} />
-                    </div>
+              {[
+                { icon: Calendar, label: "Total Agendamentos", value: stats?.appointments.total || 0, delay: 0.8, testId: "stat-total-appointments" },
+                { icon: Users, label: "Total Pacientes", value: stats?.patients.total || 0, delay: 0.9, testId: "stat-total-patients" },
+                { icon: UserCheck, label: "Pacientes Ativos", value: stats?.patients.active || 0, delay: 1.0, testId: "stat-active-patients", sub: `${(stats?.patients.activeRate || 0).toFixed(0)}% do total` },
+                { icon: Coins, label: "Créditos IA", value: stats?.aiUsage.credits || 0, delay: 1.1, testId: "stat-ai-credits", sub: `${formatNumber(stats?.aiUsage.maxCredits || 0)} total` },
+              ].map((item) => (
+                <motion.div
+                  key={item.testId}
+                  className="p-3 sm:p-4 rounded-xl border border-slate-200 bg-white"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: item.delay }}
+                  data-testid={item.testId}
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <item.icon className="h-4 w-4 text-slate-400 stroke-[1.5]" />
+                    <span className="text-[11px] text-slate-500 font-medium">{item.label}</span>
                   </div>
-                  <Calendar className="h-5 w-5 text-pink-400 mt-0.5 hidden sm:block" />
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="p-3 sm:p-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.9 }}
-                data-testid="stat-total-patients"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
-                  <Users className="h-5 w-5 text-[#4a9f91] mb-1.5 sm:hidden" />
-                  <div>
-                    <span className="text-xs text-slate-500 whitespace-nowrap">Total Pacientes</span>
-                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
-                      <AnimatedNumber value={stats?.patients.total || 0} duration={1.5} delay={shouldAnimate ? 1.1 : 0} animate={shouldAnimate} />
-                    </div>
+                  <div className="text-xl sm:text-2xl font-bold text-slate-800">
+                    <AnimatedNumber value={item.value} duration={1.5} delay={shouldAnimate ? item.delay : 0} animate={shouldAnimate} />
                   </div>
-                  <Users className="h-5 w-5 text-[#4a9f91] mt-0.5 hidden sm:block" />
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="p-3 sm:p-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 1.0 }}
-                data-testid="stat-active-patients"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
-                  <UserCheck className="h-5 w-5 text-cyan-400 mb-1.5 sm:hidden" />
-                  <div>
-                    <span className="text-xs text-slate-500 whitespace-nowrap">Pacientes Ativos</span>
-                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
-                      <AnimatedNumber value={stats?.patients.active || 0} duration={1.5} delay={shouldAnimate ? 1.2 : 0} animate={shouldAnimate} />
-                    </div>
-                    <span className="text-[10px] text-[#5cc4b3]">{(stats?.patients.activeRate || 0).toFixed(0)}% do total</span>
-                  </div>
-                  <UserCheck className="h-5 w-5 text-cyan-400 mt-0.5 hidden sm:block" />
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="p-3 sm:p-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 1.1 }}
-                data-testid="stat-ai-credits"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
-                  <Coins className="h-5 w-5 text-purple-400 mb-1.5 sm:hidden" />
-                  <div>
-                    <span className="text-xs text-slate-500 whitespace-nowrap">Créditos IA</span>
-                    <div className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
-                      <AnimatedNumber value={stats?.aiUsage.credits || 0} duration={1.5} delay={shouldAnimate ? 1.3 : 0} animate={shouldAnimate} />
-                    </div>
-                    <span className="text-[10px] text-purple-400">{formatNumber(stats?.aiUsage.maxCredits || 0)} total</span>
-                  </div>
-                  <Coins className="h-5 w-5 text-purple-400 mt-0.5 hidden sm:block" />
-                </div>
-              </motion.div>
+                  {item.sub && <span className="text-[10px] text-slate-400 mt-0.5">{item.sub}</span>}
+                </motion.div>
+              ))}
             </>
           )}
         </div>
