@@ -11,7 +11,7 @@ import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
 import ctaVideo from "@assets/0_Brain_Medical_1920x1080_1771771353082.mp4";
-import heroBgImg from "@assets/bg-dashboard-optimized.jpg";
+import heroBgImg from "@/assets/bg-dashboard-optimized.jpg";
 import heroModulesImg from "@assets/Design_sem_nome_(57)_1773244463514.png";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
