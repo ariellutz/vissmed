@@ -1593,6 +1593,30 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                                 <span className="text-sm text-slate-600">Consulta transcrita por IA</span>
                                             </div>
                                         )}
+                                        {moduleTelemedicine && (
+                                            <div className="flex items-center gap-2">
+                                                <Check className="h-4 w-4 text-[#4a9f91]" />
+                                                <span className="text-sm text-slate-600">Telemedicina</span>
+                                            </div>
+                                        )}
+                                        {moduleAutoConfirmation && (
+                                            <div className="flex items-center gap-2">
+                                                <Check className="h-4 w-4 text-[#4a9f91]" />
+                                                <span className="text-sm text-slate-600">Confirmação Automática</span>
+                                            </div>
+                                        )}
+                                        {moduleOnlinePayments && (
+                                            <div className="flex items-center gap-2">
+                                                <Check className="h-4 w-4 text-[#4a9f91]" />
+                                                <span className="text-sm text-slate-600">Pagamentos Online</span>
+                                            </div>
+                                        )}
+                                        {modulePublicBooking && (
+                                            <div className="flex items-center gap-2">
+                                                <Check className="h-4 w-4 text-[#4a9f91]" />
+                                                <span className="text-sm text-slate-600">Agendamento Online</span>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
