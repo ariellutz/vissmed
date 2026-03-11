@@ -892,3 +892,48 @@ export const insertPatientCreditSchema = createInsertSchema(patientCredits).omit
 
 export type InsertPatientCredit = z.infer<typeof insertPatientCreditSchema>;
 export type PatientCredit = typeof patientCredits.$inferSelect;
+
+export const cashRegisterSessions = pgTable("cash_register_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  openedBy: varchar("opened_by").notNull(),
+  openedAt: timestamp("opened_at").notNull().defaultNow(),
+  closedBy: varchar("closed_by"),
+  closedAt: timestamp("closed_at"),
+  openingBalance: decimal("opening_balance", { precision: 10, scale: 2 }).notNull().default("0"),
+  closingBalance: decimal("closing_balance", { precision: 10, scale: 2 }),
+  expectedBalance: decimal("expected_balance", { precision: 10, scale: 2 }),
+  difference: decimal("difference", { precision: 10, scale: 2 }),
+  status: text("status").notNull().default("open"),
+  notes: text("notes"),
+});
+
+export const insertCashRegisterSessionSchema = createInsertSchema(cashRegisterSessions).omit({
+  id: true,
+  openedAt: true,
+});
+
+export type InsertCashRegisterSession = z.infer<typeof insertCashRegisterSessionSchema>;
+export type CashRegisterSession = typeof cashRegisterSessions.$inferSelect;
+
+export const cashRegisterTransactions = pgTable("cash_register_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id"),
+  sessionId: varchar("session_id").notNull(),
+  type: text("type").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
+  category: text("category").notNull(),
+  createdBy: varchar("created_by").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  paymentMethod: text("payment_method"),
+  appointmentId: varchar("appointment_id"),
+});
+
+export const insertCashRegisterTransactionSchema = createInsertSchema(cashRegisterTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertCashRegisterTransaction = z.infer<typeof insertCashRegisterTransactionSchema>;
+export type CashRegisterTransaction = typeof cashRegisterTransactions.$inferSelect;

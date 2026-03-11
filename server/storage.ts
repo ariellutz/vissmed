@@ -88,7 +88,13 @@ import {
   apiKeys,
   type PatientCredit,
   type InsertPatientCredit,
-  patientCredits
+  patientCredits,
+  type CashRegisterSession,
+  type InsertCashRegisterSession,
+  cashRegisterSessions,
+  type CashRegisterTransaction,
+  type InsertCashRegisterTransaction,
+  cashRegisterTransactions
 } from "@shared/schema";
 
 const { Pool } = pg;
@@ -259,6 +265,16 @@ export interface IStorage {
     totalChange: number;
     expectedCash: number;
   }>;
+
+  getOpenCashSession(clinicId: string | undefined): Promise<CashRegisterSession | null>;
+  getCashSessions(clinicId: string | undefined, startDate: string, endDate: string): Promise<CashRegisterSession[]>;
+  getCashSession(id: string): Promise<CashRegisterSession | null>;
+  createCashSession(data: InsertCashRegisterSession): Promise<CashRegisterSession>;
+  closeCashSession(id: string, data: { closedBy: string; closingBalance: string; expectedBalance: string; difference: string; notes?: string }): Promise<CashRegisterSession>;
+  getCashTransactions(sessionId: string): Promise<CashRegisterTransaction[]>;
+  createCashTransaction(data: InsertCashRegisterTransaction): Promise<CashRegisterTransaction>;
+  deleteCashTransaction(id: string): Promise<void>;
+
   getRevenueByAppointmentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     consultation: { revenue: number; count: number };
     follow_up: { revenue: number; count: number };
@@ -3007,6 +3023,58 @@ export class DatabaseStorage implements IStorage {
 
   async getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]> {
     return db.select().from(patientCredits).where(eq(patientCredits.appointmentId, appointmentId)).orderBy(desc(patientCredits.createdAt));
+  }
+
+  async getOpenCashSession(clinicId: string | undefined): Promise<CashRegisterSession | null> {
+    const conditions: any[] = [eq(cashRegisterSessions.status, 'open')];
+    if (clinicId) conditions.push(eq(cashRegisterSessions.clinicId, clinicId));
+    const results = await db.select().from(cashRegisterSessions).where(and(...conditions)).orderBy(desc(cashRegisterSessions.openedAt)).limit(1);
+    return results[0] || null;
+  }
+
+  async getCashSessions(clinicId: string | undefined, startDate: string, endDate: string): Promise<CashRegisterSession[]> {
+    const conditions: any[] = [
+      gte(sql`DATE(${cashRegisterSessions.openedAt})`, startDate),
+      lte(sql`DATE(${cashRegisterSessions.openedAt})`, endDate),
+    ];
+    if (clinicId) conditions.push(eq(cashRegisterSessions.clinicId, clinicId));
+    return db.select().from(cashRegisterSessions).where(and(...conditions)).orderBy(desc(cashRegisterSessions.openedAt));
+  }
+
+  async getCashSession(id: string): Promise<CashRegisterSession | null> {
+    const results = await db.select().from(cashRegisterSessions).where(eq(cashRegisterSessions.id, id));
+    return results[0] || null;
+  }
+
+  async createCashSession(data: InsertCashRegisterSession): Promise<CashRegisterSession> {
+    const result = await db.insert(cashRegisterSessions).values(data).returning();
+    return result[0];
+  }
+
+  async closeCashSession(id: string, data: { closedBy: string; closingBalance: string; expectedBalance: string; difference: string; notes?: string }): Promise<CashRegisterSession> {
+    const result = await db.update(cashRegisterSessions).set({
+      closedBy: data.closedBy,
+      closedAt: new Date(),
+      closingBalance: data.closingBalance,
+      expectedBalance: data.expectedBalance,
+      difference: data.difference,
+      status: 'closed',
+      notes: data.notes || null,
+    }).where(eq(cashRegisterSessions.id, id)).returning();
+    return result[0];
+  }
+
+  async getCashTransactions(sessionId: string): Promise<CashRegisterTransaction[]> {
+    return db.select().from(cashRegisterTransactions).where(eq(cashRegisterTransactions.sessionId, sessionId)).orderBy(desc(cashRegisterTransactions.createdAt));
+  }
+
+  async createCashTransaction(data: InsertCashRegisterTransaction): Promise<CashRegisterTransaction> {
+    const result = await db.insert(cashRegisterTransactions).values(data).returning();
+    return result[0];
+  }
+
+  async deleteCashTransaction(id: string): Promise<void> {
+    await db.delete(cashRegisterTransactions).where(eq(cashRegisterTransactions.id, id));
   }
 }
 

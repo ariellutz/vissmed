@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import AdminLayout from "@/components/layout/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,11 +29,27 @@ import {
   Download,
   Calendar as CalendarIcon,
   Settings,
-  Loader2
+  Loader2,
+  DollarSign,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Clock,
+  LockKeyhole,
+  Unlock,
+  Plus,
+  Trash2,
+  X,
+  History,
+  CircleDollarSign,
+  BanknoteIcon,
+  CreditCard
 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 import jsPDF from "jspdf";
 import { cn } from "@/lib/utils";
 import vissmedLogoWhite from "@/assets/vissmed-logo-white.png";
@@ -119,6 +135,35 @@ function formatDateBR(date: Date): string {
   return format(date, "dd/MM/yyyy", { locale: ptBR });
 }
 
+interface CashTransaction {
+  id: string;
+  sessionId: string;
+  type: string;
+  amount: string;
+  description: string | null;
+  category: string;
+  createdBy: string;
+  createdAt: string;
+  paymentMethod: string | null;
+  appointmentId: string | null;
+}
+
+interface CashSession {
+  id: string;
+  clinicId: string | null;
+  openedBy: string;
+  openedAt: string;
+  closedBy: string | null;
+  closedAt: string | null;
+  openingBalance: string;
+  closingBalance: string | null;
+  expectedBalance: string | null;
+  difference: string | null;
+  status: string;
+  notes: string | null;
+  transactions?: CashTransaction[];
+}
+
 export default function FinanceiroPage() {
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("mes");
   const [customStartDate, setCustomStartDate] = useState<Date | undefined>(undefined);
@@ -135,6 +180,22 @@ export default function FinanceiroPage() {
     debitoOnlineFeePercentage: "0"
   });
   const [savingFees, setSavingFees] = useState(false);
+  const [caixaOpen, setCaixaOpen] = useState(false);
+  const [openCaixaModal, setOpenCaixaModal] = useState(false);
+  const [closeCaixaModal, setCloseCaixaModal] = useState(false);
+  const [addTransactionModal, setAddTransactionModal] = useState(false);
+  const [historyModal, setHistoryModal] = useState(false);
+  const [selectedHistorySession, setSelectedHistorySession] = useState<CashSession | null>(null);
+  const [openingBalance, setOpeningBalance] = useState("");
+  const [openingNotes, setOpeningNotes] = useState("");
+  const [closingBalance, setClosingBalance] = useState("");
+  const [closingNotes, setClosingNotes] = useState("");
+  const [txType, setTxType] = useState<"entry" | "withdrawal">("entry");
+  const [txAmount, setTxAmount] = useState("");
+  const [txDescription, setTxDescription] = useState("");
+  const [txCategory, setTxCategory] = useState("");
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   const { startDate, endDate } = useMemo(() => {
     const now = new Date();
@@ -293,6 +354,160 @@ export default function FinanceiroPage() {
       });
     }
   }, [paymentFees]);
+
+  const { data: currentCashSession, isLoading: loadingCashSession } = useQuery<CashSession | null>({
+    queryKey: ["/api/cash-register/current"],
+    queryFn: async () => {
+      const res = await fetch("/api/cash-register/current", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    },
+    refetchInterval: caixaOpen ? 5000 : 30000,
+  });
+
+  const { data: cashHistory = [] } = useQuery<CashSession[]>({
+    queryKey: ["/api/cash-register/sessions", dateParams],
+    queryFn: async () => {
+      const res = await fetch(`/api/cash-register/sessions?${dateParams}`, { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: historyModal,
+  });
+
+  const invalidateCash = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/cash-register/current"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/cash-register/sessions"] });
+  };
+
+  const openCaixaMutation = useMutation({
+    mutationFn: async (data: { openingBalance: number; notes?: string }) => {
+      const res = await fetch("/api/cash-register/open", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Erro ao abrir caixa");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      invalidateCash();
+      setOpenCaixaModal(false);
+      setOpeningBalance("");
+      setOpeningNotes("");
+      toast({ title: "Caixa aberto com sucesso!" });
+    },
+    onError: (err: Error) => {
+      toast({ title: err.message, variant: "destructive" });
+    },
+  });
+
+  const closeCaixaMutation = useMutation({
+    mutationFn: async (data: { closingBalance: number; notes?: string }) => {
+      const res = await fetch("/api/cash-register/close", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Erro ao fechar caixa");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      invalidateCash();
+      setCloseCaixaModal(false);
+      setClosingBalance("");
+      setClosingNotes("");
+      toast({ title: "Caixa fechado com sucesso!" });
+    },
+    onError: (err: Error) => {
+      toast({ title: err.message, variant: "destructive" });
+    },
+  });
+
+  const addTransactionMutation = useMutation({
+    mutationFn: async (data: { type: string; amount: number; description: string; category: string }) => {
+      const res = await fetch("/api/cash-register/transaction", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Erro ao registrar movimentação");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      invalidateCash();
+      setAddTransactionModal(false);
+      setTxAmount("");
+      setTxDescription("");
+      setTxCategory("");
+      toast({ title: "Movimentação registrada!" });
+    },
+    onError: (err: Error) => {
+      toast({ title: err.message, variant: "destructive" });
+    },
+  });
+
+  const deleteTransactionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/cash-register/transaction/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Erro ao excluir");
+      return res.json();
+    },
+    onSuccess: () => {
+      invalidateCash();
+      toast({ title: "Movimentação excluída!" });
+    },
+  });
+
+  const cashSessionBalance = useMemo(() => {
+    if (!currentCashSession?.transactions) return 0;
+    const opening = parseFloat(currentCashSession.openingBalance) || 0;
+    let balance = opening;
+    for (const tx of currentCashSession.transactions) {
+      const amt = parseFloat(tx.amount) || 0;
+      if (tx.type === 'entry') balance += amt;
+      else if (tx.type === 'withdrawal') balance -= amt;
+    }
+    return balance;
+  }, [currentCashSession]);
+
+  const cashTotals = useMemo(() => {
+    if (!currentCashSession?.transactions) return { entries: 0, withdrawals: 0, entryCount: 0, withdrawalCount: 0 };
+    let entries = 0, withdrawals = 0, entryCount = 0, withdrawalCount = 0;
+    for (const tx of currentCashSession.transactions) {
+      const amt = parseFloat(tx.amount) || 0;
+      if (tx.type === 'entry') { entries += amt; entryCount++; }
+      else if (tx.type === 'withdrawal') { withdrawals += amt; withdrawalCount++; }
+    }
+    return { entries, withdrawals, entryCount, withdrawalCount };
+  }, [currentCashSession]);
+
+  const formatCurrencyInput = (value: string): string => {
+    const digits = value.replace(/\D/g, '');
+    if (!digits) return '';
+    const num = parseInt(digits) / 100;
+    return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const parseCurrencyInput = (value: string): number => {
+    if (!value) return 0;
+    return parseFloat(value.replace(/\./g, '').replace(',', '.')) || 0;
+  };
 
   const sortedDoctorRevenue = useMemo(() => {
     return [...doctorRevenue].sort((a, b) => b.totalRevenue - a.totalRevenue);
@@ -768,7 +983,7 @@ export default function FinanceiroPage() {
           </div>
 
           {/* KPIs principais */}
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8 py-3 sm:py-4 border-b border-slate-300">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8 py-3 sm:py-4 border-b border-slate-300 relative">
             <div data-testid="card-receita-total">
               <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Receita Total</span>
               {loadingSummary ? (
@@ -827,6 +1042,22 @@ export default function FinanceiroPage() {
                 </div>
               </>
             )}
+            <div className="col-span-2 sm:col-span-1 sm:ml-auto flex items-center">
+              <Button
+                onClick={() => setCaixaOpen(true)}
+                className={cn(
+                  "rounded-full text-white gap-2",
+                  currentCashSession ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                )}
+                data-testid="btn-open-caixa"
+              >
+                <DollarSign className="h-4 w-4" />
+                Caixa
+                {currentCashSession && (
+                  <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
+                )}
+              </Button>
+            </div>
           </div>
 
           {/* Taxas de desempenho */}
@@ -1226,6 +1457,567 @@ export default function FinanceiroPage() {
                   Salvando...
                 </>
               ) : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Fullscreen Caixa Dialog */}
+      <Dialog open={caixaOpen} onOpenChange={setCaixaOpen}>
+        <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className={cn("w-10 h-10 rounded-full flex items-center justify-center", currentCashSession ? "bg-emerald-100" : "bg-slate-100")}>
+                <DollarSign className={cn("h-5 w-5", currentCashSession ? "text-emerald-600" : "text-slate-500")} />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-800">Fluxo de Caixa</h2>
+                <p className="text-xs text-slate-500">
+                  {currentCashSession ? (
+                    <>Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })} • <span className="text-emerald-600 font-medium">Caixa Aberto</span></>
+                  ) : (
+                    <span className="text-slate-400">Caixa Fechado</span>
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" className="rounded-full gap-1.5" onClick={() => setHistoryModal(true)} data-testid="btn-cash-history">
+                <History className="h-4 w-4" />
+                <span className="hidden sm:inline">Histórico</span>
+              </Button>
+              <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setCaixaOpen(false)} data-testid="btn-close-caixa">
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
+            {!currentCashSession ? (
+              <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-6">
+                <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
+                  <LockKeyhole className="h-10 w-10 text-slate-400" />
+                </div>
+                <div className="text-center">
+                  <h3 className="text-xl font-bold text-slate-700">Caixa Fechado</h3>
+                  <p className="text-sm text-slate-500 mt-1">Abra o caixa para começar a registrar movimentações</p>
+                </div>
+                <Button
+                  onClick={() => setOpenCaixaModal(true)}
+                  className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-8 py-3 text-base"
+                  data-testid="btn-abrir-caixa"
+                >
+                  <Unlock className="h-5 w-5" />
+                  Abrir Caixa
+                </Button>
+              </div>
+            ) : (
+              <div className="max-w-5xl mx-auto space-y-6">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-xl p-4 border border-slate-200">
+                    <p className="text-xs text-slate-500 font-medium">Saldo Inicial</p>
+                    <p className="text-xl font-bold text-slate-800 mt-1">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 border border-emerald-200">
+                    <p className="text-xs text-emerald-600 font-medium flex items-center gap-1"><ArrowUpCircle className="h-3 w-3" /> Entradas</p>
+                    <p className="text-xl font-bold text-emerald-700 mt-1">{formatCurrency(cashTotals.entries)}</p>
+                    <p className="text-[10px] text-slate-400">{cashTotals.entryCount} movimentações</p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 border border-red-200">
+                    <p className="text-xs text-red-600 font-medium flex items-center gap-1"><ArrowDownCircle className="h-3 w-3" /> Saídas</p>
+                    <p className="text-xl font-bold text-red-700 mt-1">{formatCurrency(cashTotals.withdrawals)}</p>
+                    <p className="text-[10px] text-slate-400">{cashTotals.withdrawalCount} movimentações</p>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 border border-[#4a9f91]/30">
+                    <p className="text-xs text-[#4a9f91] font-medium">Saldo Atual</p>
+                    <p className={cn("text-xl font-bold mt-1", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
+                    className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                    data-testid="btn-add-entrada"
+                  >
+                    <ArrowUpCircle className="h-4 w-4" />
+                    Entrada
+                  </Button>
+                  <Button
+                    onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
+                    className="rounded-full bg-red-600 hover:bg-red-700 text-white gap-2"
+                    data-testid="btn-add-saida"
+                  >
+                    <ArrowDownCircle className="h-4 w-4" />
+                    Sangria / Retirada
+                  </Button>
+                  <div className="ml-auto">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCloseCaixaModal(true)}
+                      className="rounded-full border-red-300 text-red-600 hover:bg-red-50 gap-2"
+                      data-testid="btn-fechar-caixa"
+                    >
+                      <LockKeyhole className="h-4 w-4" />
+                      Fechar Caixa
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-100 bg-slate-50">
+                    <h3 className="text-sm font-semibold text-slate-700">Movimentações</h3>
+                  </div>
+                  {(!currentCashSession.transactions || currentCashSession.transactions.length === 0) ? (
+                    <div className="p-8 text-center text-slate-400">
+                      <CircleDollarSign className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Nenhuma movimentação registrada</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-slate-100">
+                      {[...currentCashSession.transactions].reverse().map((tx) => {
+                        const isEntry = tx.type === 'entry';
+                        const categoryLabels: Record<string, string> = {
+                          abertura: 'Fundo de Caixa',
+                          suprimento: 'Suprimento',
+                          sangria: 'Sangria',
+                          retirada: 'Retirada',
+                          pagamento: 'Pagamento Consulta',
+                          avulso: 'Avulso',
+                          outro: 'Outro',
+                        };
+                        return (
+                          <div key={tx.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors" data-testid={`cash-tx-${tx.id}`}>
+                            <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0", isEntry ? "bg-emerald-100" : "bg-red-100")}>
+                              {isEntry ? <ArrowUpCircle className="h-4 w-4 text-emerald-600" /> : <ArrowDownCircle className="h-4 w-4 text-red-600" />}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-slate-700 truncate">
+                                {tx.description || categoryLabels[tx.category] || (isEntry ? 'Entrada' : 'Saída')}
+                              </p>
+                              <p className="text-xs text-slate-400">
+                                {categoryLabels[tx.category] || tx.category} • {tx.createdBy} • {format(new Date(tx.createdAt), "HH:mm", { locale: ptBR })}
+                              </p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <span className={cn("text-sm font-bold", isEntry ? "text-emerald-600" : "text-red-600")}>
+                                {isEntry ? "+" : "-"} {formatCurrency(parseFloat(tx.amount) || 0)}
+                              </span>
+                            </div>
+                            {tx.category !== 'abertura' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 w-7 p-0 text-slate-400 hover:text-red-500 shrink-0"
+                                onClick={() => deleteTransactionMutation.mutate(tx.id)}
+                                data-testid={`btn-delete-tx-${tx.id}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Abrir Caixa */}
+      <Dialog open={openCaixaModal} onOpenChange={setOpenCaixaModal}>
+        <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b">
+            <DialogTitle className="flex items-center gap-2">
+              <Unlock className="h-5 w-5 text-[#4a9f91]" />
+              Abrir Caixa
+            </DialogTitle>
+            <DialogDescription className="sr-only">Definir saldo inicial do caixa</DialogDescription>
+          </DialogHeader>
+          <div className="p-6 space-y-4">
+            <div className="space-y-2">
+              <Label>Troco Inicial (R$)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                <Input
+                  value={openingBalance}
+                  onChange={(e) => setOpeningBalance(formatCurrencyInput(e.target.value))}
+                  placeholder="0,00"
+                  className="pl-10 rounded-full"
+                  data-testid="input-opening-balance"
+                />
+              </div>
+              <p className="text-xs text-slate-400">Valor em dinheiro disponível para troco</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Observações (opcional)</Label>
+              <Textarea
+                value={openingNotes}
+                onChange={(e) => setOpeningNotes(e.target.value)}
+                placeholder="Ex: Caixa manhã, troco conferido..."
+                className="resize-none"
+                rows={2}
+                data-testid="input-opening-notes"
+              />
+            </div>
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <Button variant="outline" onClick={() => setOpenCaixaModal(false)} className="flex-1 rounded-full">
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => openCaixaMutation.mutate({ openingBalance: parseCurrencyInput(openingBalance), notes: openingNotes || undefined })}
+              disabled={openCaixaMutation.isPending}
+              className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+              data-testid="btn-confirm-abrir-caixa"
+            >
+              {openCaixaMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Abrir Caixa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Fechar Caixa */}
+      <Dialog open={closeCaixaModal} onOpenChange={setCloseCaixaModal}>
+        <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b">
+            <DialogTitle className="flex items-center gap-2">
+              <LockKeyhole className="h-5 w-5 text-red-500" />
+              Fechar Caixa
+            </DialogTitle>
+            <DialogDescription className="sr-only">Conferir e fechar caixa</DialogDescription>
+          </DialogHeader>
+          <div className="p-6 space-y-4">
+            <div className="bg-slate-50 rounded-xl p-4 space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-slate-500">Saldo esperado:</span>
+                <span className="font-bold text-[#4a9f91]">{formatCurrency(cashSessionBalance)}</span>
+              </div>
+              <div className="flex justify-between text-xs text-slate-400">
+                <span>Inicial: {formatCurrency(parseFloat(currentCashSession?.openingBalance || '0'))}</span>
+                <span>+ Entradas: {formatCurrency(cashTotals.entries)}</span>
+                <span>- Saídas: {formatCurrency(cashTotals.withdrawals)}</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Valor Contado no Caixa (R$)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                <Input
+                  value={closingBalance}
+                  onChange={(e) => setClosingBalance(formatCurrencyInput(e.target.value))}
+                  placeholder="0,00"
+                  className="pl-10 rounded-full"
+                  data-testid="input-closing-balance"
+                />
+              </div>
+            </div>
+            {closingBalance && (() => {
+              const counted = parseCurrencyInput(closingBalance);
+              const diff = counted - cashSessionBalance;
+              if (Math.abs(diff) < 0.01) return null;
+              return (
+                <div className={cn("p-3 rounded-xl", diff > 0 ? "bg-blue-50 border border-blue-200" : "bg-red-50 border border-red-200")}>
+                  <div className="flex justify-between text-sm">
+                    <span className={diff > 0 ? "text-blue-600" : "text-red-600"}>
+                      {diff > 0 ? "Sobra:" : "Diferença (falta):"}
+                    </span>
+                    <span className={cn("font-bold", diff > 0 ? "text-blue-700" : "text-red-700")}>
+                      {diff > 0 ? "+" : ""}{formatCurrency(diff)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+            <div className="space-y-2">
+              <Label>Observações (opcional)</Label>
+              <Textarea
+                value={closingNotes}
+                onChange={(e) => setClosingNotes(e.target.value)}
+                placeholder="Ex: Conferência OK, sobra de troco..."
+                className="resize-none"
+                rows={2}
+                data-testid="input-closing-notes"
+              />
+            </div>
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <Button variant="outline" onClick={() => setCloseCaixaModal(false)} className="flex-1 rounded-full">
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => closeCaixaMutation.mutate({ closingBalance: parseCurrencyInput(closingBalance), notes: closingNotes || undefined })}
+              disabled={closeCaixaMutation.isPending || !closingBalance}
+              className="flex-1 rounded-full bg-red-600 hover:bg-red-700 text-white"
+              data-testid="btn-confirm-fechar-caixa"
+            >
+              {closeCaixaMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Fechar Caixa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Nova Movimentação */}
+      <Dialog open={addTransactionModal} onOpenChange={setAddTransactionModal}>
+        <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b">
+            <DialogTitle className="flex items-center gap-2">
+              {txType === 'entry' ? (
+                <><ArrowUpCircle className="h-5 w-5 text-emerald-600" /> Registrar Entrada</>
+              ) : (
+                <><ArrowDownCircle className="h-5 w-5 text-red-600" /> Registrar Saída</>
+              )}
+            </DialogTitle>
+            <DialogDescription className="sr-only">Adicionar movimentação ao caixa</DialogDescription>
+          </DialogHeader>
+          <div className="p-6 space-y-4">
+            <div className="space-y-2">
+              <Label>Categoria</Label>
+              <Select value={txCategory} onValueChange={setTxCategory}>
+                <SelectTrigger className="rounded-full" data-testid="select-tx-category">
+                  <SelectValue placeholder="Selecione a categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  {txType === 'entry' ? (
+                    <>
+                      <SelectItem value="suprimento">Suprimento (Reforço de Caixa)</SelectItem>
+                      <SelectItem value="pagamento">Pagamento de Consulta</SelectItem>
+                      <SelectItem value="avulso">Venda Avulsa</SelectItem>
+                      <SelectItem value="outro">Outro</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="sangria">Sangria (Retirada de Segurança)</SelectItem>
+                      <SelectItem value="retirada">Retirada</SelectItem>
+                      <SelectItem value="pagamento_fornecedor">Pagamento Fornecedor</SelectItem>
+                      <SelectItem value="despesa">Despesa</SelectItem>
+                      <SelectItem value="outro">Outro</SelectItem>
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Valor (R$)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                <Input
+                  value={txAmount}
+                  onChange={(e) => setTxAmount(formatCurrencyInput(e.target.value))}
+                  placeholder="0,00"
+                  className="pl-10 rounded-full"
+                  data-testid="input-tx-amount"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Descrição</Label>
+              <Textarea
+                value={txDescription}
+                onChange={(e) => setTxDescription(e.target.value)}
+                placeholder={txType === 'entry' ? "Ex: Pagamento consulta João, reforço de caixa..." : "Ex: Sangria para cofre, pagamento farmácia..."}
+                className="resize-none"
+                rows={2}
+                data-testid="input-tx-description"
+              />
+            </div>
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <Button variant="outline" onClick={() => setAddTransactionModal(false)} className="flex-1 rounded-full">
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => addTransactionMutation.mutate({
+                type: txType,
+                amount: parseCurrencyInput(txAmount),
+                description: txDescription,
+                category: txCategory,
+              })}
+              disabled={addTransactionMutation.isPending || !txCategory || !txAmount}
+              className={cn("flex-1 rounded-full text-white", txType === 'entry' ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700")}
+              data-testid="btn-confirm-tx"
+            >
+              {addTransactionMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirmar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Histórico de Caixas */}
+      <Dialog open={historyModal} onOpenChange={setHistoryModal}>
+        <DialogContent className="sm:max-w-[600px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-5 w-5 text-[#4a9f91]" />
+              Histórico de Caixas
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-400">
+              Período: {formatDateBR(startDate)} - {formatDateBR(endDate)}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-3">
+            {cashHistory.length === 0 ? (
+              <div className="text-center py-8 text-slate-400">
+                <History className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Nenhum caixa encontrado no período</p>
+              </div>
+            ) : (
+              cashHistory.map((session) => {
+                const opening = parseFloat(session.openingBalance) || 0;
+                const closing = session.closingBalance ? parseFloat(session.closingBalance) : null;
+                const expected = session.expectedBalance ? parseFloat(session.expectedBalance) : null;
+                const diff = session.difference ? parseFloat(session.difference) : null;
+                return (
+                  <div
+                    key={session.id}
+                    className="p-4 border border-slate-200 rounded-xl hover:border-[#4a9f91]/30 transition-colors cursor-pointer"
+                    onClick={async () => {
+                      const res = await fetch(`/api/cash-register/sessions/${session.id}`, { credentials: "include" });
+                      if (res.ok) {
+                        const full = await res.json();
+                        setSelectedHistorySession(full);
+                      }
+                    }}
+                    data-testid={`cash-history-${session.id}`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className={cn("w-2.5 h-2.5 rounded-full", session.status === 'open' ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
+                        <span className="text-sm font-semibold text-slate-800">
+                          {format(new Date(session.openedAt), "dd/MM/yyyy", { locale: ptBR })}
+                        </span>
+                      </div>
+                      <span className={cn("text-xs font-medium px-2 py-0.5 rounded-full", session.status === 'open' ? "text-emerald-700 bg-emerald-50" : "text-slate-500 bg-slate-100")}>
+                        {session.status === 'open' ? 'Aberto' : 'Fechado'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <span className="text-slate-500 block">Abertura</span>
+                        <span className="font-medium text-slate-700">{format(new Date(session.openedAt), "HH:mm")} • {session.openedBy}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Saldo Inicial</span>
+                        <span className="font-medium text-slate-700">{formatCurrency(opening)}</span>
+                      </div>
+                      {closing !== null && (
+                        <div>
+                          <span className="text-slate-500 block">Saldo Final</span>
+                          <span className="font-medium text-slate-700">{formatCurrency(closing)}</span>
+                          {diff !== null && Math.abs(diff) >= 0.01 && (
+                            <span className={cn("text-[10px] ml-1", diff > 0 ? "text-blue-600" : "text-red-600")}>
+                              ({diff > 0 ? '+' : ''}{formatCurrency(diff)})
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+            <Button variant="outline" onClick={() => setHistoryModal(false)} className="flex-1 rounded-full">
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Detalhe Sessão Histórico */}
+      <Dialog open={!!selectedHistorySession} onOpenChange={(open) => { if (!open) setSelectedHistorySession(null); }}>
+        <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogTitle className="flex items-center gap-2">
+              <Receipt className="h-5 w-5 text-[#4a9f91]" />
+              Detalhes do Caixa
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-400">
+              {selectedHistorySession && format(new Date(selectedHistorySession.openedAt), "dd/MM/yyyy", { locale: ptBR })}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedHistorySession && (
+            <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-slate-50 rounded-lg p-3">
+                  <p className="text-xs text-slate-500">Aberto por</p>
+                  <p className="text-sm font-medium text-slate-700">{selectedHistorySession.openedBy}</p>
+                  <p className="text-xs text-slate-400">{format(new Date(selectedHistorySession.openedAt), "HH:mm", { locale: ptBR })}</p>
+                </div>
+                {selectedHistorySession.closedBy && selectedHistorySession.closedAt && (
+                  <div className="bg-slate-50 rounded-lg p-3">
+                    <p className="text-xs text-slate-500">Fechado por</p>
+                    <p className="text-sm font-medium text-slate-700">{selectedHistorySession.closedBy}</p>
+                    <p className="text-xs text-slate-400">{format(new Date(selectedHistorySession.closedAt), "HH:mm", { locale: ptBR })}</p>
+                  </div>
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-white border rounded-lg p-3 text-center">
+                  <p className="text-xs text-slate-500">Inicial</p>
+                  <p className="text-sm font-bold text-slate-800">{formatCurrency(parseFloat(selectedHistorySession.openingBalance) || 0)}</p>
+                </div>
+                {selectedHistorySession.expectedBalance && (
+                  <div className="bg-white border rounded-lg p-3 text-center">
+                    <p className="text-xs text-slate-500">Esperado</p>
+                    <p className="text-sm font-bold text-[#4a9f91]">{formatCurrency(parseFloat(selectedHistorySession.expectedBalance) || 0)}</p>
+                  </div>
+                )}
+                {selectedHistorySession.closingBalance && (
+                  <div className="bg-white border rounded-lg p-3 text-center">
+                    <p className="text-xs text-slate-500">Contado</p>
+                    <p className="text-sm font-bold text-slate-800">{formatCurrency(parseFloat(selectedHistorySession.closingBalance) || 0)}</p>
+                  </div>
+                )}
+              </div>
+              {selectedHistorySession.difference && Math.abs(parseFloat(selectedHistorySession.difference)) >= 0.01 && (
+                <div className={cn("p-3 rounded-xl text-center", parseFloat(selectedHistorySession.difference) > 0 ? "bg-blue-50 border border-blue-200" : "bg-red-50 border border-red-200")}>
+                  <span className={cn("text-sm font-bold", parseFloat(selectedHistorySession.difference) > 0 ? "text-blue-700" : "text-red-700")}>
+                    {parseFloat(selectedHistorySession.difference) > 0 ? "Sobra" : "Falta"}: {formatCurrency(Math.abs(parseFloat(selectedHistorySession.difference)))}
+                  </span>
+                </div>
+              )}
+              {selectedHistorySession.notes && (
+                <div className="bg-slate-50 rounded-lg p-3">
+                  <p className="text-xs text-slate-500 mb-1">Observações</p>
+                  <p className="text-sm text-slate-700">{selectedHistorySession.notes}</p>
+                </div>
+              )}
+              {selectedHistorySession.transactions && selectedHistorySession.transactions.length > 0 && (
+                <div className="border rounded-xl overflow-hidden">
+                  <div className="px-4 py-2 border-b bg-slate-50">
+                    <p className="text-xs font-semibold text-slate-600">Movimentações ({selectedHistorySession.transactions.length})</p>
+                  </div>
+                  <div className="divide-y divide-slate-100 max-h-[250px] overflow-y-auto">
+                    {[...selectedHistorySession.transactions].reverse().map((tx) => {
+                      const isEntry = tx.type === 'entry';
+                      return (
+                        <div key={tx.id} className="flex items-center gap-2 px-4 py-2">
+                          <div className={cn("w-6 h-6 rounded-full flex items-center justify-center", isEntry ? "bg-emerald-100" : "bg-red-100")}>
+                            {isEntry ? <ArrowUpCircle className="h-3 w-3 text-emerald-600" /> : <ArrowDownCircle className="h-3 w-3 text-red-600" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-slate-700 truncate">{tx.description || tx.category}</p>
+                            <p className="text-[10px] text-slate-400">{format(new Date(tx.createdAt), "HH:mm")} • {tx.createdBy}</p>
+                          </div>
+                          <span className={cn("text-xs font-bold", isEntry ? "text-emerald-600" : "text-red-600")}>
+                            {isEntry ? '+' : '-'}{formatCurrency(parseFloat(tx.amount) || 0)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+            <Button variant="outline" onClick={() => setSelectedHistorySession(null)} className="flex-1 rounded-full">
+              Fechar
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -44,6 +44,7 @@ The system supports four user roles (`master`, `admin`, `user`, `doctor`), with 
 - **Public Booking System**: Allows patients to schedule appointments online through a public interface (`/agendar/:clinicId`).
 - **TV Panel (Painel de Atendimento)**: A public-facing display (`/painel/:clinicId`) for managing and showing patient queues, with configurable messages and branding. Patient names are masked for privacy.
 - **Patient Credits System**: Manages patient credit transactions, including payments, consumption, and refunds, integrated with appointment statuses.
+- **Cash Register (Fluxo de Caixa)**: Full cash register system with open/close sessions, entries (suprimento, pagamento, avulso), withdrawals (sangria, retirada, despesa), session history, and balance tracking. Tables: `cash_register_sessions`, `cash_register_transactions`. Accessed via fullscreen dialog from the Financeiro page.
 - **Payment Transfers (Repasses) System**: Facilitates the transfer of online payment funds to clinics, with master dashboard oversight and fee calculations.
 - **Plan System**: Defines different subscription tiers (Básico, Premium, Enterprise) with varying limits on team members, admin users, and module access.
 
