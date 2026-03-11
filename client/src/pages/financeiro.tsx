@@ -1546,82 +1546,87 @@ export default function FinanceiroPage() {
                 </Button>
               </div>
             ) : (
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
-                <div className="flex items-center divide-x divide-slate-300">
-                  <div className="flex-1 px-4 py-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <DollarSign className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
-                      <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Saldo Inicial</p>
+              <div className="flex flex-col h-full">
+                <div className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200/80">
+                  <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-4 space-y-4">
+                    <div className="flex items-center divide-x divide-slate-300">
+                      <div className="flex-1 px-4 py-3">
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <DollarSign className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
+                          <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Saldo Inicial</p>
+                        </div>
+                        <p className="text-lg sm:text-xl font-bold text-slate-800">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
+                      </div>
+                      <div className="flex-1 px-4 py-3">
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-500 stroke-[1.5]" />
+                          <p className="text-[11px] text-emerald-600 font-medium uppercase tracking-wide">Entradas</p>
+                        </div>
+                        <p className="text-lg sm:text-xl font-bold text-emerald-700">{formatCurrency(cashTotals.entries)}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.entryCount} movimentações</p>
+                      </div>
+                      <div className="flex-1 px-4 py-3">
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <ArrowDownCircle className="h-3.5 w-3.5 text-red-500 stroke-[1.5]" />
+                          <p className="text-[11px] text-red-600 font-medium uppercase tracking-wide">Saídas</p>
+                        </div>
+                        <p className="text-lg sm:text-xl font-bold text-red-700">{formatCurrency(cashTotals.withdrawals)}</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.withdrawalCount} movimentações</p>
+                      </div>
+                      <div className="flex-1 px-4 py-3">
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <Wallet className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
+                          <p className="text-[11px] text-[#4a9f91] font-medium uppercase tracking-wide">Saldo Atual</p>
+                        </div>
+                        <p className={cn("text-lg sm:text-xl font-bold", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
+                      </div>
                     </div>
-                    <p className="text-lg sm:text-xl font-bold text-slate-800">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
-                  </div>
-                  <div className="flex-1 px-4 py-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-500 stroke-[1.5]" />
-                      <p className="text-[11px] text-emerald-600 font-medium uppercase tracking-wide">Entradas</p>
+
+                    <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
+                          variant="outline"
+                          className="rounded-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
+                          data-testid="btn-add-entrada"
+                        >
+                          <ArrowUpCircle className="h-3.5 w-3.5 stroke-[1.5]" />
+                          Entrada
+                        </Button>
+                        <Button
+                          onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
+                          variant="outline"
+                          className="rounded-full border-red-200 text-red-600 hover:bg-red-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
+                          data-testid="btn-add-saida"
+                        >
+                          <ArrowDownCircle className="h-3.5 w-3.5 stroke-[1.5]" />
+                          Saída
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => setCloseCaixaModal(true)}
+                          className="rounded-full border-slate-200 text-slate-500 hover:bg-slate-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
+                          data-testid="btn-fechar-caixa"
+                        >
+                          <LockKeyhole className="h-3.5 w-3.5 stroke-[1.5]" />
+                          Fechar
+                        </Button>
+                      </div>
+                      <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                        <Input
+                          value={cashSearchTerm}
+                          onChange={(e) => setCashSearchTerm(e.target.value)}
+                          placeholder="Pesquisar..."
+                          className="pl-9 rounded-full h-9 text-xs border-slate-200 bg-white"
+                          data-testid="input-cash-search"
+                        />
+                      </div>
                     </div>
-                    <p className="text-lg sm:text-xl font-bold text-emerald-700">{formatCurrency(cashTotals.entries)}</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.entryCount} movimentações</p>
-                  </div>
-                  <div className="flex-1 px-4 py-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <ArrowDownCircle className="h-3.5 w-3.5 text-red-500 stroke-[1.5]" />
-                      <p className="text-[11px] text-red-600 font-medium uppercase tracking-wide">Saídas</p>
-                    </div>
-                    <p className="text-lg sm:text-xl font-bold text-red-700">{formatCurrency(cashTotals.withdrawals)}</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.withdrawalCount} movimentações</p>
-                  </div>
-                  <div className="flex-1 px-4 py-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <Wallet className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
-                      <p className="text-[11px] text-[#4a9f91] font-medium uppercase tracking-wide">Saldo Atual</p>
-                    </div>
-                    <p className={cn("text-lg sm:text-xl font-bold", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
-                      variant="outline"
-                      className="rounded-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
-                      data-testid="btn-add-entrada"
-                    >
-                      <ArrowUpCircle className="h-3.5 w-3.5 stroke-[1.5]" />
-                      Entrada
-                    </Button>
-                    <Button
-                      onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
-                      variant="outline"
-                      className="rounded-full border-red-200 text-red-600 hover:bg-red-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
-                      data-testid="btn-add-saida"
-                    >
-                      <ArrowDownCircle className="h-3.5 w-3.5 stroke-[1.5]" />
-                      Saída
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setCloseCaixaModal(true)}
-                      className="rounded-full border-slate-200 text-slate-500 hover:bg-slate-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
-                      data-testid="btn-fechar-caixa"
-                    >
-                      <LockKeyhole className="h-3.5 w-3.5 stroke-[1.5]" />
-                      Fechar
-                    </Button>
-                  </div>
-                  <div className="flex-1 relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                    <Input
-                      value={cashSearchTerm}
-                      onChange={(e) => setCashSearchTerm(e.target.value)}
-                      placeholder="Pesquisar..."
-                      className="pl-9 rounded-full h-9 text-xs border-slate-200 bg-white"
-                      data-testid="input-cash-search"
-                    />
-                  </div>
-                </div>
-
+                <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5">
                 <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Movimentações</h3>
@@ -1778,6 +1783,7 @@ export default function FinanceiroPage() {
                       })}
                     </div>
                   )}
+                </div>
                 </div>
               </div>
             )}
