@@ -2406,6 +2406,8 @@ function NewAppointmentDialog({
                           setFormData(prev => ({
                             ...prev,
                             paymentStatus: 'paid' as PaymentStatusType,
+                            paymentMethod: 'credito_paciente' as PaymentMethodType,
+                            paymentAmount: consultationAmount.toFixed(2),
                             notes: prev.notes 
                               ? `${prev.notes}\n[Crédito] Consulta coberta integralmente por crédito do paciente (R$ ${consultationAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`
                               : `[Crédito] Consulta coberta integralmente por crédito do paciente (R$ ${consultationAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`
@@ -6872,7 +6874,9 @@ _Clínica Vissmed_`;
                     if (creditToApply > 0) {
                       if (creditToApply >= appointmentPrice) {
                         payload.paymentStatus = 'paid';
+                        payload.paymentMethod = 'credito_paciente';
                         payload.paymentAmount = String(appointmentPrice.toFixed(2));
+                        payload.notes = (payload.notes || '') + `\n[Crédito] Consulta coberta integralmente por crédito do paciente (R$ ${appointmentPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`;
                         toast({ title: "Crédito aplicado", description: `R$ ${appointmentPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em crédito cobriu 100% da consulta.` });
                       } else {
                         payload.paymentAmount = String(creditToApply.toFixed(2));
