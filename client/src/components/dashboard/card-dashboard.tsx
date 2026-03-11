@@ -365,7 +365,7 @@ function CardDashboard() {
         <button
           onClick={() => setShowTvPanelConfig(true)}
           data-testid="button-tv-panel"
-          className="hidden md:flex fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-transparent border-2 border-white text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          className="hidden md:flex fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
           title="Painel de Atendimento"
         >
           <Monitor className="w-6 h-6" />
@@ -375,7 +375,7 @@ function CardDashboard() {
         <button
           onClick={() => setShowWhatsappConfig(true)}
           data-testid="button-settings"
-          className="hidden md:flex fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-transparent border-2 border-white text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          className="hidden md:flex fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
           title="Configurações"
         >
           <Settings className="w-6 h-6" />
