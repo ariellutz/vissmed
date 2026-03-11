@@ -3114,16 +3114,30 @@ function NewAppointmentDialog({
               </div>
               <div className="rounded-xl border border-slate-200 overflow-hidden">
                 {formData.paymentStatus === 'paid' && formData.paymentMethod ? (
-                  <div className="p-4">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="h-5 w-5 text-green-600" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-slate-700">Pagamento Registrado</p>
-                          <p className="text-xs text-slate-500">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
-                        </div>
+                        <motion.div
+                          initial={{ scale: 0, rotate: -180 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={{ type: "spring", stiffness: 250, damping: 15, delay: 0.15 }}
+                          className="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center shrink-0 shadow-sm"
+                        >
+                          <CheckCircle2 className="h-5 w-5 text-white" />
+                        </motion.div>
+                        <motion.div
+                          initial={{ x: -10, opacity: 0 }}
+                          animate={{ x: 0, opacity: 1 }}
+                          transition={{ delay: 0.25 }}
+                        >
+                          <p className="text-xs font-semibold text-green-700">Pagamento Registrado</p>
+                          <p className="text-xs text-green-600">{PAYMENT_METHOD_CONFIG[formData.paymentMethod]?.label}</p>
+                        </motion.div>
                       </div>
                       <Button
                         type="button"
@@ -3135,7 +3149,7 @@ function NewAppointmentDialog({
                         Remover
                       </Button>
                     </div>
-                  </div>
+                  </motion.div>
                 ) : (
                   <button
                     type="button"
