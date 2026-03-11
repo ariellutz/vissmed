@@ -4136,11 +4136,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
         
         if (existingClient) {
           clientId = existingClient.id;
-          if (req.body.convenioNumber && req.body.convenioId && !existingClient.convenioNumber) {
-            await storage.updateClient(existingClient.id, {
-              convenioId: req.body.convenioId,
-              convenioNumber: req.body.convenioNumber,
-            });
+          const clientUpdates: any = {};
+          if (req.body.convenioId && !existingClient.convenioId) clientUpdates.convenioId = req.body.convenioId;
+          if (req.body.convenioNumber && !existingClient.convenioNumber) clientUpdates.convenioNumber = req.body.convenioNumber;
+          if (req.body.patientCpf && !existingClient.cpf) clientUpdates.cpf = req.body.patientCpf.replace(/\D/g, '');
+          if (req.body.patientPhone && !existingClient.phone) clientUpdates.phone = req.body.patientPhone;
+          if (Object.keys(clientUpdates).length > 0) {
+            await storage.updateClient(existingClient.id, clientUpdates);
           }
         } else {
           const clientResponse = await storage.createClient({
@@ -4148,6 +4150,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
             phone: req.body.patientPhone || null,
             birthDate: birthDate,
             clinicId: clinicId,
+            cpf: req.body.patientCpf ? req.body.patientCpf.replace(/\D/g, '') : null,
             convenioId: req.body.convenioId || null,
             convenioNumber: req.body.convenioNumber || null,
           });

@@ -1487,6 +1487,26 @@ function NewAppointmentDialog({
     mutationFn: async (data: AppointmentFormData & { clientId?: string }) => {
       let clientId = data.clientId;
       
+      if (clientId) {
+        const updatePayload: any = {};
+        if (data.patientPhone) updatePayload.phone = data.patientPhone;
+        if (data.patientCpf) updatePayload.cpf = data.patientCpf.replace(/\D/g, '');
+        if (data.convenioId) updatePayload.convenioId = String(data.convenioId);
+        if (data.convenioNumber) updatePayload.convenioNumber = data.convenioNumber;
+        if (data.patientAge) {
+          const age = parseInt(data.patientAge);
+          const birthYear = new Date().getFullYear() - age;
+          updatePayload.birthDate = `${birthYear}-01-01`;
+        }
+        if (Object.keys(updatePayload).length > 0) {
+          await fetch(`/api/clients/${clientId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatePayload),
+          }).catch(() => {});
+        }
+      }
+      
       if (!clientId && data.patientName) {
         // Calculate birthDate from age (approximate - uses January 1st of birth year)
         let birthDate: string | null = null;
@@ -1496,14 +1516,24 @@ function NewAppointmentDialog({
           birthDate = `${birthYear}-01-01`;
         }
         
-        const clientResponse = await fetch('/api/clients', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        const clientPayload: any = {
             fullName: data.patientName,
             phone: data.patientPhone || null,
             birthDate: birthDate,
-          }),
+        };
+        if (data.patientCpf) {
+          clientPayload.cpf = data.patientCpf.replace(/\D/g, '');
+        }
+        if (data.convenioId) {
+          clientPayload.convenioId = String(data.convenioId);
+        }
+        if (data.convenioNumber) {
+          clientPayload.convenioNumber = data.convenioNumber;
+        }
+        const clientResponse = await fetch('/api/clients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(clientPayload),
         });
         if (clientResponse.ok) {
           const client = await clientResponse.json();
@@ -1758,11 +1788,16 @@ function NewAppointmentDialog({
                             e.preventDefault();
                             const clientAge = client.birthDate ? 
                               Math.floor((new Date().getTime() - new Date(client.birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : undefined;
+                            const rawCpf = (client.cpf || '').replace(/\D/g, '');
+                            let formattedCpf = rawCpf;
+                            if (rawCpf.length === 11) {
+                              formattedCpf = `${rawCpf.slice(0, 3)}.${rawCpf.slice(3, 6)}.${rawCpf.slice(6, 9)}-${rawCpf.slice(9)}`;
+                            }
                             const updatedFormData: any = {
                               ...formData,
                               patientName: client.fullName,
                               patientPhone: client.phone || '',
-                              patientCpf: client.cpf || '',
+                              patientCpf: formattedCpf,
                               patientAge: clientAge?.toString() || '',
                             };
                             if (client.convenioId) {
