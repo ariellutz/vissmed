@@ -1485,45 +1485,41 @@ export default function FinanceiroPage() {
           <div className="shrink-0 bg-white border-b border-slate-200">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="flex items-center justify-between h-14 sm:h-16">
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full h-8 w-8 p-0 text-slate-500 hover:bg-slate-100"
-                    onClick={() => setCaixaOpen(false)}
-                    data-testid="btn-back-financeiro"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </Button>
-                  <div className="flex items-center gap-2.5">
-                    <h2 className="text-base sm:text-lg font-semibold text-slate-800">Fluxo de Caixa</h2>
-                    {currentCashSession ? (
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-xs text-slate-500 hidden sm:inline">
-                          Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-slate-300" />
-                        <span className="text-xs text-slate-400 hidden sm:inline">Fechado</span>
-                      </div>
-                    )}
-                  </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full h-8 w-8 p-0 text-slate-500 hover:bg-slate-100 shrink-0"
+                  onClick={() => setCaixaOpen(false)}
+                  data-testid="btn-back-financeiro"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex flex-col items-center justify-center">
+                  <h2 className="text-base sm:text-lg font-semibold text-slate-800">Fluxo de Caixa</h2>
+                  {currentCashSession ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-[11px] text-slate-400">
+                        Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+                      <span className="text-[11px] text-slate-400">Fechado</span>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full gap-1.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 h-8 px-3 text-xs"
-                    onClick={() => setHistoryModal(true)}
-                    data-testid="btn-cash-history"
-                  >
-                    <History className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Histórico</span>
-                  </Button>
-                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full gap-1.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 h-8 px-3 text-xs shrink-0"
+                  onClick={() => setHistoryModal(true)}
+                  data-testid="btn-cash-history"
+                >
+                  <History className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Histórico</span>
+                </Button>
               </div>
             </div>
           </div>
