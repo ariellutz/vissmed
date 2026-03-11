@@ -552,11 +552,11 @@ export default function Pacientes() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-full bg-white">
-        {/* Header */}
-        <div className="flex-shrink-0 border-b border-slate-300 bg-white z-10 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
+      <div className="flex flex-col h-[calc(100vh-5rem)] bg-white">
+        {/* Header - fixo */}
+        <div className="shrink-0 border-b border-slate-300 bg-white z-10 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
           {/* Top Row - Title and Action */}
-          <div className="flex items-center justify-between px-6 py-4 pt-6 sm:pt-20">
+          <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-8">
               <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2">
                 <Users className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
