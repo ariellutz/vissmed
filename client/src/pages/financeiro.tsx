@@ -1579,8 +1579,13 @@ export default function FinanceiroPage() {
                 </div>
 
                 <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-100 bg-slate-50">
+                  <div className="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-slate-700">Movimentações</h3>
+                    {currentCashSession.transactions && currentCashSession.transactions.length > 0 && (
+                      <span className="text-xs text-slate-400 font-medium" data-testid="text-cash-tx-count">
+                        {currentCashSession.transactions.length}
+                      </span>
+                    )}
                   </div>
                   {(!currentCashSession.transactions || currentCashSession.transactions.length === 0) ? (
                     <div className="p-8 text-center text-slate-400">
