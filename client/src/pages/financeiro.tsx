@@ -864,7 +864,7 @@ export default function FinanceiroPage() {
       <ScrollArea className="h-[calc(100vh-5rem)]">
         <div className="p-4 md:p-8 max-w-7xl mx-auto pt-6 sm:pt-20 pb-12">
           {/* Header com título e filtros */}
-          <div className="flex flex-col gap-6 mb-8">
+          <div className="flex flex-col gap-6 mb-8 pb-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-center justify-between w-full md:w-auto gap-3">
                 <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
