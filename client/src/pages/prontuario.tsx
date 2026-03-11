@@ -8490,7 +8490,8 @@ export default function ProntuarioPage() {
 
   return (
     <AdminLayout>
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="flex flex-col h-[calc(100vh-5rem)] max-w-6xl mx-auto">
+        <div className="shrink-0 px-6 pt-6 bg-white z-10">
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -8576,8 +8577,10 @@ export default function ProntuarioPage() {
           </div>
         </div>
 
-        <div className="h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent mb-6 shadow-sm" />
+        <div className="h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent shadow-sm" />
+        </div>
 
+        <div className="flex-1 overflow-y-auto px-6 pb-6">
         {loadingAppointments ? (
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin h-10 w-10 border-4 border-[#4a9f91] border-t-transparent rounded-full" />
@@ -8835,6 +8838,7 @@ export default function ProntuarioPage() {
             </AnimatePresence>
           </div>
         )}
+        </div>
 
         <Dialog open={dialogOpen} onOpenChange={(open) => {
           if (!open && videoCallActive) return;
