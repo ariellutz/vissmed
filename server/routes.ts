@@ -8,13 +8,76 @@ import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePres
 import { eq, and, inArray } from "drizzle-orm";
 import { ai } from "./replit_integrations/image/client";
 import { GoogleGenAI } from "@google/genai";
+import OpenAI from "openai";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { z } from "zod";
 import { sendWhatsAppTemplate, processWaitlistNotification, sendNewAppointmentNotification, sendConfirmationNotification } from "./whatsapp-service";
 import multer from "multer";
 
-function getClinicAi(token: string) {
-  return new GoogleGenAI({ apiKey: token });
+interface AiConfig {
+  provider: string;
+  token: string;
+  model?: string;
+  baseUrl?: string;
+}
+
+async function callAi(config: AiConfig, prompt: string, audioData?: { mimeType: string; base64: string }): Promise<string> {
+  const model = config.model || getDefaultModel(config.provider);
+
+  if (config.provider === 'gemini') {
+    const gemini = new GoogleGenAI({ apiKey: config.token });
+    const parts: any[] = [];
+    if (audioData) {
+      parts.push({ inlineData: { mimeType: audioData.mimeType, data: audioData.base64 } });
+    }
+    parts.push({ text: prompt });
+    const response = await gemini.models.generateContent({
+      model,
+      contents: [{ role: "user", parts }],
+    });
+    return response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }
+
+  if (config.provider === 'openai' || config.provider === 'openai-compatible' || config.provider === 'anthropic') {
+    const openaiConfig: any = { apiKey: config.token };
+    if (config.provider === 'openai-compatible' && config.baseUrl) {
+      openaiConfig.baseURL = config.baseUrl;
+    } else if (config.provider === 'anthropic') {
+      openaiConfig.baseURL = 'https://api.anthropic.com/v1';
+      openaiConfig.defaultHeaders = { 'anthropic-version': '2023-06-01' };
+    }
+    const client = new OpenAI(openaiConfig);
+
+    const messages: any[] = [];
+    if (audioData) {
+      messages.push({
+        role: "user",
+        content: [
+          { type: "input_audio", input_audio: { data: audioData.base64, format: audioData.mimeType.includes('wav') ? 'wav' : 'mp3' } },
+          { type: "text", text: prompt },
+        ],
+      });
+    } else {
+      messages.push({ role: "user", content: prompt });
+    }
+
+    const response = await client.chat.completions.create({
+      model,
+      messages,
+    });
+    return response.choices?.[0]?.message?.content || '';
+  }
+
+  throw new Error(`Provedor de IA não suportado: ${config.provider}`);
+}
+
+function getDefaultModel(provider: string): string {
+  switch (provider) {
+    case 'gemini': return 'gemini-2.5-flash';
+    case 'openai': return 'gpt-4o';
+    case 'anthropic': return 'claude-sonnet-4-20250514';
+    default: return 'gpt-4o';
+  }
 }
 import path from "path";
 import fs from "fs";
@@ -2457,15 +2520,16 @@ export async function registerRoutes(
       const { clientId } = req.params;
       const clinicId = req.session.user.clinicId;
 
-      let psychAiToken: string | null = null;
+      let psychAiConfig: AiConfig | null = null;
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
-        psychAiToken = clinic?.aiPsychologyToken || null;
+        if (clinic?.aiPsychologyToken) {
+          psychAiConfig = { provider: clinic.aiPsychologyProvider || 'gemini', token: clinic.aiPsychologyToken, model: clinic.aiPsychologyModel || undefined, baseUrl: clinic.aiPsychologyBaseUrl || undefined };
+        }
       }
-      if (!psychAiToken) {
+      if (!psychAiConfig) {
         return res.status(400).json({ error: "Token de IA para psicologia não configurado. Solicite ao administrador master." });
       }
-      const psychAi = getClinicAi(psychAiToken);
 
       const allRecords = await storage.getAttendanceRecordsByClientId(clientId);
       const psychologyRecords = allRecords.filter(r => r.recordType === 'psicologia');
@@ -2570,12 +2634,7 @@ Retorne APENAS um objeto JSON válido com esta estrutura exata:
 
 Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
 
-      const response = await psychAi.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-      });
-
-      const responseText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const responseText = await callAi(psychAiConfig, prompt);
 
       let analysisData;
       try {
@@ -2665,15 +2724,16 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
       }
 
       const clinicId = req.session?.user?.clinicId;
-      let clinicAiToken: string | null = null;
+      let consultAiConfig: AiConfig | null = null;
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
-        clinicAiToken = clinic?.aiConsultationToken || null;
+        if (clinic?.aiConsultationToken) {
+          consultAiConfig = { provider: clinic.aiConsultationProvider || 'gemini', token: clinic.aiConsultationToken, model: clinic.aiConsultationModel || undefined, baseUrl: clinic.aiConsultationBaseUrl || undefined };
+        }
       }
-      if (!clinicAiToken) {
+      if (!consultAiConfig) {
         return res.status(400).json({ error: "Token de IA para gravação não configurado. Solicite ao administrador master." });
       }
-      const clinicAi = getClinicAi(clinicAiToken);
 
       const { clientId, appointmentId, duration } = req.body;
 
@@ -2709,18 +2769,11 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
 
       let transcriptionText = '';
       try {
-        const transcriptionResponse = await clinicAi.models.generateContent({
-          model: "gemini-2.5-flash",
-          contents: [{
-            role: "user",
-            parts: [
-              { inlineData: { mimeType: geminiMimeType, data: audioBase64 } },
-              { text: `Transcreva o áudio acima em português brasileiro. Inclua tudo que conseguir entender, mesmo que parcialmente. Use [inaudível] para trechos que não conseguir compreender. Se não houver absolutamente nenhuma fala humana (apenas silêncio total), responda: [AUDIO_VAZIO]. Retorne apenas o texto transcrito.` }
-            ]
-          }]
-        });
-
-        transcriptionText = transcriptionResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        transcriptionText = await callAi(
+          consultAiConfig,
+          `Transcreva o áudio acima em português brasileiro. Inclua tudo que conseguir entender, mesmo que parcialmente. Use [inaudível] para trechos que não conseguir compreender. Se não houver absolutamente nenhuma fala humana (apenas silêncio total), responda: [AUDIO_VAZIO]. Retorne apenas o texto transcrito.`,
+          { mimeType: geminiMimeType, base64: audioBase64 }
+        );
       } catch (aiError) {
         console.error("AI transcription error:", aiError);
         await storage.updateConsultationRecording(recording.id, { status: 'error' });
@@ -2763,12 +2816,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       let analysisData;
       try {
-        const analysisResponse = await clinicAi.models.generateContent({
-          model: "gemini-2.5-flash",
-          contents: [{ role: "user", parts: [{ text: analysisPrompt }] }],
-        });
-
-        const analysisText = analysisResponse.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const analysisText = await callAi(consultAiConfig, analysisPrompt);
         
         const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
@@ -2844,15 +2892,16 @@ Responda APENAS com o JSON, sem texto adicional.`;
       }
 
       const clinicId = req.session?.user?.clinicId;
-      let clinicAiToken: string | null = null;
+      let consultAiConfig2: AiConfig | null = null;
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
-        clinicAiToken = clinic?.aiConsultationToken || null;
+        if (clinic?.aiConsultationToken) {
+          consultAiConfig2 = { provider: clinic.aiConsultationProvider || 'gemini', token: clinic.aiConsultationToken, model: clinic.aiConsultationModel || undefined, baseUrl: clinic.aiConsultationBaseUrl || undefined };
+        }
       }
-      if (!clinicAiToken) {
+      if (!consultAiConfig2) {
         return res.status(400).json({ error: "Token de IA para gravação não configurado. Solicite ao administrador master." });
       }
-      const clinicAi = getClinicAi(clinicAiToken);
 
       const recording = await storage.getConsultationRecording(id);
       if (!recording) {
@@ -2884,12 +2933,7 @@ Por favor, forneça sua análise no seguinte formato JSON:
 
 Responda APENAS com o JSON, sem texto adicional.`;
 
-      const response = await clinicAi.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-      });
-
-      const responseText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const responseText = await callAi(consultAiConfig2, prompt);
       
       let analysisData;
       try {

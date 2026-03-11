@@ -164,8 +164,14 @@ export default function MasterDashboard() {
     creditsResetDay: 1,
     monthlyPrice: "197.00",
     focusNfeToken: "",
+    aiConsultationProvider: "gemini",
     aiConsultationToken: "",
+    aiConsultationModel: "",
+    aiConsultationBaseUrl: "",
+    aiPsychologyProvider: "gemini",
     aiPsychologyToken: "",
+    aiPsychologyModel: "",
+    aiPsychologyBaseUrl: "",
   });
 
   const [repasseMonth, setRepasseMonth] = useState(() => {
@@ -480,7 +486,11 @@ export default function MasterDashboard() {
       monthlyMessageCredits: d.monthlyMessageCredits ?? 100,
       currentMessageCredits: d.currentMessageCredits ?? d.monthlyMessageCredits ?? 100,
       creditsResetDay: d.creditsResetDay || 1, monthlyPrice: d.monthlyPrice || "197.00",
-      focusNfeToken: d.focusNfeToken || "", aiConsultationToken: d.aiConsultationToken || "", aiPsychologyToken: d.aiPsychologyToken || "",
+      focusNfeToken: d.focusNfeToken || "",
+      aiConsultationProvider: d.aiConsultationProvider || "gemini", aiConsultationToken: d.aiConsultationToken || "",
+      aiConsultationModel: d.aiConsultationModel || "", aiConsultationBaseUrl: d.aiConsultationBaseUrl || "",
+      aiPsychologyProvider: d.aiPsychologyProvider || "gemini", aiPsychologyToken: d.aiPsychologyToken || "",
+      aiPsychologyModel: d.aiPsychologyModel || "", aiPsychologyBaseUrl: d.aiPsychologyBaseUrl || "",
     });
     setEditFormData(editDefaults(clinic));
     setIsEditModalOpen(true);
@@ -552,8 +562,14 @@ export default function MasterDashboard() {
           creditsResetDay: editFormData.creditsResetDay,
           monthlyPrice: editFormData.monthlyPrice,
           focusNfeToken: editFormData.focusNfeToken,
+          aiConsultationProvider: editFormData.aiConsultationProvider,
           aiConsultationToken: editFormData.aiConsultationToken,
+          aiConsultationModel: editFormData.aiConsultationModel,
+          aiConsultationBaseUrl: editFormData.aiConsultationBaseUrl,
+          aiPsychologyProvider: editFormData.aiPsychologyProvider,
           aiPsychologyToken: editFormData.aiPsychologyToken,
+          aiPsychologyModel: editFormData.aiPsychologyModel,
+          aiPsychologyBaseUrl: editFormData.aiPsychologyBaseUrl,
         }),
       });
 
@@ -1745,7 +1761,7 @@ export default function MasterDashboard() {
                 <div className="border-t border-slate-200 pt-4">
                   <h3 className="text-sm font-semibold text-gray-700 mb-1">Tokens e Integrações</h3>
                   <p className="text-xs text-slate-400 mb-3">As funcionalidades de IA e NFS-e só funcionarão com os tokens configurados.</p>
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     <div className="space-y-2">
                       <Label className="text-xs text-slate-500">Token Focus NFe</Label>
                       <Input
@@ -1758,28 +1774,86 @@ export default function MasterDashboard() {
                       />
                       <p className="text-[10px] text-slate-400">{editFormData.focusNfeToken ? 'Configurado' : 'Não configurado — emissão de NFS-e desabilitada'}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Token IA Gravação de Consulta (Gemini)</Label>
-                      <Input
-                        type="password"
-                        value={editFormData.aiConsultationToken}
-                        onChange={(e) => setEditFormData({ ...editFormData, aiConsultationToken: e.target.value })}
-                        placeholder="API Key do Google Gemini para transcrição"
-                        className="h-8 text-sm font-mono"
-                        data-testid="input-edit-ai-consultation-token"
-                      />
+
+                    <div className="bg-slate-50 rounded-xl p-4 space-y-3">
+                      <p className="text-xs font-semibold text-slate-600">IA Gravação de Consulta</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs text-slate-500">Provedor</Label>
+                          <Select value={editFormData.aiConsultationProvider} onValueChange={(v) => setEditFormData({ ...editFormData, aiConsultationProvider: v, aiConsultationModel: '', aiConsultationBaseUrl: '' })}>
+                            <SelectTrigger className="h-8 text-sm" data-testid="select-edit-ai-consultation-provider"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="gemini">Google Gemini</SelectItem>
+                              <SelectItem value="openai">OpenAI</SelectItem>
+                              <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                              <SelectItem value="openai-compatible">OpenAI-compatível (Customizado)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-slate-500">API Key / Token</Label>
+                          <Input type="password" value={editFormData.aiConsultationToken}
+                            onChange={(e) => setEditFormData({ ...editFormData, aiConsultationToken: e.target.value })}
+                            placeholder="Chave de API" className="h-8 text-sm font-mono" data-testid="input-edit-ai-consultation-token" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-slate-500">Modelo {editFormData.aiConsultationProvider === 'gemini' ? '(ex: gemini-2.5-flash)' : editFormData.aiConsultationProvider === 'openai' ? '(ex: gpt-4o)' : editFormData.aiConsultationProvider === 'anthropic' ? '(ex: claude-sonnet-4-20250514)' : '(nome do modelo)'}</Label>
+                          <Input value={editFormData.aiConsultationModel}
+                            onChange={(e) => setEditFormData({ ...editFormData, aiConsultationModel: e.target.value })}
+                            placeholder={editFormData.aiConsultationProvider === 'gemini' ? 'gemini-2.5-flash' : editFormData.aiConsultationProvider === 'openai' ? 'gpt-4o' : editFormData.aiConsultationProvider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'nome-do-modelo'}
+                            className="h-8 text-sm" data-testid="input-edit-ai-consultation-model" />
+                        </div>
+                        {(editFormData.aiConsultationProvider === 'openai-compatible') && (
+                          <div className="space-y-1">
+                            <Label className="text-xs text-slate-500">URL Base da API</Label>
+                            <Input value={editFormData.aiConsultationBaseUrl}
+                              onChange={(e) => setEditFormData({ ...editFormData, aiConsultationBaseUrl: e.target.value })}
+                              placeholder="https://api.exemplo.com/v1"
+                              className="h-8 text-sm font-mono" data-testid="input-edit-ai-consultation-base-url" />
+                          </div>
+                        )}
+                      </div>
                       <p className="text-[10px] text-slate-400">{editFormData.aiConsultationToken ? 'Configurado' : 'Não configurado — gravação e transcrição de consultas desabilitada'}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Token IA Psicologia (Gemini)</Label>
-                      <Input
-                        type="password"
-                        value={editFormData.aiPsychologyToken}
-                        onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyToken: e.target.value })}
-                        placeholder="API Key do Google Gemini para acompanhamento psicológico"
-                        className="h-8 text-sm font-mono"
-                        data-testid="input-edit-ai-psychology-token"
-                      />
+
+                    <div className="bg-slate-50 rounded-xl p-4 space-y-3">
+                      <p className="text-xs font-semibold text-slate-600">IA Acompanhamento Psicológico</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs text-slate-500">Provedor</Label>
+                          <Select value={editFormData.aiPsychologyProvider} onValueChange={(v) => setEditFormData({ ...editFormData, aiPsychologyProvider: v, aiPsychologyModel: '', aiPsychologyBaseUrl: '' })}>
+                            <SelectTrigger className="h-8 text-sm" data-testid="select-edit-ai-psychology-provider"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="gemini">Google Gemini</SelectItem>
+                              <SelectItem value="openai">OpenAI</SelectItem>
+                              <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                              <SelectItem value="openai-compatible">OpenAI-compatível (Customizado)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-slate-500">API Key / Token</Label>
+                          <Input type="password" value={editFormData.aiPsychologyToken}
+                            onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyToken: e.target.value })}
+                            placeholder="Chave de API" className="h-8 text-sm font-mono" data-testid="input-edit-ai-psychology-token" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-slate-500">Modelo {editFormData.aiPsychologyProvider === 'gemini' ? '(ex: gemini-2.5-flash)' : editFormData.aiPsychologyProvider === 'openai' ? '(ex: gpt-4o)' : editFormData.aiPsychologyProvider === 'anthropic' ? '(ex: claude-sonnet-4-20250514)' : '(nome do modelo)'}</Label>
+                          <Input value={editFormData.aiPsychologyModel}
+                            onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyModel: e.target.value })}
+                            placeholder={editFormData.aiPsychologyProvider === 'gemini' ? 'gemini-2.5-flash' : editFormData.aiPsychologyProvider === 'openai' ? 'gpt-4o' : editFormData.aiPsychologyProvider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'nome-do-modelo'}
+                            className="h-8 text-sm" data-testid="input-edit-ai-psychology-model" />
+                        </div>
+                        {(editFormData.aiPsychologyProvider === 'openai-compatible') && (
+                          <div className="space-y-1">
+                            <Label className="text-xs text-slate-500">URL Base da API</Label>
+                            <Input value={editFormData.aiPsychologyBaseUrl}
+                              onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyBaseUrl: e.target.value })}
+                              placeholder="https://api.exemplo.com/v1"
+                              className="h-8 text-sm font-mono" data-testid="input-edit-ai-psychology-base-url" />
+                          </div>
+                        )}
+                      </div>
                       <p className="text-[10px] text-slate-400">{editFormData.aiPsychologyToken ? 'Configurado' : 'Não configurado — análise de progresso psicológico desabilitada'}</p>
                     </div>
                   </div>
