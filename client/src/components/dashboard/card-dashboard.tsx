@@ -227,12 +227,6 @@ function CardDashboard() {
       }}
     >
       <div className="w-full hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', maxWidth: 'min(48rem, calc((100vh - 5rem - 4rem - 5rem) * 1.4))' }}>
-        <div className="flex items-center justify-center gap-2 shrink-0">
-          <span className="w-2 h-2 rounded-full bg-white/40" />
-          <span className="w-2 h-2 rounded-full bg-white/40" />
-          <span className="w-2 h-2 rounded-full bg-white/40" />
-        </div>
-        
         <div className="grid grid-cols-3 gap-3 w-full shrink-0">
           {row1Cards.map((card, index) => (
             <NavigationCard
@@ -255,11 +249,6 @@ function CardDashboard() {
               isLocked={!allowedMenus.includes(card.id)}
             />
           ))}
-        </div>
-        <div className="flex items-center justify-center gap-2 shrink-0">
-          <span className="w-2 h-2 rounded-full bg-white/40" />
-          <span className="w-2 h-2 rounded-full bg-white/40" />
-          <span className="w-2 h-2 rounded-full bg-white/40" />
         </div>
       </div>
 
