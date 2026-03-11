@@ -7632,29 +7632,6 @@ _Clínica Vissmed_`;
                         const updatedNotes = existingNotes 
                           ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente` 
                           : `[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente`;
-                        if (cancelModalAppointment.clientId) {
-                          const paymentAmount = parseFloat(String(cancelModalAppointment.paymentAmount || '0'));
-                          if (paymentAmount > 0) {
-                            const balanceRes = await fetch(`/api/patient-credits/balance/${cancelModalAppointment.clientId}`);
-                            if (!balanceRes.ok) throw new Error('Erro ao verificar saldo');
-                            const balanceData = await balanceRes.json();
-                            const currentBalance = balanceData.balance || 0;
-                            if (currentBalance > 0) {
-                              const refundAmount = Math.min(currentBalance, paymentAmount);
-                              const refundRes = await fetch('/api/patient-credits/refund', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                  clientId: cancelModalAppointment.clientId,
-                                  amount: refundAmount,
-                                  refundType: 'total',
-                                  description: `Estorno - cancelamento consulta ${cancelModalAppointment.doctor} - ${cancelModalAppointment.date}`
-                                })
-                              });
-                              if (!refundRes.ok) throw new Error('Erro ao processar estorno');
-                            }
-                          }
-                        }
                         handleUpdateAppointment(cancelModalAppointment.id, { 
                           status: 'cancelled', 
                           notes: updatedNotes,
