@@ -10,6 +10,8 @@ export const clinics = pgTable("clinics", {
   slug: text("slug"),
   logo: text("logo"),
   cnpj: text("cnpj"),
+  inscricaoMunicipal: text("inscricao_municipal"),
+  codigoMunicipio: text("codigo_municipio"),
   email: text("email"),
   phone: text("phone"),
   cep: text("cep"),

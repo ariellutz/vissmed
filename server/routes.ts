@@ -425,6 +425,8 @@ export async function registerRoutes(
             state: clinic.state || '',
             phone: clinic.phone || '',
             cnpj: clinic.cnpj || '',
+            inscricaoMunicipal: clinic.inscricaoMunicipal || '',
+            codigoMunicipio: clinic.codigoMunicipio || '',
             bankName: clinic.bankName || '',
             bankAgency: clinic.bankAgency || '',
             bankAccount: clinic.bankAccount || '',
@@ -464,6 +466,8 @@ export async function registerRoutes(
             state: clinic.state || '',
             phone: clinic.phone || '',
             cnpj: clinic.cnpj || '',
+            inscricaoMunicipal: clinic.inscricaoMunicipal || '',
+            codigoMunicipio: clinic.codigoMunicipio || '',
             bankName: clinic.bankName || '',
             bankAgency: clinic.bankAgency || '',
             bankAccount: clinic.bankAccount || '',
@@ -658,7 +662,7 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj, bankName, bankAgency, bankAccount, bankAccountType, pixKeyType, pixKey, accountHolder, accountHolderCpfCnpj } = req.body;
+      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj, inscricaoMunicipal, codigoMunicipio, bankName, bankAgency, bankAccount, bankAccountType, pixKeyType, pixKey, accountHolder, accountHolderCpfCnpj } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
       }
@@ -693,7 +697,7 @@ export async function registerRoutes(
       // Always update the clinic in the clinics table (name, cep, address, addressNumber, city, state, phone, cnpj)
       const user = await storage.getUser(userId);
       if (user?.clinicId) {
-        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string; bankName?: string; bankAgency?: string; bankAccount?: string; bankAccountType?: string; pixKeyType?: string; pixKey?: string; accountHolder?: string; accountHolderCpfCnpj?: string } = {};
+        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string; inscricaoMunicipal?: string; codigoMunicipio?: string; bankName?: string; bankAgency?: string; bankAccount?: string; bankAccountType?: string; pixKeyType?: string; pixKey?: string; accountHolder?: string; accountHolderCpfCnpj?: string } = {};
         if (clinicName !== undefined && clinicName.trim()) {
           clinicUpdate.name = clinicName.trim();
           (clinicUpdate as any).slug = generateSlug(clinicName.trim());
@@ -718,6 +722,12 @@ export async function registerRoutes(
         }
         if (cnpj !== undefined) {
           clinicUpdate.cnpj = cnpj.trim();
+        }
+        if (inscricaoMunicipal !== undefined) {
+          clinicUpdate.inscricaoMunicipal = inscricaoMunicipal.trim();
+        }
+        if (codigoMunicipio !== undefined) {
+          clinicUpdate.codigoMunicipio = codigoMunicipio.trim();
         }
         if (bankName !== undefined) clinicUpdate.bankName = bankName.trim();
         if (bankAgency !== undefined) clinicUpdate.bankAgency = bankAgency.trim();
@@ -3388,8 +3398,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
         data_emissao: new Date().toISOString(),
         prestador: {
           cnpj: clinic.cnpj.replace(/\D/g, ''),
-          inscricao_municipal: "",
-          codigo_municipio: "",
+          inscricao_municipal: clinic.inscricaoMunicipal || "",
+          codigo_municipio: clinic.codigoMunicipio || "",
         },
         tomador: {
           cpf_cnpj: cpf_cnpj_tomador.replace(/\D/g, ''),

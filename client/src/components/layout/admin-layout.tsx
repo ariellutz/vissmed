@@ -102,6 +102,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminState, setAdminState] = useState('');
   const [adminPhone, setAdminPhone] = useState('');
   const [adminCnpj, setAdminCnpj] = useState('');
+  const [adminInscricaoMunicipal, setAdminInscricaoMunicipal] = useState('');
+  const [adminCodigoMunicipio, setAdminCodigoMunicipio] = useState('');
   const [adminBankName, setAdminBankName] = useState('');
   const [bankSearch, setBankSearch] = useState('');
   const BRAZILIAN_BANKS = [
@@ -568,6 +570,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           state: adminState.trim(),
           phone: adminPhone.trim(),
           cnpj: adminCnpj.trim(),
+          inscricaoMunicipal: adminInscricaoMunicipal.trim(),
+          codigoMunicipio: adminCodigoMunicipio.trim(),
           bankName: adminBankName.trim(),
           bankAgency: adminBankAgency.trim(),
           bankAccount: adminBankAccount.trim(),
@@ -685,6 +689,8 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminState(clinicSettings?.state || '');
       setAdminPhone(clinicSettings?.phone || '');
       setAdminCnpj(clinicSettings?.cnpj || '');
+      setAdminInscricaoMunicipal(clinicSettings?.inscricaoMunicipal || '');
+      setAdminCodigoMunicipio(clinicSettings?.codigoMunicipio || '');
       setAdminBankName(clinicSettings?.bankName || '');
       setAdminBankAgency(clinicSettings?.bankAgency || '');
       setAdminBankAccount(clinicSettings?.bankAccount || '');
@@ -1392,6 +1398,31 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         placeholder="00.000.000/0000-00"
                                         className="rounded-full"
                                     />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-slate-700">
+                                            Inscrição Municipal
+                                        </Label>
+                                        <Input
+                                            value={adminInscricaoMunicipal}
+                                            onChange={(e) => setAdminInscricaoMunicipal(e.target.value)}
+                                            placeholder="Nº inscrição municipal"
+                                            className="rounded-full"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-slate-700">
+                                            Cód. Município (IBGE)
+                                        </Label>
+                                        <Input
+                                            value={adminCodigoMunicipio}
+                                            onChange={(e) => setAdminCodigoMunicipio(e.target.value.replace(/\D/g, '').slice(0, 7))}
+                                            placeholder="Ex: 4314902"
+                                            className="rounded-full"
+                                        />
+                                    </div>
                                 </div>
 
                                 <div className="space-y-2">
