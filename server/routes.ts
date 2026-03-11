@@ -3084,11 +3084,110 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   // ==================== Cash Register (Fluxo de Caixa) ====================
 
+  async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
+    try {
+      const existingTransactions = await storage.getCashTransactions(session.id);
+      const existingAppointmentIds = new Set(
+        existingTransactions.filter(t => t.appointmentId).map(t => t.appointmentId)
+      );
+
+      const today = new Date().toISOString().split('T')[0];
+      const appointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, undefined, today, today);
+      
+      const PAYMENT_LABELS: Record<string, string> = {
+        dinheiro: 'Dinheiro', credito: 'Cartão Crédito', debito: 'Cartão Débito', pix: 'PIX',
+        credito_paciente: 'Crédito Paciente', cortesia: 'Cortesia',
+        pix_online: 'PIX Online', credito_online: 'Crédito Online', debito_online: 'Débito Online',
+      };
+
+      let synced = 0;
+      const existingByAptAndCategory = new Set(
+        existingTransactions.filter(t => t.appointmentId).map(t => `${t.appointmentId}:${t.category}`)
+      );
+
+      for (const apt of appointments) {
+        const paymentAmount = parseFloat(String(apt.paymentAmount || '0'));
+        if (paymentAmount <= 0) continue;
+
+        const methodLabel = PAYMENT_LABELS[apt.paymentMethod || ''] || apt.paymentMethod || '';
+        const isCredit = (apt.paymentMethod === 'credito_paciente' || apt.paymentMethod === 'credito');
+        const notesCreditFull = (apt.notes || '').includes('[Crédito] Consulta coberta integralmente');
+
+        if (apt.paymentStatus === 'paid' && !isCredit && !notesCreditFull) {
+          if (!existingByAptAndCategory.has(`${apt.id}:pagamento_consulta`)) {
+            await storage.createCashTransaction({
+              clinicId,
+              sessionId: session.id,
+              type: 'entry',
+              amount: String(paymentAmount),
+              description: `${apt.patientName} - ${apt.doctor} (${methodLabel})`,
+              category: 'pagamento_consulta',
+              createdBy: 'Sistema (sync)',
+              paymentMethod: apt.paymentMethod,
+              appointmentId: apt.id,
+            });
+            synced++;
+          }
+        }
+
+        if (apt.status === 'cancelled' && apt.paymentStatus === 'paid' && !isCredit && !notesCreditFull && apt.clientId) {
+          if (!existingByAptAndCategory.has(`${apt.id}:credito_paciente`)) {
+            await storage.createCashTransaction({
+              clinicId,
+              sessionId: session.id,
+              type: 'withdrawal',
+              amount: String(paymentAmount),
+              description: `Crédito gerado (cancelamento) - ${apt.patientName} - ${apt.doctor}`,
+              category: 'credito_paciente',
+              createdBy: 'Sistema (sync)',
+              appointmentId: apt.id,
+            });
+            synced++;
+          }
+        }
+
+        if (apt.paymentStatus === 'refunded') {
+          if (!existingByAptAndCategory.has(`${apt.id}:estorno`)) {
+            await storage.createCashTransaction({
+              clinicId,
+              sessionId: session.id,
+              type: 'withdrawal',
+              amount: String(paymentAmount),
+              description: `Estorno - ${apt.patientName} - ${apt.doctor} (${methodLabel})`,
+              category: 'estorno',
+              createdBy: 'Sistema (sync)',
+              appointmentId: apt.id,
+            });
+            synced++;
+          }
+        }
+      }
+
+      if (synced > 0) {
+        console.log(`[CashRegister] Synced ${synced} appointment transactions for session ${session.id}`);
+      }
+      return synced;
+    } catch (err) {
+      console.error('[CashRegister] Sync error:', err);
+      return 0;
+    }
+  }
+
+  const cashSyncTimestamps = new Map<string, number>();
+
   app.get("/api/cash-register/current", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const session = await storage.getOpenCashSession(clinicId);
       if (!session) return res.json(null);
+      if (clinicId) {
+        const lastSync = cashSyncTimestamps.get(session.id) || 0;
+        const now = Date.now();
+        if (now - lastSync > 10000) {
+          await syncCashRegisterWithAppointments(session, clinicId);
+          cashSyncTimestamps.set(session.id, now);
+        }
+      }
       const transactions = await storage.getCashTransactions(session.id);
       res.json({ ...session, transactions });
     } catch (error) {
