@@ -1585,7 +1585,7 @@ export default function FinanceiroPage() {
                     <Button
                       onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
                       variant="outline"
-                      className="rounded-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-1.5 h-9 px-4 text-xs font-medium"
+                      className="rounded-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
                       data-testid="btn-add-entrada"
                     >
                       <ArrowUpCircle className="h-3.5 w-3.5 stroke-[1.5]" />
@@ -1594,7 +1594,7 @@ export default function FinanceiroPage() {
                     <Button
                       onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
                       variant="outline"
-                      className="rounded-full border-red-200 text-red-600 hover:bg-red-50 gap-1.5 h-9 px-4 text-xs font-medium"
+                      className="rounded-full border-red-200 text-red-600 hover:bg-red-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
                       data-testid="btn-add-saida"
                     >
                       <ArrowDownCircle className="h-3.5 w-3.5 stroke-[1.5]" />
