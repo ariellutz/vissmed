@@ -1484,18 +1484,20 @@ export default function FinanceiroPage() {
         <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
           <div className="shrink-0 bg-white border-b border-slate-200">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
-              <div className="flex items-center justify-between h-14 sm:h-16">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="rounded-full h-8 w-8 p-0 text-slate-500 hover:bg-slate-100 shrink-0"
-                  onClick={() => setCaixaOpen(false)}
-                  data-testid="btn-back-financeiro"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex flex-col items-center justify-center">
+              <div className="flex items-center h-14 sm:h-16">
+                <div className="flex items-center gap-3 shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full h-8 w-8 p-0 text-slate-500 hover:bg-slate-100"
+                    onClick={() => setCaixaOpen(false)}
+                    data-testid="btn-back-financeiro"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </Button>
                   <h2 className="text-base sm:text-lg font-semibold text-slate-800">Fluxo de Caixa</h2>
+                </div>
+                <div className="flex-1 flex justify-center">
                   {currentCashSession ? (
                     <div className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
