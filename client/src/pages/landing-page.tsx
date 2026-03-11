@@ -353,7 +353,7 @@ function HeroDashboard() {
   return (
     <div className="relative w-full h-[600px]" data-testid="hero-dashboard">
       <motion.div
-        className="absolute top-0 left-0"
+        className="absolute top-[30px] left-0"
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
