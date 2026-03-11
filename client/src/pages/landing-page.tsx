@@ -779,8 +779,7 @@ export default function LandingPage() {
           <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={() => scrollTo("cta")}
-              className="w-[120px] py-2.5 text-xs font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,229,255,0.3)] text-center"
-              style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
+              className="w-[120px] py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all text-center"
               data-testid="button-contact"
             >
               Fale Conosco
