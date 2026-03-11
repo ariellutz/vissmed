@@ -351,7 +351,7 @@ function HeroDashboard() {
   const circ = 2 * Math.PI * 44;
 
   return (
-    <div className="relative w-full h-[600px]" data-testid="hero-dashboard">
+    <div className="relative w-full h-[470px]" data-testid="hero-dashboard">
       <motion.div
         className="absolute top-[30px] left-0"
         initial={{ opacity: 0, y: 15 }}
