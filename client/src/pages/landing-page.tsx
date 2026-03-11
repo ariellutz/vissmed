@@ -351,7 +351,7 @@ function HeroDashboard() {
   const circ = 2 * Math.PI * 44;
 
   return (
-    <div className="relative w-full h-[520px]" data-testid="hero-dashboard">
+    <div className="relative w-full h-[600px]" data-testid="hero-dashboard">
       <motion.div
         className="absolute top-0 left-0"
         initial={{ opacity: 0, y: 15 }}
@@ -385,7 +385,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-[4px] right-0 w-[140px]"
+        className="absolute top-0 right-0 w-[120px]"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, delay: 0.5 }}
@@ -442,7 +442,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-[100px] left-0 right-0"
+        className="absolute top-[185px] left-0 right-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.7 }}
@@ -518,7 +518,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-[280px] left-0"
+        className="absolute top-[380px] left-0"
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 1 }}
@@ -541,7 +541,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-[290px] right-0"
+        className="absolute top-[390px] right-0"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: "spring", delay: 1.4 }}
@@ -569,7 +569,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute bottom-[30px] left-0 right-0"
+        className="absolute bottom-[10px] left-0 right-0"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.6 }}
