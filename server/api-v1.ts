@@ -218,7 +218,11 @@ td:first-child{font-family:'Fira Code',monospace;color:#00e5ff;white-space:nowra
 <a href="#disponibilidade">Disponibilidade</a>
 <a href="#fila">Fila de Espera</a>
 <a href="#dashboard">Dashboard</a>
-<a href="#outros">Outros</a>
+<a href="#escalas">Escalas</a>
+<a href="#medicamentos">Medicamentos</a>
+<a href="#intervalos">Intervalos</a>
+<a href="#taxas">Taxas</a>
+<a href="#prontuarios">Prontuários</a>
 <a href="#codigos">Códigos HTTP</a>
 </div>
 
@@ -238,6 +242,17 @@ ${endpointCard('GET', '/api/v1/patients/:id', 'Buscar paciente por ID (UUID)', `
 <table><tr><th>Parâmetro</th><th>Descrição</th></tr>
 <tr><td>id</td><td>UUID do paciente. Ex: <code>ae9b86db-98cb-47b6-803c-82d29b89319e</code></td></tr>
 </table>
+`)}
+
+${endpointCard('GET', '/api/v1/patients/by-cpf/:cpf', 'Buscar paciente por CPF', `
+<div class="sub-title">Parâmetros URL</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>cpf</td><td>CPF do paciente (com ou sem formatação). Ex: <code>12345678900</code> ou <code>123.456.789-00</code></td></tr>
+</table>
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  https://sistema.vissmed.com.br/api/v1/patients/by-cpf/12345678900</div>
+<div class="note"><strong>Nota:</strong> O CPF deve conter exatamente 11 dígitos. A formatação é removida automaticamente.</div>
 `)}
 
 ${endpointCard('POST', '/api/v1/patients', 'Criar um novo paciente', `
@@ -331,7 +346,8 @@ ${endpointCard('POST', '/api/v1/appointments', 'Criar um novo agendamento', `
 <tr><td>type</td><td>string</td><td><span class="opt">não</span></td><td><code>consultation</code> (padrão), <code>return</code>, <code>exam</code>, <code>procedure</code></td></tr>
 <tr><td>attendanceType</td><td>string</td><td><span class="opt">não</span></td><td><code>presencial</code> (padrão) ou <code>telemedicina</code></td></tr>
 <tr><td>status</td><td>string</td><td><span class="opt">não</span></td><td><code>scheduled</code> (padrão), <code>checkin</code>, <code>in-progress</code>, <code>completed</code>, <code>cancelled</code>, <code>no-show</code></td></tr>
-<tr><td>clientId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do paciente cadastrado (via <code>GET /api/v1/patients</code>)</td></tr>
+<tr><td>cpf</td><td>string</td><td><span class="opt">não</span></td><td>CPF do paciente cadastrado. Se informado, vincula automaticamente e preenche nome/telefone. Ex: <code>123.456.789-00</code> ou <code>12345678900</code></td></tr>
+<tr><td>clientId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do paciente cadastrado (via <code>GET /api/v1/patients</code>). Alternativa ao <code>cpf</code></td></tr>
 <tr><td>paymentType</td><td>string</td><td><span class="opt">não</span></td><td><code>particular</code>, <code>convenio</code>, <code>courtesy</code></td></tr>
 <tr><td>paymentStatus</td><td>string</td><td><span class="opt">não</span></td><td><code>pending</code> (padrão), <code>paid</code>, <code>refunded</code></td></tr>
 <tr><td>paymentMethod</td><td>string</td><td><span class="opt">não</span></td><td><code>dinheiro</code>, <code>pix</code>, <code>credito</code>, <code>debito</code>, <code>pix_online</code>, <code>credito_online</code></td></tr>
@@ -357,6 +373,50 @@ ${endpointCard('PATCH', '/api/v1/appointments/:id', 'Atualizar agendamento (envi
 `)}
 
 ${endpointCard('DELETE', '/api/v1/appointments/:id', 'Deletar agendamento permanentemente', '')}
+
+${endpointCard('GET', '/api/v1/appointments/by-cpf/:cpf', 'Buscar agendamentos por CPF do paciente', `
+<div class="sub-title">Parâmetros URL</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>cpf</td><td>CPF do paciente (11 dígitos). Ex: <code>12345678900</code></td></tr>
+</table>
+<div class="sub-title">Parâmetros Query (opcionais)</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>date</td><td>Filtrar por data (YYYY-MM-DD)</td></tr>
+<tr><td>startDate</td><td>Início do período (YYYY-MM-DD)</td></tr>
+<tr><td>endDate</td><td>Fim do período (YYYY-MM-DD)</td></tr>
+<tr><td>status</td><td>Filtrar por status: <code>scheduled</code>, <code>completed</code>, etc.</td></tr>
+</table>
+<div class="sub-title">Resposta</div>
+<div class="curl-box">{ "patient": { "id": "uuid", "name": "João da Silva", "cpf": "12345678900" }, "appointments": [...] }</div>
+`)}
+
+${endpointCard('PATCH', '/api/v1/appointments/by-cpf/:cpf/:appointmentId', 'Atualizar agendamento usando CPF do paciente', `
+<div class="sub-title">Parâmetros URL</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>cpf</td><td>CPF do paciente (11 dígitos)</td></tr>
+<tr><td>appointmentId</td><td>UUID do agendamento</td></tr>
+</table>
+<div class="note"><strong>Nota:</strong> O agendamento deve pertencer ao paciente com o CPF informado.</div>
+`)}
+
+${endpointCard('POST', '/api/v1/appointments/by-cpf/:cpf/cancel/:appointmentId', 'Cancelar agendamento usando CPF do paciente', `
+<div class="sub-title">Parâmetros URL</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>cpf</td><td>CPF do paciente (11 dígitos)</td></tr>
+<tr><td>appointmentId</td><td>UUID do agendamento</td></tr>
+</table>
+<div class="sub-title">Campos do Body (opcionais)</div>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr>
+<tr><td>reason</td><td>string</td><td>Motivo do cancelamento. Padrão: "Cancelado via API"</td></tr>
+</table>
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X POST</span> \\
+  <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"reason":"Paciente remarcou"}'</span> \\
+  https://sistema.vissmed.com.br/api/v1/appointments/by-cpf/12345678900/cancel/UUID_AQUI</div>
+`)}
 </div>
 
 <!-- EQUIPE -->
@@ -427,25 +487,54 @@ ${endpointCard('GET', '/api/v1/dashboard', 'Resumo geral do dia da clínica', `
 `)}
 </div>
 
-<!-- OUTROS -->
-<div class="section" id="outros">
-<div class="section-title"><span class="icon">&#9881;</span> Outros Endpoints</div>
-${endpointCard('GET', '/api/v1/schedules', 'Escalas de trabalho dos médicos', '')}
+<!-- ESCALAS -->
+<div class="section" id="escalas">
+<div class="section-title"><span class="icon">&#128197;</span> Escalas de Trabalho</div>
+${endpointCard('GET', '/api/v1/schedules', 'Listar escalas de trabalho dos médicos', '')}
+${endpointCard('POST', '/api/v1/schedules', 'Criar nova escala de trabalho', '')}
+${endpointCard('PATCH', '/api/v1/schedules/:id', 'Atualizar escala de trabalho', '')}
+${endpointCard('DELETE', '/api/v1/schedules/:id', 'Deletar escala de trabalho', '')}
+</div>
+
+<!-- MEDICAMENTOS -->
+<div class="section" id="medicamentos">
+<div class="section-title"><span class="icon">&#128138;</span> Medicamentos</div>
 ${endpointCard('GET', '/api/v1/medications', 'Buscar medicamentos cadastrados', `
 <div class="sub-title">Parâmetros Query</div>
 <table><tr><th>Parâmetro</th><th>Descrição</th></tr>
 <tr><td>search</td><td>Buscar por nome. Ex: <code>?search=losartana</code></td></tr>
 </table>
 `)}
-${endpointCard('GET', '/api/v1/breaks', 'Intervalos/bloqueios dos médicos', `
+${endpointCard('POST', '/api/v1/medications', 'Cadastrar novo medicamento', '')}
+</div>
+
+<!-- INTERVALOS -->
+<div class="section" id="intervalos">
+<div class="section-title"><span class="icon">&#9202;</span> Intervalos / Bloqueios</div>
+${endpointCard('GET', '/api/v1/breaks', 'Listar intervalos/bloqueios dos médicos', `
 <div class="sub-title">Parâmetros Query</div>
 <table><tr><th>Parâmetro</th><th>Descrição</th></tr>
 <tr><td>doctorId</td><td>UUID do médico</td></tr>
 <tr><td>date</td><td>Data (YYYY-MM-DD)</td></tr>
 </table>
 `)}
-${endpointCard('GET', '/api/v1/payment-fees', 'Taxas de pagamento da clínica', '')}
-${endpointCard('GET', '/api/v1/records/:appointmentId', 'Prontuário de uma consulta específica', '')}
+${endpointCard('POST', '/api/v1/breaks', 'Criar intervalo/bloqueio de horário', '')}
+${endpointCard('DELETE', '/api/v1/breaks/:id', 'Deletar intervalo/bloqueio', '')}
+</div>
+
+<!-- TAXAS -->
+<div class="section" id="taxas">
+<div class="section-title"><span class="icon">&#128176;</span> Taxas de Pagamento</div>
+${endpointCard('GET', '/api/v1/payment-fees', 'Consultar taxas de pagamento da clínica', '')}
+${endpointCard('PUT', '/api/v1/payment-fees', 'Atualizar taxas de pagamento da clínica', '')}
+</div>
+
+<!-- PRONTUARIOS -->
+<div class="section" id="prontuarios">
+<div class="section-title"><span class="icon">&#128203;</span> Prontuários</div>
+${endpointCard('GET', '/api/v1/records/:appointmentId', 'Buscar prontuário de uma consulta específica', '')}
+${endpointCard('POST', '/api/v1/records', 'Criar prontuário de atendimento', '')}
+${endpointCard('PATCH', '/api/v1/records/:id', 'Atualizar prontuário de atendimento', '')}
 </div>
 
 <!-- CODIGOS HTTP -->
