@@ -549,7 +549,7 @@ function HeroDashboard() {
         transition={{ type: "spring", delay: 1.4 }}
       >
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.15)" }}>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(34,197,94,0.1)" }}>
               <TrendingUp className="w-3.5 h-3.5 text-green-400" />
             </div>
