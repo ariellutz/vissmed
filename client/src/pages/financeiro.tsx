@@ -1482,135 +1482,164 @@ export default function FinanceiroPage() {
       {/* Fullscreen Caixa Dialog */}
       <Dialog open={caixaOpen} onOpenChange={setCaixaOpen}>
         <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
-          <div className="flex items-center justify-between px-3 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 shrink-0 bg-[#4a9f91]">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full h-9 w-9 p-0 text-white hover:bg-white/20"
-                onClick={() => setCaixaOpen(false)}
-                data-testid="btn-back-financeiro"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold text-white">Fluxo de Caixa</h2>
-                <span className="text-xs text-white/70">
-                  {currentCashSession ? (
-                    <>— Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })} • <span className="text-white font-medium">Caixa Aberto</span></>
-                  ) : (
-                    <span className="text-white/50">— Caixa Fechado</span>
-                  )}
-                </span>
+          <div className="shrink-0 bg-white border-b border-slate-200">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+              <div className="flex items-center justify-between h-14 sm:h-16">
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full h-8 w-8 p-0 text-slate-500 hover:bg-slate-100"
+                    onClick={() => setCaixaOpen(false)}
+                    data-testid="btn-back-financeiro"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </Button>
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-base sm:text-lg font-semibold text-slate-800">Fluxo de Caixa</h2>
+                    {currentCashSession ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="text-xs text-slate-500 hidden sm:inline">
+                          Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-slate-300" />
+                        <span className="text-xs text-slate-400 hidden sm:inline">Fechado</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full gap-1.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 h-8 px-3 text-xs"
+                    onClick={() => setHistoryModal(true)}
+                    data-testid="btn-cash-history"
+                  >
+                    <History className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Histórico</span>
+                  </Button>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" className="rounded-full gap-1.5 text-white hover:bg-white/20" onClick={() => setHistoryModal(true)} data-testid="btn-cash-history">
-                <History className="h-4 w-4" />
-                <span className="hidden sm:inline">Histórico</span>
-              </Button>
-              <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6 hidden sm:block" />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
+          <div className="flex-1 overflow-y-auto bg-slate-50/50">
             {!currentCashSession ? (
-              <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-6">
-                <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                  <LockKeyhole className="h-10 w-10 text-slate-400" />
+              <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-5">
+                <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center">
+                  <LockKeyhole className="h-7 w-7 text-slate-400 stroke-[1.5]" />
                 </div>
                 <div className="text-center">
-                  <h3 className="text-xl font-bold text-slate-700">Caixa Fechado</h3>
-                  <p className="text-sm text-slate-500 mt-1">Abra o caixa para começar a registrar movimentações</p>
+                  <h3 className="text-lg font-semibold text-slate-700">Caixa Fechado</h3>
+                  <p className="text-sm text-slate-400 mt-1">Abra o caixa para começar a registrar movimentações</p>
                 </div>
                 <Button
                   onClick={() => setOpenCaixaModal(true)}
-                  className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-8 py-3 text-base"
+                  className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-6 py-2.5 h-auto text-sm"
                   data-testid="btn-abrir-caixa"
                 >
-                  <Unlock className="h-5 w-5" />
+                  <Unlock className="h-4 w-4 stroke-[1.5]" />
                   Abrir Caixa
                 </Button>
               </div>
             ) : (
-              <div className="max-w-5xl mx-auto space-y-6">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="bg-white rounded-xl p-4 border border-slate-200">
-                    <p className="text-xs text-slate-500 font-medium">Saldo Inicial</p>
-                    <p className="text-xl font-bold text-slate-800 mt-1">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="bg-white rounded-xl p-4 border border-slate-200/80">
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <DollarSign className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
+                      <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Saldo Inicial</p>
+                    </div>
+                    <p className="text-lg sm:text-xl font-bold text-slate-800">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
                   </div>
-                  <div className="bg-white rounded-xl p-4 border border-emerald-200">
-                    <p className="text-xs text-emerald-600 font-medium flex items-center gap-1"><ArrowUpCircle className="h-3 w-3" /> Entradas</p>
-                    <p className="text-xl font-bold text-emerald-700 mt-1">{formatCurrency(cashTotals.entries)}</p>
-                    <p className="text-[10px] text-slate-400">{cashTotals.entryCount} movimentações</p>
+                  <div className="bg-white rounded-xl p-4 border border-slate-200/80">
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-500 stroke-[1.5]" />
+                      <p className="text-[11px] text-emerald-600 font-medium uppercase tracking-wide">Entradas</p>
+                    </div>
+                    <p className="text-lg sm:text-xl font-bold text-emerald-700">{formatCurrency(cashTotals.entries)}</p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.entryCount} movimentações</p>
                   </div>
-                  <div className="bg-white rounded-xl p-4 border border-red-200">
-                    <p className="text-xs text-red-600 font-medium flex items-center gap-1"><ArrowDownCircle className="h-3 w-3" /> Saídas</p>
-                    <p className="text-xl font-bold text-red-700 mt-1">{formatCurrency(cashTotals.withdrawals)}</p>
-                    <p className="text-[10px] text-slate-400">{cashTotals.withdrawalCount} movimentações</p>
+                  <div className="bg-white rounded-xl p-4 border border-slate-200/80">
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <ArrowDownCircle className="h-3.5 w-3.5 text-red-500 stroke-[1.5]" />
+                      <p className="text-[11px] text-red-600 font-medium uppercase tracking-wide">Saídas</p>
+                    </div>
+                    <p className="text-lg sm:text-xl font-bold text-red-700">{formatCurrency(cashTotals.withdrawals)}</p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.withdrawalCount} movimentações</p>
                   </div>
-                  <div className="bg-white rounded-xl p-4 border border-[#4a9f91]/30">
-                    <p className="text-xs text-[#4a9f91] font-medium">Saldo Atual</p>
-                    <p className={cn("text-xl font-bold mt-1", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
+                  <div className="bg-white rounded-xl p-4 border border-[#4a9f91]/20">
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <Wallet className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
+                      <p className="text-[11px] text-[#4a9f91] font-medium uppercase tracking-wide">Saldo Atual</p>
+                    </div>
+                    <p className={cn("text-lg sm:text-xl font-bold", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 items-center">
-                  <Button
-                    onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
-                    className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shrink-0"
-                    data-testid="btn-add-entrada"
-                  >
-                    <ArrowUpCircle className="h-4 w-4" />
-                    Entrada
-                  </Button>
-                  <Button
-                    onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
-                    className="rounded-full bg-red-600 hover:bg-red-700 text-white gap-2 shrink-0"
-                    data-testid="btn-add-saida"
-                  >
-                    <ArrowDownCircle className="h-4 w-4" />
-                    Sangria / Retirada
-                  </Button>
-                  <div className="flex-1 min-w-[120px] relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input
-                      value={cashSearchTerm}
-                      onChange={(e) => setCashSearchTerm(e.target.value)}
-                      placeholder="Pesquisar movimentações..."
-                      className="pl-9 rounded-full h-9 text-sm"
-                      data-testid="input-cash-search"
-                    />
-                  </div>
-                  <div className="shrink-0">
+                <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
+                      variant="outline"
+                      className="rounded-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-1.5 h-9 px-4 text-xs font-medium"
+                      data-testid="btn-add-entrada"
+                    >
+                      <ArrowUpCircle className="h-3.5 w-3.5 stroke-[1.5]" />
+                      Entrada
+                    </Button>
+                    <Button
+                      onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
+                      variant="outline"
+                      className="rounded-full border-red-200 text-red-600 hover:bg-red-50 gap-1.5 h-9 px-4 text-xs font-medium"
+                      data-testid="btn-add-saida"
+                    >
+                      <ArrowDownCircle className="h-3.5 w-3.5 stroke-[1.5]" />
+                      Saída
+                    </Button>
                     <Button
                       variant="outline"
                       onClick={() => setCloseCaixaModal(true)}
-                      className="rounded-full border-red-300 text-red-600 hover:bg-red-50 gap-2"
+                      className="rounded-full border-slate-200 text-slate-500 hover:bg-slate-50 gap-1.5 h-9 px-4 text-xs font-medium"
                       data-testid="btn-fechar-caixa"
                     >
-                      <LockKeyhole className="h-4 w-4" />
-                      Fechar Caixa
+                      <LockKeyhole className="h-3.5 w-3.5 stroke-[1.5]" />
+                      Fechar
                     </Button>
+                  </div>
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                    <Input
+                      value={cashSearchTerm}
+                      onChange={(e) => setCashSearchTerm(e.target.value)}
+                      placeholder="Pesquisar..."
+                      className="pl-9 rounded-full h-9 text-xs border-slate-200 bg-white"
+                      data-testid="input-cash-search"
+                    />
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-slate-700">Movimentações</h3>
+                <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Movimentações</h3>
                     {currentCashSession.transactions && currentCashSession.transactions.length > 0 && (
-                      <span className="text-xs text-slate-400 font-medium" data-testid="text-cash-tx-count">
+                      <span className="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full font-medium" data-testid="text-cash-tx-count">
                         {currentCashSession.transactions.length}
                       </span>
                     )}
                   </div>
                   {(!currentCashSession.transactions || currentCashSession.transactions.length === 0) ? (
-                    <div className="p-8 text-center text-slate-400">
-                      <CircleDollarSign className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">Nenhuma movimentação registrada</p>
+                    <div className="p-10 text-center">
+                      <CircleDollarSign className="h-6 w-6 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
+                      <p className="text-xs text-slate-400">Nenhuma movimentação registrada</p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100/80">
                       {(() => {
                         const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
                         const searchTerm = cashSearchTerm.trim();
@@ -1646,105 +1675,106 @@ export default function FinanceiroPage() {
                           outro: 'Outro',
                         };
                         const isAutomatic = ['pagamento_consulta', 'credito_paciente', 'estorno'].includes(tx.category);
-                        const iconBg = tx.category === 'pagamento_consulta' ? 'bg-[#4a9f91]/10' 
-                          : tx.category === 'credito_paciente' ? 'bg-amber-100'
-                          : tx.category === 'estorno' ? 'bg-orange-100'
-                          : isEntry ? 'bg-emerald-100' : 'bg-red-100';
-                        const iconColor = tx.category === 'pagamento_consulta' ? 'text-[#4a9f91]'
-                          : tx.category === 'credito_paciente' ? 'text-amber-600'
-                          : tx.category === 'estorno' ? 'text-orange-600'
-                          : isEntry ? 'text-emerald-600' : 'text-red-600';
                         return (
-                          <div key={tx.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors" data-testid={`cash-tx-${tx.id}`}>
-                            <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0", iconBg)}>
-                              {tx.category === 'pagamento_consulta' ? <Stethoscope className={cn("h-4 w-4", iconColor)} />
-                                : tx.category === 'credito_paciente' ? <Wallet className={cn("h-4 w-4", iconColor)} />
-                                : tx.category === 'estorno' ? <RotateCcw className={cn("h-4 w-4", iconColor)} />
-                                : isEntry ? <ArrowUpCircle className="h-4 w-4 text-emerald-600" /> : <ArrowDownCircle className="h-4 w-4 text-red-600" />}
+                          <div key={tx.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50/50 transition-colors group" data-testid={`cash-tx-${tx.id}`}>
+                            <div className={cn(
+                              "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
+                              tx.category === 'pagamento_consulta' ? 'bg-[#4a9f91]/8' 
+                                : tx.category === 'credito_paciente' ? 'bg-amber-50'
+                                : tx.category === 'estorno' ? 'bg-orange-50'
+                                : isEntry ? 'bg-emerald-50' : 'bg-red-50'
+                            )}>
+                              {tx.category === 'pagamento_consulta' ? <Stethoscope className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
+                                : tx.category === 'credito_paciente' ? <Wallet className="h-3.5 w-3.5 text-amber-600 stroke-[1.5]" />
+                                : tx.category === 'estorno' ? <RotateCcw className="h-3.5 w-3.5 text-orange-600 stroke-[1.5]" />
+                                : isEntry ? <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-600 stroke-[1.5]" /> : <ArrowDownCircle className="h-3.5 w-3.5 text-red-600 stroke-[1.5]" />}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-slate-700 truncate">
                                 {tx.description || categoryLabels[tx.category] || (isEntry ? 'Entrada' : 'Saída')}
                               </p>
-                              <p className="text-xs text-slate-400">
-                                {categoryLabels[tx.category] || tx.category}
-                                {isAutomatic && <span className="text-[#4a9f91] ml-1">• automático</span>}
-                                {' '}• {tx.createdBy} • {format(new Date(tx.createdAt), "HH:mm", { locale: ptBR })}
-                              </p>
+                              <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
+                                <span>{categoryLabels[tx.category] || tx.category}</span>
+                                {isAutomatic && <span className="text-[#4a9f91]">• auto</span>}
+                                <span>• {tx.createdBy}</span>
+                                <span>• {format(new Date(tx.createdAt), "HH:mm", { locale: ptBR })}</span>
+                              </div>
                             </div>
                             <div className="text-right shrink-0">
-                              <span className={cn("text-sm font-bold", 
+                              <span className={cn("text-sm font-semibold tabular-nums", 
                                 tx.category === 'pagamento_consulta' ? "text-[#4a9f91]" :
                                 isEntry ? "text-emerald-600" : "text-red-600")}>
-                                {isEntry ? "+" : "-"} {formatCurrency(parseFloat(tx.amount) || 0)}
+                                {isEntry ? "+" : "−"} {formatCurrency(parseFloat(tx.amount) || 0)}
                               </span>
                             </div>
-                            {tx.type === 'entry' && tx.category === 'pagamento_consulta' && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 w-7 p-0 text-slate-400 hover:text-[#4a9f91] shrink-0"
-                                onClick={async (e) => {
-                                  e.stopPropagation();
-                                  setNfseTransaction(tx);
-                                  const parts = (tx.description || '').split(' - ');
-                                  const patientName = parts[0] || '';
-                                  setNfseForm({
-                                    cpf_cnpj: "",
-                                    nome: patientName,
-                                    email: "",
-                                    discriminacao: `Consulta médica - ${tx.description || 'Atendimento'}`,
-                                    valor: tx.amount,
-                                    codigo_servico: "0801",
-                                    aliquota_iss: "5",
-                                  });
-                                  setNfseResult(null);
-                                  setNfseModal(true);
-                                  if (tx.appointmentId) {
-                                    try {
-                                      const aptRes = await fetch(`/api/appointments/${tx.appointmentId}`, { credentials: 'include' });
-                                      if (aptRes.ok) {
-                                        const apt = await aptRes.json();
-                                        if (apt.clientId) {
-                                          const clientRes = await fetch(`/api/clients/${apt.clientId}`, { credentials: 'include' });
-                                          if (clientRes.ok) {
-                                            const client = await clientRes.json();
-                                            const cpfRaw = (client.cpf || '').replace(/\D/g, '');
-                                            let cpfFormatted = cpfRaw;
-                                            if (cpfRaw.length <= 11) {
-                                              cpfFormatted = cpfRaw.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-                                            } else {
-                                              cpfFormatted = cpfRaw.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+                            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                              {tx.type === 'entry' && tx.category === 'pagamento_consulta' && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 w-7 p-0 text-slate-400 hover:text-[#4a9f91] rounded-lg"
+                                  onClick={async (e) => {
+                                    e.stopPropagation();
+                                    setNfseTransaction(tx);
+                                    const parts = (tx.description || '').split(' - ');
+                                    const patientName = parts[0] || '';
+                                    setNfseForm({
+                                      cpf_cnpj: "",
+                                      nome: patientName,
+                                      email: "",
+                                      discriminacao: `Consulta médica - ${tx.description || 'Atendimento'}`,
+                                      valor: tx.amount,
+                                      codigo_servico: "0801",
+                                      aliquota_iss: "5",
+                                    });
+                                    setNfseResult(null);
+                                    setNfseModal(true);
+                                    if (tx.appointmentId) {
+                                      try {
+                                        const aptRes = await fetch(`/api/appointments/${tx.appointmentId}`, { credentials: 'include' });
+                                        if (aptRes.ok) {
+                                          const apt = await aptRes.json();
+                                          if (apt.clientId) {
+                                            const clientRes = await fetch(`/api/clients/${apt.clientId}`, { credentials: 'include' });
+                                            if (clientRes.ok) {
+                                              const client = await clientRes.json();
+                                              const cpfRaw = (client.cpf || '').replace(/\D/g, '');
+                                              let cpfFormatted = cpfRaw;
+                                              if (cpfRaw.length <= 11) {
+                                                cpfFormatted = cpfRaw.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                                              } else {
+                                                cpfFormatted = cpfRaw.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+                                              }
+                                              setNfseForm(prev => ({
+                                                ...prev,
+                                                cpf_cnpj: cpfRaw ? cpfFormatted : prev.cpf_cnpj,
+                                                nome: client.name || prev.nome,
+                                                email: client.email || prev.email,
+                                              }));
                                             }
-                                            setNfseForm(prev => ({
-                                              ...prev,
-                                              cpf_cnpj: cpfRaw ? cpfFormatted : prev.cpf_cnpj,
-                                              nome: client.name || prev.nome,
-                                              email: client.email || prev.email,
-                                            }));
                                           }
                                         }
-                                      }
-                                    } catch {}
-                                  }
-                                }}
-                                title="Emitir NFS-e"
-                                data-testid={`btn-nfse-${tx.id}`}
-                              >
-                                <FileText className="h-3.5 w-3.5" />
-                              </Button>
-                            )}
-                            {tx.category !== 'abertura' && !isAutomatic && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 w-7 p-0 text-slate-400 hover:text-red-500 shrink-0"
-                                onClick={() => deleteTransactionMutation.mutate(tx.id)}
-                                data-testid={`btn-delete-tx-${tx.id}`}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
-                            )}
+                                      } catch {}
+                                    }
+                                  }}
+                                  title="Emitir NFS-e"
+                                  data-testid={`btn-nfse-${tx.id}`}
+                                >
+                                  <FileText className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                              {tx.category !== 'abertura' && !isAutomatic && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 w-7 p-0 text-slate-400 hover:text-red-500 rounded-lg"
+                                  onClick={() => deleteTransactionMutation.mutate(tx.id)}
+                                  data-testid={`btn-delete-tx-${tx.id}`}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         );
                       })}
