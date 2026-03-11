@@ -7,10 +7,15 @@ import bcrypt from "bcryptjs";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema, insertTvPanelConfigSchema, clinics, appointments } from "@shared/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { ai } from "./replit_integrations/image/client";
+import { GoogleGenAI } from "@google/genai";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { z } from "zod";
 import { sendWhatsAppTemplate, processWaitlistNotification, sendNewAppointmentNotification, sendConfirmationNotification } from "./whatsapp-service";
 import multer from "multer";
+
+function getClinicAi(token: string) {
+  return new GoogleGenAI({ apiKey: token });
+}
 import path from "path";
 import fs from "fs";
 import { WebhookHandlers } from './webhookHandlers';
@@ -2451,6 +2456,17 @@ export async function registerRoutes(
     try {
       const { clientId } = req.params;
       const clinicId = req.session.user.clinicId;
+
+      let psychAiToken: string | null = null;
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        psychAiToken = clinic?.aiPsychologyToken || null;
+      }
+      if (!psychAiToken) {
+        return res.status(400).json({ error: "Token de IA para psicologia não configurado. Solicite ao administrador master." });
+      }
+      const psychAi = getClinicAi(psychAiToken);
+
       const allRecords = await storage.getAttendanceRecordsByClientId(clientId);
       const psychologyRecords = allRecords.filter(r => r.recordType === 'psicologia');
 
@@ -2554,7 +2570,7 @@ Retorne APENAS um objeto JSON válido com esta estrutura exata:
 
 Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
 
-      const response = await ai.models.generateContent({
+      const response = await psychAi.models.generateContent({
         model: "gemini-2.5-flash",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
@@ -2648,6 +2664,17 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         return res.status(400).json({ error: "Arquivo de áudio é obrigatório" });
       }
 
+      const clinicId = req.session?.user?.clinicId;
+      let clinicAiToken: string | null = null;
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        clinicAiToken = clinic?.aiConsultationToken || null;
+      }
+      if (!clinicAiToken) {
+        return res.status(400).json({ error: "Token de IA para gravação não configurado. Solicite ao administrador master." });
+      }
+      const clinicAi = getClinicAi(clinicAiToken);
+
       const { clientId, appointmentId, duration } = req.body;
 
       const audioBase64 = audioFile.buffer.toString('base64');
@@ -2682,7 +2709,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
 
       let transcriptionText = '';
       try {
-        const transcriptionResponse = await ai.models.generateContent({
+        const transcriptionResponse = await clinicAi.models.generateContent({
           model: "gemini-2.5-flash",
           contents: [{
             role: "user",
@@ -2736,7 +2763,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       let analysisData;
       try {
-        const analysisResponse = await ai.models.generateContent({
+        const analysisResponse = await clinicAi.models.generateContent({
           model: "gemini-2.5-flash",
           contents: [{ role: "user", parts: [{ text: analysisPrompt }] }],
         });
@@ -2816,6 +2843,17 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "ID inválido" });
       }
 
+      const clinicId = req.session?.user?.clinicId;
+      let clinicAiToken: string | null = null;
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        clinicAiToken = clinic?.aiConsultationToken || null;
+      }
+      if (!clinicAiToken) {
+        return res.status(400).json({ error: "Token de IA para gravação não configurado. Solicite ao administrador master." });
+      }
+      const clinicAi = getClinicAi(clinicAiToken);
+
       const recording = await storage.getConsultationRecording(id);
       if (!recording) {
         return res.status(404).json({ error: "Gravação não encontrada" });
@@ -2846,7 +2884,7 @@ Por favor, forneça sua análise no seguinte formato JSON:
 
 Responda APENAS com o JSON, sem texto adicional.`;
 
-      const response = await ai.models.generateContent({
+      const response = await clinicAi.models.generateContent({
         model: "gemini-2.5-flash",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
@@ -3335,14 +3373,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   // ==================== FOCUS NFE INTEGRATION ====================
 
-  const FOCUS_NFE_TOKEN = process.env.FOCUS_NFE_TOKEN || '';
   const FOCUS_NFE_BASE = 'https://homologacao.focusnfe.com.br/v2';
 
   app.post("/api/nfse/emit", async (req, res) => {
     try {
-      if (!FOCUS_NFE_TOKEN) {
-        return res.status(500).json({ error: "Token Focus NFe não configurado" });
-      }
       let clinicId = req.session.user?.clinicId;
 
       const {
@@ -3392,6 +3426,11 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "CNPJ da clínica não cadastrado. Configure nas Configurações da clínica." });
       }
 
+      const clinicNfeToken = clinic.focusNfeToken;
+      if (!clinicNfeToken) {
+        return res.status(400).json({ error: "Token Focus NFe não configurado para esta clínica. Solicite ao administrador master." });
+      }
+
       const ref = `nfse-${clinicId.slice(0,8)}-${transactionId ? transactionId.slice(0,8) : Date.now()}`;
 
       const payload: any = {
@@ -3415,7 +3454,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         },
       };
 
-      const authToken = Buffer.from(`${FOCUS_NFE_TOKEN}:`).toString('base64');
+      const authToken = Buffer.from(`${clinicNfeToken}:`).toString('base64');
 
       const response = await fetch(`${FOCUS_NFE_BASE}/nfse?ref=${ref}`, {
         method: 'POST',
@@ -3460,11 +3499,18 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.get("/api/nfse/status/:ref", async (req, res) => {
     try {
-      if (!FOCUS_NFE_TOKEN) {
-        return res.status(500).json({ error: "Token Focus NFe não configurado" });
+      let clinicId = req.session.user?.clinicId;
+      if (!clinicId) {
+        const allClinics = await storage.getClinics();
+        if (allClinics.length === 1) clinicId = allClinics[0].id;
+      }
+      const clinic = clinicId ? await storage.getClinic(clinicId) : null;
+      const nfeToken = clinic?.focusNfeToken;
+      if (!nfeToken) {
+        return res.status(400).json({ error: "Token Focus NFe não configurado para esta clínica." });
       }
 
-      const authToken = Buffer.from(`${FOCUS_NFE_TOKEN}:`).toString('base64');
+      const authToken = Buffer.from(`${nfeToken}:`).toString('base64');
 
       const response = await fetch(`${FOCUS_NFE_BASE}/nfse/${req.params.ref}`, {
         method: 'GET',
@@ -3589,9 +3635,20 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "Nome do medicamento é obrigatório" });
       }
 
+      const clinicId = req.session?.user?.clinicId;
+      let medAiToken: string | null = null;
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        medAiToken = clinic?.aiConsultationToken || null;
+      }
+      if (!medAiToken) {
+        return res.json({ validatedName: name });
+      }
+      const medAi = getClinicAi(medAiToken);
+
       const prompt = `Você é um farmacêutico especialista. O usuário digitou o medicamento: "${name}". Corrija erros de digitação e retorne o nome correto do medicamento em português brasileiro. Se o nome estiver correto, retorne o mesmo. Retorne apenas o nome corrigido, sem explicações.`;
 
-      const response = await ai.models.generateContent({
+      const response = await medAi.models.generateContent({
         model: "gemini-2.5-flash",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });

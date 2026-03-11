@@ -163,6 +163,9 @@ export default function MasterDashboard() {
     currentMessageCredits: 100,
     creditsResetDay: 1,
     monthlyPrice: "197.00",
+    focusNfeToken: "",
+    aiConsultationToken: "",
+    aiPsychologyToken: "",
   });
 
   const [repasseMonth, setRepasseMonth] = useState(() => {
@@ -477,6 +480,7 @@ export default function MasterDashboard() {
       monthlyMessageCredits: d.monthlyMessageCredits ?? 100,
       currentMessageCredits: d.currentMessageCredits ?? d.monthlyMessageCredits ?? 100,
       creditsResetDay: d.creditsResetDay || 1, monthlyPrice: d.monthlyPrice || "197.00",
+      focusNfeToken: d.focusNfeToken || "", aiConsultationToken: d.aiConsultationToken || "", aiPsychologyToken: d.aiPsychologyToken || "",
     });
     setEditFormData(editDefaults(clinic));
     setIsEditModalOpen(true);
@@ -547,6 +551,9 @@ export default function MasterDashboard() {
           currentMessageCredits: editFormData.currentMessageCredits,
           creditsResetDay: editFormData.creditsResetDay,
           monthlyPrice: editFormData.monthlyPrice,
+          focusNfeToken: editFormData.focusNfeToken,
+          aiConsultationToken: editFormData.aiConsultationToken,
+          aiPsychologyToken: editFormData.aiPsychologyToken,
         }),
       });
 
@@ -1733,6 +1740,49 @@ export default function MasterDashboard() {
                     <Key className="w-4 h-4 mr-2" />
                     {isResettingAdminPassword ? "Alterando..." : "Alterar Senha"}
                   </Button>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-1">Tokens e Integrações</h3>
+                  <p className="text-xs text-slate-400 mb-3">As funcionalidades de IA e NFS-e só funcionarão com os tokens configurados.</p>
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Token Focus NFe</Label>
+                      <Input
+                        type="password"
+                        value={editFormData.focusNfeToken}
+                        onChange={(e) => setEditFormData({ ...editFormData, focusNfeToken: e.target.value })}
+                        placeholder="Token de acesso Focus NFe"
+                        className="h-8 text-sm font-mono"
+                        data-testid="input-edit-focus-nfe-token"
+                      />
+                      <p className="text-[10px] text-slate-400">{editFormData.focusNfeToken ? 'Configurado' : 'Não configurado — emissão de NFS-e desabilitada'}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Token IA Gravação de Consulta (Gemini)</Label>
+                      <Input
+                        type="password"
+                        value={editFormData.aiConsultationToken}
+                        onChange={(e) => setEditFormData({ ...editFormData, aiConsultationToken: e.target.value })}
+                        placeholder="API Key do Google Gemini para transcrição"
+                        className="h-8 text-sm font-mono"
+                        data-testid="input-edit-ai-consultation-token"
+                      />
+                      <p className="text-[10px] text-slate-400">{editFormData.aiConsultationToken ? 'Configurado' : 'Não configurado — gravação e transcrição de consultas desabilitada'}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500">Token IA Psicologia (Gemini)</Label>
+                      <Input
+                        type="password"
+                        value={editFormData.aiPsychologyToken}
+                        onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyToken: e.target.value })}
+                        placeholder="API Key do Google Gemini para acompanhamento psicológico"
+                        className="h-8 text-sm font-mono"
+                        data-testid="input-edit-ai-psychology-token"
+                      />
+                      <p className="text-[10px] text-slate-400">{editFormData.aiPsychologyToken ? 'Configurado' : 'Não configurado — análise de progresso psicológico desabilitada'}</p>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="border-t border-slate-200 pt-4">

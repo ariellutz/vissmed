@@ -60,6 +60,9 @@ export const clinics = pgTable("clinics", {
   pixKey: text("pix_key"),
   accountHolder: text("account_holder"),
   accountHolderCpfCnpj: text("account_holder_cpf_cnpj"),
+  focusNfeToken: text("focus_nfe_token"),
+  aiConsultationToken: text("ai_consultation_token"),
+  aiPsychologyToken: text("ai_psychology_token"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

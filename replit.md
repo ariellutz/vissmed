@@ -73,7 +73,10 @@ The system supports four user roles (`master`, `admin`, `user`, `doctor`), with 
 - **Stripe Integration**: Used for telemedicine appointment payments (PIX, card) via Stripe Checkout. Webhooks handle payment confirmation and appointment creation.
 
 ### AI Integration
-- **Gemini AI**: Utilized via Replit AI Integrations (gemini-2.5-flash model) for consultation recording, transcription, and AI-powered extraction of medical information (summary, diagnosis, treatment).
+- **Gemini AI**: Per-clinic API keys stored in clinics table (`aiConsultationToken`, `aiPsychologyToken`). Each clinic must have its own Gemini API key configured in the Master Dashboard to enable AI features. The `aiConsultationToken` is used for consultation recording/transcription and medication validation. The `aiPsychologyToken` is used for psychology progress analysis. Without configured tokens, AI features return an error message.
+
+### NFS-e Integration
+- **Focus NFe**: Per-clinic tokens stored in `focusNfeToken` column. Each clinic must have its own Focus NFe token configured in the Master Dashboard. Used for NFS-e emission via Focus NFe API (homologation: `https://homologacao.focusnfe.com.br/v2`).
 
 ### Communication
 - **WhatsApp Integration**: Vissmed WhatsApp Cloud API proxy for sending automated messages (waitlist, new appointment, confirmation, reminder). Configurable templates and retry logic.
