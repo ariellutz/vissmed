@@ -385,64 +385,66 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-0 right-0 w-[120px]"
+        className="absolute top-0 right-0 flex flex-row items-start gap-3"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, delay: 0.5 }}
       >
-        <svg viewBox="0 0 110 110" className="w-full h-auto">
-          <defs>
-            <linearGradient id="heroDonutG1" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={TEAL} />
-              <stop offset="100%" stopColor={CYAN} />
-            </linearGradient>
-          </defs>
-          {donutSegs.map((seg, i) => {
-            const offset = acc;
-            acc += seg.pct;
-            const dashLen = (seg.pct / 100) * circ;
-            const dashGap = circ - dashLen;
-            const dashOffset = -((offset / 100) * circ);
-            return (
-              <motion.circle
-                key={i}
-                cx="55" cy="55" r="44"
-                fill="none"
-                stroke={i === 0 ? "url(#heroDonutG1)" : seg.color}
-                strokeWidth={i === 0 ? "8" : "6"}
-                strokeDasharray={`${dashLen} ${dashGap}`}
-                strokeDashoffset={dashOffset}
-                strokeLinecap="round"
-                transform="rotate(-90 55 55)"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 1, delay: 0.6 + i * 0.15, ease: "easeOut" }}
-                style={{ filter: `drop-shadow(0 0 4px ${seg.color}30)` }}
-              />
-            );
-          })}
-          <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="16" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
-          <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.35)" fontSize="7">consultas/mês</text>
-        </svg>
-        <div className="flex flex-col items-center gap-1 -mt-1">
+        <div className="flex flex-col gap-1.5 pt-6">
           {donutSegs.map((seg, i) => (
             <motion.div
               key={i}
               className="flex items-center gap-1.5"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={{ opacity: 0, x: -5 }}
+              animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 1.1 + i * 0.08 }}
             >
-              <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: seg.color, boxShadow: `0 0 4px ${seg.color}50` }} />
-              <span className="text-[8px] text-white/40">{seg.label}</span>
-              <span className="text-[8px] text-white/60 font-bold">{seg.pct}%</span>
+              <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: seg.color, boxShadow: `0 0 4px ${seg.color}50` }} />
+              <span className="text-[9px] text-white/40 whitespace-nowrap">{seg.label}</span>
+              <span className="text-[9px] text-white/60 font-bold">{seg.pct}%</span>
             </motion.div>
           ))}
+        </div>
+        <div className="w-[100px] shrink-0">
+          <svg viewBox="0 0 110 110" className="w-full h-auto">
+            <defs>
+              <linearGradient id="heroDonutG1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor={TEAL} />
+                <stop offset="100%" stopColor={CYAN} />
+              </linearGradient>
+            </defs>
+            {donutSegs.map((seg, i) => {
+              const offset = acc;
+              acc += seg.pct;
+              const dashLen = (seg.pct / 100) * circ;
+              const dashGap = circ - dashLen;
+              const dashOffset = -((offset / 100) * circ);
+              return (
+                <motion.circle
+                  key={i}
+                  cx="55" cy="55" r="44"
+                  fill="none"
+                  stroke={i === 0 ? "url(#heroDonutG1)" : seg.color}
+                  strokeWidth={i === 0 ? "8" : "6"}
+                  strokeDasharray={`${dashLen} ${dashGap}`}
+                  strokeDashoffset={dashOffset}
+                  strokeLinecap="round"
+                  transform="rotate(-90 55 55)"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 1, delay: 0.6 + i * 0.15, ease: "easeOut" }}
+                  style={{ filter: `drop-shadow(0 0 4px ${seg.color}30)` }}
+                />
+              );
+            })}
+            <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="16" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
+            <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.35)" fontSize="7">consultas/mês</text>
+          </svg>
         </div>
       </motion.div>
 
       <motion.div
-        className="absolute top-[185px] left-0 right-0"
+        className="absolute top-[130px] left-0 right-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.7 }}
@@ -518,7 +520,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-[380px] left-0"
+        className="absolute top-[330px] left-0 w-[45%]"
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 1 }}
@@ -541,7 +543,7 @@ function HeroDashboard() {
       </motion.div>
 
       <motion.div
-        className="absolute top-[390px] right-0"
+        className="absolute top-[340px] right-0"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: "spring", delay: 1.4 }}
