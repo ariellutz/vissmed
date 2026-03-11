@@ -1052,15 +1052,19 @@ export default function FinanceiroPage() {
               <Button
                 onClick={() => setCaixaOpen(true)}
                 className={cn(
-                  "rounded-full text-white gap-2",
-                  currentCashSession ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                  "rounded-full text-white gap-3 px-8 py-3 h-auto text-base font-semibold shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.02]",
+                  currentCashSession 
+                    ? "bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600" 
+                    : "bg-gradient-to-r from-[#4a9f91] to-[#5cc4b3] hover:from-[#3d8a7e] hover:to-[#4a9f91]"
                 )}
                 data-testid="btn-open-caixa"
               >
-                <DollarSign className="h-4 w-4" />
-                Caixa
+                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                  <DollarSign className="h-5 w-5" />
+                </div>
+                <span>Fluxo de Caixa</span>
                 {currentCashSession && (
-                  <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-green-300 animate-pulse" />
                 )}
               </Button>
             </div>
