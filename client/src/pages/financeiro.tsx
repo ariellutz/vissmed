@@ -1471,37 +1471,34 @@ export default function FinanceiroPage() {
       {/* Fullscreen Caixa Dialog */}
       <Dialog open={caixaOpen} onOpenChange={setCaixaOpen}>
         <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b bg-white shrink-0">
+          <div className="flex items-center justify-between px-3 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 shrink-0 bg-[#4a9f91]">
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="sm"
-                className="rounded-full h-9 w-9 p-0"
+                className="rounded-full h-9 w-9 p-0 text-white hover:bg-white/20"
                 onClick={() => setCaixaOpen(false)}
                 data-testid="btn-back-financeiro"
               >
-                <ArrowLeft className="h-5 w-5 text-slate-600" />
+                <ArrowLeft className="h-5 w-5" />
               </Button>
-              <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-8 w-auto" />
               <div>
-                <h2 className="text-lg font-bold text-slate-800">Fluxo de Caixa</h2>
-                <p className="text-xs text-slate-500">
+                <h2 className="text-lg font-bold text-white">Fluxo de Caixa</h2>
+                <p className="text-xs text-white/70">
                   {currentCashSession ? (
-                    <>Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })} • <span className="text-emerald-600 font-medium">Caixa Aberto</span></>
+                    <>Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })} • <span className="text-white font-medium">Caixa Aberto</span></>
                   ) : (
-                    <span className="text-slate-400">Caixa Fechado</span>
+                    <span className="text-white/50">Caixa Fechado</span>
                   )}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" className="rounded-full gap-1.5" onClick={() => setHistoryModal(true)} data-testid="btn-cash-history">
+              <Button variant="ghost" size="sm" className="rounded-full gap-1.5 text-white hover:bg-white/20" onClick={() => setHistoryModal(true)} data-testid="btn-cash-history">
                 <History className="h-4 w-4" />
                 <span className="hidden sm:inline">Histórico</span>
               </Button>
-              <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setCaixaOpen(false)} data-testid="btn-close-caixa">
-                <X className="h-5 w-5" />
-              </Button>
+              <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6 hidden sm:block" />
             </div>
           </div>
 
