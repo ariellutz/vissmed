@@ -2187,8 +2187,24 @@ export default function FinanceiroPage() {
                   <Label>CPF/CNPJ do Tomador *</Label>
                   <Input
                     value={nfseForm.cpf_cnpj}
-                    onChange={(e) => setNfseForm(prev => ({ ...prev, cpf_cnpj: e.target.value }))}
-                    placeholder="000.000.000-00"
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/\D/g, '').slice(0, 14);
+                      let formatted = raw;
+                      if (raw.length <= 11) {
+                        formatted = raw
+                          .replace(/(\d{3})(\d)/, '$1.$2')
+                          .replace(/(\d{3})(\d)/, '$1.$2')
+                          .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                      } else {
+                        formatted = raw
+                          .replace(/(\d{2})(\d)/, '$1.$2')
+                          .replace(/(\d{3})(\d)/, '$1.$2')
+                          .replace(/(\d{3})(\d)/, '$1/$2')
+                          .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+                      }
+                      setNfseForm(prev => ({ ...prev, cpf_cnpj: formatted }));
+                    }}
+                    placeholder="000.000.000-00 ou 00.000.000/0001-00"
                     className="rounded-full"
                     data-testid="input-nfse-cpf"
                   />
