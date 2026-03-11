@@ -824,14 +824,14 @@ export default function LandingPage() {
       <div className="h-16" />
 
       {/* HERO */}
-      <section className="relative overflow-hidden min-h-[90vh] flex items-center">
+      <section className="relative overflow-hidden min-h-[70vh] flex items-center">
         <div className="absolute inset-0">
           <img src={heroBgImg} alt="" className="w-full h-full object-cover" style={{ filter: "brightness(0.3) saturate(0.6) hue-rotate(150deg)" }} />
           <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${DARK_BG}e6 0%, rgba(74,159,145,0.15) 40%, rgba(0,229,255,0.08) 60%, ${DARK_BG}e6 100%)` }} />
           <div className="absolute bottom-0 left-0 right-0 h-40" style={{ background: `linear-gradient(to bottom, transparent, ${DARK_BG})` }} />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-20 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <motion.h1
