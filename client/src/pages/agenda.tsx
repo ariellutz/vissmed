@@ -3369,17 +3369,22 @@ function NewAppointmentDialog({
                       <div className="space-y-2">
                         <Label>Valor Recebido (R$)</Label>
                         <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
+                          type="text"
+                          inputMode="numeric"
                           value={tempReceivedAmount}
-                          onChange={(e) => setTempReceivedAmount(e.target.value)}
-                          placeholder="0,00"
+                          onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, '');
+                            if (!digits) { setTempReceivedAmount(''); return; }
+                            const num = parseInt(digits, 10) / 100;
+                            const formatted = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            setTempReceivedAmount(formatted);
+                          }}
+                          placeholder="R$ 0,00"
                           className="rounded-full"
                         />
                         {(() => {
                           const paymentVal = parseFloat(parseCurrencyToNumber(formData.paymentAmount || '0')) || parseFloat(formData.paymentAmount || '0') || 0;
-                          const receivedVal = parseFloat(tempReceivedAmount) || 0;
+                          const receivedVal = parseFloat(parseCurrencyToNumber(tempReceivedAmount)) || 0;
                           return tempReceivedAmount && paymentVal > 0 && receivedVal > paymentVal ? (
                             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
                               <div className="flex items-center gap-2 text-amber-700">
@@ -7029,20 +7034,25 @@ _Clínica Vissmed_`;
                 <div className="space-y-2">
                   <Label>Valor Recebido (R$)</Label>
                   <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="numeric"
                     value={weekTempReceivedAmount}
-                    onChange={(e) => setWeekTempReceivedAmount(e.target.value)}
-                    placeholder="0,00"
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '');
+                      if (!digits) { setWeekTempReceivedAmount(''); return; }
+                      const num = parseInt(digits, 10) / 100;
+                      const formatted = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                      setWeekTempReceivedAmount(formatted);
+                    }}
+                    placeholder="R$ 0,00"
                     className="rounded-full"
                   />
-                  {weekTempReceivedAmount && weekTempPaymentAmount && parseFloat(weekTempReceivedAmount) > parseFloat(weekTempPaymentAmount) && (
+                  {weekTempReceivedAmount && weekTempPaymentAmount && parseFloat(parseCurrencyToNumber(weekTempReceivedAmount)) > parseFloat(parseCurrencyToNumber(weekTempPaymentAmount)) && (
                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
                       <div className="flex items-center gap-2 text-amber-700">
                         <Wallet className="h-4 w-4" />
                         <span className="text-sm font-medium">
-                          Troco: R$ {(parseFloat(weekTempReceivedAmount) - parseFloat(weekTempPaymentAmount)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          Troco: R$ {(parseFloat(parseCurrencyToNumber(weekTempReceivedAmount)) - parseFloat(parseCurrencyToNumber(weekTempPaymentAmount))).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                         </span>
                       </div>
                     </div>
