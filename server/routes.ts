@@ -1180,12 +1180,25 @@ export async function registerRoutes(
               }
             }
 
-            // 2) Cancellation of paid appointment => NO cash register withdrawal
-            // Credit is virtual (stays in patient's account), physical money stays in the register
-            // Only log for tracking purposes
+            // 2) Cancellation of paid appointment => withdrawal (credit given to patient)
+            // Entry + Withdrawal cancel out, showing full history but correct balance
             if (updateData.status === 'cancelled' && originalAppointment.status !== 'cancelled' 
                 && appointment.paymentStatus === 'paid' && paymentAmount > 0 && appointment.clientId) {
-              console.log(`[CashRegister] Cancelled paid apt ${appointment.id} - credit is virtual, no cash withdrawal`);
+              const wasPaidWithCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito')
+                || (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!wasPaidWithCredit) {
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'withdrawal',
+                  amount: String(paymentAmount),
+                  description: `Crédito gerado (cancelamento) - ${appointment.patientName} - ${appointment.doctor}`,
+                  category: 'credito_paciente',
+                  createdBy: userName,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-withdrawal R$${paymentAmount} for credit (cancelled apt ${appointment.id})`);
+              }
             }
 
             // 3) Refund => withdrawal
@@ -3086,35 +3099,9 @@ Responda APENAS com o JSON, sem texto adicional.`;
       };
 
       let synced = 0;
-      let cleaned = 0;
 
       const existingByAptAndCategory = new Set(
         existingTransactions.filter(t => t.appointmentId).map(t => `${t.appointmentId}:${t.category}`)
-      );
-
-      for (const tx of existingTransactions) {
-        if (tx.category === 'credito_paciente' || tx.category === 'estorno') {
-          if (tx.createdBy === 'Sistema (sync)') {
-            await storage.deleteCashTransaction(tx.id);
-            cleaned++;
-          }
-        }
-        if (tx.category === 'pagamento_consulta' && tx.appointmentId) {
-          const apt = appointments.find(a => a.id === tx.appointmentId);
-          if (apt && (apt.status === 'cancelled' || apt.paymentStatus === 'refunded' || apt.status === 'no_show')) {
-            await storage.deleteCashTransaction(tx.id);
-            cleaned++;
-          }
-        }
-      }
-
-      if (cleaned > 0) {
-        console.log(`[CashRegister] Cleaned ${cleaned} incorrect transactions for session ${session.id}`);
-      }
-
-      const refreshedTransactions = cleaned > 0 ? await storage.getCashTransactions(session.id) : existingTransactions;
-      const refreshedByAptAndCategory = new Set(
-        refreshedTransactions.filter(t => t.appointmentId).map(t => `${t.appointmentId}:${t.category}`)
       );
 
       for (const apt of appointments) {
@@ -3124,12 +3111,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
         const methodLabel = PAYMENT_LABELS[apt.paymentMethod || ''] || apt.paymentMethod || '';
         const isPaidWithCredit = (apt.paymentMethod === 'credito_paciente' || apt.paymentMethod === 'credito');
         const notesCreditFull = (apt.notes || '').includes('[Crédito] Consulta coberta integralmente');
+        if (isPaidWithCredit || notesCreditFull) continue;
 
         const isCancelled = apt.status === 'cancelled';
-        const isNoShow = apt.status === 'no_show';
+        const isRefunded = apt.paymentStatus === 'refunded';
 
-        if (apt.paymentStatus === 'paid' && !isPaidWithCredit && !notesCreditFull && !isCancelled && !isNoShow) {
-          if (!refreshedByAptAndCategory.has(`${apt.id}:pagamento_consulta`)) {
+        if (apt.paymentStatus === 'paid' || isRefunded) {
+          if (!existingByAptAndCategory.has(`${apt.id}:pagamento_consulta`)) {
             await storage.createCashTransaction({
               clinicId,
               sessionId: session.id,
@@ -3144,12 +3132,44 @@ Responda APENAS com o JSON, sem texto adicional.`;
             synced++;
           }
         }
+
+        if (isCancelled && apt.paymentStatus === 'paid' && apt.clientId) {
+          if (!existingByAptAndCategory.has(`${apt.id}:credito_paciente`)) {
+            await storage.createCashTransaction({
+              clinicId,
+              sessionId: session.id,
+              type: 'withdrawal',
+              amount: String(paymentAmount),
+              description: `Crédito gerado (cancelamento) - ${apt.patientName} - ${apt.doctor}`,
+              category: 'credito_paciente',
+              createdBy: 'Sistema (sync)',
+              appointmentId: apt.id,
+            });
+            synced++;
+          }
+        }
+
+        if (isRefunded) {
+          if (!existingByAptAndCategory.has(`${apt.id}:estorno`)) {
+            await storage.createCashTransaction({
+              clinicId,
+              sessionId: session.id,
+              type: 'withdrawal',
+              amount: String(paymentAmount),
+              description: `Estorno - ${apt.patientName} - ${apt.doctor} (${methodLabel})`,
+              category: 'estorno',
+              createdBy: 'Sistema (sync)',
+              appointmentId: apt.id,
+            });
+            synced++;
+          }
+        }
       }
 
       if (synced > 0) {
         console.log(`[CashRegister] Synced ${synced} appointment transactions for session ${session.id}`);
       }
-      return synced + cleaned;
+      return synced;
     } catch (err) {
       console.error('[CashRegister] Sync error:', err);
       return 0;
