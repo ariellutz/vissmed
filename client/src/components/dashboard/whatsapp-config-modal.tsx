@@ -964,13 +964,17 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                   </div>
                   <div className="space-y-0 max-h-[300px] overflow-y-auto">
                     {[
-                      { method: "GET", path: "/appointments", desc: "Listar agendamentos", params: "?date=YYYY-MM-DD&doctor=nome&search=termo&startDate=&endDate=" },
+                      { method: "GET", path: "/appointments", desc: "Listar agendamentos", params: "?date=YYYY-MM-DD&doctor=nome&search=termo&cpf=12345678900&startDate=&endDate=" },
                       { method: "GET", path: "/appointments/:id", desc: "Buscar agendamento por ID" },
-                      { method: "POST", path: "/appointments", desc: "Criar agendamento", body: "patientName, doctor, date, time, phone, specialty, duration, status, type, convenio" },
+                      { method: "GET", path: "/appointments/by-cpf/:cpf", desc: "Buscar agendamentos por CPF do paciente", params: "?date=YYYY-MM-DD&status=scheduled&startDate=&endDate=" },
+                      { method: "POST", path: "/appointments", desc: "Criar agendamento (aceita cpf no body)", body: "patientName, doctor, date, time, cpf, phone, specialty, duration, status, type, convenio" },
                       { method: "PATCH", path: "/appointments/:id", desc: "Atualizar agendamento" },
+                      { method: "PATCH", path: "/appointments/by-cpf/:cpf/:appointmentId", desc: "Atualizar agendamento via CPF" },
+                      { method: "POST", path: "/appointments/by-cpf/:cpf/cancel/:appointmentId", desc: "Cancelar agendamento via CPF", body: "reason" },
                       { method: "DELETE", path: "/appointments/:id", desc: "Deletar agendamento" },
                       { method: "GET", path: "/patients", desc: "Listar pacientes", params: "?search=termo" },
                       { method: "GET", path: "/patients/:id", desc: "Buscar paciente por ID" },
+                      { method: "GET", path: "/patients/by-cpf/:cpf", desc: "Buscar paciente por CPF" },
                       { method: "POST", path: "/patients", desc: "Criar paciente", body: "name, phone, email, cpf, birthDate, gender" },
                       { method: "PATCH", path: "/patients/:id", desc: "Atualizar paciente" },
                       { method: "GET", path: "/patients/:id/history", desc: "Histórico de consultas do paciente" },

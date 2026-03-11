@@ -172,6 +172,7 @@ export interface IStorage {
   // Client methods
   getClients(clinicId?: string): Promise<Client[]>;
   getClient(id: string): Promise<Client | undefined>;
+  getClientByCpf(cpf: string, clinicId: string): Promise<Client | undefined>;
   searchClients(clinicId?: string, query?: string): Promise<Client[]>;
   findClientByNameOrPhone(name: string, phone?: string, clinicId?: string): Promise<Client | undefined>;
   createClient(client: InsertClient): Promise<Client>;
@@ -1201,6 +1202,17 @@ export class DatabaseStorage implements IStorage {
 
   async getClient(id: string): Promise<Client | undefined> {
     const result = await db.select().from(clients).where(eq(clients.id, id));
+    return result[0];
+  }
+
+  async getClientByCpf(cpf: string, clinicId: string): Promise<Client | undefined> {
+    const cpfDigits = cpf.replace(/\D/g, '');
+    const result = await db.select().from(clients).where(
+      and(
+        eq(clients.clinicId, clinicId),
+        sql`REPLACE(REPLACE(REPLACE(${clients.cpf}, '.', ''), '-', ''), '/', '') = ${cpfDigits}`
+      )
+    );
     return result[0];
   }
 

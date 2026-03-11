@@ -546,7 +546,23 @@ export function registerApiV1Routes(app: Express) {
   app.get("/api/v1/appointments", apiKeyAuth, async (req, res) => {
     try {
       const clinicId = (req as any).clinicId;
-      const { date, doctor, search, clientId, startDate, endDate } = req.query;
+      const { date, doctor, search, clientId, cpf, startDate, endDate } = req.query;
+
+      if (cpf) {
+        const cpfStr = String(cpf).replace(/\D/g, '');
+        if (cpfStr.length !== 11) {
+          return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900 ou 123.456.789-00" });
+        }
+        const patient = await storage.getClientByCpf(cpfStr, clinicId);
+        if (!patient) {
+          return res.json([]);
+        }
+        const appointments = await storage.getAppointments(
+          clinicId, date as string, doctor as string, undefined, patient.id, startDate as string, endDate as string
+        );
+        return res.json(appointments);
+      }
+
       const appointments = await storage.getAppointments(
         clinicId,
         date as string,
@@ -559,6 +575,88 @@ export function registerApiV1Routes(app: Express) {
       res.json(appointments);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar agendamentos" });
+    }
+  });
+
+  app.get("/api/v1/appointments/by-cpf/:cpf", apiKeyAuth, async (req, res) => {
+    try {
+      const clinicId = (req as any).clinicId;
+      const cpfStr = req.params.cpf.replace(/\D/g, '');
+      if (cpfStr.length !== 11) {
+        return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
+      }
+      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      if (!patient) {
+        return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
+      }
+      const { date, startDate, endDate, status } = req.query;
+      const appointments = await storage.getAppointments(
+        clinicId, date as string, undefined, undefined, patient.id, startDate as string, endDate as string
+      );
+      const filtered = status
+        ? appointments.filter(a => a.status === status)
+        : appointments;
+      res.json({ patient: { id: patient.id, name: patient.fullName, cpf: patient.cpf }, appointments: filtered });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar agendamentos por CPF" });
+    }
+  });
+
+  app.patch("/api/v1/appointments/by-cpf/:cpf/:appointmentId", apiKeyAuth, async (req, res) => {
+    try {
+      const clinicId = (req as any).clinicId;
+      const cpfStr = req.params.cpf.replace(/\D/g, '');
+      if (cpfStr.length !== 11) {
+        return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
+      }
+      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      if (!patient) {
+        return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
+      }
+      const existing = await storage.getAppointment(req.params.appointmentId);
+      if (!existing) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clinicId !== clinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clientId !== patient.id) {
+        return res.status(403).json({ error: "Este agendamento não pertence ao paciente com o CPF informado" });
+      }
+      const { clinicId: _, cpf: __, ...updateData } = req.body;
+      const appointment = await storage.updateAppointment(req.params.appointmentId, updateData);
+      if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
+      res.json(appointment);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao atualizar agendamento" });
+    }
+  });
+
+  app.post("/api/v1/appointments/by-cpf/:cpf/cancel/:appointmentId", apiKeyAuth, async (req, res) => {
+    try {
+      const clinicId = (req as any).clinicId;
+      const cpfStr = req.params.cpf.replace(/\D/g, '');
+      if (cpfStr.length !== 11) {
+        return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
+      }
+      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      if (!patient) {
+        return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
+      }
+      const existing = await storage.getAppointment(req.params.appointmentId);
+      if (!existing) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clinicId !== clinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clientId !== patient.id) {
+        return res.status(403).json({ error: "Este agendamento não pertence ao paciente com o CPF informado" });
+      }
+      if (existing.status === 'cancelled') {
+        return res.status(400).json({ error: "Este agendamento já está cancelado" });
+      }
+      const reason = req.body?.reason || "Cancelado via API";
+      const appointment = await storage.updateAppointment(req.params.appointmentId, {
+        status: "cancelled",
+        notes: existing.notes ? `${existing.notes}\n[Cancelamento API] ${reason}` : `[Cancelamento API] ${reason}`
+      });
+      if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
+      res.json({ success: true, appointment });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao cancelar agendamento" });
     }
   });
 
@@ -577,8 +675,24 @@ export function registerApiV1Routes(app: Express) {
     try {
       const clinicId = (req as any).clinicId;
       const body = { ...req.body };
+
+      if (body.cpf && !body.clientId) {
+        const cpfStr = String(body.cpf).replace(/\D/g, '');
+        if (cpfStr.length !== 11) {
+          return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900 ou 123.456.789-00" });
+        }
+        const patient = await storage.getClientByCpf(cpfStr, clinicId);
+        if (!patient) {
+          return res.status(404).json({ error: `Paciente com CPF ${body.cpf} não encontrado. Cadastre o paciente primeiro via POST /api/v1/patients` });
+        }
+        body.clientId = patient.id;
+        if (!body.patientName) body.patientName = patient.fullName;
+        if (!body.patientPhone) body.patientPhone = patient.phone;
+        delete body.cpf;
+      }
+
       const missing: string[] = [];
-      if (!body.patientName) missing.push("patientName");
+      if (!body.patientName) missing.push("patientName (ou cpf)");
       if (!body.date) missing.push("date");
       if (!body.time) missing.push("time");
       if (!body.doctor) missing.push("doctor");
@@ -586,8 +700,9 @@ export function registerApiV1Routes(app: Express) {
         return res.status(400).json({
           error: `Campos obrigatórios ausentes: ${missing.join(", ")}`,
           fields: {
-            "patientName": { type: "string", required: true, description: "Nome do paciente" },
-            "patientPhone": { type: "string", required: false, description: "Telefone do paciente. Ex: (51) 99999-9999" },
+            "patientName": { type: "string", required: true, description: "Nome do paciente. Preenchido automaticamente se informar 'cpf'" },
+            "cpf": { type: "string", required: false, description: "CPF do paciente cadastrado. Se informado, vincula automaticamente ao paciente e preenche nome/telefone. Ex: 123.456.789-00 ou 12345678900" },
+            "patientPhone": { type: "string", required: false, description: "Telefone do paciente. Ex: (51) 99999-9999. Preenchido automaticamente se informar 'cpf'" },
             "date": { type: "string", required: true, description: "Data da consulta (YYYY-MM-DD). Ex: 2026-03-15" },
             "time": { type: "string", required: true, description: "Horário da consulta (HH:MM). Ex: 14:30" },
             "duration": { type: "number", required: false, description: "Duração em minutos (padrão: 30). Ex: 30, 45, 60" },
@@ -597,7 +712,7 @@ export function registerApiV1Routes(app: Express) {
             "attendanceType": { type: "string", required: false, description: "Tipo de atendimento: presencial (padrão) ou telemedicina" },
             "status": { type: "string", required: false, description: "Status: scheduled (padrão), checkin, in-progress, completed, cancelled, no-show" },
             "notes": { type: "string", required: false, description: "Observações sobre a consulta" },
-            "clientId": { type: "string", required: false, description: "ID do paciente cadastrado (obtido via GET /api/v1/patients)" },
+            "clientId": { type: "string", required: false, description: "ID do paciente cadastrado (obtido via GET /api/v1/patients). Alternativa ao 'cpf'" },
             "paymentType": { type: "string", required: false, description: "Tipo pagamento: particular, convenio" },
             "paymentStatus": { type: "string", required: false, description: "Status pagamento: pending (padrão), paid, refunded" },
             "paymentMethod": { type: "string", required: false, description: "Método: dinheiro, pix, credito, debito, pix_online, credito_online" },
@@ -653,6 +768,23 @@ export function registerApiV1Routes(app: Express) {
       res.json(patients);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar pacientes" });
+    }
+  });
+
+  app.get("/api/v1/patients/by-cpf/:cpf", apiKeyAuth, async (req, res) => {
+    try {
+      const clinicId = (req as any).clinicId;
+      const cpfStr = req.params.cpf.replace(/\D/g, '');
+      if (cpfStr.length !== 11) {
+        return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
+      }
+      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      if (!patient) {
+        return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
+      }
+      res.json(patient);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar paciente por CPF" });
     }
   });
 
