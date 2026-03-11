@@ -861,11 +861,11 @@ export default function FinanceiroPage() {
 
   return (
     <AdminLayout>
-      <ScrollArea className="h-[calc(100vh-5rem)]">
-        <div className="p-4 md:p-8 max-w-7xl mx-auto pt-6 sm:pt-20 pb-12">
-          {/* Header com título e filtros */}
-          <div className="flex flex-col gap-6 mb-8 pb-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="flex flex-col h-[calc(100vh-5rem)]">
+        <div className="shrink-0 bg-white z-10 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
+          <div className="p-4 md:px-8 md:py-5 max-w-7xl mx-auto pt-6 sm:pt-20">
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-center justify-between w-full md:w-auto gap-3">
                 <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
                   <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
@@ -1014,8 +1014,12 @@ export default function FinanceiroPage() {
                 </div>
               </div>
             )}
+            </div>
           </div>
+        </div>
 
+        <ScrollArea className="flex-1">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto pb-12">
           {/* KPIs principais */}
           <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8 py-3 sm:py-4 border-b border-slate-300 relative">
             <div data-testid="card-receita-total">
@@ -1342,7 +1346,8 @@ export default function FinanceiroPage() {
             <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">Versão 1.0</span>
           </div>
         </div>
-      </ScrollArea>
+        </ScrollArea>
+      </div>
 
       <Dialog open={feesModalOpen} onOpenChange={setFeesModalOpen}>
         <DialogContent className="sm:max-w-md" hideCloseButton>
