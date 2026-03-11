@@ -3333,8 +3333,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!FOCUS_NFE_TOKEN) {
         return res.status(500).json({ error: "Token Focus NFe não configurado" });
       }
-      const clinicId = req.session.user?.clinicId;
-      if (!clinicId) return res.status(401).json({ error: "Não autenticado" });
+      let clinicId = req.session.user?.clinicId;
 
       const {
         transactionId,
@@ -3350,6 +3349,22 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!cpf_cnpj_tomador || !razao_social_tomador || !valor_servicos || !discriminacao) {
         return res.status(400).json({ error: "Campos obrigatórios: CPF/CNPJ, Nome, Valor e Descrição do serviço" });
       }
+
+      if (!clinicId && transactionId) {
+        const [txRow] = await db.execute(sql`SELECT appointment_id FROM cash_register_transactions WHERE id = ${transactionId}`);
+        const appointmentId = (txRow as any)?.appointment_id;
+        if (appointmentId) {
+          const apt = await storage.getAppointment(appointmentId);
+          if (apt?.clinicId) clinicId = apt.clinicId;
+        }
+      }
+
+      if (!clinicId) {
+        const allClinics = await storage.getClinics();
+        if (allClinics.length === 1) clinicId = allClinics[0].id;
+      }
+
+      if (!clinicId) return res.status(400).json({ error: "Não foi possível identificar a clínica. Faça login como admin da clínica." });
 
       const clinic = await storage.getClinic(clinicId);
       if (!clinic) return res.status(404).json({ error: "Clínica não encontrada" });
