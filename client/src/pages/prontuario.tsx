@@ -9681,7 +9681,12 @@ export default function ProntuarioPage() {
                   : selectedDoctor === 'all' 
                     ? revenueAppointments 
                     : revenueAppointments.filter(apt => apt.doctor === selectedDoctor);
-                const paidAppointments = filteredAppointments.filter(apt => apt.paymentStatus === 'paid');
+                const paidAppointments = filteredAppointments.filter(apt => {
+                  if (apt.paymentStatus !== 'paid') return false;
+                  if (apt.status === 'cancelled' && (apt.notes || '').includes('[Crédito]')) return false;
+                  if (apt.status === 'cancelled' && apt.paymentStatus === 'refunded') return false;
+                  return true;
+                });
                 const allCompleted = filteredAppointments.filter(apt => apt.status === 'completed');
                 const allInProgress = filteredAppointments.filter(apt => apt.status === 'in-progress');
                 const allCheckin = filteredAppointments.filter(apt => apt.status === 'checkin' || apt.status === 'calling');
@@ -9833,7 +9838,7 @@ export default function ProntuarioPage() {
                             const doctor = teamMembers.find(m => m.name === apt.doctor);
                             const clinicPercentage = doctor?.clinicPercentage ? parseFloat(doctor.clinicPercentage) : 30;
                             const isFullDiscountConvenio = apt.paymentType === 'convenio' && (!apt.paymentAmount || parseFloat(apt.paymentAmount) === 0);
-                            const paymentMethodLabel = (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'pix_online' ? 'PIX Online' : apt.paymentMethod === 'credito_online' ? 'Crédito Online' : apt.paymentMethod === 'debito_online' ? 'Débito Online' : apt.paymentMethod === 'apple_pay' ? 'Apple Pay' : apt.paymentMethod === 'google_pay' ? 'Google Pay' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
+                            const paymentMethodLabel = apt.paymentMethod === 'credito_paciente' ? 'Crédito do Paciente' : (apt.paymentMethod === 'credito' || apt.paymentMethod === 'credit_card') ? 'Crédito' : (apt.paymentMethod === 'debito' || apt.paymentMethod === 'debit_card') ? 'Débito' : apt.paymentMethod === 'pix' ? 'PIX' : apt.paymentMethod === 'pix_online' ? 'PIX Online' : apt.paymentMethod === 'credito_online' ? 'Crédito Online' : apt.paymentMethod === 'debito_online' ? 'Débito Online' : apt.paymentMethod === 'apple_pay' ? 'Apple Pay' : apt.paymentMethod === 'google_pay' ? 'Google Pay' : (apt.paymentMethod === 'dinheiro' || apt.paymentMethod === 'cash') ? 'Dinheiro' : '';
                             return (
                               <div key={apt.id} className="p-2 border-b border-slate-100 last:border-b-0">
                                 <div className="flex items-center justify-between">
