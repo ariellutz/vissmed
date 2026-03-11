@@ -559,9 +559,9 @@ export default function LandingPage() {
 
       {/* HERO */}
       <section className="relative overflow-hidden min-h-[90vh] flex items-center">
-        <div className="absolute inset-0" style={{ backgroundColor: DARK_BG }}>
-          <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 50% 40%, rgba(74,159,145,0.12) 0%, rgba(0,229,255,0.05) 30%, transparent 70%)` }} />
-          <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 20% 80%, rgba(0,229,255,0.06) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(74,159,145,0.06) 0%, transparent 50%)` }} />
+        <div className="absolute inset-0">
+          <img src={heroBgImg} alt="" className="w-full h-full object-cover" style={{ filter: "brightness(0.3) saturate(0.6) hue-rotate(150deg)" }} />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${DARK_BG}e6 0%, rgba(74,159,145,0.15) 40%, rgba(0,229,255,0.08) 60%, ${DARK_BG}e6 100%)` }} />
           <div className="absolute bottom-0 left-0 right-0 h-40" style={{ background: `linear-gradient(to bottom, transparent, ${DARK_BG})` }} />
         </div>
 
