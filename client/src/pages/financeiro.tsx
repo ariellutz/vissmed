@@ -44,7 +44,8 @@ import {
   BanknoteIcon,
   CreditCard,
   Stethoscope,
-  RotateCcw
+  RotateCcw,
+  Search
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -192,6 +193,7 @@ export default function FinanceiroPage() {
   const [openingNotes, setOpeningNotes] = useState("");
   const [closingBalance, setClosingBalance] = useState("");
   const [closingNotes, setClosingNotes] = useState("");
+  const [cashSearchTerm, setCashSearchTerm] = useState("");
   const [txType, setTxType] = useState<"entry" | "withdrawal">("entry");
   const [txAmount, setTxAmount] = useState("");
   const [txDescription, setTxDescription] = useState("");
@@ -1536,10 +1538,10 @@ export default function FinanceiroPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 items-center">
                   <Button
                     onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
-                    className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                    className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shrink-0"
                     data-testid="btn-add-entrada"
                   >
                     <ArrowUpCircle className="h-4 w-4" />
@@ -1547,13 +1549,23 @@ export default function FinanceiroPage() {
                   </Button>
                   <Button
                     onClick={() => { setTxType("withdrawal"); setAddTransactionModal(true); }}
-                    className="rounded-full bg-red-600 hover:bg-red-700 text-white gap-2"
+                    className="rounded-full bg-red-600 hover:bg-red-700 text-white gap-2 shrink-0"
                     data-testid="btn-add-saida"
                   >
                     <ArrowDownCircle className="h-4 w-4" />
                     Sangria / Retirada
                   </Button>
-                  <div className="ml-auto">
+                  <div className="flex-1 min-w-[120px] relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      value={cashSearchTerm}
+                      onChange={(e) => setCashSearchTerm(e.target.value)}
+                      placeholder="Pesquisar movimentações..."
+                      className="pl-9 rounded-full h-9 text-sm"
+                      data-testid="input-cash-search"
+                    />
+                  </div>
+                  <div className="shrink-0">
                     <Button
                       variant="outline"
                       onClick={() => setCloseCaixaModal(true)}
@@ -1577,7 +1589,20 @@ export default function FinanceiroPage() {
                     </div>
                   ) : (
                     <div className="divide-y divide-slate-100">
-                      {[...currentCashSession.transactions].reverse().map((tx) => {
+                      {[...currentCashSession.transactions].reverse().filter((tx) => {
+                        if (!cashSearchTerm.trim()) return true;
+                        const term = cashSearchTerm.toLowerCase();
+                        const categoryLabelsSearch: Record<string, string> = {
+                          abertura: 'Fundo de Caixa', suprimento: 'Suprimento', sangria: 'Sangria',
+                          retirada: 'Retirada', pagamento: 'Pagamento Manual', pagamento_consulta: 'Pagamento Consulta',
+                          pagamento_fornecedor: 'Pagamento Fornecedor', credito_paciente: 'Crédito Paciente',
+                          estorno: 'Estorno', avulso: 'Avulso', despesa: 'Despesa', outro: 'Outro',
+                        };
+                        return (tx.description || '').toLowerCase().includes(term)
+                          || (categoryLabelsSearch[tx.category] || tx.category || '').toLowerCase().includes(term)
+                          || (tx.createdBy || '').toLowerCase().includes(term)
+                          || String(tx.amount).includes(term);
+                      }).map((tx) => {
                         const isEntry = tx.type === 'entry';
                         const categoryLabels: Record<string, string> = {
                           abertura: 'Fundo de Caixa',
