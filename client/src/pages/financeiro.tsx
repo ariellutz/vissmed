@@ -1547,15 +1547,15 @@ export default function FinanceiroPage() {
               </div>
             ) : (
               <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div className="bg-white rounded-xl p-4 border border-slate-200/80">
+                <div className="flex items-center divide-x divide-slate-300">
+                  <div className="flex-1 px-4 py-3">
                     <div className="flex items-center gap-1.5 mb-2">
                       <DollarSign className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
                       <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Saldo Inicial</p>
                     </div>
                     <p className="text-lg sm:text-xl font-bold text-slate-800">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
                   </div>
-                  <div className="bg-white rounded-xl p-4 border border-slate-200/80">
+                  <div className="flex-1 px-4 py-3">
                     <div className="flex items-center gap-1.5 mb-2">
                       <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-500 stroke-[1.5]" />
                       <p className="text-[11px] text-emerald-600 font-medium uppercase tracking-wide">Entradas</p>
@@ -1563,7 +1563,7 @@ export default function FinanceiroPage() {
                     <p className="text-lg sm:text-xl font-bold text-emerald-700">{formatCurrency(cashTotals.entries)}</p>
                     <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.entryCount} movimentações</p>
                   </div>
-                  <div className="bg-white rounded-xl p-4 border border-slate-200/80">
+                  <div className="flex-1 px-4 py-3">
                     <div className="flex items-center gap-1.5 mb-2">
                       <ArrowDownCircle className="h-3.5 w-3.5 text-red-500 stroke-[1.5]" />
                       <p className="text-[11px] text-red-600 font-medium uppercase tracking-wide">Saídas</p>
@@ -1571,7 +1571,7 @@ export default function FinanceiroPage() {
                     <p className="text-lg sm:text-xl font-bold text-red-700">{formatCurrency(cashTotals.withdrawals)}</p>
                     <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.withdrawalCount} movimentações</p>
                   </div>
-                  <div className="bg-white rounded-xl p-4 border border-[#4a9f91]/20">
+                  <div className="flex-1 px-4 py-3">
                     <div className="flex items-center gap-1.5 mb-2">
                       <Wallet className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
                       <p className="text-[11px] text-[#4a9f91] font-medium uppercase tracking-wide">Saldo Atual</p>
