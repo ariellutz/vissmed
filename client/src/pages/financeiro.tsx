@@ -1062,10 +1062,14 @@ export default function FinanceiroPage() {
                 </div>
               </>
             )}
-            <div className="col-span-2 sm:col-span-1 sm:ml-auto flex items-center relative z-10 translate-y-1/2">
+          </div>
+          <div className="relative flex justify-end -mt-[1px]">
+            <div className="absolute inset-x-0 top-1/2 h-px bg-slate-300" />
+            <div className="relative z-10 flex items-center">
+              <div className="w-5 h-10 border border-slate-300 rounded-l-full border-r-0 bg-white" />
               <Button
                 onClick={() => setCaixaOpen(true)}
-                className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-6 py-2.5 h-auto text-sm font-medium transition-all duration-200"
+                className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-6 py-2.5 h-auto text-sm font-medium transition-all duration-200 relative z-10"
                 data-testid="btn-open-caixa"
               >
                 <DollarSign className="h-4 w-4 stroke-[1.5]" />
@@ -1074,6 +1078,7 @@ export default function FinanceiroPage() {
                   <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
                 )}
               </Button>
+              <div className="w-5 h-10 border border-slate-300 rounded-r-full border-l-0 bg-white" />
             </div>
           </div>
 
