@@ -873,7 +873,8 @@ export default function FinanceiroPage() {
                 </h1>
                 <Button
                   onClick={() => setCaixaOpen(true)}
-                  className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-5 py-2 h-auto text-xs sm:text-sm font-medium transition-all duration-200"
+                  variant="outline"
+                  className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 gap-2 px-5 py-2 h-auto text-xs sm:text-sm font-medium transition-all duration-200"
                   data-testid="btn-open-caixa"
                 >
                   <DollarSign className="h-4 w-4 stroke-[1.5]" />
