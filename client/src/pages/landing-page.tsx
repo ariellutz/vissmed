@@ -570,30 +570,6 @@ function HeroDashboard() {
         </div>
       </motion.div>
 
-      <motion.div
-        className="absolute bottom-[10px] left-0 right-0"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.6 }}
-      >
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            <motion.div
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.5)" }}
-              animate={{ scale: [1, 1.3, 1], opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
-            <span className="text-[9px] text-white/30">Sistema online</span>
-          </div>
-          <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, transparent, ${CYAN}15, transparent)` }} />
-          <div className="flex items-center gap-1">
-            <Activity className="w-3 h-3 text-cyan-400/25" />
-            <span className="text-[9px] text-white/25">Tempo real</span>
-          </div>
-        </div>
-      </motion.div>
-
       {[
         { x: "75%", y: "55%", size: 2.5, delay: 2 },
         { x: "15%", y: "85%", size: 2, delay: 2.4 },
