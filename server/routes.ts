@@ -3323,6 +3323,124 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  // ==================== FOCUS NFE INTEGRATION ====================
+
+  const FOCUS_NFE_TOKEN = process.env.FOCUS_NFE_TOKEN || '';
+  const FOCUS_NFE_BASE = 'https://homologacao.focusnfe.com.br/v2';
+
+  app.post("/api/nfse/emit", async (req, res) => {
+    try {
+      if (!FOCUS_NFE_TOKEN) {
+        return res.status(500).json({ error: "Token Focus NFe não configurado" });
+      }
+      const clinicId = req.session.user?.clinicId;
+      if (!clinicId) return res.status(401).json({ error: "Não autenticado" });
+
+      const {
+        transactionId,
+        cpf_cnpj_tomador,
+        razao_social_tomador,
+        email_tomador,
+        discriminacao,
+        valor_servicos,
+        codigo_servico_municipal,
+        aliquota_iss,
+      } = req.body;
+
+      if (!cpf_cnpj_tomador || !razao_social_tomador || !valor_servicos || !discriminacao) {
+        return res.status(400).json({ error: "Campos obrigatórios: CPF/CNPJ, Nome, Valor e Descrição do serviço" });
+      }
+
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) return res.status(404).json({ error: "Clínica não encontrada" });
+
+      if (!clinic.cnpj) {
+        return res.status(400).json({ error: "CNPJ da clínica não cadastrado. Configure nas Configurações da clínica." });
+      }
+
+      const ref = `nfse-${clinicId.slice(0,8)}-${transactionId ? transactionId.slice(0,8) : Date.now()}`;
+
+      const payload: any = {
+        data_emissao: new Date().toISOString(),
+        prestador: {
+          cnpj: clinic.cnpj.replace(/\D/g, ''),
+          inscricao_municipal: "",
+          codigo_municipio: "",
+        },
+        tomador: {
+          cpf_cnpj: cpf_cnpj_tomador.replace(/\D/g, ''),
+          razao_social: razao_social_tomador,
+          email: email_tomador || undefined,
+        },
+        servico: {
+          aliquota: parseFloat(aliquota_iss || '0') || 5,
+          discriminacao: discriminacao,
+          iss_retido: false,
+          item_lista_servico: codigo_servico_municipal || "0801",
+          valor_servicos: parseFloat(valor_servicos).toFixed(2),
+        },
+      };
+
+      const authToken = Buffer.from(`${FOCUS_NFE_TOKEN}:`).toString('base64');
+
+      const response = await fetch(`${FOCUS_NFE_BASE}/nfse?ref=${ref}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${authToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error("Focus NFe error:", result);
+        return res.status(response.status).json({ 
+          error: result.mensagem || result.message || "Erro ao emitir NFS-e",
+          details: result
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        ref, 
+        status: result.status || 'processando_autorizacao',
+        data: result 
+      });
+
+    } catch (error: any) {
+      console.error("Error emitting NFS-e:", error);
+      res.status(500).json({ error: "Erro ao emitir NFS-e: " + (error.message || "erro desconhecido") });
+    }
+  });
+
+  app.get("/api/nfse/status/:ref", async (req, res) => {
+    try {
+      if (!FOCUS_NFE_TOKEN) {
+        return res.status(500).json({ error: "Token Focus NFe não configurado" });
+      }
+
+      const authToken = Buffer.from(`${FOCUS_NFE_TOKEN}:`).toString('base64');
+
+      const response = await fetch(`${FOCUS_NFE_BASE}/nfse/${req.params.ref}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${authToken}`,
+        },
+      });
+
+      const result = await response.json();
+      res.json(result);
+
+    } catch (error: any) {
+      console.error("Error checking NFS-e status:", error);
+      res.status(500).json({ error: "Erro ao consultar NFS-e" });
+    }
+  });
+
+  // ==================== END FOCUS NFE ====================
+
   // GET /api/finance/by-appointment-type - Get revenue breakdown by appointment type
   app.get("/api/finance/by-appointment-type", async (req, res) => {
     try {

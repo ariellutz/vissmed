@@ -46,7 +46,8 @@ import {
   Stethoscope,
   RotateCcw,
   Search,
-  ArrowLeft
+  ArrowLeft,
+  FileText
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -200,6 +201,19 @@ export default function FinanceiroPage() {
   const [txAmount, setTxAmount] = useState("");
   const [txDescription, setTxDescription] = useState("");
   const [txCategory, setTxCategory] = useState("");
+  const [nfseModal, setNfseModal] = useState(false);
+  const [nfseTransaction, setNfseTransaction] = useState<CashTransaction | null>(null);
+  const [nfseForm, setNfseForm] = useState({
+    cpf_cnpj: "",
+    nome: "",
+    email: "",
+    discriminacao: "Consulta médica",
+    valor: "",
+    codigo_servico: "0801",
+    aliquota_iss: "5",
+  });
+  const [nfseLoading, setNfseLoading] = useState(false);
+  const [nfseResult, setNfseResult] = useState<{ success: boolean; ref?: string; status?: string; error?: string } | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -1672,6 +1686,34 @@ export default function FinanceiroPage() {
                                 {isEntry ? "+" : "-"} {formatCurrency(parseFloat(tx.amount) || 0)}
                               </span>
                             </div>
+                            {tx.type === 'entry' && tx.category === 'pagamento_consulta' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 w-7 p-0 text-slate-400 hover:text-[#4a9f91] shrink-0"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setNfseTransaction(tx);
+                                  const parts = (tx.description || '').split(' - ');
+                                  const patientName = parts[0] || '';
+                                  setNfseForm({
+                                    cpf_cnpj: "",
+                                    nome: patientName,
+                                    email: "",
+                                    discriminacao: `Consulta médica - ${tx.description || 'Atendimento'}`,
+                                    valor: tx.amount,
+                                    codigo_servico: "0801",
+                                    aliquota_iss: "5",
+                                  });
+                                  setNfseResult(null);
+                                  setNfseModal(true);
+                                }}
+                                title="Emitir NFS-e"
+                                data-testid={`btn-nfse-${tx.id}`}
+                              >
+                                <FileText className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
                             {tx.category !== 'abertura' && !isAutomatic && (
                               <Button
                                 variant="ghost"
@@ -2100,6 +2142,162 @@ export default function FinanceiroPage() {
             <Button variant="outline" onClick={() => setSelectedHistorySession(null)} className="flex-1 rounded-full">
               Fechar
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={nfseModal} onOpenChange={(open) => { if (!open) { setNfseModal(false); setNfseResult(null); } }}>
+        <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#4a9f91]" />
+              Emitir NFS-e
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-400">
+              {nfseTransaction?.description || 'Emissão de nota fiscal de serviço'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
+            {nfseResult ? (
+              <div className={cn("p-4 rounded-xl text-center space-y-2", nfseResult.success ? "bg-emerald-50 border border-emerald-200" : "bg-red-50 border border-red-200")}>
+                <div className={cn("w-12 h-12 rounded-full mx-auto flex items-center justify-center", nfseResult.success ? "bg-emerald-100" : "bg-red-100")}>
+                  {nfseResult.success ? <CheckCircle className="h-6 w-6 text-emerald-600" /> : <XCircle className="h-6 w-6 text-red-600" />}
+                </div>
+                <p className={cn("text-sm font-semibold", nfseResult.success ? "text-emerald-700" : "text-red-700")}>
+                  {nfseResult.success ? "NFS-e enviada para processamento!" : "Erro ao emitir NFS-e"}
+                </p>
+                {nfseResult.success && nfseResult.ref && (
+                  <p className="text-xs text-slate-500">Referência: {nfseResult.ref}</p>
+                )}
+                {nfseResult.success && nfseResult.status && (
+                  <p className="text-xs text-[#4a9f91] font-medium">Status: {nfseResult.status === 'processando_autorizacao' ? 'Processando autorização' : nfseResult.status}</p>
+                )}
+                {!nfseResult.success && nfseResult.error && (
+                  <p className="text-xs text-red-600">{nfseResult.error}</p>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="bg-slate-50 rounded-xl p-3 space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-500">Valor do serviço:</span>
+                    <span className="font-bold text-[#4a9f91]">{formatCurrency(parseFloat(nfseForm.valor) || 0)}</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>CPF/CNPJ do Tomador *</Label>
+                  <Input
+                    value={nfseForm.cpf_cnpj}
+                    onChange={(e) => setNfseForm(prev => ({ ...prev, cpf_cnpj: e.target.value }))}
+                    placeholder="000.000.000-00"
+                    className="rounded-full"
+                    data-testid="input-nfse-cpf"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Nome / Razão Social *</Label>
+                  <Input
+                    value={nfseForm.nome}
+                    onChange={(e) => setNfseForm(prev => ({ ...prev, nome: e.target.value }))}
+                    placeholder="Nome completo ou razão social"
+                    className="rounded-full"
+                    data-testid="input-nfse-nome"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>E-mail (opcional)</Label>
+                  <Input
+                    value={nfseForm.email}
+                    onChange={(e) => setNfseForm(prev => ({ ...prev, email: e.target.value }))}
+                    placeholder="email@exemplo.com"
+                    className="rounded-full"
+                    data-testid="input-nfse-email"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Descrição do Serviço *</Label>
+                  <Textarea
+                    value={nfseForm.discriminacao}
+                    onChange={(e) => setNfseForm(prev => ({ ...prev, discriminacao: e.target.value }))}
+                    placeholder="Descrição detalhada do serviço prestado"
+                    className="resize-none"
+                    rows={2}
+                    data-testid="input-nfse-descricao"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label>Código do Serviço</Label>
+                    <Input
+                      value={nfseForm.codigo_servico}
+                      onChange={(e) => setNfseForm(prev => ({ ...prev, codigo_servico: e.target.value }))}
+                      placeholder="0801"
+                      className="rounded-full"
+                      data-testid="input-nfse-codigo"
+                    />
+                    <p className="text-[10px] text-slate-400">0801 = Serviços médicos</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Alíquota ISS (%)</Label>
+                    <Input
+                      value={nfseForm.aliquota_iss}
+                      onChange={(e) => setNfseForm(prev => ({ ...prev, aliquota_iss: e.target.value }))}
+                      placeholder="5"
+                      className="rounded-full"
+                      data-testid="input-nfse-aliquota"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+            <Button variant="outline" onClick={() => { setNfseModal(false); setNfseResult(null); }} className="flex-1 rounded-full">
+              {nfseResult ? "Fechar" : "Cancelar"}
+            </Button>
+            {!nfseResult && (
+              <Button
+                onClick={async () => {
+                  if (!nfseForm.cpf_cnpj || !nfseForm.nome || !nfseForm.discriminacao) {
+                    toast({ title: "Preencha os campos obrigatórios", variant: "destructive" });
+                    return;
+                  }
+                  setNfseLoading(true);
+                  try {
+                    const res = await fetch("/api/nfse/emit", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({
+                        transactionId: nfseTransaction?.id,
+                        cpf_cnpj_tomador: nfseForm.cpf_cnpj,
+                        razao_social_tomador: nfseForm.nome,
+                        email_tomador: nfseForm.email || undefined,
+                        discriminacao: nfseForm.discriminacao,
+                        valor_servicos: nfseForm.valor,
+                        codigo_servico_municipal: nfseForm.codigo_servico,
+                        aliquota_iss: nfseForm.aliquota_iss,
+                      }),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                      setNfseResult({ success: true, ref: data.ref, status: data.status });
+                      toast({ title: "NFS-e enviada para processamento!" });
+                    } else {
+                      setNfseResult({ success: false, error: data.error || "Erro desconhecido" });
+                    }
+                  } catch (err: any) {
+                    setNfseResult({ success: false, error: err.message || "Erro de conexão" });
+                  } finally {
+                    setNfseLoading(false);
+                  }
+                }}
+                disabled={nfseLoading || !nfseForm.cpf_cnpj || !nfseForm.nome}
+                className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                data-testid="btn-emit-nfse"
+              >
+                {nfseLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Emitir NFS-e"}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
