@@ -166,6 +166,7 @@ export default function FinanceiroPage() {
       if (!res.ok) throw new Error("Failed to fetch summary");
       return res.json();
     },
+    refetchInterval: 10000,
   });
 
   const { data: doctorRevenue = [], isLoading: loadingDoctors } = useQuery<DoctorRevenue[]>({
@@ -175,6 +176,7 @@ export default function FinanceiroPage() {
       if (!res.ok) throw new Error("Failed to fetch doctor revenue");
       return res.json();
     },
+    refetchInterval: 10000,
   });
 
   const { data: convenioRevenue = [], isLoading: loadingConvenios } = useQuery<ConvenioRevenue[]>({
@@ -184,6 +186,7 @@ export default function FinanceiroPage() {
       if (!res.ok) throw new Error("Failed to fetch convenio revenue");
       return res.json();
     },
+    refetchInterval: 10000,
   });
 
   const { data: appointmentTypeRevenue = [], isLoading: loadingAppointmentTypes } = useQuery<AppointmentTypeRevenue[]>({
@@ -210,10 +213,12 @@ export default function FinanceiroPage() {
       }
       return result;
     },
+    refetchInterval: 10000,
   });
 
   const { data: paymentMethodRevenue = [], isLoading: loadingPaymentMethods } = useQuery<PaymentMethodRevenue[]>({
     queryKey: ["/api/finance/by-payment-method", dateParams],
+    refetchInterval: 10000,
     queryFn: async () => {
       const res = await fetch(`/api/finance/by-payment-method?${dateParams}`);
       if (!res.ok) throw new Error("Failed to fetch payment method revenue");
@@ -229,6 +234,7 @@ export default function FinanceiroPage() {
         apple_pay: "Apple Pay",
         google_pay: "Google Pay",
         cortesia: "Cortesia",
+        credito_paciente: "Crédito do Paciente",
       };
       const total = Object.values(data).reduce((sum, v) => sum + (v?.revenue || 0), 0);
       const result: PaymentMethodRevenue[] = [];
@@ -254,6 +260,7 @@ export default function FinanceiroPage() {
       if (!res.ok) throw new Error("Failed to fetch cash drawer summary");
       return res.json();
     },
+    refetchInterval: 10000,
   });
 
   const { data: clinicSettings } = useQuery({
@@ -311,6 +318,7 @@ export default function FinanceiroPage() {
     credito: "#3b82f6",
     debito: "#8b5cf6",
     pix: "#06b6d4",
+    credito_paciente: "#4a9f91",
   };
 
   const handleExportPDF = () => {

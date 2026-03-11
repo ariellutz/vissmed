@@ -1577,7 +1577,14 @@ export class DatabaseStorage implements IStorage {
     const noShowAppointments = allAppointments.filter(a => a.status === 'no-show').length;
     
     const totalRevenue = allAppointments
-      .filter(a => completedStatuses.includes(a.status) || a.paymentStatus === 'paid')
+      .filter(a => {
+        if (a.status === 'cancelled') {
+          if (a.paymentStatus === 'refunded') return false;
+          if ((a.notes || '').includes('[Crédito]')) return false;
+          return a.paymentStatus === 'paid';
+        }
+        return completedStatuses.includes(a.status) || a.paymentStatus === 'paid';
+      })
       .reduce((sum, a) => sum + (parseFloat(a.paymentAmount || '0') || 0), 0);
     
     const cancellationRate = totalAppointments > 0 ? (cancelledAppointments / totalAppointments) * 100 : 0;
@@ -1623,10 +1630,19 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(appointments.clinicId, clinicId));
     }
     
-    const revenueAppointments = await db
+    const rawRevenueAppointments = await db
       .select()
       .from(appointments)
       .where(and(...conditions));
+    
+    const revenueAppointments = rawRevenueAppointments.filter(a => {
+      if (a.status === 'cancelled') {
+        if (a.paymentStatus === 'refunded') return false;
+        if ((a.notes || '').includes('[Crédito]')) return false;
+        return a.paymentStatus === 'paid';
+      }
+      return true;
+    });
     
     // Filter team members by clinic to get correct clinic percentage
     const allTeamMembers = clinicId 
@@ -1736,10 +1752,19 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(appointments.clinicId, clinicId));
     }
     
-    const revenueAppointments = await db
+    const rawRevenueAppointments = await db
       .select()
       .from(appointments)
       .where(and(...conditions));
+    
+    const revenueAppointments = rawRevenueAppointments.filter(a => {
+      if (a.status === 'cancelled') {
+        if (a.paymentStatus === 'refunded') return false;
+        if ((a.notes || '').includes('[Crédito]')) return false;
+        return a.paymentStatus === 'paid';
+      }
+      return true;
+    });
     
     const allConvenios = await db.select().from(convenios);
     
@@ -1799,10 +1824,19 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(appointments.clinicId, clinicId));
     }
     
-    const revenueAppointments = await db
+    const rawRevenueAppointments = await db
       .select()
       .from(appointments)
       .where(and(...conditions));
+    
+    const revenueAppointments = rawRevenueAppointments.filter(a => {
+      if (a.status === 'cancelled') {
+        if (a.paymentStatus === 'refunded') return false;
+        if ((a.notes || '').includes('[Crédito]')) return false;
+        return a.paymentStatus === 'paid';
+      }
+      return true;
+    });
     
     const result = {
       particular: { revenue: 0, count: 0 },
@@ -1840,10 +1874,19 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(appointments.clinicId, clinicId));
     }
     
-    const revenueAppointments = await db
+    const rawRevenueAppointments = await db
       .select()
       .from(appointments)
       .where(and(...conditions));
+    
+    const revenueAppointments = rawRevenueAppointments.filter(a => {
+      if (a.status === 'cancelled') {
+        if (a.paymentStatus === 'refunded') return false;
+        if ((a.notes || '').includes('[Crédito]')) return false;
+        return a.paymentStatus === 'paid';
+      }
+      return true;
+    });
     
     const result: Record<string, { revenue: number; count: number }> = {
       dinheiro: { revenue: 0, count: 0 },
@@ -1855,7 +1898,8 @@ export class DatabaseStorage implements IStorage {
       debito_online: { revenue: 0, count: 0 },
       apple_pay: { revenue: 0, count: 0 },
       google_pay: { revenue: 0, count: 0 },
-      cortesia: { revenue: 0, count: 0 }
+      cortesia: { revenue: 0, count: 0 },
+      credito_paciente: { revenue: 0, count: 0 }
     };
     
     for (const apt of revenueAppointments) {
@@ -1907,10 +1951,19 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(appointments.clinicId, clinicId));
     }
     
-    const cashAppointments = await db
+    const rawCashAppointments = await db
       .select()
       .from(appointments)
       .where(and(...conditions));
+    
+    const cashAppointments = rawCashAppointments.filter(a => {
+      if (a.status === 'cancelled') {
+        if (a.paymentStatus === 'refunded') return false;
+        if ((a.notes || '').includes('[Crédito]')) return false;
+        return a.paymentStatus === 'paid';
+      }
+      return true;
+    });
     
     let totalCash = 0;
     let cashCount = 0;
@@ -1948,10 +2001,19 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(appointments.clinicId, clinicId));
     }
     
-    const revenueAppointments = await db
+    const rawRevenueAppointments = await db
       .select()
       .from(appointments)
       .where(and(...conditions));
+    
+    const revenueAppointments = rawRevenueAppointments.filter(a => {
+      if (a.status === 'cancelled') {
+        if (a.paymentStatus === 'refunded') return false;
+        if ((a.notes || '').includes('[Crédito]')) return false;
+        return a.paymentStatus === 'paid';
+      }
+      return true;
+    });
     
     const result = {
       consultation: { revenue: 0, count: 0 },
