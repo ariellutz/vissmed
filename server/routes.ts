@@ -3351,11 +3351,16 @@ Responda APENAS com o JSON, sem texto adicional.`;
       }
 
       if (!clinicId && transactionId) {
-        const [txRow] = await db.execute(sql`SELECT appointment_id FROM cash_register_transactions WHERE id = ${transactionId}`);
-        const appointmentId = (txRow as any)?.appointment_id;
-        if (appointmentId) {
-          const apt = await storage.getAppointment(appointmentId);
-          if (apt?.clinicId) clinicId = apt.clinicId;
+        try {
+          const txResult = await db.execute(sql`SELECT appointment_id FROM cash_register_transactions WHERE id = ${transactionId}`);
+          const rows = (txResult as any).rows || txResult;
+          const appointmentId = rows?.[0]?.appointment_id;
+          if (appointmentId) {
+            const apt = await storage.getAppointment(appointmentId);
+            if (apt?.clinicId) clinicId = apt.clinicId;
+          }
+        } catch (e) {
+          console.error("[NFS-e] Error fetching transaction:", e);
         }
       }
 
@@ -3366,7 +3371,11 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       if (!clinicId) return res.status(400).json({ error: "Não foi possível identificar a clínica. Faça login como admin da clínica." });
 
-      const clinic = await storage.getClinic(clinicId);
+      let clinic = await storage.getClinic(clinicId);
+      if (!clinic) {
+        const allClinics = await storage.getClinics();
+        clinic = allClinics.find(c => c.id === clinicId) || allClinics[0];
+      }
       if (!clinic) return res.status(404).json({ error: "Clínica não encontrada" });
 
       if (!clinic.cnpj) {
@@ -3407,7 +3416,16 @@ Responda APENAS com o JSON, sem texto adicional.`;
         body: JSON.stringify(payload),
       });
 
-      const result = await response.json();
+      const responseText = await response.text();
+      let result: any;
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        console.error("Focus NFe non-JSON response:", responseText);
+        return res.status(response.status).json({ 
+          error: `Erro na API Focus NFe (${response.status}): ${responseText.substring(0, 200)}`,
+        });
+      }
 
       if (!response.ok) {
         console.error("Focus NFe error:", result);
