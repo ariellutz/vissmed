@@ -1309,7 +1309,7 @@ export default function DashboardPage() {
         </div>
 
         <motion.div
-          className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 mb-6"
+          className="rounded-2xl border border-slate-200 p-3 sm:p-5 mb-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.75 }}
