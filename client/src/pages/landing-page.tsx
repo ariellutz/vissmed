@@ -12,6 +12,7 @@ import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
 import ctaVideo from "@assets/0_Brain_Medical_1920x1080_1771771353082.mp4";
 import heroBgImg from "@assets/7841939_3734243_1772201916820.jpg";
+import heroModulesImg from "@assets/Design_sem_nome_(57)_1773244463514.png";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
 import phoneScreen3 from "@assets/003x_1771770249546.png";
@@ -564,7 +565,16 @@ export default function LandingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-40" style={{ background: `linear-gradient(to bottom, transparent, ${DARK_BG})` }} />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32 w-full flex items-center justify-center">
+          <motion.img
+            src={heroModulesImg}
+            alt="Módulos Vissmed"
+            className="w-full max-w-[700px] md:max-w-[800px] drop-shadow-2xl"
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            style={{ filter: "drop-shadow(0 0 40px rgba(0,229,255,0.15))" }}
+          />
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
