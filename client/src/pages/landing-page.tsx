@@ -485,7 +485,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: DARK_BG, fontFamily: "'Inter', sans-serif", color: "#e0e6ed" }}>
       {/* NAV */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b" style={{ backgroundColor: "rgba(10,15,26,0.85)", borderColor: DARK_CARD_BORDER }}>
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b" style={{ backgroundColor: "transparent", borderColor: "rgba(255,255,255,0.06)" }}>
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
           <div className="flex items-center gap-8">
             <img src={logoPocket} alt="Vissmed" className="h-9 w-auto" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
