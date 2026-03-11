@@ -169,6 +169,7 @@ interface AppointmentFormData {
   paymentAmount?: string;
   convenioId?: number;
   convenioName?: string;
+  convenioNumber?: string;
   notes?: string;
   attendanceType: 'presencial' | 'telemedicina';
 }
@@ -1641,6 +1642,10 @@ function NewAppointmentDialog({
       toast({ title: "Erro", description: "CPF é obrigatório e deve ter 11 dígitos", variant: "destructive" });
       return;
     }
+    if (formData.paymentType === 'convenio' && formData.convenioId && !formData.convenioNumber?.trim()) {
+      toast({ title: "Erro", description: "Número da carteirinha é obrigatório para convênio", variant: "destructive" });
+      return;
+    }
     if (!formData.doctor) {
       toast({ title: "Erro", description: "Selecione um especialista", variant: "destructive" });
       return;
@@ -1766,6 +1771,7 @@ function NewAppointmentDialog({
                                 updatedFormData.paymentType = 'convenio';
                                 updatedFormData.convenioId = clientConvenio.id as unknown as number;
                                 updatedFormData.convenioName = clientConvenio.name;
+                                updatedFormData.convenioNumber = client.convenioNumber || '';
                                 if (formData.doctor) {
                                   const doctorMember = activeTeamMembers.find(m => m.name === formData.doctor);
                                   if (doctorMember?.consultationPrice) {
@@ -1962,6 +1968,7 @@ function NewAppointmentDialog({
                           paymentType: value, 
                           convenioId: undefined, 
                           convenioName: undefined,
+                          convenioNumber: undefined,
                           specialty: '',
                           doctor: '',
                           duration: 30,
@@ -1988,12 +1995,6 @@ function NewAppointmentDialog({
                     className="bg-slate-50"
                     placeholder={formData.paymentType === 'particular' ? 'N/A' : 'Selecione um convênio'}
                   />
-                  {selectedClient?.convenioNumber && formData.paymentType === 'convenio' && formData.convenioId && String(selectedClient.convenioId) === String(formData.convenioId) && (
-                    <p className="text-xs text-[#4a9f91] flex items-center gap-1">
-                      <Check className="h-3 w-3" />
-                      Carteirinha: {selectedClient.convenioNumber}
-                    </p>
-                  )}
                   {selectedClient?.convenioId && formData.paymentType === 'convenio' && formData.convenioId && String(selectedClient.convenioId) !== String(formData.convenioId) && (
                     <p className="text-xs text-amber-600 flex items-center gap-1">
                       <AlertCircle className="h-3 w-3" />
@@ -2002,6 +2003,25 @@ function NewAppointmentDialog({
                   )}
                 </div>
               </div>
+              {formData.paymentType === 'convenio' && formData.convenioId && (
+                <div className="space-y-2">
+                  <Label htmlFor="convenioNumber">Nº da Carteirinha *</Label>
+                  <Input
+                    id="convenioNumber"
+                    value={formData.convenioNumber || ''}
+                    onChange={(e) => setFormData({ ...formData, convenioNumber: e.target.value })}
+                    placeholder="Digite o número da carteirinha"
+                    required
+                    data-testid="input-convenio-number"
+                  />
+                  {selectedClient?.convenioNumber && formData.convenioNumber === selectedClient.convenioNumber && (
+                    <p className="text-xs text-[#4a9f91] flex items-center gap-1">
+                      <Check className="h-3 w-3" />
+                      Carteirinha do cadastro do paciente
+                    </p>
+                  )}
+                </div>
+              )}
               <Dialog open={convenioModalOpen} onOpenChange={setConvenioModalOpen}>
                 <DialogContent className="sm:max-w-[350px] rounded-2xl p-0">
                   <DialogHeader className="p-6 pb-4 border-b">
@@ -2030,11 +2050,14 @@ function NewAppointmentDialog({
                                 description: `Nº da carteirinha: ${selectedClient.convenioNumber}`,
                               });
                             }
+                            const autoConvenioNumber = (selectedClient && selectedClient.convenioId && String(selectedClient.convenioId) === String(convenio.id) && selectedClient.convenioNumber) 
+                              ? selectedClient.convenioNumber : '';
                             setFormData({ 
                               ...formData, 
                               paymentType: 'convenio', 
                               convenioId: convenio.id as unknown as number, 
                               convenioName: convenio.name,
+                              convenioNumber: autoConvenioNumber,
                               specialty: '',
                               doctor: '',
                               duration: 30,
