@@ -866,10 +866,23 @@ export default function FinanceiroPage() {
           {/* Header com título e filtros */}
           <div className="flex flex-col gap-6 mb-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
-                <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
-                Financeiro
-              </h1>
+              <div className="flex items-center justify-between w-full md:w-auto gap-3">
+                <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
+                  <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
+                  Financeiro
+                </h1>
+                <Button
+                  onClick={() => setCaixaOpen(true)}
+                  className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-5 py-2 h-auto text-xs sm:text-sm font-medium transition-all duration-200"
+                  data-testid="btn-open-caixa"
+                >
+                  <DollarSign className="h-4 w-4 stroke-[1.5]" />
+                  Fluxo de Caixa
+                  {currentCashSession && (
+                    <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
+                  )}
+                </Button>
+              </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-full">
@@ -1062,19 +1075,6 @@ export default function FinanceiroPage() {
                 </div>
               </>
             )}
-            <div className="col-span-2 sm:col-span-1 sm:ml-auto flex items-center relative z-10 translate-y-1/2">
-              <Button
-                onClick={() => setCaixaOpen(true)}
-                className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-6 py-2.5 h-auto text-sm font-medium transition-all duration-200"
-                data-testid="btn-open-caixa"
-              >
-                <DollarSign className="h-4 w-4 stroke-[1.5]" />
-                Fluxo de Caixa
-                {currentCashSession && (
-                  <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
-                )}
-              </Button>
-            </div>
           </div>
 
           {/* Taxas de desempenho */}
