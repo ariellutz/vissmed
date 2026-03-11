@@ -1062,7 +1062,7 @@ export default function FinanceiroPage() {
                 </div>
               </>
             )}
-            <div className="col-span-2 sm:col-span-1 sm:ml-auto flex items-center">
+            <div className="col-span-2 sm:col-span-1 sm:ml-auto flex items-center relative z-10 translate-y-1/2">
               <Button
                 onClick={() => setCaixaOpen(true)}
                 className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white gap-2 px-6 py-2.5 h-auto text-sm font-medium transition-all duration-200"
