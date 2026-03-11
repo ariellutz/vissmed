@@ -558,7 +558,7 @@ function HeroDashboard() {
               <p className="text-[8px] text-green-400/50">receita mensal</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{ background: `rgba(0,229,255,0.04)`, border: `1px solid rgba(0,229,255,0.12)` }}>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `rgba(0,229,255,0.08)` }}>
               <Users className="w-3.5 h-3.5 text-cyan-400" />
             </div>
