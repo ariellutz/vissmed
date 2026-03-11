@@ -1603,7 +1603,7 @@ export default function FinanceiroPage() {
                     <Button
                       variant="outline"
                       onClick={() => setCloseCaixaModal(true)}
-                      className="rounded-full border-slate-200 text-slate-500 hover:bg-slate-50 gap-1.5 h-9 px-4 text-xs font-medium"
+                      className="rounded-full border-slate-200 text-slate-500 hover:bg-slate-50 gap-1.5 h-9 w-[106px] text-xs font-medium"
                       data-testid="btn-fechar-caixa"
                     >
                       <LockKeyhole className="h-3.5 w-3.5 stroke-[1.5]" />
