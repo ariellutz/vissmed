@@ -838,10 +838,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                             <ArrowLeft className="h-5 w-5" />
                         </button>
                         <Button 
-                            variant="secondary" 
+                            variant="ghost" 
                             size="icon" 
                             onClick={() => setLocation("/dashboard")}
-                            className="hidden md:flex rounded-full shadow-sm mr-2 bg-white/20 hover:bg-white/30 text-white border-white/30"
+                            className="hidden md:flex rounded-full mr-2 hover:bg-white/20 text-white border-0"
                         >
                             <ArrowLeft className="h-5 w-5" />
                         </Button>
