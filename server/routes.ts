@@ -941,6 +941,42 @@ export async function registerRoutes(
         }
       }
 
+      // Cash register integration: auto-register payment on appointment creation
+      if (appointment.paymentStatus === 'paid' && clinicId) {
+        try {
+          const openCashSession = await storage.getOpenCashSession(clinicId);
+          if (openCashSession) {
+            const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+            if (paymentAmount > 0) {
+              const isCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito');
+              const notesCreditFull = (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!isCredit && !notesCreditFull) {
+                const PAYMENT_LABELS: Record<string, string> = {
+                  dinheiro: 'Dinheiro', credito: 'Cartão Crédito', debito: 'Cartão Débito', pix: 'PIX',
+                  pix_online: 'PIX Online', credito_online: 'Crédito Online', debito_online: 'Débito Online',
+                };
+                const methodLabel = PAYMENT_LABELS[appointment.paymentMethod || ''] || appointment.paymentMethod || '';
+                const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'entry',
+                  amount: String(paymentAmount),
+                  description: `${appointment.patientName} - ${appointment.doctor} (${methodLabel})`,
+                  category: 'pagamento_consulta',
+                  createdBy: userName,
+                  paymentMethod: appointment.paymentMethod,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-entry R$${paymentAmount} for new appointment ${appointment.id}`);
+              }
+            }
+          }
+        } catch (cashError) {
+          console.error('[CashRegister] Error auto-registering on creation:', cashError);
+        }
+      }
+
       emitUpdate('appointments:created');
 
       if (appointment.patientPhone && appointment.doctor && appointment.date && appointment.time) {
@@ -1109,6 +1145,81 @@ export async function registerRoutes(
         }
       }
       
+      // Cash register integration: auto-register payment entries when cash register is open
+      const clinicId = appointment.clinicId || req.session.user?.clinicId;
+      if (clinicId) {
+        try {
+          const openCashSession = await storage.getOpenCashSession(clinicId);
+          if (openCashSession) {
+            const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+            const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+            const PAYMENT_LABELS: Record<string, string> = {
+              dinheiro: 'Dinheiro', credito: 'Cartão Crédito', debito: 'Cartão Débito', pix: 'PIX',
+              credito_paciente: 'Crédito Paciente', cortesia: 'Cortesia',
+              pix_online: 'PIX Online', credito_online: 'Crédito Online', debito_online: 'Débito Online',
+            };
+            const methodLabel = PAYMENT_LABELS[appointment.paymentMethod || ''] || appointment.paymentMethod || '';
+
+            // 1) Payment registered (not credit-based) => entry in cash register
+            if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && paymentAmount > 0) {
+              const isCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito');
+              const notesCreditFull = (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!isCredit && !notesCreditFull) {
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'entry',
+                  amount: String(paymentAmount),
+                  description: `${appointment.patientName} - ${appointment.doctor} (${methodLabel})`,
+                  category: 'pagamento_consulta',
+                  createdBy: userName,
+                  paymentMethod: appointment.paymentMethod,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-entry R$${paymentAmount} for appointment ${appointment.id}`);
+              }
+            }
+
+            // 2) Cancellation of paid appointment => withdrawal (credit given to patient)
+            if (updateData.status === 'cancelled' && originalAppointment.status !== 'cancelled' 
+                && appointment.paymentStatus === 'paid' && paymentAmount > 0 && appointment.clientId) {
+              const wasPaidWithCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito')
+                || (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!wasPaidWithCredit) {
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'withdrawal',
+                  amount: String(paymentAmount),
+                  description: `Crédito gerado (cancelamento) - ${appointment.patientName} - ${appointment.doctor}`,
+                  category: 'credito_paciente',
+                  createdBy: userName,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-withdrawal R$${paymentAmount} for credit (cancelled apt ${appointment.id})`);
+              }
+            }
+
+            // 3) Refund => withdrawal
+            if (updateData.paymentStatus === 'refunded' && originalAppointment.paymentStatus !== 'refunded' && paymentAmount > 0) {
+              await storage.createCashTransaction({
+                clinicId,
+                sessionId: openCashSession.id,
+                type: 'withdrawal',
+                amount: String(paymentAmount),
+                description: `Estorno - ${appointment.patientName} - ${appointment.doctor} (${methodLabel})`,
+                category: 'estorno',
+                createdBy: userName,
+                appointmentId: appointment.id,
+              });
+              console.log(`[CashRegister] Auto-withdrawal R$${paymentAmount} for refund (apt ${appointment.id})`);
+            }
+          }
+        } catch (cashError) {
+          console.error('[CashRegister] Error auto-registering transaction:', cashError);
+        }
+      }
+
       emitUpdate('appointments:updated');
       res.json(appointment);
     } catch (error) {

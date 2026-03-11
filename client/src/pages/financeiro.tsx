@@ -42,7 +42,9 @@ import {
   History,
   CircleDollarSign,
   BanknoteIcon,
-  CreditCard
+  CreditCard,
+  Stethoscope,
+  RotateCcw
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -1582,29 +1584,50 @@ export default function FinanceiroPage() {
                           suprimento: 'Suprimento',
                           sangria: 'Sangria',
                           retirada: 'Retirada',
-                          pagamento: 'Pagamento Consulta',
+                          pagamento: 'Pagamento Manual',
+                          pagamento_consulta: 'Pagamento Consulta',
+                          pagamento_fornecedor: 'Pagamento Fornecedor',
+                          credito_paciente: 'Crédito Paciente',
+                          estorno: 'Estorno',
                           avulso: 'Avulso',
+                          despesa: 'Despesa',
                           outro: 'Outro',
                         };
+                        const isAutomatic = ['pagamento_consulta', 'credito_paciente', 'estorno'].includes(tx.category);
+                        const iconBg = tx.category === 'pagamento_consulta' ? 'bg-[#4a9f91]/10' 
+                          : tx.category === 'credito_paciente' ? 'bg-amber-100'
+                          : tx.category === 'estorno' ? 'bg-orange-100'
+                          : isEntry ? 'bg-emerald-100' : 'bg-red-100';
+                        const iconColor = tx.category === 'pagamento_consulta' ? 'text-[#4a9f91]'
+                          : tx.category === 'credito_paciente' ? 'text-amber-600'
+                          : tx.category === 'estorno' ? 'text-orange-600'
+                          : isEntry ? 'text-emerald-600' : 'text-red-600';
                         return (
                           <div key={tx.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors" data-testid={`cash-tx-${tx.id}`}>
-                            <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0", isEntry ? "bg-emerald-100" : "bg-red-100")}>
-                              {isEntry ? <ArrowUpCircle className="h-4 w-4 text-emerald-600" /> : <ArrowDownCircle className="h-4 w-4 text-red-600" />}
+                            <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0", iconBg)}>
+                              {tx.category === 'pagamento_consulta' ? <Stethoscope className={cn("h-4 w-4", iconColor)} />
+                                : tx.category === 'credito_paciente' ? <Wallet className={cn("h-4 w-4", iconColor)} />
+                                : tx.category === 'estorno' ? <RotateCcw className={cn("h-4 w-4", iconColor)} />
+                                : isEntry ? <ArrowUpCircle className="h-4 w-4 text-emerald-600" /> : <ArrowDownCircle className="h-4 w-4 text-red-600" />}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-slate-700 truncate">
                                 {tx.description || categoryLabels[tx.category] || (isEntry ? 'Entrada' : 'Saída')}
                               </p>
                               <p className="text-xs text-slate-400">
-                                {categoryLabels[tx.category] || tx.category} • {tx.createdBy} • {format(new Date(tx.createdAt), "HH:mm", { locale: ptBR })}
+                                {categoryLabels[tx.category] || tx.category}
+                                {isAutomatic && <span className="text-[#4a9f91] ml-1">• automático</span>}
+                                {' '}• {tx.createdBy} • {format(new Date(tx.createdAt), "HH:mm", { locale: ptBR })}
                               </p>
                             </div>
                             <div className="text-right shrink-0">
-                              <span className={cn("text-sm font-bold", isEntry ? "text-emerald-600" : "text-red-600")}>
+                              <span className={cn("text-sm font-bold", 
+                                tx.category === 'pagamento_consulta' ? "text-[#4a9f91]" :
+                                isEntry ? "text-emerald-600" : "text-red-600")}>
                                 {isEntry ? "+" : "-"} {formatCurrency(parseFloat(tx.amount) || 0)}
                               </span>
                             </div>
-                            {tx.category !== 'abertura' && (
+                            {tx.category !== 'abertura' && !isAutomatic && (
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -1995,16 +2018,29 @@ export default function FinanceiroPage() {
                   <div className="divide-y divide-slate-100 max-h-[250px] overflow-y-auto">
                     {[...selectedHistorySession.transactions].reverse().map((tx) => {
                       const isEntry = tx.type === 'entry';
+                      const isAutoTx = ['pagamento_consulta', 'credito_paciente', 'estorno'].includes(tx.category);
+                      const hIconBg = tx.category === 'pagamento_consulta' ? 'bg-[#4a9f91]/10' 
+                        : tx.category === 'credito_paciente' ? 'bg-amber-100'
+                        : tx.category === 'estorno' ? 'bg-orange-100'
+                        : isEntry ? 'bg-emerald-100' : 'bg-red-100';
                       return (
                         <div key={tx.id} className="flex items-center gap-2 px-4 py-2">
-                          <div className={cn("w-6 h-6 rounded-full flex items-center justify-center", isEntry ? "bg-emerald-100" : "bg-red-100")}>
-                            {isEntry ? <ArrowUpCircle className="h-3 w-3 text-emerald-600" /> : <ArrowDownCircle className="h-3 w-3 text-red-600" />}
+                          <div className={cn("w-6 h-6 rounded-full flex items-center justify-center", hIconBg)}>
+                            {tx.category === 'pagamento_consulta' ? <Stethoscope className="h-3 w-3 text-[#4a9f91]" />
+                              : tx.category === 'credito_paciente' ? <Wallet className="h-3 w-3 text-amber-600" />
+                              : tx.category === 'estorno' ? <RotateCcw className="h-3 w-3 text-orange-600" />
+                              : isEntry ? <ArrowUpCircle className="h-3 w-3 text-emerald-600" /> : <ArrowDownCircle className="h-3 w-3 text-red-600" />}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-medium text-slate-700 truncate">{tx.description || tx.category}</p>
-                            <p className="text-[10px] text-slate-400">{format(new Date(tx.createdAt), "HH:mm")} • {tx.createdBy}</p>
+                            <p className="text-[10px] text-slate-400">
+                              {format(new Date(tx.createdAt), "HH:mm")} • {tx.createdBy}
+                              {isAutoTx && <span className="text-[#4a9f91] ml-1">• auto</span>}
+                            </p>
                           </div>
-                          <span className={cn("text-xs font-bold", isEntry ? "text-emerald-600" : "text-red-600")}>
+                          <span className={cn("text-xs font-bold", 
+                            tx.category === 'pagamento_consulta' ? "text-[#4a9f91]" :
+                            isEntry ? "text-emerald-600" : "text-red-600")}>
                             {isEntry ? '+' : '-'}{formatCurrency(parseFloat(tx.amount) || 0)}
                           </span>
                         </div>
