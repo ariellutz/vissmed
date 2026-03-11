@@ -1589,20 +1589,25 @@ export default function FinanceiroPage() {
                     </div>
                   ) : (
                     <div className="divide-y divide-slate-100">
-                      {[...currentCashSession.transactions].reverse().filter((tx) => {
-                        if (!cashSearchTerm.trim()) return true;
-                        const term = cashSearchTerm.toLowerCase();
-                        const categoryLabelsSearch: Record<string, string> = {
-                          abertura: 'Fundo de Caixa', suprimento: 'Suprimento', sangria: 'Sangria',
-                          retirada: 'Retirada', pagamento: 'Pagamento Manual', pagamento_consulta: 'Pagamento Consulta',
-                          pagamento_fornecedor: 'Pagamento Fornecedor', credito_paciente: 'Crédito Paciente',
-                          estorno: 'Estorno', avulso: 'Avulso', despesa: 'Despesa', outro: 'Outro',
-                        };
-                        return (tx.description || '').toLowerCase().includes(term)
-                          || (categoryLabelsSearch[tx.category] || tx.category || '').toLowerCase().includes(term)
-                          || (tx.createdBy || '').toLowerCase().includes(term)
-                          || String(tx.amount).includes(term);
-                      }).map((tx) => {
+                      {(() => {
+                        const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                        const searchTerm = cashSearchTerm.trim();
+                        const filtered = [...currentCashSession.transactions].reverse().filter((tx) => {
+                          if (!searchTerm) return true;
+                          const term = normalize(searchTerm);
+                          const catLabels: Record<string, string> = {
+                            abertura: 'Fundo de Caixa', suprimento: 'Suprimento', sangria: 'Sangria',
+                            retirada: 'Retirada', pagamento: 'Pagamento Manual', pagamento_consulta: 'Pagamento Consulta',
+                            pagamento_fornecedor: 'Pagamento Fornecedor', credito_paciente: 'Credito Paciente',
+                            estorno: 'Estorno', avulso: 'Avulso', despesa: 'Despesa', outro: 'Outro',
+                          };
+                          return normalize(tx.description || '').includes(term)
+                            || normalize(catLabels[tx.category] || tx.category || '').includes(term)
+                            || normalize(tx.createdBy || '').includes(term)
+                            || String(tx.amount).includes(searchTerm);
+                        });
+                        return filtered;
+                      })().map((tx) => {
                         const isEntry = tx.type === 'entry';
                         const categoryLabels: Record<string, string> = {
                           abertura: 'Fundo de Caixa',
