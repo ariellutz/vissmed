@@ -881,7 +881,7 @@ export default function DashboardPage() {
             />
             <DottedCircleProgress
               value={stats?.appointments.noShowRate || 0}
-              label="No-Show"
+              label="Ausente"
               color="#10b981"
               delay={0.9}
               animate={shouldAnimate}
@@ -1297,7 +1297,7 @@ export default function DashboardPage() {
                     <span className="text-base sm:text-lg font-bold text-slate-800">
                       <AnimatedNumber value={stats?.appointments.noShow || 0} duration={1.5} delay={shouldAnimate ? 1.4 : 0} animate={shouldAnimate} />
                     </span>
-                    <p className="text-[10px] text-slate-500 uppercase">No-Show</p>
+                    <p className="text-[10px] text-slate-500 uppercase">Ausente</p>
                   </div>
                 </div>
               </div>
