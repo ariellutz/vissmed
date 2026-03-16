@@ -214,6 +214,7 @@ td:first-child{font-family:'Fira Code',monospace;color:#00e5ff;white-space:nowra
 <a href="#pacientes">Pacientes</a>
 <a href="#agendamentos">Agendamentos</a>
 <a href="#equipe">Equipe Médica</a>
+<a href="#especialidades">Especialidades</a>
 <a href="#convenios">Convênios</a>
 <a href="#disponibilidade">Disponibilidade</a>
 <a href="#fila">Fila de Espera</a>
@@ -432,6 +433,34 @@ ${endpointCard('GET', '/api/v1/team/:id', 'Buscar membro por ID', '')}
 ${endpointCard('POST', '/api/v1/team', 'Criar membro da equipe', '')}
 ${endpointCard('PATCH', '/api/v1/team/:id', 'Atualizar membro', '')}
 ${endpointCard('DELETE', '/api/v1/team/:id', 'Remover membro', '')}
+</div>
+
+<!-- ESPECIALIDADES -->
+<div class="section" id="especialidades">
+<div class="section-title"><span class="icon">&#127973;</span> Especialidades</div>
+${endpointCard('GET', '/api/v1/specialties', 'Listar todas as especialidades disponíveis na clínica', `
+<div class="sub-title">Resposta</div>
+<div class="curl-box">["Cardiologia", "Clínica Geral", "Dermatologia", "Ortopedia", ...]</div>
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  https://sistema.vissmed.com.br/api/v1/specialties</div>
+<div class="note"><strong>Nota:</strong> Retorna um array com os nomes das especialidades dos médicos ativos da clínica, em ordem alfabética.</div>
+`)}
+
+${endpointCard('GET', '/api/v1/doctors/by-specialty/:specialty', 'Buscar médicos por especialidade', `
+<div class="sub-title">Parâmetros URL</div>
+<table><tr><th>Parâmetro</th><th>Descrição</th></tr>
+<tr><td>specialty</td><td>Nome da especialidade (URL encoded). Ex: <code>Cardiologia</code>, <code>Cl%C3%ADnica%20Geral</code></td></tr>
+</table>
+<div class="sub-title">Resposta</div>
+<div class="curl-box">[
+  { "id": "uuid", "name": "Dr. Carlos Mendes", "specialties": ["Cardiologia"], "crm": "12345/RS", "avatar": null, "isActive": true },
+  ...
+]</div>
+<div class="sub-title">Exemplo cURL</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  https://sistema.vissmed.com.br/api/v1/doctors/by-specialty/Cardiologia</div>
+`)}
 </div>
 
 <!-- CONVENIOS -->
@@ -1015,6 +1044,48 @@ export function registerApiV1Routes(app: Express) {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Erro ao deletar membro" });
+    }
+  });
+
+  // -- SPECIALTIES --
+  app.get("/api/v1/specialties", apiKeyAuth, async (req, res) => {
+    try {
+      const clinicId = (req as any).clinicId;
+      const team = await storage.getTeamMembers(clinicId, true);
+      const specialtiesSet = new Set<string>();
+      team.forEach(member => {
+        if (member.specialties && Array.isArray(member.specialties)) {
+          member.specialties.forEach(s => { if (s) specialtiesSet.add(s); });
+        }
+      });
+      const specialties = Array.from(specialtiesSet).sort();
+      res.json(specialties);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar especialidades" });
+    }
+  });
+
+  app.get("/api/v1/doctors/by-specialty/:specialty", apiKeyAuth, async (req, res) => {
+    try {
+      const clinicId = (req as any).clinicId;
+      const specialty = decodeURIComponent(req.params.specialty).toLowerCase();
+      const team = await storage.getTeamMembers(clinicId, true);
+      const doctors = team.filter(member =>
+        member.role === 'medico' &&
+        member.specialties &&
+        Array.isArray(member.specialties) &&
+        member.specialties.some(s => s && s.toLowerCase() === specialty)
+      ).map(doc => ({
+        id: doc.id,
+        name: doc.name,
+        specialties: doc.specialties,
+        crm: doc.crm,
+        avatar: doc.avatar,
+        isActive: doc.isActive,
+      }));
+      res.json(doctors);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar médicos por especialidade" });
     }
   });
 

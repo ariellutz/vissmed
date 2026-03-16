@@ -986,6 +986,8 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                       { method: "POST", path: "/team", desc: "Adicionar membro", body: "name, role, specialty, phone, email, workDays, workHours" },
                       { method: "PATCH", path: "/team/:id", desc: "Atualizar membro" },
                       { method: "DELETE", path: "/team/:id", desc: "Remover membro" },
+                      { method: "GET", path: "/specialties", desc: "Listar especialidades disponíveis" },
+                      { method: "GET", path: "/doctors/by-specialty/:specialty", desc: "Buscar médicos por especialidade" },
                       { method: "GET", path: "/convenios", desc: "Listar convênios", params: "?activeOnly=true" },
                       { method: "GET", path: "/convenios/:id", desc: "Buscar convênio por ID" },
                       { method: "POST", path: "/convenios", desc: "Criar convênio", body: "name, code, isActive" },
