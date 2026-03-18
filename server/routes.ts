@@ -2560,9 +2560,21 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Nenhum registro psicológico encontrado" });
       }
 
+      // Filter out sessions with no clinical data (all fields null/empty)
+      const clinicalFields = ['demandDescription','mainComplaint','emotionalState','moodAppearance','cognitiveAssessment','behavioralObservations','familyDynamics','socialRelationships','riskAssessment','therapeuticTechniques','therapeuticObjectives','sessionEvolution','diagnosis','treatmentPlan','homeworkAssignments','observations'] as const;
+      const recordsWithData = psychologyRecords.filter(r =>
+        clinicalFields.some(field => r[field] && String(r[field]).trim().length > 0)
+      );
+
+      console.log(`[psychology-progress] records with data=${recordsWithData.length}`);
+
+      if (recordsWithData.length === 0) {
+        return res.status(400).json({ error: "Nenhuma sessão com dados clínicos preenchidos encontrada. Preencha ao menos uma sessão para gerar a análise." });
+      }
+
       const cached = psychologyProgressCache.get(clientId);
       const cacheValidDuration = 24 * 60 * 60 * 1000;
-      if (cached && cached.sessionCount === psychologyRecords.length && (Date.now() - cached.timestamp) < cacheValidDuration) {
+      if (cached && cached.sessionCount === recordsWithData.length && (Date.now() - cached.timestamp) < cacheValidDuration) {
         return res.json(cached.data);
       }
 
@@ -2571,7 +2583,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Sem créditos disponíveis" });
       }
 
-      const sessionsData = psychologyRecords.map((r, index) => ({
+      const sessionsData = recordsWithData.map((r, index) => ({
         sessionNumber: r.sessionNumber || (index + 1),
         demandDescription: r.demandDescription || '',
         mainComplaint: r.mainComplaint || '',
@@ -2594,7 +2606,7 @@ export async function registerRoutes(
 
       const prompt = `Você é um psicólogo clínico especialista em análise de progresso terapêutico. Analise os dados das sessões de psicologia abaixo e forneça uma avaliação clínica completa.
 
-${psychologyRecords.length === 1 ? 'ATENÇÃO: Há apenas 1 sessão registrada. Faça a análise com os dados disponíveis, mas note que é uma avaliação inicial.' : ''}
+${recordsWithData.length === 1 ? 'ATENÇÃO: Há apenas 1 sessão com dados clínicos registrada. Faça a análise com os dados disponíveis, mas note que é uma avaliação inicial.' : `DADOS DE ${recordsWithData.length} SESSÕES COM INFORMAÇÕES CLÍNICAS.`}
 
 DADOS DAS SESSÕES:
 ${JSON.stringify(sessionsData, null, 2)}
@@ -2625,13 +2637,17 @@ INSTRUÇÕES IMPORTANTES PARA OS SCORES:
    - A diferença entre áreas deve fazer sentido clínico
 
 4. "status" das áreas:
-${psychologyRecords.length === 1 ? `   - Com APENAS 1 SESSÃO, use status que indica a GRAVIDADE ATUAL da área:
+${recordsWithData.length === 1 ? `   - Com APENAS 1 SESSÃO COM DADOS, use status que indica a GRAVIDADE ATUAL da área:
      - "crítico": área com comprometimento severo que requer atenção prioritária (score abaixo de 30%)
      - "atenção": área com comprometimento moderado (score 30-50%)
-     - "adequado": área com funcionamento razoável ou bom (score acima de 50%)` : `   - Com MÚLTIPLAS SESSÕES, compare com sessões anteriores:
-     - "melhorando": houve progresso visível entre sessões
-     - "estável": sem mudança significativa
-     - "piorando": houve regressão`}
+     - "adequado": área com funcionamento razoável ou bom (score acima de 50%)` : `   - Com MÚLTIPLAS SESSÕES COM DADOS, compare a evolução entre sessões:
+     - "melhorando": houve progresso visível entre as sessões
+     - "estável": sem mudança significativa entre sessões (use com parcimônia — pacientes com quadro ativo raramente ficam estáveis em TODAS as áreas)
+     - "piorando": houve regressão entre sessões
+     - "crítico": área com comprometimento severo independente da tendência (score abaixo de 30%)
+     - "atenção": área com comprometimento moderado (score 30-50%)
+     
+     IMPORTANTE: Evite classificar TODAS as áreas como "estável". Considere o estágio do tratamento, a gravidade do quadro e as nuances de cada área.`}
 
 5. "therapeuticAdherence" (0-100): Baseado na presença, cumprimento de tarefas, engajamento. Paciente que comparece e se engaja: mínimo 60%.
 
@@ -2645,7 +2661,7 @@ Retorne APENAS um objeto JSON válido com esta estrutura exata:
     { "session": 1, "score": (0-10), "label": "Sessão 1" }
   ],
   "areas": [
-    { "name": "(nome da área)", "score": (0-100), "status": "${psychologyRecords.length === 1 ? 'crítico|atenção|adequado' : 'melhorando|estável|piorando'}" }
+    { "name": "(nome da área)", "score": (0-100), "status": "${recordsWithData.length === 1 ? 'crítico|atenção|adequado' : 'melhorando|estável|piorando|crítico|atenção'}" }
   ],
   "strengths": ["(pontos fortes observados no paciente)"],
   "improvements": ["(áreas que necessitam maior atenção terapêutica)"],
@@ -2675,7 +2691,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
 
       psychologyProgressCache.set(clientId, {
         data: analysisData,
-        sessionCount: psychologyRecords.length,
+        sessionCount: recordsWithData.length,
         timestamp: Date.now(),
       });
 
