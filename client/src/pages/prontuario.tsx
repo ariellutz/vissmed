@@ -9022,7 +9022,7 @@ export default function ProntuarioPage() {
                   </TabsTrigger>
                 </TabsList>
                 {activeTab === 'atendimento' && (
-                  <div className="flex-1 px-3 py-3 space-y-0 border-t border-slate-400">
+                  <div className="flex-1 px-3 py-3 space-y-0 border-t border-slate-400 overflow-y-auto">
                     <p className="text-[10px] text-[#4a9f91] font-semibold uppercase tracking-wider pl-2 mb-2">Seções</p>
                     {selectedDoctorRecordType === 'psicologia' ? (
                       <>
@@ -9117,19 +9117,25 @@ export default function ProntuarioPage() {
                           <CalendarIcon className="h-4 w-4" />
                           Retorno
                         </button>
-                        <div className="border-t border-slate-200 my-2" />
-                        <div className="px-2 space-y-2">
+                        <div className="border-t border-slate-200 my-3" />
+                        <div className="px-1">
+                          <p className="text-[10px] text-[#4a9f91] font-semibold uppercase tracking-wider pl-2 mb-2 flex items-center gap-1">
+                            <Sparkles className="h-3 w-3" />
+                            Inteligência Artificial
+                          </p>
                           <button
                             onClick={() => setProgressModalOpen(true)}
-                            className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-medium rounded-full bg-[#4a9f91]/10 text-[#4a9f91] hover:bg-[#4a9f91]/20 transition-all"
+                            className="w-full flex items-center gap-2 px-3 py-3 text-xs font-semibold rounded-xl bg-gradient-to-br from-[#4a9f91] to-[#3d8a7d] text-white hover:from-[#5cc4b3] hover:to-[#4a9f91] transition-all shadow-sm"
                             data-testid="btn-status-acompanhamento"
                           >
-                            <ChartColumn className="h-3.5 w-3.5" />
-                            Acompanhamento
+                            <Sparkles className="h-4 w-4 shrink-0" />
+                            <div className="text-left">
+                              <div className="font-semibold">Análise IA</div>
+                              <div className="text-[10px] opacity-80 font-normal">Acompanhamento</div>
+                            </div>
                           </button>
-                          <div className="flex items-center justify-center gap-1 text-[10px] text-slate-400">
-                            <Sparkles className="h-3 w-3" />
-                            <span>{parentRecordingCredits?.credits ?? 0} créditos IA</span>
+                          <div className="flex items-center justify-center gap-1 text-[10px] text-slate-400 mt-1.5">
+                            <span>{parentRecordingCredits?.credits ?? 0} créditos</span>
                           </div>
                         </div>
                       </>
@@ -9360,10 +9366,11 @@ export default function ProntuarioPage() {
                         </button>
                         <button
                           onClick={() => setProgressModalOpen(true)}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap text-[#4a9f91] font-medium border-b-2 border-transparent"
+                          className="flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap text-white font-semibold bg-gradient-to-r from-[#4a9f91] to-[#3d8a7d] rounded-full mx-1 my-1 shadow-sm border-b-2 border-transparent"
+                          data-testid="btn-status-acompanhamento-mobile"
                         >
-                          <ChartColumn className="h-3.5 w-3.5" />
-                          Acompanhamento
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Análise IA
                         </button>
                       </>
                     ) : (
