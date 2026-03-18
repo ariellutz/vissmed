@@ -9119,10 +9119,6 @@ export default function ProntuarioPage() {
                         </button>
                         <div className="border-t border-slate-200 my-3" />
                         <div className="px-1">
-                          <p className="text-[10px] text-[#4a9f91] font-semibold uppercase tracking-wider pl-2 mb-2 flex items-center gap-1">
-                            <Sparkles className="h-3 w-3" />
-                            Inteligência Artificial
-                          </p>
                           <button
                             onClick={() => setProgressModalOpen(true)}
                             className="w-full flex items-center gap-2 px-3 py-3 text-xs font-semibold rounded-xl bg-gradient-to-br from-[#4a9f91] to-[#3d8a7d] text-white hover:from-[#5cc4b3] hover:to-[#4a9f91] transition-all shadow-sm"
