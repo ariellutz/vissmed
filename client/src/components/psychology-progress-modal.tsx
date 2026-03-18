@@ -220,11 +220,20 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
 
   const getRiskColor = (level: string) => {
     switch (level) {
-      case 'baixo': return 'bg-emerald-100 text-emerald-700';
-      case 'moderado': return 'bg-amber-100 text-amber-700';
-      case 'alto': return 'bg-red-100 text-red-700';
-      default: return 'bg-slate-100 text-slate-700';
+      case 'baixo': return 'text-emerald-600';
+      case 'moderado': return 'text-amber-600';
+      case 'alto': return 'text-red-600';
+      default: return 'text-slate-600';
     }
+  };
+
+  const getSeverityFromProgress = (progress: number): { label: string; color: string } => {
+    if (progress <= 20) return { label: 'Grave', color: 'text-red-600' };
+    if (progress <= 40) return { label: 'Severo', color: 'text-orange-600' };
+    if (progress <= 55) return { label: 'Moderado', color: 'text-amber-600' };
+    if (progress <= 70) return { label: 'Em Melhora', color: 'text-blue-600' };
+    if (progress <= 85) return { label: 'Bom', color: 'text-emerald-600' };
+    return { label: 'Ótimo', color: 'text-emerald-700' };
   };
 
   const getProgressColor = (value: number, status?: string) => {
@@ -298,29 +307,38 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="flex items-center justify-center py-2"
+                className="bg-slate-50 rounded-2xl border border-slate-100 p-4"
               >
-                <div className="text-center px-5">
-                  <div className="text-2xl font-bold text-[#4a9f91]">{data.overallProgress}%</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Progresso Geral</div>
-                </div>
-                <div className="text-slate-200 text-lg font-light select-none">|</div>
-                <div className="text-center px-5">
-                  <div className="text-2xl font-bold text-slate-700">{data.sessionCount}</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Sessões</div>
-                </div>
-                <div className="text-slate-200 text-lg font-light select-none">|</div>
-                <div className="text-center px-5">
-                  <div className="text-2xl font-bold text-slate-700">{data.therapeuticAdherence}%</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Adesão Terapêutica</div>
-                </div>
-                <div className="text-slate-200 text-lg font-light select-none">|</div>
-                <div className="text-center px-5">
-                  <div className="flex items-center justify-center gap-1">
-                    <Shield className="h-4 w-4 text-slate-500" />
-                    <div className="text-lg font-bold text-slate-700 capitalize">{data.riskLevel}</div>
+                <div className="flex items-stretch justify-around gap-2">
+                  <div className="text-center px-3 flex-1">
+                    <div className="text-2xl font-bold text-[#4a9f91]">{data.overallProgress}%</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Funcionamento</div>
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">Nível de Risco</div>
+                  <div className="w-px bg-slate-200 self-stretch" />
+                  <div className="text-center px-3 flex-1">
+                    <div className={cn("text-xl font-bold capitalize", getSeverityFromProgress(data.overallProgress).color)}>
+                      {getSeverityFromProgress(data.overallProgress).label}
+                    </div>
+                    <div className="text-xs text-slate-400 mt-0.5">Gravidade</div>
+                  </div>
+                  <div className="w-px bg-slate-200 self-stretch" />
+                  <div className="text-center px-3 flex-1">
+                    <div className="text-2xl font-bold text-slate-700">{data.sessionCount}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Sessões</div>
+                  </div>
+                  <div className="w-px bg-slate-200 self-stretch" />
+                  <div className="text-center px-3 flex-1">
+                    <div className="text-2xl font-bold text-slate-700">{data.therapeuticAdherence}%</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Adesão</div>
+                  </div>
+                  <div className="w-px bg-slate-200 self-stretch" />
+                  <div className="text-center px-3 flex-1">
+                    <div className={cn("text-xl font-bold capitalize flex items-center justify-center gap-1", getRiskColor(data.riskLevel))}>
+                      <Shield className="h-4 w-4 shrink-0" />
+                      {data.riskLevel}
+                    </div>
+                    <div className="text-xs text-slate-400 mt-0.5">Risco Clínico</div>
+                  </div>
                 </div>
               </motion.div>
 
