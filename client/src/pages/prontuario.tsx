@@ -10387,20 +10387,18 @@ export default function ProntuarioPage() {
               <p className="text-xs text-white/70 mt-0.5">{statusChangeModal.appointment?.time} — {statusChangeModal.appointment?.specialty || statusChangeModal.appointment?.type}</p>
             </div>
 
-            {/* Status grid */}
-            <div className="p-4 space-y-3">
-              {/* Linha 1: Ativos */}
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2 px-1">Fluxo de atendimento</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['checkin', 'calling', 'in-progress'] as const).map((key) => {
-                    const cfg = statusConfig[key];
+            {/* Status list */}
+            <div className="py-2">
+              {([
+                { group: 'Fluxo', keys: ['checkin', 'calling', 'in-progress', 'confirmed', 'scheduled'] },
+                { group: 'Desfecho', keys: ['completed', 'no-show', 'cancelled'] },
+              ] as const).map(({ group, keys }, gi) => (
+                <div key={group}>
+                  {gi > 0 && <div className="mx-5 my-1 border-t border-slate-100" />}
+                  <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 px-5 py-2">{group}</p>
+                  {keys.map((key) => {
+                    const cfg = statusConfig[key as keyof typeof statusConfig];
                     const isCurrent = statusChangeModal.appointment?.status === key;
-                    const bgMap: Record<string, string> = {
-                      'in-progress': isCurrent ? 'bg-purple-600 text-white shadow-md shadow-purple-200' : 'bg-purple-50 text-purple-700 hover:bg-purple-100',
-                      'calling':     isCurrent ? 'bg-amber-500 text-white shadow-md shadow-amber-200'  : 'bg-amber-50 text-amber-700 hover:bg-amber-100',
-                      'checkin':     isCurrent ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
-                    };
                     return (
                       <button
                         key={key}
@@ -10412,95 +10410,19 @@ export default function ProntuarioPage() {
                           }
                         }}
                         className={cn(
-                          "flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium transition-all border",
-                          isCurrent ? "border-transparent cursor-default" : "border-transparent cursor-pointer",
-                          bgMap[key]
+                          "w-full flex items-center gap-3 px-5 py-2.5 text-sm transition-colors text-left",
+                          isCurrent ? "cursor-default bg-slate-50" : "cursor-pointer hover:bg-slate-50"
                         )}
                         data-testid={`btn-set-status-${key}`}
                       >
-                        <span className="flex items-center justify-center">{cfg.icon}</span>
-                        <span className="text-center leading-tight">{cfg.label}</span>
-                        {isCurrent && <span className="text-[9px] opacity-80 font-bold">ATUAL</span>}
+                        <span className={cn("flex items-center shrink-0", cfg.color)}>{cfg.icon}</span>
+                        <span className={cn("flex-1", isCurrent ? "font-semibold text-slate-800" : "text-slate-600")}>{cfg.label}</span>
+                        {isCurrent && <CheckCircle2 className="h-4 w-4 text-[#4a9f91] shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
-              </div>
-
-              {/* Linha 2: Agendamento */}
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2 px-1">Agendamento</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['scheduled', 'confirmed'] as const).map((key) => {
-                    const cfg = statusConfig[key];
-                    const isCurrent = statusChangeModal.appointment?.status === key;
-                    const bgMap: Record<string, string> = {
-                      'scheduled': isCurrent ? 'bg-sky-600 text-white shadow-md shadow-sky-200' : 'bg-sky-50 text-sky-700 hover:bg-sky-100',
-                      'confirmed': isCurrent ? 'bg-violet-600 text-white shadow-md shadow-violet-200' : 'bg-violet-50 text-violet-700 hover:bg-violet-100',
-                    };
-                    return (
-                      <button
-                        key={key}
-                        disabled={isCurrent}
-                        onClick={() => {
-                          if (statusChangeModal.appointment) {
-                            updateAppointmentMutation.mutate({ id: statusChangeModal.appointment.id, data: { status: key } });
-                            setStatusChangeModal({ open: false, appointment: null });
-                          }
-                        }}
-                        className={cn(
-                          "flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all border border-transparent",
-                          isCurrent ? "cursor-default" : "cursor-pointer",
-                          bgMap[key]
-                        )}
-                        data-testid={`btn-set-status-${key}`}
-                      >
-                        <span className="flex items-center justify-center shrink-0">{cfg.icon}</span>
-                        <span>{cfg.label}</span>
-                        {isCurrent && <span className="ml-auto text-[9px] opacity-80 font-bold">ATUAL</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Linha 3: Desfechos */}
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2 px-1">Desfecho</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['completed', 'no-show', 'cancelled'] as const).map((key) => {
-                    const cfg = statusConfig[key];
-                    const isCurrent = statusChangeModal.appointment?.status === key;
-                    const bgMap: Record<string, string> = {
-                      'completed': isCurrent ? 'bg-slate-600 text-white shadow-md shadow-slate-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-                      'no-show':   isCurrent ? 'bg-orange-500 text-white shadow-md shadow-orange-200' : 'bg-orange-50 text-orange-700 hover:bg-orange-100',
-                      'cancelled': isCurrent ? 'bg-red-500 text-white shadow-md shadow-red-200'    : 'bg-red-50 text-red-600 hover:bg-red-100',
-                    };
-                    return (
-                      <button
-                        key={key}
-                        disabled={isCurrent}
-                        onClick={() => {
-                          if (statusChangeModal.appointment) {
-                            updateAppointmentMutation.mutate({ id: statusChangeModal.appointment.id, data: { status: key } });
-                            setStatusChangeModal({ open: false, appointment: null });
-                          }
-                        }}
-                        className={cn(
-                          "flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium transition-all border border-transparent",
-                          isCurrent ? "cursor-default" : "cursor-pointer",
-                          bgMap[key]
-                        )}
-                        data-testid={`btn-set-status-${key}`}
-                      >
-                        <span className="flex items-center justify-center">{cfg.icon}</span>
-                        <span className="text-center leading-tight">{cfg.label}</span>
-                        {isCurrent && <span className="text-[9px] opacity-80 font-bold">ATUAL</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Footer */}
