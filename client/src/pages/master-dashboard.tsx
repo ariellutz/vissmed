@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX } from "lucide-react";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -190,6 +190,60 @@ export default function MasterDashboard() {
   const [transactionsLoading, setTransactionsLoading] = useState(false);
   const [transactionsClinicName, setTransactionsClinicName] = useState('');
   const [clinicsSectionOpen, setClinicsSectionOpen] = useState(false);
+
+  const [aiTokenValidation, setAiTokenValidation] = useState<{
+    consultation: { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string };
+    psychology:   { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string };
+  }>({ consultation: { status: 'idle' }, psychology: { status: 'idle' } });
+  const [showAiToken, setShowAiToken] = useState({ consultation: false, psychology: false });
+
+  function detectAiProvider(token: string): string {
+    if (token.startsWith('AIza')) return 'gemini';
+    if (token.startsWith('sk-ant-')) return 'anthropic';
+    if (token.startsWith('sk-')) return 'openai';
+    return '';
+  }
+
+  function handleAiTokenChange(field: 'consultation' | 'psychology', value: string) {
+    const detected = detectAiProvider(value);
+    const providerKey = field === 'consultation' ? 'aiConsultationProvider' : 'aiPsychologyProvider';
+    const tokenKey = field === 'consultation' ? 'aiConsultationToken' : 'aiPsychologyToken';
+    const modelKey = field === 'consultation' ? 'aiConsultationModel' : 'aiPsychologyModel';
+    const baseUrlKey = field === 'consultation' ? 'aiConsultationBaseUrl' : 'aiPsychologyBaseUrl';
+    setEditFormData(prev => ({
+      ...prev,
+      [tokenKey]: value,
+      ...(detected ? { [providerKey]: detected, [modelKey]: '', [baseUrlKey]: '' } : {}),
+    }));
+    setAiTokenValidation(prev => ({ ...prev, [field]: { status: 'idle' } }));
+  }
+
+  async function validateAiToken(field: 'consultation' | 'psychology') {
+    const token = field === 'consultation' ? editFormData.aiConsultationToken : editFormData.aiPsychologyToken;
+    const provider = field === 'consultation' ? editFormData.aiConsultationProvider : editFormData.aiPsychologyProvider;
+    const baseUrl = field === 'consultation' ? editFormData.aiConsultationBaseUrl : editFormData.aiPsychologyBaseUrl;
+    if (!token) return;
+    setAiTokenValidation(prev => ({ ...prev, [field]: { status: 'loading' } }));
+    try {
+      const res = await fetch('/api/master/validate-ai-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ token, provider, baseUrl }),
+      });
+      const data = await res.json();
+      setAiTokenValidation(prev => ({
+        ...prev,
+        [field]: { status: data.valid ? 'valid' : 'invalid', message: data.error },
+      }));
+      if (data.valid && data.provider) {
+        const providerKey = field === 'consultation' ? 'aiConsultationProvider' : 'aiPsychologyProvider';
+        setEditFormData(prev => ({ ...prev, [providerKey]: data.provider }));
+      }
+    } catch {
+      setAiTokenValidation(prev => ({ ...prev, [field]: { status: 'invalid', message: 'Erro de conexão' } }));
+    }
+  }
 
   const planDefaults: Record<string, {
     credits: number; messageCredits: number;
@@ -493,6 +547,8 @@ export default function MasterDashboard() {
       aiPsychologyModel: d.aiPsychologyModel || "", aiPsychologyBaseUrl: d.aiPsychologyBaseUrl || "",
     });
     setEditFormData(editDefaults(clinic));
+    setAiTokenValidation({ consultation: { status: 'idle' }, psychology: { status: 'idle' } });
+    setShowAiToken({ consultation: false, psychology: false });
     setIsEditModalOpen(true);
     try {
       const response = await fetch(`/api/master/clinics/${clinic.id}`, {
@@ -1775,87 +1831,114 @@ export default function MasterDashboard() {
                       <p className="text-[10px] text-slate-400">{editFormData.focusNfeToken ? 'Configurado' : 'Não configurado — emissão de NFS-e desabilitada'}</p>
                     </div>
 
-                    <div className="bg-slate-50 rounded-xl p-4 space-y-3">
-                      <p className="text-xs font-semibold text-slate-600">IA Gravação de Consulta</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <Label className="text-xs text-slate-500">Provedor</Label>
-                          <Select value={editFormData.aiConsultationProvider} onValueChange={(v) => setEditFormData({ ...editFormData, aiConsultationProvider: v, aiConsultationModel: '', aiConsultationBaseUrl: '' })}>
-                            <SelectTrigger className="h-8 text-sm" data-testid="select-edit-ai-consultation-provider"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="gemini">Google Gemini</SelectItem>
-                              <SelectItem value="openai">OpenAI</SelectItem>
-                              <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
-                              <SelectItem value="openai-compatible">OpenAI-compatível (Customizado)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs text-slate-500">API Key / Token</Label>
-                          <Input type="password" value={editFormData.aiConsultationToken}
-                            onChange={(e) => setEditFormData({ ...editFormData, aiConsultationToken: e.target.value })}
-                            placeholder="Chave de API" className="h-8 text-sm font-mono" data-testid="input-edit-ai-consultation-token" />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs text-slate-500">Modelo {editFormData.aiConsultationProvider === 'gemini' ? '(ex: gemini-2.5-flash)' : editFormData.aiConsultationProvider === 'openai' ? '(ex: gpt-4o)' : editFormData.aiConsultationProvider === 'anthropic' ? '(ex: claude-sonnet-4-20250514)' : '(nome do modelo)'}</Label>
-                          <Input value={editFormData.aiConsultationModel}
-                            onChange={(e) => setEditFormData({ ...editFormData, aiConsultationModel: e.target.value })}
-                            placeholder={editFormData.aiConsultationProvider === 'gemini' ? 'gemini-2.5-flash' : editFormData.aiConsultationProvider === 'openai' ? 'gpt-4o' : editFormData.aiConsultationProvider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'nome-do-modelo'}
-                            className="h-8 text-sm" data-testid="input-edit-ai-consultation-model" />
-                        </div>
-                        {(editFormData.aiConsultationProvider === 'openai-compatible') && (
-                          <div className="space-y-1">
-                            <Label className="text-xs text-slate-500">URL Base da API</Label>
-                            <Input value={editFormData.aiConsultationBaseUrl}
-                              onChange={(e) => setEditFormData({ ...editFormData, aiConsultationBaseUrl: e.target.value })}
-                              placeholder="https://api.exemplo.com/v1"
-                              className="h-8 text-sm font-mono" data-testid="input-edit-ai-consultation-base-url" />
+                    {(['consultation', 'psychology'] as const).map((field) => {
+                      const isConsultation = field === 'consultation';
+                      const provider = isConsultation ? editFormData.aiConsultationProvider : editFormData.aiPsychologyProvider;
+                      const token = isConsultation ? editFormData.aiConsultationToken : editFormData.aiPsychologyToken;
+                      const model = isConsultation ? editFormData.aiConsultationModel : editFormData.aiPsychologyModel;
+                      const baseUrl = isConsultation ? editFormData.aiConsultationBaseUrl : editFormData.aiPsychologyBaseUrl;
+                      const setProvider = (v: string) => isConsultation
+                        ? setEditFormData({ ...editFormData, aiConsultationProvider: v, aiConsultationModel: '', aiConsultationBaseUrl: '' })
+                        : setEditFormData({ ...editFormData, aiPsychologyProvider: v, aiPsychologyModel: '', aiPsychologyBaseUrl: '' });
+                      const setModel = (v: string) => isConsultation
+                        ? setEditFormData({ ...editFormData, aiConsultationModel: v })
+                        : setEditFormData({ ...editFormData, aiPsychologyModel: v });
+                      const setBaseUrl = (v: string) => isConsultation
+                        ? setEditFormData({ ...editFormData, aiConsultationBaseUrl: v })
+                        : setEditFormData({ ...editFormData, aiPsychologyBaseUrl: v });
+                      const validation = aiTokenValidation[field];
+                      const showToken = showAiToken[field];
+                      const modelPlaceholder = provider === 'gemini' ? 'gemini-2.5-flash' : provider === 'openai' ? 'gpt-4o' : provider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'nome-do-modelo';
+                      const modelLabel = provider === 'gemini' ? '(ex: gemini-2.5-flash)' : provider === 'openai' ? '(ex: gpt-4o)' : provider === 'anthropic' ? '(ex: claude-sonnet-4-20250514)' : '(nome do modelo)';
+                      return (
+                        <div key={field} className="bg-slate-50 rounded-xl p-4 space-y-3">
+                          <p className="text-xs font-semibold text-slate-600">{isConsultation ? 'IA Gravação de Consulta' : 'IA Acompanhamento Psicológico'}</p>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <Label className="text-xs text-slate-500">Provedor</Label>
+                              <Select value={provider} onValueChange={setProvider}>
+                                <SelectTrigger className="h-8 text-sm" data-testid={`select-edit-ai-${field}-provider`}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="gemini">Google Gemini</SelectItem>
+                                  <SelectItem value="openai">OpenAI</SelectItem>
+                                  <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                                  <SelectItem value="openai-compatible">OpenAI-compatível (Customizado)</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs text-slate-500">API Key / Token</Label>
+                              <div className="flex gap-1">
+                                <div className="relative flex-1">
+                                  <Input
+                                    type={showToken ? 'text' : 'password'}
+                                    value={token}
+                                    onChange={(e) => handleAiTokenChange(field, e.target.value)}
+                                    placeholder="Chave de API"
+                                    className="h-8 text-sm font-mono pr-8"
+                                    data-testid={`input-edit-ai-${field}-token`}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowAiToken(prev => ({ ...prev, [field]: !prev[field] }))}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                  >
+                                    {showToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                                  </button>
+                                </div>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={!token || validation.status === 'loading'}
+                                  onClick={() => validateAiToken(field)}
+                                  className="h-8 px-2 text-xs shrink-0"
+                                  data-testid={`button-validate-ai-${field}-token`}
+                                >
+                                  {validation.status === 'loading' ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : validation.status === 'valid' ? (
+                                    <ShieldCheck className="w-3.5 h-3.5 text-green-600" />
+                                  ) : validation.status === 'invalid' ? (
+                                    <ShieldX className="w-3.5 h-3.5 text-red-500" />
+                                  ) : (
+                                    <ShieldCheck className="w-3.5 h-3.5" />
+                                  )}
+                                </Button>
+                              </div>
+                              {validation.status === 'valid' && (
+                                <p className="text-[10px] text-green-600 font-medium">Token válido</p>
+                              )}
+                              {validation.status === 'invalid' && (
+                                <p className="text-[10px] text-red-500">{validation.message || 'Token inválido'}</p>
+                              )}
+                              {token && validation.status === 'idle' && detectAiProvider(token) && (
+                                <p className="text-[10px] text-[#4a9f91]">Provedor detectado automaticamente</p>
+                              )}
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs text-slate-500">Modelo {modelLabel}</Label>
+                              <Input value={model}
+                                onChange={(e) => setModel(e.target.value)}
+                                placeholder={modelPlaceholder}
+                                className="h-8 text-sm" data-testid={`input-edit-ai-${field}-model`} />
+                            </div>
+                            {provider === 'openai-compatible' && (
+                              <div className="space-y-1">
+                                <Label className="text-xs text-slate-500">URL Base da API</Label>
+                                <Input value={baseUrl}
+                                  onChange={(e) => setBaseUrl(e.target.value)}
+                                  placeholder="https://api.exemplo.com/v1"
+                                  className="h-8 text-sm font-mono" data-testid={`input-edit-ai-${field}-base-url`} />
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-slate-400">{editFormData.aiConsultationToken ? 'Configurado' : 'Não configurado — gravação e transcrição de consultas desabilitada'}</p>
-                    </div>
-
-                    <div className="bg-slate-50 rounded-xl p-4 space-y-3">
-                      <p className="text-xs font-semibold text-slate-600">IA Acompanhamento Psicológico</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <Label className="text-xs text-slate-500">Provedor</Label>
-                          <Select value={editFormData.aiPsychologyProvider} onValueChange={(v) => setEditFormData({ ...editFormData, aiPsychologyProvider: v, aiPsychologyModel: '', aiPsychologyBaseUrl: '' })}>
-                            <SelectTrigger className="h-8 text-sm" data-testid="select-edit-ai-psychology-provider"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="gemini">Google Gemini</SelectItem>
-                              <SelectItem value="openai">OpenAI</SelectItem>
-                              <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
-                              <SelectItem value="openai-compatible">OpenAI-compatível (Customizado)</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <p className="text-[10px] text-slate-400">
+                            {token ? 'Configurado' : isConsultation ? 'Não configurado — gravação e transcrição de consultas desabilitada' : 'Não configurado — análise de progresso psicológico desabilitada'}
+                          </p>
                         </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs text-slate-500">API Key / Token</Label>
-                          <Input type="password" value={editFormData.aiPsychologyToken}
-                            onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyToken: e.target.value })}
-                            placeholder="Chave de API" className="h-8 text-sm font-mono" data-testid="input-edit-ai-psychology-token" />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs text-slate-500">Modelo {editFormData.aiPsychologyProvider === 'gemini' ? '(ex: gemini-2.5-flash)' : editFormData.aiPsychologyProvider === 'openai' ? '(ex: gpt-4o)' : editFormData.aiPsychologyProvider === 'anthropic' ? '(ex: claude-sonnet-4-20250514)' : '(nome do modelo)'}</Label>
-                          <Input value={editFormData.aiPsychologyModel}
-                            onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyModel: e.target.value })}
-                            placeholder={editFormData.aiPsychologyProvider === 'gemini' ? 'gemini-2.5-flash' : editFormData.aiPsychologyProvider === 'openai' ? 'gpt-4o' : editFormData.aiPsychologyProvider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'nome-do-modelo'}
-                            className="h-8 text-sm" data-testid="input-edit-ai-psychology-model" />
-                        </div>
-                        {(editFormData.aiPsychologyProvider === 'openai-compatible') && (
-                          <div className="space-y-1">
-                            <Label className="text-xs text-slate-500">URL Base da API</Label>
-                            <Input value={editFormData.aiPsychologyBaseUrl}
-                              onChange={(e) => setEditFormData({ ...editFormData, aiPsychologyBaseUrl: e.target.value })}
-                              placeholder="https://api.exemplo.com/v1"
-                              className="h-8 text-sm font-mono" data-testid="input-edit-ai-psychology-base-url" />
-                          </div>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-slate-400">{editFormData.aiPsychologyToken ? 'Configurado' : 'Não configurado — análise de progresso psicológico desabilitada'}</p>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
 

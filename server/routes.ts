@@ -3821,7 +3821,26 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  // PUT /api/master/clinics/:id - Update clinic
+  // POST /api/master/validate-ai-token - Validate an AI token by making a test call
+  app.post("/api/master/validate-ai-token", requireMaster, async (req, res) => {
+    const { token, provider, baseUrl } = req.body;
+    if (!token) return res.status(400).json({ valid: false, error: "Token não informado" });
+    const resolvedProvider = provider || (
+      token.startsWith('AIza') ? 'gemini' :
+      token.startsWith('sk-ant-') ? 'anthropic' :
+      token.startsWith('sk-') ? 'openai' : 'gemini'
+    );
+    try {
+      const config: AiConfig = { provider: resolvedProvider, token, baseUrl };
+      await callAi(config, "Responda apenas: ok");
+      res.json({ valid: true, provider: resolvedProvider });
+    } catch (error: any) {
+      const msg = error?.message || String(error);
+      const isAuth = /api.key|unauthorized|invalid.key|authentication|403|401/i.test(msg);
+      res.json({ valid: false, provider: resolvedProvider, error: isAuth ? "Token inválido ou sem permissão" : "Erro ao conectar com o provedor de IA" });
+    }
+  });
+
   app.put("/api/master/clinics/:id", requireMaster, async (req, res) => {
     try {
       const partialSchema = insertClinicSchema.partial();
