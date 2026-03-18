@@ -1034,9 +1034,11 @@ function TeamMemberDialog({
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-slate-400 mt-1.5">
-                      {formData.medicalRecordType === 'psicologia'
-                        ? 'Campos específicos para atendimento psicológico'
-                        : 'Prontuário médico padrão'}
+                      {formData.specialties?.includes('Psicologia') && formData.specialties?.length > 1
+                        ? 'Padrão para consultas sem especialidade definida. Consultas de Psicologia usam automaticamente o prontuário psicológico.'
+                        : formData.medicalRecordType === 'psicologia'
+                          ? 'Campos específicos para atendimento psicológico'
+                          : 'Prontuário médico padrão'}
                     </p>
                   </div>
                 )}

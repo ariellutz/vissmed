@@ -6582,7 +6582,11 @@ export default function ProntuarioPage() {
 
   const selectedDoctorRecordType = useMemo(() => {
     if (!selectedAppointment) return 'geral';
+    // Specialty of the appointment is always the source of truth
     if (selectedAppointment.specialty?.toLowerCase() === 'psicologia') return 'psicologia';
+    // If appointment has any explicit specialty (non-psychology), always use geral
+    if (selectedAppointment.specialty) return 'geral';
+    // Only fall back to doctor's medicalRecordType for appointments with no specialty set
     const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
     return doctor?.medicalRecordType || 'geral';
   }, [selectedAppointment, teamMembers]);
@@ -6592,7 +6596,8 @@ export default function ProntuarioPage() {
       let rt = 'geral';
       if (selectedAppointment.specialty?.toLowerCase() === 'psicologia') {
         rt = 'psicologia';
-      } else {
+      } else if (!selectedAppointment.specialty) {
+        // Only use doctor's medicalRecordType when no specialty is set
         const doctor = teamMembers.find(m => m.name === selectedAppointment.doctor);
         rt = doctor?.medicalRecordType || 'geral';
       }
