@@ -5240,10 +5240,29 @@ function AttendanceTab({
 
         {activeSubMenu === 'demanda' && (
           <div>
-            <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-              <ClipboardList className="h-4 w-4" />
-              Demanda
-            </h4>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <ClipboardList className="h-4 w-4" />
+                Demanda
+              </h4>
+              {moduleAiTranscription && (
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-500 text-xs sm:text-[16px]" data-testid="text-recording-credits-psi">
+                    {recordingCredits?.credits ?? 0} créditos
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={() => setRecordingModalOpen(true)}
+                    disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-md text-xs sm:text-sm"
+                    data-testid="btn-gravar-consulta-psi"
+                  >
+                    <Mic className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+                    Gravar Consulta
+                  </Button>
+                </div>
+              )}
+            </div>
             <div className="space-y-3">
               <div className="space-y-1">
                 <Label className="text-xs">Nº Sessão</Label>
