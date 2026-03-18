@@ -8495,7 +8495,7 @@ export default function ProntuarioPage() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col h-[calc(100vh-5rem)] max-w-6xl mx-auto">
+      <div className="flex flex-col h-[calc(100vh-5rem)]">
         <div className="shrink-0 px-6 pt-6 bg-white z-10">
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
