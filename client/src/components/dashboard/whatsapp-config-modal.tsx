@@ -967,7 +967,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                       { method: "GET", path: "/appointments", desc: "Listar agendamentos", params: "?date=YYYY-MM-DD&doctor=nome&search=termo&cpf=12345678900&startDate=&endDate=" },
                       { method: "GET", path: "/appointments/:id", desc: "Buscar agendamento por ID" },
                       { method: "GET", path: "/appointments/by-cpf/:cpf", desc: "Buscar agendamentos por CPF do paciente", params: "?date=YYYY-MM-DD&status=scheduled&startDate=&endDate=" },
-                      { method: "POST", path: "/appointments", desc: "Criar agendamento (aceita cpf no body)", body: "patientName, doctor, date, time, cpf, phone, specialty, duration, status, type, convenio" },
+                      { method: "POST", path: "/appointments", desc: "Criar agendamento (sem cadastro prévio! cpf cria paciente automaticamente)", body: "patientName*, date*, time*, doctor*, cpf, patientPhone, patientEmail, birthDate, gender, specialty, duration, type, attendanceType, status, clientId, paymentType, paymentAmount, convenioId" },
                       { method: "PATCH", path: "/appointments/:id", desc: "Atualizar agendamento" },
                       { method: "PATCH", path: "/appointments/by-cpf/:cpf/:appointmentId", desc: "Atualizar agendamento via CPF" },
                       { method: "POST", path: "/appointments/by-cpf/:cpf/cancel/:appointmentId", desc: "Cancelar agendamento via CPF", body: "reason" },

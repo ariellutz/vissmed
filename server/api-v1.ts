@@ -333,22 +333,26 @@ ${endpointCard('GET', '/api/v1/appointments', 'Listar agendamentos da clínica',
 
 ${endpointCard('GET', '/api/v1/appointments/:id', 'Buscar agendamento por ID', '')}
 
-${endpointCard('POST', '/api/v1/appointments', 'Criar um novo agendamento', `
+${endpointCard('POST', '/api/v1/appointments', 'Criar agendamento — paciente pode não ter cadastro prévio', `
+<div class="note" style="margin-bottom:12px"><strong>&#127775; Criação automática de cadastro:</strong> Não é necessário que o paciente esteja cadastrado. Informe <code>cpf</code> + <code>patientName</code> e, se o paciente não existir, o cadastro é criado automaticamente. Sem CPF, o agendamento é criado como avulso (sem vínculo a um paciente cadastrado). A resposta inclui <code>"_patientCreated": true</code> quando um novo cadastro foi criado.</div>
 <div class="sub-title">Campos do Body (JSON)</div>
 <table>
 <tr><th>Campo</th><th>Tipo</th><th>Obrig.</th><th>Descrição</th></tr>
-<tr><td>patientName</td><td>string</td><td><span class="req">SIM</span></td><td>Nome do paciente</td></tr>
+<tr><td>patientName</td><td>string</td><td><span class="req">SIM</span></td><td>Nome do paciente. Não precisa ter cadastro prévio.</td></tr>
 <tr><td>date</td><td>string</td><td><span class="req">SIM</span></td><td>Data (YYYY-MM-DD). Ex: <code>2026-03-15</code></td></tr>
 <tr><td>time</td><td>string</td><td><span class="req">SIM</span></td><td>Horário 24h (HH:MM). Ex: <code>14:30</code></td></tr>
 <tr><td>doctor</td><td>string</td><td><span class="req">SIM</span></td><td>Nome do médico cadastrado. Ex: <code>Dr. Carlos Mendes</code></td></tr>
-<tr><td>patientPhone</td><td>string</td><td><span class="opt">não</span></td><td>Telefone do paciente</td></tr>
+<tr><td>cpf</td><td>string</td><td><span class="opt">não</span></td><td>CPF do paciente (11 dígitos). Se informado, busca o cadastro existente. Se não encontrar, <strong>cria o cadastro automaticamente</strong> usando os dados do body. Ex: <code>123.456.789-00</code></td></tr>
+<tr><td>patientPhone</td><td>string</td><td><span class="opt">não</span></td><td>Telefone do paciente. Salvo no cadastro automático quando CPF é informado.</td></tr>
+<tr><td>patientEmail</td><td>string</td><td><span class="opt">não</span></td><td>E-mail do paciente. Salvo no cadastro automático quando CPF é informado.</td></tr>
+<tr><td>birthDate</td><td>string</td><td><span class="opt">não</span></td><td>Data de nascimento. Aceita: <code>YYYY-MM-DD</code>, <code>DD-MM-YYYY</code>, <code>DD/MM/YYYY</code>. Salvo no cadastro automático.</td></tr>
+<tr><td>gender</td><td>string</td><td><span class="opt">não</span></td><td>Sexo: <code>male</code>, <code>female</code>, <code>other</code> (aceita PT: <code>masculino</code>, <code>feminino</code>). Salvo no cadastro automático.</td></tr>
+<tr><td>clientId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do paciente já cadastrado (via <code>GET /api/v1/patients</code>). Alternativa ao <code>cpf</code></td></tr>
 <tr><td>duration</td><td>number</td><td><span class="opt">não</span></td><td>Duração em minutos. Padrão: <code>30</code>. Valores: 15, 30, 45, 60</td></tr>
 <tr><td>specialty</td><td>string</td><td><span class="opt">não</span></td><td>Especialidade. Ex: <code>Cardiologia</code>, <code>Clínica Geral</code></td></tr>
 <tr><td>type</td><td>string</td><td><span class="opt">não</span></td><td><code>consultation</code> (padrão), <code>return</code>, <code>exam</code>, <code>procedure</code></td></tr>
 <tr><td>attendanceType</td><td>string</td><td><span class="opt">não</span></td><td><code>presencial</code> (padrão) ou <code>telemedicina</code></td></tr>
 <tr><td>status</td><td>string</td><td><span class="opt">não</span></td><td><code>scheduled</code> (padrão), <code>checkin</code>, <code>in-progress</code>, <code>completed</code>, <code>cancelled</code>, <code>no-show</code></td></tr>
-<tr><td>cpf</td><td>string</td><td><span class="opt">não</span></td><td>CPF do paciente cadastrado. Se informado, vincula automaticamente e preenche nome/telefone. Ex: <code>123.456.789-00</code> ou <code>12345678900</code></td></tr>
-<tr><td>clientId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do paciente cadastrado (via <code>GET /api/v1/patients</code>). Alternativa ao <code>cpf</code></td></tr>
 <tr><td>paymentType</td><td>string</td><td><span class="opt">não</span></td><td><code>particular</code>, <code>convenio</code>, <code>courtesy</code></td></tr>
 <tr><td>paymentStatus</td><td>string</td><td><span class="opt">não</span></td><td><code>pending</code> (padrão), <code>paid</code>, <code>refunded</code></td></tr>
 <tr><td>paymentMethod</td><td>string</td><td><span class="opt">não</span></td><td><code>dinheiro</code>, <code>pix</code>, <code>credito</code>, <code>debito</code>, <code>pix_online</code>, <code>credito_online</code></td></tr>
@@ -356,11 +360,17 @@ ${endpointCard('POST', '/api/v1/appointments', 'Criar um novo agendamento', `
 <tr><td>convenioId</td><td>string</td><td><span class="opt">não</span></td><td>UUID do convênio (quando paymentType = convenio)</td></tr>
 <tr><td>notes</td><td>string</td><td><span class="opt">não</span></td><td>Observações (texto livre)</td></tr>
 </table>
-<div class="sub-title">Exemplo cURL</div>
+<div class="sub-title">Exemplo 1: Paciente sem cadastro (agendamento avulso)</div>
 <div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X POST</span> \\
   <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
   <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
-  <span class="flag">-d</span> <span class="str">'{"patientName":"João da Silva","date":"2026-03-15","time":"14:30","doctor":"Dr. Carlos Mendes","specialty":"Clínica Geral","duration":30}'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"patientName":"João da Silva","patientPhone":"(51) 99999-9999","date":"2026-03-15","time":"14:30","doctor":"Dr. Carlos Mendes","specialty":"Clínica Geral"}'</span> \\
+  https://sistema.vissmed.com.br/api/v1/appointments</div>
+<div class="sub-title" style="margin-top:12px">Exemplo 2: Com CPF — cria o cadastro automaticamente se não existir</div>
+<div class="curl-box"><button class="copy-btn" onclick="copyCode(this)">Copiar</button><span class="kw">curl</span> <span class="flag">-X POST</span> \\
+  <span class="flag">-H</span> <span class="str">'X-API-Key: vk_sua_chave'</span> \\
+  <span class="flag">-H</span> <span class="str">'Content-Type: application/json'</span> \\
+  <span class="flag">-d</span> <span class="str">'{"patientName":"João da Silva","cpf":"123.456.789-00","patientPhone":"(51) 99999-9999","birthDate":"15-05-1990","gender":"masculino","date":"2026-03-15","time":"14:30","doctor":"Dr. Carlos Mendes"}'</span> \\
   https://sistema.vissmed.com.br/api/v1/appointments</div>
 `)}
 
@@ -794,14 +804,33 @@ export function registerApiV1Routes(app: Express) {
       const clinicId = (req as any).clinicId;
       const body = { ...req.body };
 
+      let patientCreated = false;
+
       if (body.cpf && !body.clientId) {
         const cpfStr = String(body.cpf).replace(/\D/g, '');
         if (cpfStr.length !== 11) {
           return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900 ou 123.456.789-00" });
         }
-        const patient = await storage.getClientByCpf(cpfStr, clinicId);
+        let patient = await storage.getClientByCpf(cpfStr, clinicId);
         if (!patient) {
-          return res.status(404).json({ error: `Paciente com CPF ${body.cpf} não encontrado. Cadastre o paciente primeiro via POST /api/v1/patients` });
+          // Auto-create patient from appointment data
+          const patientName = body.patientName || body.name;
+          if (!patientName) {
+            return res.status(400).json({ error: "Para criar automaticamente o cadastro do paciente, informe também 'patientName' junto com o CPF." });
+          }
+          const { data: normalizedData, errors: normErrors } = normalizePatientFields({
+            fullName: patientName,
+            cpf: cpfStr,
+            phone: body.patientPhone || body.phone,
+            email: body.patientEmail || body.email,
+            birthDate: body.birthDate,
+            gender: body.gender,
+          });
+          if (normErrors.length > 0) {
+            return res.status(400).json({ error: "Erro ao criar cadastro automático do paciente", validation_errors: normErrors });
+          }
+          patient = await storage.createClient({ ...normalizedData, clinicId } as any);
+          patientCreated = true;
         }
         body.clientId = patient.id;
         if (!body.patientName) body.patientName = patient.fullName;
@@ -810,7 +839,7 @@ export function registerApiV1Routes(app: Express) {
       }
 
       const missing: string[] = [];
-      if (!body.patientName) missing.push("patientName (ou cpf)");
+      if (!body.patientName) missing.push("patientName");
       if (!body.date) missing.push("date");
       if (!body.time) missing.push("time");
       if (!body.doctor) missing.push("doctor");
@@ -818,9 +847,12 @@ export function registerApiV1Routes(app: Express) {
         return res.status(400).json({
           error: `Campos obrigatórios ausentes: ${missing.join(", ")}`,
           fields: {
-            "patientName": { type: "string", required: true, description: "Nome do paciente. Preenchido automaticamente se informar 'cpf'" },
-            "cpf": { type: "string", required: false, description: "CPF do paciente cadastrado. Se informado, vincula automaticamente ao paciente e preenche nome/telefone. Ex: 123.456.789-00 ou 12345678900" },
-            "patientPhone": { type: "string", required: false, description: "Telefone do paciente. Ex: (51) 99999-9999. Preenchido automaticamente se informar 'cpf'" },
+            "patientName": { type: "string", required: true, description: "Nome do paciente. Não é necessário ter cadastro prévio." },
+            "cpf": { type: "string", required: false, description: "CPF do paciente (11 dígitos). Se fornecido, busca o cadastro existente. Se não encontrar, cria automaticamente o paciente com os dados informados. Ex: 123.456.789-00 ou 12345678900" },
+            "patientPhone": { type: "string", required: false, description: "Telefone do paciente. Ex: (51) 99999-9999." },
+            "patientEmail": { type: "string", required: false, description: "E-mail do paciente. Usado no cadastro automático quando CPF é informado." },
+            "birthDate": { type: "string", required: false, description: "Data de nascimento. Aceita: YYYY-MM-DD, DD-MM-YYYY, DD/MM/YYYY. Usado no cadastro automático." },
+            "gender": { type: "string", required: false, description: "Sexo: male, female, other (ou em PT: masculino, feminino, outro). Usado no cadastro automático." },
             "date": { type: "string", required: true, description: "Data da consulta (YYYY-MM-DD). Ex: 2026-03-15" },
             "time": { type: "string", required: true, description: "Horário da consulta (HH:MM). Ex: 14:30" },
             "duration": { type: "number", required: false, description: "Duração em minutos (padrão: 30). Ex: 30, 45, 60" },
@@ -842,7 +874,7 @@ export function registerApiV1Routes(app: Express) {
       }
       if (!body.source) body.source = "api";
       const appointment = await storage.createAppointment({ ...body, clinicId });
-      res.status(201).json(appointment);
+      res.status(201).json({ ...appointment, _patientCreated: patientCreated });
     } catch (error: any) {
       res.status(500).json({ error: "Erro ao criar agendamento", details: error?.message });
     }
