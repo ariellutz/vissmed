@@ -65,6 +65,7 @@ function hexToRgb(hex: string): string {
 export default function PainelTvPage() {
   const { clinicId } = useParams<{ clinicId: string }>();
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [soundUnlocked, setSoundUnlocked] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -94,27 +95,29 @@ export default function PainelTvPage() {
   const audioUnlockedRef = useRef(false);
   const dataFetchCountRef = useRef(0);
 
+  const unlockAudio = useCallback(() => {
+    if (audioRef.current && !audioUnlockedRef.current) {
+      audioRef.current.play().then(() => {
+        audioRef.current!.pause();
+        audioRef.current!.currentTime = 0;
+        audioUnlockedRef.current = true;
+        setSoundUnlocked(true);
+      }).catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
-    const unlock = () => {
-      if (audioRef.current && !audioUnlockedRef.current) {
-        audioRef.current.play().then(() => {
-          audioRef.current!.pause();
-          audioRef.current!.currentTime = 0;
-          audioUnlockedRef.current = true;
-        }).catch(() => {});
-      }
-    };
-    unlock();
-    const events = ['click', 'touchstart', 'keydown', 'scroll', 'mousemove'] as const;
+    unlockAudio();
+    const events = ['click', 'touchstart', 'keydown'] as const;
     const handler = () => {
-      unlock();
+      unlockAudio();
       if (audioUnlockedRef.current) {
         events.forEach(e => document.removeEventListener(e, handler));
       }
     };
     events.forEach(e => document.addEventListener(e, handler, { once: false, passive: true }));
     return () => { events.forEach(e => document.removeEventListener(e, handler)); };
-  }, []);
+  }, [unlockAudio]);
 
   const playNotification = useCallback(() => {
     if (audioRef.current) {
@@ -322,6 +325,53 @@ export default function PainelTvPage() {
           </svg>
           <span>{formattedTime}</span>
         </div>
+        <button
+          data-testid="btn-unlock-sound"
+          onClick={() => {
+            if (!audioUnlockedRef.current) {
+              unlockAudio();
+            } else {
+              playNotification();
+            }
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "8px 14px",
+            borderRadius: "999px",
+            border: soundUnlocked ? "2px solid rgba(255,255,255,0.4)" : "2px solid rgba(255,255,255,0.8)",
+            background: soundUnlocked ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.9)",
+            color: soundUnlocked ? "currentColor" : config.primaryColor,
+            fontSize: "0.85rem",
+            fontWeight: 600,
+            cursor: "pointer",
+            transition: "all 0.2s ease",
+            flexShrink: 0,
+            animation: soundUnlocked ? "none" : "pulseGlow 2s infinite",
+          }}
+          title={soundUnlocked ? "Som ativo — clique para testar" : "Clique para ativar o som do painel"}
+        >
+          {soundUnlocked ? (
+            <>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              Som ativo
+            </>
+          ) : (
+            <>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+              Ativar Som
+            </>
+          )}
+        </button>
       </header>
 
       <div
