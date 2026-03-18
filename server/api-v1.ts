@@ -1020,12 +1020,19 @@ export function registerApiV1Routes(app: Express) {
   });
 
   // -- TEAM --
+  // Strip base64 avatar from team member (avatars stored as data URLs are too large for API responses)
+  function sanitizeTeamMember(member: any) {
+    const { avatar, ...rest } = member;
+    const isBase64 = typeof avatar === 'string' && avatar.startsWith('data:');
+    return { ...rest, avatar: isBase64 ? null : (avatar ?? null) };
+  }
+
   app.get("/api/v1/team", apiKeyAuth, async (req, res) => {
     try {
       const clinicId = (req as any).clinicId;
       const { activeOnly } = req.query;
       const team = await storage.getTeamMembers(clinicId, activeOnly === "true");
-      res.json(team);
+      res.json(team.map(sanitizeTeamMember));
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar equipe" });
     }
@@ -1036,7 +1043,7 @@ export function registerApiV1Routes(app: Express) {
       const member = await storage.getTeamMember(req.params.id);
       if (!member) return res.status(404).json({ error: "Membro não encontrado" });
       if (member.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Membro não encontrado" });
-      res.json(member);
+      res.json(sanitizeTeamMember(member));
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar membro" });
     }
@@ -1107,7 +1114,7 @@ export function registerApiV1Routes(app: Express) {
         member.specialties &&
         Array.isArray(member.specialties) &&
         member.specialties.some(s => s && s.toLowerCase() === specialty)
-      ).map(doc => ({
+      ).map(doc => sanitizeTeamMember({
         id: doc.id,
         name: doc.name,
         specialties: doc.specialties,
