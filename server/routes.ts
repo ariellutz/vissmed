@@ -48,19 +48,27 @@ async function callAi(config: AiConfig, prompt: string, audioData?: { mimeType: 
     }
     const client = new OpenAI(openaiConfig);
 
-    const messages: any[] = [];
+    // When audio is provided and provider is OpenAI-compatible, use Whisper for transcription
     if (audioData) {
-      messages.push({
-        role: "user",
-        content: [
-          { type: "input_audio", input_audio: { data: audioData.base64, format: audioData.mimeType.includes('wav') ? 'wav' : 'mp3' } },
-          { type: "text", text: prompt },
-        ],
+      if (config.provider === 'anthropic') {
+        throw new Error('Anthropic não suporta transcrição de áudio. Use Gemini ou OpenAI para essa funcionalidade.');
+      }
+      // Convert base64 to Buffer and create a File for Whisper API
+      const audioBuffer = Buffer.from(audioData.base64, 'base64');
+      const ext = audioData.mimeType.includes('wav') ? 'wav' : audioData.mimeType.includes('mp4') ? 'mp4' : audioData.mimeType.includes('ogg') ? 'ogg' : 'webm';
+      const audioFile = new File([audioBuffer], `audio.${ext}`, { type: audioData.mimeType });
+      const whisperClient = config.provider === 'openai-compatible' && config.baseUrl
+        ? new OpenAI({ apiKey: config.token, baseURL: config.baseUrl })
+        : new OpenAI({ apiKey: config.token });
+      const transcription = await whisperClient.audio.transcriptions.create({
+        file: audioFile,
+        model: 'whisper-1',
+        language: 'pt',
       });
-    } else {
-      messages.push({ role: "user", content: prompt });
+      return transcription.text || '';
     }
 
+    const messages: any[] = [{ role: "user", content: prompt }];
     const response = await client.chat.completions.create({
       model,
       messages,
