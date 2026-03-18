@@ -80,10 +80,23 @@ export function PsychologyProgressModal({ open, onOpenChange, clientId, clientNa
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/psychology-progress/${clientId}`, {
-        method: 'POST',
-        credentials: 'include',
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 90000);
+      let response: Response;
+      try {
+        response = await fetch(`/api/psychology-progress/${clientId}`, {
+          method: 'POST',
+          credentials: 'include',
+          signal: controller.signal,
+        });
+      } catch (fetchErr: any) {
+        clearTimeout(timeoutId);
+        if (fetchErr.name === 'AbortError') {
+          throw new Error('A análise demorou muito. Tente novamente.');
+        }
+        throw fetchErr;
+      }
+      clearTimeout(timeoutId);
       if (!response.ok) {
         const err = await response.json();
         throw new Error(err.error || 'Erro ao analisar progresso');

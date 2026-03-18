@@ -2536,19 +2536,25 @@ export async function registerRoutes(
       const { clientId } = req.params;
       const clinicId = req.session.user.clinicId;
 
+      console.log(`[psychology-progress] clientId=${clientId} clinicId=${clinicId} user=${req.session.user.username}`);
+
       let psychAiConfig: AiConfig | null = null;
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
+        console.log(`[psychology-progress] clinic found=${!!clinic} hasToken=${!!clinic?.aiPsychologyToken} provider=${clinic?.aiPsychologyProvider}`);
         if (clinic?.aiPsychologyToken) {
           psychAiConfig = { provider: clinic.aiPsychologyProvider || 'gemini', token: clinic.aiPsychologyToken, model: clinic.aiPsychologyModel || undefined, baseUrl: clinic.aiPsychologyBaseUrl || undefined };
         }
       }
       if (!psychAiConfig) {
+        console.log(`[psychology-progress] no AI config found for clinicId=${clinicId}`);
         return res.status(400).json({ error: "Token de IA para psicologia não configurado. Solicite ao administrador master." });
       }
 
       const allRecords = await storage.getAttendanceRecordsByClientId(clientId);
       const psychologyRecords = allRecords.filter(r => r.recordType === 'psicologia');
+
+      console.log(`[psychology-progress] total records=${allRecords.length} psychology records=${psychologyRecords.length}`);
 
       if (psychologyRecords.length === 0) {
         return res.status(400).json({ error: "Nenhum registro psicológico encontrado" });
@@ -2674,9 +2680,13 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
       });
 
       res.json(analysisData);
-    } catch (error) {
-      console.error("Error analyzing psychology progress:", error);
-      res.status(500).json({ error: "Erro ao analisar progresso psicológico" });
+    } catch (error: any) {
+      console.error("[psychology-progress] Error:", error?.message || error);
+      const userMessage = error?.message?.includes('insufficient_quota') ? 'Cota da API esgotada. Verifique sua conta OpenAI.'
+        : error?.message?.includes('invalid_api_key') || error?.message?.includes('Incorrect API key') ? 'API Key inválida. Verifique o token configurado.'
+        : error?.message?.includes('model_not_found') ? 'Modelo não encontrado. Verifique o modelo configurado.'
+        : 'Erro ao analisar progresso psicológico';
+      res.status(500).json({ error: userMessage });
     }
   });
 
