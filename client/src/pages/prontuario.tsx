@@ -10381,10 +10381,10 @@ export default function ProntuarioPage() {
         <Dialog open={statusChangeModal.open} onOpenChange={(open) => setStatusChangeModal({ open, appointment: open ? statusChangeModal.appointment : null })}>
           <DialogContent className="sm:max-w-[400px] p-0 gap-0 overflow-hidden" hideCloseButton>
             {/* Header */}
-            <div className="bg-gradient-to-br from-slate-700 to-slate-800 px-5 py-4">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1">Alterar Status</p>
+            <div className="bg-[#4a9f91] px-5 py-4">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/60 mb-1">Alterar Status</p>
               <p className="text-base font-semibold text-white leading-tight">{statusChangeModal.appointment?.patientName}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{statusChangeModal.appointment?.time} — {statusChangeModal.appointment?.specialty || statusChangeModal.appointment?.type}</p>
+              <p className="text-xs text-white/70 mt-0.5">{statusChangeModal.appointment?.time} — {statusChangeModal.appointment?.specialty || statusChangeModal.appointment?.type}</p>
             </div>
 
             {/* Status grid */}
