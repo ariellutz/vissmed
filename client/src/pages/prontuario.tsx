@@ -6840,16 +6840,16 @@ export default function ProntuarioPage() {
   }, [existingRecord, dialogOpen, videoCallActive]);
 
   useEffect(() => {
+    // Run AFTER existingRecord effect (existingRecord in deps ensures this fires after Effect 1)
+    // Only override sessionNumber for active (non-completed) psychology appointments
     if (sessionCountData && dialogOpen && selectedDoctorRecordType === 'psicologia') {
+      const activeStatuses = ['in-progress', 'checkin', 'confirmed', 'scheduled'];
+      const isActiveSession = !selectedAppointment || activeStatuses.includes(selectedAppointment.status);
+      if (!isActiveSession) return; // Don't recalculate for completed/historical sessions
       const nextSession = (sessionCountData.count + 1).toString();
-      setAttendanceFormData(prev => {
-        if (prev.sessionNumber !== nextSession) {
-          return { ...prev, sessionNumber: nextSession };
-        }
-        return prev;
-      });
+      setAttendanceFormData(prev => ({ ...prev, sessionNumber: nextSession }));
     }
-  }, [sessionCountData, dialogOpen, selectedDoctorRecordType]);
+  }, [sessionCountData, existingRecord, dialogOpen, selectedDoctorRecordType, selectedAppointment?.status]);
 
   // Socket connection for patient online status
   useEffect(() => {

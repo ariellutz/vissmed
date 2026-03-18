@@ -2401,9 +2401,12 @@ export async function registerRoutes(
       }
       
       const records = await storage.getAttendanceRecordsByClientId(clientId);
+      // Only count sessions that belong to COMPLETED psychology appointments (exclude current)
+      const completedPsychologyAppointmentIds = allAppointments
+        .filter(a => a.specialty?.toLowerCase() === 'psicologia' && a.status === 'completed' && a.id !== (currentAppointmentId || undefined))
+        .map(a => a.id);
       const psychologySessions = records.filter(r => 
-        psychologyAppointmentIds.includes(r.appointmentId) && 
-        r.appointmentId !== (currentAppointmentId || undefined)
+        completedPsychologyAppointmentIds.includes(r.appointmentId)
       );
       res.json({ count: psychologySessions.length });
     } catch (error) {
