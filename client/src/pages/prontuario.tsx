@@ -10429,7 +10429,7 @@ export default function ProntuarioPage() {
             <div className="border-t border-slate-200 px-4 pb-4 pt-3">
               <button
                 onClick={() => setStatusChangeModal({ open: false, appointment: null })}
-                className="w-full py-2.5 rounded-xl text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition-all font-medium border border-slate-300"
+                className="w-full py-2.5 rounded-full text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition-all font-medium border border-slate-300"
               >
                 Cancelar
               </button>
