@@ -9128,7 +9128,6 @@ export default function ProntuarioPage() {
                             className="w-full flex items-center gap-2 px-3 py-3 text-xs font-semibold rounded-xl bg-gradient-to-br from-[#4a9f91] to-[#3d8a7d] text-white hover:from-[#5cc4b3] hover:to-[#4a9f91] transition-all shadow-sm"
                             data-testid="btn-status-acompanhamento"
                           >
-                            <Sparkles className="h-4 w-4 shrink-0" />
                             <div className="text-left">
                               <div className="font-semibold">Análise IA</div>
                               <div className="text-[10px] opacity-80 font-normal">Acompanhamento</div>
