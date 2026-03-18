@@ -10379,64 +10379,138 @@ export default function ProntuarioPage() {
         )}
 
         <Dialog open={statusChangeModal.open} onOpenChange={(open) => setStatusChangeModal({ open, appointment: open ? statusChangeModal.appointment : null })}>
-          <DialogContent className="sm:max-w-[320px] p-0 gap-0" hideCloseButton>
-            <div className="px-5 pt-5 pb-4">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-1">Alterar Status</p>
-              <p className="text-base font-semibold text-slate-800">{statusChangeModal.appointment?.patientName}</p>
+          <DialogContent className="sm:max-w-[400px] p-0 gap-0 overflow-hidden" hideCloseButton>
+            {/* Header */}
+            <div className="bg-gradient-to-br from-slate-700 to-slate-800 px-5 py-4">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1">Alterar Status</p>
+              <p className="text-base font-semibold text-white leading-tight">{statusChangeModal.appointment?.patientName}</p>
               <p className="text-xs text-slate-400 mt-0.5">{statusChangeModal.appointment?.time} — {statusChangeModal.appointment?.specialty || statusChangeModal.appointment?.type}</p>
             </div>
-            <div className="px-5 pb-5">
-              {(() => {
-                const entries = Object.entries(statusConfig);
-                return entries.map(([key, cfg], idx) => {
-                  const isCurrent = statusChangeModal.appointment?.status === key;
-                  const isLast = idx === entries.length - 1;
-                  return (
-                    <div key={key} className="flex">
-                      <div className="flex flex-col items-center mr-3">
-                        <div className={cn(
-                          "w-3 h-3 rounded-full shrink-0 mt-1 transition-all",
-                          isCurrent ? cfg.color.replace('text-', 'bg-') : "bg-slate-200"
-                        )} />
-                        {!isLast && (
-                          <div className={cn(
-                            "w-0.5 flex-1 my-0.5",
-                            isCurrent ? cfg.color.replace('text-', 'bg-').replace('600', '300').replace('500', '300') : "bg-slate-200"
-                          )} />
-                        )}
-                      </div>
+
+            {/* Status grid */}
+            <div className="p-4 space-y-3">
+              {/* Linha 1: Ativos */}
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2 px-1">Fluxo de atendimento</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['checkin', 'calling', 'in-progress'] as const).map((key) => {
+                    const cfg = statusConfig[key];
+                    const isCurrent = statusChangeModal.appointment?.status === key;
+                    const bgMap: Record<string, string> = {
+                      'in-progress': isCurrent ? 'bg-purple-600 text-white shadow-md shadow-purple-200' : 'bg-purple-50 text-purple-700 hover:bg-purple-100',
+                      'calling':     isCurrent ? 'bg-amber-500 text-white shadow-md shadow-amber-200'  : 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+                      'checkin':     isCurrent ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                    };
+                    return (
                       <button
+                        key={key}
                         disabled={isCurrent}
                         onClick={() => {
                           if (statusChangeModal.appointment) {
-                            updateAppointmentMutation.mutate({
-                              id: statusChangeModal.appointment.id,
-                              data: { status: key },
-                            });
+                            updateAppointmentMutation.mutate({ id: statusChangeModal.appointment.id, data: { status: key } });
                             setStatusChangeModal({ open: false, appointment: null });
                           }
                         }}
                         className={cn(
-                          "flex-1 flex items-center gap-2 py-2 text-sm transition-all text-left",
-                          isCurrent
-                            ? "cursor-default"
-                            : "cursor-pointer hover:opacity-70"
+                          "flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium transition-all border",
+                          isCurrent ? "border-transparent cursor-default" : "border-transparent cursor-pointer",
+                          bgMap[key]
                         )}
                         data-testid={`btn-set-status-${key}`}
                       >
-                        <span className={cn("flex items-center", isCurrent ? cfg.color : "text-slate-300")}>{cfg.icon}</span>
-                        <span className={cn(
-                          "text-sm",
-                          isCurrent ? cn("font-semibold", cfg.color) : "text-slate-400"
-                        )}>{cfg.label}</span>
-                        {isCurrent && (
-                          <span className={cn("ml-auto text-[10px] font-semibold", cfg.color)}>●</span>
-                        )}
+                        <span className="flex items-center justify-center">{cfg.icon}</span>
+                        <span className="text-center leading-tight">{cfg.label}</span>
+                        {isCurrent && <span className="text-[9px] opacity-80 font-bold">ATUAL</span>}
                       </button>
-                    </div>
-                  );
-                });
-              })()}
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Linha 2: Agendamento */}
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2 px-1">Agendamento</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['scheduled', 'confirmed'] as const).map((key) => {
+                    const cfg = statusConfig[key];
+                    const isCurrent = statusChangeModal.appointment?.status === key;
+                    const bgMap: Record<string, string> = {
+                      'scheduled': isCurrent ? 'bg-sky-600 text-white shadow-md shadow-sky-200' : 'bg-sky-50 text-sky-700 hover:bg-sky-100',
+                      'confirmed': isCurrent ? 'bg-violet-600 text-white shadow-md shadow-violet-200' : 'bg-violet-50 text-violet-700 hover:bg-violet-100',
+                    };
+                    return (
+                      <button
+                        key={key}
+                        disabled={isCurrent}
+                        onClick={() => {
+                          if (statusChangeModal.appointment) {
+                            updateAppointmentMutation.mutate({ id: statusChangeModal.appointment.id, data: { status: key } });
+                            setStatusChangeModal({ open: false, appointment: null });
+                          }
+                        }}
+                        className={cn(
+                          "flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all border border-transparent",
+                          isCurrent ? "cursor-default" : "cursor-pointer",
+                          bgMap[key]
+                        )}
+                        data-testid={`btn-set-status-${key}`}
+                      >
+                        <span className="flex items-center justify-center shrink-0">{cfg.icon}</span>
+                        <span>{cfg.label}</span>
+                        {isCurrent && <span className="ml-auto text-[9px] opacity-80 font-bold">ATUAL</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Linha 3: Desfechos */}
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2 px-1">Desfecho</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['completed', 'no-show', 'cancelled'] as const).map((key) => {
+                    const cfg = statusConfig[key];
+                    const isCurrent = statusChangeModal.appointment?.status === key;
+                    const bgMap: Record<string, string> = {
+                      'completed': isCurrent ? 'bg-slate-600 text-white shadow-md shadow-slate-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                      'no-show':   isCurrent ? 'bg-orange-500 text-white shadow-md shadow-orange-200' : 'bg-orange-50 text-orange-700 hover:bg-orange-100',
+                      'cancelled': isCurrent ? 'bg-red-500 text-white shadow-md shadow-red-200'    : 'bg-red-50 text-red-600 hover:bg-red-100',
+                    };
+                    return (
+                      <button
+                        key={key}
+                        disabled={isCurrent}
+                        onClick={() => {
+                          if (statusChangeModal.appointment) {
+                            updateAppointmentMutation.mutate({ id: statusChangeModal.appointment.id, data: { status: key } });
+                            setStatusChangeModal({ open: false, appointment: null });
+                          }
+                        }}
+                        className={cn(
+                          "flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium transition-all border border-transparent",
+                          isCurrent ? "cursor-default" : "cursor-pointer",
+                          bgMap[key]
+                        )}
+                        data-testid={`btn-set-status-${key}`}
+                      >
+                        <span className="flex items-center justify-center">{cfg.icon}</span>
+                        <span className="text-center leading-tight">{cfg.label}</span>
+                        {isCurrent && <span className="text-[9px] opacity-80 font-bold">ATUAL</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-4 pb-4">
+              <button
+                onClick={() => setStatusChangeModal({ open: false, appointment: null })}
+                className="w-full py-2.5 rounded-xl text-sm text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all font-medium"
+              >
+                Cancelar
+              </button>
             </div>
           </DialogContent>
         </Dialog>
