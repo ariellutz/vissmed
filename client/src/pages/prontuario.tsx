@@ -9660,41 +9660,40 @@ export default function ProntuarioPage() {
         )}
 
         {/* ── FAB recolhível (rodapé direito) ── */}
+        {fabOpen && (
+          <div className="fixed inset-0 z-40" onClick={() => setFabOpen(false)} />
+        )}
         <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
           <AnimatePresence>
             {fabOpen && (
-              <>
+              <motion.div
+                key="fab-menu"
+                initial={{ opacity: 0, y: 12, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
+                className="flex flex-col gap-1 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden p-1 min-w-[160px]"
+              >
                 {currentDoctor && (
-                  <motion.button
-                    key="fab-signature"
-                    initial={{ opacity: 0, y: 8, scale: 0.85 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.85 }}
-                    transition={{ delay: 0.1 }}
+                  <button
                     onClick={() => { setSignatureModalOpen(true); setFabOpen(false); }}
                     className={cn(
-                      "flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium bg-white border border-slate-200 transition-colors",
+                      "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors text-left w-full",
                       !doctorHasSignature && !signatureCheckLoading
-                        ? "text-amber-600 hover:bg-amber-50"
-                        : "text-slate-600 hover:bg-slate-50"
+                        ? "text-amber-700 hover:bg-amber-50"
+                        : "text-slate-700 hover:bg-slate-100"
                     )}
-                    whileTap={{ scale: 0.95 }}
                     data-testid="btn-signature-float"
                   >
                     {!doctorHasSignature && !signatureCheckLoading ? (
-                      <AlertTriangle className="h-4 w-4" />
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
                     ) : (
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4 shrink-0" />
                     )}
                     Assinatura
-                  </motion.button>
+                  </button>
                 )}
-                <motion.button
-                  key="fab-break"
-                  initial={{ opacity: 0, y: 8, scale: 0.85 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.85 }}
-                  transition={{ delay: 0.06 }}
+                <button
                   onClick={() => {
                     const today = format(new Date(), 'yyyy-MM-dd');
                     setBreakStartDate(today);
@@ -9705,32 +9704,25 @@ export default function ProntuarioPage() {
                     setBreakModalOpen(true);
                     setFabOpen(false);
                   }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium bg-white border border-slate-200 text-amber-600 hover:bg-amber-50 transition-colors"
-                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-amber-700 hover:bg-amber-50 transition-colors text-left w-full"
                   data-testid="btn-break-float"
                 >
-                  <Coffee className="h-4 w-4" />
+                  <Coffee className="h-4 w-4 shrink-0" />
                   Pausas
-                </motion.button>
-                <motion.button
-                  key="fab-revenue"
-                  initial={{ opacity: 0, y: 8, scale: 0.85 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.85 }}
-                  transition={{ delay: 0.02 }}
+                </button>
+                <button
                   onClick={() => {
                     queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
                     setRevenueModalOpen(true);
                     setFabOpen(false);
                   }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium bg-white border border-slate-200 text-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
-                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-[#4a9f91] hover:bg-teal-50 transition-colors text-left w-full"
                   data-testid="btn-revenue-float"
                 >
-                  <DollarSign className="h-4 w-4" />
+                  <DollarSign className="h-4 w-4 shrink-0" />
                   Receitas
-                </motion.button>
-              </>
+                </button>
+              </motion.div>
             )}
           </AnimatePresence>
 
