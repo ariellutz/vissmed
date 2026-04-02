@@ -19,7 +19,7 @@ import { processAppointmentReminder, sendConfirmationNotification, sendReminderN
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
-import { getRedisClient, getRedisPub, getRedisSub, isRedisEnabled } from "./redis";
+import { getRedisClient, getRedisPub, getRedisSub, isRedisEnabled, closeRedis } from "./redis";
 
 const app = express();
 
@@ -301,6 +301,39 @@ app.use(
 
 app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 
+app.get("/healthz", (_req, res) => {
+  res.status(200).json({ status: "ok", timestamp: Date.now() });
+});
+
+app.get("/readyz", async (_req, res) => {
+  const checks: Record<string, string> = {};
+  try {
+    await pool.query("SELECT 1");
+    checks.database = "ok";
+  } catch {
+    checks.database = "error";
+  }
+
+  if (isRedisEnabled()) {
+    const rc = getRedisClient();
+    if (rc) {
+      try {
+        await rc.ping();
+        checks.redis = "ok";
+      } catch {
+        checks.redis = "error";
+      }
+    } else {
+      checks.redis = "not_connected";
+    }
+  } else {
+    checks.redis = "not_configured";
+  }
+
+  const allOk = Object.values(checks).every(v => v === "ok" || v === "not_configured");
+  res.status(allOk ? 200 : 503).json({ status: allOk ? "ready" : "not_ready", checks, timestamp: Date.now() });
+});
+
 import { globalApiLimiter } from "./middleware/rate-limiter";
 app.use("/api", globalApiLimiter);
 
@@ -387,6 +420,17 @@ app.use((req, res, next) => {
         log(`Error seeding default users: ${error}`, 'seed');
       }
       
+      async function withCronLock(name: string, ttlSeconds: number, fn: () => Promise<void>): Promise<void> {
+        const rc = getRedisClient();
+        if (rc) {
+          try {
+            const acquired = await rc.set(`cron:lock:${name}`, process.pid.toString(), "EX", ttlSeconds, "NX");
+            if (acquired !== "OK") return;
+          } catch {}
+        }
+        await fn();
+      }
+
       const runNoShowCheck = async () => {
         try {
           const updated = await storage.markNoShowAppointments(40);
@@ -401,9 +445,9 @@ app.use((req, res, next) => {
         }
       };
       
-      await runNoShowCheck();
+      await withCronLock("noshow", 240, runNoShowCheck);
       
-      cron.schedule('*/5 * * * *', runNoShowCheck);
+      cron.schedule('*/5 * * * *', () => withCronLock("noshow", 240, runNoShowCheck));
       
       log('No-show auto-update cron job scheduled (runs immediately + every 5 minutes)', 'cron');
       
@@ -425,9 +469,9 @@ app.use((req, res, next) => {
         }
       };
       
-      await runInactiveClientsCheck();
+      await withCronLock("inactive", 3600, runInactiveClientsCheck);
       
-      cron.schedule('0 2 * * *', runInactiveClientsCheck, {
+      cron.schedule('0 2 * * *', () => withCronLock("inactive", 3600, runInactiveClientsCheck), {
         timezone: 'America/Sao_Paulo'
       });
       
@@ -447,9 +491,9 @@ app.use((req, res, next) => {
         }
       };
       
-      await runCreditsReset();
+      await withCronLock("credits", 3600, runCreditsReset);
       
-      cron.schedule('5 0 * * *', runCreditsReset, {
+      cron.schedule('5 0 * * *', () => withCronLock("credits", 3600, runCreditsReset), {
         timezone: 'America/Sao_Paulo'
       });
       
@@ -512,7 +556,7 @@ app.use((req, res, next) => {
         }
       };
 
-      cron.schedule('*/5 * * * *', runAppointmentReminders, {
+      cron.schedule('*/5 * * * *', () => withCronLock("reminders", 240, runAppointmentReminders), {
         timezone: 'America/Sao_Paulo'
       });
       
@@ -597,10 +641,10 @@ app.use((req, res, next) => {
         }
       };
 
-      cron.schedule('*/5 * * * *', runAppointmentConfirmations, {
+      cron.schedule('*/5 * * * *', () => withCronLock("confirmations", 240, runAppointmentConfirmations), {
         timezone: 'America/Sao_Paulo'
       });
-      runAppointmentConfirmations();
+      withCronLock("confirmations", 240, runAppointmentConfirmations);
       log('Appointment confirmations cron job scheduled (runs every 5 minutes)', 'cron');
 
       const runWhatsappReminders = async () => {
@@ -669,10 +713,10 @@ app.use((req, res, next) => {
         }
       };
 
-      cron.schedule('*/5 * * * *', runWhatsappReminders, {
+      cron.schedule('*/5 * * * *', () => withCronLock("whatsapp", 240, runWhatsappReminders), {
         timezone: 'America/Sao_Paulo'
       });
-      runWhatsappReminders();
+      withCronLock("whatsapp", 240, runWhatsappReminders);
       log('WhatsApp reminders cron job scheduled (runs every 5 minutes)', 'cron');
 
       const runTelemedicineCleanup = async () => {
@@ -695,10 +739,52 @@ app.use((req, res, next) => {
         }
       };
 
-      cron.schedule('0 * * * *', runTelemedicineCleanup, {
+      cron.schedule('0 * * * *', () => withCronLock("telecleanup", 3000, runTelemedicineCleanup), {
         timezone: "America/Sao_Paulo"
       });
       log('Telemedicine room cleanup cron job scheduled (runs every hour)', 'cron');
     },
   );
 })();
+
+let shuttingDown = false;
+
+async function gracefulShutdown(signal: string) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  log(`${signal} received — starting graceful shutdown`, "shutdown");
+
+  const forceTimeout = setTimeout(() => {
+    log("Forced shutdown after timeout", "shutdown");
+    process.exit(1);
+  }, 15000);
+  forceTimeout.unref();
+
+  try {
+    io.close();
+    log("Socket.IO closed", "shutdown");
+  } catch {}
+
+  await new Promise<void>((resolve) => {
+    httpServer.close(() => {
+      log("HTTP server closed", "shutdown");
+      resolve();
+    });
+  });
+
+  try {
+    await closeRedis();
+    log("Redis connections closed", "shutdown");
+  } catch {}
+
+  try {
+    await pool.end();
+    log("Database pool closed", "shutdown");
+  } catch {}
+
+  log("Graceful shutdown complete", "shutdown");
+  process.exit(0);
+}
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));

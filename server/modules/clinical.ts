@@ -8,8 +8,36 @@ import { z } from "zod";
 import { callAi, AiConfig, sanitizeAiField, RESOURCE_NOT_FOUND } from "./shared";
 import { textToSpeech } from "../replit_integrations/audio/client";
 import { audit, auditSuspiciousAccess } from "../audit";
+import { getRedisClient } from "../redis";
 
-const psychologyProgressCache = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
+const psychologyProgressCacheFallback = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
+const PSYCH_CACHE_TTL = 24 * 60 * 60;
+
+async function getPsychCache(clientId: string): Promise<{ data: any; sessionCount: number; timestamp: number } | null> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const raw = await redis.get(`psych:cache:${clientId}`);
+      if (raw) return JSON.parse(raw);
+      return null;
+    } catch {
+      return psychologyProgressCacheFallback.get(clientId) || null;
+    }
+  }
+  return psychologyProgressCacheFallback.get(clientId) || null;
+}
+
+async function setPsychCache(clientId: string, data: any, sessionCount: number): Promise<void> {
+  const entry = { data, sessionCount, timestamp: Date.now() };
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      await redis.set(`psych:cache:${clientId}`, JSON.stringify(entry), "EX", PSYCH_CACHE_TTL);
+      return;
+    } catch {}
+  }
+  psychologyProgressCacheFallback.set(clientId, entry);
+}
 
 const audioUpload = multer({ storage: multer.memoryStorage() });
 
@@ -243,7 +271,7 @@ export function registerClinicalRoutes(app: Express) {
         return res.status(400).json({ error: "Nenhuma sessão com dados clínicos preenchidos encontrada. Preencha ao menos uma sessão para gerar a análise." });
       }
 
-      const cached = psychologyProgressCache.get(clientId);
+      const cached = await getPsychCache(clientId);
       const cacheValidDuration = 24 * 60 * 60 * 1000;
       if (cached && cached.sessionCount === recordsWithData.length && (Date.now() - cached.timestamp) < cacheValidDuration) {
         return res.json(cached.data);
@@ -360,11 +388,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         return res.status(500).json({ error: "Erro ao processar resposta da IA" });
       }
 
-      psychologyProgressCache.set(clientId, {
-        data: analysisData,
-        sessionCount: recordsWithData.length,
-        timestamp: Date.now(),
-      });
+      await setPsychCache(clientId, analysisData, recordsWithData.length);
 
       res.json(analysisData);
     } catch (error: any) {

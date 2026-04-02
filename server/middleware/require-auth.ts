@@ -34,6 +34,11 @@ function isPublicPath(path: string): boolean {
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const path = req.path.toLowerCase();
 
+  if (path === '/healthz' || path === '/readyz') {
+    next();
+    return;
+  }
+
   if (!path.startsWith('/api') &&
       !path.startsWith('/confirmar-agenda') &&
       !path.startsWith('/cancelar-agenda')) {

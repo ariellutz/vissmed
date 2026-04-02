@@ -5,9 +5,74 @@ import { insertWaitingListSchema } from "@shared/schema";
 import { z } from "zod";
 import { processWaitlistNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { sendingNotifications } from "./shared";
+import { getRedisClient } from "../redis";
 
-let retryInProgress = false;
-const syncingWaitlistIds = new Set<string>();
+import crypto from "crypto";
+
+let retryInProgressFallback = false;
+const syncingWaitlistIdsFallback = new Set<string>();
+
+const RELEASE_IF_OWNER_LUA = `if redis.call("get",KEYS[1])==ARGV[1] then return redis.call("del",KEYS[1]) else return 0 end`;
+
+let retryLockToken: string | null = null;
+const syncLockTokens = new Map<string, string>();
+
+async function acquireRetryLock(): Promise<boolean> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const token = crypto.randomUUID();
+      const result = await redis.set("waitlist:retry:lock", token, "EX", 120, "NX");
+      if (result === "OK") { retryLockToken = token; return true; }
+      return false;
+    } catch {
+      if (retryInProgressFallback) return false;
+      retryInProgressFallback = true;
+      return true;
+    }
+  }
+  if (retryInProgressFallback) return false;
+  retryInProgressFallback = true;
+  return true;
+}
+
+async function releaseRetryLock(): Promise<void> {
+  const redis = getRedisClient();
+  if (redis && retryLockToken) {
+    try { await redis.eval(RELEASE_IF_OWNER_LUA, 1, "waitlist:retry:lock", retryLockToken); } catch {}
+    retryLockToken = null;
+  }
+  retryInProgressFallback = false;
+}
+
+async function acquireSyncLock(id: string): Promise<boolean> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const token = crypto.randomUUID();
+      const result = await redis.set(`waitlist:sync:${id}`, token, "EX", 300, "NX");
+      if (result === "OK") { syncLockTokens.set(id, token); return true; }
+      return false;
+    } catch {
+      if (syncingWaitlistIdsFallback.has(id)) return false;
+      syncingWaitlistIdsFallback.add(id);
+      return true;
+    }
+  }
+  if (syncingWaitlistIdsFallback.has(id)) return false;
+  syncingWaitlistIdsFallback.add(id);
+  return true;
+}
+
+async function releaseSyncLock(id: string): Promise<void> {
+  const redis = getRedisClient();
+  const token = syncLockTokens.get(id);
+  if (redis && token) {
+    try { await redis.eval(RELEASE_IF_OWNER_LUA, 1, `waitlist:sync:${id}`, token); } catch {}
+    syncLockTokens.delete(id);
+  }
+  syncingWaitlistIdsFallback.delete(id);
+}
 
 export function registerWaitlistRoutes(app: Express) {
   app.get("/api/waitlist", async (req, res) => {
@@ -29,10 +94,9 @@ export function registerWaitlistRoutes(app: Express) {
       const notifications = await storage.getPendingNotifications(clinicId);
       res.json(notifications);
 
-      // Fire-and-forget: retry sending for any pending notifications without a WhatsApp message
-      if (retryInProgress) return;
-      retryInProgress = true;
-      (async () => {
+      acquireRetryLock().then(acquired => {
+        if (!acquired) return;
+        (async () => {
         try {
           const pendingOnly = notifications.filter(n => n.status === 'pending');
           if (pendingOnly.length === 0) return;
@@ -71,9 +135,10 @@ export function registerWaitlistRoutes(app: Express) {
         } catch (retryErr) {
           console.error("[WhatsApp Retry] Background retry error:", retryErr);
         } finally {
-          retryInProgress = false;
+          await releaseRetryLock();
         }
       })();
+      });
     } catch (error) {
       console.error("Error fetching notifications:", error);
       res.status(500).json({ error: "Failed to fetch notifications" });
@@ -170,17 +235,14 @@ export function registerWaitlistRoutes(app: Express) {
         return res.status(400).json({ error: "availabilities must be an array" });
       }
       
-      const candidates = availabilities
-        .map(a => a.waitlistId as string)
-        .filter(id => !syncingWaitlistIds.has(id));
-      
-      if (candidates.length === 0) {
-        return res.json({ created: 0, sent: 0, skipped: true });
+      const allCandidateIds = availabilities.map(a => a.waitlistId as string);
+      for (const id of allCandidateIds) {
+        const locked = await acquireSyncLock(id);
+        if (locked) idsToProcess.push(id);
       }
-      
-      idsToProcess.push(...candidates);
-      for (const id of idsToProcess) {
-        syncingWaitlistIds.add(id);
+
+      if (idsToProcess.length === 0) {
+        return res.json({ created: 0, sent: 0, skipped: true });
       }
       
       const filteredAvailabilities = availabilities.filter(a => idsToProcess.includes(a.waitlistId));
@@ -253,7 +315,7 @@ export function registerWaitlistRoutes(app: Express) {
       res.status(500).json({ error: "Failed to sync notifications" });
     } finally {
       for (const id of idsToProcess) {
-        syncingWaitlistIds.delete(id);
+        await releaseSyncLock(id);
       }
     }
   });

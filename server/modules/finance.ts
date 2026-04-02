@@ -7,6 +7,7 @@ import { z } from "zod";
 import { aiLimiter } from "../middleware/rate-limiter";
 import { GoogleGenAI } from "@google/genai";
 import { audit, auditSuspiciousAccess } from "../audit";
+import { getRedisClient } from "../redis";
 
 async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
   try {
@@ -99,7 +100,31 @@ async function syncCashRegisterWithAppointments(session: any, clinicId: string) 
   }
 }
 
-const cashSyncTimestamps = new Map<string, number>();
+const cashSyncTimestampsFallback = new Map<string, number>();
+
+async function getCashSyncTimestamp(sessionId: string): Promise<number> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const val = await redis.get(`cash:sync:${sessionId}`);
+      return val ? parseInt(val, 10) : 0;
+    } catch {
+      return cashSyncTimestampsFallback.get(sessionId) || 0;
+    }
+  }
+  return cashSyncTimestampsFallback.get(sessionId) || 0;
+}
+
+async function setCashSyncTimestamp(sessionId: string, now: number): Promise<void> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      await redis.set(`cash:sync:${sessionId}`, now.toString(), "EX", 60);
+      return;
+    } catch {}
+  }
+  cashSyncTimestampsFallback.set(sessionId, now);
+}
 
 const FOCUS_NFE_BASE = 'https://homologacao.focusnfe.com.br/v2';
 
@@ -208,11 +233,11 @@ export function registerFinanceRoutes(app: Express) {
       const session = await storage.getOpenCashSession(clinicId);
       if (!session) return res.json(null);
       if (clinicId) {
-        const lastSync = cashSyncTimestamps.get(session.id) || 0;
+        const lastSync = await getCashSyncTimestamp(session.id);
         const now = Date.now();
         if (now - lastSync > 10000) {
           await syncCashRegisterWithAppointments(session, clinicId);
-          cashSyncTimestamps.set(session.id, now);
+          await setCashSyncTimestamp(session.id, now);
         }
       }
       const transactions = await storage.getCashTransactions(session.id);

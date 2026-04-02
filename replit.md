@@ -83,9 +83,20 @@ The system is prepared for horizontal scaling via Redis. When `REDIS_URL` is set
 - **Rate limiting**: `rate-limit-redis` store for all 6 limiters (fallback: in-memory per-instance)
 - **Socket.IO adapter**: `@socket.io/redis-adapter` for cross-instance event broadcasting (fallback: single-instance)
 - **Video room presence**: Redis SETs (`room:patients:{roomId}`, `room:doctors:{roomId}`) with 24h TTL (fallback: in-memory Maps)
-- **Notification dedup lock**: Redis SET (`notif:lock:set`) with 5-min TTL (fallback: in-memory Set)
+- **Notification dedup lock**: Redis `SET NX EX` per notification ID (`notif:lock:{id}`, 5-min TTL) — atomic, no race conditions (fallback: in-memory Set)
+- **Waitlist retry lock**: Redis `SET NX EX` (`waitlist:retry:lock`, 2-min TTL) — prevents concurrent retry loops across instances (fallback: in-memory boolean)
+- **Waitlist sync lock**: Redis `SET NX EX` per entry (`waitlist:sync:{id}`, 5-min TTL) — prevents concurrent sync operations (fallback: in-memory Set)
+- **Psychology AI cache**: Redis key per client (`psych:cache:{clientId}`, 24h TTL) — avoids redundant AI calls/costs across instances (fallback: in-memory Map)
+- **Cash register sync throttle**: Redis key per session (`cash:sync:{sessionId}`, 60s TTL) — shared cooldown across instances (fallback: in-memory Map)
+- **Cron leader election**: Redis `SET NX EX` per job (`cron:lock:{name}`) — ensures each cron job runs on only one instance per cycle (fallback: runs on all instances)
 
 **Config**: `server/redis.ts` — shared Redis client module with lazy connection, auto-retry (5 attempts), pub/sub clients for Socket.IO adapter.
+
+### Production Readiness
+- **Healthcheck**: `GET /healthz` — liveness probe (always 200 if process running)
+- **Readiness**: `GET /readyz` — checks DB pool connectivity + Redis (if configured); returns 503 if unhealthy
+- **Graceful shutdown**: SIGTERM/SIGINT handlers close Socket.IO → HTTP server → Redis → DB pool; 15s force-exit timeout
+- Both endpoints bypass auth middleware and rate limiting
 
 ### Security Middleware
 Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). All limiters use Redis store when `REDIS_URL` is configured (global rate limits across instances). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
