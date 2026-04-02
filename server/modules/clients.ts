@@ -1,0 +1,229 @@
+import type { Express } from "express";
+import { storage } from "../storage";
+import { emitUpdate } from "../index";
+import { insertClientSchema, insertPatientNoteSchema, insertMedicalDocumentSchema } from "@shared/schema";
+import { z } from "zod";
+
+export function registerClientRoutes(app: Express) {
+  app.get("/api/clients", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { search } = req.query;
+      if (search && typeof search === 'string') {
+        const clients = await storage.searchClients(clinicId, search);
+        return res.json(clients);
+      }
+      const clients = await storage.getClients(clinicId);
+      res.json(clients);
+    } catch (error) {
+      console.error("Error fetching clients:", error);
+      res.status(500).json({ error: "Failed to fetch clients" });
+    }
+  });
+
+  // GET /api/clients/:id - Get single client
+  app.get("/api/clients/:id", async (req, res) => {
+    try {
+      const client = await storage.getClient(req.params.id);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      res.json(client);
+    } catch (error) {
+      console.error("Error fetching client:", error);
+      res.status(500).json({ error: "Failed to fetch client" });
+    }
+  });
+
+  // GET /api/clients/:id/history - Get client appointment history
+  app.get("/api/clients/:id/history", async (req, res) => {
+    try {
+      const client = await storage.getClient(req.params.id);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      const history = await storage.getClientHistory(req.params.id);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching client history:", error);
+      res.status(500).json({ error: "Failed to fetch client history" });
+    }
+  });
+
+  // POST /api/clients - Create new client
+  app.post("/api/clients", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertClientSchema.parse({ ...req.body, clinicId });
+      const client = await storage.createClient(validatedData);
+      emitUpdate('clients:created');
+      res.status(201).json(client);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid client data", details: error.errors });
+      }
+      console.error("Error creating client:", error);
+      res.status(500).json({ error: "Failed to create client" });
+    }
+  });
+
+  // PATCH /api/clients/:id - Update client
+  app.patch("/api/clients/:id", async (req, res) => {
+    try {
+      const partialSchema = insertClientSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const client = await storage.updateClient(req.params.id, validatedData);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      emitUpdate('clients:updated');
+      res.json(client);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid client data", details: error.errors });
+      }
+      console.error("Error updating client:", error);
+      res.status(500).json({ error: "Failed to update client" });
+    }
+  });
+
+  // Patient Notes Routes
+  
+  // GET /api/clients/:clientId/notes - Get patient notes
+  app.get("/api/clients/:clientId/notes", async (req, res) => {
+    try {
+      const client = await storage.getClient(req.params.clientId);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      const notes = await storage.getPatientNotes(req.params.clientId);
+      res.json(notes);
+    } catch (error) {
+      console.error("Error fetching patient notes:", error);
+      res.status(500).json({ error: "Failed to fetch patient notes" });
+    }
+  });
+
+  // POST /api/clients/:clientId/notes - Create patient note
+  app.post("/api/clients/:clientId/notes", async (req, res) => {
+    try {
+      const client = await storage.getClient(req.params.clientId);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      const validatedData = insertPatientNoteSchema.parse({
+        ...req.body,
+        clientId: req.params.clientId
+      });
+      const note = await storage.createPatientNote(validatedData);
+      emitUpdate('notes:created');
+      res.status(201).json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid patient note data", details: error.errors });
+      }
+      console.error("Error creating patient note:", error);
+      res.status(500).json({ error: "Failed to create patient note" });
+    }
+  });
+
+  // PATCH /api/clients/:clientId/notes/:id - Update patient note
+  app.patch("/api/clients/:clientId/notes/:id", async (req, res) => {
+    try {
+      const partialSchema = insertPatientNoteSchema.partial();
+      const validatedData = partialSchema.parse(req.body);
+      const note = await storage.updatePatientNote(req.params.id, validatedData);
+      if (!note) {
+        return res.status(404).json({ error: "Patient note not found" });
+      }
+      emitUpdate('notes:updated');
+      res.json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid patient note data", details: error.errors });
+      }
+      console.error("Error updating patient note:", error);
+      res.status(500).json({ error: "Failed to update patient note" });
+    }
+  });
+
+  // DELETE /api/clients/:clientId/notes/:id - Delete patient note
+  app.delete("/api/clients/:clientId/notes/:id", async (req, res) => {
+    try {
+      const success = await storage.deletePatientNote(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Patient note not found" });
+      }
+      emitUpdate('notes:deleted');
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting patient note:", error);
+      res.status(500).json({ error: "Failed to delete patient note" });
+    }
+  });
+
+  // Medical Documents Routes
+  
+  // GET /api/medical-documents/download/:id - Download a specific document's file data (must be before :clientId route)
+  app.get("/api/medical-documents/download/:id", async (req, res) => {
+    try {
+      const document = await storage.getMedicalDocumentById(req.params.id);
+      if (!document) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      if (!document.fileData) {
+        return res.status(404).json({ error: "Arquivo não encontrado" });
+      }
+      res.json({ fileData: document.fileData, mimeType: document.mimeType, fileName: document.fileName });
+    } catch (error) {
+      console.error("Error downloading medical document:", error);
+      res.status(500).json({ error: "Erro ao baixar documento médico" });
+    }
+  });
+
+  // GET /api/medical-documents/:clientId - Get medical documents for a client (without fileData for performance)
+  app.get("/api/medical-documents/:clientId", async (req, res) => {
+    try {
+      const documents = await storage.getMedicalDocuments(req.params.clientId);
+      const documentsWithoutFileData = documents.map(({ fileData, ...rest }) => ({
+        ...rest,
+        hasFile: !!fileData,
+      }));
+      res.json(documentsWithoutFileData);
+    } catch (error) {
+      console.error("Error fetching medical documents:", error);
+      res.status(500).json({ error: "Erro ao buscar documentos médicos" });
+    }
+  });
+
+  // POST /api/medical-documents - Create medical document
+  app.post("/api/medical-documents", async (req, res) => {
+    try {
+      const validatedData = insertMedicalDocumentSchema.parse(req.body);
+      const document = await storage.createMedicalDocument(validatedData);
+      emitUpdate('documents:created');
+      res.status(201).json(document);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de documento inválidos", details: error.errors });
+      }
+      console.error("Error creating medical document:", error);
+      res.status(500).json({ error: "Erro ao criar documento médico" });
+    }
+  });
+
+  // DELETE /api/medical-documents/:id - Delete medical document
+  app.delete("/api/medical-documents/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteMedicalDocument(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      emitUpdate('documents:deleted');
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting medical document:", error);
+      res.status(500).json({ error: "Erro ao excluir documento médico" });
+    }
+  });
+}

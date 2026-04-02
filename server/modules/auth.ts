@@ -1,0 +1,700 @@
+import type { Express, Request, Response, NextFunction } from "express";
+import { storage } from "../storage";
+import bcrypt from "bcryptjs";
+import { authLimiter, authLimiterByUsername } from "../middleware/rate-limiter";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+import { generateSlug } from "./shared";
+
+export function registerAuthRoutes(app: Express) {
+  // Serve downloadable files (PDF/DOCX) from client/public
+  app.get("/formulario-cadastro-clinica.pdf", (_req, res) => {
+    const filePath = path.resolve(process.cwd(), "client/public/formulario-cadastro-clinica.pdf");
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", "attachment; filename=formulario-cadastro-clinica.pdf");
+      return res.sendFile(filePath);
+    }
+    res.status(404).json({ error: "Arquivo não encontrado" });
+  });
+
+  app.get("/formulario-cadastro-clinica.docx", (_req, res) => {
+    const filePath = path.resolve(process.cwd(), "client/public/formulario-cadastro-clinica.docx");
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader("Content-Disposition", "attachment; filename=formulario-cadastro-clinica.docx");
+      return res.sendFile(filePath);
+    }
+    res.status(404).json({ error: "Arquivo não encontrado" });
+  });
+
+  // Authentication Routes
+  app.post("/api/auth/login", authLimiter, authLimiterByUsername, async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ error: "Usuário e senha são obrigatórios" });
+      }
+      
+      // First try to find user in users table
+      const user = await storage.getUserByUsername(username);
+      if (user) {
+        const validPassword = await bcrypt.compare(password, user.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Usuário ou senha incorretos" });
+        }
+        
+        // Check clinic status for non-master users
+        if (user.role !== 'master' && user.clinicId) {
+          const clinic = await storage.getClinic(user.clinicId);
+          if (clinic) {
+            if (clinic.status === 'suspended') {
+              return res.status(403).json({ 
+                error: "Acesso suspenso", 
+                message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações." 
+              });
+            }
+            if (clinic.status === 'cancelled') {
+              return res.status(403).json({ 
+                error: "Conta cancelada", 
+                message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação." 
+              });
+            }
+          }
+        }
+        
+        req.session.userId = user.id;
+        req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role, clinicId: user.clinicId || undefined };
+        return res.json({ 
+          id: user.id, 
+          username: user.username, 
+          name: user.name, 
+          role: user.role,
+          avatar: user.avatar || undefined,
+          clinicName: user.clinicName || undefined,
+          clinicId: user.clinicId || undefined
+        });
+      }
+      
+      // If not found in users, check teamMembers table for staff login
+      const teamMember = await storage.getTeamMemberByUsername(username);
+      if (teamMember && teamMember.hasLogin && teamMember.password) {
+        const validPassword = await bcrypt.compare(password, teamMember.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Usuário ou senha incorretos" });
+        }
+        
+        // Check clinic status for team members
+        if (teamMember.clinicId) {
+          const clinic = await storage.getClinic(teamMember.clinicId);
+          if (clinic) {
+            if (clinic.status === 'suspended') {
+              return res.status(403).json({ 
+                error: "Acesso suspenso", 
+                message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações." 
+              });
+            }
+            if (clinic.status === 'cancelled') {
+              return res.status(403).json({ 
+                error: "Conta cancelada", 
+                message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação." 
+              });
+            }
+          }
+        }
+        
+        // Map teamMember.role to session role
+        // medico -> doctor, recepcao -> recepcao, gerente -> gerente
+        const sessionRole = teamMember.role === 'medico' ? 'doctor' : teamMember.role;
+        req.session.userId = teamMember.id;
+        req.session.user = { 
+          id: teamMember.id, 
+          username: teamMember.username!, 
+          name: teamMember.name, 
+          role: sessionRole || 'doctor',
+          teamMemberId: teamMember.id,
+          clinicId: teamMember.clinicId || undefined
+        };
+        return res.json({ 
+          id: teamMember.id, 
+          username: teamMember.username, 
+          name: teamMember.name, 
+          role: sessionRole || 'doctor',
+          teamMemberId: teamMember.id,
+          clinicId: teamMember.clinicId || undefined
+        });
+      }
+      
+      return res.status(401).json({ error: "Usuário ou senha incorretos" });
+    } catch (error) {
+      console.error("Error during login:", error);
+      res.status(500).json({ error: "Erro ao fazer login" });
+    }
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    if (!req.session.user) {
+      return res.status(401).json({ error: "Não autenticado" });
+    }
+    
+    // Check clinic status for non-master users
+    const userRole = req.session.user.role;
+    const clinicId = req.session.user?.clinicId;
+    
+    if (userRole !== 'master' && clinicId) {
+      try {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic) {
+          if (clinic.status === 'suspended') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Acesso suspenso", 
+              message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações.",
+              clinicSuspended: true
+            });
+          }
+          if (clinic.status === 'cancelled') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Conta cancelada", 
+              message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação.",
+              clinicCancelled: true
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error checking clinic status:", error);
+      }
+    }
+    
+    // For admin/master users, fetch avatar and clinicName from database
+    if (['admin', 'master'].includes(userRole)) {
+      try {
+        const user = await storage.getUser(req.session.user.id);
+        if (user) {
+          return res.json({
+            ...req.session.user,
+            avatar: user.avatar || undefined,
+            clinicName: user.clinicName || undefined,
+            clinicId: user.clinicId || undefined
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    }
+    
+    res.json(req.session.user);
+  });
+
+  app.get("/api/auth/check-users", async (req, res) => {
+    try {
+      const users = await storage.getUsers();
+      res.json({ hasUsers: users.length > 0 });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao verificar usuarios" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Erro ao fazer logout" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  app.use("/api", async (req, res, next) => {
+    if (req.path.startsWith("/auth") || req.path.startsWith("/master") || req.path.startsWith("/public") || req.path.startsWith("/stripe/webhook") || req.path.startsWith("/v1/") || req.path.startsWith("/videochamada/") || req.path === "/cancel-appointment-reminder") {
+      return next();
+    }
+    
+    if (!req.session?.user) {
+      return next();
+    }
+    
+    if (req.session.user.role === 'master') {
+      return next();
+    }
+    
+    const clinicId = req.session.user?.clinicId;
+    if (clinicId) {
+      try {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic) {
+          if (clinic.status === 'suspended') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Acesso suspenso", 
+              message: "A conta da sua clínica está suspensa. Entre em contato com o suporte para mais informações.",
+              clinicSuspended: true
+            });
+          }
+          if (clinic.status === 'cancelled') {
+            req.session.destroy(() => {});
+            return res.status(403).json({ 
+              error: "Conta cancelada", 
+              message: "A conta da sua clínica foi cancelada. Entre em contato com o suporte para reativação.",
+              clinicCancelled: true
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error checking clinic status:", error);
+      }
+    }
+    
+    next();
+  });
+
+  // GET /api/clinic-settings - Get global clinic settings (clinic name)
+  app.get("/api/clinic-settings", async (req, res) => {
+    try {
+      // If user is not logged in, return null
+      if (!req.session.user) {
+        return res.json({ clinicName: null });
+      }
+      
+      // For master users, return "Vissmed"
+      if (req.session.user.role === 'master') {
+        return res.json({ clinicName: 'Vissmed' });
+      }
+      
+      // Check if clinicId is in session (for team members like recepcao, gerente, doctor)
+      const sessionClinicId = req.session.user?.clinicId;
+      if (sessionClinicId) {
+        const clinic = await storage.getClinic(sessionClinicId);
+        if (clinic) {
+          return res.json({ 
+            clinicName: clinic.name,
+            name: clinic.name,
+            planTier: clinic.planTier || 'basic',
+            logo: clinic.logo || null,
+            cep: clinic.cep || '',
+            address: clinic.address || '',
+            addressNumber: clinic.addressNumber || '',
+            city: clinic.city || '',
+            state: clinic.state || '',
+            phone: clinic.phone || '',
+            cnpj: clinic.cnpj || '',
+            inscricaoMunicipal: clinic.inscricaoMunicipal || '',
+            codigoMunicipio: clinic.codigoMunicipio || '',
+            bankName: clinic.bankName || '',
+            bankAgency: clinic.bankAgency || '',
+            bankAccount: clinic.bankAccount || '',
+            bankAccountType: clinic.bankAccountType || '',
+            pixKeyType: clinic.pixKeyType || '',
+            pixKey: clinic.pixKey || '',
+            accountHolder: clinic.accountHolder || '',
+            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || '',
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            onlineFeePixPercent: clinic.onlineFeePixPercent || '0',
+            onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
+            onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
+            onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
+            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0',
+            maxTeamMembers: clinic.maxTeamMembers ?? 999,
+            maxAdminUsers: clinic.maxAdminUsers ?? 999,
+            maxConvenios: clinic.maxConvenios ?? 999,
+            maxApiKeys: clinic.maxApiKeys ?? 999,
+          });
+        }
+      }
+      
+      // For admin users, get the clinic name from the users table
+      const user = await storage.getUser(req.session.user.id);
+      if (user && user.clinicId) {
+        const clinic = await storage.getClinic(user.clinicId);
+        if (clinic) {
+          return res.json({ 
+            clinicName: clinic.name,
+            name: clinic.name,
+            planTier: clinic.planTier || 'basic',
+            logo: clinic.logo || null,
+            cep: clinic.cep || '',
+            address: clinic.address || '',
+            addressNumber: clinic.addressNumber || '',
+            city: clinic.city || '',
+            state: clinic.state || '',
+            phone: clinic.phone || '',
+            cnpj: clinic.cnpj || '',
+            inscricaoMunicipal: clinic.inscricaoMunicipal || '',
+            codigoMunicipio: clinic.codigoMunicipio || '',
+            bankName: clinic.bankName || '',
+            bankAgency: clinic.bankAgency || '',
+            bankAccount: clinic.bankAccount || '',
+            bankAccountType: clinic.bankAccountType || '',
+            pixKeyType: clinic.pixKeyType || '',
+            pixKey: clinic.pixKey || '',
+            accountHolder: clinic.accountHolder || '',
+            accountHolderCpfCnpj: clinic.accountHolderCpfCnpj || '',
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            onlineFeePixPercent: clinic.onlineFeePixPercent || '0',
+            onlineFeeCreditPercent: clinic.onlineFeeCreditPercent || '0',
+            onlineFeeDebitPercent: clinic.onlineFeeDebitPercent || '0',
+            onlineFeeApplePayPercent: clinic.onlineFeeApplePayPercent || '0',
+            onlineFeeGooglePayPercent: clinic.onlineFeeGooglePayPercent || '0',
+            maxTeamMembers: clinic.maxTeamMembers ?? 999,
+            maxAdminUsers: clinic.maxAdminUsers ?? 999,
+            maxConvenios: clinic.maxConvenios ?? 999,
+            maxApiKeys: clinic.maxApiKeys ?? 999,
+          });
+        }
+      }
+      
+      // Fallback to user's clinicName field if no clinic found
+      res.json({ clinicName: user?.clinicName || null, planTier: 'basic', logo: null, cep: '', address: '', addressNumber: '', city: '', state: '', phone: '', cnpj: '', bankName: '', bankAgency: '', bankAccount: '', bankAccountType: '', pixKeyType: '', pixKey: '', accountHolder: '', accountHolderCpfCnpj: '', moduleOnlinePayments: false, onlineFeePixPercent: '0', onlineFeeCreditPercent: '0', onlineFeeDebitPercent: '0', onlineFeeApplePayPercent: '0', onlineFeeGooglePayPercent: '0', maxTeamMembers: 999, maxAdminUsers: 999, maxConvenios: 999, maxApiKeys: 999 });
+    } catch (error) {
+      console.error("Error fetching clinic settings:", error);
+      res.status(500).json({ error: "Erro ao buscar configurações da clínica" });
+    }
+  });
+
+  // GET /api/clinic-modules - Get enabled modules for the logged-in user's clinic
+  app.get("/api/clinic-modules", async (req, res) => {
+    // Se usuário não está logado, retorna módulos padrão (todos habilitados)
+    if (!req.session.user) {
+      return res.json({
+        moduleWaitlist: true,
+        moduleAiTranscription: true,
+        moduleTelemedicine: true,
+        moduleAutoConfirmation: true,
+        moduleOnlinePayments: true,
+        modulePublicBooking: true,
+        monthlyCredits: 150,
+        monthlyPrice: "59.90"
+      });
+    }
+    
+    // Se é master, retorna todos habilitados
+    if (req.session.user.role === 'master') {
+      return res.json({
+        moduleWaitlist: true,
+        moduleAiTranscription: true,
+        moduleTelemedicine: true,
+        moduleAutoConfirmation: true,
+        moduleOnlinePayments: true,
+        modulePublicBooking: true,
+        monthlyCredits: 999,
+        monthlyPrice: "0"
+      });
+    }
+    
+    // Para outros usuários, busca a clínica pelo clinicId
+    try {
+      // Check if clinicId is in session (for team members like recepcao, gerente, doctor)
+      const sessionClinicId = req.session.user?.clinicId;
+      if (sessionClinicId) {
+        const clinic = await storage.getClinic(sessionClinicId);
+        if (clinic) {
+          return res.json({
+            moduleWaitlist: clinic.moduleWaitlist ?? true,
+            moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+            moduleTelemedicine: clinic.moduleTelemedicine ?? true,
+            moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            modulePublicBooking: clinic.modulePublicBooking ?? true,
+            monthlyCredits: clinic.monthlyCredits ?? 150,
+            monthlyPrice: clinic.monthlyPrice ?? "59.90"
+          });
+        }
+      }
+      
+      // For admin users
+      const user = await storage.getUser(req.session.user.id);
+      if (user && user.clinicId) {
+        const clinic = await storage.getClinic(user.clinicId);
+        if (clinic) {
+          return res.json({
+            moduleWaitlist: clinic.moduleWaitlist ?? true,
+            moduleAiTranscription: clinic.moduleAiTranscription ?? true,
+            moduleTelemedicine: clinic.moduleTelemedicine ?? true,
+            moduleAutoConfirmation: clinic.moduleAutoConfirmation ?? true,
+            moduleOnlinePayments: clinic.moduleOnlinePayments ?? false,
+            modulePublicBooking: clinic.modulePublicBooking ?? true,
+            monthlyCredits: clinic.monthlyCredits ?? 150,
+            monthlyPrice: clinic.monthlyPrice ?? "59.90"
+          });
+        }
+      }
+      // Fallback para módulos padrão
+      return res.json({
+        moduleWaitlist: true,
+        moduleAiTranscription: true,
+        moduleTelemedicine: true,
+        moduleAutoConfirmation: true,
+        moduleOnlinePayments: false,
+        modulePublicBooking: true,
+        monthlyCredits: 150,
+        monthlyPrice: "59.90"
+      });
+    } catch (error) {
+      console.error("Error fetching clinic modules:", error);
+      res.status(500).json({ error: "Erro ao buscar módulos" });
+    }
+  });
+
+  // POST /api/auth/register - Create initial admin user (only if no users exist)
+  app.post("/api/auth/register", authLimiter, async (req, res) => {
+    try {
+      const users = await storage.getUsers();
+      if (users.length > 0) {
+        return res.status(403).json({ error: "Registro não permitido" });
+      }
+      const { username, password, name } = req.body;
+      if (!username || !password || !name) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await storage.createUser({ username, password: hashedPassword, name, role: 'admin' });
+      req.session.userId = user.id;
+      req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role };
+      res.status(201).json({ id: user.id, username: user.username, name: user.name, role: user.role });
+    } catch (error) {
+      console.error("Error during registration:", error);
+      res.status(500).json({ error: "Erro ao registrar" });
+    }
+  });
+
+  // Change Password Route
+  app.post("/api/auth/change-password", authLimiter, async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Senha atual e nova senha são obrigatórias" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ error: "A nova senha deve ter pelo menos 6 caracteres" });
+      }
+
+      const userId = req.session.user.id;
+      const userRole = req.session.user.role;
+
+      // Check if user is from teamMembers table (doctor, recepcao, gerente) or users table (admin, master)
+      const teamMemberRoles = ['doctor', 'recepcao', 'gerente'];
+      if (teamMemberRoles.includes(userRole)) {
+        const teamMember = await storage.getTeamMember(userId);
+        if (!teamMember || !teamMember.password) {
+          return res.status(404).json({ error: "Usuário não encontrado" });
+        }
+
+        const validPassword = await bcrypt.compare(currentPassword, teamMember.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Senha atual incorreta" });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await storage.updateTeamMember(userId, { password: hashedPassword });
+      } else {
+        const user = await storage.getUser(userId);
+        if (!user) {
+          return res.status(404).json({ error: "Usuário não encontrado" });
+        }
+
+        const validPassword = await bcrypt.compare(currentPassword, user.password);
+        if (!validPassword) {
+          return res.status(401).json({ error: "Senha atual incorreta" });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await storage.updateUser(userId, { password: hashedPassword });
+      }
+
+      res.json({ success: true, message: "Senha alterada com sucesso" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ error: "Erro ao alterar senha" });
+    }
+  });
+
+  // PUT /api/user/profile - Update admin/master user profile
+  app.put("/api/user/profile", async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj, inscricaoMunicipal, codigoMunicipio, bankName, bankAgency, bankAccount, bankAccountType, pixKeyType, pixKey, accountHolder, accountHolderCpfCnpj } = req.body;
+      if (!name || name.trim().length < 2) {
+        return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
+      }
+      if (username && username.trim().length < 3) {
+        return res.status(400).json({ error: "Usuário deve ter pelo menos 3 caracteres" });
+      }
+
+      const userId = req.session.user.id;
+      const userRole = req.session.user.role;
+
+      // Only allow admin/master to update their profile through this endpoint
+      if (!['admin', 'master'].includes(userRole)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      // Check if username is being changed and if it's already taken
+      if (username && username.trim() !== req.session.user.username) {
+        const existingUser = await storage.getUserByUsername(username.trim());
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ error: "Este nome de usuário já está em uso" });
+        }
+      }
+
+      const updateData: { name: string; username?: string; clinicName?: string } = { name: name.trim() };
+      if (username !== undefined) {
+        updateData.username = username.trim();
+      }
+      if (clinicName !== undefined) {
+        updateData.clinicName = clinicName.trim();
+      }
+      
+      // Always update the clinic in the clinics table (name, cep, address, addressNumber, city, state, phone, cnpj)
+      const user = await storage.getUser(userId);
+      if (user?.clinicId) {
+        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string; inscricaoMunicipal?: string; codigoMunicipio?: string; bankName?: string; bankAgency?: string; bankAccount?: string; bankAccountType?: string; pixKeyType?: string; pixKey?: string; accountHolder?: string; accountHolderCpfCnpj?: string } = {};
+        if (clinicName !== undefined && clinicName.trim()) {
+          clinicUpdate.name = clinicName.trim();
+          (clinicUpdate as any).slug = generateSlug(clinicName.trim());
+        }
+        if (cep !== undefined) {
+          clinicUpdate.cep = cep.trim();
+        }
+        if (address !== undefined) {
+          clinicUpdate.address = address.trim();
+        }
+        if (addressNumber !== undefined) {
+          clinicUpdate.addressNumber = addressNumber.trim();
+        }
+        if (city !== undefined) {
+          clinicUpdate.city = city.trim();
+        }
+        if (state !== undefined) {
+          clinicUpdate.state = state.trim();
+        }
+        if (phone !== undefined) {
+          clinicUpdate.phone = phone.trim();
+        }
+        if (cnpj !== undefined) {
+          clinicUpdate.cnpj = cnpj.trim();
+        }
+        if (inscricaoMunicipal !== undefined) {
+          clinicUpdate.inscricaoMunicipal = inscricaoMunicipal.trim();
+        }
+        if (codigoMunicipio !== undefined) {
+          clinicUpdate.codigoMunicipio = codigoMunicipio.trim();
+        }
+        if (bankName !== undefined) clinicUpdate.bankName = bankName.trim();
+        if (bankAgency !== undefined) clinicUpdate.bankAgency = bankAgency.trim();
+        if (bankAccount !== undefined) clinicUpdate.bankAccount = bankAccount.trim();
+        if (bankAccountType !== undefined) clinicUpdate.bankAccountType = bankAccountType.trim();
+        if (pixKeyType !== undefined) clinicUpdate.pixKeyType = pixKeyType.trim();
+        if (pixKey !== undefined) clinicUpdate.pixKey = pixKey.trim();
+        if (accountHolder !== undefined) clinicUpdate.accountHolder = accountHolder.trim();
+        if (accountHolderCpfCnpj !== undefined) clinicUpdate.accountHolderCpfCnpj = accountHolderCpfCnpj.trim();
+        // Only update if there's something to update
+        if (Object.keys(clinicUpdate).length > 0) {
+          await storage.updateClinic(user.clinicId, clinicUpdate);
+        }
+      }
+
+      const updatedUser = await storage.updateUser(userId, updateData);
+      if (!updatedUser) {
+        return res.status(404).json({ error: "Usuário não encontrado" });
+      }
+
+      // Update session with new data
+      req.session.user.name = updatedUser.name;
+      req.session.user.username = updatedUser.username;
+      req.session.user!.clinicName = updatedUser.clinicName;
+
+      res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role, avatar: updatedUser.avatar, clinicName: updatedUser.clinicName } });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ error: "Erro ao atualizar perfil" });
+    }
+  });
+
+  // Configure multer for admin avatar uploads
+  const avatarUpload = multer({ storage: multer.memoryStorage() });
+
+  // POST /api/user/avatar - Upload admin avatar
+  app.post("/api/user/avatar", avatarUpload.single('avatar'), async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const userRole = req.session.user.role;
+      if (!['admin', 'master'].includes(userRole)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: "Nenhum arquivo enviado" });
+      }
+
+      // Convert file to base64 data URL
+      const base64 = req.file.buffer.toString('base64');
+      const mimeType = req.file.mimetype;
+      const dataUrl = `data:${mimeType};base64,${base64}`;
+
+      // Update user avatar
+      const userId = req.session.user.id;
+      const updatedUser = await storage.updateUser(userId, { avatar: dataUrl });
+      if (!updatedUser) {
+        return res.status(404).json({ error: "Usuário não encontrado" });
+      }
+
+      res.json({ success: true, avatar: updatedUser.avatar });
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      res.status(500).json({ error: "Erro ao fazer upload do avatar" });
+    }
+  });
+
+  // POST /api/clinic/logo - Upload clinic logo
+  app.post("/api/clinic/logo", avatarUpload.single('logo'), async (req, res) => {
+    try {
+      if (!req.session.user) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+
+      const userRole = req.session.user.role;
+      if (!['admin', 'master'].includes(userRole)) {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: "Nenhum arquivo enviado" });
+      }
+
+      const base64 = req.file.buffer.toString('base64');
+      const mimeType = req.file.mimetype;
+      const dataUrl = `data:${mimeType};base64,${base64}`;
+
+      let clinicId = req.session.user?.clinicId;
+      if (!clinicId) {
+        const user = await storage.getUser(req.session.user.id);
+        clinicId = user?.clinicId;
+      }
+      if (!clinicId) {
+        return res.status(400).json({ error: "Clínica não encontrada" });
+      }
+
+      const updatedClinic = await storage.updateClinic(clinicId, { logo: dataUrl });
+      if (!updatedClinic) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      res.json({ success: true, logo: updatedClinic.logo });
+    } catch (error) {
+      console.error("Error uploading clinic logo:", error);
+      res.status(500).json({ error: "Erro ao fazer upload do logo" });
+    }
+  });
+}

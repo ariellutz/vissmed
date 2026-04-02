@@ -1,0 +1,608 @@
+import type { Express } from "express";
+import { storage, db } from "../storage";
+import { emitUpdate } from "../index";
+import { insertAppointmentSchema, appointments } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
+import { processWaitlistNotification } from "../whatsapp-service";
+import { sendingNotifications } from "./shared";
+
+
+export function registerAppointmentRoutes(app: Express) {
+  app.get("/api/appointments", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { date, doctor, search, clientId, startDate, endDate } = req.query;
+      const appointments = await storage.getAppointments(
+        clinicId,
+        date as string | undefined,
+        doctor as string | undefined,
+        search as string | undefined,
+        clientId as string | undefined,
+        startDate as string | undefined,
+        endDate as string | undefined
+      );
+      res.json(appointments);
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+      res.status(500).json({ error: "Erro ao buscar agendamentos" });
+    }
+  });
+
+  // GET /api/appointments/:id - Get single appointment
+  app.get("/api/appointments/:id", async (req, res) => {
+    try {
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      res.json(appointment);
+    } catch (error) {
+      console.error("Error fetching appointment:", error);
+      res.status(500).json({ error: "Erro ao buscar agendamento" });
+    }
+  });
+
+  // POST /api/appointments - Create new appointment
+  app.post("/api/appointments", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const dataWithRoom = { ...req.body, clinicId };
+      if (dataWithRoom.attendanceType === 'telemedicina' && !dataWithRoom.telemedicineRoomId) {
+        dataWithRoom.telemedicineRoomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+      }
+
+      if (!dataWithRoom.clientId && dataWithRoom.patientName && clinicId) {
+        const existingClient = await storage.findClientByNameOrPhone(
+          dataWithRoom.patientName,
+          dataWithRoom.patientPhone || undefined,
+          clinicId
+        );
+        if (existingClient) {
+          dataWithRoom.clientId = existingClient.id;
+        }
+      }
+
+      if (dataWithRoom.paymentAmount && typeof dataWithRoom.paymentAmount === 'string') {
+        dataWithRoom.paymentAmount = dataWithRoom.paymentAmount.replace(',', '.');
+      }
+
+      const creditAppliedAmount = dataWithRoom.creditAppliedAmount ? parseFloat(String(dataWithRoom.creditAppliedAmount)) : 0;
+      delete dataWithRoom.creditAppliedAmount;
+
+      const validatedData = insertAppointmentSchema.parse(dataWithRoom);
+
+      // Validate that the time slot is not during a doctor's break
+      if (validatedData.doctor && validatedData.date && validatedData.time) {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === validatedData.doctor);
+        if (doctor) {
+          const isDuringBreak = await storage.isTimeDuringBreak(doctor.id, validatedData.date, validatedData.time);
+          if (isDuringBreak) {
+            return res.status(400).json({ error: "Este horário está durante uma pausa programada do médico. Escolha outro horário." });
+          }
+        }
+      }
+
+      const appointment = await storage.createAppointment(validatedData);
+
+      if (creditAppliedAmount > 0 && appointment.clientId) {
+        try {
+          const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+          if (currentBalance >= creditAppliedAmount) {
+            const newBalance = currentBalance - creditAppliedAmount;
+            await storage.createPatientCredit({
+              clinicId: appointment.clinicId,
+              clientId: appointment.clientId,
+              appointmentId: appointment.id,
+              type: 'consumption',
+              amount: String(-creditAppliedAmount),
+              balance: String(newBalance),
+              description: `Crédito utilizado ${appointment.doctor} - ${appointment.date}`,
+              paymentMethod: appointment.paymentMethod || 'credito_paciente',
+            });
+            console.log(`[Credits] Consumed credit of R$${creditAppliedAmount} for patient ${appointment.clientId} on appointment creation`);
+          } else {
+            console.warn(`[Credits] Insufficient credit balance (${currentBalance}) for amount ${creditAppliedAmount}`);
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error consuming credit on creation:', creditError);
+        }
+      }
+
+      if (appointment.doctor && appointment.date && appointment.time && appointment.status !== 'cancelled') {
+        const dismissed = await storage.dismissNotificationsForSlot(appointment.doctor, appointment.date, appointment.time, undefined, clinicId);
+        if (dismissed > 0) {
+          console.log(`[Waitlist] Auto-dismissed ${dismissed} notification(s) for slot ${appointment.doctor} ${appointment.date} ${appointment.time}`);
+          emitUpdate('notifications:updated');
+        }
+      }
+
+      // Cash register integration: auto-register payment on appointment creation
+      if (appointment.paymentStatus === 'paid' && clinicId) {
+        try {
+          const openCashSession = await storage.getOpenCashSession(clinicId);
+          if (openCashSession) {
+            const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+            if (paymentAmount > 0) {
+              const isCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito');
+              const notesCreditFull = (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!isCredit && !notesCreditFull) {
+                const PAYMENT_LABELS: Record<string, string> = {
+                  dinheiro: 'Dinheiro', credito: 'Cartão Crédito', debito: 'Cartão Débito', pix: 'PIX',
+                  pix_online: 'PIX Online', credito_online: 'Crédito Online', debito_online: 'Débito Online',
+                };
+                const methodLabel = PAYMENT_LABELS[appointment.paymentMethod || ''] || appointment.paymentMethod || '';
+                const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'entry',
+                  amount: String(paymentAmount),
+                  description: `${appointment.patientName} - ${appointment.doctor} (${methodLabel})`,
+                  category: 'pagamento_consulta',
+                  createdBy: userName,
+                  paymentMethod: appointment.paymentMethod,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-entry R$${paymentAmount} for new appointment ${appointment.id}`);
+              }
+            }
+          }
+        } catch (cashError) {
+          console.error('[CashRegister] Error auto-registering on creation:', cashError);
+        }
+      }
+
+      emitUpdate('appointments:created');
+
+      if (appointment.patientPhone && appointment.doctor && appointment.date && appointment.time) {
+        sendNewAppointmentNotification(storage, {
+          id: appointment.id,
+          clinicId: appointment.clinicId,
+          patientName: appointment.patientName,
+          patientPhone: appointment.patientPhone,
+          date: appointment.date,
+          time: appointment.time,
+          doctor: appointment.doctor,
+          specialty: appointment.specialty,
+        }).catch(err => console.error("[WhatsApp] Error sending new appointment notification:", err));
+      }
+
+      res.status(201).json(appointment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de agendamento inválidos", details: error.errors });
+      }
+      console.error("Error creating appointment:", error);
+      res.status(500).json({ error: "Erro ao criar agendamento" });
+    }
+  });
+
+  // PATCH /api/appointments/:id - Update appointment
+  app.patch("/api/appointments/:id", async (req, res) => {
+    try {
+      // Get original appointment to check if status is changing to cancelled
+      const originalAppointment = await storage.getAppointment(req.params.id);
+      if (!originalAppointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      const updateData = { ...req.body };
+      if (updateData.paymentAmount && typeof updateData.paymentAmount === 'string') {
+        updateData.paymentAmount = updateData.paymentAmount.replace(',', '.');
+      }
+
+      const appointment = await storage.updateAppointment(req.params.id, updateData);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      // Credit system: consume credit when paying via patient credit
+      const notesCreditUsed = (appointment.notes || '').includes('[Crédito]');
+      const methodIsCredit = appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito';
+      if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && appointment.clientId && (methodIsCredit || notesCreditUsed)) {
+        try {
+          const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+          if (paymentAmount > 0) {
+            const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
+            const hasConsumption = existingCredits.some(c => c.type === 'consumption');
+            if (!hasConsumption) {
+              const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+              if (currentBalance >= paymentAmount) {
+                const newBalance = currentBalance - paymentAmount;
+                await storage.createPatientCredit({
+                  clinicId: appointment.clinicId,
+                  clientId: appointment.clientId,
+                  appointmentId: appointment.id,
+                  type: 'consumption',
+                  amount: String(-paymentAmount),
+                  balance: String(newBalance),
+                  description: `Crédito utilizado ${appointment.doctor} - ${appointment.date}`,
+                  paymentMethod: 'credito_paciente',
+                });
+                console.log(`[Credits] Consumed credit of R$${paymentAmount} for patient ${appointment.clientId} via credito_paciente`);
+              } else {
+                console.warn(`[Credits] Insufficient credit balance (${currentBalance}) for amount ${paymentAmount}`);
+              }
+            }
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error consuming credit:', creditError);
+        }
+      }
+
+      // Credit system: when cancelling, restore consumed credit AND create credit for cash portion
+      if (updateData.status === 'cancelled' && originalAppointment.status !== 'cancelled' && appointment.clientId) {
+        try {
+          const existingCredits = await storage.getPatientCreditsByAppointment(appointment.id);
+
+          if (appointment.paymentStatus !== 'refunded') {
+            const consumptionCredits = existingCredits.filter(c => c.type === 'consumption');
+            for (const consumption of consumptionCredits) {
+              const consumedAmount = Math.abs(parseFloat(String(consumption.amount || '0')));
+              if (consumedAmount > 0) {
+                const hasRestoration = existingCredits.some(c => c.type === 'payment' && c.description?.includes('Crédito restaurado'));
+                if (!hasRestoration) {
+                  const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+                  const newBalance = currentBalance + consumedAmount;
+                  await storage.createPatientCredit({
+                    clinicId: appointment.clinicId,
+                    clientId: appointment.clientId,
+                    appointmentId: appointment.id,
+                    type: 'payment',
+                    amount: String(consumedAmount),
+                    balance: String(newBalance),
+                    description: `Crédito restaurado (cancelamento) - ${appointment.doctor} - ${appointment.date}`,
+                    paymentMethod: 'credito_paciente',
+                  });
+                  console.log(`[Credits] Restored credit of R$${consumedAmount} for patient ${appointment.clientId} (cancelled appointment with consumed credit)`);
+                }
+              }
+            }
+          } else {
+            console.log(`[Credits] Skipping credit restoration - payment was refunded for patient ${appointment.clientId}`);
+          }
+
+          const wasPaidWithCredit = methodIsCredit || (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+          if (appointment.paymentStatus === 'paid' && !wasPaidWithCredit) {
+            const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+            if (paymentAmount > 0) {
+              const hasPaymentCredit = existingCredits.some(c => c.type === 'payment' && !c.description?.includes('Crédito restaurado'));
+              if (!hasPaymentCredit) {
+                const currentBalance = await storage.getPatientCreditBalance(appointment.clientId, appointment.clinicId || undefined);
+                const newBalance = currentBalance + paymentAmount;
+                let creditDescription = `Consulta cancelada - ${appointment.doctor} - ${appointment.date}`;
+                if (appointment.paymentType === 'convenio' && appointment.convenioId) {
+                  const convenio = await storage.getConvenio(appointment.convenioId);
+                  if (convenio?.discountPercentage) {
+                    const convPct = parseFloat(String(convenio.discountPercentage));
+                    const patientPct = Math.round((100 - convPct) * 100) / 100;
+                    creditDescription = `Consulta cancelada (${patientPct}% paciente) - ${appointment.doctor} - ${appointment.date}`;
+                  }
+                }
+                await storage.createPatientCredit({
+                  clinicId: appointment.clinicId,
+                  clientId: appointment.clientId,
+                  appointmentId: appointment.id,
+                  type: 'payment',
+                  amount: String(paymentAmount),
+                  balance: String(newBalance),
+                  description: creditDescription,
+                  paymentMethod: appointment.paymentMethod,
+                });
+                console.log(`[Credits] Created credit of R$${paymentAmount} for patient ${appointment.clientId} (cancelled paid appointment)`);
+              }
+            }
+          }
+        } catch (creditError) {
+          console.error('[Credits] Error handling cancellation credits:', creditError);
+        }
+      }
+      
+      // If appointment was cancelled, check for waiting list entries
+      if (req.body.status === 'cancelled' && originalAppointment.status !== 'cancelled') {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointment.doctor);
+        if (doctor) {
+          const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+          for (const notification of createdNotifications) {
+            try {
+              if (sendingNotifications.has(notification.id)) continue;
+              sendingNotifications.add(notification.id);
+              console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
+              const clinicId = req.session.user?.clinicId;
+              await processWaitlistNotification(storage, notification, clinicId);
+              sendingNotifications.delete(notification.id);
+            } catch (whatsappError) {
+              sendingNotifications.delete(notification.id);
+              console.error("[WhatsApp Auto] Error:", whatsappError);
+            }
+          }
+        }
+      }
+      
+      // Cash register integration: auto-register payment entries when cash register is open
+      const clinicId = appointment.clinicId || req.session.user?.clinicId;
+      if (clinicId) {
+        try {
+          const openCashSession = await storage.getOpenCashSession(clinicId);
+          if (openCashSession) {
+            const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+            const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
+            const PAYMENT_LABELS: Record<string, string> = {
+              dinheiro: 'Dinheiro', credito: 'Cartão Crédito', debito: 'Cartão Débito', pix: 'PIX',
+              credito_paciente: 'Crédito Paciente', cortesia: 'Cortesia',
+              pix_online: 'PIX Online', credito_online: 'Crédito Online', debito_online: 'Débito Online',
+            };
+            const methodLabel = PAYMENT_LABELS[appointment.paymentMethod || ''] || appointment.paymentMethod || '';
+
+            // 1) Payment registered (not credit-based) => entry in cash register
+            if (updateData.paymentStatus === 'paid' && originalAppointment.paymentStatus !== 'paid' && paymentAmount > 0) {
+              const isCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito');
+              const notesCreditFull = (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!isCredit && !notesCreditFull) {
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'entry',
+                  amount: String(paymentAmount),
+                  description: `${appointment.patientName} - ${appointment.doctor} (${methodLabel})`,
+                  category: 'pagamento_consulta',
+                  createdBy: userName,
+                  paymentMethod: appointment.paymentMethod,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-entry R$${paymentAmount} for appointment ${appointment.id}`);
+              }
+            }
+
+            // 2) Cancellation of paid appointment => withdrawal (credit given to patient)
+            // Entry + Withdrawal cancel out, showing full history but correct balance
+            if (updateData.status === 'cancelled' && originalAppointment.status !== 'cancelled' 
+                && appointment.paymentStatus === 'paid' && paymentAmount > 0 && appointment.clientId) {
+              const wasPaidWithCredit = (appointment.paymentMethod === 'credito_paciente' || appointment.paymentMethod === 'credito')
+                || (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
+              if (!wasPaidWithCredit) {
+                await storage.createCashTransaction({
+                  clinicId,
+                  sessionId: openCashSession.id,
+                  type: 'withdrawal',
+                  amount: String(paymentAmount),
+                  description: `Crédito gerado (cancelamento) - ${appointment.patientName} - ${appointment.doctor}`,
+                  category: 'credito_paciente',
+                  createdBy: userName,
+                  appointmentId: appointment.id,
+                });
+                console.log(`[CashRegister] Auto-withdrawal R$${paymentAmount} for credit (cancelled apt ${appointment.id})`);
+              }
+            }
+
+            // 3) Refund => withdrawal
+            if (updateData.paymentStatus === 'refunded' && originalAppointment.paymentStatus !== 'refunded' && paymentAmount > 0) {
+              await storage.createCashTransaction({
+                clinicId,
+                sessionId: openCashSession.id,
+                type: 'withdrawal',
+                amount: String(paymentAmount),
+                description: `Estorno - ${appointment.patientName} - ${appointment.doctor} (${methodLabel})`,
+                category: 'estorno',
+                createdBy: userName,
+                appointmentId: appointment.id,
+              });
+              console.log(`[CashRegister] Auto-withdrawal R$${paymentAmount} for refund (apt ${appointment.id})`);
+            }
+          }
+        } catch (cashError) {
+          console.error('[CashRegister] Error auto-registering transaction:', cashError);
+        }
+      }
+
+      emitUpdate('appointments:updated');
+      res.json(appointment);
+    } catch (error) {
+      console.error("Error updating appointment:", error);
+      res.status(500).json({ error: "Erro ao atualizar agendamento" });
+    }
+  });
+
+  app.post("/api/appointments/:id/checkout", async (req, res) => {
+    try {
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+
+      if (appointment.paymentStatus === 'paid') {
+        return res.status(400).json({ error: "Este agendamento já foi pago" });
+      }
+
+      const clinicId = appointment.clinicId || req.session.user?.clinicId;
+      if (!clinicId) {
+        return res.status(400).json({ error: "Clínica não encontrada" });
+      }
+
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+
+      if (!clinic.moduleOnlinePayments) {
+        return res.status(400).json({ message: 'Esta clínica não aceita pagamentos online' });
+      }
+
+      let unitAmount = 10000;
+      if (appointment.paymentAmount) {
+        const parsed = parseFloat(String(appointment.paymentAmount));
+        if (!isNaN(parsed) && parsed > 0) {
+          unitAmount = Math.round(parsed * 100);
+        }
+      } else {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointment.doctor);
+        if (doctor?.consultationPrice) {
+          const price = parseFloat(String(doctor.consultationPrice));
+          if (!isNaN(price) && price > 0) {
+            unitAmount = Math.round(price * 100);
+          }
+        }
+      }
+
+      const { getUncachableStripeClient } = await import('../stripeClient');
+      const stripe = await getUncachableStripeClient();
+
+      const customDomain = process.env.CUSTOM_DOMAIN;
+      const baseUrl = customDomain ? `https://${customDomain}` : `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+
+      const checkoutParams: any = {
+        locale: 'pt-BR',
+        payment_method_types: ['card', 'pix'],
+        line_items: [{
+          price_data: {
+            currency: 'brl',
+            product_data: {
+              name: `Consulta - ${appointment.doctor}`,
+              description: `${appointment.specialty || 'Consulta'} em ${appointment.date} às ${appointment.time}`,
+            },
+            unit_amount: unitAmount,
+          },
+          quantity: 1,
+        }],
+        mode: 'payment',
+        success_url: `${baseUrl}/pagamento-confirmado?session_id={CHECKOUT_SESSION_ID}&appointment_id=${appointment.id}`,
+        cancel_url: `${baseUrl}`,
+        metadata: {
+          appointmentId: appointment.id,
+          clinicId,
+          type: 'appointment_payment',
+        },
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+      };
+
+      let session;
+      try {
+        session = await stripe.checkout.sessions.create(checkoutParams);
+      } catch (pixError: any) {
+        if (pixError.message?.includes('pix')) {
+          checkoutParams.payment_method_types = ['card'];
+          session = await stripe.checkout.sessions.create(checkoutParams);
+        } else {
+          throw pixError;
+        }
+      }
+
+      res.json({ url: session.url });
+    } catch (error: any) {
+      console.error("Error creating appointment checkout:", error);
+      res.status(500).json({ error: "Erro ao criar sessão de pagamento" });
+    }
+  });
+
+  // DELETE /api/appointments/:id - Delete appointment
+  app.delete("/api/appointments/:id", async (req, res) => {
+    try {
+      // Get the appointment before deleting to trigger waitlist notifications
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      
+      const success = await storage.deleteAppointment(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      
+      // Check for waiting list entries that could take this slot
+      if (appointment.status !== 'cancelled' && appointment.status !== 'completed') {
+        const teamMembers = await storage.getTeamMembers();
+        const doctor = teamMembers.find(m => m.name === appointment.doctor);
+        if (doctor) {
+          const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+          for (const notification of createdNotifications) {
+            try {
+              if (sendingNotifications.has(notification.id)) continue;
+              sendingNotifications.add(notification.id);
+              console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
+              const clinicId = req.session.user?.clinicId;
+              await processWaitlistNotification(storage, notification, clinicId);
+              sendingNotifications.delete(notification.id);
+            } catch (whatsappError) {
+              sendingNotifications.delete(notification.id);
+              console.error("[WhatsApp Auto] Error:", whatsappError);
+            }
+          }
+        }
+      }
+      
+      emitUpdate('appointments:deleted');
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting appointment:", error);
+      res.status(500).json({ error: "Erro ao excluir agendamento" });
+    }
+  });
+
+  // Trigger waitlist check when appointment is cancelled
+  app.post("/api/appointments/:id/cancel", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const appointment = await storage.getAppointment(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
+      
+      // Get the doctor to find their ID
+      const teamMembers = await storage.getTeamMembers(clinicId);
+      const doctor = teamMembers.find(m => m.name === appointment.doctor);
+      
+      // Update appointment to cancelled
+      const updated = await storage.updateAppointment(req.params.id, { status: 'cancelled' });
+      
+      // Check for waiting list entries that could take this slot
+      if (doctor) {
+        const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
+        for (const notification of createdNotifications) {
+          try {
+            if (sendingNotifications.has(notification.id)) continue;
+            sendingNotifications.add(notification.id);
+            console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
+            await processWaitlistNotification(storage, notification, clinicId);
+            sendingNotifications.delete(notification.id);
+          } catch (whatsappError) {
+            sendingNotifications.delete(notification.id);
+            console.error("[WhatsApp Auto] Error:", whatsappError);
+          }
+        }
+      }
+      
+      emitUpdate('appointments:updated');
+      res.json(updated);
+    } catch (error) {
+      console.error("Error cancelling appointment:", error);
+      res.status(500).json({ error: "Failed to cancel appointment" });
+    }
+  });
+
+  app.patch("/api/appointments/:id/recall", async (req, res) => {
+    if (!req.session?.user) return res.status(401).json({ error: "Not authenticated" });
+    try {
+      const { id } = req.params;
+      const appointment = await db.select().from(appointments).where(eq(appointments.id, id));
+      if (!appointment[0]) return res.status(404).json({ error: "Appointment not found" });
+      const currentCount = appointment[0].callingCount || 1;
+      const updated = await db.update(appointments)
+        .set({ callingCount: currentCount + 1 })
+        .where(eq(appointments.id, id))
+        .returning();
+      const io = req.app.get('io');
+      if (io) {
+        io.emit('appointments:updated');
+      }
+      res.json(updated[0]);
+    } catch (error) {
+      console.error("Error recalling patient:", error);
+      res.status(500).json({ error: "Erro ao rechamar paciente" });
+    }
+  });
+}

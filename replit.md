@@ -29,6 +29,23 @@ The frontend is built with React 18 and TypeScript, using Wouter for routing and
 ### Backend
 The backend utilizes Express.js with TypeScript, serving a RESTful API under the `/api` prefix. Zod schemas are employed for request validation, integrated with Drizzle ORM.
 
+**Route Architecture**: Routes are modularized into `server/modules/` (11 domain modules + shared utilities). The orchestrator `server/routes.ts` (~145 lines) registers all modules and handles the Stripe webhook callback. Each module exports a `register<Domain>Routes(app: Express)` function:
+
+| Module | File | Routes | Domain |
+|--------|------|--------|--------|
+| auth | `server/modules/auth.ts` | 13 | Login, register, profile, avatar, clinic settings/modules |
+| appointments | `server/modules/appointments.ts` | 9 | CRUD, checkout, cancel, recall |
+| team | `server/modules/team.ts` | 17 | Team CRUD, schedule presets, convenios, availability |
+| clients | `server/modules/clients.ts` | 13 | Client CRUD, patient notes, medical documents |
+| clinical | `server/modules/clinical.ts` | 20 | Attendance records, psychology AI, TTS, recordings, doctor breaks, credits |
+| waitlist | `server/modules/waitlist.ts` | 10 | Waitlist CRUD, notifications |
+| finance | `server/modules/finance.ts` | 23 | Financial reports, cash register, NFS-e, payment fees, medications |
+| master | `server/modules/master.ts` | 14 | Master admin (clinics, impersonate, payments) |
+| whatsapp | `server/modules/whatsapp.ts` | 11 | WhatsApp config, appointment reminders |
+| public | `server/modules/public.ts` | 15 | Public booking, confirmation/cancellation pages, TV panel |
+| misc | `server/modules/misc.ts` | 16 | Video calls, signatures, TV panel config, patient credits |
+| shared | `server/modules/shared.ts` | — | AI client (callAi), HTML templates, utilities |
+
 ### Data Storage
 PostgreSQL serves as the primary database, managed by Drizzle ORM. Database schemas are defined in `shared/schema.ts`, and migrations are handled via drizzle-kit. **Database connection is centralized** in `server/db/pool.ts` (single Pool, max 20 connections) and `server/db/drizzle.ts` (single Drizzle instance). All modules import from these files — no direct `pg` imports elsewhere.
 

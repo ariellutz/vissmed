@@ -1,0 +1,636 @@
+import type { Express } from "express";
+import { storage, db } from "../storage";
+import { emitUpdate } from "../index";
+import { insertPaymentMethodFeesSchema, insertMedicationSchema } from "@shared/schema";
+import { z } from "zod";
+import { sql } from "drizzle-orm";
+import { aiLimiter } from "../middleware/rate-limiter";
+import { GoogleGenAI } from "@google/genai";
+
+async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
+  try {
+    const existingTransactions = await storage.getCashTransactions(session.id);
+
+    const today = new Date().toISOString().split('T')[0];
+    const appointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, undefined, today, today);
+    
+    const PAYMENT_LABELS: Record<string, string> = {
+      dinheiro: 'Dinheiro', credito: 'Cartão Crédito', debito: 'Cartão Débito', pix: 'PIX',
+      credito_paciente: 'Crédito Paciente', cortesia: 'Cortesia',
+      pix_online: 'PIX Online', credito_online: 'Crédito Online', debito_online: 'Débito Online',
+    };
+
+    let synced = 0;
+
+    const existingByAptAndCategory = new Set(
+      existingTransactions.filter(t => t.appointmentId).map(t => `${t.appointmentId}:${t.category}`)
+    );
+
+    for (const apt of appointments) {
+      const paymentAmount = parseFloat(String(apt.paymentAmount || '0'));
+      if (paymentAmount <= 0) continue;
+
+      const methodLabel = PAYMENT_LABELS[apt.paymentMethod || ''] || apt.paymentMethod || '';
+      const isPaidWithCredit = (apt.paymentMethod === 'credito_paciente' || apt.paymentMethod === 'credito');
+      const notesCreditFull = (apt.notes || '').includes('[Crédito] Consulta coberta integralmente');
+      if (isPaidWithCredit || notesCreditFull) continue;
+
+      const isCancelled = apt.status === 'cancelled';
+      const isRefunded = apt.paymentStatus === 'refunded';
+
+      if (apt.paymentStatus === 'paid' || isRefunded) {
+        if (!existingByAptAndCategory.has(`${apt.id}:pagamento_consulta`)) {
+          await storage.createCashTransaction({
+            clinicId,
+            sessionId: session.id,
+            type: 'entry',
+            amount: String(paymentAmount),
+            description: `${apt.patientName} - ${apt.doctor} (${methodLabel})`,
+            category: 'pagamento_consulta',
+            createdBy: 'Sistema (sync)',
+            paymentMethod: apt.paymentMethod,
+            appointmentId: apt.id,
+          });
+          synced++;
+        }
+      }
+
+      if (isCancelled && apt.paymentStatus === 'paid' && apt.clientId) {
+        if (!existingByAptAndCategory.has(`${apt.id}:credito_paciente`)) {
+          await storage.createCashTransaction({
+            clinicId,
+            sessionId: session.id,
+            type: 'withdrawal',
+            amount: String(paymentAmount),
+            description: `Crédito gerado (cancelamento) - ${apt.patientName} - ${apt.doctor}`,
+            category: 'credito_paciente',
+            createdBy: 'Sistema (sync)',
+            appointmentId: apt.id,
+          });
+          synced++;
+        }
+      }
+
+      if (isRefunded) {
+        if (!existingByAptAndCategory.has(`${apt.id}:estorno`)) {
+          await storage.createCashTransaction({
+            clinicId,
+            sessionId: session.id,
+            type: 'withdrawal',
+            amount: String(paymentAmount),
+            description: `Estorno - ${apt.patientName} - ${apt.doctor} (${methodLabel})`,
+            category: 'estorno',
+            createdBy: 'Sistema (sync)',
+            appointmentId: apt.id,
+          });
+          synced++;
+        }
+      }
+    }
+
+    if (synced > 0) {
+      console.log(`[CashRegister] Synced ${synced} appointment transactions for session ${session.id}`);
+    }
+    return synced;
+  } catch (err) {
+    console.error('[CashRegister] Sync error:', err);
+    return 0;
+  }
+}
+
+const cashSyncTimestamps = new Map<string, number>();
+
+const FOCUS_NFE_BASE = 'https://homologacao.focusnfe.com.br/v2';
+
+export function registerFinanceRoutes(app: Express) {
+  // GET /api/finance/summary - Get financial summary for date range
+  app.get("/api/finance/summary", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const summary = await storage.getFinancialSummary(clinicId, startDate as string, endDate as string);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching financial summary:", error);
+      res.status(500).json({ error: "Erro ao buscar resumo financeiro" });
+    }
+  });
+
+  // GET /api/finance/by-doctor - Get revenue breakdown by doctor
+  app.get("/api/finance/by-doctor", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByDoctor = await storage.getRevenueByDoctor(clinicId, startDate as string, endDate as string);
+      res.json(revenueByDoctor);
+    } catch (error) {
+      console.error("Error fetching revenue by doctor:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por médico" });
+    }
+  });
+
+  // GET /api/finance/by-convenio - Get revenue breakdown by convenio
+  app.get("/api/finance/by-convenio", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByConvenio = await storage.getRevenueByConvenio(clinicId, startDate as string, endDate as string);
+      res.json(revenueByConvenio);
+    } catch (error) {
+      console.error("Error fetching revenue by convenio:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por convênio" });
+    }
+  });
+
+  // GET /api/finance/by-payment-type - Get revenue breakdown by payment type
+  app.get("/api/finance/by-payment-type", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByPaymentType = await storage.getRevenueByPaymentType(clinicId, startDate as string, endDate as string);
+      res.json(revenueByPaymentType);
+    } catch (error) {
+      console.error("Error fetching revenue by payment type:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por tipo de pagamento" });
+    }
+  });
+
+  // GET /api/finance/by-payment-method - Get revenue breakdown by payment method
+  app.get("/api/finance/by-payment-method", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByPaymentMethod = await storage.getRevenueByPaymentMethod(clinicId, startDate as string, endDate as string);
+      res.json(revenueByPaymentMethod);
+    } catch (error) {
+      console.error("Error fetching revenue by payment method:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por forma de pagamento" });
+    }
+  });
+
+  // GET /api/finance/cash-drawer - Get cash drawer summary
+  app.get("/api/finance/cash-drawer", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const cashDrawerSummary = await storage.getCashDrawerSummary(clinicId, startDate as string, endDate as string);
+      res.json(cashDrawerSummary);
+    } catch (error) {
+      console.error("Error fetching cash drawer summary:", error);
+      res.status(500).json({ error: "Erro ao buscar resumo do caixa" });
+    }
+  });
+
+  // ==================== Cash Register (Fluxo de Caixa) ====================
+
+  app.get("/api/cash-register/current", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const session = await storage.getOpenCashSession(clinicId);
+      if (!session) return res.json(null);
+      if (clinicId) {
+        const lastSync = cashSyncTimestamps.get(session.id) || 0;
+        const now = Date.now();
+        if (now - lastSync > 10000) {
+          await syncCashRegisterWithAppointments(session, clinicId);
+          cashSyncTimestamps.set(session.id, now);
+        }
+      }
+      const transactions = await storage.getCashTransactions(session.id);
+      res.json({ ...session, transactions });
+    } catch (error) {
+      console.error("Error fetching current cash session:", error);
+      res.status(500).json({ error: "Erro ao buscar sessão do caixa" });
+    }
+  });
+
+  app.get("/api/cash-register/sessions", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      const sessions = await storage.getCashSessions(clinicId, startDate as string, endDate as string);
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching cash sessions:", error);
+      res.status(500).json({ error: "Erro ao buscar sessões do caixa" });
+    }
+  });
+
+  app.get("/api/cash-register/sessions/:id", async (req, res) => {
+    try {
+      const session = await storage.getCashSession(req.params.id);
+      if (!session) return res.status(404).json({ error: "Sessão não encontrada" });
+      const transactions = await storage.getCashTransactions(session.id);
+      res.json({ ...session, transactions });
+    } catch (error) {
+      console.error("Error fetching cash session:", error);
+      res.status(500).json({ error: "Erro ao buscar sessão" });
+    }
+  });
+
+  app.post("/api/cash-register/open", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const existing = await storage.getOpenCashSession(clinicId);
+      if (existing) return res.status(400).json({ error: "Já existe um caixa aberto. Feche o caixa atual antes de abrir outro." });
+      const { openingBalance, notes } = req.body;
+      const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+      const session = await storage.createCashSession({
+        clinicId: clinicId || null,
+        openedBy: userName,
+        openingBalance: String(openingBalance || 0),
+        status: 'open',
+        notes: notes || null,
+      });
+      if (parseFloat(String(openingBalance)) > 0) {
+        await storage.createCashTransaction({
+          clinicId: clinicId || null,
+          sessionId: session.id,
+          type: 'entry',
+          amount: String(openingBalance),
+          description: 'Troco inicial / Fundo de caixa',
+          category: 'abertura',
+          createdBy: userName,
+        });
+      }
+      const transactions = await storage.getCashTransactions(session.id);
+      res.json({ ...session, transactions });
+    } catch (error) {
+      console.error("Error opening cash register:", error);
+      res.status(500).json({ error: "Erro ao abrir caixa" });
+    }
+  });
+
+  app.post("/api/cash-register/close", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const session = await storage.getOpenCashSession(clinicId);
+      if (!session) return res.status(400).json({ error: "Nenhum caixa aberto para fechar." });
+      const { closingBalance, notes } = req.body;
+      const transactions = await storage.getCashTransactions(session.id);
+      const openingBal = parseFloat(String(session.openingBalance)) || 0;
+      let expectedBalance = openingBal;
+      for (const tx of transactions) {
+        const amt = parseFloat(String(tx.amount)) || 0;
+        if (tx.type === 'entry') expectedBalance += amt;
+        else if (tx.type === 'withdrawal') expectedBalance -= amt;
+      }
+      const closingBal = parseFloat(String(closingBalance)) || 0;
+      const difference = closingBal - expectedBalance;
+      const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+      const closed = await storage.closeCashSession(session.id, {
+        closedBy: userName,
+        closingBalance: String(closingBal),
+        expectedBalance: String(expectedBalance),
+        difference: String(difference),
+        notes: notes || undefined,
+      });
+      res.json({ ...closed, transactions });
+    } catch (error) {
+      console.error("Error closing cash register:", error);
+      res.status(500).json({ error: "Erro ao fechar caixa" });
+    }
+  });
+
+  app.post("/api/cash-register/transaction", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const session = await storage.getOpenCashSession(clinicId);
+      if (!session) return res.status(400).json({ error: "Nenhum caixa aberto. Abra o caixa antes de registrar movimentações." });
+      const { type, amount, description, category, paymentMethod } = req.body;
+      if (!type || !amount || !category) return res.status(400).json({ error: "type, amount e category são obrigatórios" });
+      const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
+      const transaction = await storage.createCashTransaction({
+        clinicId: clinicId || null,
+        sessionId: session.id,
+        type,
+        amount: String(amount),
+        description: description || null,
+        category,
+        createdBy: userName,
+        paymentMethod: paymentMethod || null,
+      });
+      res.json(transaction);
+    } catch (error) {
+      console.error("Error creating cash transaction:", error);
+      res.status(500).json({ error: "Erro ao registrar movimentação" });
+    }
+  });
+
+  app.delete("/api/cash-register/transaction/:id", async (req, res) => {
+    try {
+      await storage.deleteCashTransaction(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting cash transaction:", error);
+      res.status(500).json({ error: "Erro ao excluir movimentação" });
+    }
+  });
+
+  // ==================== FOCUS NFE INTEGRATION ====================
+
+  app.post("/api/nfse/emit", async (req, res) => {
+    try {
+      let clinicId = req.session.user?.clinicId;
+
+      const {
+        transactionId,
+        cpf_cnpj_tomador,
+        razao_social_tomador,
+        email_tomador,
+        discriminacao,
+        valor_servicos,
+        codigo_servico_municipal,
+        aliquota_iss,
+      } = req.body;
+
+      if (!cpf_cnpj_tomador || !razao_social_tomador || !valor_servicos || !discriminacao) {
+        return res.status(400).json({ error: "Campos obrigatórios: CPF/CNPJ, Nome, Valor e Descrição do serviço" });
+      }
+
+      if (!clinicId && transactionId) {
+        try {
+          const txResult = await db.execute(sql`SELECT appointment_id FROM cash_register_transactions WHERE id = ${transactionId}`);
+          const rows = (txResult as any).rows || txResult;
+          const appointmentId = rows?.[0]?.appointment_id;
+          if (appointmentId) {
+            const apt = await storage.getAppointment(appointmentId);
+            if (apt?.clinicId) clinicId = apt.clinicId;
+          }
+        } catch (e) {
+          console.error("[NFS-e] Error fetching transaction:", e);
+        }
+      }
+
+      if (!clinicId) {
+        const allClinics = await storage.getClinics();
+        if (allClinics.length === 1) clinicId = allClinics[0].id;
+      }
+
+      if (!clinicId) return res.status(400).json({ error: "Não foi possível identificar a clínica. Faça login como admin da clínica." });
+
+      let clinic = await storage.getClinic(clinicId);
+      if (!clinic) {
+        const allClinics = await storage.getClinics();
+        clinic = allClinics.find(c => c.id === clinicId) || allClinics[0];
+      }
+      if (!clinic) return res.status(404).json({ error: "Clínica não encontrada" });
+
+      if (!clinic.cnpj) {
+        return res.status(400).json({ error: "CNPJ da clínica não cadastrado. Configure nas Configurações da clínica." });
+      }
+
+      const clinicNfeToken = clinic.focusNfeToken;
+      if (!clinicNfeToken) {
+        return res.status(400).json({ error: "Token Focus NFe não configurado para esta clínica. Solicite ao administrador master." });
+      }
+
+      const ref = `nfse-${clinicId.slice(0,8)}-${transactionId ? transactionId.slice(0,8) : Date.now()}`;
+
+      const payload: any = {
+        data_emissao: new Date().toISOString(),
+        prestador: {
+          cnpj: clinic.cnpj.replace(/\D/g, ''),
+          inscricao_municipal: clinic.inscricaoMunicipal || "",
+          codigo_municipio: clinic.codigoMunicipio || "",
+        },
+        tomador: {
+          cpf_cnpj: cpf_cnpj_tomador.replace(/\D/g, ''),
+          razao_social: razao_social_tomador,
+          email: email_tomador || undefined,
+        },
+        servico: {
+          aliquota: parseFloat(aliquota_iss || '0') || 5,
+          discriminacao: discriminacao,
+          iss_retido: false,
+          item_lista_servico: codigo_servico_municipal || "0801",
+          valor_servicos: parseFloat(valor_servicos).toFixed(2),
+        },
+      };
+
+      const authToken = Buffer.from(`${clinicNfeToken}:`).toString('base64');
+
+      const response = await fetch(`${FOCUS_NFE_BASE}/nfse?ref=${ref}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${authToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const responseText = await response.text();
+      let result: any;
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        console.error("Focus NFe non-JSON response:", responseText);
+        return res.status(response.status).json({ 
+          error: `Erro na API Focus NFe (${response.status}): ${responseText.substring(0, 200)}`,
+        });
+      }
+
+      if (!response.ok) {
+        console.error("Focus NFe error:", result);
+        return res.status(response.status).json({ 
+          error: result.mensagem || result.message || "Erro ao emitir NFS-e",
+          details: result
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        ref, 
+        status: result.status || 'processando_autorizacao',
+        data: result 
+      });
+
+    } catch (error: any) {
+      console.error("Error emitting NFS-e:", error);
+      res.status(500).json({ error: "Erro ao emitir NFS-e: " + (error.message || "erro desconhecido") });
+    }
+  });
+
+  app.get("/api/nfse/status/:ref", async (req, res) => {
+    try {
+      let clinicId = req.session.user?.clinicId;
+      if (!clinicId) {
+        const allClinics = await storage.getClinics();
+        if (allClinics.length === 1) clinicId = allClinics[0].id;
+      }
+      const clinic = clinicId ? await storage.getClinic(clinicId) : null;
+      const nfeToken = clinic?.focusNfeToken;
+      if (!nfeToken) {
+        return res.status(400).json({ error: "Token Focus NFe não configurado para esta clínica." });
+      }
+
+      const authToken = Buffer.from(`${nfeToken}:`).toString('base64');
+
+      const response = await fetch(`${FOCUS_NFE_BASE}/nfse/${req.params.ref}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${authToken}`,
+        },
+      });
+
+      const result = await response.json();
+      res.json(result);
+
+    } catch (error: any) {
+      console.error("Error checking NFS-e status:", error);
+      res.status(500).json({ error: "Erro ao consultar NFS-e" });
+    }
+  });
+
+  // ==================== END FOCUS NFE ====================
+
+  // GET /api/finance/by-appointment-type - Get revenue breakdown by appointment type
+  app.get("/api/finance/by-appointment-type", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate e endDate são obrigatórios" });
+      }
+      const revenueByAppointmentType = await storage.getRevenueByAppointmentType(clinicId, startDate as string, endDate as string);
+      res.json(revenueByAppointmentType);
+    } catch (error) {
+      console.error("Error fetching revenue by appointment type:", error);
+      res.status(500).json({ error: "Erro ao buscar receita por tipo de consulta" });
+    }
+  });
+
+  // GET /api/finance/payment-fees - Get payment method fees for clinic
+  app.get("/api/finance/payment-fees", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const fees = await storage.getPaymentMethodFees(clinicId);
+      res.json(fees);
+    } catch (error) {
+      console.error("Error fetching payment method fees:", error);
+      res.status(500).json({ error: "Erro ao buscar taxas de pagamento" });
+    }
+  });
+
+  // POST /api/finance/payment-fees - Create/update payment method fees
+  app.post("/api/finance/payment-fees", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const validatedData = insertPaymentMethodFeesSchema.parse(req.body);
+      const fees = await storage.upsertPaymentMethodFees(clinicId, validatedData);
+      res.json(fees);
+    } catch (error) {
+      console.error("Error updating payment method fees:", error);
+      res.status(500).json({ error: "Erro ao atualizar taxas de pagamento" });
+    }
+  });
+
+  // GET /api/dashboard/stats - Get comprehensive dashboard statistics
+  app.get("/api/dashboard/stats", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const { startDate, endDate } = req.query;
+      const stats = await storage.getDashboardStats(clinicId, startDate as string | undefined, endDate as string | undefined);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      res.status(500).json({ error: "Erro ao buscar estatísticas do dashboard" });
+    }
+  });
+
+  // Medication Routes
+  
+  // GET /api/medications/search?q=dipir - Search medications
+  app.get("/api/medications/search", async (req, res) => {
+    try {
+      const { q } = req.query;
+      const medications = await storage.searchMedications(q as string || '');
+      res.json(medications);
+    } catch (error) {
+      console.error("Error searching medications:", error);
+      res.status(500).json({ error: "Erro ao buscar medicamentos" });
+    }
+  });
+
+  // POST /api/medications - Create new medication
+  app.post("/api/medications", async (req, res) => {
+    try {
+      const validatedData = insertMedicationSchema.parse({
+        ...req.body,
+        isCustom: true
+      });
+      const medication = await storage.createMedication(validatedData);
+      res.status(201).json(medication);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Dados de medicamento inválidos", details: error.errors });
+      }
+      console.error("Error creating medication:", error);
+      res.status(500).json({ error: "Erro ao criar medicamento" });
+    }
+  });
+
+  // POST /api/medications/:id/use - Increment medication usage count
+  app.post("/api/medications/:id/use", async (req, res) => {
+    try {
+      await storage.incrementMedicationUsage(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error incrementing medication usage:", error);
+      res.status(500).json({ error: "Erro ao atualizar uso do medicamento" });
+    }
+  });
+
+  // POST /api/medications/validate - Validate medication name using Gemini AI
+  app.post("/api/medications/validate", aiLimiter, async (req, res) => {
+    try {
+      const { name } = req.body;
+      if (!name || typeof name !== 'string') {
+        return res.status(400).json({ error: "Nome do medicamento é obrigatório" });
+      }
+
+      const clinicId = req.session?.user?.clinicId;
+      let medAiToken: string | null = null;
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        medAiToken = clinic?.aiConsultationToken || null;
+      }
+      if (!medAiToken) {
+        return res.json({ validatedName: name });
+      }
+      const medAi = new GoogleGenAI({ apiKey: medAiToken });
+
+      const prompt = `Você é um farmacêutico especialista. O usuário digitou o medicamento: "${name}". Corrija erros de digitação e retorne o nome correto do medicamento em português brasileiro. Se o nome estiver correto, retorne o mesmo. Retorne apenas o nome corrigido, sem explicações.`;
+
+      const response = await medAi.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+      });
+
+      const validatedName = response.text?.trim() || name;
+      res.json({ validatedName });
+    } catch (error) {
+      console.error("Error validating medication:", error);
+      res.status(500).json({ error: "Erro ao validar medicamento", validatedName: req.body.name });
+    }
+  });
+}

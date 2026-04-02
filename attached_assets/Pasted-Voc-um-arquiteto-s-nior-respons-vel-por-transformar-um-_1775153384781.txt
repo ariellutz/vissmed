@@ -1,0 +1,99 @@
+Você é um arquiteto sênior responsável por transformar um routes.ts monolítico em uma arquitetura modular, escalável e segura.
+
+CONTEXTO:
+- O sistema já possui autenticação global (requireAuth)
+- A tipagem de sessão foi corrigida
+- O arquivo routes.ts está grande, complexo e difícil de manter
+
+OBJETIVO:
+Modularizar completamente as rotas sem quebrar comportamento existente.
+
+REGRAS:
+- ZERO regressão
+- NÃO alterar lógica de negócio
+- Apenas reorganizar estrutura
+- Manter middlewares funcionando (auth, rate limit, etc.)
+- Cada módulo deve ser isolado e coeso
+
+ESTRUTURA ESPERADA:
+
+server/modules/
+  auth/
+    routes.ts
+  clients/
+    routes.ts
+  appointments/
+    routes.ts
+  public/
+    routes.ts
+  ai/
+    routes.ts
+  admin/
+    routes.ts
+
+IMPLEMENTAÇÃO:
+
+1. Criar padrão de módulo:
+
+Cada módulo deve exportar:
+
+export function registerXRoutes(app: Express) {}
+
+2. Separar rotas por domínio:
+
+- auth → /api/auth/*
+- public → /api/public/*
+- clients → /api/clients
+- appointments → /api/appointments
+- ai → transcrição, tts, etc
+- admin → rotas master
+
+3. Mover código SEM alterar lógica:
+
+- Copiar blocos de rotas
+- Manter middlewares existentes
+- NÃO reescrever handlers
+
+4. Centralizar registro no routes.ts:
+
+routes.ts vira apenas:
+
+registerAuthRoutes(app);
+registerPublicRoutes(app);
+registerClientRoutes(app);
+registerAppointmentRoutes(app);
+...
+
+5. Garantir ordem correta:
+
+- requireAuth continua global
+- rotas públicas registradas antes ou via allowlist
+- webhooks continuam sem bloqueio
+
+6. Validar:
+
+- Todas as rotas continuam funcionando
+- Nenhuma rota sumiu
+- Nenhuma rota ficou pública por engano
+- Frontend funciona sem alteração
+
+7. Code quality:
+
+- Arquivos menores (máx ~300-500 linhas por módulo)
+- Imports organizados
+- Sem dependências cruzadas desnecessárias
+
+OUTPUT ESPERADO:
+
+- Estrutura final de pastas
+- Lista de arquivos criados
+- routes.ts final simplificado
+- Confirmação de zero regressão
+- Observações de melhoria futura (se houver)
+
+IMPORTANTE:
+Isso não é refactor cosmético.
+É preparação para escala e manutenção por múltiplos devs.
+
+Entrada:
+[COLE O routes.ts ATUAL]
