@@ -251,7 +251,6 @@ function CardDashboard() {
           ))}
         </div>
       </div>
-
       <div className="sm:hidden w-full h-full flex flex-col gap-[1.5vh]" style={{ maxHeight: 'calc(100vh - 5rem - 2.5rem)' }}>
           {(() => {
             const allCards = [...row1Cards, ...row2Cards];
@@ -372,7 +371,7 @@ function CardDashboard() {
       )}
       <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9] hidden sm:block">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
-          <span>Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
+          <span className="text-[9px]">Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           <span>Versão 1.0</span>
         </div>
       </footer>
