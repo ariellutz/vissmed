@@ -135,14 +135,24 @@ function renderSmoothedSignature(
 }
 
 const SIGNATURE_FONTS = [
-  { id: "dancing", name: "Elegante", family: "Dancing Script", url: "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap", size: 52 },
-  { id: "greatvibes", name: "Fluída", family: "Great Vibes", url: "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap", size: 58 },
-  { id: "pacifico", name: "Moderna", family: "Pacifico", url: "https://fonts.googleapis.com/css2?family=Pacifico&display=swap", size: 44 },
-  { id: "pinyon", name: "Clássica", family: "Pinyon Script", url: "https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap", size: 56 },
-  { id: "alex", name: "Delicada", family: "Alex Brush", url: "https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap", size: 54 },
+  { id: "greatvibes",      name: "Fluída",        family: "Great Vibes",       url: "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap",                        weight: "400", italic: false, size: 56 },
+  { id: "dancing",         name: "Elegante",      family: "Dancing Script",    url: "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap",             weight: "700", italic: false, size: 50 },
+  { id: "pinyon",          name: "Clássica",      family: "Pinyon Script",     url: "https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap",                      weight: "400", italic: false, size: 54 },
+  { id: "satisfy",         name: "Assinada",      family: "Satisfy",           url: "https://fonts.googleapis.com/css2?family=Satisfy&display=swap",                            weight: "400", italic: false, size: 46 },
+  { id: "alex",            name: "Delicada",      family: "Alex Brush",        url: "https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap",                         weight: "400", italic: false, size: 52 },
+  { id: "parisienne",      name: "Francesa",      family: "Parisienne",        url: "https://fonts.googleapis.com/css2?family=Parisienne&display=swap",                         weight: "400", italic: false, size: 50 },
+  { id: "birthstone",      name: "Cursiva",       family: "Birthstone",        url: "https://fonts.googleapis.com/css2?family=Birthstone&display=swap",                         weight: "400", italic: false, size: 56 },
+  { id: "italianno",       name: "Italiana",      family: "Italianno",         url: "https://fonts.googleapis.com/css2?family=Italianno&display=swap",                          weight: "400", italic: false, size: 60 },
+  { id: "ephesis",         name: "Livre",         family: "Ephesis",           url: "https://fonts.googleapis.com/css2?family=Ephesis&display=swap",                            weight: "400", italic: false, size: 54 },
+  { id: "dr-sugiyama",     name: "Médica",        family: "Dr Sugiyama",       url: "https://fonts.googleapis.com/css2?family=Dr+Sugiyama&display=swap",                        weight: "400", italic: false, size: 56 },
+  { id: "yellowtail",      name: "Retrô",         family: "Yellowtail",        url: "https://fonts.googleapis.com/css2?family=Yellowtail&display=swap",                         weight: "400", italic: false, size: 44 },
+  { id: "rochester",       name: "Formal",        family: "Rochester",         url: "https://fonts.googleapis.com/css2?family=Rochester&display=swap",                          weight: "400", italic: false, size: 48 },
+  { id: "kalam",           name: "Rápida",        family: "Kalam",             url: "https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap",                     weight: "700", italic: true,  size: 44 },
+  { id: "caveat",          name: "Espontânea",    family: "Caveat",            url: "https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap",                    weight: "700", italic: true,  size: 46 },
+  { id: "lovers-quarrel",  name: "Sofisticada",   family: "Lovers Quarrel",    url: "https://fonts.googleapis.com/css2?family=Lovers+Quarrel&display=swap",                    weight: "400", italic: false, size: 54 },
 ];
 
-async function loadGoogleFont(url: string, family: string): Promise<void> {
+async function loadGoogleFont(url: string, family: string, weight: string): Promise<void> {
   const id = `gfont-${family.replace(/\s/g, "-")}`;
   if (!document.getElementById(id)) {
     const link = document.createElement("link");
@@ -151,11 +161,17 @@ async function loadGoogleFont(url: string, family: string): Promise<void> {
     link.href = url;
     document.head.appendChild(link);
   }
-  await document.fonts.load(`600 40px '${family}'`).catch(() => {});
-  await new Promise((r) => setTimeout(r, 400));
+  await document.fonts.load(`${weight} 40px '${family}'`).catch(() => {});
+  await new Promise((r) => setTimeout(r, 300));
 }
 
-async function generateTextSignature(text: string, fontFamily: string, fontSize: number): Promise<string> {
+async function generateTextSignature(
+  text: string,
+  fontFamily: string,
+  fontSize: number,
+  weight: string = "400",
+  italic: boolean = false
+): Promise<string> {
   const scale = 2;
   const W = 500;
   const H = 140;
@@ -165,7 +181,8 @@ async function generateTextSignature(text: string, fontFamily: string, fontSize:
   const ctx = canvas.getContext("2d")!;
   ctx.scale(scale, scale);
   ctx.clearRect(0, 0, W, H);
-  ctx.font = `600 ${fontSize}px '${fontFamily}', cursive`;
+  const style = italic ? "italic " : "";
+  ctx.font = `${style}${weight} ${fontSize}px '${fontFamily}', cursive`;
   ctx.fillStyle = "#111827";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
@@ -225,7 +242,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
   useEffect(() => {
     if (inputTab === "type") {
       setFontsLoading(true);
-      Promise.all(SIGNATURE_FONTS.map((f) => loadGoogleFont(f.url, f.family))).finally(() => {
+      Promise.all(SIGNATURE_FONTS.map((f) => loadGoogleFont(f.url, f.family, f.weight))).finally(() => {
         setFontsLoading(false);
       });
     }
@@ -240,7 +257,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
     const generate = async () => {
       const previews: Record<string, string> = {};
       for (const font of SIGNATURE_FONTS) {
-        previews[font.id] = await generateTextSignature(typedName, font.family, font.size);
+        previews[font.id] = await generateTextSignature(typedName, font.family, font.size, font.weight, font.italic);
       }
       setFontPreviews(previews);
       setSelectedFontId(null);
@@ -358,7 +375,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
     if (!selectedFontId) return;
     const font = SIGNATURE_FONTS.find((f) => f.id === selectedFontId);
     if (!font || !typedName.trim()) return;
-    const dataUrl = await generateTextSignature(typedName, font.family, font.size);
+    const dataUrl = await generateTextSignature(typedName, font.family, font.size, font.weight, font.italic);
     saveMutation.mutate(dataUrl);
   }, [selectedFontId, typedName, saveMutation]);
 
@@ -376,7 +393,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg" hideCloseButton={false}>
+      <DialogContent className="sm:max-w-2xl" hideCloseButton={false}>
         <DialogHeader>
           <DialogTitle data-testid="text-signature-title">Assinatura Eletrônica</DialogTitle>
         </DialogHeader>
@@ -556,40 +573,37 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
 
                     {!fontsLoading && typedName.trim() && Object.keys(fontPreviews).length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs text-slate-500">Escolha um estilo de assinatura:</p>
-                        <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        <p className="text-xs text-slate-500">Escolha um estilo de assinatura <span className="text-slate-400">({SIGNATURE_FONTS.length} opções)</span>:</p>
+                        <div className="grid grid-cols-2 gap-2 max-h-[360px] overflow-y-auto pr-1">
                           {SIGNATURE_FONTS.map((font) => (
                             <button
                               key={font.id}
                               onClick={() => setSelectedFontId(font.id)}
                               className={cn(
-                                "w-full rounded-xl border-2 p-3 transition-all text-left",
+                                "rounded-xl border-2 p-2 transition-all text-left",
                                 selectedFontId === font.id
                                   ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
-                                  : "border-slate-200 hover:border-slate-300 bg-white"
+                                  : "border-slate-200 hover:border-[#4a9f91]/40 bg-white"
                               )}
                               data-testid={`btn-font-${font.id}`}
                             >
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
+                                <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
                                   {font.name}
                                 </span>
                                 {selectedFontId === font.id && (
-                                  <div className="flex items-center gap-1 text-[10px] text-[#4a9f91] font-medium">
-                                    <Check className="h-3 w-3" />
-                                    Selecionado
-                                  </div>
+                                  <Check className="h-3 w-3 text-[#4a9f91]" />
                                 )}
                               </div>
                               {fontPreviews[font.id] ? (
                                 <img
                                   src={fontPreviews[font.id]}
                                   alt={`Assinatura estilo ${font.name}`}
-                                  className="w-full max-h-[60px] object-contain"
+                                  className="w-full max-h-[52px] object-contain"
                                 />
                               ) : (
-                                <div className="h-12 flex items-center justify-center">
-                                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                <div className="h-10 flex items-center justify-center">
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                                 </div>
                               )}
                             </button>
