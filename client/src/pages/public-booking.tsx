@@ -1253,12 +1253,12 @@ export default function PublicBookingPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-sm text-gray-600">CPF *</Label>
+                    <Label className="text-sm text-gray-600">CPF</Label>
                     <Input
-                      value={selectedClientData ? maskCpf(patientCpf) : patientCpf}
-                      readOnly={!!selectedClientData}
+                      value={selectedClientData && patientCpf ? maskCpf(patientCpf) : patientCpf}
+                      readOnly={!!selectedClientData && !!patientCpf}
                       onChange={(e) => {
-                        if (selectedClientData) return;
+                        if (selectedClientData && patientCpf) return;
                         const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
                         let formatted = digits;
                         if (digits.length > 3) formatted = `${digits.slice(0, 3)}.${digits.slice(3)}`;
@@ -1269,7 +1269,7 @@ export default function PublicBookingPage() {
                       placeholder="000.000.000-00"
                       className={cn(
                         "rounded-full",
-                        selectedClientData && "bg-slate-50 text-slate-400 cursor-default",
+                        selectedClientData && patientCpf && "bg-slate-50 text-slate-400 cursor-default",
                         formErrors.patientCpf && "border-red-400"
                       )}
                       data-testid="input-patient-cpf"
@@ -1325,9 +1325,7 @@ export default function PublicBookingPage() {
                         errors.patientAge = "Idade inválida";
                       }
                       const cpfDigits = patientCpf.replace(/\D/g, '');
-                      if (!cpfDigits) {
-                        errors.patientCpf = "CPF é obrigatório";
-                      } else if (cpfDigits.length !== 11) {
+                      if (cpfDigits && cpfDigits.length !== 11) {
                         errors.patientCpf = "CPF deve ter 11 dígitos";
                       }
                       setFormErrors(errors);
