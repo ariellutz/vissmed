@@ -1,5 +1,20 @@
 import rateLimit from 'express-rate-limit';
+import { RedisStore } from 'rate-limit-redis';
 import type { Request } from 'express';
+import { getRedisClient, isRedisEnabled } from '../redis';
+
+function createStore(prefix: string) {
+  const redis = getRedisClient();
+  if (redis) {
+    return new RedisStore({
+      sendCommand: (...args: string[]) => redis.call(...(args as [string, ...string[]])),
+      prefix: `rl:${prefix}:`,
+    });
+  }
+  return undefined;
+}
+
+const passOnStoreError = isRedisEnabled();
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -7,6 +22,8 @@ export const authLimiter = rateLimit({
   message: { error: 'Muitas tentativas de autenticação. Aguarde 15 minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
+  store: createStore('auth'),
+  passOnStoreError,
   validate: { xForwardedForHeader: false },
 });
 
@@ -16,6 +33,8 @@ export const authLimiterByUsername = rateLimit({
   message: { error: 'Conta temporariamente bloqueada por excesso de tentativas. Aguarde 15 minutos.' },
   standardHeaders: false,
   legacyHeaders: false,
+  store: createStore('authUser'),
+  passOnStoreError,
   keyGenerator: (req: Request) => {
     const username = req.body?.username;
     if (username && typeof username === 'string') return `user:${username.toLowerCase().trim()}`;
@@ -32,6 +51,8 @@ export const aiLimiter = rateLimit({
   message: { error: 'Limite de requisições de IA atingido. Aguarde 1 minuto.' },
   standardHeaders: true,
   legacyHeaders: false,
+  store: createStore('ai'),
+  passOnStoreError,
 });
 
 export const publicLimiter = rateLimit({
@@ -40,6 +61,8 @@ export const publicLimiter = rateLimit({
   message: { error: 'Muitas requisições. Aguarde alguns minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
+  store: createStore('public'),
+  passOnStoreError,
 });
 
 export const apiV1Limiter = rateLimit({
@@ -48,6 +71,8 @@ export const apiV1Limiter = rateLimit({
   message: { error: 'API rate limit exceeded. Wait 1 minute.' },
   standardHeaders: true,
   legacyHeaders: false,
+  store: createStore('apiv1'),
+  passOnStoreError,
   keyGenerator: (req: Request) => {
     const apiKey = req.headers['x-api-key'];
     if (apiKey && typeof apiKey === 'string') return apiKey;
@@ -62,6 +87,8 @@ export const globalApiLimiter = rateLimit({
   message: { error: 'Limite de requisições atingido. Aguarde 1 minuto.' },
   standardHeaders: true,
   legacyHeaders: false,
+  store: createStore('global'),
+  passOnStoreError,
   skip: (req: Request) => {
     return req.path === '/api/stripe/webhook' || req.path.startsWith('/stripe/webhook');
   },

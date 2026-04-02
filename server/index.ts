@@ -7,6 +7,8 @@ import fs from "fs";
 import { Server as SocketIOServer } from "socket.io";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
+import { RedisStore } from "connect-redis";
+import { createAdapter } from "@socket.io/redis-adapter";
 import cron from "node-cron";
 import { storage, pool, db } from "./storage";
 import { eq, and, isNotNull, lte } from "drizzle-orm";
@@ -17,6 +19,7 @@ import { processAppointmentReminder, sendConfirmationNotification, sendReminderN
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
+import { getRedisClient, getRedisPub, getRedisSub, isRedisEnabled } from "./redis";
 
 const app = express();
 
@@ -41,12 +44,22 @@ if (!process.env.SESSION_SECRET) {
   process.exit(1);
 }
 
-const sessionMiddleware = session({
-  store: new PgSession({
+function createSessionStore() {
+  const redis = getRedisClient();
+  if (redis) {
+    console.log("[session] Using Redis session store");
+    return new RedisStore({ client: redis, prefix: "sess:" });
+  }
+  console.log("[session] Using PostgreSQL session store (Redis not configured)");
+  return new PgSession({
     pool,
     tableName: 'user_sessions',
     createTableIfMissing: true,
-  }),
+  });
+}
+
+const sessionMiddleware = session({
+  store: createSessionStore(),
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
@@ -74,94 +87,110 @@ export const io = new SocketIOServer(httpServer, {
   },
 });
 
+if (isRedisEnabled()) {
+  const pub = getRedisPub();
+  const sub = getRedisSub();
+  if (pub && sub) {
+    io.adapter(createAdapter(pub, sub));
+    console.log("[socket.io] Using Redis adapter for cross-instance events");
+  }
+}
+
 io.engine.use(sessionMiddleware);
 
 app.set('io', io);
 
-// Track user presence in video call rooms
-const roomPatients: Map<string, Set<string>> = new Map();
-const roomDoctors: Map<string, Set<string>> = new Map();
+const redis = getRedisClient();
+
+async function addRoomUser(role: "patient" | "doctor", roomId: string, userId: string) {
+  if (redis) {
+    await redis.sadd(`room:${role}s:${roomId}`, userId);
+    await redis.expire(`room:${role}s:${roomId}`, 86400);
+  } else {
+    const map = role === "patient" ? roomPatientsFallback : roomDoctorsFallback;
+    if (!map.has(roomId)) map.set(roomId, new Set());
+    map.get(roomId)!.add(userId);
+  }
+}
+
+async function removeRoomUser(role: "patient" | "doctor", roomId: string, userId: string) {
+  if (redis) {
+    await redis.srem(`room:${role}s:${roomId}`, userId);
+  } else {
+    const map = role === "patient" ? roomPatientsFallback : roomDoctorsFallback;
+    const s = map.get(roomId);
+    if (s) { s.delete(userId); if (s.size === 0) map.delete(roomId); }
+  }
+}
+
+async function getRoomUsers(role: "patient" | "doctor", roomId: string): Promise<string[]> {
+  if (redis) {
+    return redis.smembers(`room:${role}s:${roomId}`);
+  }
+  const map = role === "patient" ? roomPatientsFallback : roomDoctorsFallback;
+  return Array.from(map.get(roomId) || []);
+}
+
+async function isRoomOccupied(role: "patient" | "doctor", roomId: string): Promise<boolean> {
+  if (redis) {
+    const count = await redis.scard(`room:${role}s:${roomId}`);
+    return count > 0;
+  }
+  const map = role === "patient" ? roomPatientsFallback : roomDoctorsFallback;
+  return (map.get(roomId)?.size || 0) > 0;
+}
+
+const roomPatientsFallback: Map<string, Set<string>> = new Map();
+const roomDoctorsFallback: Map<string, Set<string>> = new Map();
 
 io.on("connection", (socket) => {
   log(`Socket connected: ${socket.id}`, "socket.io");
   
-  // WebRTC Signaling for Video Calls
-  socket.on("join-room", (roomId: string, userId: string) => {
+  socket.on("join-room", async (roomId: string, userId: string) => {
     log(`User ${userId} joining room ${roomId}`, "webrtc");
     socket.join(roomId);
-    
-    // Notify existing users in room about the new user
     socket.to(roomId).emit("user-connected", userId);
-    
-    // Track user presence and notify new user about existing users
-    if (userId.startsWith("patient_")) {
-      // Patient joining - track and notify about existing doctors
-      if (!roomPatients.has(roomId)) {
-        roomPatients.set(roomId, new Set());
-      }
-      roomPatients.get(roomId)!.add(userId);
-      
-      // Notify patient about existing doctors in room
-      const doctors = roomDoctors.get(roomId);
-      if (doctors) {
+
+    try {
+      if (userId.startsWith("patient_")) {
+        await addRoomUser("patient", roomId, userId);
+        const doctors = await getRoomUsers("doctor", roomId);
         for (const doctorId of doctors) {
-          log(`Notifying patient ${userId} about existing doctor ${doctorId}`, "webrtc");
           socket.emit("user-connected", doctorId);
         }
-      }
-      
-      // Emit patient-online event to all clients watching this room
-      io.emit("patient-online", { roomId, online: true });
-      log(`Patient ${userId} is now online in room ${roomId}`, "webrtc");
-    } else if (userId.startsWith("user_")) {
-      // Doctor joining - track and notify about existing patients
-      if (!roomDoctors.has(roomId)) {
-        roomDoctors.set(roomId, new Set());
-      }
-      roomDoctors.get(roomId)!.add(userId);
-      
-      // Notify doctor about existing patients in room
-      const patients = roomPatients.get(roomId);
-      if (patients) {
+        io.emit("patient-online", { roomId, online: true });
+        log(`Patient ${userId} is now online in room ${roomId}`, "webrtc");
+      } else if (userId.startsWith("user_")) {
+        await addRoomUser("doctor", roomId, userId);
+        const patients = await getRoomUsers("patient", roomId);
         for (const patientId of patients) {
-          log(`Notifying doctor ${userId} about existing patient ${patientId}`, "webrtc");
           socket.emit("user-connected", patientId);
         }
+        log(`Doctor ${userId} is now online in room ${roomId}`, "webrtc");
       }
-      log(`Doctor ${userId} is now online in room ${roomId}`, "webrtc");
+    } catch (err) {
+      console.error("[webrtc] Room join tracking error:", err);
     }
-    
-    socket.on("disconnect", () => {
+
+    socket.on("disconnect", async () => {
       socket.to(roomId).emit("user-disconnected", userId);
-      
-      // Remove user from room tracking
-      if (userId.startsWith("patient_")) {
-        const patients = roomPatients.get(roomId);
-        if (patients) {
-          patients.delete(userId);
-          if (patients.size === 0) {
-            roomPatients.delete(roomId);
-            io.emit("patient-online", { roomId, online: false });
-          }
+      try {
+        if (userId.startsWith("patient_")) {
+          await removeRoomUser("patient", roomId, userId);
+          const stillOnline = await isRoomOccupied("patient", roomId);
+          if (!stillOnline) io.emit("patient-online", { roomId, online: false });
+        } else if (userId.startsWith("user_")) {
+          await removeRoomUser("doctor", roomId, userId);
         }
-      } else if (userId.startsWith("user_")) {
-        const doctors = roomDoctors.get(roomId);
-        if (doctors) {
-          doctors.delete(userId);
-          if (doctors.size === 0) {
-            roomDoctors.delete(roomId);
-          }
-        }
+      } catch (err) {
+        console.error("[webrtc] Room leave tracking error:", err);
       }
-      
       log(`User ${userId} left room ${roomId}`, "webrtc");
     });
   });
-  
-  // Check if patient is online in a room
-  socket.on("check-patient-online", (roomId: string) => {
-    const patients = roomPatients.get(roomId);
-    const online = patients ? patients.size > 0 : false;
+
+  socket.on("check-patient-online", async (roomId: string) => {
+    const online = await isRoomOccupied("patient", roomId);
     socket.emit("patient-online", { roomId, online });
   });
   

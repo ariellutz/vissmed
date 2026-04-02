@@ -76,8 +76,19 @@ All storage methods and route handlers enforce clinic-level data isolation. Patt
 - **Defense-in-depth**: Storage + route both check, so even if route is bypassed, storage blocks cross-tenant access.
 - **Affected modules**: appointments, clients, team, clinical, finance, waitlist, whatsapp, api-v1, misc
 
+### Redis Integration (Multi-Instance Ready)
+The system is prepared for horizontal scaling via Redis. When `REDIS_URL` is set, the following use Redis; otherwise they fall back to in-memory/PostgreSQL:
+
+- **Session store**: `connect-redis` (fallback: `connect-pg-simple` with `user_sessions` table)
+- **Rate limiting**: `rate-limit-redis` store for all 6 limiters (fallback: in-memory per-instance)
+- **Socket.IO adapter**: `@socket.io/redis-adapter` for cross-instance event broadcasting (fallback: single-instance)
+- **Video room presence**: Redis SETs (`room:patients:{roomId}`, `room:doctors:{roomId}`) with 24h TTL (fallback: in-memory Maps)
+- **Notification dedup lock**: Redis SET (`notif:lock:set`) with 5-min TTL (fallback: in-memory Set)
+
+**Config**: `server/redis.ts` — shared Redis client module with lazy connection, auto-retry (5 attempts), pub/sub clients for Socket.IO adapter.
+
 ### Security Middleware
-Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
+Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). All limiters use Redis store when `REDIS_URL` is configured (global rate limits across instances). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
 
 **Video Call Token Middleware** (`server/middleware/video-token.ts`): HMAC-SHA256 tokens for patient access to `/api/videochamada/*` routes. Tokens expire every 10 minutes (epoch-based windows with 1-window grace period). Authenticated sessions also undergo clinic ownership verification — `appointment.clinicId === req.session.user.clinicId`. Token generation endpoint (`GET /api/videochamada/token/:roomId`) requires authentication + appointment ownership.
 
@@ -90,7 +101,7 @@ The system supports four user roles (`master`, `admin`, `user`, `doctor`), with 
 
 **Global auth middleware** (`server/middleware/require-auth.ts`) enforces deny-by-default: all `/api/*` routes require authentication unless explicitly allowlisted. Public paths: `/api/auth/*`, `/api/public/*`, `/api/stripe/webhook`, `/api/v1/*` (API key auth), `/api/videochamada/*` (patient access), `/api/cancel-appointment-reminder`, `/confirmar-agenda`, `/cancelar-agenda`. Non-API paths (SPA routes, static assets) pass through.
 
-**Socket.IO CORS** uses an origin allowlist (configurable via `ALLOWED_ORIGINS` env var, comma-separated). In development, allows localhost and `.replit.dev`. In production, defaults to `https://sistema.vissmed.com.br`.
+**Socket.IO CORS** uses an origin allowlist (configurable via `ALLOWED_ORIGINS` env var, comma-separated). In development, allows localhost and `.replit.dev`. In production, defaults to `https://sistema.vissmed.com.br`. When `REDIS_URL` is set, Socket.IO uses `@socket.io/redis-adapter` for cross-instance event broadcasting.
 
 ### Key Design Patterns
 - **Shared Types**: Database schema definitions are shared between frontend and backend in the `shared/` directory.

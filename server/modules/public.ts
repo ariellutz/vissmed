@@ -1,12 +1,11 @@
 import type { Express, Request, Response } from "express";
-import { storage, db } from "../storage";
+import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { publicLimiter } from "../middleware/rate-limiter";
 import { z } from "zod";
 import { generateResponseHtml, generateCancelFormHtml, generateSlug } from "./shared";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
-import { insertAppointmentSchema, clinics, appointments } from "@shared/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { insertAppointmentSchema } from "@shared/schema";
 
 export function registerPublicRoutes(app: Express) {
   app.use("/api/public", publicLimiter);
@@ -727,28 +726,23 @@ export function registerPublicRoutes(app: Express) {
       const { clinicId } = req.params;
       const config = await storage.getTvPanelConfig(clinicId);
       
-      const clinic = await db.select({
-        name: clinics.name,
-        logo: clinics.logo,
-      }).from(clinics).where(eq(clinics.id, clinicId));
+      const clinic = await storage.getClinic(clinicId);
+      const clinicInfo = clinic ? [{ name: clinic.name, logo: clinic.logo }] : [];
       
       const today = new Date().toISOString().split('T')[0];
-      const queueAppointments = await db.select({
-        id: appointments.id,
-        patientName: appointments.patientName,
-        doctor: appointments.doctor,
-        specialty: appointments.specialty,
-        time: appointments.time,
-        status: appointments.status,
-        callingRoom: appointments.callingRoom,
-        callingCount: appointments.callingCount,
-      }).from(appointments).where(
-        and(
-          eq(appointments.clinicId, clinicId),
-          eq(appointments.date, today),
-          inArray(appointments.status, ['checkin', 'calling', 'in-progress'])
-        )
-      ).orderBy(appointments.time);
+      const allAppointments = await storage.getAppointments(clinicId, today);
+      const queueAppointments = allAppointments
+        .filter(a => ['checkin', 'calling', 'in-progress'].includes(a.status))
+        .map(a => ({
+          id: a.id,
+          patientName: a.patientName,
+          doctor: a.doctor,
+          specialty: a.specialty,
+          time: a.time,
+          status: a.status,
+          callingRoom: a.callingRoom,
+          callingCount: a.callingCount,
+        }));
 
       const maskName = (name: string) => {
         const parts = name.trim().split(/\s+/);
@@ -758,7 +752,7 @@ export function registerPublicRoutes(app: Express) {
 
       res.json({
         config: config || null,
-        clinic: clinic[0] || null,
+        clinic: clinicInfo[0] || null,
         queue: queueAppointments.map((apt, idx) => ({
           order: idx + 1,
           patientName: maskName(apt.patientName),

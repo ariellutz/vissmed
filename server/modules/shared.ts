@@ -1,7 +1,50 @@
 import { GoogleGenAI } from "@google/genai";
 import OpenAI from "openai";
+import { getRedisClient } from "../redis";
 
-export const sendingNotifications = new Set<string>();
+const sendingNotificationsFallback = new Set<string>();
+const NOTIF_LOCK_TTL = 300;
+
+export const sendingNotifications = {
+  async has(id: string): Promise<boolean> {
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        const exists = await redis.exists(`notif:lock:${id}`);
+        return exists === 1;
+      } catch {
+        return sendingNotificationsFallback.has(id);
+      }
+    }
+    return sendingNotificationsFallback.has(id);
+  },
+  async add(id: string): Promise<boolean> {
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        const result = await redis.set(`notif:lock:${id}`, "1", "EX", NOTIF_LOCK_TTL, "NX");
+        return result === "OK";
+      } catch {
+        sendingNotificationsFallback.add(id);
+        return true;
+      }
+    }
+    sendingNotificationsFallback.add(id);
+    return true;
+  },
+  async delete(id: string): Promise<void> {
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        await redis.del(`notif:lock:${id}`);
+      } catch {
+        sendingNotificationsFallback.delete(id);
+      }
+      return;
+    }
+    sendingNotificationsFallback.delete(id);
+  },
+};
 
 export const RESOURCE_NOT_FOUND = { error: "Recurso não encontrado" };
 

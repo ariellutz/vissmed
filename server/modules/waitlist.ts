@@ -45,7 +45,6 @@ export function registerWaitlistRoutes(app: Express) {
           let sentCount = 0;
           for (const notification of pendingOnly) {
             try {
-              if (sendingNotifications.has(notification.id)) continue;
               const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
               if (alreadySent && alreadySent.status === 'sent') continue;
               const attemptCount = await storage.getWhatsappMessageCountByNotificationId(notification.id);
@@ -53,15 +52,16 @@ export function registerWaitlistRoutes(app: Express) {
                 console.log(`[WhatsApp Retry] Max retries (${MAX_RETRIES}) reached for ${notification.patientName}, skipping`);
                 continue;
               }
-              sendingNotifications.add(notification.id);
+              const acquired = await sendingNotifications.add(notification.id);
+              if (!acquired) continue;
               console.log(`[WhatsApp Retry] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime} (attempt ${attemptCount + 1}/${MAX_RETRIES})`);
               const result = await processWaitlistNotification(storage, notification, notification.clinicId || effectiveClinicId);
-              sendingNotifications.delete(notification.id);
+              await sendingNotifications.delete(notification.id);
               if (result.success) {
                 sentCount++;
               }
             } catch (err) {
-              sendingNotifications.delete(notification.id);
+              await sendingNotifications.delete(notification.id);
               console.error(`[WhatsApp Retry] Error for ${notification.patientName}:`, err);
             }
           }
@@ -224,7 +224,6 @@ export function registerWaitlistRoutes(app: Express) {
       let sentCount = 0;
       for (const notification of createdNotifications) {
         try {
-          if (sendingNotifications.has(notification.id)) continue;
           const clinicId = notification.clinicId || undefined;
           const config = await storage.getWhatsappApiConfig(clinicId);
           if (!config || !config.isActive || !config.autoSendOnAvailability) continue;
@@ -232,13 +231,14 @@ export function registerWaitlistRoutes(app: Express) {
           const alreadySent = await storage.getWhatsappMessageByNotificationId(notification.id);
           if (alreadySent) continue;
 
-          sendingNotifications.add(notification.id);
+          const acquired = await sendingNotifications.add(notification.id);
+          if (!acquired) continue;
           console.log(`[WhatsApp Auto Sync] Sending to ${notification.patientName} (${notification.contactPhone}) for ${notification.availableDate} ${notification.availableTime}`);
           await processWaitlistNotification(storage, notification, clinicId);
-          sendingNotifications.delete(notification.id);
+          await sendingNotifications.delete(notification.id);
           sentCount++;
         } catch (whatsappError) {
-          sendingNotifications.delete(notification.id);
+          await sendingNotifications.delete(notification.id);
           console.error("[WhatsApp Auto Sync] Error:", whatsappError);
         }
       }

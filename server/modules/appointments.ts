@@ -1,8 +1,7 @@
 import type { Express } from "express";
-import { storage, db } from "../storage";
+import { storage } from "../storage";
 import { emitUpdate } from "../index";
-import { insertAppointmentSchema, appointments } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { insertAppointmentSchema } from "@shared/schema";
 import { z } from "zod";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { processWaitlistNotification } from "../whatsapp-service";
@@ -316,14 +315,14 @@ export function registerAppointmentRoutes(app: Express) {
           const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
           for (const notification of createdNotifications) {
             try {
-              if (sendingNotifications.has(notification.id)) continue;
-              sendingNotifications.add(notification.id);
+              const acquired = await sendingNotifications.add(notification.id);
+              if (!acquired) continue;
               console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
               const clinicId = req.session.user?.clinicId;
               await processWaitlistNotification(storage, notification, clinicId);
-              sendingNotifications.delete(notification.id);
+              await sendingNotifications.delete(notification.id);
             } catch (whatsappError) {
-              sendingNotifications.delete(notification.id);
+              await sendingNotifications.delete(notification.id);
               console.error("[WhatsApp Auto] Error:", whatsappError);
             }
           }
@@ -533,14 +532,14 @@ export function registerAppointmentRoutes(app: Express) {
           const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
           for (const notification of createdNotifications) {
             try {
-              if (sendingNotifications.has(notification.id)) continue;
-              sendingNotifications.add(notification.id);
+              const acquired = await sendingNotifications.add(notification.id);
+              if (!acquired) continue;
               console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
               const clinicId = req.session.user?.clinicId;
               await processWaitlistNotification(storage, notification, clinicId);
-              sendingNotifications.delete(notification.id);
+              await sendingNotifications.delete(notification.id);
             } catch (whatsappError) {
-              sendingNotifications.delete(notification.id);
+              await sendingNotifications.delete(notification.id);
               console.error("[WhatsApp Auto] Error:", whatsappError);
             }
           }
@@ -581,13 +580,13 @@ export function registerAppointmentRoutes(app: Express) {
         const createdNotifications = await storage.checkAndCreateWaitlistNotifications(doctor.id, appointment.date, appointment.time);
         for (const notification of createdNotifications) {
           try {
-            if (sendingNotifications.has(notification.id)) continue;
-            sendingNotifications.add(notification.id);
+            const acquired = await sendingNotifications.add(notification.id);
+            if (!acquired) continue;
             console.log(`[WhatsApp Auto] Sending to ${notification.patientName} (${notification.contactPhone}) for slot ${appointment.date} ${appointment.time}`);
             await processWaitlistNotification(storage, notification, clinicId);
-            sendingNotifications.delete(notification.id);
+            await sendingNotifications.delete(notification.id);
           } catch (whatsappError) {
-            sendingNotifications.delete(notification.id);
+            await sendingNotifications.delete(notification.id);
             console.error("[WhatsApp Auto] Error:", whatsappError);
           }
         }
@@ -612,15 +611,12 @@ export function registerAppointmentRoutes(app: Express) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       const currentCount = existing.callingCount || 1;
-      const updated = await db.update(appointments)
-        .set({ callingCount: currentCount + 1 })
-        .where(eq(appointments.id, id))
-        .returning();
+      const updated = await storage.updateAppointment(id, { callingCount: currentCount + 1 });
       const io = req.app.get('io');
       if (io) {
         io.emit('appointments:updated');
       }
-      res.json(updated[0]);
+      res.json(updated);
     } catch (error) {
       console.error("Error recalling patient:", error);
       res.status(500).json({ error: "Erro ao rechamar paciente" });
