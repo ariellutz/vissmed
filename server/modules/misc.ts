@@ -349,6 +349,10 @@ export function registerMiscRoutes(app: Express) {
   app.get("/api/patient-credits/:clientId", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const client = await storage.getClient(req.params.clientId, clinicId);
+        if (!client) return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
       const credits = await storage.getPatientCredits(req.params.clientId, clinicId);
       const balance = credits.length > 0 ? parseFloat(String(credits[0].balance)) : 0;
       res.json({ credits, balance });
@@ -361,6 +365,10 @@ export function registerMiscRoutes(app: Express) {
   app.get("/api/patient-credits/balance/:clientId", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const client = await storage.getClient(req.params.clientId, clinicId);
+        if (!client) return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
       const balance = await storage.getPatientCreditBalance(req.params.clientId, clinicId);
       res.json({ balance });
     } catch (error) {
@@ -377,6 +385,10 @@ export function registerMiscRoutes(app: Express) {
       }
 
       const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const client = await storage.getClient(clientId, clinicId);
+        if (!client) return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
       const refundAmount = parseFloat(amount);
       if (isNaN(refundAmount) || refundAmount <= 0) {
         return res.status(400).json({ error: "Valor de devolução inválido" });

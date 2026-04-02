@@ -238,12 +238,12 @@ export function registerClinicalRoutes(app: Express) {
       const { clientId } = req.params;
       const clinicId = req.session.user.clinicId;
 
-      console.log(`[psychology-progress] clientId=${clientId} clinicId=${clinicId} user=${req.session.user.username}`);
+      console.log(`[psychology-progress] processing request for clinicId=${clinicId}`);
 
       let psychAiConfig: AiConfig | null = null;
       if (clinicId) {
         const clinic = await storage.getClinic(clinicId);
-        console.log(`[psychology-progress] clinic found=${!!clinic} hasToken=${!!clinic?.aiPsychologyToken} provider=${clinic?.aiPsychologyProvider}`);
+        console.log(`[psychology-progress] clinic found=${!!clinic} hasToken=${!!clinic?.aiPsychologyToken}`);
         if (clinic?.aiPsychologyToken) {
           psychAiConfig = { provider: clinic.aiPsychologyProvider || 'gemini', token: clinic.aiPsychologyToken, model: clinic.aiPsychologyModel || undefined, baseUrl: clinic.aiPsychologyBaseUrl || undefined };
         }
@@ -498,7 +498,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         return res.status(400).json({ error: "Arquivo de áudio muito pequeno. Grave por mais tempo." });
       }
       
-      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${mimeType}, geminiMimeType: ${geminiMimeType}, original mimetype: ${originalMimeType}`);
+      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${geminiMimeType}`);
 
       let recording;
       try {
@@ -527,7 +527,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         return res.status(500).json({ error: "Erro ao transcrever áudio com IA" });
       }
       
-      console.log(`Transcription result (${transcriptionText.length} chars): "${transcriptionText.substring(0, 200)}"`);
+      console.log(`Transcription result: ${transcriptionText.length} chars`);
       
       const emptyAudioMarkers = ['[AUDIO_VAZIO]', '[audio vazio]'];
       const isEmptyAudio = !transcriptionText.trim() || 
@@ -535,7 +535,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         transcriptionText.trim().length < 3;
       
       if (isEmptyAudio) {
-        console.log(`Empty audio detected. Transcription: "${transcriptionText}"`);
+        console.log(`Empty audio detected (${transcriptionText.length} chars)`);
         await storage.updateConsultationRecording(recording.id, { 
           transcription: transcriptionText || '[áudio sem fala detectada]',
           status: 'completed' 

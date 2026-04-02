@@ -1397,6 +1397,8 @@ export function registerApiV1Routes(app: Express) {
   // -- ATTENDANCE RECORDS --
   app.get("/api/v1/records/:appointmentId", apiKeyAuth, async (req, res) => {
     try {
+      const appointment = await storage.getAppointment(req.params.appointmentId, req.apiKeyClinicId);
+      if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
       const record = await storage.getAttendanceRecord(req.params.appointmentId);
       if (!record) return res.status(404).json({ error: "Prontuário não encontrado" });
       res.json(record);
@@ -1407,6 +1409,10 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/records", apiKeyAuth, async (req, res) => {
     try {
+      if (req.body.appointmentId) {
+        const appointment = await storage.getAppointment(req.body.appointmentId, req.apiKeyClinicId);
+        if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
       const record = await storage.createAttendanceRecord(req.body);
       res.status(201).json(record);
     } catch (error) {
@@ -1416,6 +1422,12 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/records/:id", apiKeyAuth, async (req, res) => {
     try {
+      const existing = await storage.getAttendanceRecordById(req.params.id);
+      if (!existing) return res.status(404).json({ error: "Prontuário não encontrado" });
+      if (existing.appointmentId) {
+        const appointment = await storage.getAppointment(existing.appointmentId, req.apiKeyClinicId);
+        if (!appointment) return res.status(404).json({ error: "Prontuário não encontrado" });
+      }
       const record = await storage.updateAttendanceRecord(req.params.id, req.body);
       if (!record) return res.status(404).json({ error: "Prontuário não encontrado" });
       res.json(record);
