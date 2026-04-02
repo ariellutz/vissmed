@@ -1339,10 +1339,10 @@ export default function FinanceiroPage() {
         {/* Footer */}
         <div className="bg-white/70 backdrop-blur-md py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-300">
           <div className="flex items-center justify-between max-w-7xl mx-auto text-[12px]">
-            <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">
+            <span className="text-[10px] sm:text-xs text-[#5e6776] font-medium whitespace-nowrap">
               Vissmed - Painel de Gestão
             </span>
-            <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">Versão 1.0</span>
+            <span className="text-[10px] sm:text-xs text-[#5e6776] font-medium whitespace-nowrap">Versão 1.0</span>
           </div>
         </div>
         </ScrollArea>
