@@ -1349,7 +1349,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full rounded-full bg-[#4a9f91]"
+                          className="h-full rounded-full bg-slate-300"
                           initial={{ width: 0 }}
                           animate={shouldAnimate ? { width: `${ch.percentage}%` } : { width: 0 }}
                           transition={{ duration: 1.2, delay: 0.8 + idx * 0.1, ease: "easeOut" }}
