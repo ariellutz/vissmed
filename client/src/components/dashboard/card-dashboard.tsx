@@ -731,15 +731,27 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
             <Share2 className="w-3.5 h-3.5 text-white/70" />
           </button>
         )}
-        {isLocked && (
-          <div className="absolute top-2 right-2">
-            <Lock className="w-3.5 h-3.5 text-white/70" />
-          </div>
-        )}
         <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-          <Icon className={`w-5 h-5 stroke-[1.5] ${isLocked ? "text-white/50" : "text-white"}`} />
+          {isLocked ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4 text-white/40"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          ) : (
+            <Icon className="w-5 h-5 stroke-[1.5] text-white" />
+          )}
         </div>
-        <span className={`text-sm font-medium ${isLocked ? "text-white/50" : "text-white"}`}>{card.label}</span>
+        <span className={`text-sm font-medium ${isLocked ? "text-white/40" : "text-white"}`}>{card.label}</span>
       </motion.div>
     );
   }
@@ -751,7 +763,11 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
       transition={{ delay: index * 0.05, duration: 0.3 }}
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
-      className="aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative hover:scale-105 hover:bg-[#5cc4b3] bg-[#004c48]"
+      className={`aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative ${
+        isLocked
+          ? "bg-[#003330] opacity-70"
+          : "hover:scale-105 hover:bg-[#5cc4b3] bg-[#004c48]"
+      }`}
     >
       {onShareClick && !isLocked && (
         <button
@@ -766,15 +782,35 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
           <Share2 className="w-4 h-4 text-white/70 hover:text-white" />
         </button>
       )}
-      {isLocked && (
-        <div className="absolute top-2 right-2">
-          <Lock className="w-4 h-4 text-white/70" />
-        </div>
+
+      {isLocked ? (
+        <>
+          <div className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-5 h-5 text-white/50"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <span className="text-[9px] font-semibold tracking-wider uppercase text-white/30">{card.label}</span>
+        </>
+      ) : (
+        <>
+          <div className="w-10 h-10 flex items-center justify-center">
+            <Icon className="w-8 h-8 stroke-[1.5] text-white" />
+          </div>
+          <span className="text-[10px] font-semibold tracking-wide uppercase text-white/20" style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
+        </>
       )}
-      <div className="w-10 h-10 flex items-center justify-center">
-        <Icon className={`w-8 h-8 stroke-[1.5] ${isLocked ? "text-white/50" : "text-white"}`} />
-      </div>
-      <span className={`text-[10px] font-semibold tracking-wide uppercase ${isLocked ? "text-white/20" : "text-white/20"}`} style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
     </motion.div>
   );
 }
