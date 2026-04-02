@@ -591,7 +591,7 @@ export default function PublicBookingPage() {
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
             >
-              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+              <div className="w-20 h-20 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="h-10 w-10 text-green-500" />
               </div>
             </motion.div>
