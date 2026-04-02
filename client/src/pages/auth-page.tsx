@@ -86,7 +86,7 @@ export default function AuthPage() {
         <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-700">
           <div className="text-center lg:text-left">
             <img src={logoVissmed} alt="Vissmed" className="h-16 w-auto object-contain mb-4 mx-auto" style={{ filter: 'invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg) brightness(95%) contrast(90%)' }} />
-            <p className="text-muted-foreground text-center">
+            <p className="text-muted-foreground text-center text-[12px]">
               Acesse sua conta para gerenciar sua clinica.
             </p>
           </div>
