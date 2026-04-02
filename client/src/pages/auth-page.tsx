@@ -82,8 +82,9 @@ export default function AuthPage() {
             </p>
         </div>
       </div>
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-background">
-        <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-700">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 relative" style={{ backgroundImage: "url('/auth-bg.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px]" />
+        <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-700 relative z-10">
           <div className="text-center lg:text-left">
             <img src={logoVissmed} alt="Vissmed" className="h-16 w-auto object-contain mb-4 mx-auto" style={{ filter: 'invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg) brightness(95%) contrast(90%)' }} />
             <p className="text-muted-foreground text-center text-[12px]">
