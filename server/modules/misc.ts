@@ -2,8 +2,10 @@ import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertSignedDocumentSchema, insertTvPanelConfigSchema } from "@shared/schema";
+import { RESOURCE_NOT_FOUND } from "./shared";
 import { z } from "zod";
 import { audit, auditSuspiciousAccess } from "../audit";
+import { validateVideoToken, generateVideoToken } from "../middleware/video-token";
 
 export function registerMiscRoutes(app: Express) {
   app.get("/api/ice-servers", async (_req, res) => {
@@ -42,7 +44,20 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.get("/api/videochamada/:roomId/info", async (req, res) => {
+  app.get("/api/videochamada/token/:roomId", async (req, res) => {
+    if (!req.session?.userId) {
+      return res.status(401).json({ error: "Não autorizado" });
+    }
+    const clinicId = req.session.user?.clinicId;
+    const appointment = await storage.getAppointmentByRoomId(req.params.roomId);
+    if (!appointment || appointment.clinicId !== clinicId) {
+      return res.status(404).json(RESOURCE_NOT_FOUND);
+    }
+    const token = generateVideoToken(req.params.roomId);
+    res.json({ token });
+  });
+
+  app.get("/api/videochamada/:roomId/info", validateVideoToken, async (req, res) => {
     try {
       const { roomId } = req.params;
       
@@ -73,7 +88,7 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.post("/api/videochamada/:roomId/end-call", async (req, res) => {
+  app.post("/api/videochamada/:roomId/end-call", validateVideoToken, async (req, res) => {
     try {
       if (!req.session?.userId) {
         return res.status(401).json({ error: "Não autorizado" });
@@ -97,7 +112,7 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.post("/api/videochamada/:roomId/checkin", async (req, res) => {
+  app.post("/api/videochamada/:roomId/checkin", validateVideoToken, async (req, res) => {
     try {
       const { roomId } = req.params;
       
@@ -128,7 +143,7 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.get("/api/videochamada/:roomId/documents", async (req, res) => {
+  app.get("/api/videochamada/:roomId/documents", validateVideoToken, async (req, res) => {
     try {
       const { roomId } = req.params;
       const appointment = await storage.getAppointmentByRoomId(roomId);
@@ -160,7 +175,7 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.get("/api/videochamada/:roomId/documents/:docId/download", async (req, res) => {
+  app.get("/api/videochamada/:roomId/documents/:docId/download", validateVideoToken, async (req, res) => {
     try {
       const { roomId, docId } = req.params;
       const appointment = await storage.getAppointmentByRoomId(roomId);
@@ -217,7 +232,7 @@ export function registerMiscRoutes(app: Express) {
 
       const signature = await storage.getDoctorSignature(teamMemberId, clinicId);
       if (!signature) {
-        return res.status(404).json({ error: "Assinatura não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       res.json(signature);

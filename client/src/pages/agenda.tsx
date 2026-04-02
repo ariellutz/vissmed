@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSearch } from "wouter";
+import { getVideoUrl } from "@/lib/video-token";
 import { io, Socket } from "socket.io-client";
 import AdminLayout from "@/components/layout/admin-layout";
 import { format, addDays, addMonths, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, getDay } from "date-fns";
@@ -738,9 +739,12 @@ function AppointmentCard({
                     variant="outline"
                     size="sm"
                     className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
-                    onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/videochamada/${appointment.telemedicineRoomId}`);
-                      toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                    onClick={async () => {
+                      try {
+                        const url = await getVideoUrl(appointment.telemedicineRoomId!);
+                        navigator.clipboard.writeText(url);
+                        toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                      } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                     }}
                     data-testid="btn-copy-edit-day-link"
                   >
@@ -752,19 +756,22 @@ function AppointmentCard({
                       type="button"
                       size="sm"
                       className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
-                      onClick={() => {
-                        const phone = appointment.patientPhone?.replace(/\D/g, '');
-                        const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
-                        const message = encodeURIComponent(
-                          `Olá ${appointment.patientName}! 👋\n\n` +
-                          `Sua consulta por telemedicina está agendada para:\n` +
-                          `📅 ${dateFormatted} às ${appointment.time}\n` +
-                          `👨‍⚕️ ${appointment.doctor}\n\n` +
-                          `📹 Link da videochamada:\n` +
-                          `${window.location.origin}/videochamada/${appointment.telemedicineRoomId}\n\n` +
-                          `Acesse o link no horário agendado para iniciar a consulta.`
-                        );
-                        window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                      onClick={async () => {
+                        try {
+                          const phone = appointment.patientPhone?.replace(/\D/g, '');
+                          const videoUrl = await getVideoUrl(appointment.telemedicineRoomId!);
+                          const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                          const message = encodeURIComponent(
+                            `Olá ${appointment.patientName}! 👋\n\n` +
+                            `Sua consulta por telemedicina está agendada para:\n` +
+                            `📅 ${dateFormatted} às ${appointment.time}\n` +
+                            `👨‍⚕️ ${appointment.doctor}\n\n` +
+                            `📹 Link da videochamada:\n` +
+                            `${videoUrl}\n\n` +
+                            `Acesse o link no horário agendado para iniciar a consulta.`
+                          );
+                          window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                        } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                       }}
                       data-testid="btn-whatsapp-edit-day"
                     >
@@ -816,7 +823,7 @@ function AppointmentCard({
             <div className="space-y-2">
               <Label className="text-slate-600">Link de Acesso</Label>
               <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
-                <p className="text-xs text-slate-600 break-all font-mono">
+                <p className="text-xs text-slate-600 break-all font-mono" data-testid="text-video-link">
                   {`${window.location.origin}/videochamada/${appointment.telemedicineRoomId}`}
                 </p>
               </div>
@@ -826,9 +833,12 @@ function AppointmentCard({
                 type="button"
                 variant="outline"
                 className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
-                onClick={() => {
-                  navigator.clipboard.writeText(`${window.location.origin}/videochamada/${appointment.telemedicineRoomId}`);
-                  toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                onClick={async () => {
+                  try {
+                    const url = await getVideoUrl(appointment.telemedicineRoomId!);
+                    navigator.clipboard.writeText(url);
+                    toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                  } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                 }}
                 data-testid="btn-copy-link-card"
               >
@@ -839,19 +849,22 @@ function AppointmentCard({
                 <Button
                   type="button"
                   className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
-                  onClick={() => {
-                    const phone = appointment.patientPhone?.replace(/\D/g, '');
-                    const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
-                    const message = encodeURIComponent(
-                      `Olá ${appointment.patientName}! 👋\n\n` +
-                      `Sua consulta por telemedicina está agendada para:\n` +
-                      `📅 ${dateFormatted} às ${appointment.time}\n` +
-                      `👨‍⚕️ ${appointment.doctor}\n\n` +
-                      `📹 Link da videochamada:\n` +
-                      `${window.location.origin}/videochamada/${appointment.telemedicineRoomId}\n\n` +
-                      `Acesse o link no horário agendado para iniciar a consulta.`
-                    );
-                    window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                  onClick={async () => {
+                    try {
+                      const phone = appointment.patientPhone?.replace(/\D/g, '');
+                      const videoUrl = await getVideoUrl(appointment.telemedicineRoomId!);
+                      const dateFormatted = format(new Date(appointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                      const message = encodeURIComponent(
+                        `Olá ${appointment.patientName}! 👋\n\n` +
+                        `Sua consulta por telemedicina está agendada para:\n` +
+                        `📅 ${dateFormatted} às ${appointment.time}\n` +
+                        `👨‍⚕️ ${appointment.doctor}\n\n` +
+                        `📹 Link da videochamada:\n` +
+                        `${videoUrl}\n\n` +
+                        `Acesse o link no horário agendado para iniciar a consulta.`
+                      );
+                      window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                    } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                   }}
                   data-testid="btn-whatsapp-card"
                 >
@@ -3554,9 +3567,12 @@ function NewAppointmentDialog({
                           variant="outline"
                           size="sm"
                           className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
-                          onClick={() => {
-                            navigator.clipboard.writeText(`${window.location.origin}/videochamada/${createdAppointmentInfo.telemedicineRoomId}`);
-                            toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                          onClick={async () => {
+                            try {
+                              const url = await getVideoUrl(createdAppointmentInfo.telemedicineRoomId!);
+                              navigator.clipboard.writeText(url);
+                              toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                            } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                           }}
                           data-testid="btn-copy-telemedicine-link"
                         >
@@ -3568,19 +3584,22 @@ function NewAppointmentDialog({
                             type="button"
                             size="sm"
                             className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
-                            onClick={() => {
-                              const phone = createdAppointmentInfo.patientPhone?.replace(/\D/g, '');
-                              const dateFormatted = format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
-                              const message = encodeURIComponent(
-                                `Olá ${createdAppointmentInfo.patientName}! 👋\n\n` +
-                                `Sua consulta por telemedicina está agendada para:\n` +
-                                `📅 ${dateFormatted} às ${createdAppointmentInfo.time}\n` +
-                                `👨‍⚕️ ${createdAppointmentInfo.doctor}\n\n` +
-                                `📹 Link da videochamada:\n` +
-                                `${window.location.origin}/videochamada/${createdAppointmentInfo.telemedicineRoomId}\n\n` +
-                                `Acesse o link no horário agendado para iniciar a consulta.`
-                              );
-                              window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                            onClick={async () => {
+                              try {
+                                const phone = createdAppointmentInfo.patientPhone?.replace(/\D/g, '');
+                                const videoUrl = await getVideoUrl(createdAppointmentInfo.telemedicineRoomId!);
+                                const dateFormatted = format(new Date(createdAppointmentInfo.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                                const message = encodeURIComponent(
+                                  `Olá ${createdAppointmentInfo.patientName}! 👋\n\n` +
+                                  `Sua consulta por telemedicina está agendada para:\n` +
+                                  `📅 ${dateFormatted} às ${createdAppointmentInfo.time}\n` +
+                                  `👨‍⚕️ ${createdAppointmentInfo.doctor}\n\n` +
+                                  `📹 Link da videochamada:\n` +
+                                  `${videoUrl}\n\n` +
+                                  `Acesse o link no horário agendado para iniciar a consulta.`
+                                );
+                                window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                              } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                             }}
                             data-testid="btn-share-whatsapp"
                           >
@@ -6660,9 +6679,12 @@ _Clínica Vissmed_`;
                         variant="outline"
                         size="sm"
                         className="flex-1 rounded-full text-[#4a9f91] border-[#4a9f91] hover:bg-[#4a9f91]/10"
-                        onClick={() => {
-                          navigator.clipboard.writeText(`${window.location.origin}/videochamada/${weekEditAppointment.telemedicineRoomId}`);
-                          toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                        onClick={async () => {
+                          try {
+                            const url = await getVideoUrl(weekEditAppointment.telemedicineRoomId!);
+                            navigator.clipboard.writeText(url);
+                            toast({ title: "Link copiado!", description: "O link foi copiado para a área de transferência" });
+                          } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                         }}
                         data-testid="btn-copy-edit-telemedicine-link"
                       >
@@ -6674,19 +6696,22 @@ _Clínica Vissmed_`;
                           type="button"
                           size="sm"
                           className="flex-1 rounded-full bg-[#4a9f91] hover:bg-green-600 text-white"
-                          onClick={() => {
-                            const phone = weekEditAppointment.patientPhone?.replace(/\D/g, '');
-                            const dateFormatted = format(new Date(weekEditAppointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
-                            const message = encodeURIComponent(
-                              `Olá ${weekEditAppointment.patientName}! 👋\n\n` +
-                              `Sua consulta por telemedicina está agendada para:\n` +
-                              `📅 ${dateFormatted} às ${weekEditAppointment.time}\n` +
-                              `👨‍⚕️ ${weekEditAppointment.doctor}\n\n` +
-                              `📹 Link da videochamada:\n` +
-                              `${window.location.origin}/videochamada/${weekEditAppointment.telemedicineRoomId}\n\n` +
-                              `Acesse o link no horário agendado para iniciar a consulta.`
-                            );
-                            window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                          onClick={async () => {
+                            try {
+                              const phone = weekEditAppointment.patientPhone?.replace(/\D/g, '');
+                              const videoUrl = await getVideoUrl(weekEditAppointment.telemedicineRoomId!);
+                              const dateFormatted = format(new Date(weekEditAppointment.date + 'T12:00:00'), "dd/MM/yyyy", { locale: ptBR });
+                              const message = encodeURIComponent(
+                                `Olá ${weekEditAppointment.patientName}! 👋\n\n` +
+                                `Sua consulta por telemedicina está agendada para:\n` +
+                                `📅 ${dateFormatted} às ${weekEditAppointment.time}\n` +
+                                `👨‍⚕️ ${weekEditAppointment.doctor}\n\n` +
+                                `📹 Link da videochamada:\n` +
+                                `${videoUrl}\n\n` +
+                                `Acesse o link no horário agendado para iniciar a consulta.`
+                              );
+                              window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+                            } catch { toast({ title: "Erro", description: "Não foi possível gerar o link seguro", variant: "destructive" }); }
                           }}
                           data-testid="btn-whatsapp-edit-telemedicine"
                         >

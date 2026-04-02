@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema } from "@shared/schema";
+import { RESOURCE_NOT_FOUND } from "./shared";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { audit, auditSuspiciousAccess } from "../audit";
@@ -26,7 +27,7 @@ export function registerTeamRoutes(app: Express) {
       const member = await storage.getTeamMember(req.params.id, clinicId);
       if (!member) {
         if (clinicId) auditSuspiciousAccess(req, "team_members", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Team member not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(member);
     } catch (error) {
@@ -136,7 +137,7 @@ export function registerTeamRoutes(app: Express) {
       const member = await storage.updateTeamMember(req.params.id, validatedData, clinicId);
       if (!member) {
         if (clinicId) auditSuspiciousAccess(req, "team_members", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Team member not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       audit(req, "UPDATE", "team_members", member.id, { newData: member as any });
       emitUpdate('team:updated');
@@ -157,7 +158,7 @@ export function registerTeamRoutes(app: Express) {
       const success = await storage.deleteTeamMember(req.params.id, clinicId);
       if (!success) {
         if (clinicId) auditSuspiciousAccess(req, "team_members", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Team member not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       audit(req, "DELETE", "team_members", req.params.id);
       emitUpdate('team:deleted');
@@ -208,7 +209,7 @@ export function registerTeamRoutes(app: Express) {
       const preset = await storage.updateWorkSchedulePreset(req.params.id, validatedData, clinicId);
       if (!preset) {
         if (clinicId) auditSuspiciousAccess(req, "work_schedule_presets", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Preset not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('presets:updated');
       res.json(preset);
@@ -228,7 +229,7 @@ export function registerTeamRoutes(app: Express) {
       const success = await storage.deleteWorkSchedulePreset(req.params.id, clinicId);
       if (!success) {
         if (clinicId) auditSuspiciousAccess(req, "work_schedule_presets", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Preset not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('presets:deleted');
       res.status(204).send();
@@ -260,7 +261,7 @@ export function registerTeamRoutes(app: Express) {
       const convenio = await storage.getConvenio(req.params.id, clinicId);
       if (!convenio) {
         if (clinicId) auditSuspiciousAccess(req, "convenios", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Convenio not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(convenio);
     } catch (error) {
@@ -277,7 +278,7 @@ export function registerTeamRoutes(app: Express) {
         const convenio = await storage.getConvenio(req.params.id, clinicId);
         if (!convenio) {
           auditSuspiciousAccess(req, "convenios", req.params.id, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Convênio não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const count = await storage.getConvenioUsageCount(req.params.id);
@@ -296,7 +297,7 @@ export function registerTeamRoutes(app: Express) {
         const convenio = await storage.getConvenio(req.params.id, clinicId);
         if (!convenio) {
           auditSuspiciousAccess(req, "convenios", req.params.id, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Convênio não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const { startDate, endDate } = req.query;
@@ -357,7 +358,7 @@ export function registerTeamRoutes(app: Express) {
       const convenio = await storage.updateConvenio(req.params.id, validatedData, clinicId);
       if (!convenio) {
         if (clinicId) auditSuspiciousAccess(req, "convenios", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Convenio not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('convenios:updated');
       res.json(convenio);
@@ -377,7 +378,7 @@ export function registerTeamRoutes(app: Express) {
       const success = await storage.deleteConvenio(req.params.id, clinicId);
       if (!success) {
         if (clinicId) auditSuspiciousAccess(req, "convenios", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Convenio not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('convenios:deleted');
       res.status(204).send();

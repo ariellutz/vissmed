@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { processWaitlistNotification } from "../whatsapp-service";
-import { sendingNotifications } from "./shared";
+import { sendingNotifications, RESOURCE_NOT_FOUND } from "./shared";
 import { audit, auditSuspiciousAccess } from "../audit";
 
 
@@ -38,7 +38,7 @@ export function registerAppointmentRoutes(app: Express) {
       const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
         if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(appointment);
     } catch (error) {
@@ -192,7 +192,7 @@ export function registerAppointmentRoutes(app: Express) {
       const originalAppointment = await storage.getAppointment(req.params.id, clinicId);
       if (!originalAppointment) {
         if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       const updateData = { ...req.body };
@@ -202,7 +202,7 @@ export function registerAppointmentRoutes(app: Express) {
 
       const appointment = await storage.updateAppointment(req.params.id, updateData, clinicId);
       if (!appointment) {
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       audit(req, "UPDATE", "appointments", appointment.id, { oldData: originalAppointment as any, newData: appointment as any });
 
@@ -420,7 +420,7 @@ export function registerAppointmentRoutes(app: Express) {
       const appointment = await storage.getAppointment(req.params.id, checkoutClinicId);
       if (!appointment) {
         if (checkoutClinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       if (appointment.paymentStatus === 'paid') {
@@ -434,7 +434,7 @@ export function registerAppointmentRoutes(app: Express) {
 
       const clinic = await storage.getClinic(clinicId);
       if (!clinic) {
-        return res.status(404).json({ error: "Clínica não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       if (!clinic.moduleOnlinePayments) {
@@ -516,12 +516,12 @@ export function registerAppointmentRoutes(app: Express) {
       const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
         if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       
       const success = await storage.deleteAppointment(req.params.id, clinicId);
       if (!success) {
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       audit(req, "DELETE", "appointments", req.params.id, { oldData: appointment as any });
       
@@ -562,7 +562,7 @@ export function registerAppointmentRoutes(app: Express) {
       const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
         if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       
       // Get the doctor to find their ID
@@ -609,7 +609,7 @@ export function registerAppointmentRoutes(app: Express) {
       const existing = await storage.getAppointment(id, clinicId);
       if (!existing) {
         if (clinicId) auditSuspiciousAccess(req, "appointments", id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Appointment not found" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       const currentCount = existing.callingCount || 1;
       const updated = await db.update(appointments)

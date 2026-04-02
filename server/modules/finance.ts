@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { storage, db } from "../storage";
 import { emitUpdate } from "../index";
 import { insertPaymentMethodFeesSchema, insertMedicationSchema } from "@shared/schema";
+import { RESOURCE_NOT_FOUND } from "./shared";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { aiLimiter } from "../middleware/rate-limiter";
@@ -242,7 +243,7 @@ export function registerFinanceRoutes(app: Express) {
       const session = await storage.getCashSession(req.params.id, clinicId);
       if (!session) {
         if (clinicId) auditSuspiciousAccess(req, "cash_register_sessions", req.params.id, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Sessão não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       const transactions = await storage.getCashTransactions(session.id);
       res.json({ ...session, transactions });

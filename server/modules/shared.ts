@@ -3,6 +3,8 @@ import OpenAI from "openai";
 
 export const sendingNotifications = new Set<string>();
 
+export const RESOURCE_NOT_FOUND = { error: "Recurso não encontrado" };
+
 export interface AiConfig {
   provider: string;
   token: string;

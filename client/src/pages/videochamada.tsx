@@ -1,5 +1,5 @@
-import { useParams } from "wouter";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useParams, useSearch } from "wouter";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { io, Socket } from "socket.io-client";
 import { cn } from "@/lib/utils";
 import { 
@@ -31,6 +31,13 @@ const ICE_SERVERS: RTCConfiguration = {
 
 export default function VideochamadaPage() {
   const { roomId } = useParams<{ roomId: string }>();
+  const searchString = useSearch();
+  const videoToken = useMemo(() => new URLSearchParams(searchString).get("token") || "", [searchString]);
+  const withToken = useCallback((url: string) => {
+    if (!videoToken) return url;
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}token=${videoToken}`;
+  }, [videoToken]);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
@@ -178,7 +185,7 @@ export default function VideochamadaPage() {
     const initialize = async () => {
       // Perform check-in
       try {
-        await fetch(`/api/videochamada/${roomId}/checkin`, {
+        await fetch(withToken(`/api/videochamada/${roomId}/checkin`), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
         });
@@ -189,7 +196,7 @@ export default function VideochamadaPage() {
       
       // Fetch doctor info
       try {
-        const response = await fetch(`/api/videochamada/${roomId}/info`);
+        const response = await fetch(withToken(`/api/videochamada/${roomId}/info`));
         if (response.status === 410) {
           setLinkExpired(true);
           return;
@@ -206,7 +213,7 @@ export default function VideochamadaPage() {
               setCallEndedAt(data.callEndedAt);
             }
             try {
-              const docsResponse = await fetch(`/api/videochamada/${roomId}/documents`);
+              const docsResponse = await fetch(withToken(`/api/videochamada/${roomId}/documents`));
               if (docsResponse.ok) {
                 const docs = await docsResponse.json();
                 setDocuments(docs);
@@ -379,7 +386,7 @@ export default function VideochamadaPage() {
           if (userId?.startsWith("user_")) {
             setTimeout(async () => {
               try {
-                const resp = await fetch(`/api/videochamada/${roomId}/info`);
+                const resp = await fetch(withToken(`/api/videochamada/${roomId}/info`));
                 if (resp.status === 410) {
                   setLinkExpired(true);
                   return;
@@ -394,7 +401,7 @@ export default function VideochamadaPage() {
                     if (data.callEndedAt) {
                       setCallEndedAt(data.callEndedAt);
                     }
-                    const docsResp = await fetch(`/api/videochamada/${roomId}/documents`);
+                    const docsResp = await fetch(withToken(`/api/videochamada/${roomId}/documents`));
                     if (docsResp.ok) {
                       const docs = await docsResp.json();
                       setDocuments(docs);
@@ -415,7 +422,7 @@ export default function VideochamadaPage() {
           setCallEnded(true);
           setCallEndedAt(new Date().toISOString());
           try {
-            const docsResp = await fetch(`/api/videochamada/${roomId}/documents`);
+            const docsResp = await fetch(withToken(`/api/videochamada/${roomId}/documents`));
             if (docsResp.ok) {
               const docs = await docsResp.json();
               setDocuments(docs);
@@ -478,7 +485,7 @@ export default function VideochamadaPage() {
     if (!roomId) return;
     setLoadingDocuments(true);
     try {
-      const response = await fetch(`/api/videochamada/${roomId}/documents`);
+      const response = await fetch(withToken(`/api/videochamada/${roomId}/documents`));
       if (response.ok) {
         const docs = await response.json();
         setDocuments(docs);
@@ -488,12 +495,12 @@ export default function VideochamadaPage() {
     } finally {
       setLoadingDocuments(false);
     }
-  }, [roomId]);
+  }, [roomId, withToken]);
 
   const downloadDocument = async (docId: string, fileName: string) => {
     if (!roomId) return;
     try {
-      const response = await fetch(`/api/videochamada/${roomId}/documents/${docId}/download`);
+      const response = await fetch(withToken(`/api/videochamada/${roomId}/documents/${docId}/download`));
       if (response.ok) {
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);

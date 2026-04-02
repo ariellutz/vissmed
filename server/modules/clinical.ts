@@ -5,7 +5,7 @@ import { aiLimiter } from "../middleware/rate-limiter";
 import multer from "multer";
 import { insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema } from "@shared/schema";
 import { z } from "zod";
-import { callAi, AiConfig, sanitizeAiField } from "./shared";
+import { callAi, AiConfig, sanitizeAiField, RESOURCE_NOT_FOUND } from "./shared";
 import { textToSpeech } from "../replit_integrations/audio/client";
 import { audit, auditSuspiciousAccess } from "../audit";
 
@@ -22,7 +22,7 @@ export function registerClinicalRoutes(app: Express) {
         const client = await storage.getClient(clientId, clinicId);
         if (!client) {
           auditSuspiciousAccess(req, "clients", clientId, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Paciente não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const currentAppointmentId = req.query.currentAppointmentId as string | undefined;
@@ -56,7 +56,7 @@ export function registerClinicalRoutes(app: Express) {
         const client = await storage.getClient(clientId, clinicId);
         if (!client) {
           auditSuspiciousAccess(req, "clients", clientId, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Paciente não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const allAppointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, clientId);
@@ -92,11 +92,11 @@ export function registerClinicalRoutes(app: Express) {
       const appointment = await storage.getAppointment(req.params.appointmentId, clinicId);
       if (!appointment) {
         if (clinicId) auditSuspiciousAccess(req, "attendance_records", req.params.appointmentId, "OWNERSHIP_FAILED");
-        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       const record = await storage.getAttendanceRecord(req.params.appointmentId);
       if (!record) {
-        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(record);
     } catch (error) {
@@ -117,7 +117,7 @@ export function registerClinicalRoutes(app: Express) {
         const appointment = await storage.getAppointment(validatedData.appointmentId, clinicId);
         if (!appointment) {
           auditSuspiciousAccess(req, "appointments", validatedData.appointmentId, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Agendamento não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const record = await storage.createAttendanceRecord(validatedData);
@@ -138,11 +138,11 @@ export function registerClinicalRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       if (clinicId) {
         const existing = await storage.getAttendanceRecordById(req.params.id);
-        if (!existing) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        if (!existing) return res.status(404).json(RESOURCE_NOT_FOUND);
         const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
         if (!appointment) {
           auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const updateSchema = insertAttendanceRecordSchema.partial().extend({
@@ -152,7 +152,7 @@ export function registerClinicalRoutes(app: Express) {
       const validatedData = updateSchema.parse(req.body);
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
-        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       audit(req, "UPDATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:updated');
@@ -171,11 +171,11 @@ export function registerClinicalRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       if (clinicId) {
         const existing = await storage.getAttendanceRecordById(req.params.id);
-        if (!existing) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        if (!existing) return res.status(404).json(RESOURCE_NOT_FOUND);
         const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
         if (!appointment) {
           auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
-          return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+          return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
       const updateSchema = insertAttendanceRecordSchema.partial().extend({
@@ -185,7 +185,7 @@ export function registerClinicalRoutes(app: Express) {
       const validatedData = updateSchema.parse(req.body);
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
-        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       audit(req, "UPDATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:updated');
@@ -577,7 +577,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       }
       const recording = await storage.getConsultationRecording(id);
       if (!recording) {
-        return res.status(404).json({ error: "Gravação não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(recording);
     } catch (error) {
@@ -607,7 +607,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
       const recording = await storage.getConsultationRecording(id);
       if (!recording) {
-        return res.status(404).json({ error: "Gravação não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       const transcriptionText = req.body.transcription || recording.transcription;
@@ -691,7 +691,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     try {
       const breakData = await storage.getDoctorBreak(req.params.id);
       if (!breakData) {
-        return res.status(404).json({ error: "Pausa não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(breakData);
     } catch (error) {
@@ -719,7 +719,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     try {
       const updatedBreak = await storage.updateDoctorBreak(req.params.id, req.body);
       if (!updatedBreak) {
-        return res.status(404).json({ error: "Pausa não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('doctor-breaks:updated');
       res.json(updatedBreak);
@@ -733,7 +733,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     try {
       const deleted = await storage.deleteDoctorBreak(req.params.id);
       if (!deleted) {
-        return res.status(404).json({ error: "Pausa não encontrada" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('doctor-breaks:deleted');
       res.json({ success: true });
