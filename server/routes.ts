@@ -5646,13 +5646,36 @@ Responda APENAS com o JSON, sem texto adicional.`;
 }
 
 function generateResponseHtml(type: "success" | "error" | "info" | "cancelled", title: string, message: string): string {
-  const colors: Record<string, { bg: string; icon: string; iconColor: string }> = {
-    success: { bg: "#f0fdf4", icon: "✅", iconColor: "#16a34a" },
-    error: { bg: "#fef2f2", icon: "❌", iconColor: "#dc2626" },
-    info: { bg: "#eff6ff", icon: "ℹ️", iconColor: "#2563eb" },
-    cancelled: { bg: "#fefce8", icon: "⚠️", iconColor: "#ca8a04" },
+  const icons: Record<string, string> = {
+    success: `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="28" cy="28" r="28" fill="#4a9f91" fill-opacity="0.12"/>
+      <circle cx="28" cy="28" r="20" fill="#4a9f91" fill-opacity="0.18"/>
+      <path d="M19 28.5L24.5 34L37 22" stroke="#4a9f91" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    error: `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="28" cy="28" r="28" fill="#ef4444" fill-opacity="0.10"/>
+      <circle cx="28" cy="28" r="20" fill="#ef4444" fill-opacity="0.15"/>
+      <path d="M22 22L34 34M34 22L22 34" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    info: `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="28" cy="28" r="28" fill="#4a9f91" fill-opacity="0.10"/>
+      <circle cx="28" cy="28" r="20" fill="#4a9f91" fill-opacity="0.15"/>
+      <path d="M28 22v2M28 28v6" stroke="#4a9f91" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    cancelled: `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="28" cy="28" r="28" fill="#f59e0b" fill-opacity="0.10"/>
+      <circle cx="28" cy="28" r="20" fill="#f59e0b" fill-opacity="0.15"/>
+      <path d="M28 20v10M28 34v2" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
   };
-  const c = colors[type];
+  const accentColors: Record<string, string> = {
+    success: "#4a9f91",
+    error: "#ef4444",
+    info: "#4a9f91",
+    cancelled: "#f59e0b",
+  };
+  const accent = accentColors[type];
+  const icon = icons[type];
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -5664,47 +5687,62 @@ function generateResponseHtml(type: "success" | "error" | "info" | "cancelled", 
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: ${c.bg};
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      background-image: url('/med-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #d4eeea;
     }
     .card {
-      background: white;
-      border-radius: 16px;
-      padding: 40px 30px;
-      max-width: 400px;
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 44px 36px 36px;
+      max-width: 420px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      box-shadow: 0 8px 40px rgba(0,76,72,0.10), 0 2px 8px rgba(0,0,0,0.06);
     }
-    .icon { font-size: 48px; margin-bottom: 16px; }
+    .icon-wrap { display: flex; justify-content: center; margin-bottom: 20px; }
     .title {
       font-size: 22px;
       font-weight: 700;
-      color: #1f2937;
-      margin-bottom: 12px;
+      color: #1a2e2c;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
     }
     .message {
       font-size: 15px;
       color: #4b5563;
-      line-height: 1.6;
+      line-height: 1.7;
     }
-    .message strong { color: #1f2937; }
+    .message strong { color: #1a2e2c; font-weight: 600; }
+    .divider {
+      height: 1px;
+      background: rgba(0,0,0,0.07);
+      margin: 28px 0 18px;
+    }
     .logo {
-      margin-top: 30px;
-      font-size: 13px;
-      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 600;
+      color: ${accent};
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="icon">${c.icon}</div>
+    <div class="icon-wrap">${icon}</div>
     <div class="title">${title}</div>
     <div class="message">${message}</div>
+    <div class="divider"></div>
     <div class="logo">Vissmed</div>
   </div>
 </body>
@@ -5722,113 +5760,135 @@ function generateCancelFormHtml(appointmentId: string, patientName: string, date
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #fef2f2;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      background-image: url('/med-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #d4eeea;
     }
     .card {
-      background: white;
-      border-radius: 16px;
-      padding: 30px 24px;
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 36px 28px 28px;
       max-width: 420px;
       width: 100%;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      box-shadow: 0 8px 40px rgba(0,76,72,0.10), 0 2px 8px rgba(0,0,0,0.06);
     }
-    .icon { font-size: 40px; text-align: center; margin-bottom: 12px; }
+    .icon-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
     .title {
       font-size: 20px;
       font-weight: 700;
-      color: #1f2937;
+      color: #1a2e2c;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      letter-spacing: -0.3px;
     }
     .info {
-      background: #f9fafb;
-      border-radius: 10px;
+      background: rgba(74,159,145,0.07);
+      border-radius: 14px;
       padding: 14px 16px;
       margin-bottom: 20px;
     }
     .info-row {
       display: flex;
       justify-content: space-between;
-      padding: 4px 0;
+      padding: 5px 0;
       font-size: 14px;
       color: #4b5563;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
     }
-    .info-row strong { color: #1f2937; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row strong { color: #1a2e2c; font-weight: 600; }
     .label {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: #374151;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     textarea {
       width: 100%;
       min-height: 80px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border: 1.5px solid rgba(0,0,0,0.10);
+      border-radius: 14px;
+      padding: 10px 14px;
       font-size: 14px;
       font-family: inherit;
       resize: vertical;
       margin-bottom: 16px;
+      background: rgba(255,255,255,0.7);
+      color: #1a2e2c;
     }
-    textarea:focus { outline: none; border-color: #4a9f91; }
+    textarea:focus { outline: none; border-color: #4a9f91; background: rgba(255,255,255,0.9); }
     .btn {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: none;
       border-radius: 9999px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: all 0.2s;
     }
     .btn-cancel {
-      background: #dc2626;
+      background: #ef4444;
       color: white;
       margin-bottom: 10px;
     }
-    .btn-cancel:hover { background: #b91c1c; }
+    .btn-cancel:hover { background: #dc2626; }
     .btn-cancel:disabled { background: #9ca3af; cursor: not-allowed; }
     .btn-back {
-      background: #f3f4f6;
+      background: rgba(0,0,0,0.05);
       color: #374151;
     }
-    .btn-back:hover { background: #e5e7eb; }
+    .btn-back:hover { background: rgba(0,0,0,0.09); }
     .success-msg {
       display: none;
       text-align: center;
-      padding: 20px 0;
+      padding: 10px 0 6px;
     }
-    .success-msg .icon { font-size: 48px; margin-bottom: 12px; }
-    .success-msg .title { color: #16a34a; }
-    .success-msg .desc { font-size: 14px; color: #4b5563; line-height: 1.5; margin-top: 8px; }
+    .success-msg .success-icon { display: flex; justify-content: center; margin-bottom: 16px; }
+    .success-msg .s-title { font-size: 20px; font-weight: 700; color: #1a2e2c; margin-bottom: 10px; }
+    .success-msg .desc { font-size: 14px; color: #4b5563; line-height: 1.6; }
     .error-msg {
       display: none;
-      background: #fef2f2;
+      background: rgba(239,68,68,0.08);
       color: #dc2626;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 13px;
       margin-bottom: 12px;
       text-align: center;
     }
+    .divider { height: 1px; background: rgba(0,0,0,0.07); margin: 22px 0 16px; }
     .logo {
-      margin-top: 24px;
-      font-size: 13px;
-      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4a9f91;
       text-align: center;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <div id="form-section">
-      <div class="icon">⚠️</div>
+      <div class="icon-wrap">
+        <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="26" cy="26" r="26" fill="#ef4444" fill-opacity="0.10"/>
+          <circle cx="26" cy="26" r="18" fill="#ef4444" fill-opacity="0.15"/>
+          <path d="M26 16v11M26 31v2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
       <div class="title">Cancelar Consulta</div>
       <div class="info">
         <div class="info-row"><span>Paciente</span><strong>${patientName}</strong></div>
@@ -5844,10 +5904,17 @@ function generateCancelFormHtml(appointmentId: string, patientName: string, date
       <button class="btn btn-back" onclick="window.close()">Voltar</button>
     </div>
     <div id="success-section" class="success-msg">
-      <div class="icon">✅</div>
-      <div class="title">Consulta Cancelada</div>
+      <div class="success-icon">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="28" fill="#4a9f91" fill-opacity="0.12"/>
+          <circle cx="28" cy="28" r="20" fill="#4a9f91" fill-opacity="0.18"/>
+          <path d="M19 28.5L24.5 34L37 22" stroke="#4a9f91" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="s-title">Consulta Cancelada</div>
       <div class="desc">Sua consulta foi cancelada com sucesso.<br>Entre em contato com a clínica para reagendar.</div>
     </div>
+    <div class="divider"></div>
     <div class="logo">Vissmed</div>
   </div>
   <script>

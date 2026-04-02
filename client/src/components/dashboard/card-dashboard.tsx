@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-const bgDashboard = "/dashboard-bg.jpg";
+import bgDashboard from "@/assets/bg-dashboard-optimized.jpg";
 
 const navigationCards = [
   {
@@ -220,11 +220,11 @@ function CardDashboard() {
     <div 
       className="fixed inset-0 top-20 flex items-center justify-center px-4 sm:px-8 overflow-hidden sm:pb-16 pb-8 pt-2 sm:pt-0"
       style={{ 
-        backgroundImage: `url(${bgDashboard})`,
+        backgroundImage: `linear-gradient(rgba(0, 76, 72, 0.6), rgba(0, 76, 72, 0.6)), url(${bgDashboard})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
-        backgroundColor: '#e8f5f3'
+        backgroundColor: '#004c48'
       }}
     >
       <div className="w-full hidden sm:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', maxWidth: 'min(48rem, calc((100vh - 5rem - 4rem - 5rem) * 1.4))' }}>
@@ -269,10 +269,15 @@ function CardDashboard() {
                     transition={{ delay: idx * 0.04, duration: 0.25 }}
                     onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
                     data-testid={`nav-card-${card.id}`}
-                    className={`cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-white/40 backdrop-blur-sm transition-transform rounded-full w-auto aspect-square mx-auto ${locked ? 'opacity-40' : ''}`}
+                    className="cursor-pointer flex items-center justify-center relative active:scale-[0.98] bg-[#004c48] transition-transform rounded-full w-auto aspect-square mx-auto"
                     style={{ height: '75%', maxHeight: '100%' }}
                   >
-                    <Icon className={`w-7 h-7 stroke-[1.5] ${locked ? 'text-[#004c48]/40' : 'text-[#004c48]'}`} />
+                    {locked && (
+                      <div className="absolute top-1 right-1">
+                        <Lock className="w-3 h-3 text-white/40" />
+                      </div>
+                    )}
+                    <Icon className={`w-7 h-7 stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
                   </motion.div>
                 );
               }
@@ -284,7 +289,7 @@ function CardDashboard() {
                   transition={{ delay: idx * 0.04, duration: 0.25 }}
                   onClick={() => customOnClick ? customOnClick() : handleCardClick(card.id, card.path)}
                   data-testid={`nav-card-${card.id}`}
-                  className={`rounded-2xl cursor-pointer flex flex-col items-center justify-center gap-1 relative active:scale-[0.98] bg-white/40 backdrop-blur-sm transition-transform h-full ${locked ? 'opacity-40' : ''}`}
+                  className="rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1 relative active:scale-[0.98] bg-[#004c48] transition-transform h-full"
                 >
                   {card.id === 'agenda' && !locked && clinicId && (
                     <button
@@ -292,11 +297,16 @@ function CardDashboard() {
                       data-testid="button-share-agenda-mobile"
                       className="absolute top-2 right-2 p-1.5 rounded-full"
                     >
-                      <Share2 className="w-4 h-4 text-[#4a9f91]" />
+                      <Share2 className="w-4 h-4 text-white/60" />
                     </button>
                   )}
-                  <Icon className={`w-7 h-7 stroke-[1.5] ${locked ? 'text-[#004c48]/40' : 'text-[#004c48]'}`} />
-                  <span className={`text-[8px] font-semibold tracking-wide uppercase ${locked ? 'text-[#004c48]/40' : 'text-[#004c48]/70'}`}>{card.label}</span>
+                  {locked && (
+                    <div className="absolute top-2 right-2">
+                      <Lock className="w-4 h-4 text-white/40" />
+                    </div>
+                  )}
+                  <Icon className={`w-7 h-7 stroke-[1.5] ${locked ? 'text-white/40' : 'text-white'}`} />
+                  <span className="text-[8px] font-semibold tracking-wide uppercase text-white/20" style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
                 </motion.div>
               );
             };
@@ -344,7 +354,7 @@ function CardDashboard() {
         <button
           onClick={() => setShowTvPanelConfig(true)}
           data-testid="button-tv-panel"
-          className="hidden sm:flex fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-white/40 backdrop-blur-sm text-[#004c48] items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/65"
+          className="hidden sm:flex fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
           title="Painel de Atendimento"
         >
           <Monitor className="w-6 h-6" />
@@ -354,7 +364,7 @@ function CardDashboard() {
         <button
           onClick={() => setShowWhatsappConfig(true)}
           data-testid="button-settings"
-          className="hidden sm:flex fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-white/40 backdrop-blur-sm text-[#004c48] items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/65"
+          className="hidden sm:flex fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
           title="Configurações"
         >
           <Settings className="w-6 h-6" />
@@ -707,26 +717,42 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
         transition={{ delay: index * 0.04, duration: 0.3 }}
         onClick={onClick}
         data-testid={`nav-card-${card.id}`}
-        className={`rounded-2xl cursor-pointer flex items-center gap-3 px-4 py-4 transition-all duration-200 relative active:scale-95 bg-white/40 backdrop-blur-sm ${isLocked ? 'opacity-50' : 'active:bg-white/60'}`}
+        className="rounded-xl cursor-pointer flex items-center gap-3 px-4 py-4 transition-all duration-200 relative active:scale-95 bg-[#004c48] active:bg-[#5cc4b3]"
       >
         {onShareClick && !isLocked && (
           <button
-            onClick={(e) => { e.stopPropagation(); onShareClick(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onShareClick();
+            }}
             data-testid="button-share-agenda-mobile"
-            className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-black/10 transition-colors"
+            className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-white/20 transition-colors"
             title="Compartilhar link de agendamento"
           >
-            <Share2 className="w-3.5 h-3.5 text-[#4a9f91]" />
+            <Share2 className="w-3.5 h-3.5 text-white/70" />
           </button>
         )}
-        <div className="w-10 h-10 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
           {isLocked ? (
-            <Lock className="w-5 h-5 text-[#004c48]/40 stroke-[1.5]" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4 text-white/40"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none" />
+            </svg>
           ) : (
-            <Icon className="w-6 h-6 stroke-[1.5] text-[#004c48]" />
+            <Icon className="w-5 h-5 stroke-[1.5] text-white" />
           )}
         </div>
-        <span className={`text-sm font-semibold ${isLocked ? "text-[#004c48]/40" : "text-[#004c48]"}`}>{card.label}</span>
+        <span className={`text-sm font-medium ${isLocked ? "text-white/40" : "text-white"}`}>{card.label}</span>
       </motion.div>
     );
   }
@@ -738,30 +764,52 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
       transition={{ delay: index * 0.05, duration: 0.3 }}
       onClick={onClick}
       data-testid={`nav-card-${card.id}`}
-      className={`aspect-square rounded-2xl cursor-pointer flex flex-col items-center justify-center gap-3 transition-all duration-200 relative bg-white/40 backdrop-blur-sm ${
-        isLocked ? "opacity-40" : "hover:bg-white/65 hover:scale-105"
+      className={`aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative ${
+        isLocked
+          ? "bg-[#003330] opacity-70"
+          : "hover:scale-105 hover:bg-[#5cc4b3] bg-[#004c48]"
       }`}
     >
       {onShareClick && !isLocked && (
         <button
-          onClick={(e) => { e.stopPropagation(); onShareClick(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onShareClick();
+          }}
           data-testid="button-share-agenda"
-          className="absolute top-2 right-2 p-2 rounded-full hover:bg-black/10 transition-colors"
+          className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/20 transition-colors pl-[10px] pr-[10px] pt-[10px] pb-[10px]"
           title="Compartilhar link de agendamento"
         >
-          <Share2 className="w-4 h-4 text-[#4a9f91]" />
+          <Share2 className="w-4 h-4 text-white/70 hover:text-white" />
         </button>
       )}
 
       {isLocked ? (
         <>
-          <Lock className="w-8 h-8 text-[#004c48]/40 stroke-[1.5]" />
-          <span className="text-[10px] font-semibold tracking-wider uppercase text-[#004c48]/40">{card.label}</span>
+          <div className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-5 h-5 text-white/50"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <span className="text-[9px] font-semibold tracking-wider uppercase text-white/30">{card.label}</span>
         </>
       ) : (
         <>
-          <Icon className="w-10 h-10 stroke-[1.3] text-[#004c48]" />
-          <span className="text-[11px] font-bold tracking-wide uppercase text-[#004c48]/80">{card.label}</span>
+          <div className="w-10 h-10 flex items-center justify-center">
+            <Icon className="w-8 h-8 stroke-[1.5] text-white" />
+          </div>
+          <span className="text-[10px] font-semibold tracking-wide uppercase text-white/20" style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
         </>
       )}
     </motion.div>
