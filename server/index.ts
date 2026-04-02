@@ -30,6 +30,11 @@ const httpServer = createServer(app);
 
 const PgSession = connectPgSimple(session);
 
+if (!process.env.SESSION_SECRET) {
+  console.error('FATAL: SESSION_SECRET environment variable is not defined. Server cannot start.');
+  process.exit(1);
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
@@ -42,7 +47,7 @@ const sessionMiddleware = session({
     tableName: 'user_sessions',
     createTableIfMissing: true,
   }),
-  secret: process.env.SESSION_SECRET || 'vissmed-secret-key-2024',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
