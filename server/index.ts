@@ -60,10 +60,17 @@ const sessionMiddleware = session({
 
 app.use(sessionMiddleware);
 
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : (process.env.NODE_ENV === 'production'
+    ? ['https://sistema.vissmed.com.br']
+    : [/^https?:\/\/localhost(:\d+)?$/, /\.replit\.dev$/]);
+
 export const io = new SocketIOServer(httpServer, {
   cors: {
-    origin: "*",
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
+    credentials: true,
   },
 });
 

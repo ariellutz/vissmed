@@ -1,0 +1,91 @@
+Você é um engenheiro sênior responsável por corrigir uma falha CRÍTICA de segurança em produção.
+
+CONTEXTO:
+Existe um vazamento massivo de dados sensíveis porque rotas autenticadas estão acessíveis sem login.
+O sistema atual NÃO tem um middleware global de autenticação.
+O comportamento atual permite acesso quando:
+if (!req.session.user) { return next(); }
+
+Isso resulta em:
+- Vazamento de dados de pacientes (CPF, telefone, histórico médico)
+- Vazamento cross-tenant (todas as clínicas)
+- Acesso público via curl sem autenticação
+
+OBJETIVO:
+Implementar um modelo de autenticação **fail-safe (deny by default)**:
+→ TODAS as rotas devem exigir autenticação por padrão
+→ Apenas rotas explicitamente liberadas devem ser públicas
+
+REGRAS:
+- Não quebrar rotas públicas existentes (/api/public/*, /api/auth/*, webhooks)
+- Não confiar em validação dentro das rotas — proteção deve ser centralizada
+- Evitar duplicação de lógica
+- Garantir que nenhuma rota sensível fique exposta
+
+IMPLEMENTAÇÃO:
+
+1. Criar middleware global requireAuth:
+
+- Se não houver req.session.user → retornar 401
+- Logar tentativa de acesso não autorizado
+- Não usar next() em caso de falha
+
+Exemplo esperado:
+- Middleware simples, direto, sem lógica extra
+
+2. Criar allowlist explícita de rotas públicas:
+
+Deve incluir SOMENTE:
+- /api/auth/*
+- /api/public/*
+- /api/stripe/webhook
+
+Tudo fora disso deve ser protegido automaticamente
+
+3. Aplicar no nível global (ANTES das rotas):
+
+- Usar app.use() com lógica condicional
+- Garantir que nenhuma rota futura fique exposta por esquecimento
+
+4. Corrigir o middleware existente:
+
+- Remover:
+  if (!req.session.user) { return next(); }
+- Isso é a raiz do problema
+
+5. Validar comportamento:
+
+Testes obrigatórios:
+
+- curl /api/clients → deve retornar 401
+- curl /api/appointments → deve retornar 401
+- curl /api/public/... → deve continuar funcionando
+- login → deve funcionar normalmente
+- rotas autenticadas com sessão válida → 200 OK
+
+6. Revisar storage:
+
+- Garantir que nenhuma função retorne dados quando clinicId for undefined
+- Se necessário, forçar validação:
+  if (!clinicId) throw error
+
+7. Segurança adicional (rápido):
+
+- Bloquear acesso cross-tenant por default
+- Nunca executar query sem clinicId
+
+OUTPUT ESPERADO:
+
+- Lista exata dos arquivos alterados
+- Código do middleware criado
+- Onde foi aplicado
+- Resultado dos testes (antes vs depois)
+- Confirmação de que vazamento foi fechado
+
+IMPORTANTE:
+Isso é prioridade CRÍTICA.
+Se implementado errado, o sistema continua vulnerável.
+Se implementado corretamente, elimina 90% do risco atual.
+
+Entrada:
+[COLE O CÓDIGO ATUAL / routes.ts / index.ts]

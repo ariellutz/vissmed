@@ -38,6 +38,10 @@ Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limite
 ### Authentication
 The system supports four user roles (`master`, `admin`, `user`, `doctor`), with admin users in the `users` table and doctors/team members with login access in `teamMembers`. Authentication uses Express sessions with PostgreSQL for session storage. Doctor access is restricted to specific modules (Agenda, Prontuário, Pacientes).
 
+**Global auth middleware** (`server/middleware/require-auth.ts`) enforces deny-by-default: all `/api/*` routes require authentication unless explicitly allowlisted. Public paths: `/api/auth/*`, `/api/public/*`, `/api/stripe/webhook`, `/api/v1/*` (API key auth), `/api/videochamada/*` (patient access), `/api/cancel-appointment-reminder`, `/confirmar-agenda`, `/cancelar-agenda`. Non-API paths (SPA routes, static assets) pass through.
+
+**Socket.IO CORS** uses an origin allowlist (configurable via `ALLOWED_ORIGINS` env var, comma-separated). In development, allows localhost and `.replit.dev`. In production, defaults to `https://sistema.vissmed.com.br`.
+
 ### Key Design Patterns
 - **Shared Types**: Database schema definitions are shared between frontend and backend in the `shared/` directory.
 - **Path Aliases**: `@/` for client source and `@shared/` for shared code.

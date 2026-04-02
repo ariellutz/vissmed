@@ -5,6 +5,7 @@ import { registerApiV1Routes } from "./api-v1";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
 import { authLimiter, authLimiterByUsername, aiLimiter, publicLimiter } from "./middleware/rate-limiter";
+import { requireAuth } from "./middleware/require-auth";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema, insertTvPanelConfigSchema, clinics, appointments } from "@shared/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { ai } from "./replit_integrations/image/client";
@@ -227,6 +228,8 @@ export async function registerRoutes(
     }
   });
 
+  app.use(requireAuth);
+
   // Serve downloadable files (PDF/DOCX) from client/public
   app.get("/formulario-cadastro-clinica.pdf", (_req, res) => {
     const filePath = path.resolve(process.cwd(), "client/public/formulario-cadastro-clinica.pdf");
@@ -425,19 +428,15 @@ export async function registerRoutes(
     });
   });
 
-  // Global middleware to check clinic status for all API routes (except auth and master)
   app.use("/api", async (req, res, next) => {
-    // Skip auth routes and master routes
-    if (req.path.startsWith("/auth") || req.path.startsWith("/master") || req.path.startsWith("/public")) {
+    if (req.path.startsWith("/auth") || req.path.startsWith("/master") || req.path.startsWith("/public") || req.path.startsWith("/stripe/webhook") || req.path.startsWith("/v1/") || req.path.startsWith("/videochamada/") || req.path === "/cancel-appointment-reminder") {
       return next();
     }
     
-    // Skip if not authenticated
-    if (!req.session.user) {
+    if (!req.session?.user) {
       return next();
     }
     
-    // Master users can always access
     if (req.session.user.role === 'master') {
       return next();
     }
