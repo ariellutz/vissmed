@@ -279,6 +279,9 @@ app.use(
 
 app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 
+import { globalApiLimiter } from "./middleware/rate-limiter";
+app.use("/api", globalApiLimiter);
+
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
     hour: "numeric",

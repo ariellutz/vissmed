@@ -4,6 +4,7 @@ import { storage, db } from "./storage";
 import { registerApiV1Routes } from "./api-v1";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
+import { authLimiter, aiLimiter, publicLimiter } from "./middleware/rate-limiter";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema, insertTvPanelConfigSchema, clinics, appointments } from "@shared/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { ai } from "./replit_integrations/image/client";
@@ -248,7 +249,7 @@ export async function registerRoutes(
   });
 
   // Authentication Routes
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", authLimiter, async (req, res) => {
     try {
       const { username, password } = req.body;
       if (!username || !password) {
@@ -659,7 +660,7 @@ export async function registerRoutes(
   });
 
   // POST /api/auth/register - Create initial admin user (only if no users exist)
-  app.post("/api/auth/register", async (req, res) => {
+  app.post("/api/auth/register", authLimiter, async (req, res) => {
     try {
       const users = await storage.getUsers();
       if (users.length > 0) {
@@ -681,7 +682,7 @@ export async function registerRoutes(
   });
 
   // Change Password Route
-  app.post("/api/auth/change-password", async (req, res) => {
+  app.post("/api/auth/change-password", authLimiter, async (req, res) => {
     try {
       if (!req.session.user) {
         return res.status(401).json({ error: "Não autenticado" });
@@ -2527,7 +2528,7 @@ export async function registerRoutes(
   const psychologyProgressCache = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
 
   // POST /api/psychology-progress/:clientId - Analyze psychology progress with AI
-  app.post("/api/psychology-progress/:clientId", async (req, res) => {
+  app.post("/api/psychology-progress/:clientId", aiLimiter, async (req, res) => {
     if (!req.session?.user) {
       return res.status(401).json({ error: "Não autenticado" });
     }
@@ -2750,7 +2751,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
   });
 
   // POST /api/consultation-recordings/transcribe-audio - Upload audio, transcribe, and analyze with AI
-  app.post("/api/consultation-recordings/transcribe-audio", (req, res, next) => {
+  app.post("/api/consultation-recordings/transcribe-audio", aiLimiter, (req, res, next) => {
     audioUpload.single('audio')(req, res, (err) => {
       if (err) {
         console.error("Multer error:", err);
@@ -2926,7 +2927,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
   });
 
   // POST /api/consultation-recordings/:id/transcribe - Process transcription with Gemini AI
-  app.post("/api/consultation-recordings/:id/transcribe", async (req, res) => {
+  app.post("/api/consultation-recordings/:id/transcribe", aiLimiter, async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
       if (isNaN(id)) {
@@ -4730,7 +4731,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.post("/api/public/waitlist", async (req, res) => {
+  app.post("/api/public/waitlist", publicLimiter, async (req, res) => {
     try {
       const { clinicId, patientName, contactPhone, doctorId, doctorName, specialty, acceptAnyDoctor, preferredWeekdays, preferredTimeStart, preferredTimeEnd, attendanceType } = req.body;
       if (!clinicId || !patientName || !contactPhone || !doctorId || !doctorName) {
@@ -4781,7 +4782,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.post("/api/public/appointments", async (req, res) => {
+  app.post("/api/public/appointments", publicLimiter, async (req, res) => {
     try {
       const { clinicId } = req.body;
       if (!clinicId) {
@@ -4900,7 +4901,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.post("/api/public/checkout-telemedicine", async (req, res) => {
+  app.post("/api/public/checkout-telemedicine", publicLimiter, async (req, res) => {
     try {
       const { clinicId, patientName, patientPhone, patientAge, date, time, duration, type, doctor, specialty, attendanceType, paymentType, convenioId, convenioNumber, notes, consultationPrice } = req.body;
 
