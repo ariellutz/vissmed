@@ -1334,9 +1334,7 @@ export default function DashboardPage() {
                 const IconComponent = channelIcons[ch.channel] || MessageSquare;
                 return (
                   <div key={ch.channel} className="flex items-center gap-3" data-testid={`channel-${ch.channel}`}>
-                    <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
-                      <IconComponent className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
-                    </div>
+                    <IconComponent className="h-4 w-4 text-slate-400 stroke-[1.5] shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-sm text-slate-700 font-medium">{ch.label}</span>
