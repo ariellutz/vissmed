@@ -9650,37 +9650,6 @@ export default function ProntuarioPage() {
           clientName={selectedAppointment?.patientName || ''}
         />
 
-        {/* Botão flutuante de assinatura eletrônica */}
-        {currentDoctor && (
-          <motion.button
-            onClick={() => setSignatureModalOpen(true)}
-            className={cn(
-              "fixed bottom-42 right-6 w-14 h-14 text-white rounded-full shadow-lg flex items-center justify-center z-50",
-              !doctorHasSignature && !signatureCheckLoading
-                ? "bg-amber-500 hover:bg-amber-600"
-                : "bg-slate-600 hover:bg-slate-700"
-            )}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            animate={!doctorHasSignature && !signatureCheckLoading ? {
-              boxShadow: [
-                "0 0 0 0 rgba(245, 158, 11, 0)",
-                "0 0 0 6px rgba(245, 158, 11, 0.3)",
-                "0 0 0 0 rgba(245, 158, 11, 0)"
-              ]
-            } : {}}
-            transition={{ duration: 2, repeat: Infinity }}
-            data-testid="btn-signature-float"
-            title={!doctorHasSignature && !signatureCheckLoading ? "Configure sua assinatura eletrônica (obrigatório)" : "Assinatura eletrônica"}
-          >
-            {!doctorHasSignature && !signatureCheckLoading ? (
-              <AlertTriangle className="h-6 w-6" />
-            ) : (
-              <Pencil className="h-6 w-6" />
-            )}
-          </motion.button>
-        )}
-
         {currentDoctor && (
           <SignaturePadModal
             open={signatureModalOpen}
@@ -9694,38 +9663,73 @@ export default function ProntuarioPage() {
           />
         )}
 
-        {/* Botão flutuante de pausa */}
-        <motion.button
-          onClick={() => {
-            const today = format(new Date(), 'yyyy-MM-dd');
-            setBreakStartDate(today);
-            setBreakEndDate(today);
-            if (user?.role === 'doctor' && user?.teamMemberId) {
-              setSelectedBreakDoctor(user.teamMemberId);
-            }
-            setBreakModalOpen(true);
-          }}
-          className="fixed bottom-24 right-6 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg flex items-center justify-center z-50"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-          data-testid="btn-break-float"
-        >
-          <Coffee className="h-6 w-6" />
-        </motion.button>
+        {/* ── Barra de ações fixa (rodapé direito) ── */}
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-stretch bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden min-w-[72px]">
+          {/* Assinatura */}
+          {currentDoctor && (
+            <>
+              <motion.button
+                onClick={() => setSignatureModalOpen(true)}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 px-3 py-3 transition-colors",
+                  !doctorHasSignature && !signatureCheckLoading
+                    ? "text-amber-600 hover:bg-amber-50"
+                    : "text-slate-600 hover:bg-slate-50"
+                )}
+                animate={!doctorHasSignature && !signatureCheckLoading ? {
+                  backgroundColor: ["#fffbeb", "#fef3c7", "#fffbeb"]
+                } : {}}
+                transition={{ duration: 2, repeat: Infinity }}
+                whileTap={{ scale: 0.95 }}
+                data-testid="btn-signature-float"
+                title={!doctorHasSignature && !signatureCheckLoading ? "Configure sua assinatura (obrigatório)" : "Assinatura eletrônica"}
+              >
+                {!doctorHasSignature && !signatureCheckLoading ? (
+                  <AlertTriangle className="h-5 w-5" />
+                ) : (
+                  <Pencil className="h-5 w-5" />
+                )}
+                <span className="text-[10px] font-medium leading-none">Assinatura</span>
+              </motion.button>
+              <div className="h-px bg-slate-100 mx-2" />
+            </>
+          )}
 
-        {/* Botão flutuante de receitas */}
-        <motion.button
-          onClick={() => {
-            queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
-            setRevenueModalOpen(true);
-          }}
-          className="fixed bottom-6 right-6 w-14 h-14 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-lg flex items-center justify-center z-50"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-          data-testid="btn-revenue-float"
-        >
-          <DollarSign className="h-6 w-6" />
-        </motion.button>
+          {/* Pausas */}
+          <motion.button
+            onClick={() => {
+              const today = format(new Date(), 'yyyy-MM-dd');
+              setBreakStartDate(today);
+              setBreakEndDate(today);
+              if (user?.role === 'doctor' && user?.teamMemberId) {
+                setSelectedBreakDoctor(user.teamMemberId);
+              }
+              setBreakModalOpen(true);
+            }}
+            className="flex flex-col items-center justify-center gap-1 px-3 py-3 text-amber-600 hover:bg-amber-50 transition-colors"
+            whileTap={{ scale: 0.95 }}
+            data-testid="btn-break-float"
+          >
+            <Coffee className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none">Pausas</span>
+          </motion.button>
+
+          <div className="h-px bg-slate-100 mx-2" />
+
+          {/* Receitas */}
+          <motion.button
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
+              setRevenueModalOpen(true);
+            }}
+            className="flex flex-col items-center justify-center gap-1 px-3 py-3 text-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
+            whileTap={{ scale: 0.95 }}
+            data-testid="btn-revenue-float"
+          >
+            <DollarSign className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none">Receitas</span>
+          </motion.button>
+        </div>
 
         {/* Modal de Receitas */}
         <Dialog open={revenueModalOpen} onOpenChange={setRevenueModalOpen}>
