@@ -4,7 +4,7 @@ import { storage, db } from "./storage";
 import { registerApiV1Routes } from "./api-v1";
 import { emitUpdate } from "./index";
 import bcrypt from "bcryptjs";
-import { authLimiter, aiLimiter, publicLimiter } from "./middleware/rate-limiter";
+import { authLimiter, authLimiterByUsername, aiLimiter, publicLimiter } from "./middleware/rate-limiter";
 import { insertAppointmentSchema, insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, insertWaitingListSchema, insertClientSchema, insertPatientNoteSchema, insertUserSchema, insertMedicalDocumentSchema, insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema, insertMedicationSchema, insertClinicSchema, insertPaymentMethodFeesSchema, insertSignedDocumentSchema, insertTvPanelConfigSchema, clinics, appointments } from "@shared/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { ai } from "./replit_integrations/image/client";
@@ -249,7 +249,7 @@ export async function registerRoutes(
   });
 
   // Authentication Routes
-  app.post("/api/auth/login", authLimiter, async (req, res) => {
+  app.post("/api/auth/login", authLimiter, authLimiterByUsername, async (req, res) => {
     try {
       const { username, password } = req.body;
       if (!username || !password) {
@@ -2707,7 +2707,7 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
     }
   });
 
-  app.post("/api/tts", async (req, res) => {
+  app.post("/api/tts", aiLimiter, async (req, res) => {
     if (!req.session?.user) {
       return res.status(401).json({ error: "Não autenticado" });
     }

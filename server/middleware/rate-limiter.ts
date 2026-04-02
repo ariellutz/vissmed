@@ -3,11 +3,27 @@ import type { Request } from 'express';
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 7,
+  max: 10,
   message: { error: 'Muitas tentativas de autenticação. Aguarde 15 minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
   validate: { xForwardedForHeader: false },
+});
+
+export const authLimiterByUsername = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { error: 'Conta temporariamente bloqueada por excesso de tentativas. Aguarde 15 minutos.' },
+  standardHeaders: false,
+  legacyHeaders: false,
+  keyGenerator: (req: Request) => {
+    const username = req.body?.username;
+    if (username && typeof username === 'string') return `user:${username.toLowerCase().trim()}`;
+    return req.ip || 'unknown';
+  },
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+  skipFailedRequests: false,
+  skipSuccessfulRequests: true,
 });
 
 export const aiLimiter = rateLimit({
