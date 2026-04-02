@@ -68,6 +68,14 @@ The `audit_logs` table stores all CUD operations across the system for LGPD comp
 
 **Performance indices**: clinic+created_at, entity+entityId, action, user_id
 
+### Multi-Tenant Isolation (IDOR Fix)
+All storage methods and route handlers enforce clinic-level data isolation. Pattern:
+- **Tables with clinicId**: Storage methods accept optional `clinicId` parameter and add `eq(table.clinicId, clinicId)` to query conditions. Optional so cron jobs/system operations continue working.
+- **Tables without clinicId** (attendance_records, patient_notes, medical_documents): Parent ownership verification via join — e.g., attendance record → appointment → clinic match.
+- **Route handlers**: Pass `req.session.user?.clinicId` to all storage calls. Master users (null clinicId) bypass isolation.
+- **Defense-in-depth**: Storage + route both check, so even if route is bypassed, storage blocks cross-tenant access.
+- **Affected modules**: appointments, clients, team, clinical, finance, waitlist, whatsapp, api-v1, misc
+
 ### Security Middleware
 Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
 

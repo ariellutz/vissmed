@@ -95,7 +95,8 @@ export function registerWaitlistRoutes(app: Express) {
   // GET /api/waitlist/:id - Get single waiting list entry
   app.get("/api/waitlist/:id", async (req, res) => {
     try {
-      const entry = await storage.getWaitingListEntry(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const entry = await storage.getWaitingListEntry(req.params.id, clinicId);
       if (!entry) {
         return res.status(404).json({ error: "Waiting list entry not found" });
       }
@@ -126,7 +127,8 @@ export function registerWaitlistRoutes(app: Express) {
   // PATCH /api/waitlist/:id - Update waiting list entry
   app.patch("/api/waitlist/:id", async (req, res) => {
     try {
-      const entry = await storage.updateWaitingListEntry(req.params.id, req.body);
+      const clinicId = req.session.user?.clinicId;
+      const entry = await storage.updateWaitingListEntry(req.params.id, req.body, clinicId);
       if (!entry) {
         return res.status(404).json({ error: "Waiting list entry not found" });
       }
@@ -145,7 +147,8 @@ export function registerWaitlistRoutes(app: Express) {
   // DELETE /api/waitlist/:id - Remove from waiting list
   app.delete("/api/waitlist/:id", async (req, res) => {
     try {
-      const success = await storage.deleteWaitingListEntry(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const success = await storage.deleteWaitingListEntry(req.params.id, clinicId);
       if (!success) {
         return res.status(404).json({ error: "Waiting list entry not found" });
       }
@@ -185,7 +188,8 @@ export function registerWaitlistRoutes(app: Express) {
       const createdNotifications = [];
       
       for (const avail of filteredAvailabilities) {
-        const entry = await storage.getWaitingListEntry(avail.waitlistId);
+        const clinicId = req.session.user?.clinicId;
+        const entry = await storage.getWaitingListEntry(avail.waitlistId, clinicId);
         if (!entry || entry.status !== 'waiting') continue;
         
         // Check if the doctor has an active break covering this time slot
@@ -197,7 +201,7 @@ export function registerWaitlistRoutes(app: Express) {
         
         if (!exists) {
           const notification = await storage.createNotification({
-            clinicId: entry.clinicId || undefined,
+            clinicId: entry.clinicId || '',
             waitingListId: entry.id,
             patientName: entry.patientName,
             contactPhone: entry.contactPhone,
@@ -257,7 +261,8 @@ export function registerWaitlistRoutes(app: Express) {
   // POST /api/waitlist/notifications/:id/confirm - Confirm a notification (slot taken)
   app.post("/api/waitlist/notifications/:id/confirm", async (req, res) => {
     try {
-      const notification = await storage.confirmNotification(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const notification = await storage.confirmNotification(req.params.id, clinicId);
       if (!notification) {
         return res.status(404).json({ error: "Notification not found" });
       }
@@ -274,7 +279,8 @@ export function registerWaitlistRoutes(app: Express) {
   // POST /api/waitlist/notifications/:id/dismiss - Dismiss a notification
   app.post("/api/waitlist/notifications/:id/dismiss", async (req, res) => {
     try {
-      const notification = await storage.dismissNotification(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const notification = await storage.dismissNotification(req.params.id, clinicId);
       if (!notification) {
         return res.status(404).json({ error: "Notification not found" });
       }

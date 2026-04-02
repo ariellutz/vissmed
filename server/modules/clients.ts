@@ -25,7 +25,8 @@ export function registerClientRoutes(app: Express) {
   // GET /api/clients/:id - Get single client
   app.get("/api/clients/:id", async (req, res) => {
     try {
-      const client = await storage.getClient(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.id, clinicId);
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
@@ -39,7 +40,8 @@ export function registerClientRoutes(app: Express) {
   // GET /api/clients/:id/history - Get client appointment history
   app.get("/api/clients/:id/history", async (req, res) => {
     try {
-      const client = await storage.getClient(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.id, clinicId);
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
@@ -72,10 +74,11 @@ export function registerClientRoutes(app: Express) {
   // PATCH /api/clients/:id - Update client
   app.patch("/api/clients/:id", async (req, res) => {
     try {
-      const oldClient = await storage.getClient(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const oldClient = await storage.getClient(req.params.id, clinicId);
       const partialSchema = insertClientSchema.partial();
       const validatedData = partialSchema.parse(req.body);
-      const client = await storage.updateClient(req.params.id, validatedData);
+      const client = await storage.updateClient(req.params.id, validatedData, clinicId);
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
@@ -96,7 +99,8 @@ export function registerClientRoutes(app: Express) {
   // GET /api/clients/:clientId/notes - Get patient notes
   app.get("/api/clients/:clientId/notes", async (req, res) => {
     try {
-      const client = await storage.getClient(req.params.clientId);
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
@@ -111,7 +115,8 @@ export function registerClientRoutes(app: Express) {
   // POST /api/clients/:clientId/notes - Create patient note
   app.post("/api/clients/:clientId/notes", async (req, res) => {
     try {
-      const client = await storage.getClient(req.params.clientId);
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
@@ -135,9 +140,14 @@ export function registerClientRoutes(app: Express) {
   // PATCH /api/clients/:clientId/notes/:id - Update patient note
   app.patch("/api/clients/:clientId/notes/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.clientId, clinicId);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
       const partialSchema = insertPatientNoteSchema.partial();
       const validatedData = partialSchema.parse(req.body);
-      const note = await storage.updatePatientNote(req.params.id, validatedData);
+      const note = await storage.updatePatientNote(req.params.id, validatedData, req.params.clientId);
       if (!note) {
         return res.status(404).json({ error: "Patient note not found" });
       }
@@ -156,7 +166,12 @@ export function registerClientRoutes(app: Express) {
   // DELETE /api/clients/:clientId/notes/:id - Delete patient note
   app.delete("/api/clients/:clientId/notes/:id", async (req, res) => {
     try {
-      const success = await storage.deletePatientNote(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.clientId, clinicId);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      const success = await storage.deletePatientNote(req.params.id, req.params.clientId);
       if (!success) {
         return res.status(404).json({ error: "Patient note not found" });
       }
@@ -174,9 +189,16 @@ export function registerClientRoutes(app: Express) {
   // GET /api/medical-documents/download/:id - Download a specific document's file data (must be before :clientId route)
   app.get("/api/medical-documents/download/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const document = await storage.getMedicalDocumentById(req.params.id);
       if (!document) {
         return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      if (clinicId) {
+        const client = await storage.getClient(document.clientId, clinicId);
+        if (!client) {
+          return res.status(404).json({ error: "Documento não encontrado" });
+        }
       }
       if (!document.fileData) {
         return res.status(404).json({ error: "Arquivo não encontrado" });
@@ -191,6 +213,11 @@ export function registerClientRoutes(app: Express) {
   // GET /api/medical-documents/:clientId - Get medical documents for a client (without fileData for performance)
   app.get("/api/medical-documents/:clientId", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.clientId, clinicId);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
       const documents = await storage.getMedicalDocuments(req.params.clientId);
       const documentsWithoutFileData = documents.map(({ fileData, ...rest }) => ({
         ...rest,
@@ -223,6 +250,14 @@ export function registerClientRoutes(app: Express) {
   // DELETE /api/medical-documents/:id - Delete medical document
   app.delete("/api/medical-documents/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      const document = await storage.getMedicalDocumentById(req.params.id);
+      if (document && clinicId) {
+        const client = await storage.getClient(document.clientId, clinicId);
+        if (!client) {
+          return res.status(404).json({ error: "Documento não encontrado" });
+        }
+      }
       const success = await storage.deleteMedicalDocument(req.params.id);
       if (!success) {
         return res.status(404).json({ error: "Documento não encontrado" });

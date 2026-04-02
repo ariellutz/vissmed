@@ -109,51 +109,51 @@ export interface IStorage {
   
   // Appointment methods
   getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
-  getAppointment(id: string): Promise<Appointment | undefined>;
+  getAppointment(id: string, clinicId?: string): Promise<Appointment | undefined>;
   getAppointmentByRoomId(roomId: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
-  updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
-  deleteAppointment(id: string): Promise<boolean>;
+  updateAppointment(id: string, appointment: Partial<InsertAppointment>, clinicId?: string): Promise<Appointment | undefined>;
+  deleteAppointment(id: string, clinicId?: string): Promise<boolean>;
   markNoShowAppointments(minutesOverdue: number): Promise<number>;
 
   // Team member methods
   getTeamMembers(clinicId?: string, activeOnly?: boolean): Promise<TeamMember[]>;
-  getTeamMember(id: string): Promise<TeamMember | undefined>;
+  getTeamMember(id: string, clinicId?: string): Promise<TeamMember | undefined>;
   getTeamMemberByUsername(username: string): Promise<TeamMember | undefined>;
   createTeamMember(member: InsertTeamMember): Promise<TeamMember>;
-  updateTeamMember(id: string, member: Partial<InsertTeamMember>): Promise<TeamMember | undefined>;
-  deleteTeamMember(id: string): Promise<boolean>;
+  updateTeamMember(id: string, member: Partial<InsertTeamMember>, clinicId?: string): Promise<TeamMember | undefined>;
+  deleteTeamMember(id: string, clinicId?: string): Promise<boolean>;
 
   // Work schedule preset methods
   getWorkSchedulePresets(clinicId?: string): Promise<WorkSchedulePreset[]>;
-  getWorkSchedulePreset(id: string): Promise<WorkSchedulePreset | undefined>;
+  getWorkSchedulePreset(id: string, clinicId?: string): Promise<WorkSchedulePreset | undefined>;
   createWorkSchedulePreset(preset: InsertWorkSchedulePreset): Promise<WorkSchedulePreset>;
-  updateWorkSchedulePreset(id: string, preset: Partial<InsertWorkSchedulePreset>): Promise<WorkSchedulePreset | undefined>;
-  deleteWorkSchedulePreset(id: string): Promise<boolean>;
+  updateWorkSchedulePreset(id: string, preset: Partial<InsertWorkSchedulePreset>, clinicId?: string): Promise<WorkSchedulePreset | undefined>;
+  deleteWorkSchedulePreset(id: string, clinicId?: string): Promise<boolean>;
 
   // Convenio methods
   getConvenios(clinicId?: string, activeOnly?: boolean): Promise<Convenio[]>;
-  getConvenio(id: string): Promise<Convenio | undefined>;
+  getConvenio(id: string, clinicId?: string): Promise<Convenio | undefined>;
   createConvenio(convenio: InsertConvenio): Promise<Convenio>;
-  updateConvenio(id: string, convenio: Partial<InsertConvenio>): Promise<Convenio | undefined>;
-  deleteConvenio(id: string): Promise<boolean>;
+  updateConvenio(id: string, convenio: Partial<InsertConvenio>, clinicId?: string): Promise<Convenio | undefined>;
+  deleteConvenio(id: string, clinicId?: string): Promise<boolean>;
   getConvenioUsageCount(convenioId: string): Promise<number>;
   getConvenioAppointments(convenioId: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
 
   // Waiting List methods
   getWaitingList(clinicId?: string, doctorId?: string): Promise<WaitingList[]>;
-  getWaitingListEntry(id: string): Promise<WaitingList | undefined>;
+  getWaitingListEntry(id: string, clinicId?: string): Promise<WaitingList | undefined>;
   createWaitingListEntry(entry: InsertWaitingList): Promise<WaitingList>;
-  updateWaitingListEntry(id: string, entry: Partial<InsertWaitingList>): Promise<WaitingList | undefined>;
-  deleteWaitingListEntry(id: string): Promise<boolean>;
+  updateWaitingListEntry(id: string, entry: Partial<InsertWaitingList>, clinicId?: string): Promise<WaitingList | undefined>;
+  deleteWaitingListEntry(id: string, clinicId?: string): Promise<boolean>;
 
   // Waitlist Notification methods  
   getPendingNotifications(clinicId?: string): Promise<WaitlistNotification[]>;
-  getNotification(id: string): Promise<WaitlistNotification | undefined>;
+  getNotification(id: string, clinicId?: string): Promise<WaitlistNotification | undefined>;
   createNotification(notification: InsertWaitlistNotification): Promise<WaitlistNotification>;
-  updateNotification(id: string, notification: Partial<WaitlistNotification>): Promise<WaitlistNotification | undefined>;
-  dismissNotification(id: string): Promise<WaitlistNotification | undefined>;
-  confirmNotification(id: string): Promise<WaitlistNotification | undefined>;
+  updateNotification(id: string, notification: Partial<WaitlistNotification>, clinicId?: string): Promise<WaitlistNotification | undefined>;
+  dismissNotification(id: string, clinicId?: string): Promise<WaitlistNotification | undefined>;
+  confirmNotification(id: string, clinicId?: string): Promise<WaitlistNotification | undefined>;
   dismissNotificationsForSlot(doctorName: string, date: string, time: string, excludeNotificationId?: string, clinicId?: string): Promise<number>;
   dismissNotificationsForWaitlistEntry(waitlistId: string): Promise<number>;
 
@@ -165,20 +165,20 @@ export interface IStorage {
 
   // Client methods
   getClients(clinicId?: string): Promise<Client[]>;
-  getClient(id: string): Promise<Client | undefined>;
+  getClient(id: string, clinicId?: string): Promise<Client | undefined>;
   getClientByCpf(cpf: string, clinicId: string): Promise<Client | undefined>;
   searchClients(clinicId?: string, query?: string): Promise<Client[]>;
   findClientByNameOrPhone(name: string, phone?: string, clinicId?: string): Promise<Client | undefined>;
   createClient(client: InsertClient): Promise<Client>;
-  updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
+  updateClient(id: string, client: Partial<InsertClient>, clinicId?: string): Promise<Client | undefined>;
   getClientHistory(clientId: string): Promise<Appointment[]>;
   deactivateInactiveClients(cutoffDate: string): Promise<number>;
 
   // Patient Notes methods
   getPatientNotes(clientId: string): Promise<PatientNote[]>;
   createPatientNote(note: InsertPatientNote): Promise<PatientNote>;
-  updatePatientNote(id: string, note: Partial<InsertPatientNote>): Promise<PatientNote | undefined>;
-  deletePatientNote(id: string): Promise<boolean>;
+  updatePatientNote(id: string, note: Partial<InsertPatientNote>, clientId?: string): Promise<PatientNote | undefined>;
+  deletePatientNote(id: string, clientId?: string): Promise<boolean>;
 
   // Medical Documents methods
   getMedicalDocuments(clientId: string): Promise<MedicalDocument[]>;
@@ -189,6 +189,7 @@ export interface IStorage {
 
   // Attendance Records methods
   getAttendanceRecord(appointmentId: string): Promise<AttendanceRecord | undefined>;
+  getAttendanceRecordById(id: string): Promise<AttendanceRecord | undefined>;
   getAttendanceRecordsByClientId(clientId: string): Promise<AttendanceRecord[]>;
   createAttendanceRecord(record: InsertAttendanceRecord): Promise<AttendanceRecord>;
   updateAttendanceRecord(id: string, record: Partial<InsertAttendanceRecord>): Promise<AttendanceRecord | undefined>;
@@ -263,12 +264,12 @@ export interface IStorage {
 
   getOpenCashSession(clinicId: string | undefined): Promise<CashRegisterSession | null>;
   getCashSessions(clinicId: string | undefined, startDate: string, endDate: string): Promise<CashRegisterSession[]>;
-  getCashSession(id: string): Promise<CashRegisterSession | null>;
+  getCashSession(id: string, clinicId?: string): Promise<CashRegisterSession | null>;
   createCashSession(data: InsertCashRegisterSession): Promise<CashRegisterSession>;
-  closeCashSession(id: string, data: { closedBy: string; closingBalance: string; expectedBalance: string; difference: string; notes?: string }): Promise<CashRegisterSession>;
+  closeCashSession(id: string, data: { closedBy: string; closingBalance: string; expectedBalance: string; difference: string; notes?: string }, clinicId?: string): Promise<CashRegisterSession>;
   getCashTransactions(sessionId: string): Promise<CashRegisterTransaction[]>;
   createCashTransaction(data: InsertCashRegisterTransaction): Promise<CashRegisterTransaction>;
-  deleteCashTransaction(id: string): Promise<void>;
+  deleteCashTransaction(id: string, clinicId?: string): Promise<void>;
 
   getRevenueByAppointmentType(clinicId: string | undefined, startDate: string, endDate: string): Promise<{
     consultation: { revenue: number; count: number };
@@ -349,17 +350,17 @@ export interface IStorage {
 
   // WhatsApp Messages methods
   getWhatsappMessages(clinicId?: string): Promise<WhatsappMessage[]>;
-  getWhatsappMessage(id: string): Promise<WhatsappMessage | undefined>;
+  getWhatsappMessage(id: string, clinicId?: string): Promise<WhatsappMessage | undefined>;
   createWhatsappMessage(message: InsertWhatsappMessage): Promise<WhatsappMessage>;
-  updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>): Promise<WhatsappMessage | undefined>;
+  updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>, clinicId?: string): Promise<WhatsappMessage | undefined>;
   getWhatsappMessageByNotificationId(notificationId: string): Promise<WhatsappMessage | undefined>;
   getWhatsappMessageCountByNotificationId(notificationId: string): Promise<number>;
 
   getAppointmentReminders(clinicId?: string): Promise<AppointmentReminder[]>;
-  getAppointmentReminder(id: string): Promise<AppointmentReminder | undefined>;
+  getAppointmentReminder(id: string, clinicId?: string): Promise<AppointmentReminder | undefined>;
   createAppointmentReminder(reminder: InsertAppointmentReminder): Promise<AppointmentReminder>;
-  updateAppointmentReminder(id: string, data: Partial<InsertAppointmentReminder>): Promise<AppointmentReminder | undefined>;
-  deleteAppointmentReminder(id: string): Promise<boolean>;
+  updateAppointmentReminder(id: string, data: Partial<InsertAppointmentReminder>, clinicId?: string): Promise<AppointmentReminder | undefined>;
+  deleteAppointmentReminder(id: string, clinicId?: string): Promise<boolean>;
   
   getSentReminders(appointmentId?: string): Promise<SentReminder[]>;
   getSentReminder(id: string): Promise<SentReminder | undefined>;
@@ -426,7 +427,7 @@ export interface IStorage {
   getApiKeys(clinicId: string): Promise<ApiKey[]>;
   getApiKeyByKey(key: string): Promise<ApiKey | undefined>;
   createApiKey(apiKey: InsertApiKey): Promise<ApiKey>;
-  deleteApiKey(id: string): Promise<boolean>;
+  deleteApiKey(id: string, clinicId?: string): Promise<boolean>;
   updateApiKeyLastUsed(id: string): Promise<void>;
 
   // Patient Credits methods
@@ -496,8 +497,10 @@ export class DatabaseStorage implements IStorage {
     return await query;
   }
 
-  async getAppointment(id: string): Promise<Appointment | undefined> {
-    const result = await db.select().from(appointments).where(eq(appointments.id, id));
+  async getAppointment(id: string, clinicId?: string): Promise<Appointment | undefined> {
+    const conditions: any[] = [eq(appointments.id, id)];
+    if (clinicId) conditions.push(eq(appointments.clinicId, clinicId));
+    const result = await db.select().from(appointments).where(and(...conditions));
     return result[0];
   }
 
@@ -511,17 +514,21 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateAppointment(id: string, updateData: Partial<InsertAppointment>): Promise<Appointment | undefined> {
+  async updateAppointment(id: string, updateData: Partial<InsertAppointment>, clinicId?: string): Promise<Appointment | undefined> {
+    const conditions: any[] = [eq(appointments.id, id)];
+    if (clinicId) conditions.push(eq(appointments.clinicId, clinicId));
     const result = await db
       .update(appointments)
       .set(updateData)
-      .where(eq(appointments.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deleteAppointment(id: string): Promise<boolean> {
-    const result = await db.delete(appointments).where(eq(appointments.id, id)).returning();
+  async deleteAppointment(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(appointments.id, id)];
+    if (clinicId) conditions.push(eq(appointments.clinicId, clinicId));
+    const result = await db.delete(appointments).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -570,8 +577,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(teamMembers);
   }
 
-  async getTeamMember(id: string): Promise<TeamMember | undefined> {
-    const result = await db.select().from(teamMembers).where(eq(teamMembers.id, id));
+  async getTeamMember(id: string, clinicId?: string): Promise<TeamMember | undefined> {
+    const conditions: any[] = [eq(teamMembers.id, id)];
+    if (clinicId) conditions.push(eq(teamMembers.clinicId, clinicId));
+    const result = await db.select().from(teamMembers).where(and(...conditions));
     return result[0];
   }
 
@@ -585,17 +594,21 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateTeamMember(id: string, updateData: Partial<InsertTeamMember>): Promise<TeamMember | undefined> {
+  async updateTeamMember(id: string, updateData: Partial<InsertTeamMember>, clinicId?: string): Promise<TeamMember | undefined> {
+    const conditions: any[] = [eq(teamMembers.id, id)];
+    if (clinicId) conditions.push(eq(teamMembers.clinicId, clinicId));
     const result = await db
       .update(teamMembers)
       .set(updateData)
-      .where(eq(teamMembers.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deleteTeamMember(id: string): Promise<boolean> {
-    const result = await db.delete(teamMembers).where(eq(teamMembers.id, id)).returning();
+  async deleteTeamMember(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(teamMembers.id, id)];
+    if (clinicId) conditions.push(eq(teamMembers.clinicId, clinicId));
+    const result = await db.delete(teamMembers).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -607,8 +620,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(workSchedulePresets);
   }
 
-  async getWorkSchedulePreset(id: string): Promise<WorkSchedulePreset | undefined> {
-    const result = await db.select().from(workSchedulePresets).where(eq(workSchedulePresets.id, id));
+  async getWorkSchedulePreset(id: string, clinicId?: string): Promise<WorkSchedulePreset | undefined> {
+    const conditions: any[] = [eq(workSchedulePresets.id, id)];
+    if (clinicId) conditions.push(eq(workSchedulePresets.clinicId, clinicId));
+    const result = await db.select().from(workSchedulePresets).where(and(...conditions));
     return result[0];
   }
 
@@ -617,17 +632,21 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateWorkSchedulePreset(id: string, updateData: Partial<InsertWorkSchedulePreset>): Promise<WorkSchedulePreset | undefined> {
+  async updateWorkSchedulePreset(id: string, updateData: Partial<InsertWorkSchedulePreset>, clinicId?: string): Promise<WorkSchedulePreset | undefined> {
+    const conditions: any[] = [eq(workSchedulePresets.id, id)];
+    if (clinicId) conditions.push(eq(workSchedulePresets.clinicId, clinicId));
     const result = await db
       .update(workSchedulePresets)
       .set(updateData)
-      .where(eq(workSchedulePresets.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deleteWorkSchedulePreset(id: string): Promise<boolean> {
-    const result = await db.delete(workSchedulePresets).where(eq(workSchedulePresets.id, id)).returning();
+  async deleteWorkSchedulePreset(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(workSchedulePresets.id, id)];
+    if (clinicId) conditions.push(eq(workSchedulePresets.clinicId, clinicId));
+    const result = await db.delete(workSchedulePresets).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -646,8 +665,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(convenios);
   }
 
-  async getConvenio(id: string): Promise<Convenio | undefined> {
-    const result = await db.select().from(convenios).where(eq(convenios.id, id));
+  async getConvenio(id: string, clinicId?: string): Promise<Convenio | undefined> {
+    const conditions: any[] = [eq(convenios.id, id)];
+    if (clinicId) conditions.push(eq(convenios.clinicId, clinicId));
+    const result = await db.select().from(convenios).where(and(...conditions));
     return result[0];
   }
 
@@ -656,17 +677,21 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateConvenio(id: string, updateData: Partial<InsertConvenio>): Promise<Convenio | undefined> {
+  async updateConvenio(id: string, updateData: Partial<InsertConvenio>, clinicId?: string): Promise<Convenio | undefined> {
+    const conditions: any[] = [eq(convenios.id, id)];
+    if (clinicId) conditions.push(eq(convenios.clinicId, clinicId));
     const result = await db
       .update(convenios)
       .set(updateData)
-      .where(eq(convenios.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deleteConvenio(id: string): Promise<boolean> {
-    const result = await db.delete(convenios).where(eq(convenios.id, id)).returning();
+  async deleteConvenio(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(convenios.id, id)];
+    if (clinicId) conditions.push(eq(convenios.clinicId, clinicId));
+    const result = await db.delete(convenios).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -718,8 +743,10 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(waitingList.createdAt));
   }
 
-  async getWaitingListEntry(id: string): Promise<WaitingList | undefined> {
-    const result = await db.select().from(waitingList).where(eq(waitingList.id, id));
+  async getWaitingListEntry(id: string, clinicId?: string): Promise<WaitingList | undefined> {
+    const conditions: any[] = [eq(waitingList.id, id)];
+    if (clinicId) conditions.push(eq(waitingList.clinicId, clinicId));
+    const result = await db.select().from(waitingList).where(and(...conditions));
     return result[0];
   }
 
@@ -728,17 +755,21 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateWaitingListEntry(id: string, updateData: Partial<InsertWaitingList>): Promise<WaitingList | undefined> {
+  async updateWaitingListEntry(id: string, updateData: Partial<InsertWaitingList>, clinicId?: string): Promise<WaitingList | undefined> {
+    const conditions: any[] = [eq(waitingList.id, id)];
+    if (clinicId) conditions.push(eq(waitingList.clinicId, clinicId));
     const result = await db
       .update(waitingList)
       .set(updateData)
-      .where(eq(waitingList.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deleteWaitingListEntry(id: string): Promise<boolean> {
-    const result = await db.delete(waitingList).where(eq(waitingList.id, id)).returning();
+  async deleteWaitingListEntry(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(waitingList.id, id)];
+    if (clinicId) conditions.push(eq(waitingList.clinicId, clinicId));
+    const result = await db.delete(waitingList).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -834,8 +865,10 @@ export class DatabaseStorage implements IStorage {
     return toReturn;
   }
 
-  async getNotification(id: string): Promise<WaitlistNotification | undefined> {
-    const result = await db.select().from(waitlistNotifications).where(eq(waitlistNotifications.id, id));
+  async getNotification(id: string, clinicId?: string): Promise<WaitlistNotification | undefined> {
+    const conditions: any[] = [eq(waitlistNotifications.id, id)];
+    if (clinicId) conditions.push(eq(waitlistNotifications.clinicId, clinicId));
+    const result = await db.select().from(waitlistNotifications).where(and(...conditions));
     return result[0];
   }
 
@@ -859,29 +892,35 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateNotification(id: string, updateData: Partial<WaitlistNotification>): Promise<WaitlistNotification | undefined> {
+  async updateNotification(id: string, updateData: Partial<WaitlistNotification>, clinicId?: string): Promise<WaitlistNotification | undefined> {
+    const conditions: any[] = [eq(waitlistNotifications.id, id)];
+    if (clinicId) conditions.push(eq(waitlistNotifications.clinicId, clinicId));
     const result = await db
       .update(waitlistNotifications)
       .set(updateData)
-      .where(eq(waitlistNotifications.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async dismissNotification(id: string): Promise<WaitlistNotification | undefined> {
+  async dismissNotification(id: string, clinicId?: string): Promise<WaitlistNotification | undefined> {
+    const conditions: any[] = [eq(waitlistNotifications.id, id)];
+    if (clinicId) conditions.push(eq(waitlistNotifications.clinicId, clinicId));
     const result = await db
       .update(waitlistNotifications)
       .set({ status: 'dismissed', resolvedAt: new Date() })
-      .where(eq(waitlistNotifications.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async confirmNotification(id: string): Promise<WaitlistNotification | undefined> {
+  async confirmNotification(id: string, clinicId?: string): Promise<WaitlistNotification | undefined> {
+    const conditions: any[] = [eq(waitlistNotifications.id, id)];
+    if (clinicId) conditions.push(eq(waitlistNotifications.clinicId, clinicId));
     const result = await db
       .update(waitlistNotifications)
       .set({ status: 'confirmed', resolvedAt: new Date() })
-      .where(eq(waitlistNotifications.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
@@ -1194,8 +1233,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(clients).orderBy(asc(clients.fullName));
   }
 
-  async getClient(id: string): Promise<Client | undefined> {
-    const result = await db.select().from(clients).where(eq(clients.id, id));
+  async getClient(id: string, clinicId?: string): Promise<Client | undefined> {
+    const conditions: any[] = [eq(clients.id, id)];
+    if (clinicId) conditions.push(eq(clients.clinicId, clinicId));
+    const result = await db.select().from(clients).where(and(...conditions));
     return result[0];
   }
 
@@ -1272,15 +1313,17 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateClient(id: string, updateData: Partial<InsertClient>): Promise<Client | undefined> {
+  async updateClient(id: string, updateData: Partial<InsertClient>, clinicId?: string): Promise<Client | undefined> {
     const dataToUpdate: Partial<InsertClient & { phoneDigits?: string | null }> = { ...updateData };
     if (updateData.phone !== undefined) {
       dataToUpdate.phoneDigits = updateData.phone ? updateData.phone.replace(/\D/g, '') : null;
     }
+    const conditions: any[] = [eq(clients.id, id)];
+    if (clinicId) conditions.push(eq(clients.clinicId, clinicId));
     const result = await db
       .update(clients)
       .set(dataToUpdate)
-      .where(eq(clients.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
@@ -1342,17 +1385,21 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updatePatientNote(id: string, updateData: Partial<InsertPatientNote>): Promise<PatientNote | undefined> {
+  async updatePatientNote(id: string, updateData: Partial<InsertPatientNote>, clientId?: string): Promise<PatientNote | undefined> {
+    const conditions: any[] = [eq(patientNotes.id, id)];
+    if (clientId) conditions.push(eq(patientNotes.clientId, clientId));
     const result = await db
       .update(patientNotes)
       .set({ ...updateData, updatedAt: new Date() })
-      .where(eq(patientNotes.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deletePatientNote(id: string): Promise<boolean> {
-    const result = await db.delete(patientNotes).where(eq(patientNotes.id, id)).returning();
+  async deletePatientNote(id: string, clientId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(patientNotes.id, id)];
+    if (clientId) conditions.push(eq(patientNotes.clientId, clientId));
+    const result = await db.delete(patientNotes).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -1390,6 +1437,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(attendanceRecords)
       .where(eq(attendanceRecords.appointmentId, appointmentId));
+    return result[0];
+  }
+
+  async getAttendanceRecordById(id: string): Promise<AttendanceRecord | undefined> {
+    const result = await db
+      .select()
+      .from(attendanceRecords)
+      .where(eq(attendanceRecords.id, id));
     return result[0];
   }
 
@@ -2646,8 +2701,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(whatsappMessages).orderBy(desc(whatsappMessages.createdAt));
   }
 
-  async getWhatsappMessage(id: string): Promise<WhatsappMessage | undefined> {
-    const result = await db.select().from(whatsappMessages).where(eq(whatsappMessages.id, id));
+  async getWhatsappMessage(id: string, clinicId?: string): Promise<WhatsappMessage | undefined> {
+    const conditions: any[] = [eq(whatsappMessages.id, id)];
+    if (clinicId) conditions.push(eq(whatsappMessages.clinicId, clinicId));
+    const result = await db.select().from(whatsappMessages).where(and(...conditions));
     return result[0];
   }
 
@@ -2656,11 +2713,13 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>): Promise<WhatsappMessage | undefined> {
+  async updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>, clinicId?: string): Promise<WhatsappMessage | undefined> {
+    const conditions: any[] = [eq(whatsappMessages.id, id)];
+    if (clinicId) conditions.push(eq(whatsappMessages.clinicId, clinicId));
     const result = await db
       .update(whatsappMessages)
       .set(data)
-      .where(eq(whatsappMessages.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
@@ -2688,8 +2747,10 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(appointmentReminders).orderBy(asc(appointmentReminders.minutesBefore));
   }
 
-  async getAppointmentReminder(id: string): Promise<AppointmentReminder | undefined> {
-    const result = await db.select().from(appointmentReminders).where(eq(appointmentReminders.id, id));
+  async getAppointmentReminder(id: string, clinicId?: string): Promise<AppointmentReminder | undefined> {
+    const conditions: any[] = [eq(appointmentReminders.id, id)];
+    if (clinicId) conditions.push(eq(appointmentReminders.clinicId, clinicId));
+    const result = await db.select().from(appointmentReminders).where(and(...conditions));
     return result[0];
   }
 
@@ -2698,13 +2759,17 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateAppointmentReminder(id: string, data: Partial<InsertAppointmentReminder>): Promise<AppointmentReminder | undefined> {
-    const result = await db.update(appointmentReminders).set(data).where(eq(appointmentReminders.id, id)).returning();
+  async updateAppointmentReminder(id: string, data: Partial<InsertAppointmentReminder>, clinicId?: string): Promise<AppointmentReminder | undefined> {
+    const conditions: any[] = [eq(appointmentReminders.id, id)];
+    if (clinicId) conditions.push(eq(appointmentReminders.clinicId, clinicId));
+    const result = await db.update(appointmentReminders).set(data).where(and(...conditions)).returning();
     return result[0];
   }
 
-  async deleteAppointmentReminder(id: string): Promise<boolean> {
-    const result = await db.delete(appointmentReminders).where(eq(appointmentReminders.id, id)).returning();
+  async deleteAppointmentReminder(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(appointmentReminders.id, id)];
+    if (clinicId) conditions.push(eq(appointmentReminders.clinicId, clinicId));
+    const result = await db.delete(appointmentReminders).where(and(...conditions)).returning();
     return result.length > 0;
   }
 
@@ -2998,8 +3063,10 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async deleteApiKey(id: string): Promise<boolean> {
-    const result = await db.delete(apiKeys).where(eq(apiKeys.id, id));
+  async deleteApiKey(id: string, clinicId?: string): Promise<boolean> {
+    const conditions: any[] = [eq(apiKeys.id, id)];
+    if (clinicId) conditions.push(eq(apiKeys.clinicId, clinicId));
+    const result = await db.delete(apiKeys).where(and(...conditions));
     return (result.rowCount ?? 0) > 0;
   }
 
@@ -3047,8 +3114,10 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(cashRegisterSessions).where(and(...conditions)).orderBy(desc(cashRegisterSessions.openedAt));
   }
 
-  async getCashSession(id: string): Promise<CashRegisterSession | null> {
-    const results = await db.select().from(cashRegisterSessions).where(eq(cashRegisterSessions.id, id));
+  async getCashSession(id: string, clinicId?: string): Promise<CashRegisterSession | null> {
+    const conditions: any[] = [eq(cashRegisterSessions.id, id)];
+    if (clinicId) conditions.push(eq(cashRegisterSessions.clinicId, clinicId));
+    const results = await db.select().from(cashRegisterSessions).where(and(...conditions));
     return results[0] || null;
   }
 
@@ -3057,7 +3126,9 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async closeCashSession(id: string, data: { closedBy: string; closingBalance: string; expectedBalance: string; difference: string; notes?: string }): Promise<CashRegisterSession> {
+  async closeCashSession(id: string, data: { closedBy: string; closingBalance: string; expectedBalance: string; difference: string; notes?: string }, clinicId?: string): Promise<CashRegisterSession> {
+    const conditions: any[] = [eq(cashRegisterSessions.id, id)];
+    if (clinicId) conditions.push(eq(cashRegisterSessions.clinicId, clinicId));
     const result = await db.update(cashRegisterSessions).set({
       closedBy: data.closedBy,
       closedAt: new Date(),
@@ -3066,7 +3137,7 @@ export class DatabaseStorage implements IStorage {
       difference: data.difference,
       status: 'closed',
       notes: data.notes || null,
-    }).where(eq(cashRegisterSessions.id, id)).returning();
+    }).where(and(...conditions)).returning();
     return result[0];
   }
 
@@ -3079,8 +3150,10 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async deleteCashTransaction(id: string): Promise<void> {
-    await db.delete(cashRegisterTransactions).where(eq(cashRegisterTransactions.id, id));
+  async deleteCashTransaction(id: string, clinicId?: string): Promise<void> {
+    const conditions: any[] = [eq(cashRegisterTransactions.id, id)];
+    if (clinicId) conditions.push(eq(cashRegisterTransactions.clinicId, clinicId));
+    await db.delete(cashRegisterTransactions).where(and(...conditions));
   }
 }
 

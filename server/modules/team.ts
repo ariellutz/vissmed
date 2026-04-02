@@ -22,7 +22,8 @@ export function registerTeamRoutes(app: Express) {
   // GET /api/team/:id - Get single team member
   app.get("/api/team/:id", async (req, res) => {
     try {
-      const member = await storage.getTeamMember(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const member = await storage.getTeamMember(req.params.id, clinicId);
       if (!member) {
         return res.status(404).json({ error: "Team member not found" });
       }
@@ -95,8 +96,9 @@ export function registerTeamRoutes(app: Express) {
       const partialSchema = insertTeamMemberSchema.partial();
       const validatedData = partialSchema.parse(req.body);
 
+      const clinicId = req.session.user?.clinicId;
       if (validatedData.role === 'gerente') {
-        const existingMember = await storage.getTeamMember(req.params.id);
+        const existingMember = await storage.getTeamMember(req.params.id, clinicId);
         if (existingMember && existingMember.role !== 'gerente') {
           const clinicId = existingMember.clinicId;
           if (clinicId) {
@@ -130,7 +132,7 @@ export function registerTeamRoutes(app: Express) {
         validatedData.password = null;
       }
       
-      const member = await storage.updateTeamMember(req.params.id, validatedData);
+      const member = await storage.updateTeamMember(req.params.id, validatedData, clinicId);
       if (!member) {
         return res.status(404).json({ error: "Team member not found" });
       }
@@ -149,7 +151,8 @@ export function registerTeamRoutes(app: Express) {
   // DELETE /api/team/:id - Delete team member
   app.delete("/api/team/:id", async (req, res) => {
     try {
-      const success = await storage.deleteTeamMember(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const success = await storage.deleteTeamMember(req.params.id, clinicId);
       if (!success) {
         return res.status(404).json({ error: "Team member not found" });
       }
@@ -198,7 +201,8 @@ export function registerTeamRoutes(app: Express) {
     try {
       const partialSchema = insertWorkSchedulePresetSchema.partial();
       const validatedData = partialSchema.parse(req.body);
-      const preset = await storage.updateWorkSchedulePreset(req.params.id, validatedData);
+      const clinicId = req.session.user?.clinicId;
+      const preset = await storage.updateWorkSchedulePreset(req.params.id, validatedData, clinicId);
       if (!preset) {
         return res.status(404).json({ error: "Preset not found" });
       }
@@ -216,7 +220,8 @@ export function registerTeamRoutes(app: Express) {
   // DELETE /api/schedule-presets/:id - Delete preset
   app.delete("/api/schedule-presets/:id", async (req, res) => {
     try {
-      const success = await storage.deleteWorkSchedulePreset(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const success = await storage.deleteWorkSchedulePreset(req.params.id, clinicId);
       if (!success) {
         return res.status(404).json({ error: "Preset not found" });
       }
@@ -246,7 +251,8 @@ export function registerTeamRoutes(app: Express) {
   // GET /api/convenios/:id - Get single convenio
   app.get("/api/convenios/:id", async (req, res) => {
     try {
-      const convenio = await storage.getConvenio(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const convenio = await storage.getConvenio(req.params.id, clinicId);
       if (!convenio) {
         return res.status(404).json({ error: "Convenio not found" });
       }
@@ -260,6 +266,11 @@ export function registerTeamRoutes(app: Express) {
   // GET /api/convenios/:id/usage-count - Get usage count for a convenio
   app.get("/api/convenios/:id/usage-count", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const convenio = await storage.getConvenio(req.params.id, clinicId);
+        if (!convenio) return res.status(404).json({ error: "Convênio não encontrado" });
+      }
       const count = await storage.getConvenioUsageCount(req.params.id);
       res.json({ count });
     } catch (error) {
@@ -271,6 +282,11 @@ export function registerTeamRoutes(app: Express) {
   // GET /api/convenios/:id/appointments - Get appointments for a convenio with optional date range
   app.get("/api/convenios/:id/appointments", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const convenio = await storage.getConvenio(req.params.id, clinicId);
+        if (!convenio) return res.status(404).json({ error: "Convênio não encontrado" });
+      }
       const { startDate, endDate } = req.query;
       const appointments = await storage.getConvenioAppointments(
         req.params.id,
@@ -325,7 +341,8 @@ export function registerTeamRoutes(app: Express) {
     try {
       const partialSchema = insertConvenioSchema.partial();
       const validatedData = partialSchema.parse(req.body);
-      const convenio = await storage.updateConvenio(req.params.id, validatedData);
+      const clinicId = req.session.user?.clinicId;
+      const convenio = await storage.updateConvenio(req.params.id, validatedData, clinicId);
       if (!convenio) {
         return res.status(404).json({ error: "Convenio not found" });
       }
@@ -343,7 +360,8 @@ export function registerTeamRoutes(app: Express) {
   // DELETE /api/convenios/:id - Delete convenio
   app.delete("/api/convenios/:id", async (req, res) => {
     try {
-      const success = await storage.deleteConvenio(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const success = await storage.deleteConvenio(req.params.id, clinicId);
       if (!success) {
         return res.status(404).json({ error: "Convenio not found" });
       }

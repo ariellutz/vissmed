@@ -16,9 +16,14 @@ const audioUpload = multer({ storage: multer.memoryStorage() });
 export function registerClinicalRoutes(app: Express) {
   app.get("/api/attendance-records/count-sessions/:clientId", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const clientId = req.params.clientId;
+      if (clinicId) {
+        const client = await storage.getClient(clientId, clinicId);
+        if (!client) return res.status(404).json({ error: "Paciente não encontrado" });
+      }
       const currentAppointmentId = req.query.currentAppointmentId as string | undefined;
-      const allAppointments = await storage.getAppointments(undefined, undefined, undefined, undefined, clientId);
+      const allAppointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, clientId);
       const psychologyAppointmentIds = allAppointments
         .filter(a => a.specialty?.toLowerCase() === 'psicologia')
         .map(a => a.id);
@@ -42,8 +47,13 @@ export function registerClinicalRoutes(app: Express) {
 
   app.get("/api/attendance-records/last-session/:clientId", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const clientId = req.params.clientId;
-      const allAppointments = await storage.getAppointments(undefined, undefined, undefined, undefined, clientId);
+      if (clinicId) {
+        const client = await storage.getClient(clientId, clinicId);
+        if (!client) return res.status(404).json({ error: "Paciente não encontrado" });
+      }
+      const allAppointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, clientId);
       const psychologyAppointments = allAppointments
         .filter(a => a.specialty?.toLowerCase() === 'psicologia' && a.status === 'completed')
         .sort((a, b) => {
@@ -72,6 +82,11 @@ export function registerClinicalRoutes(app: Express) {
 
   app.get("/api/attendance-records/:appointmentId", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      const appointment = await storage.getAppointment(req.params.appointmentId, clinicId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+      }
       const record = await storage.getAttendanceRecord(req.params.appointmentId);
       if (!record) {
         return res.status(404).json({ error: "Registro de atendimento não encontrado" });
@@ -85,11 +100,18 @@ export function registerClinicalRoutes(app: Express) {
 
   app.post("/api/attendance-records", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       const createSchema = insertAttendanceRecordSchema.extend({
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
         finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
       });
       const validatedData = createSchema.parse(req.body);
+      if (clinicId && validatedData.appointmentId) {
+        const appointment = await storage.getAppointment(validatedData.appointmentId, clinicId);
+        if (!appointment) {
+          return res.status(404).json({ error: "Agendamento não encontrado" });
+        }
+      }
       const record = await storage.createAttendanceRecord(validatedData);
       audit(req, "CREATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:created');
@@ -105,6 +127,13 @@ export function registerClinicalRoutes(app: Express) {
 
   app.put("/api/attendance-records/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const existing = await storage.getAttendanceRecordById(req.params.id);
+        if (!existing) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
+        if (!appointment) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+      }
       const updateSchema = insertAttendanceRecordSchema.partial().extend({
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
         finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
@@ -128,6 +157,13 @@ export function registerClinicalRoutes(app: Express) {
 
   app.patch("/api/attendance-records/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId) {
+        const existing = await storage.getAttendanceRecordById(req.params.id);
+        if (!existing) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
+        if (!appointment) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+      }
       const updateSchema = insertAttendanceRecordSchema.partial().extend({
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
         finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),

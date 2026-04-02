@@ -238,7 +238,8 @@ export function registerFinanceRoutes(app: Express) {
 
   app.get("/api/cash-register/sessions/:id", async (req, res) => {
     try {
-      const session = await storage.getCashSession(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const session = await storage.getCashSession(req.params.id, clinicId);
       if (!session) return res.status(404).json({ error: "Sessão não encontrada" });
       const transactions = await storage.getCashTransactions(session.id);
       res.json({ ...session, transactions });
@@ -305,7 +306,7 @@ export function registerFinanceRoutes(app: Express) {
         expectedBalance: String(expectedBalance),
         difference: String(difference),
         notes: notes || undefined,
-      });
+      }, clinicId);
       audit(req, "UPDATE", "cash_register_sessions", session.id, {
         oldData: { status: "open" },
         newData: { status: "closed", closingBalance: closingBal, expectedBalance, difference },
@@ -345,7 +346,8 @@ export function registerFinanceRoutes(app: Express) {
 
   app.delete("/api/cash-register/transaction/:id", async (req, res) => {
     try {
-      await storage.deleteCashTransaction(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      await storage.deleteCashTransaction(req.params.id, clinicId);
       audit(req, "DELETE", "cash_register_transactions", req.params.id);
       res.json({ success: true });
     } catch (error) {

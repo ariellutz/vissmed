@@ -271,13 +271,14 @@ export function registerWhatsappRoutes(app: Express) {
   app.put("/api/appointment-reminders/:id", async (req, res) => {
     try {
       const { id } = req.params;
+      const clinicId = req.session.user?.clinicId;
       const { name, minutesBefore, templateId, isActive } = req.body;
       const updated = await storage.updateAppointmentReminder(id, {
         ...(name !== undefined && { name }),
         ...(minutesBefore !== undefined && { minutesBefore: Number(minutesBefore) }),
         ...(templateId !== undefined && { templateId }),
         ...(isActive !== undefined && { isActive }),
-      });
+      }, clinicId);
       if (!updated) {
         return res.status(404).json({ error: "Lembrete não encontrado" });
       }
@@ -289,7 +290,8 @@ export function registerWhatsappRoutes(app: Express) {
 
   app.delete("/api/appointment-reminders/:id", async (req, res) => {
     try {
-      const deleted = await storage.deleteAppointmentReminder(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const deleted = await storage.deleteAppointmentReminder(req.params.id, clinicId);
       if (!deleted) {
         return res.status(404).json({ error: "Lembrete não encontrado" });
       }

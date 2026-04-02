@@ -667,7 +667,7 @@ export function registerApiV1Routes(app: Express) {
     const keys = await storage.getApiKeys(clinicId);
     const keyBelongsToClinic = keys.some(k => k.id === req.params.id);
     if (!keyBelongsToClinic) return res.status(404).json({ error: "Key not found" });
-    await storage.deleteApiKey(req.params.id);
+    await storage.deleteApiKey(req.params.id, clinicId);
     res.json({ success: true });
   });
 

@@ -34,7 +34,8 @@ export function registerAppointmentRoutes(app: Express) {
   // GET /api/appointments/:id - Get single appointment
   app.get("/api/appointments/:id", async (req, res) => {
     try {
-      const appointment = await storage.getAppointment(req.params.id);
+      const clinicId = req.session.user?.clinicId;
+      const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
@@ -185,8 +186,9 @@ export function registerAppointmentRoutes(app: Express) {
   // PATCH /api/appointments/:id - Update appointment
   app.patch("/api/appointments/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       // Get original appointment to check if status is changing to cancelled
-      const originalAppointment = await storage.getAppointment(req.params.id);
+      const originalAppointment = await storage.getAppointment(req.params.id, clinicId);
       if (!originalAppointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
@@ -196,7 +198,7 @@ export function registerAppointmentRoutes(app: Express) {
         updateData.paymentAmount = updateData.paymentAmount.replace(',', '.');
       }
 
-      const appointment = await storage.updateAppointment(req.params.id, updateData);
+      const appointment = await storage.updateAppointment(req.params.id, updateData, clinicId);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
@@ -327,10 +329,10 @@ export function registerAppointmentRoutes(app: Express) {
       }
       
       // Cash register integration: auto-register payment entries when cash register is open
-      const clinicId = appointment.clinicId || req.session.user?.clinicId;
-      if (clinicId) {
+      const cashClinicId = appointment.clinicId || clinicId;
+      if (cashClinicId) {
         try {
-          const openCashSession = await storage.getOpenCashSession(clinicId);
+          const openCashSession = await storage.getOpenCashSession(cashClinicId);
           if (openCashSession) {
             const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
             const paymentAmount = parseFloat(String(appointment.paymentAmount || '0'));
@@ -347,7 +349,7 @@ export function registerAppointmentRoutes(app: Express) {
               const notesCreditFull = (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
               if (!isCredit && !notesCreditFull) {
                 await storage.createCashTransaction({
-                  clinicId,
+                  clinicId: cashClinicId,
                   sessionId: openCashSession.id,
                   type: 'entry',
                   amount: String(paymentAmount),
@@ -369,7 +371,7 @@ export function registerAppointmentRoutes(app: Express) {
                 || (appointment.notes || '').includes('[Crédito] Consulta coberta integralmente');
               if (!wasPaidWithCredit) {
                 await storage.createCashTransaction({
-                  clinicId,
+                  clinicId: cashClinicId,
                   sessionId: openCashSession.id,
                   type: 'withdrawal',
                   amount: String(paymentAmount),
@@ -385,7 +387,7 @@ export function registerAppointmentRoutes(app: Express) {
             // 3) Refund => withdrawal
             if (updateData.paymentStatus === 'refunded' && originalAppointment.paymentStatus !== 'refunded' && paymentAmount > 0) {
               await storage.createCashTransaction({
-                clinicId,
+                clinicId: cashClinicId,
                 sessionId: openCashSession.id,
                 type: 'withdrawal',
                 amount: String(paymentAmount),
@@ -412,7 +414,7 @@ export function registerAppointmentRoutes(app: Express) {
 
   app.post("/api/appointments/:id/checkout", async (req, res) => {
     try {
-      const appointment = await storage.getAppointment(req.params.id);
+      const appointment = await storage.getAppointment(req.params.id, req.session.user?.clinicId);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
@@ -505,13 +507,14 @@ export function registerAppointmentRoutes(app: Express) {
   // DELETE /api/appointments/:id - Delete appointment
   app.delete("/api/appointments/:id", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
       // Get the appointment before deleting to trigger waitlist notifications
-      const appointment = await storage.getAppointment(req.params.id);
+      const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
-      const success = await storage.deleteAppointment(req.params.id);
+      const success = await storage.deleteAppointment(req.params.id, clinicId);
       if (!success) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
@@ -551,7 +554,7 @@ export function registerAppointmentRoutes(app: Express) {
   app.post("/api/appointments/:id/cancel", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
-      const appointment = await storage.getAppointment(req.params.id);
+      const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
@@ -560,7 +563,7 @@ export function registerAppointmentRoutes(app: Express) {
       const teamMembers = await storage.getTeamMembers(clinicId);
       const doctor = teamMembers.find(m => m.name === appointment.doctor);
       
-      const updated = await storage.updateAppointment(req.params.id, { status: 'cancelled' });
+      const updated = await storage.updateAppointment(req.params.id, { status: 'cancelled' }, clinicId);
       audit(req, "UPDATE", "appointments", req.params.id, {
         oldData: { status: appointment.status },
         newData: { status: "cancelled" },
@@ -596,9 +599,10 @@ export function registerAppointmentRoutes(app: Express) {
     if (!req.session?.user) return res.status(401).json({ error: "Not authenticated" });
     try {
       const { id } = req.params;
-      const appointment = await db.select().from(appointments).where(eq(appointments.id, id));
-      if (!appointment[0]) return res.status(404).json({ error: "Appointment not found" });
-      const currentCount = appointment[0].callingCount || 1;
+      const clinicId = req.session.user.clinicId;
+      const existing = await storage.getAppointment(id, clinicId);
+      if (!existing) return res.status(404).json({ error: "Appointment not found" });
+      const currentCount = existing.callingCount || 1;
       const updated = await db.update(appointments)
         .set({ callingCount: currentCount + 1 })
         .where(eq(appointments.id, id))
