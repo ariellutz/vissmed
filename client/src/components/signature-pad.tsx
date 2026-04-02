@@ -134,22 +134,98 @@ function renderSmoothedSignature(
   return canvas.toDataURL("image/png");
 }
 
-const SIGNATURE_FONTS = [
-  { id: "greatvibes",      name: "Fluída",        family: "Great Vibes",       url: "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap",                        weight: "400", italic: false, size: 56 },
-  { id: "dancing",         name: "Elegante",      family: "Dancing Script",    url: "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap",             weight: "700", italic: false, size: 50 },
-  { id: "pinyon",          name: "Clássica",      family: "Pinyon Script",     url: "https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap",                      weight: "400", italic: false, size: 54 },
-  { id: "satisfy",         name: "Assinada",      family: "Satisfy",           url: "https://fonts.googleapis.com/css2?family=Satisfy&display=swap",                            weight: "400", italic: false, size: 46 },
-  { id: "alex",            name: "Delicada",      family: "Alex Brush",        url: "https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap",                         weight: "400", italic: false, size: 52 },
-  { id: "parisienne",      name: "Francesa",      family: "Parisienne",        url: "https://fonts.googleapis.com/css2?family=Parisienne&display=swap",                         weight: "400", italic: false, size: 50 },
-  { id: "birthstone",      name: "Cursiva",       family: "Birthstone",        url: "https://fonts.googleapis.com/css2?family=Birthstone&display=swap",                         weight: "400", italic: false, size: 56 },
-  { id: "italianno",       name: "Italiana",      family: "Italianno",         url: "https://fonts.googleapis.com/css2?family=Italianno&display=swap",                          weight: "400", italic: false, size: 60 },
-  { id: "ephesis",         name: "Livre",         family: "Ephesis",           url: "https://fonts.googleapis.com/css2?family=Ephesis&display=swap",                            weight: "400", italic: false, size: 54 },
-  { id: "dr-sugiyama",     name: "Médica",        family: "Dr Sugiyama",       url: "https://fonts.googleapis.com/css2?family=Dr+Sugiyama&display=swap",                        weight: "400", italic: false, size: 56 },
-  { id: "yellowtail",      name: "Retrô",         family: "Yellowtail",        url: "https://fonts.googleapis.com/css2?family=Yellowtail&display=swap",                         weight: "400", italic: false, size: 44 },
-  { id: "rochester",       name: "Formal",        family: "Rochester",         url: "https://fonts.googleapis.com/css2?family=Rochester&display=swap",                          weight: "400", italic: false, size: 48 },
-  { id: "kalam",           name: "Rápida",        family: "Kalam",             url: "https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap",                     weight: "700", italic: true,  size: 44 },
-  { id: "caveat",          name: "Espontânea",    family: "Caveat",            url: "https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap",                    weight: "700", italic: true,  size: 46 },
-  { id: "lovers-quarrel",  name: "Sofisticada",   family: "Lovers Quarrel",    url: "https://fonts.googleapis.com/css2?family=Lovers+Quarrel&display=swap",                    weight: "400", italic: false, size: 54 },
+type NameTransform = "full" | "title_initials_last" | "initial_last" | "first_last_initial" | "initials" | "last_only" | "dr_abbreviated" | "last_comma_first";
+
+function transformName(input: string, transform: NameTransform): string {
+  if (transform === "full") return input;
+  const titles = ["dr.", "dra.", "prof.", "profa.", "esp.", "me.", "doutor", "doutora"];
+  const words = input.trim().split(/\s+/);
+  let title = "";
+  let nameWords: string[] = [];
+  if (words.length > 0 && titles.includes(words[0].toLowerCase())) {
+    title = words[0];
+    nameWords = words.slice(1);
+  } else {
+    nameWords = words;
+  }
+  if (nameWords.length === 0) return input;
+  const firstName = nameWords[0];
+  const lastName = nameWords.length > 1 ? nameWords[nameWords.length - 1] : "";
+  const middleNames = nameWords.length > 2 ? nameWords.slice(1, -1) : [];
+  switch (transform) {
+    case "title_initials_last":
+      if (!lastName) return input;
+      return [(title || "Dr."), `${firstName[0]}.`, lastName].join(" ");
+    case "initial_last":
+      if (!lastName) return input;
+      return [title, `${firstName[0]}.`, lastName].filter(Boolean).join(" ");
+    case "first_last_initial":
+      if (!lastName) return input;
+      return [title, firstName, `${lastName[0]}.`].filter(Boolean).join(" ");
+    case "initials":
+      return (title ? title + " " : "") + nameWords.map(w => `${w[0].toUpperCase()}.`).join("");
+    case "last_only":
+      return lastName || firstName;
+    case "dr_abbreviated":
+      if (!lastName) return input;
+      return [(title || "Dr."), `${firstName[0]}.`, ...middleNames.map(m => `${m[0]}.`), lastName].join(" ");
+    case "last_comma_first":
+      if (!lastName) return input;
+      return `${lastName}, ${firstName[0]}.`;
+    default:
+      return input;
+  }
+}
+
+const FONT_DEFS = [
+  { family: "Great Vibes",    url: "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap",             weight: "400", italic: false },
+  { family: "Dancing Script", url: "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap", weight: "700", italic: false },
+  { family: "Pinyon Script",  url: "https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap",           weight: "400", italic: false },
+  { family: "Satisfy",        url: "https://fonts.googleapis.com/css2?family=Satisfy&display=swap",                 weight: "400", italic: false },
+  { family: "Alex Brush",     url: "https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap",              weight: "400", italic: false },
+  { family: "Parisienne",     url: "https://fonts.googleapis.com/css2?family=Parisienne&display=swap",              weight: "400", italic: false },
+  { family: "Birthstone",     url: "https://fonts.googleapis.com/css2?family=Birthstone&display=swap",              weight: "400", italic: false },
+  { family: "Italianno",      url: "https://fonts.googleapis.com/css2?family=Italianno&display=swap",               weight: "400", italic: false },
+  { family: "Ephesis",        url: "https://fonts.googleapis.com/css2?family=Ephesis&display=swap",                 weight: "400", italic: false },
+  { family: "Dr Sugiyama",    url: "https://fonts.googleapis.com/css2?family=Dr+Sugiyama&display=swap",             weight: "400", italic: false },
+  { family: "Yellowtail",     url: "https://fonts.googleapis.com/css2?family=Yellowtail&display=swap",              weight: "400", italic: false },
+  { family: "Rochester",      url: "https://fonts.googleapis.com/css2?family=Rochester&display=swap",               weight: "400", italic: false },
+  { family: "Kalam",          url: "https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap",          weight: "700", italic: true  },
+  { family: "Caveat",         url: "https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap",         weight: "700", italic: true  },
+  { family: "Lovers Quarrel", url: "https://fonts.googleapis.com/css2?family=Lovers+Quarrel&display=swap",          weight: "400", italic: false },
+];
+
+function fd(family: string) { return FONT_DEFS.find(f => f.family === family)!; }
+
+const SIGNATURE_FONTS: Array<{ id: string; name: string; family: string; url: string; weight: string; italic: boolean; size: number; transform: NameTransform }> = [
+  { id: "gv-full",  name: "Fluída",                ...fd("Great Vibes"),    size: 56, transform: "full" },
+  { id: "gv-med",   name: "Fluída · Médica",        ...fd("Great Vibes"),    size: 60, transform: "title_initials_last" },
+  { id: "ds-full",  name: "Elegante",               ...fd("Dancing Script"), size: 50, transform: "full" },
+  { id: "ds-abbr",  name: "Elegante · Abreviada",   ...fd("Dancing Script"), size: 54, transform: "initial_last" },
+  { id: "ps-full",  name: "Clássica",               ...fd("Pinyon Script"),  size: 54, transform: "full" },
+  { id: "ps-init",  name: "Clássica · Iniciais",    ...fd("Pinyon Script"),  size: 58, transform: "initials" },
+  { id: "sa-full",  name: "Assinada",               ...fd("Satisfy"),        size: 46, transform: "full" },
+  { id: "sa-last",  name: "Assinada · Sobrenome",   ...fd("Satisfy"),        size: 52, transform: "last_only" },
+  { id: "ab-full",  name: "Delicada",               ...fd("Alex Brush"),     size: 52, transform: "full" },
+  { id: "ab-abbr",  name: "Delicada · Abrev.",      ...fd("Alex Brush"),     size: 58, transform: "first_last_initial" },
+  { id: "pa-full",  name: "Francesa",               ...fd("Parisienne"),     size: 50, transform: "full" },
+  { id: "pa-med",   name: "Francesa · Médica",      ...fd("Parisienne"),     size: 54, transform: "dr_abbreviated" },
+  { id: "bi-full",  name: "Cursiva",                ...fd("Birthstone"),     size: 56, transform: "full" },
+  { id: "bi-med",   name: "Cursiva · Médica",       ...fd("Birthstone"),     size: 60, transform: "title_initials_last" },
+  { id: "it-full",  name: "Italiana",               ...fd("Italianno"),      size: 60, transform: "full" },
+  { id: "it-last",  name: "Italiana · Sobrenome",   ...fd("Italianno"),      size: 66, transform: "last_only" },
+  { id: "ep-full",  name: "Livre",                  ...fd("Ephesis"),        size: 54, transform: "full" },
+  { id: "ep-abbr",  name: "Livre · Abreviada",      ...fd("Ephesis"),        size: 60, transform: "initial_last" },
+  { id: "dr-full",  name: "Médica",                 ...fd("Dr Sugiyama"),    size: 56, transform: "full" },
+  { id: "dr-abbr",  name: "Médica · Abreviada",     ...fd("Dr Sugiyama"),    size: 60, transform: "dr_abbreviated" },
+  { id: "yt-full",  name: "Retrô",                  ...fd("Yellowtail"),     size: 44, transform: "full" },
+  { id: "yt-inv",   name: "Retrô · Invertida",      ...fd("Yellowtail"),     size: 48, transform: "last_comma_first" },
+  { id: "ro-full",  name: "Formal",                 ...fd("Rochester"),      size: 48, transform: "full" },
+  { id: "ro-med",   name: "Formal · Médica",        ...fd("Rochester"),      size: 52, transform: "title_initials_last" },
+  { id: "ka-full",  name: "Rápida",                 ...fd("Kalam"),          size: 44, transform: "full" },
+  { id: "ka-init",  name: "Rápida · Iniciais",      ...fd("Kalam"),          size: 52, transform: "initials" },
+  { id: "ca-full",  name: "Espontânea",             ...fd("Caveat"),         size: 46, transform: "full" },
+  { id: "lq-full",  name: "Sofisticada",            ...fd("Lovers Quarrel"), size: 54, transform: "full" },
 ];
 
 async function loadGoogleFont(url: string, family: string, weight: string): Promise<void> {
@@ -170,8 +246,10 @@ async function generateTextSignature(
   fontFamily: string,
   fontSize: number,
   weight: string = "400",
-  italic: boolean = false
+  italic: boolean = false,
+  transform: NameTransform = "full"
 ): Promise<string> {
+  const displayText = transformName(text, transform);
   const scale = 2;
   const W = 500;
   const H = 140;
@@ -186,7 +264,7 @@ async function generateTextSignature(
   ctx.fillStyle = "#111827";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  ctx.fillText(text, W / 2, H / 2);
+  ctx.fillText(displayText, W / 2, H / 2);
   return canvas.toDataURL("image/png");
 }
 
@@ -242,7 +320,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
   useEffect(() => {
     if (inputTab === "type") {
       setFontsLoading(true);
-      Promise.all(SIGNATURE_FONTS.map((f) => loadGoogleFont(f.url, f.family, f.weight))).finally(() => {
+      Promise.all(FONT_DEFS.map((f) => loadGoogleFont(f.url, f.family, f.weight))).finally(() => {
         setFontsLoading(false);
       });
     }
@@ -257,7 +335,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
     const generate = async () => {
       const previews: Record<string, string> = {};
       for (const font of SIGNATURE_FONTS) {
-        previews[font.id] = await generateTextSignature(typedName, font.family, font.size, font.weight, font.italic);
+        previews[font.id] = await generateTextSignature(typedName, font.family, font.size, font.weight, font.italic, font.transform);
       }
       setFontPreviews(previews);
       setSelectedFontId(null);
@@ -375,7 +453,7 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
     if (!selectedFontId) return;
     const font = SIGNATURE_FONTS.find((f) => f.id === selectedFontId);
     if (!font || !typedName.trim()) return;
-    const dataUrl = await generateTextSignature(typedName, font.family, font.size, font.weight, font.italic);
+    const dataUrl = await generateTextSignature(typedName, font.family, font.size, font.weight, font.italic, font.transform);
     saveMutation.mutate(dataUrl);
   }, [selectedFontId, typedName, saveMutation]);
 
