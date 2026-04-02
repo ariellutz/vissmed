@@ -62,7 +62,18 @@ The `audit_logs` table stores all CUD operations across the system for LGPD comp
 - **Diff-only storage**: UPDATE actions store only changed fields (old vs new)
 - **Request context extraction**: IP (X-Forwarded-For aware), User-Agent, user session info
 
-**Audited modules**: auth (LOGIN/LOGOUT/LOGIN_FAILED), clients (CRUD + patient_notes + medical_documents), appointments (CRUD + cancel), team_members (CRUD), attendance_records (CRUD), cash_register_sessions (open/close), cash_register_transactions (CRUD), signed_documents (CREATE), clinics (CREATE), users (CREATE)
+**Audited modules**: auth (LOGIN/LOGOUT/LOGIN_FAILED), clients (CRUD + VIEW + patient_notes + medical_documents), appointments (CRUD + cancel), team_members (CRUD), attendance_records (CRUD + VIEW), cash_register_sessions (open/close), cash_register_transactions (CRUD), signed_documents (CREATE), clinics (CREATE), users (CREATE)
+
+**LGPD Read Audit (VIEW)**: All sensitive patient data read endpoints log `VIEW` events with scope metadata:
+- `GET /api/clients/:id` → VIEW clients (scope: default)
+- `GET /api/clients/:id/history` → VIEW clients (scope: history)
+- `GET /api/clients/:clientId/notes` → VIEW patient_notes (scope: list)
+- `GET /api/attendance-records/:appointmentId` → VIEW attendance_records
+- `GET /api/attendance-records/last-session/:clientId` → VIEW attendance_records (scope: last_session)
+- `GET /api/medical-documents/:clientId` → VIEW medical_documents (scope: list)
+- `GET /api/medical-documents/download/:id` → VIEW medical_documents (scope: download)
+- `GET /api/consultation-recordings/client/:clientId` → VIEW clients (scope: consultation_recordings)
+- `GET /api/consultation-recordings/:id` → VIEW attendance_records (scope: consultation_recording)
 
 **Query endpoint**: `GET /api/audit-logs` — admin/master only, clinic-scoped for admins, supports filters (entity, action, userId, entityId, startDate, endDate), paginated (max 200/page)
 
@@ -97,6 +108,23 @@ The system is prepared for horizontal scaling via Redis. When `REDIS_URL` is set
 - **Readiness**: `GET /readyz` — checks DB pool connectivity + Redis (if configured); returns 503 if unhealthy
 - **Graceful shutdown**: SIGTERM/SIGINT handlers close Socket.IO → HTTP server → Redis → DB pool; 15s force-exit timeout
 - Both endpoints bypass auth middleware and rate limiting
+
+### Structured Logging
+`server/logger.ts` provides structured logging:
+- **Production**: JSON output to stdout/stderr (timestamp, level, message, source, extras)
+- **Development**: Human-readable format with timestamp + source prefix
+- All `server/index.ts` log calls route through the structured logger
+- Sensitive endpoint response bodies are excluded from request logs (clients, attendance records, patient notes, medical documents, consultation recordings)
+
+### Security Headers (Helmet)
+Production security headers enforced via helmet:
+- **CSP**: Restricts script/style/font/image/connect/frame sources (allows Stripe, Google Fonts)
+- **HSTS**: 1 year, includeSubDomains, preload (production only)
+- **X-Frame-Options**: DENY
+- **X-Content-Type-Options**: nosniff
+- **Referrer-Policy**: strict-origin-when-cross-origin
+- **X-Permitted-Cross-Domain-Policies**: none
+- CSP disabled in development for Vite HMR compatibility
 
 ### Security Middleware
 Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). All limiters use Redis store when `REDIS_URL` is configured (global rate limits across instances). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.

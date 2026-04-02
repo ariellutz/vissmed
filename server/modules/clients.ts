@@ -32,6 +32,7 @@ export function registerClientRoutes(app: Express) {
         if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      audit(req, "VIEW", "clients", client.id);
       res.json(client);
     } catch (error) {
       console.error("Error fetching client:", error);
@@ -48,6 +49,7 @@ export function registerClientRoutes(app: Express) {
         if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      audit(req, "VIEW", "clients", client.id, { metadata: { scope: "history" } });
       const history = await storage.getClientHistory(req.params.id);
       res.json(history);
     } catch (error) {
@@ -112,6 +114,7 @@ export function registerClientRoutes(app: Express) {
         if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      audit(req, "VIEW", "patient_notes", req.params.clientId, { metadata: { scope: "list" } });
       const notes = await storage.getPatientNotes(req.params.clientId);
       res.json(notes);
     } catch (error) {
@@ -215,6 +218,7 @@ export function registerClientRoutes(app: Express) {
       if (!document.fileData) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      audit(req, "VIEW", "medical_documents", document.id, { metadata: { scope: "download" } });
       res.json({ fileData: document.fileData, mimeType: document.mimeType, fileName: document.fileName });
     } catch (error) {
       console.error("Error downloading medical document:", error);
@@ -231,6 +235,7 @@ export function registerClientRoutes(app: Express) {
         if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      audit(req, "VIEW", "medical_documents", req.params.clientId, { metadata: { scope: "list" } });
       const documents = await storage.getMedicalDocuments(req.params.clientId);
       const documentsWithoutFileData = documents.map(({ fileData, ...rest }) => ({
         ...rest,

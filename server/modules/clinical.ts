@@ -87,6 +87,7 @@ export function registerClinicalRoutes(app: Express) {
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
+      audit(req, "VIEW", "attendance_records", clientId, { metadata: { scope: "last_session" } });
       const allAppointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, clientId);
       const psychologyAppointments = allAppointments
         .filter(a => a.specialty?.toLowerCase() === 'psicologia' && a.status === 'completed')
@@ -126,6 +127,7 @@ export function registerClinicalRoutes(app: Express) {
       if (!record) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      audit(req, "VIEW", "attendance_records", record.id);
       res.json(record);
     } catch (error) {
       console.error("Error fetching attendance record:", error);
@@ -426,6 +428,14 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
   app.post("/api/consultation-recordings", async (req, res) => {
     try {
       const validatedData = insertConsultationRecordingSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId && validatedData.clientId) {
+        const client = await storage.getClient(validatedData.clientId, clinicId);
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", validatedData.clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
       const recording = await storage.createConsultationRecording(validatedData);
       emitUpdate('recordings:created');
       res.status(201).json(recording);
@@ -466,6 +476,14 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
       }
 
       const { clientId, appointmentId, duration } = req.body;
+
+      if (clinicId && clientId) {
+        const client = await storage.getClient(clientId, clinicId);
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
 
       const audioBase64 = audioFile.buffer.toString('base64');
       let mimeType = audioFile.mimetype || 'audio/webm';
@@ -585,6 +603,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.get("/api/consultation-recordings/client/:clientId", async (req, res) => {
     try {
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.clientId, clinicId);
+      if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
+        return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
+      audit(req, "VIEW", "clients", req.params.clientId, { metadata: { scope: "consultation_recordings" } });
       const recordings = await storage.getConsultationRecordings(req.params.clientId);
       res.json(recordings);
     } catch (error) {
@@ -603,6 +628,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!recording) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId && recording.clientId) {
+        const client = await storage.getClient(recording.clientId, clinicId);
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", recording.clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
+      audit(req, "VIEW", "attendance_records", String(id), { metadata: { scope: "consultation_recording" } });
       res.json(recording);
     } catch (error) {
       console.error("Error fetching consultation recording:", error);
@@ -632,6 +666,13 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const recording = await storage.getConsultationRecording(id);
       if (!recording) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
+      if (clinicId && recording.clientId) {
+        const client = await storage.getClient(recording.clientId, clinicId);
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", recording.clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
       }
 
       const transcriptionText = req.body.transcription || recording.transcription;

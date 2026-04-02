@@ -20,13 +20,34 @@ import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
 import { getRedisClient, getRedisPub, getRedisSub, isRedisEnabled, closeRedis } from "./redis";
+import { logger } from "./logger";
 
 const app = express();
 
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: process.env.NODE_ENV === 'production' ? {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://js.stripe.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        connectSrc: ["'self'", "wss:", "ws:", "https://api.stripe.com"],
+        frameSrc: ["'self'", "https://js.stripe.com"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    } : false,
     crossOriginEmbedderPolicy: false,
+    hsts: process.env.NODE_ENV === 'production' ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    xContentTypeOptions: true,
+    xFrameOptions: { action: "deny" },
+    xXssProtection: true,
+    permittedCrossDomainPolicies: { permittedPolicies: "none" },
   })
 );
 
@@ -40,17 +61,17 @@ const httpServer = createServer(app);
 const PgSession = connectPgSimple(session);
 
 if (!process.env.SESSION_SECRET) {
-  console.error('FATAL: SESSION_SECRET environment variable is not defined. Server cannot start.');
+  logger.error('SESSION_SECRET environment variable is not defined. Server cannot start.', 'session');
   process.exit(1);
 }
 
 function createSessionStore() {
   const redis = getRedisClient();
   if (redis) {
-    console.log("[session] Using Redis session store");
+    logger.info("Using Redis session store", "session");
     return new RedisStore({ client: redis, prefix: "sess:" });
   }
-  console.log("[session] Using PostgreSQL session store (Redis not configured)");
+  logger.info("Using PostgreSQL session store (Redis not configured)", "session");
   return new PgSession({
     pool,
     tableName: 'user_sessions',
@@ -92,7 +113,7 @@ if (isRedisEnabled()) {
   const sub = getRedisSub();
   if (pub && sub) {
     io.adapter(createAdapter(pub, sub));
-    console.log("[socket.io] Using Redis adapter for cross-instance events");
+    logger.info("Using Redis adapter for cross-instance events", "socket.io");
   }
 }
 
@@ -169,7 +190,7 @@ io.on("connection", (socket) => {
         log(`Doctor ${userId} is now online in room ${roomId}`, "webrtc");
       }
     } catch (err) {
-      console.error("[webrtc] Room join tracking error:", err);
+      logger.error(`Room join tracking error: ${err}`, "webrtc");
     }
 
     socket.on("disconnect", async () => {
@@ -183,7 +204,7 @@ io.on("connection", (socket) => {
           await removeRoomUser("doctor", roomId, userId);
         }
       } catch (err) {
-        console.error("[webrtc] Room leave tracking error:", err);
+        logger.error(`Room leave tracking error: ${err}`, "webrtc");
       }
       log(`User ${userId} left room ${roomId}`, "webrtc");
     });
@@ -233,13 +254,13 @@ declare module "http" {
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
-    console.error('DATABASE_URL not set, skipping Stripe init');
+    logger.error('DATABASE_URL not set, skipping Stripe init', 'stripe');
     return;
   }
   try {
-    console.log('Initializing Stripe schema...');
+    logger.info('Initializing Stripe schema...', 'stripe');
     await runMigrations({ databaseUrl, schema: 'stripe' });
-    console.log('Stripe schema ready');
+    logger.info('Stripe schema ready', 'stripe');
     const stripeSync = await getStripeSync();
     const customDomain = process.env.CUSTOM_DOMAIN;
     const webhookBaseUrl = customDomain ? `https://${customDomain}` : `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
@@ -248,18 +269,18 @@ async function initStripe() {
         `${webhookBaseUrl}/api/stripe/webhook`
       );
       if (result?.webhook?.url) {
-        console.log(`Stripe webhook configured: ${result.webhook.url}`);
+        logger.info(`Stripe webhook configured: ${result.webhook.url}`, 'stripe');
       } else {
-        console.log('Stripe webhook setup completed (no URL returned)');
+        logger.info('Stripe webhook setup completed (no URL returned)', 'stripe');
       }
     } catch (webhookErr) {
-      console.error('Stripe webhook setup failed (non-critical):', webhookErr);
+      logger.warn('Stripe webhook setup failed (non-critical)', 'stripe');
     }
     stripeSync.syncBackfill()
-      .then(() => console.log('Stripe data synced'))
-      .catch((err: any) => console.error('Error syncing Stripe data:', err));
-  } catch (error) {
-    console.error('Failed to initialize Stripe:', error);
+      .then(() => logger.info('Stripe data synced', 'stripe'))
+      .catch((err: any) => logger.error(`Error syncing Stripe data: ${err.message}`, 'stripe'));
+  } catch (error: any) {
+    logger.error(`Failed to initialize Stripe: ${error.message}`, 'stripe');
   }
 }
 
@@ -278,13 +299,13 @@ app.post(
     try {
       const sig = Array.isArray(signature) ? signature[0] : signature;
       if (!Buffer.isBuffer(req.body)) {
-        console.error('STRIPE WEBHOOK ERROR: req.body is not a Buffer');
+        logger.error('req.body is not a Buffer', 'stripe-webhook');
         return res.status(500).json({ error: 'Webhook processing error' });
       }
       await WebhookHandlers.processWebhook(req.body as Buffer, sig);
       res.status(200).json({ received: true });
     } catch (error: any) {
-      console.error('Webhook error:', error.message);
+      logger.error(`Webhook error: ${error.message}`, 'stripe-webhook');
       res.status(400).json({ error: 'Webhook processing error' });
     }
   }
@@ -338,14 +359,7 @@ import { globalApiLimiter } from "./middleware/rate-limiter";
 app.use("/api", globalApiLimiter);
 
 export function log(message: string, source = "express") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-
-  console.log(`${formattedTime} [${source}] ${message}`);
+  logger.info(message, source);
 }
 
 app.use((req, res, next) => {
@@ -359,11 +373,14 @@ app.use((req, res, next) => {
     return originalResJson.apply(res, [bodyJson, ...args]);
   };
 
+  const SENSITIVE_PATHS = ["/api/clients", "/api/attendance-records", "/api/patient-notes", "/api/medical-documents", "/api/consultation-recordings"];
+
   res.on("finish", () => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
+      const isSensitive = SENSITIVE_PATHS.some(sp => path.startsWith(sp));
+      if (capturedJsonResponse && !isSensitive) {
         let responseStr = JSON.stringify(capturedJsonResponse);
         if (responseStr.length > 2000) {
           responseStr = responseStr.substring(0, 2000) + `... [truncated ${responseStr.length} chars]`;
