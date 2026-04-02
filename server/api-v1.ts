@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { storage } from "./storage";
 import crypto from "crypto";
-import { apiV1Limiter } from "./middleware/rate-limiter";
+import { apiV1Limiter, apiV1WriteLimiter } from "./middleware/rate-limiter";
 
 const VALID_PATIENT_FIELDS = new Set([
   'fullName', 'name', 'phone', 'email', 'cpf', 'rg',
@@ -633,6 +633,12 @@ ${hasDetails ? `<div class="ep-body">${details}</div>` : ''}
 export function registerApiV1Routes(app: Express) {
 
   app.use("/api/v1", apiV1Limiter);
+  app.use("/api/v1", (req, _res, next) => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+      return apiV1WriteLimiter(req, _res, next);
+    }
+    next();
+  });
 
   // ===== API DOCUMENTATION =====
   app.get("/api/v1/docs", (req, res) => {

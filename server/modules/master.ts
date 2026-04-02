@@ -6,6 +6,7 @@ import { generateSlug } from "./shared";
 import { callAi, AiConfig } from "./shared";
 import { z } from "zod";
 import { audit } from "../audit";
+import { getFlags, setFlag, resetFlags } from "../feature-flags";
 
 export function registerMasterRoutes(app: Express) {
   const requireMaster = (req: Request, res: Response, next: NextFunction) => {
@@ -322,5 +323,30 @@ export function registerMasterRoutes(app: Express) {
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
+  });
+
+  app.get("/api/master/feature-flags", requireMaster, async (_req, res) => {
+    res.json(getFlags());
+  });
+
+  app.put("/api/master/feature-flags", requireMaster, async (req, res) => {
+    try {
+      const { key, value } = req.body;
+      const flags = getFlags();
+      if (!(key in flags)) {
+        return res.status(400).json({ error: `Flag '${key}' não existe` });
+      }
+      setFlag(key as keyof typeof flags, value);
+      audit(req, "UPDATE", "clinics", null, { metadata: { featureFlag: key, value } });
+      res.json(getFlags());
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/master/feature-flags/reset", requireMaster, async (req, res) => {
+    resetFlags();
+    audit(req, "UPDATE", "clinics", null, { metadata: { featureFlags: "reset" } });
+    res.json(getFlags());
   });
 }

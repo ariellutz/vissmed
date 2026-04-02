@@ -6,6 +6,7 @@ import { z } from "zod";
 import { generateResponseHtml, generateCancelFormHtml, generateSlug } from "./shared";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { insertAppointmentSchema } from "@shared/schema";
+import { isPublicBookingEnabled, isMaintenanceMode } from "../feature-flags";
 
 export function registerPublicRoutes(app: Express) {
   app.use("/api/public", publicLimiter);
@@ -176,6 +177,12 @@ export function registerPublicRoutes(app: Express) {
 
   app.post("/api/public/appointments", async (req, res) => {
     try {
+      if (isMaintenanceMode()) {
+        return res.status(503).json({ error: "Sistema em manutenção. Tente novamente em alguns minutos." });
+      }
+      if (!isPublicBookingEnabled()) {
+        return res.status(503).json({ error: "Agendamento online temporariamente indisponível." });
+      }
       const { clinicId } = req.body;
       if (!clinicId) {
         return res.status(400).json({ error: "clinicId é obrigatório" });
@@ -294,6 +301,12 @@ export function registerPublicRoutes(app: Express) {
 
   app.post("/api/public/checkout-telemedicine", async (req, res) => {
     try {
+      if (isMaintenanceMode()) {
+        return res.status(503).json({ error: "Sistema em manutenção. Tente novamente em alguns minutos." });
+      }
+      if (!isPublicBookingEnabled()) {
+        return res.status(503).json({ error: "Agendamento online temporariamente indisponível." });
+      }
       const { clinicId, patientName, patientPhone, patientAge, date, time, duration, type, doctor, specialty, attendanceType, paymentType, convenioId, convenioNumber, notes, consultationPrice } = req.body;
 
       if (!clinicId || !patientName || !date || !time || !doctor) {
@@ -434,8 +447,16 @@ export function registerPublicRoutes(app: Express) {
 
   app.get("/api/public/appointment-payment-status/:id", async (req, res) => {
     try {
+      const sessionId = req.query.session_id as string;
+      if (!sessionId) {
+        return res.status(400).json({ error: "session_id é obrigatório" });
+      }
+      const pending = await storage.getPendingTelemedicineBySessionId(sessionId);
+      if (!pending) {
+        return res.status(404).json({ error: "Não encontrado" });
+      }
       const appointment = await storage.getAppointment(req.params.id);
-      if (!appointment) {
+      if (!appointment || appointment.clinicId !== pending.clinicId) {
         return res.status(404).json({ error: "Não encontrado" });
       }
       res.json({ paid: appointment.paymentStatus === 'paid' });
@@ -447,11 +468,14 @@ export function registerPublicRoutes(app: Express) {
   app.get("/api/public/pending-telemedicine/:id", async (req, res) => {
     try {
       const sessionId = req.query.session_id as string;
+      if (!sessionId) {
+        return res.status(400).json({ error: "session_id é obrigatório" });
+      }
       const pending = await storage.getPendingTelemedicine(req.params.id);
       if (!pending) {
         return res.status(404).json({ error: "Não encontrado" });
       }
-      if (sessionId && pending.stripeSessionId && sessionId !== pending.stripeSessionId) {
+      if (pending.stripeSessionId && sessionId !== pending.stripeSessionId) {
         return res.status(403).json({ error: "Acesso negado" });
       }
       const data = JSON.parse(pending.appointmentData);
@@ -724,10 +748,15 @@ export function registerPublicRoutes(app: Express) {
   app.get("/api/public/painel/:clinicId", async (req, res) => {
     try {
       const { clinicId } = req.params;
-      const config = await storage.getTvPanelConfig(clinicId);
-      
       const clinic = await storage.getClinic(clinicId);
-      const clinicInfo = clinic ? [{ name: clinic.name, logo: clinic.logo }] : [];
+      if (!clinic || clinic.status !== 'active') {
+        return res.status(404).json({ error: "Não encontrado" });
+      }
+      const config = await storage.getTvPanelConfig(clinicId);
+      if (!config) {
+        return res.status(404).json({ error: "Painel não configurado" });
+      }
+      const clinicInfo = [{ name: clinic.name, logo: clinic.logo }];
       
       const today = new Date().toISOString().split('T')[0];
       const allAppointments = await storage.getAppointments(clinicId, today);

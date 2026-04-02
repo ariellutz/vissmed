@@ -53,6 +53,12 @@ export const aiLimiter = rateLimit({
   legacyHeaders: false,
   store: createStore('ai'),
   passOnStoreError,
+  keyGenerator: (req: Request) => {
+    const clinicId = req.session?.user?.clinicId;
+    if (clinicId) return `clinic:${clinicId}`;
+    return req.ip || 'unknown';
+  },
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
 });
 
 export const publicLimiter = rateLimit({
@@ -75,7 +81,39 @@ export const apiV1Limiter = rateLimit({
   passOnStoreError,
   keyGenerator: (req: Request) => {
     const apiKey = req.headers['x-api-key'];
-    if (apiKey && typeof apiKey === 'string') return apiKey;
+    if (apiKey && typeof apiKey === 'string') return `key:${apiKey}`;
+    return req.ip || 'unknown';
+  },
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+});
+
+export const apiV1WriteLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: { error: 'API write rate limit exceeded. Wait 1 minute.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore('apiv1w'),
+  passOnStoreError,
+  keyGenerator: (req: Request) => {
+    const apiKey = req.headers['x-api-key'];
+    if (apiKey && typeof apiKey === 'string') return `key:${apiKey}`;
+    return req.ip || 'unknown';
+  },
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+});
+
+export const clinicLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 300,
+  message: { error: 'Limite de requisições da clínica atingido. Aguarde 1 minuto.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore('clinic'),
+  passOnStoreError,
+  keyGenerator: (req: Request) => {
+    const clinicId = req.session?.user?.clinicId;
+    if (clinicId) return `clinic:${clinicId}`;
     return req.ip || 'unknown';
   },
   validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },

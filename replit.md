@@ -127,13 +127,35 @@ Production security headers enforced via helmet:
 - CSP disabled in development for Vite HMR compatibility
 
 ### Security Middleware
-Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). All limiters use Redis store when `REDIS_URL` is configured (global rate limits across instances). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
+Rate limiting is configured in `server/middleware/rate-limiter.ts` with 8 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (20/min by clinicId), `publicLimiter` (30/15min by IP), `apiV1Limiter` (100/15min by API key), `apiV1WriteLimiter` (30/min by API key, POST/PUT/PATCH/DELETE only), `globalApiLimiter` (200/min by IP), `clinicLimiter` (300/min by clinicId). All limiters use Redis store when `REDIS_URL` is configured (global rate limits across instances). AI-consuming routes are protected with `aiLimiter` keyed by clinicId. All `/api/public/*` routes use `publicLimiter` via prefix middleware. API V1 write operations have an additional stricter limiter.
 
 **Video Call Token Middleware** (`server/middleware/video-token.ts`): HMAC-SHA256 tokens for patient access to `/api/videochamada/*` routes. Tokens expire every 10 minutes (epoch-based windows with 1-window grace period). Authenticated sessions also undergo clinic ownership verification — `appointment.clinicId === req.session.user.clinicId`. Token generation endpoint (`GET /api/videochamada/token/:roomId`) requires authentication + appointment ownership.
 
-**Anti-Enumeration**: All ownership-failed 404 responses use a single constant `RESOURCE_NOT_FOUND = { error: "Recurso não encontrado" }` from `server/modules/shared.ts`. No entity-specific error messages that could reveal resource existence.
+**Anti-Enumeration**: All ownership-failed 404 responses use a single constant `RESOURCE_NOT_FOUND = { error: "Recurso não encontrado" }` from `server/modules/shared.ts`. No entity-specific error messages that could reveal resource existence. Public endpoints hardened: `appointment-payment-status` and `pending-telemedicine` require `session_id` query param; TV panel endpoint validates clinic active status and panel config existence.
 
 **Suspicious Access Auditing**: `auditSuspiciousAccess(req, entity, id, "OWNERSHIP_FAILED")` is called at all 39 ownership-check failure points across all modules before returning 404. Fire-and-forget via `setImmediate`.
+
+### Monitoring & Alerting
+`server/monitoring.ts` tracks real-time request metrics (count, latency, errors per route) with Prometheus export:
+- `GET /metrics` — JSON metrics dashboard
+- `GET /metrics/prometheus` — Prometheus-compatible text format
+- Webhook alerts via `ALERT_WEBHOOK_URL` (auto-detects Slack/Discord): SUSPICIOUS_ACCESS (≥5/min), HIGH_ERROR_RATE (≥50%), READINESS_FAILURE
+- Both endpoints bypass auth middleware
+
+### Feature Flags
+`server/feature-flags.ts` provides runtime toggles without redeploy:
+- `maintenanceMode` — blocks all API endpoints (except auth + master), returns 503
+- `disableAi` — disables AI endpoints
+- `disableWhatsapp` — disables WhatsApp notifications
+- `disablePublicBooking` — disables public appointment creation
+- `maxRequestsPerMinute` — configurable global rate limit
+- Master admin endpoints: `GET/PUT /api/master/feature-flags`, `POST /api/master/feature-flags/reset`
+- All flag changes are audit-logged
+
+### Backup & Recovery
+- `scripts/backup.sh` — pg_dump → gzip with configurable retention (default 7 days)
+- `scripts/restore.sh` — interactive restore with confirmation required
+- Deploy/rollback strategy documented in `docs/DEPLOY-ROLLBACK.md`
 
 ### Authentication
 The system supports four user roles (`master`, `admin`, `user`, `doctor`), with admin users in the `users` table and doctors/team members with login access in `teamMembers`. Authentication uses Express sessions with PostgreSQL for session storage. Doctor access is restricted to specific modules (Agenda, Prontuário, Pacientes).

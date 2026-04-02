@@ -9,6 +9,7 @@ import { callAi, AiConfig, sanitizeAiField, RESOURCE_NOT_FOUND } from "./shared"
 import { textToSpeech } from "../replit_integrations/audio/client";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { getRedisClient } from "../redis";
+import { isAiEnabled } from "../feature-flags";
 
 const psychologyProgressCacheFallback = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
 const PSYCH_CACHE_TTL = 24 * 60 * 60;
@@ -230,6 +231,9 @@ export function registerClinicalRoutes(app: Express) {
   });
 
   app.post("/api/psychology-progress/:clientId", aiLimiter, async (req, res) => {
+    if (!isAiEnabled()) {
+      return res.status(503).json({ error: "Funcionalidade de IA temporariamente desativada." });
+    }
     if (!req.session?.user) {
       return res.status(401).json({ error: "Não autenticado" });
     }
@@ -404,6 +408,9 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
   });
 
   app.post("/api/tts", aiLimiter, async (req, res) => {
+    if (!isAiEnabled()) {
+      return res.status(503).json({ error: "Funcionalidade de IA temporariamente desativada." });
+    }
     if (!req.session?.user) {
       return res.status(401).json({ error: "Não autenticado" });
     }
@@ -449,6 +456,9 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
   });
 
   app.post("/api/consultation-recordings/transcribe-audio", aiLimiter, (req, res, next) => {
+    if (!isAiEnabled()) {
+      return res.status(503).json({ error: "Funcionalidade de IA temporariamente desativada." });
+    }
     audioUpload.single('audio')(req, res, (err) => {
       if (err) {
         console.error("Multer error:", err);
@@ -645,6 +655,9 @@ Responda APENAS com o JSON, sem texto adicional.`;
   });
 
   app.post("/api/consultation-recordings/:id/transcribe", aiLimiter, async (req, res) => {
+    if (!isAiEnabled()) {
+      return res.status(503).json({ error: "Funcionalidade de IA temporariamente desativada." });
+    }
     try {
       const id = parseInt(req.params.id, 10);
       if (isNaN(id)) {

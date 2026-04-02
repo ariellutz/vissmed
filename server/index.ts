@@ -21,6 +21,7 @@ import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
 import { getRedisClient, getRedisPub, getRedisSub, isRedisEnabled, closeRedis } from "./redis";
 import { logger } from "./logger";
+import { recordRequest, getMetrics, getPrometheusMetrics, startMonitoring, stopMonitoring } from "./monitoring";
 
 const app = express();
 
@@ -355,8 +356,26 @@ app.get("/readyz", async (_req, res) => {
   res.status(allOk ? 200 : 503).json({ status: allOk ? "ready" : "not_ready", checks, timestamp: Date.now() });
 });
 
-import { globalApiLimiter } from "./middleware/rate-limiter";
+app.get("/metrics", (_req, res) => {
+  res.json(getMetrics());
+});
+
+app.get("/metrics/prometheus", (_req, res) => {
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.send(getPrometheusMetrics());
+});
+
+import { globalApiLimiter, clinicLimiter } from "./middleware/rate-limiter";
 app.use("/api", globalApiLimiter);
+app.use("/api", clinicLimiter);
+
+import { isMaintenanceMode } from "./feature-flags";
+app.use("/api", (req, res, next) => {
+  if (isMaintenanceMode() && !req.path.startsWith("/auth/") && !req.path.startsWith("/master/")) {
+    return res.status(503).json({ error: "Sistema em manutenção. Tente novamente em alguns minutos." });
+  }
+  next();
+});
 
 export function log(message: string, source = "express") {
   logger.info(message, source);
@@ -377,6 +396,7 @@ app.use((req, res, next) => {
 
   res.on("finish", () => {
     const duration = Date.now() - start;
+    recordRequest(req.method, path, res.statusCode, duration);
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
       const isSensitive = SENSITIVE_PATHS.some(sp => path.startsWith(sp));
@@ -422,6 +442,7 @@ app.use((req, res, next) => {
     },
     async () => {
       log(`serving on port ${port}`);
+      startMonitoring();
       
       try {
         await seedMedications();
@@ -770,6 +791,7 @@ async function gracefulShutdown(signal: string) {
   if (shuttingDown) return;
   shuttingDown = true;
   log(`${signal} received — starting graceful shutdown`, "shutdown");
+  stopMonitoring();
 
   const forceTimeout = setTimeout(() => {
     log("Forced shutdown after timeout", "shutdown");

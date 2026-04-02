@@ -34,7 +34,7 @@ function isPublicPath(path: string): boolean {
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const path = req.path.toLowerCase();
 
-  if (path === '/healthz' || path === '/readyz') {
+  if (path === '/healthz' || path === '/readyz' || path === '/metrics' || path === '/metrics/prometheus') {
     next();
     return;
   }

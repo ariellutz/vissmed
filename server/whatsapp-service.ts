@@ -1,5 +1,6 @@
 import type { IStorage } from "./storage";
 import type { WaitlistNotification } from "@shared/schema";
+import { isWhatsappEnabled } from "./feature-flags";
 
 function formatPhoneForWhatsApp(phone: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -16,6 +17,9 @@ export async function sendWhatsAppTemplate(
   phone: string,
   templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }>
 ): Promise<{ success: boolean; response?: any; error?: string }> {
+  if (!isWhatsappEnabled()) {
+    return { success: false, error: "WhatsApp desativado via feature flag" };
+  }
   try {
     const formattedPhone = formatPhoneForWhatsApp(phone);
     console.log("[WhatsApp] Sending template to:", apiUrl);
