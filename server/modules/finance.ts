@@ -1,10 +1,9 @@
 import type { Express } from "express";
-import { storage, db } from "../storage";
+import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertPaymentMethodFeesSchema, insertMedicationSchema } from "@shared/schema";
 import { RESOURCE_NOT_FOUND } from "./shared";
 import { z } from "zod";
-import { sql } from "drizzle-orm";
 import { aiLimiter } from "../middleware/rate-limiter";
 import { GoogleGenAI } from "@google/genai";
 import { audit, auditSuspiciousAccess } from "../audit";
@@ -364,7 +363,8 @@ export function registerFinanceRoutes(app: Express) {
 
   app.post("/api/nfse/emit", async (req, res) => {
     try {
-      let clinicId = req.session.user?.clinicId;
+      const clinicId = req.session.user?.clinicId;
+      if (!clinicId) return res.status(401).json({ error: "Não autorizado" });
 
       const {
         transactionId,
@@ -381,32 +381,7 @@ export function registerFinanceRoutes(app: Express) {
         return res.status(400).json({ error: "Campos obrigatórios: CPF/CNPJ, Nome, Valor e Descrição do serviço" });
       }
 
-      if (!clinicId && transactionId) {
-        try {
-          const txResult = await db.execute(sql`SELECT appointment_id FROM cash_register_transactions WHERE id = ${transactionId}`);
-          const rows = (txResult as any).rows || txResult;
-          const appointmentId = rows?.[0]?.appointment_id;
-          if (appointmentId) {
-            const apt = await storage.getAppointment(appointmentId);
-            if (apt?.clinicId) clinicId = apt.clinicId;
-          }
-        } catch (e) {
-          console.error("[NFS-e] Error fetching transaction:", e);
-        }
-      }
-
-      if (!clinicId) {
-        const allClinics = await storage.getClinics();
-        if (allClinics.length === 1) clinicId = allClinics[0].id;
-      }
-
-      if (!clinicId) return res.status(400).json({ error: "Não foi possível identificar a clínica. Faça login como admin da clínica." });
-
-      let clinic = await storage.getClinic(clinicId);
-      if (!clinic) {
-        const allClinics = await storage.getClinics();
-        clinic = allClinics.find(c => c.id === clinicId) || allClinics[0];
-      }
+      const clinic = await storage.getClinic(clinicId);
       if (!clinic) return res.status(404).json({ error: "Clínica não encontrada" });
 
       if (!clinic.cnpj) {

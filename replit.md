@@ -79,6 +79,12 @@ All storage methods and route handlers enforce clinic-level data isolation. Patt
 ### Security Middleware
 Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
 
+**Video Call Token Middleware** (`server/middleware/video-token.ts`): HMAC-SHA256 tokens for patient access to `/api/videochamada/*` routes. Tokens expire every 10 minutes (epoch-based windows with 1-window grace period). Authenticated sessions also undergo clinic ownership verification — `appointment.clinicId === req.session.user.clinicId`. Token generation endpoint (`GET /api/videochamada/token/:roomId`) requires authentication + appointment ownership.
+
+**Anti-Enumeration**: All ownership-failed 404 responses use a single constant `RESOURCE_NOT_FOUND = { error: "Recurso não encontrado" }` from `server/modules/shared.ts`. No entity-specific error messages that could reveal resource existence.
+
+**Suspicious Access Auditing**: `auditSuspiciousAccess(req, entity, id, "OWNERSHIP_FAILED")` is called at all 39 ownership-check failure points across all modules before returning 404. Fire-and-forget via `setImmediate`.
+
 ### Authentication
 The system supports four user roles (`master`, `admin`, `user`, `doctor`), with admin users in the `users` table and doctors/team members with login access in `teamMembers`. Authentication uses Express sessions with PostgreSQL for session storage. Doctor access is restricted to specific modules (Agenda, Prontuário, Pacientes).
 

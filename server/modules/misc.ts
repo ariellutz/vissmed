@@ -63,7 +63,7 @@ export function registerMiscRoutes(app: Express) {
       
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       
       const callEndedAt = appointment.telemedicineCallEndedAt;
@@ -97,7 +97,7 @@ export function registerMiscRoutes(app: Express) {
       const { roomId } = req.params;
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       await storage.updateAppointment(appointment.id, { telemedicineCallEnded: true, telemedicineCallEndedAt: new Date() });
       emitUpdate('appointments:updated');
@@ -118,8 +118,7 @@ export function registerMiscRoutes(app: Express) {
       
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
-        console.log(`[Videochamada] Appointment not found for roomId: ${roomId}`);
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       const checkinEndedAt = appointment.telemedicineCallEndedAt;
@@ -148,7 +147,7 @@ export function registerMiscRoutes(app: Express) {
       const { roomId } = req.params;
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       
       const callEndedAt = appointment.telemedicineCallEndedAt;
@@ -180,7 +179,7 @@ export function registerMiscRoutes(app: Express) {
       const { roomId, docId } = req.params;
       const appointment = await storage.getAppointmentByRoomId(roomId);
       if (!appointment) {
-        return res.status(404).json({ error: "Agendamento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
 
       const callEndedAt = appointment.telemedicineCallEndedAt;
@@ -193,7 +192,7 @@ export function registerMiscRoutes(app: Express) {
       const documents = await storage.getMedicalDocumentsByAppointmentId(appointment.id);
       const doc = documents.find(d => d.id === docId);
       if (!doc || !doc.fileData) {
-        return res.status(404).json({ error: "Documento não encontrado" });
+        return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       
       const buffer = Buffer.from(doc.fileData, 'base64');
