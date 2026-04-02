@@ -173,6 +173,7 @@ export default function PublicBookingPage() {
   const [patientName, setPatientName] = useState("");
   const [patientPhone, setPatientPhone] = useState("");
   const [patientCpf, setPatientCpf] = useState("");
+  const [cpfIsLocked, setCpfIsLocked] = useState(false);
   const [patientAge, setPatientAge] = useState("");
   const [appointmentType, setAppointmentType] =
     useState<AppointmentType>("consultation");
@@ -1106,6 +1107,7 @@ export default function PublicBookingPage() {
                             setSelectedClientData(null);
                             setPatientPhone("");
                             setPatientCpf("");
+                            setCpfIsLocked(false);
                             setRealPhone("");
                             setPatientAge("");
                           }
@@ -1148,8 +1150,10 @@ export default function PublicBookingPage() {
                                   if (cpfDigits.length > 6) formatted = `${cpfDigits.slice(0, 3)}.${cpfDigits.slice(3, 6)}.${cpfDigits.slice(6)}`;
                                   if (cpfDigits.length > 9) formatted = `${cpfDigits.slice(0, 3)}.${cpfDigits.slice(3, 6)}.${cpfDigits.slice(6, 9)}-${cpfDigits.slice(9)}`;
                                   setPatientCpf(formatted);
+                                  setCpfIsLocked(true);
                                 } else {
                                   setPatientCpf("");
+                                  setCpfIsLocked(false);
                                 }
                                 setSelectedClientData({ id: client.id, phone: client.phone, convenioId: client.convenioId, convenioNumber: client.convenioNumber });
                                 if (client.convenioNumber) {
@@ -1255,10 +1259,10 @@ export default function PublicBookingPage() {
                   <div className="space-y-2">
                     <Label className="text-sm text-gray-600">CPF</Label>
                     <Input
-                      value={selectedClientData && patientCpf ? maskCpf(patientCpf) : patientCpf}
-                      readOnly={!!selectedClientData && !!patientCpf}
+                      value={cpfIsLocked ? maskCpf(patientCpf) : patientCpf}
+                      readOnly={cpfIsLocked}
                       onChange={(e) => {
-                        if (selectedClientData && patientCpf) return;
+                        if (cpfIsLocked) return;
                         const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
                         let formatted = digits;
                         if (digits.length > 3) formatted = `${digits.slice(0, 3)}.${digits.slice(3)}`;
@@ -1269,7 +1273,7 @@ export default function PublicBookingPage() {
                       placeholder="000.000.000-00"
                       className={cn(
                         "rounded-full",
-                        selectedClientData && patientCpf && "bg-slate-50 text-slate-400 cursor-default",
+                        cpfIsLocked && "bg-slate-50 text-slate-400 cursor-default",
                         formErrors.patientCpf && "border-red-400"
                       )}
                       data-testid="input-patient-cpf"
