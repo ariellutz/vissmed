@@ -1,0 +1,91 @@
+Agora quero que você evolua sua análise para um PLANO DE REESTRUTURAÇÃO COMPLETO do sistema.
+
+Aja como um ARQUITETO DE SOFTWARE responsável por ESCALAR esse sistema para produção com milhares de usuários.
+
+Sua tarefa NÃO é mais analisar — é DEFINIR COMO RECONSTRUIR corretamente.
+
+Baseado nos problemas que você identificou, entregue:
+
+1. NOVA ARQUITETURA IDEAL
+- Como esse sistema deveria ser estruturado corretamente?
+- Separe backend, frontend, banco e serviços
+- Defina padrão arquitetural (ex: modular monolith, microservices, etc.)
+- Explique o porquê da escolha
+
+2. ESTRUTURA DE PASTAS (OBRIGATÓRIO)
+- Mostre uma estrutura real de diretórios
+Exemplo:
+server/
+  routes/
+  services/
+  repositories/
+  middlewares/
+  modules/
+client/
+  components/
+  pages/
+  hooks/
+
+3. QUEBRA DOS ARQUIVOS GIGANTES
+- Como dividir:
+  - routes.ts (5k+ linhas)
+  - storage.ts
+  - prontuario.tsx
+  - agenda.tsx
+- Mostre exatamente em quantos arquivos dividir e responsabilidade de cada um
+
+4. CAMADA DE SERVIÇO (SERVICE LAYER)
+- Defina como deve funcionar
+- Dê exemplos reais de services (ex: AppointmentService, AuthService)
+- Explique como desacoplar regras de negócio das rotas
+
+5. BANCO DE DADOS ESCALÁVEL
+- Quais índices criar (seja específico)
+- Como corrigir multi-tenancy (RLS ou outra abordagem)
+- Ajustes na modelagem
+- Estratégia de crescimento (milhões de registros)
+
+6. ESCALABILIDADE REAL
+- Como preparar para:
+  - múltiplas instâncias
+  - load balancer
+  - WebSocket distribuído
+- Como resolver:
+  - sessões
+  - cache
+  - filas (jobs)
+
+7. SEGURANÇA CORRIGIDA
+- Como corrigir TODOS os pontos críticos encontrados
+- Padrão ideal para:
+  - autenticação
+  - proteção de API
+  - armazenamento de tokens sensíveis
+
+8. PLANO DE MIGRAÇÃO (MUITO IMPORTANTE)
+- NÃO quero recriar tudo do zero
+- Quero um plano REALISTA de transição
+
+Divida em fases:
+
+FASE 1 — Correções críticas (sem quebrar sistema atual)  
+FASE 2 — Refatoração estrutural  
+FASE 3 — Escala e otimização  
+
+Para cada fase:
+- o que fazer
+- ordem correta
+- riscos
+- impacto
+
+9. PRIORIDADE EXECUTIVA
+- O que fazer nos próximos:
+  - 7 dias
+  - 30 dias
+  - 90 dias
+
+IMPORTANTE:
+- Seja prático e direto
+- Não fale teoria — mostre implementação real
+- Pense como alguém que vai liderar essa reestruturação
+- Evite sugestões genéricas

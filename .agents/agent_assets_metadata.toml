@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "w-GX0Ez800IVOoidDniyo"
+uri = "file://docs/PLANO-REESTRUTURACAO.md"
+type = "text"
+title = "Plano de Reestruturação Completo — Vissmed"
