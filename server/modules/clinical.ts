@@ -755,9 +755,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.get("/api/doctor-breaks", async (req, res) => {
     try {
+      const clinicId = req.session?.user?.clinicId;
       const doctorId = req.query.doctorId as string | undefined;
       const date = req.query.date as string | undefined;
-      const breaks = await storage.getDoctorBreaks(doctorId, date);
+      const breaks = await storage.getDoctorBreaks(doctorId, date, clinicId);
       res.json(breaks);
     } catch (error) {
       console.error("Error fetching doctor breaks:", error);
@@ -767,8 +768,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.get("/api/doctor-breaks/:id", async (req, res) => {
     try {
-      const breakData = await storage.getDoctorBreak(req.params.id);
+      const clinicId = req.session?.user?.clinicId;
+      const breakData = await storage.getDoctorBreak(req.params.id, clinicId);
       if (!breakData) {
+        auditSuspiciousAccess(req, "doctor_breaks", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       res.json(breakData);
@@ -780,7 +783,15 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.post("/api/doctor-breaks", async (req, res) => {
     try {
-      const validatedData = insertDoctorBreakSchema.parse(req.body);
+      const clinicId = req.session?.user?.clinicId;
+      if (clinicId) {
+        const doctor = await storage.getTeamMember(req.body.doctorId, clinicId);
+        if (!doctor) {
+          auditSuspiciousAccess(req, "doctor_breaks", req.body.doctorId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
+      const validatedData = insertDoctorBreakSchema.parse({ ...req.body, clinicId });
       const newBreak = await storage.createDoctorBreak(validatedData);
       emitUpdate('doctor-breaks:created');
       res.status(201).json(newBreak);
@@ -795,8 +806,20 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.patch("/api/doctor-breaks/:id", async (req, res) => {
     try {
-      const updatedBreak = await storage.updateDoctorBreak(req.params.id, req.body);
+      const clinicId = req.session?.user?.clinicId;
+      const { clinicId: _, doctorId: newDoctorId, ...safeUpdate } = req.body;
+      if (newDoctorId && clinicId) {
+        const doctor = await storage.getTeamMember(newDoctorId, clinicId);
+        if (!doctor) {
+          auditSuspiciousAccess(req, "doctor_breaks", newDoctorId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+        (safeUpdate as any).doctorId = newDoctorId;
+        (safeUpdate as any).doctorName = doctor.name;
+      }
+      const updatedBreak = await storage.updateDoctorBreak(req.params.id, safeUpdate, clinicId);
       if (!updatedBreak) {
+        auditSuspiciousAccess(req, "doctor_breaks", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('doctor-breaks:updated');
@@ -809,8 +832,10 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.delete("/api/doctor-breaks/:id", async (req, res) => {
     try {
-      const deleted = await storage.deleteDoctorBreak(req.params.id);
+      const clinicId = req.session?.user?.clinicId;
+      const deleted = await storage.deleteDoctorBreak(req.params.id, clinicId);
       if (!deleted) {
+        auditSuspiciousAccess(req, "doctor_breaks", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       emitUpdate('doctor-breaks:deleted');

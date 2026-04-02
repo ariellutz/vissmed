@@ -127,6 +127,7 @@ export const globalApiLimiter = rateLimit({
   legacyHeaders: false,
   store: createStore('global'),
   passOnStoreError,
+  validate: { xForwardedForHeader: false },
   skip: (req: Request) => {
     return req.path === '/api/stripe/webhook' || req.path.startsWith('/stripe/webhook');
   },

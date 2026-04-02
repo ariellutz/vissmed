@@ -847,6 +847,15 @@ export function registerApiV1Routes(app: Express) {
         delete body.cpf;
       }
 
+      if (body.clientId) {
+        const client = await storage.getClient(body.clientId, clinicId);
+        if (!client) {
+          return res.status(403).json({ error: "clientId não pertence a esta clínica" });
+        }
+        if (!body.patientName) body.patientName = client.fullName;
+        if (!body.patientPhone) body.patientPhone = client.phone;
+      }
+
       const missing: string[] = [];
       if (!body.patientName) missing.push("patientName");
       if (!body.date) missing.push("date");
@@ -1374,7 +1383,7 @@ export function registerApiV1Routes(app: Express) {
   app.get("/api/v1/breaks", apiKeyAuth, async (req, res) => {
     try {
       const { doctorId, date } = req.query;
-      const breaks = await storage.getDoctorBreaks(doctorId as string, date as string);
+      const breaks = await storage.getDoctorBreaks(doctorId as string, date as string, req.apiKeyClinicId);
       res.json(breaks);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar intervalos" });
@@ -1383,7 +1392,12 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/breaks", apiKeyAuth, async (req, res) => {
     try {
-      const breakData = await storage.createDoctorBreak(req.body);
+      const clinicId = req.apiKeyClinicId;
+      if (req.body.doctorId) {
+        const doctor = await storage.getTeamMember(req.body.doctorId, clinicId);
+        if (!doctor) return res.status(404).json({ error: "Médico não encontrado nesta clínica" });
+      }
+      const breakData = await storage.createDoctorBreak({ ...req.body, clinicId });
       res.status(201).json(breakData);
     } catch (error) {
       res.status(500).json({ error: "Erro ao criar intervalo" });
@@ -1392,7 +1406,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.delete("/api/v1/breaks/:id", apiKeyAuth, async (req, res) => {
     try {
-      const deleted = await storage.deleteDoctorBreak(req.params.id);
+      const deleted = await storage.deleteDoctorBreak(req.params.id, req.apiKeyClinicId);
       if (!deleted) return res.status(404).json({ error: "Intervalo não encontrado" });
       res.json({ success: true });
     } catch (error) {

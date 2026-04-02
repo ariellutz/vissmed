@@ -443,6 +443,8 @@ app.use((req, res, next) => {
     async () => {
       log(`serving on port ${port}`);
       startMonitoring();
+      const { initFlags } = await import("./feature-flags");
+      await initFlags();
       
       try {
         await seedMedications();

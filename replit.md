@@ -143,12 +143,11 @@ Rate limiting is configured in `server/middleware/rate-limiter.ts` with 8 limite
 - Both endpoints bypass auth middleware
 
 ### Feature Flags
-`server/feature-flags.ts` provides runtime toggles without redeploy:
+`server/feature-flags.ts` provides runtime toggles without redeploy. Storage: Redis key `app:feature_flags` (centralized across instances) with 5-second local cache TTL. Falls back to in-memory when Redis unavailable. `initFlags()` called on startup to load/initialize.
 - `maintenanceMode` — blocks all API endpoints (except auth + master), returns 503
 - `disableAi` — disables AI endpoints
 - `disableWhatsapp` — disables WhatsApp notifications
 - `disablePublicBooking` — disables public appointment creation
-- `maxRequestsPerMinute` — configurable global rate limit
 - Master admin endpoints: `GET/PUT /api/master/feature-flags`, `POST /api/master/feature-flags/reset`
 - All flag changes are audit-logged
 

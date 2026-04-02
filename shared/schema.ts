@@ -532,12 +532,13 @@ export type InsertMessage = z.infer<typeof insertMessageSchema>;
 // Doctor Breaks - scheduled pauses in doctor's agenda
 export const doctorBreaks = pgTable("doctor_breaks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
   doctorId: varchar("doctor_id").notNull().references(() => teamMembers.id, { onDelete: "cascade" }),
   doctorName: text("doctor_name").notNull(),
   date: text("date").notNull(), // YYYY-MM-DD
   startTime: text("start_time").notNull(), // HH:mm
   endTime: text("end_time").notNull(), // HH:mm
-  reason: text("reason"), // Optional reason for the break
+  reason: text("reason"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

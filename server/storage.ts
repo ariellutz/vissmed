@@ -201,11 +201,11 @@ export interface IStorage {
   updateConsultationRecording(id: number, recording: Partial<InsertConsultationRecording>): Promise<ConsultationRecording | undefined>;
 
   // Doctor Breaks methods
-  getDoctorBreaks(doctorId?: string, date?: string): Promise<DoctorBreak[]>;
-  getDoctorBreak(id: string): Promise<DoctorBreak | undefined>;
+  getDoctorBreaks(doctorId?: string, date?: string, clinicId?: string): Promise<DoctorBreak[]>;
+  getDoctorBreak(id: string, clinicId?: string): Promise<DoctorBreak | undefined>;
   createDoctorBreak(breakData: InsertDoctorBreak): Promise<DoctorBreak>;
-  updateDoctorBreak(id: string, breakData: Partial<InsertDoctorBreak>): Promise<DoctorBreak | undefined>;
-  deleteDoctorBreak(id: string): Promise<boolean>;
+  updateDoctorBreak(id: string, breakData: Partial<InsertDoctorBreak>, clinicId?: string): Promise<DoctorBreak | undefined>;
+  deleteDoctorBreak(id: string, clinicId?: string): Promise<boolean>;
 
   // Recording Credits methods
   getRecordingCredits(clinicId?: string): Promise<RecordingCredits & { maxCredits?: number } | undefined>;
@@ -1508,8 +1508,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Doctor Breaks methods
-  async getDoctorBreaks(doctorId?: string, date?: string): Promise<DoctorBreak[]> {
+  async getDoctorBreaks(doctorId?: string, date?: string, clinicId?: string): Promise<DoctorBreak[]> {
     const conditions = [];
+    if (clinicId) {
+      conditions.push(eq(doctorBreaks.clinicId, clinicId));
+    }
     if (doctorId) {
       conditions.push(eq(doctorBreaks.doctorId, doctorId));
     }
@@ -1525,11 +1528,15 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(doctorBreaks.startTime));
   }
 
-  async getDoctorBreak(id: string): Promise<DoctorBreak | undefined> {
+  async getDoctorBreak(id: string, clinicId?: string): Promise<DoctorBreak | undefined> {
+    const conditions = [eq(doctorBreaks.id, id)];
+    if (clinicId) {
+      conditions.push(eq(doctorBreaks.clinicId, clinicId));
+    }
     const result = await db
       .select()
       .from(doctorBreaks)
-      .where(eq(doctorBreaks.id, id));
+      .where(and(...conditions));
     return result[0];
   }
 
@@ -1538,19 +1545,27 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateDoctorBreak(id: string, updateData: Partial<InsertDoctorBreak>): Promise<DoctorBreak | undefined> {
+  async updateDoctorBreak(id: string, updateData: Partial<InsertDoctorBreak>, clinicId?: string): Promise<DoctorBreak | undefined> {
+    const conditions = [eq(doctorBreaks.id, id)];
+    if (clinicId) {
+      conditions.push(eq(doctorBreaks.clinicId, clinicId));
+    }
     const result = await db
       .update(doctorBreaks)
       .set(updateData)
-      .where(eq(doctorBreaks.id, id))
+      .where(and(...conditions))
       .returning();
     return result[0];
   }
 
-  async deleteDoctorBreak(id: string): Promise<boolean> {
+  async deleteDoctorBreak(id: string, clinicId?: string): Promise<boolean> {
+    const conditions = [eq(doctorBreaks.id, id)];
+    if (clinicId) {
+      conditions.push(eq(doctorBreaks.clinicId, clinicId));
+    }
     const result = await db
       .delete(doctorBreaks)
-      .where(eq(doctorBreaks.id, id))
+      .where(and(...conditions))
       .returning();
     return result.length > 0;
   }

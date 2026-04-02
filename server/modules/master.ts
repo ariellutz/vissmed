@@ -336,7 +336,7 @@ export function registerMasterRoutes(app: Express) {
       if (!(key in flags)) {
         return res.status(400).json({ error: `Flag '${key}' não existe` });
       }
-      setFlag(key as keyof typeof flags, value);
+      await setFlag(key as keyof typeof flags, value);
       audit(req, "UPDATE", "clinics", null, { metadata: { featureFlag: key, value } });
       res.json(getFlags());
     } catch (error: any) {
@@ -345,7 +345,7 @@ export function registerMasterRoutes(app: Express) {
   });
 
   app.post("/api/master/feature-flags/reset", requireMaster, async (req, res) => {
-    resetFlags();
+    await resetFlags();
     audit(req, "UPDATE", "clinics", null, { metadata: { featureFlags: "reset" } });
     res.json(getFlags());
   });
