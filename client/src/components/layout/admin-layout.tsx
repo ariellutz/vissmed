@@ -848,7 +848,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                         </Button>
                     </>
                 )}
-                <img src={logoVissmed} alt="Vissmed Pocket" className="h-8 w-auto" />
+                <img src={logoVissmed} alt="Vissmed Pocket" className="h-12 w-auto" />
             </div>
 
             {/* Right Actions */}
