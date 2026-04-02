@@ -521,7 +521,7 @@ export default function PublicBookingPage() {
 
   if (waitlistSuccess) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'linear-gradient(rgba(74, 159, 145, 0.45), rgba(74, 159, 145, 0.45)), url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} data-testid="waitlist-success-screen">
+      <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#4a9f91', backgroundBlendMode: 'color' }} data-testid="waitlist-success-screen">
         <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
           <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
             {clinic.name}
@@ -572,7 +572,7 @@ export default function PublicBookingPage() {
 
   if (bookingSuccess) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'linear-gradient(rgba(74, 159, 145, 0.45), rgba(74, 159, 145, 0.45)), url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} data-testid="success-screen">
+      <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#4a9f91', backgroundBlendMode: 'color' }} data-testid="success-screen">
         <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
           <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
             {clinic.name}
@@ -635,7 +635,7 @@ export default function PublicBookingPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'linear-gradient(rgba(74, 159, 145, 0.45), rgba(74, 159, 145, 0.45)), url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#4a9f91', backgroundBlendMode: 'color' }}>
       <div className="bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md">
         <div className="flex items-center justify-center gap-3">
           {clinic.logo ? (
