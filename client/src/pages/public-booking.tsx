@@ -409,7 +409,7 @@ export default function PublicBookingPage() {
   }
 
   function validateAndSubmit() {
-    const submitPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
+    const submitPhone = (realPhone || patientPhone).replace(/\D/g, "");
 
     const data = {
       clinicId,
@@ -1022,7 +1022,7 @@ export default function PublicBookingPage() {
                     type="button"
                     variant="ghost"
                     onClick={() => {
-                      setWaitlistContactPhone(selectedClientData ? maskPhone(realPhone) : patientPhone);
+                      setWaitlistContactPhone(realPhone ? formatPhone(realPhone) : patientPhone);
                       setWaitlistModalOpen(true);
                     }}
                     className="w-full text-slate-600 hover:text-[#4a9f91] hover:bg-[#4a9f91]/5"
@@ -1131,8 +1131,8 @@ export default function PublicBookingPage() {
                                   : undefined;
                                 setPatientName(client.fullName);
                                 const rawPhone = client.phone || "";
-                                setRealPhone(rawPhone);
-                                setPatientPhone(rawPhone ? maskPhone(rawPhone) : "");
+                                setRealPhone(rawPhone.replace(/\D/g, ""));
+                                setPatientPhone(rawPhone ? formatPhone(rawPhone) : "");
                                 if (client.cpf) {
                                   const cpfDigits = client.cpf.replace(/\D/g, '');
                                   let formatted = cpfDigits;
@@ -1196,17 +1196,13 @@ export default function PublicBookingPage() {
                     <Input
                       value={patientPhone}
                       onChange={(e) => {
-                        if (!selectedClientData) {
-                          const formatted = formatPhone(e.target.value);
-                          setPatientPhone(formatted);
-                          setRealPhone(e.target.value);
-                        }
+                        const formatted = formatPhone(e.target.value);
+                        setPatientPhone(formatted);
+                        setRealPhone(formatted.replace(/\D/g, ""));
                       }}
-                      readOnly={!!selectedClientData}
                       placeholder="51 99999.9999"
                       className={cn(
                         "rounded-full",
-                        selectedClientData && "bg-gray-50 cursor-not-allowed",
                         formErrors.patientPhone && "border-red-400"
                       )}
                       data-testid="input-patient-phone"
@@ -1297,7 +1293,7 @@ export default function PublicBookingPage() {
                     onClick={() => {
                       const errors: Record<string, string> = {};
                       if (!patientName.trim()) errors.patientName = "Nome é obrigatório";
-                      const checkPhone = selectedClientData ? (realPhone || "").replace(/\D/g, "") : patientPhone.replace(/\D/g, "");
+                      const checkPhone = (realPhone || patientPhone).replace(/\D/g, "");
                       if (!checkPhone) {
                         errors.patientPhone = "Telefone é obrigatório";
                       } else if (checkPhone.length < 10 || checkPhone.length > 11) {
@@ -1679,8 +1675,8 @@ export default function PublicBookingPage() {
                             e.preventDefault();
                             setPatientName(client.fullName);
                             const rawPhone = client.phone || "";
-                            setRealPhone(rawPhone);
-                            setWaitlistContactPhone(rawPhone ? maskPhone(rawPhone) : "");
+                            setRealPhone(rawPhone.replace(/\D/g, ""));
+                            setWaitlistContactPhone(rawPhone ? formatPhone(rawPhone) : "");
                             setSelectedClientData({ id: client.id, phone: client.phone, convenioId: client.convenioId || null, convenioNumber: client.convenioNumber || null });
                             setWaitlistNameQuery(client.fullName);
                             setShowWaitlistClientSuggestions(false);
