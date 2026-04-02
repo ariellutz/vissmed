@@ -714,7 +714,7 @@ export default function MasterDashboard() {
       
       if (response.ok) {
         toast.success(`Acessando ${selectedClinic.name}...`);
-        window.location.href = "/";
+        window.location.href = "/dashboard";
       } else {
         const error = await response.json();
         toast.error(error.error || "Erro ao acessar clínica");
