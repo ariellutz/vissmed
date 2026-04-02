@@ -6501,6 +6501,7 @@ export default function ProntuarioPage() {
   const [secondaryFilter, setSecondaryFilter] = useState<string>('all');
   const [statusChangeModal, setStatusChangeModal] = useState<{ open: boolean; appointment: Appointment | null }>({ open: false, appointment: null });
   const [revenueModalOpen, setRevenueModalOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const [revenuePeriod, setRevenuePeriod] = useState<string>('today');
   const [breakModalOpen, setBreakModalOpen] = useState(false);
   const [breakStartDate, setBreakStartDate] = useState<string>('');
@@ -9658,71 +9659,90 @@ export default function ProntuarioPage() {
           />
         )}
 
-        {/* ── Barra de ações fixa (rodapé direito) ── */}
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-stretch bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden min-w-[72px]">
-          {/* Assinatura */}
-          {currentDoctor && (
-            <>
-              <motion.button
-                onClick={() => setSignatureModalOpen(true)}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-1 px-3 py-3 transition-colors",
-                  !doctorHasSignature && !signatureCheckLoading
-                    ? "text-amber-600 hover:bg-amber-50"
-                    : "text-slate-600 hover:bg-slate-50"
+        {/* ── FAB recolhível (rodapé direito) ── */}
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+          <AnimatePresence>
+            {fabOpen && (
+              <>
+                {currentDoctor && (
+                  <motion.button
+                    key="fab-signature"
+                    initial={{ opacity: 0, y: 8, scale: 0.85 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.85 }}
+                    transition={{ delay: 0.1 }}
+                    onClick={() => { setSignatureModalOpen(true); setFabOpen(false); }}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium bg-white border border-slate-200 transition-colors",
+                      !doctorHasSignature && !signatureCheckLoading
+                        ? "text-amber-600 hover:bg-amber-50"
+                        : "text-slate-600 hover:bg-slate-50"
+                    )}
+                    whileTap={{ scale: 0.95 }}
+                    data-testid="btn-signature-float"
+                  >
+                    {!doctorHasSignature && !signatureCheckLoading ? (
+                      <AlertTriangle className="h-4 w-4" />
+                    ) : (
+                      <Pencil className="h-4 w-4" />
+                    )}
+                    Assinatura
+                  </motion.button>
                 )}
-                animate={!doctorHasSignature && !signatureCheckLoading ? {
-                  backgroundColor: ["#fffbeb", "#fef3c7", "#fffbeb"]
-                } : {}}
-                transition={{ duration: 2, repeat: Infinity }}
-                whileTap={{ scale: 0.95 }}
-                data-testid="btn-signature-float"
-                title={!doctorHasSignature && !signatureCheckLoading ? "Configure sua assinatura (obrigatório)" : "Assinatura eletrônica"}
-              >
-                {!doctorHasSignature && !signatureCheckLoading ? (
-                  <AlertTriangle className="h-5 w-5" />
-                ) : (
-                  <Pencil className="h-5 w-5" />
-                )}
-                <span className="text-[10px] font-medium leading-none">Assinatura</span>
-              </motion.button>
-              <div className="h-px bg-slate-100 mx-2" />
-            </>
-          )}
+                <motion.button
+                  key="fab-break"
+                  initial={{ opacity: 0, y: 8, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.85 }}
+                  transition={{ delay: 0.06 }}
+                  onClick={() => {
+                    const today = format(new Date(), 'yyyy-MM-dd');
+                    setBreakStartDate(today);
+                    setBreakEndDate(today);
+                    if (user?.role === 'doctor' && user?.teamMemberId) {
+                      setSelectedBreakDoctor(user.teamMemberId);
+                    }
+                    setBreakModalOpen(true);
+                    setFabOpen(false);
+                  }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium bg-white border border-slate-200 text-amber-600 hover:bg-amber-50 transition-colors"
+                  whileTap={{ scale: 0.95 }}
+                  data-testid="btn-break-float"
+                >
+                  <Coffee className="h-4 w-4" />
+                  Pausas
+                </motion.button>
+                <motion.button
+                  key="fab-revenue"
+                  initial={{ opacity: 0, y: 8, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.85 }}
+                  transition={{ delay: 0.02 }}
+                  onClick={() => {
+                    queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
+                    setRevenueModalOpen(true);
+                    setFabOpen(false);
+                  }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium bg-white border border-slate-200 text-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
+                  whileTap={{ scale: 0.95 }}
+                  data-testid="btn-revenue-float"
+                >
+                  <DollarSign className="h-4 w-4" />
+                  Receitas
+                </motion.button>
+              </>
+            )}
+          </AnimatePresence>
 
-          {/* Pausas */}
           <motion.button
-            onClick={() => {
-              const today = format(new Date(), 'yyyy-MM-dd');
-              setBreakStartDate(today);
-              setBreakEndDate(today);
-              if (user?.role === 'doctor' && user?.teamMemberId) {
-                setSelectedBreakDoctor(user.teamMemberId);
-              }
-              setBreakModalOpen(true);
-            }}
-            className="flex flex-col items-center justify-center gap-1 px-3 py-3 text-amber-600 hover:bg-amber-50 transition-colors"
+            onClick={() => setFabOpen(!fabOpen)}
+            className="w-14 h-14 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white shadow-xl flex items-center justify-center transition-colors"
+            animate={{ rotate: fabOpen ? 45 : 0 }}
+            transition={{ duration: 0.2 }}
             whileTap={{ scale: 0.95 }}
-            data-testid="btn-break-float"
+            data-testid="btn-fab-toggle"
           >
-            <Coffee className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">Pausas</span>
-          </motion.button>
-
-          <div className="h-px bg-slate-100 mx-2" />
-
-          {/* Receitas */}
-          <motion.button
-            onClick={() => {
-              queryClient.invalidateQueries({ queryKey: ["/api/appointments", dateStr] });
-              setRevenueModalOpen(true);
-            }}
-            className="flex flex-col items-center justify-center gap-1 px-3 py-3 text-[#4a9f91] hover:bg-[#4a9f91]/5 transition-colors"
-            whileTap={{ scale: 0.95 }}
-            data-testid="btn-revenue-float"
-          >
-            <DollarSign className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">Receitas</span>
+            <Plus className="h-6 w-6" />
           </motion.button>
         </div>
 
