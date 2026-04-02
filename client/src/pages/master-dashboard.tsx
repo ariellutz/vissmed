@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import logoVissmed from "@/assets/vissmed-pocket-logo.png";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -979,7 +980,7 @@ export default function MasterDashboard() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
               <img
-                src="/assets/vissmed-logo.png"
+                src={logoVissmed}
                 alt="Vissmed Logo"
                 className="h-8 w-auto brightness-0 invert"
                 data-testid="img-logo"
