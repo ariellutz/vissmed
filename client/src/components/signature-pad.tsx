@@ -471,249 +471,273 @@ export function SignaturePadModal({ open, onOpenChange, teamMemberId }: Signatur
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl" hideCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle data-testid="text-signature-title">Assinatura Eletrônica</DialogTitle>
-        </DialogHeader>
+      <DialogContent
+        className="sm:max-w-2xl flex flex-col p-0 gap-0 overflow-hidden"
+        style={{ maxHeight: "90vh" }}
+        hideCloseButton={false}
+      >
+        {/* ── CABEÇALHO FIXO ── */}
+        <div className="shrink-0 px-6 pt-6 pb-4 border-b bg-white">
+          <DialogHeader className="mb-0">
+            <DialogTitle data-testid="text-signature-title">Assinatura Eletrônica</DialogTitle>
+          </DialogHeader>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
-        ) : (
-          <div className="space-y-4">
+          {/* Abas — visíveis apenas nos modos de edição */}
+          {!isLoading && (mode === "draw" || mode === "type") && (
+            <div className="flex rounded-full border border-slate-200 p-1 bg-slate-50 mt-4">
+              <button
+                onClick={() => { setInputTab("draw"); setMode("draw"); }}
+                className={cn(
+                  "flex-1 flex items-center justify-center gap-2 py-1.5 rounded-full text-sm font-medium transition-all",
+                  inputTab === "draw"
+                    ? "bg-white text-[#4a9f91] shadow-sm border border-slate-200"
+                    : "text-slate-500 hover:text-slate-700"
+                )}
+                data-testid="tab-draw-signature"
+              >
+                <PenLine className="h-3.5 w-3.5" />
+                Desenhar
+              </button>
+              <button
+                onClick={() => { setInputTab("type"); setMode("type"); }}
+                className={cn(
+                  "flex-1 flex items-center justify-center gap-2 py-1.5 rounded-full text-sm font-medium transition-all",
+                  inputTab === "type"
+                    ? "bg-white text-[#4a9f91] shadow-sm border border-slate-200"
+                    : "text-slate-500 hover:text-slate-700"
+                )}
+                data-testid="tab-type-signature"
+              >
+                <Type className="h-3.5 w-3.5" />
+                Digitar nome
+              </button>
+            </div>
+          )}
+
+          {/* Campo de nome — fixo no cabeçalho quando em modo "type" */}
+          {!isLoading && inputTab === "type" && (mode === "draw" || mode === "type") && (
+            <div className="mt-3 space-y-1">
+              <label className="text-sm text-slate-600 font-medium">Digite seu nome completo</label>
+              <Input
+                value={typedName}
+                onChange={(e) => setTypedName(e.target.value)}
+                placeholder="Ex: Dr. João Silva"
+                className="rounded-full"
+                data-testid="input-typed-name"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* ── ÁREA ROLÁVEL ── */}
+        <div className="flex-1 overflow-y-auto px-6 py-4 min-h-0">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <>
+              {/* VIEW mode */}
+              {mode === "view" && signatureData?.signatureData && (
+                <div className="space-y-3 py-2">
+                  <div className="flex items-center justify-center rounded-lg border bg-white p-4">
+                    <img
+                      src={signatureData.signatureData}
+                      alt="Assinatura"
+                      className="max-h-[120px] object-contain"
+                      data-testid="img-signature-preview"
+                    />
+                  </div>
+                  <div className="flex items-center justify-center gap-2 text-sm text-green-600" data-testid="status-signature-saved">
+                    <Check className="h-4 w-4" />
+                    Assinatura cadastrada
+                  </div>
+                </div>
+              )}
+
+              {/* DRAW mode content */}
+              {(mode === "draw" || mode === "type") && inputTab === "draw" && (
+                <div className="space-y-3">
+                  <div className="rounded-lg border-2 border-dashed border-muted-foreground/30 overflow-hidden">
+                    <canvas
+                      ref={canvasRef}
+                      width={400}
+                      height={200}
+                      className="w-full cursor-crosshair bg-white"
+                      style={{ touchAction: "none" }}
+                      onMouseDown={startDrawing}
+                      onMouseMove={draw}
+                      onMouseUp={stopDrawing}
+                      onMouseLeave={stopDrawing}
+                      onTouchStart={startDrawing}
+                      onTouchMove={draw}
+                      onTouchEnd={stopDrawing}
+                      data-testid="canvas-signature"
+                    />
+                  </div>
+                  <p className="text-center text-xs text-muted-foreground">
+                    Desenhe sua assinatura acima
+                  </p>
+                  {hasDrawn && smoothedPreview && (
+                    <div className="space-y-2 pt-1">
+                      <div className="flex items-center gap-2 text-xs font-medium text-[#4a9f91]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Sugestão suavizada
+                      </div>
+                      <div
+                        className="rounded-lg border border-[#4a9f91]/30 bg-[#4a9f91]/5 p-3 cursor-pointer hover:border-[#4a9f91]/60 transition-colors"
+                        onClick={handleSaveSmoothed}
+                        data-testid="btn-use-smoothed-signature"
+                      >
+                        <img
+                          src={smoothedPreview}
+                          alt="Sugestão suavizada"
+                          className="w-full max-h-[100px] object-contain"
+                          data-testid="img-smoothed-preview"
+                        />
+                      </div>
+                      <button
+                        onClick={handleSaveSmoothed}
+                        disabled={saveMutation.isPending}
+                        className="w-full flex items-center justify-center gap-2 text-xs text-[#4a9f91] hover:text-[#3d8a7d] font-medium py-1 transition-colors"
+                        data-testid="btn-accept-smoothed"
+                      >
+                        {saveMutation.isPending ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" />
+                        )}
+                        Usar assinatura suavizada
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TYPE mode content — font grid */}
+              {(mode === "draw" || mode === "type") && inputTab === "type" && (
+                <div className="space-y-3">
+                  {fontsLoading && (
+                    <div className="flex items-center justify-center py-8 gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Carregando estilos...
+                    </div>
+                  )}
+                  {!fontsLoading && !typedName.trim() && (
+                    <p className="text-center text-xs text-muted-foreground py-8">
+                      Digite seu nome acima para ver as opções de estilo
+                    </p>
+                  )}
+                  {!fontsLoading && typedName.trim() && Object.keys(fontPreviews).length > 0 && (
+                    <>
+                      <p className="text-xs text-slate-500">
+                        Escolha um estilo de assinatura{" "}
+                        <span className="text-slate-400">({SIGNATURE_FONTS.length} opções)</span>:
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {SIGNATURE_FONTS.map((font) => (
+                          <button
+                            key={font.id}
+                            onClick={() => setSelectedFontId(font.id)}
+                            className={cn(
+                              "rounded-xl border-2 p-2 transition-all text-left",
+                              selectedFontId === font.id
+                                ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
+                                : "border-slate-200 hover:border-[#4a9f91]/40 bg-white"
+                            )}
+                            data-testid={`btn-font-${font.id}`}
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                                {font.name}
+                              </span>
+                              {selectedFontId === font.id && (
+                                <Check className="h-3 w-3 text-[#4a9f91]" />
+                              )}
+                            </div>
+                            {fontPreviews[font.id] ? (
+                              <img
+                                src={fontPreviews[font.id]}
+                                alt={`Assinatura estilo ${font.name}`}
+                                className="w-full max-h-[52px] object-contain"
+                              />
+                            ) : (
+                              <div className="h-10 flex items-center justify-center">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                              </div>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* ── RODAPÉ FIXO ── */}
+        {!isLoading && (
+          <div className="shrink-0 px-6 py-4 border-t bg-white">
+            {/* VIEW mode footer */}
             {mode === "view" && signatureData?.signatureData && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-center rounded-lg border bg-white p-4">
-                  <img
-                    src={signatureData.signatureData}
-                    alt="Assinatura"
-                    className="max-h-[120px] object-contain"
-                    data-testid="img-signature-preview"
-                  />
-                </div>
-                <div className="flex items-center justify-center gap-2 text-sm text-green-600" data-testid="status-signature-saved">
-                  <Check className="h-4 w-4" />
-                  Assinatura cadastrada
-                </div>
-                <div className="flex justify-center">
-                  <Button
-                    variant="outline"
-                    className="rounded-full"
-                    onClick={resetToEdit}
-                    data-testid="button-redo-signature"
-                  >
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Refazer Assinatura
-                  </Button>
-                </div>
+              <div className="flex justify-center">
+                <Button
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={resetToEdit}
+                  data-testid="button-redo-signature"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refazer Assinatura
+                </Button>
               </div>
             )}
 
-            {(mode === "draw" || mode === "type") && (
-              <div className="space-y-4">
-                {/* Tab selector */}
-                <div className="flex rounded-full border border-slate-200 p-1 bg-slate-50">
-                  <button
-                    onClick={() => { setInputTab("draw"); setMode("draw"); }}
-                    className={cn(
-                      "flex-1 flex items-center justify-center gap-2 py-1.5 rounded-full text-sm font-medium transition-all",
-                      inputTab === "draw"
-                        ? "bg-white text-[#4a9f91] shadow-sm border border-slate-200"
-                        : "text-slate-500 hover:text-slate-700"
-                    )}
-                    data-testid="tab-draw-signature"
-                  >
-                    <PenLine className="h-3.5 w-3.5" />
-                    Desenhar
-                  </button>
-                  <button
-                    onClick={() => { setInputTab("type"); setMode("type"); }}
-                    className={cn(
-                      "flex-1 flex items-center justify-center gap-2 py-1.5 rounded-full text-sm font-medium transition-all",
-                      inputTab === "type"
-                        ? "bg-white text-[#4a9f91] shadow-sm border border-slate-200"
-                        : "text-slate-500 hover:text-slate-700"
-                    )}
-                    data-testid="tab-type-signature"
-                  >
-                    <Type className="h-3.5 w-3.5" />
-                    Digitar nome
-                  </button>
-                </div>
-
-                {/* DRAW mode */}
-                {inputTab === "draw" && (
-                  <div className="space-y-3">
-                    <div className="rounded-lg border-2 border-dashed border-muted-foreground/30 overflow-hidden">
-                      <canvas
-                        ref={canvasRef}
-                        width={400}
-                        height={200}
-                        className="w-full cursor-crosshair bg-white"
-                        style={{ touchAction: "none" }}
-                        onMouseDown={startDrawing}
-                        onMouseMove={draw}
-                        onMouseUp={stopDrawing}
-                        onMouseLeave={stopDrawing}
-                        onTouchStart={startDrawing}
-                        onTouchMove={draw}
-                        onTouchEnd={stopDrawing}
-                        data-testid="canvas-signature"
-                      />
-                    </div>
-
-                    <p className="text-center text-xs text-muted-foreground">
-                      Desenhe sua assinatura acima
-                    </p>
-
-                    {hasDrawn && smoothedPreview && (
-                      <div className="space-y-2 pt-1">
-                        <div className="flex items-center gap-2 text-xs font-medium text-[#4a9f91]">
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Sugestão suavizada
-                        </div>
-                        <div
-                          className="rounded-lg border border-[#4a9f91]/30 bg-[#4a9f91]/5 p-3 cursor-pointer hover:border-[#4a9f91]/60 transition-colors"
-                          onClick={handleSaveSmoothed}
-                          data-testid="btn-use-smoothed-signature"
-                        >
-                          <img
-                            src={smoothedPreview}
-                            alt="Sugestão suavizada"
-                            className="w-full max-h-[100px] object-contain"
-                            data-testid="img-smoothed-preview"
-                          />
-                        </div>
-                        <button
-                          onClick={handleSaveSmoothed}
-                          disabled={saveMutation.isPending}
-                          className="w-full flex items-center justify-center gap-2 text-xs text-[#4a9f91] hover:text-[#3d8a7d] font-medium py-1 transition-colors"
-                          data-testid="btn-accept-smoothed"
-                        >
-                          {saveMutation.isPending ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Check className="h-3.5 w-3.5" />
-                          )}
-                          Usar assinatura suavizada
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="flex gap-3 sm:flex-row">
-                      <Button
-                        variant="outline"
-                        className="rounded-full flex-1"
-                        onClick={clearCanvas}
-                        data-testid="button-clear-signature"
-                      >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        Limpar
-                      </Button>
-                      <Button
-                        className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#3d8a7d]"
-                        onClick={handleSave}
-                        disabled={saveMutation.isPending || !hasDrawn}
-                        data-testid="button-save-signature"
-                      >
-                        {saveMutation.isPending ? (
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        ) : (
-                          <Save className="h-4 w-4 mr-2" />
-                        )}
-                        Salvar Original
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* TYPE mode */}
-                {inputTab === "type" && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-sm text-slate-600 font-medium">Digite seu nome completo</label>
-                      <Input
-                        value={typedName}
-                        onChange={(e) => setTypedName(e.target.value)}
-                        placeholder="Ex: Dr. João Silva"
-                        className="rounded-full"
-                        data-testid="input-typed-name"
-                      />
-                    </div>
-
-                    {fontsLoading && (
-                      <div className="flex items-center justify-center py-4 gap-2 text-sm text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Carregando estilos...
-                      </div>
-                    )}
-
-                    {!fontsLoading && typedName.trim() && Object.keys(fontPreviews).length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-xs text-slate-500">Escolha um estilo de assinatura <span className="text-slate-400">({SIGNATURE_FONTS.length} opções)</span>:</p>
-                        <div className="grid grid-cols-2 gap-2 max-h-[360px] overflow-y-auto pr-1">
-                          {SIGNATURE_FONTS.map((font) => (
-                            <button
-                              key={font.id}
-                              onClick={() => setSelectedFontId(font.id)}
-                              className={cn(
-                                "rounded-xl border-2 p-2 transition-all text-left",
-                                selectedFontId === font.id
-                                  ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
-                                  : "border-slate-200 hover:border-[#4a9f91]/40 bg-white"
-                              )}
-                              data-testid={`btn-font-${font.id}`}
-                            >
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
-                                  {font.name}
-                                </span>
-                                {selectedFontId === font.id && (
-                                  <Check className="h-3 w-3 text-[#4a9f91]" />
-                                )}
-                              </div>
-                              {fontPreviews[font.id] ? (
-                                <img
-                                  src={fontPreviews[font.id]}
-                                  alt={`Assinatura estilo ${font.name}`}
-                                  className="w-full max-h-[52px] object-contain"
-                                />
-                              ) : (
-                                <div className="h-10 flex items-center justify-center">
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-                                </div>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {!fontsLoading && typedName.trim() && Object.keys(fontPreviews).length > 0 && (
-                      <Button
-                        className="w-full rounded-full bg-[#4a9f91] hover:bg-[#3d8a7d]"
-                        onClick={handleSaveTyped}
-                        disabled={!selectedFontId || saveMutation.isPending}
-                        data-testid="button-save-typed-signature"
-                      >
-                        {saveMutation.isPending ? (
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        ) : (
-                          <Save className="h-4 w-4 mr-2" />
-                        )}
-                        {selectedFontId ? "Salvar Assinatura Selecionada" : "Selecione um estilo acima"}
-                      </Button>
-                    )}
-
-                    {!typedName.trim() && (
-                      <p className="text-center text-xs text-muted-foreground py-2">
-                        Digite seu nome para ver as opções de estilo
-                      </p>
-                    )}
-                  </div>
-                )}
+            {/* DRAW mode footer */}
+            {(mode === "draw" || mode === "type") && inputTab === "draw" && (
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  className="rounded-full flex-1"
+                  onClick={clearCanvas}
+                  data-testid="button-clear-signature"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Limpar
+                </Button>
+                <Button
+                  className="rounded-full flex-1 bg-[#4a9f91] hover:bg-[#3d8a7d]"
+                  onClick={handleSave}
+                  disabled={saveMutation.isPending || !hasDrawn}
+                  data-testid="button-save-signature"
+                >
+                  {saveMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4 mr-2" />
+                  )}
+                  Salvar Original
+                </Button>
               </div>
+            )}
+
+            {/* TYPE mode footer */}
+            {(mode === "draw" || mode === "type") && inputTab === "type" && (
+              <Button
+                className="w-full rounded-full bg-[#4a9f91] hover:bg-[#3d8a7d]"
+                onClick={handleSaveTyped}
+                disabled={!selectedFontId || saveMutation.isPending || !typedName.trim()}
+                data-testid="button-save-typed-signature"
+              >
+                {saveMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4 mr-2" />
+                )}
+                {selectedFontId ? "Salvar Assinatura Selecionada" : "Selecione um estilo acima"}
+              </Button>
             )}
           </div>
         )}
