@@ -1,0 +1,115 @@
+Tarefa: Implementar hardening de segurança HTTP com Helmet e ajustes de headers.
+
+Objetivo: Reduzir superfície de ataque (XSS, clickjacking, sniffing, etc.) e preparar o sistema para exposição pública.
+
+---
+
+CONTEXTO
+
+Atualmente o servidor Express não possui proteção de headers HTTP.
+
+Isso deixa vulnerável a:
+- XSS (Cross-Site Scripting)
+- Clickjacking
+- MIME sniffing
+- Vazamento de informações (headers expostos)
+
+---
+
+ITEM 1 — INSTALAR DEPENDÊNCIA
+
+Instalar:
+
+npm install helmet
+
+---
+
+ITEM 2 — CONFIGURAR HELMET GLOBAL
+
+Arquivo:
+server/index.ts
+
+Adicionar no topo (após criação do app):
+
+import helmet from 'helmet';
+
+app.use(helmet());
+
+---
+
+ITEM 3 — CONFIGURAÇÃO PERSONALIZADA (RECOMENDADO)
+
+Substituir por:
+
+app.use(
+  helmet({
+    contentSecurityPolicy: false, // desativar temporariamente (React SPA pode quebrar)
+    crossOriginEmbedderPolicy: false, // necessário para evitar problemas com recursos externos
+  })
+);
+
+---
+
+ITEM 4 — HEADERS IMPORTANTES (VALIDAR)
+
+Após aplicar, garantir que as respostas incluem:
+
+- X-DNS-Prefetch-Control
+- X-Frame-Options (SAMEORIGIN)
+- X-Content-Type-Options (nosniff)
+- Referrer-Policy
+- Strict-Transport-Security (se HTTPS ativo)
+
+---
+
+ITEM 5 — DESABILITAR X-POWERED-BY
+
+Evitar exposição de tecnologia:
+
+app.disable('x-powered-by');
+
+---
+
+ITEM 6 — TESTE
+
+Validar via request:
+
+curl -I http://localhost:5000/api/health
+
+Verificar headers retornados
+
+---
+
+ITEM 7 — COMPATIBILIDADE
+
+Validar que:
+
+- Frontend carrega normalmente
+- Não quebra chamadas API
+- Não bloqueia assets (imagens, fontes, etc.)
+
+---
+
+ITEM 8 — PREPARAÇÃO FUTURA (NÃO IMPLEMENTAR AGORA)
+
+Content Security Policy (CSP) deve ser ativada depois, com configuração específica:
+
+- Permitir domínio do frontend
+- Permitir APIs externas (OpenAI, etc.)
+- Permitir WebSocket se necessário
+
+---
+
+IMPORTANTE
+
+- NÃO ativar CSP agora (pode quebrar frontend)
+- NÃO alterar lógica de rotas
+- Apenas segurança de headers
+
+---
+
+ENTREGAR
+
+- Confirmação da instalação
+- Headers retornados após implementação
+- Status: OK / ERRO
