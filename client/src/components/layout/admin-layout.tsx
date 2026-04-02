@@ -942,7 +942,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                   </PopoverContent>
                 </Popover>
 
-                <span className="hidden md:block text-base font-medium text-white">
+                <span className="hidden md:block font-medium text-white text-[12px]">
                     {globalClinicName || "Vissmed"}
                   </span>
 
