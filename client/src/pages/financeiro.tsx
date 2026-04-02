@@ -1338,7 +1338,7 @@ export default function FinanceiroPage() {
         </div>
         {/* Footer */}
         <div className="bg-white/70 backdrop-blur-md py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-300">
-          <div className="flex items-center justify-between max-w-7xl mx-auto">
+          <div className="flex items-center justify-between max-w-7xl mx-auto text-[12px]">
             <span className="text-[10px] sm:text-xs text-[#4a9f91] font-medium whitespace-nowrap">
               Vissmed - Painel de Gestão
             </span>
@@ -1347,7 +1347,6 @@ export default function FinanceiroPage() {
         </div>
         </ScrollArea>
       </div>
-
       <Dialog open={feesModalOpen} onOpenChange={setFeesModalOpen}>
         <DialogContent className="sm:max-w-md" hideCloseButton>
           <DialogHeader>
@@ -1483,7 +1482,6 @@ export default function FinanceiroPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {/* Fullscreen Caixa Dialog */}
       <Dialog open={caixaOpen} onOpenChange={setCaixaOpen}>
         <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
@@ -1795,7 +1793,6 @@ export default function FinanceiroPage() {
           </div>
         </DialogContent>
       </Dialog>
-
       {/* Modal Abrir Caixa */}
       <Dialog open={openCaixaModal} onOpenChange={setOpenCaixaModal}>
         <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
@@ -1848,7 +1845,6 @@ export default function FinanceiroPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {/* Modal Fechar Caixa */}
       <Dialog open={closeCaixaModal} onOpenChange={setCloseCaixaModal}>
         <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
@@ -1928,7 +1924,6 @@ export default function FinanceiroPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {/* Modal Nova Movimentação */}
       <Dialog open={addTransactionModal} onOpenChange={setAddTransactionModal}>
         <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
@@ -2014,7 +2009,6 @@ export default function FinanceiroPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {/* Modal Histórico de Caixas */}
       <Dialog open={historyModal} onOpenChange={setHistoryModal}>
         <DialogContent className="sm:max-w-[600px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
@@ -2096,7 +2090,6 @@ export default function FinanceiroPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {/* Modal Detalhe Sessão Histórico */}
       <Dialog open={!!selectedHistorySession} onOpenChange={(open) => { if (!open) setSelectedHistorySession(null); }}>
         <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
