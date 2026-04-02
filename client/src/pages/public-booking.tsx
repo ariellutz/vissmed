@@ -106,6 +106,12 @@ function maskPhone(phone: string): string {
   return `** *****.${last4}`;
 }
 
+function maskCpf(cpf: string): string {
+  const digits = cpf.replace(/\D/g, "");
+  if (digits.length !== 11) return "***.***.***-**";
+  return `***.${digits.slice(3, 6)}.${digits.slice(6, 9)}-**`;
+}
+
 function getSpecialtyDuration(
   member: TeamMember,
   specialty: string
@@ -191,6 +197,7 @@ export default function PublicBookingPage() {
   const [waitlistNameQuery, setWaitlistNameQuery] = useState("");
   const [showWaitlistClientSuggestions, setShowWaitlistClientSuggestions] = useState(false);
   const [realPhone, setRealPhone] = useState("");
+  const [phoneModified, setPhoneModified] = useState(false);
   const [paymentCancelled, setPaymentCancelled] = useState(false);
   const [convenioBlockModalOpen, setConvenioBlockModalOpen] = useState(false);
   const [convenioBlockReason, setConvenioBlockReason] = useState("");
@@ -1133,6 +1140,7 @@ export default function PublicBookingPage() {
                                 const rawPhone = client.phone || "";
                                 setRealPhone(rawPhone.replace(/\D/g, ""));
                                 setPatientPhone(rawPhone ? formatPhone(rawPhone) : "");
+                                setPhoneModified(false);
                                 if (client.cpf) {
                                   const cpfDigits = client.cpf.replace(/\D/g, '');
                                   let formatted = cpfDigits;
@@ -1194,11 +1202,17 @@ export default function PublicBookingPage() {
                       )}
                     </Label>
                     <Input
-                      value={patientPhone}
+                      value={selectedClientData && !phoneModified ? maskPhone(realPhone || patientPhone) : patientPhone}
                       onChange={(e) => {
+                        setPhoneModified(true);
                         const formatted = formatPhone(e.target.value);
                         setPatientPhone(formatted);
                         setRealPhone(formatted.replace(/\D/g, ""));
+                      }}
+                      onFocus={() => {
+                        if (selectedClientData && !phoneModified) {
+                          setPhoneModified(true);
+                        }
                       }}
                       placeholder="51 99999.9999"
                       className={cn(
@@ -1207,6 +1221,9 @@ export default function PublicBookingPage() {
                       )}
                       data-testid="input-patient-phone"
                     />
+                    {selectedClientData && !phoneModified && (
+                      <p className="text-xs text-slate-400">Clique no campo para alterar o número</p>
+                    )}
                     {formErrors.patientPhone && (
                       <p className="text-xs text-red-500" data-testid="error-patient-phone">
                         {formErrors.patientPhone}
@@ -1238,8 +1255,10 @@ export default function PublicBookingPage() {
                   <div className="space-y-2">
                     <Label className="text-sm text-gray-600">CPF *</Label>
                     <Input
-                      value={patientCpf}
+                      value={selectedClientData ? maskCpf(patientCpf) : patientCpf}
+                      readOnly={!!selectedClientData}
                       onChange={(e) => {
+                        if (selectedClientData) return;
                         const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
                         let formatted = digits;
                         if (digits.length > 3) formatted = `${digits.slice(0, 3)}.${digits.slice(3)}`;
@@ -1250,6 +1269,7 @@ export default function PublicBookingPage() {
                       placeholder="000.000.000-00"
                       className={cn(
                         "rounded-full",
+                        selectedClientData && "bg-slate-50 text-slate-400 cursor-default",
                         formErrors.patientCpf && "border-red-400"
                       )}
                       data-testid="input-patient-cpf"
