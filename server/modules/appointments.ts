@@ -7,6 +7,7 @@ import { z } from "zod";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { processWaitlistNotification } from "../whatsapp-service";
 import { sendingNotifications } from "./shared";
+import { audit } from "../audit";
 
 
 export function registerAppointmentRoutes(app: Express) {
@@ -86,6 +87,7 @@ export function registerAppointmentRoutes(app: Express) {
       }
 
       const appointment = await storage.createAppointment(validatedData);
+      audit(req, "CREATE", "appointments", appointment.id, { newData: appointment as any });
 
       if (creditAppliedAmount > 0 && appointment.clientId) {
         try {
@@ -198,6 +200,7 @@ export function registerAppointmentRoutes(app: Express) {
       if (!appointment) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
+      audit(req, "UPDATE", "appointments", appointment.id, { oldData: originalAppointment as any, newData: appointment as any });
 
       // Credit system: consume credit when paying via patient credit
       const notesCreditUsed = (appointment.notes || '').includes('[Crédito]');
@@ -512,6 +515,7 @@ export function registerAppointmentRoutes(app: Express) {
       if (!success) {
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
+      audit(req, "DELETE", "appointments", req.params.id, { oldData: appointment as any });
       
       // Check for waiting list entries that could take this slot
       if (appointment.status !== 'cancelled' && appointment.status !== 'completed') {
@@ -556,8 +560,12 @@ export function registerAppointmentRoutes(app: Express) {
       const teamMembers = await storage.getTeamMembers(clinicId);
       const doctor = teamMembers.find(m => m.name === appointment.doctor);
       
-      // Update appointment to cancelled
       const updated = await storage.updateAppointment(req.params.id, { status: 'cancelled' });
+      audit(req, "UPDATE", "appointments", req.params.id, {
+        oldData: { status: appointment.status },
+        newData: { status: "cancelled" },
+        metadata: { action: "cancel" },
+      });
       
       // Check for waiting list entries that could take this slot
       if (doctor) {

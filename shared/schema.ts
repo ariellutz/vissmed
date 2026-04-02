@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial, json } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial, json, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -954,3 +954,35 @@ export const insertCashRegisterTransactionSchema = createInsertSchema(cashRegist
 
 export type InsertCashRegisterTransaction = z.infer<typeof insertCashRegisterTransactionSchema>;
 export type CashRegisterTransaction = typeof cashRegisterTransactions.$inferSelect;
+
+export const auditLogs = pgTable("audit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").references(() => clinics.id, { onDelete: "cascade" }),
+  userId: varchar("user_id"),
+  userName: text("user_name"),
+  userRole: text("user_role"),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  entityId: varchar("entity_id"),
+  oldData: jsonb("old_data"),
+  newData: jsonb("new_data"),
+  ip: text("ip"),
+  userAgent: text("user_agent"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("audit_logs_clinic_id_idx").on(table.clinicId),
+  index("audit_logs_user_id_idx").on(table.userId),
+  index("audit_logs_entity_idx").on(table.entity, table.entityId),
+  index("audit_logs_action_idx").on(table.action),
+  index("audit_logs_created_at_idx").on(table.createdAt),
+  index("audit_logs_clinic_created_idx").on(table.clinicId, table.createdAt),
+]);
+
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type AuditLog = typeof auditLogs.$inferSelect;

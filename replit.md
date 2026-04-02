@@ -55,6 +55,19 @@ PostgreSQL serves as the primary database, managed by Drizzle ORM. Database sche
 - **SET NULL**: Optional references (appointments.client_id, clients.preferred_doctor_id, attendance_records.doctor_id, medical_documents.doctor_id, consultation_recordings.*, signed_documents.medical_document_id, cash_register_transactions.appointment_id, patient_credits.appointment_id)
 - Session store table `user_sessions` (connect-pg-simple) is declared in schema to prevent Drizzle from dropping it
 
+### Audit Logging (LGPD Compliance)
+The `audit_logs` table stores all CUD operations across the system for LGPD compliance. Implementation in `server/audit.ts` provides:
+- **Async non-blocking**: Uses `setImmediate` for fire-and-forget writes
+- **Deep redaction**: Recursively sanitizes sensitive fields (password, signatureData, fileData, accessToken, AI/NFe tokens) in nested objects/arrays
+- **Diff-only storage**: UPDATE actions store only changed fields (old vs new)
+- **Request context extraction**: IP (X-Forwarded-For aware), User-Agent, user session info
+
+**Audited modules**: auth (LOGIN/LOGOUT/LOGIN_FAILED), clients (CRUD + patient_notes + medical_documents), appointments (CRUD + cancel), team_members (CRUD), attendance_records (CRUD), cash_register_sessions (open/close), cash_register_transactions (CRUD), signed_documents (CREATE), clinics (CREATE), users (CREATE)
+
+**Query endpoint**: `GET /api/audit-logs` — admin/master only, clinic-scoped for admins, supports filters (entity, action, userId, entityId, startDate, endDate), paginated (max 200/page)
+
+**Performance indices**: clinic+created_at, entity+entityId, action, user_id
+
 ### Security Middleware
 Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
 

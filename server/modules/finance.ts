@@ -6,6 +6,7 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { aiLimiter } from "../middleware/rate-limiter";
 import { GoogleGenAI } from "@google/genai";
+import { audit } from "../audit";
 
 async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
   try {
@@ -261,6 +262,7 @@ export function registerFinanceRoutes(app: Express) {
         status: 'open',
         notes: notes || null,
       });
+      audit(req, "CREATE", "cash_register_sessions", session.id, { newData: session as any });
       if (parseFloat(String(openingBalance)) > 0) {
         await storage.createCashTransaction({
           clinicId: clinicId || null,
@@ -304,6 +306,10 @@ export function registerFinanceRoutes(app: Express) {
         difference: String(difference),
         notes: notes || undefined,
       });
+      audit(req, "UPDATE", "cash_register_sessions", session.id, {
+        oldData: { status: "open" },
+        newData: { status: "closed", closingBalance: closingBal, expectedBalance, difference },
+      });
       res.json({ ...closed, transactions });
     } catch (error) {
       console.error("Error closing cash register:", error);
@@ -329,6 +335,7 @@ export function registerFinanceRoutes(app: Express) {
         createdBy: userName,
         paymentMethod: paymentMethod || null,
       });
+      audit(req, "CREATE", "cash_register_transactions", transaction.id, { newData: transaction as any });
       res.json(transaction);
     } catch (error) {
       console.error("Error creating cash transaction:", error);
@@ -339,6 +346,7 @@ export function registerFinanceRoutes(app: Express) {
   app.delete("/api/cash-register/transaction/:id", async (req, res) => {
     try {
       await storage.deleteCashTransaction(req.params.id);
+      audit(req, "DELETE", "cash_register_transactions", req.params.id);
       res.json({ success: true });
     } catch (error) {
       console.error("Error deleting cash transaction:", error);

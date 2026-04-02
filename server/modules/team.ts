@@ -4,6 +4,7 @@ import { emitUpdate } from "../index";
 import { insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+import { audit } from "../audit";
 
 export function registerTeamRoutes(app: Express) {
   app.get("/api/team", async (req, res) => {
@@ -76,6 +77,7 @@ export function registerTeamRoutes(app: Express) {
       }
       
       const member = await storage.createTeamMember(validatedData);
+      audit(req, "CREATE", "team_members", member.id, { newData: member as any });
       emitUpdate('team:created');
       res.status(201).json(member);
     } catch (error) {
@@ -132,6 +134,7 @@ export function registerTeamRoutes(app: Express) {
       if (!member) {
         return res.status(404).json({ error: "Team member not found" });
       }
+      audit(req, "UPDATE", "team_members", member.id, { newData: member as any });
       emitUpdate('team:updated');
       res.json(member);
     } catch (error) {
@@ -150,6 +153,7 @@ export function registerTeamRoutes(app: Express) {
       if (!success) {
         return res.status(404).json({ error: "Team member not found" });
       }
+      audit(req, "DELETE", "team_members", req.params.id);
       emitUpdate('team:deleted');
       res.status(204).send();
     } catch (error) {

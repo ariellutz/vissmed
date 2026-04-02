@@ -6,6 +6,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { generateSlug } from "./shared";
+import { audit } from "../audit";
 
 export function registerAuthRoutes(app: Express) {
   // Serve downloadable files (PDF/DOCX) from client/public
@@ -66,6 +67,13 @@ export function registerAuthRoutes(app: Express) {
         
         req.session.userId = user.id;
         req.session.user = { id: user.id, username: user.username, name: user.name, role: user.role, clinicId: user.clinicId || undefined };
+        audit(req, "LOGIN", "session", user.id, {
+          clinicId: user.clinicId,
+          userId: user.id,
+          userName: user.name,
+          userRole: user.role,
+          metadata: { loginType: "users" },
+        });
         return res.json({ 
           id: user.id, 
           username: user.username, 
@@ -116,6 +124,13 @@ export function registerAuthRoutes(app: Express) {
           teamMemberId: teamMember.id,
           clinicId: teamMember.clinicId || undefined
         };
+        audit(req, "LOGIN", "session", teamMember.id, {
+          clinicId: teamMember.clinicId,
+          userId: teamMember.id,
+          userName: teamMember.name,
+          userRole: sessionRole || 'doctor',
+          metadata: { loginType: "team_members" },
+        });
         return res.json({ 
           id: teamMember.id, 
           username: teamMember.username, 
@@ -126,6 +141,9 @@ export function registerAuthRoutes(app: Express) {
         });
       }
       
+      audit(req, "LOGIN_FAILED", "session", null, {
+        metadata: { username },
+      });
       return res.status(401).json({ error: "Usuário ou senha incorretos" });
     } catch (error) {
       console.error("Error during login:", error);
@@ -198,6 +216,10 @@ export function registerAuthRoutes(app: Express) {
   });
 
   app.post("/api/auth/logout", (req, res) => {
+    const user = req.session?.user;
+    if (user) {
+      audit(req, "LOGOUT", "session", user.id);
+    }
     req.session.destroy((err) => {
       if (err) {
         return res.status(500).json({ error: "Erro ao fazer logout" });

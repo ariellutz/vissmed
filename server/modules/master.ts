@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { generateSlug } from "./shared";
 import { callAi, AiConfig } from "./shared";
 import { z } from "zod";
+import { audit } from "../audit";
 
 export function registerMasterRoutes(app: Express) {
   const requireMaster = (req: Request, res: Response, next: NextFunction) => {
@@ -84,8 +85,8 @@ export function registerMasterRoutes(app: Express) {
       }
 
       const clinic = await storage.createClinic(validatedClinicData);
+      audit(req, "CREATE", "clinics", clinic.id, { newData: clinic as any });
 
-      // Hash admin password and create admin user
       const hashedPassword = await bcrypt.hash(adminData.password, 10);
       const admin = await storage.createUser({
         username: adminData.username,
@@ -95,6 +96,7 @@ export function registerMasterRoutes(app: Express) {
         clinicId: clinic.id,
         clinicName: clinic.name
       });
+      audit(req, "CREATE", "users", admin.id, { newData: { id: admin.id, username: admin.username, name: admin.name, role: admin.role, clinicId: admin.clinicId } });
 
       res.status(201).json({
         ...clinic,

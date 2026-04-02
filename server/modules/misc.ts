@@ -3,6 +3,7 @@ import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertSignedDocumentSchema, insertTvPanelConfigSchema } from "@shared/schema";
 import { z } from "zod";
+import { audit } from "../audit";
 
 export function registerMiscRoutes(app: Express) {
   app.get("/api/ice-servers", async (_req, res) => {
@@ -272,6 +273,7 @@ export function registerMiscRoutes(app: Express) {
       }
 
       const signedDocument = await storage.createSignedDocument(parsed.data);
+      audit(req, "CREATE", "signed_documents", signedDocument.id, { newData: { ...signedDocument as any, signatureData: undefined } });
       return res.status(201).json(signedDocument);
     } catch (error) {
       console.error("Error creating signed document:", error);

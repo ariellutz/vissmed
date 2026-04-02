@@ -7,6 +7,7 @@ import { insertAttendanceRecordSchema, insertConsultationRecordingSchema, insert
 import { z } from "zod";
 import { callAi, AiConfig, sanitizeAiField } from "./shared";
 import { textToSpeech } from "../replit_integrations/audio/client";
+import { audit } from "../audit";
 
 const psychologyProgressCache = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
 
@@ -90,6 +91,7 @@ export function registerClinicalRoutes(app: Express) {
       });
       const validatedData = createSchema.parse(req.body);
       const record = await storage.createAttendanceRecord(validatedData);
+      audit(req, "CREATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:created');
       res.status(201).json(record);
     } catch (error) {
@@ -112,6 +114,7 @@ export function registerClinicalRoutes(app: Express) {
       if (!record) {
         return res.status(404).json({ error: "Registro de atendimento não encontrado" });
       }
+      audit(req, "UPDATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:updated');
       res.json(record);
     } catch (error) {
@@ -134,6 +137,7 @@ export function registerClinicalRoutes(app: Express) {
       if (!record) {
         return res.status(404).json({ error: "Registro de atendimento não encontrado" });
       }
+      audit(req, "UPDATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:updated');
       res.json(record);
     } catch (error) {

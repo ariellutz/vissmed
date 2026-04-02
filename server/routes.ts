@@ -6,6 +6,7 @@ import { emitUpdate } from "./index";
 import { requireAuth } from "./middleware/require-auth";
 import { WebhookHandlers } from './webhookHandlers';
 import { sendNewAppointmentNotification } from "./whatsapp-service";
+import { queryAuditLogs } from "./audit";
 
 import { registerAuthRoutes } from "./modules/auth";
 import { registerAppointmentRoutes } from "./modules/appointments";
@@ -148,6 +149,34 @@ export async function registerRoutes(
   registerPublicRoutes(app);
 
   registerApiV1Routes(app);
+
+  app.get("/api/audit-logs", async (req, res) => {
+    try {
+      const user = req.session?.user;
+      if (!user) return res.status(401).json({ error: "Não autenticado" });
+      const role = user.role;
+      if (role !== "admin" && role !== "master") {
+        return res.status(403).json({ error: "Acesso negado" });
+      }
+
+      const filters: any = {};
+      if (user.clinicId) filters.clinicId = user.clinicId;
+      if (req.query.entity) filters.entity = req.query.entity as string;
+      if (req.query.entityId) filters.entityId = req.query.entityId as string;
+      if (req.query.action) filters.action = req.query.action as string;
+      if (req.query.userId) filters.userId = req.query.userId as string;
+      if (req.query.startDate) filters.startDate = new Date(req.query.startDate as string);
+      if (req.query.endDate) filters.endDate = new Date(req.query.endDate as string);
+      filters.limit = Math.min(parseInt(req.query.limit as string) || 50, 200);
+      filters.offset = parseInt(req.query.offset as string) || 0;
+
+      const logs = await queryAuditLogs(filters);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error querying audit logs:", error);
+      res.status(500).json({ error: "Erro ao buscar logs de auditoria" });
+    }
+  });
 
   return httpServer;
 }

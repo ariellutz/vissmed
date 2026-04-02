@@ -3,6 +3,7 @@ import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertClientSchema, insertPatientNoteSchema, insertMedicalDocumentSchema } from "@shared/schema";
 import { z } from "zod";
+import { audit } from "../audit";
 
 export function registerClientRoutes(app: Express) {
   app.get("/api/clients", async (req, res) => {
@@ -56,6 +57,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const validatedData = insertClientSchema.parse({ ...req.body, clinicId });
       const client = await storage.createClient(validatedData);
+      audit(req, "CREATE", "clients", client.id, { newData: client as any });
       emitUpdate('clients:created');
       res.status(201).json(client);
     } catch (error) {
@@ -70,12 +72,14 @@ export function registerClientRoutes(app: Express) {
   // PATCH /api/clients/:id - Update client
   app.patch("/api/clients/:id", async (req, res) => {
     try {
+      const oldClient = await storage.getClient(req.params.id);
       const partialSchema = insertClientSchema.partial();
       const validatedData = partialSchema.parse(req.body);
       const client = await storage.updateClient(req.params.id, validatedData);
       if (!client) {
         return res.status(404).json({ error: "Client not found" });
       }
+      audit(req, "UPDATE", "clients", client.id, { oldData: oldClient as any, newData: client as any });
       emitUpdate('clients:updated');
       res.json(client);
     } catch (error) {
@@ -116,6 +120,7 @@ export function registerClientRoutes(app: Express) {
         clientId: req.params.clientId
       });
       const note = await storage.createPatientNote(validatedData);
+      audit(req, "CREATE", "patient_notes", note.id, { newData: note as any });
       emitUpdate('notes:created');
       res.status(201).json(note);
     } catch (error) {
@@ -136,6 +141,7 @@ export function registerClientRoutes(app: Express) {
       if (!note) {
         return res.status(404).json({ error: "Patient note not found" });
       }
+      audit(req, "UPDATE", "patient_notes", note.id, { newData: note as any });
       emitUpdate('notes:updated');
       res.json(note);
     } catch (error) {
@@ -154,6 +160,7 @@ export function registerClientRoutes(app: Express) {
       if (!success) {
         return res.status(404).json({ error: "Patient note not found" });
       }
+      audit(req, "DELETE", "patient_notes", req.params.id);
       emitUpdate('notes:deleted');
       res.status(204).send();
     } catch (error) {
@@ -201,6 +208,7 @@ export function registerClientRoutes(app: Express) {
     try {
       const validatedData = insertMedicalDocumentSchema.parse(req.body);
       const document = await storage.createMedicalDocument(validatedData);
+      audit(req, "CREATE", "medical_documents", document.id, { newData: { ...document as any, fileData: undefined } });
       emitUpdate('documents:created');
       res.status(201).json(document);
     } catch (error) {
@@ -219,6 +227,7 @@ export function registerClientRoutes(app: Express) {
       if (!success) {
         return res.status(404).json({ error: "Documento não encontrado" });
       }
+      audit(req, "DELETE", "medical_documents", req.params.id);
       emitUpdate('documents:deleted');
       res.status(204).send();
     } catch (error) {
