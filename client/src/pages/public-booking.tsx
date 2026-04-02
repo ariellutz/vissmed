@@ -223,27 +223,8 @@ export default function PublicBookingPage() {
 
   const clinicId = clinic?.id;
 
-  const { data: clientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null; convenioId: string | null; convenioNumber: string | null }[]>({
-    queryKey: ["public-clients", clinicId, clientSearchQuery],
-    queryFn: async () => {
-      if (clientSearchQuery.length < 2) return [];
-      const res = await fetch(`/api/public/clients/${clinicId}?search=${encodeURIComponent(clientSearchQuery)}`);
-      if (!res.ok) return [];
-      return res.json();
-    },
-    enabled: clientSearchQuery.length >= 2 && !!clinicId,
-  });
-
-  const { data: waitlistClientSuggestions = [] } = useQuery<{ id: string; fullName: string; phone: string | null; birthDate: string | null; convenioId: string | null; convenioNumber: string | null }[]>({
-    queryKey: ["public-clients", clinicId, waitlistNameQuery],
-    queryFn: async () => {
-      if (waitlistNameQuery.length < 2) return [];
-      const res = await fetch(`/api/public/clients/${clinicId}?search=${encodeURIComponent(waitlistNameQuery)}`);
-      if (!res.ok) return [];
-      return res.json();
-    },
-    enabled: waitlistNameQuery.length >= 2 && !!clinicId,
-  });
+  const clientSuggestions: { id: string; fullName: string; phone: string | null; birthDate: string | null; convenioId: string | null; convenioNumber: string | null; cpf?: string | null }[] = [];
+  const waitlistClientSuggestions: typeof clientSuggestions = [];
 
   const { data: teamMembers = [], isLoading: teamLoading } = useQuery<TeamMember[]>({
     queryKey: ["public-team", clinicId],

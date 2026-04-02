@@ -20,7 +20,10 @@ export function registerClinicalRoutes(app: Express) {
       const clientId = req.params.clientId;
       if (clinicId) {
         const client = await storage.getClient(clientId, clinicId);
-        if (!client) return res.status(404).json({ error: "Paciente não encontrado" });
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Paciente não encontrado" });
+        }
       }
       const currentAppointmentId = req.query.currentAppointmentId as string | undefined;
       const allAppointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, clientId);
@@ -51,7 +54,10 @@ export function registerClinicalRoutes(app: Express) {
       const clientId = req.params.clientId;
       if (clinicId) {
         const client = await storage.getClient(clientId, clinicId);
-        if (!client) return res.status(404).json({ error: "Paciente não encontrado" });
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Paciente não encontrado" });
+        }
       }
       const allAppointments = await storage.getAppointments(clinicId, undefined, undefined, undefined, clientId);
       const psychologyAppointments = allAppointments
@@ -85,6 +91,7 @@ export function registerClinicalRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const appointment = await storage.getAppointment(req.params.appointmentId, clinicId);
       if (!appointment) {
+        if (clinicId) auditSuspiciousAccess(req, "attendance_records", req.params.appointmentId, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Registro de atendimento não encontrado" });
       }
       const record = await storage.getAttendanceRecord(req.params.appointmentId);
@@ -109,6 +116,7 @@ export function registerClinicalRoutes(app: Express) {
       if (clinicId && validatedData.appointmentId) {
         const appointment = await storage.getAppointment(validatedData.appointmentId, clinicId);
         if (!appointment) {
+          auditSuspiciousAccess(req, "appointments", validatedData.appointmentId, "OWNERSHIP_FAILED");
           return res.status(404).json({ error: "Agendamento não encontrado" });
         }
       }
@@ -132,7 +140,10 @@ export function registerClinicalRoutes(app: Express) {
         const existing = await storage.getAttendanceRecordById(req.params.id);
         if (!existing) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
         const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
-        if (!appointment) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        if (!appointment) {
+          auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        }
       }
       const updateSchema = insertAttendanceRecordSchema.partial().extend({
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
@@ -162,7 +173,10 @@ export function registerClinicalRoutes(app: Express) {
         const existing = await storage.getAttendanceRecordById(req.params.id);
         if (!existing) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
         const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
-        if (!appointment) return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        if (!appointment) {
+          auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Registro de atendimento não encontrado" });
+        }
       }
       const updateSchema = insertAttendanceRecordSchema.partial().extend({
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),

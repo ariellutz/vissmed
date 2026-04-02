@@ -44,6 +44,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.id, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       const history = await storage.getClientHistory(req.params.id);
@@ -107,6 +108,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       const notes = await storage.getPatientNotes(req.params.clientId);
@@ -123,6 +125,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       const validatedData = insertPatientNoteSchema.parse({
@@ -148,6 +151,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       const partialSchema = insertPatientNoteSchema.partial();
@@ -174,6 +178,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       const success = await storage.deletePatientNote(req.params.id, req.params.clientId);
@@ -202,6 +207,7 @@ export function registerClientRoutes(app: Express) {
       if (clinicId) {
         const client = await storage.getClient(document.clientId, clinicId);
         if (!client) {
+          auditSuspiciousAccess(req, "medical_documents", req.params.id, "OWNERSHIP_FAILED");
           return res.status(404).json({ error: "Documento não encontrado" });
         }
       }
@@ -221,6 +227,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.clientId, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.clientId, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       const documents = await storage.getMedicalDocuments(req.params.clientId);
@@ -260,6 +267,7 @@ export function registerClientRoutes(app: Express) {
       if (document && clinicId) {
         const client = await storage.getClient(document.clientId, clinicId);
         if (!client) {
+          auditSuspiciousAccess(req, "medical_documents", req.params.id, "OWNERSHIP_FAILED");
           return res.status(404).json({ error: "Documento não encontrado" });
         }
       }

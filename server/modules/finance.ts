@@ -240,7 +240,10 @@ export function registerFinanceRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       const session = await storage.getCashSession(req.params.id, clinicId);
-      if (!session) return res.status(404).json({ error: "Sessão não encontrada" });
+      if (!session) {
+        if (clinicId) auditSuspiciousAccess(req, "cash_register_sessions", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Sessão não encontrada" });
+      }
       const transactions = await storage.getCashTransactions(session.id);
       res.json({ ...session, transactions });
     } catch (error) {

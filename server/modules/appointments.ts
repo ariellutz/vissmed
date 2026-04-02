@@ -416,8 +416,10 @@ export function registerAppointmentRoutes(app: Express) {
 
   app.post("/api/appointments/:id/checkout", async (req, res) => {
     try {
-      const appointment = await storage.getAppointment(req.params.id, req.session.user?.clinicId);
+      const checkoutClinicId = req.session.user?.clinicId;
+      const appointment = await storage.getAppointment(req.params.id, checkoutClinicId);
       if (!appointment) {
+        if (checkoutClinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
 
@@ -513,6 +515,7 @@ export function registerAppointmentRoutes(app: Express) {
       // Get the appointment before deleting to trigger waitlist notifications
       const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
+        if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
@@ -558,6 +561,7 @@ export function registerAppointmentRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
+        if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       
