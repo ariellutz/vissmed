@@ -660,7 +660,7 @@ export default function PublicBookingPage() {
             key={s}
             className={cn(
               "h-2 rounded-full transition-all",
-              s === step ? "w-12 bg-[#4a9f91]" : s < step ? "w-8 bg-[#4a9f91]/50" : "w-8 bg-gray-200"
+              s === step ? "w-12 bg-[#4a9f91]" : s < step ? "w-8 bg-[#4a9f91]/70" : "w-8 bg-slate-400/60"
             )}
             data-testid={`step-indicator-${s}`}
           />
