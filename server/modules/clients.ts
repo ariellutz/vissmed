@@ -3,7 +3,7 @@ import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertClientSchema, insertPatientNoteSchema, insertMedicalDocumentSchema } from "@shared/schema";
 import { z } from "zod";
-import { audit } from "../audit";
+import { audit, auditSuspiciousAccess } from "../audit";
 
 export function registerClientRoutes(app: Express) {
   app.get("/api/clients", async (req, res) => {
@@ -28,6 +28,7 @@ export function registerClientRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.id, clinicId);
       if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Client not found" });
       }
       res.json(client);
@@ -76,6 +77,10 @@ export function registerClientRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       const oldClient = await storage.getClient(req.params.id, clinicId);
+      if (!oldClient && clinicId) {
+        auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Client not found" });
+      }
       const partialSchema = insertClientSchema.partial();
       const validatedData = partialSchema.parse(req.body);
       const client = await storage.updateClient(req.params.id, validatedData, clinicId);

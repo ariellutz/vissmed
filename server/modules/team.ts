@@ -4,7 +4,7 @@ import { emitUpdate } from "../index";
 import { insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import { audit } from "../audit";
+import { audit, auditSuspiciousAccess } from "../audit";
 
 export function registerTeamRoutes(app: Express) {
   app.get("/api/team", async (req, res) => {

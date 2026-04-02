@@ -7,7 +7,7 @@ import { z } from "zod";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { processWaitlistNotification } from "../whatsapp-service";
 import { sendingNotifications } from "./shared";
-import { audit } from "../audit";
+import { audit, auditSuspiciousAccess } from "../audit";
 
 
 export function registerAppointmentRoutes(app: Express) {
@@ -37,6 +37,7 @@ export function registerAppointmentRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const appointment = await storage.getAppointment(req.params.id, clinicId);
       if (!appointment) {
+        if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
       res.json(appointment);
@@ -190,6 +191,7 @@ export function registerAppointmentRoutes(app: Express) {
       // Get original appointment to check if status is changing to cancelled
       const originalAppointment = await storage.getAppointment(req.params.id, clinicId);
       if (!originalAppointment) {
+        if (clinicId) auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
         return res.status(404).json({ error: "Agendamento não encontrado" });
       }
 
@@ -280,7 +282,7 @@ export function registerAppointmentRoutes(app: Express) {
                 const newBalance = currentBalance + paymentAmount;
                 let creditDescription = `Consulta cancelada - ${appointment.doctor} - ${appointment.date}`;
                 if (appointment.paymentType === 'convenio' && appointment.convenioId) {
-                  const convenio = await storage.getConvenio(appointment.convenioId);
+                  const convenio = await storage.getConvenio(appointment.convenioId, clinicId);
                   if (convenio?.discountPercentage) {
                     const convPct = parseFloat(String(convenio.discountPercentage));
                     const patientPct = Math.round((100 - convPct) * 100) / 100;
@@ -601,7 +603,10 @@ export function registerAppointmentRoutes(app: Express) {
       const { id } = req.params;
       const clinicId = req.session.user.clinicId;
       const existing = await storage.getAppointment(id, clinicId);
-      if (!existing) return res.status(404).json({ error: "Appointment not found" });
+      if (!existing) {
+        if (clinicId) auditSuspiciousAccess(req, "appointments", id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Appointment not found" });
+      }
       const currentCount = existing.callingCount || 1;
       const updated = await db.update(appointments)
         .set({ callingCount: currentCount + 1 })

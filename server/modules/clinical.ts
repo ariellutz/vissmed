@@ -7,7 +7,7 @@ import { insertAttendanceRecordSchema, insertConsultationRecordingSchema, insert
 import { z } from "zod";
 import { callAi, AiConfig, sanitizeAiField } from "./shared";
 import { textToSpeech } from "../replit_integrations/audio/client";
-import { audit } from "../audit";
+import { audit, auditSuspiciousAccess } from "../audit";
 
 const psychologyProgressCache = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
 

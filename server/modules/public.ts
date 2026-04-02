@@ -124,33 +124,6 @@ export function registerPublicRoutes(app: Express) {
     }
   });
 
-  app.get("/api/public/clients/:clinicId", async (req, res) => {
-    try {
-      const { clinicId } = req.params;
-      const { search } = req.query;
-      if (!search || typeof search !== 'string' || search.length < 2) {
-        return res.json([]);
-      }
-      const clinic = await storage.getClinic(clinicId);
-      if (!clinic || clinic.status !== 'active') {
-        return res.json([]);
-      }
-      const results = await storage.searchClients(clinicId, search);
-      const publicResults = results.map(c => ({
-        id: c.id,
-        fullName: c.fullName,
-        phone: c.phone || null,
-        birthDate: c.birthDate || null,
-        convenioId: c.convenioId || null,
-        convenioNumber: c.convenioNumber || null,
-      }));
-      res.json(publicResults);
-    } catch (error) {
-      console.error("Error searching public clients:", error);
-      res.json([]);
-    }
-  });
-
   app.post("/api/public/waitlist", async (req, res) => {
     try {
       const { clinicId, patientName, contactPhone, doctorId, doctorName, specialty, acceptAnyDoctor, preferredWeekdays, preferredTimeStart, preferredTimeEnd, attendanceType } = req.body;

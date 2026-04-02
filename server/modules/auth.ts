@@ -502,7 +502,7 @@ export function registerAuthRoutes(app: Express) {
       // Check if user is from teamMembers table (doctor, recepcao, gerente) or users table (admin, master)
       const teamMemberRoles = ['doctor', 'recepcao', 'gerente'];
       if (teamMemberRoles.includes(userRole)) {
-        const teamMember = await storage.getTeamMember(userId);
+        const teamMember = await storage.getTeamMember(userId, req.session.user.clinicId);
         if (!teamMember || !teamMember.password) {
           return res.status(404).json({ error: "Usuário não encontrado" });
         }

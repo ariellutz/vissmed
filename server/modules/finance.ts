@@ -6,7 +6,7 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { aiLimiter } from "../middleware/rate-limiter";
 import { GoogleGenAI } from "@google/genai";
-import { audit } from "../audit";
+import { audit, auditSuspiciousAccess } from "../audit";
 
 async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
   try {

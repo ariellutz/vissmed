@@ -3,7 +3,7 @@ import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertSignedDocumentSchema, insertTvPanelConfigSchema } from "@shared/schema";
 import { z } from "zod";
-import { audit } from "../audit";
+import { audit, auditSuspiciousAccess } from "../audit";
 
 export function registerMiscRoutes(app: Express) {
   app.get("/api/ice-servers", async (_req, res) => {

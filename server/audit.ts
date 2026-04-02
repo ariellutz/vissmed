@@ -11,7 +11,8 @@ export type AuditAction =
   | "UPDATE"
   | "DELETE"
   | "VIEW"
-  | "EXPORT";
+  | "EXPORT"
+  | "SUSPICIOUS_ACCESS";
 
 export type AuditEntity =
   | "users"
@@ -163,6 +164,55 @@ async function writeAuditLog(entry: AuditEntry): Promise<void> {
     ip: entry.ip,
     userAgent: entry.userAgent,
     metadata: entry.metadata,
+  });
+}
+
+export function auditSuspiciousAccess(
+  req: Request,
+  entity: string,
+  entityId: string,
+  reason: string
+): void {
+  const reqInfo = extractRequestInfo(req);
+  setImmediate(async () => {
+    try {
+      await db.insert(auditLogs).values({
+        clinicId: reqInfo.clinicId,
+        userId: reqInfo.userId,
+        userName: reqInfo.userName,
+        userRole: reqInfo.userRole,
+        action: "SUSPICIOUS_ACCESS",
+        entity,
+        entityId,
+        ip: reqInfo.ip,
+        userAgent: reqInfo.userAgent,
+        metadata: {
+          reason,
+          path: req.originalUrl,
+          method: req.method,
+        },
+      });
+
+      const recentAttempts = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(auditLogs)
+        .where(
+          and(
+            eq(auditLogs.action, "SUSPICIOUS_ACCESS"),
+            eq(auditLogs.userId, reqInfo.userId!),
+            gte(auditLogs.createdAt, sql`NOW() - INTERVAL '5 minutes'`)
+          )
+        );
+
+      const count = Number(recentAttempts[0]?.count || 0);
+      if (count > 10) {
+        console.warn(
+          `[SECURITY] Possível ataque IDOR: user=${reqInfo.userId} clinic=${reqInfo.clinicId} — ${count} tentativas em 5min`
+        );
+      }
+    } catch (err: any) {
+      console.error("[audit] Failed to write suspicious access log:", err.message);
+    }
   });
 }
 
