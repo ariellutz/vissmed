@@ -1076,7 +1076,7 @@ export default function PublicBookingPage() {
                   Seus Dados
                 </h2>
 
-                <div className="bg-gray-50 rounded-xl p-3 space-y-1 text-sm text-gray-600">
+                <div className="space-y-1 text-xs text-gray-400 px-1">
                   <p>
                     <span className="font-medium">{selectedDoctor?.name}</span>{" "}
                     — {selectedSpecialty}
@@ -1372,7 +1372,7 @@ export default function PublicBookingPage() {
                   Detalhes da Consulta
                 </h2>
 
-                <div className="bg-gray-50 rounded-xl p-3 space-y-1 text-sm text-gray-600">
+                <div className="space-y-1 text-xs text-gray-400 px-1">
                   <p>
                     <span className="font-medium">{selectedDoctor?.name}</span>{" "}
                     — {selectedSpecialty}
