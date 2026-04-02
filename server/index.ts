@@ -7,9 +7,7 @@ import { Server as SocketIOServer } from "socket.io";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import cron from "node-cron";
-import { storage } from "./storage";
-import { Pool } from "pg";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { storage, pool, db } from "./storage";
 import { eq, and, isNotNull, lte } from "drizzle-orm";
 import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
@@ -34,12 +32,6 @@ if (!process.env.SESSION_SECRET) {
   console.error('FATAL: SESSION_SECRET environment variable is not defined. Server cannot start.');
   process.exit(1);
 }
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-const db = drizzle(pool);
 
 const sessionMiddleware = session({
   store: new PgSession({

@@ -1,15 +1,10 @@
-import { Pool } from "pg";
+import { pool } from "./db/pool";
 import bcrypt from "bcryptjs";
 
 export async function seedDefaultUsers() {
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
-
   try {
     const masterPassword = await bcrypt.hash("admin123456", 10);
 
-    // Remove ALL admin users that were created without a clinic (cleanup)
     const deleteResult = await pool.query(
       "DELETE FROM users WHERE role = $1 AND clinic_id IS NULL",
       ["admin"]
@@ -41,7 +36,5 @@ export async function seedDefaultUsers() {
   } catch (error) {
     console.error("Error seeding default users:", error);
     throw error;
-  } finally {
-    await pool.end();
   }
 }

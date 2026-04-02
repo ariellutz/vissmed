@@ -1,15 +1,7 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import { db } from "./db/drizzle";
+import { pool } from "./db/pool";
 import { appointments, users } from "@shared/schema";
 import { format, addDays } from "date-fns";
-
-const { Pool } = pg;
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-const db = drizzle(pool);
 
 async function seed() {
   console.log("Seeding database...");

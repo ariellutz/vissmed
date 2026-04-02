@@ -1,8 +1,5 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import { db } from "./db/drizzle";
 import { medications, type InsertMedication } from "@shared/schema";
-
-const { Pool } = pg;
 
 const medicationsList: InsertMedication[] = [
   // Analgésicos
@@ -277,12 +274,6 @@ const medicationsList: InsertMedication[] = [
 ];
 
 export async function seedMedications(): Promise<void> {
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
-  
-  const db = drizzle(pool);
-  
   try {
     const existingMedications = await db.select().from(medications).limit(1);
     
@@ -299,7 +290,5 @@ export async function seedMedications(): Promise<void> {
   } catch (error) {
     console.error('Error seeding medications:', error);
     throw error;
-  } finally {
-    await pool.end();
   }
 }

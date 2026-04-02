@@ -1,5 +1,3 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
 import fs from "fs";
 import { eq, and, or, ilike, inArray, sql, asc, desc, ne, gte, lte, isNotNull } from "drizzle-orm";
 import { 
@@ -97,13 +95,9 @@ import {
   cashRegisterTransactions
 } from "@shared/schema";
 
-const { Pool } = pg;
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-export const db = drizzle(pool);
+import { pool } from "./db/pool";
+import { db } from "./db/drizzle";
+export { pool, db };
 
 export interface IStorage {
   // User methods

@@ -1,0 +1,126 @@
+Tarefa: Consolidar conexão com PostgreSQL em pool único + preparar base para escala e estabilidade.
+
+Objetivo: Eliminar múltiplas conexões concorrentes descontroladas, evitar exaustão de conexões e padronizar acesso ao banco.
+
+---
+
+CONTEXTO
+
+Atualmente o sistema possui múltiplos pontos criando conexão com PostgreSQL (pool duplicado ou implícito via Drizzle).
+
+Isso causa:
+- risco de "too many connections"
+- comportamento inconsistente em carga
+- dificuldade de controle e tuning
+
+---
+
+ITEM 1 — CRIAR POOL ÚNICO
+
+Criar arquivo:
+server/db/pool.ts
+
+Implementação:
+
+import { Pool } from 'pg';
+
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 20,               // limite seguro inicial
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
+});
+
+---
+
+ITEM 2 — CENTRALIZAR DRIZZLE
+
+Arquivo:
+server/db/drizzle.ts
+
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { pool } from './pool';
+
+export const db = drizzle(pool);
+
+---
+
+ITEM 3 — REMOVER CONEXÕES DUPLICADAS
+
+Ação:
+
+1. Buscar no projeto:
+   - new Pool(
+   - Client(
+   - drizzle(
+
+2. Garantir que:
+   - TODAS as queries usam o db de drizzle.ts
+   - Nenhum arquivo cria nova conexão diretamente
+
+3. Refatorar:
+   Antes:
+     const pool = new Pool(...)
+   Depois:
+     import { db } from '@/server/db/drizzle'
+
+---
+
+ITEM 4 — AJUSTAR REPOSITORIES
+
+Garantir padrão:
+
+- NÃO receber db via constructor (se possível simplificar)
+OU
+- receber sempre o mesmo db centralizado
+
+Exemplo:
+
+export class SchedulingRepository {
+  async getByClinicAndDate(clinicId: string, date: string) {
+    return db.select().from(appointments)...
+  }
+}
+
+---
+
+ITEM 5 — TESTE DE ESTABILIDADE
+
+Validar:
+
+1. Subir servidor
+2. Executar múltiplas requests simultâneas (ex: 50+)
+3. Confirmar:
+   - nenhuma falha de conexão
+   - sem warnings de "too many clients"
+   - queries funcionando normalmente
+
+---
+
+ITEM 6 — LOG OPCIONAL (RECOMENDADO)
+
+Adicionar log simples para debug:
+
+pool.on('connect', () => {
+  console.log('[DB] Nova conexão aberta');
+});
+
+pool.on('error', (err) => {
+  console.error('[DB] Erro no pool:', err);
+});
+
+---
+
+IMPORTANTE
+
+- Não alterar lógica de negócio
+- Apenas padronizar acesso ao banco
+- Garantir compatibilidade com todo o sistema existente
+
+---
+
+ENTREGAR:
+
+- Lista de arquivos alterados
+- Confirmação de que não há mais pools duplicados
+- Status dos testes (OK / ERRO)

@@ -1,9 +1,7 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import { db } from "../server/db/drizzle";
+import { pool } from "../server/db/pool";
 import { medications } from "../shared/schema";
 import * as fs from "fs";
-
-const { Pool } = pg;
 
 interface AnvisaMedication {
   tipoProduto: string;
@@ -44,10 +42,7 @@ function cleanName(name: string): string {
 }
 
 async function importMedications() {
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
-  const db = drizzle(pool);
+
 
   console.log("Reading ANVISA CSV file...");
   const csvPath = "/tmp/medicamentos_anvisa.csv";

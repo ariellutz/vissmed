@@ -30,7 +30,10 @@ The frontend is built with React 18 and TypeScript, using Wouter for routing and
 The backend utilizes Express.js with TypeScript, serving a RESTful API under the `/api` prefix. Zod schemas are employed for request validation, integrated with Drizzle ORM.
 
 ### Data Storage
-PostgreSQL serves as the primary database, managed by Drizzle ORM. Database schemas are defined in `shared/schema.ts`, and migrations are handled via drizzle-kit.
+PostgreSQL serves as the primary database, managed by Drizzle ORM. Database schemas are defined in `shared/schema.ts`, and migrations are handled via drizzle-kit. **Database connection is centralized** in `server/db/pool.ts` (single Pool, max 20 connections) and `server/db/drizzle.ts` (single Drizzle instance). All modules import from these files — no direct `pg` imports elsewhere.
+
+### Security Middleware
+Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
 
 ### Authentication
 The system supports four user roles (`master`, `admin`, `user`, `doctor`), with admin users in the `users` table and doctors/team members with login access in `teamMembers`. Authentication uses Express sessions with PostgreSQL for session storage. Doctor access is restricted to specific modules (Agenda, Prontuário, Pacientes).
