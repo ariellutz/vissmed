@@ -49,6 +49,12 @@ The backend utilizes Express.js with TypeScript, serving a RESTful API under the
 ### Data Storage
 PostgreSQL serves as the primary database, managed by Drizzle ORM. Database schemas are defined in `shared/schema.ts`, and migrations are handled via drizzle-kit. **Database connection is centralized** in `server/db/pool.ts` (single Pool, max 20 connections) and `server/db/drizzle.ts` (single Drizzle instance). All modules import from these files — no direct `pg` imports elsewhere.
 
+**Referential Integrity (FK Constraints)**: All 23 tables with `clinicId` have FK constraints referencing `clinics.id`. Cross-table relationships (e.g., `appointments → clients`, `attendance_records → appointments`, `patient_notes → clients`) are enforced with appropriate ON DELETE rules:
+- **RESTRICT**: `clinics` (from users, team_members, clients, appointments, convenios, doctor_signatures, signed_documents, payment_transfers, patient_credits, cash_register_sessions, cash_register_transactions) — prevents accidental clinic deletion
+- **CASCADE**: Operational/config data (waiting_list, waitlist_notifications, doctor_breaks, sent_reminders, sent_confirmations, whatsapp_*, appointment_reminders, tv_panel_configs, api_keys, payment_method_fees, work_schedule_presets, pending_telemedicine) — auto-cleanup when parent deleted
+- **SET NULL**: Optional references (appointments.client_id, clients.preferred_doctor_id, attendance_records.doctor_id, medical_documents.doctor_id, consultation_recordings.*, signed_documents.medical_document_id, cash_register_transactions.appointment_id, patient_credits.appointment_id)
+- Session store table `user_sessions` (connect-pg-simple) is declared in schema to prevent Drizzle from dropping it
+
 ### Security Middleware
 Rate limiting is configured in `server/middleware/rate-limiter.ts` with 6 limiters: `authLimiter` (10/15min by IP), `authLimiterByUsername` (5 failed/15min by username), `aiLimiter` (15/min), `publicLimiter` (20/5min), `apiV1Limiter` (120/min by API key), `globalApiLimiter` (200/min). AI-consuming routes (`/api/tts`, `/api/psychology-progress`, `/api/consultation-recordings/*`, `/api/medications/validate`) are protected with `aiLimiter`. All `/api/public/*` routes use `publicLimiter` via prefix middleware.
 

@@ -1,7 +1,13 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+export const userSessions = pgTable("user_sessions", {
+  sid: varchar("sid").primaryKey(),
+  sess: json("sess").notNull(),
+  expire: timestamp("expire", { precision: 6 }).notNull(),
+});
 
 // Clinics table - managed by Master admin
 export const clinics = pgTable("clinics", {
@@ -87,8 +93,8 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   role: text("role").notNull().default('user'), // master, admin, user
   avatar: text("avatar"),
-  clinicId: varchar("clinic_id"), // Reference to clinics table (null for master users)
-  clinicName: text("clinic_name"), // Legacy field, will be deprecated
+  clinicId: varchar("clinic_id").references(() => clinics.id, { onDelete: "restrict" }),
+  clinicName: text("clinic_name"),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -100,8 +106,8 @@ export type User = typeof users.$inferSelect;
 
 export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
-  clientId: varchar("client_id"), // Reference to clients table
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
+  clientId: varchar("client_id").references(() => clients.id, { onDelete: "set null" }),
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone"),
   patientCpf: text("patient_cpf"),
@@ -120,7 +126,7 @@ export const appointments = pgTable("appointments", {
   paymentStatus: text("payment_status").default('pending'), // pending, paid, refunded
   paymentMethod: text("payment_method"), // dinheiro, debito, credito, pix
   paymentAmount: decimal("payment_amount", { precision: 10, scale: 2 }),
-  convenioId: varchar("convenio_id"), // Reference to convenios table when paymentType is convenio
+  convenioId: varchar("convenio_id").references(() => convenios.id, { onDelete: "set null" }),
   convenioNumber: text("convenio_number"), // Patient's convenio card number
   telemedicineRoomId: text("telemedicine_room_id"), // Unique room ID for video call
   telemedicineCallEnded: boolean("telemedicine_call_ended").default(false),
@@ -142,7 +148,7 @@ export type Appointment = typeof appointments.$inferSelect;
 
 export const teamMembers = pgTable("team_members", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
   name: text("name").notNull(),
   cpf: text("cpf"), // Brazilian CPF document
   email: text("email"),
@@ -183,7 +189,7 @@ export type TeamMember = typeof teamMembers.$inferSelect;
 
 export const workSchedulePresets = pgTable("work_schedule_presets", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   workDays: text("work_days").array(),
   workHoursStart: text("work_hours_start").notNull().default('08:00'),
@@ -201,7 +207,7 @@ export type WorkSchedulePreset = typeof workSchedulePresets.$inferSelect;
 
 export const convenios = pgTable("convenios", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
   name: text("name").notNull(),
   code: text("code"), // Internal code for the convenio
   discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
@@ -225,11 +231,11 @@ export type Convenio = typeof convenios.$inferSelect;
 // Waiting List for patients who want appointments when no slots are available
 export const waitingList = pgTable("waiting_list", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   patientName: text("patient_name").notNull(),
   contactPhone: text("contact_phone").notNull(),
   contactEmail: text("contact_email"),
-  doctorId: varchar("doctor_id").notNull(),
+  doctorId: varchar("doctor_id").notNull().references(() => teamMembers.id, { onDelete: "cascade" }),
   doctorName: text("doctor_name").notNull(),
   specialty: text("specialty"),
   acceptAnyDoctor: boolean("accept_any_doctor").notNull().default(false), // true = any doctor with same specialty, false = specific doctor only
@@ -254,11 +260,11 @@ export type WaitingList = typeof waitingList.$inferSelect;
 // Notifications for waitlist when slots become available
 export const waitlistNotifications = pgTable("waitlist_notifications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
-  waitingListId: varchar("waiting_list_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
+  waitingListId: varchar("waiting_list_id").notNull().references(() => waitingList.id, { onDelete: "cascade" }),
   patientName: text("patient_name").notNull(),
   contactPhone: text("contact_phone").notNull(),
-  doctorId: varchar("doctor_id").notNull(),
+  doctorId: varchar("doctor_id").notNull().references(() => teamMembers.id, { onDelete: "cascade" }),
   doctorName: text("doctor_name").notNull(),
   specialty: text("specialty"),
   availableDate: text("available_date").notNull(),
@@ -280,7 +286,7 @@ export type WaitlistNotification = typeof waitlistNotifications.$inferSelect;
 // Clients/Patients registry for tracking returning patients
 export const clients = pgTable("clients", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
   fullName: text("full_name").notNull(),
   phone: text("phone"),
   phoneDigits: text("phone_digits"), // Normalized phone for search (digits only)
@@ -310,8 +316,8 @@ export const clients = pgTable("clients", {
   emergencyContactPhone: text("emergency_contact_phone"),
   
   // Preferences
-  preferredDoctorId: varchar("preferred_doctor_id"),
-  convenioId: varchar("convenio_id"),
+  preferredDoctorId: varchar("preferred_doctor_id").references(() => teamMembers.id, { onDelete: "set null" }),
+  convenioId: varchar("convenio_id").references(() => convenios.id, { onDelete: "set null" }),
   convenioNumber: text("convenio_number"),
   
   // Status
@@ -336,9 +342,9 @@ export type Client = typeof clients.$inferSelect;
 // Clinical notes for patients
 export const patientNotes = pgTable("patient_notes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clientId: varchar("client_id").notNull(),
-  appointmentId: varchar("appointment_id"), // Optional link to appointment
-  doctorId: varchar("doctor_id"),
+  clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  appointmentId: varchar("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+  doctorId: varchar("doctor_id").references(() => teamMembers.id, { onDelete: "set null" }),
   doctorName: text("doctor_name"),
   
   type: text("type").notNull().default('general'), // general, diagnosis, prescription, exam-result, follow-up
@@ -364,8 +370,8 @@ export type PatientNote = typeof patientNotes.$inferSelect;
 // Medical documents/attachments for patient records
 export const medicalDocuments = pgTable("medical_documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clientId: varchar("client_id").notNull(),
-  appointmentId: varchar("appointment_id"), // Optional link to specific appointment
+  clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  appointmentId: varchar("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
   
   name: text("name").notNull(),
   type: text("type").notNull(), // exam, prescription, report, certificate, other
@@ -379,7 +385,7 @@ export const medicalDocuments = pgTable("medical_documents", {
   fileData: text("file_data"), // Base64 encoded file data for small files
   
   // Metadata
-  doctorId: varchar("doctor_id"),
+  doctorId: varchar("doctor_id").references(() => teamMembers.id, { onDelete: "set null" }),
   doctorName: text("doctor_name"),
   documentDate: text("document_date"), // Date of the exam/document
   
@@ -397,9 +403,9 @@ export type MedicalDocument = typeof medicalDocuments.$inferSelect;
 // Attendance records for medical records
 export const attendanceRecords = pgTable("attendance_records", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  appointmentId: varchar("appointment_id").notNull(),
-  clientId: varchar("client_id"),
-  doctorId: varchar("doctor_id"),
+  appointmentId: varchar("appointment_id").notNull().references(() => appointments.id, { onDelete: "cascade" }),
+  clientId: varchar("client_id").references(() => clients.id, { onDelete: "set null" }),
+  doctorId: varchar("doctor_id").references(() => teamMembers.id, { onDelete: "set null" }),
   doctorName: text("doctor_name"),
   
   // Vital signs
@@ -460,9 +466,9 @@ export type AttendanceRecord = typeof attendanceRecords.$inferSelect;
 // Consultation Recordings table for AI transcription
 export const consultationRecordings = pgTable("consultation_recordings", {
   id: serial("id").primaryKey(),
-  attendanceRecordId: varchar("attendance_record_id"),
-  appointmentId: varchar("appointment_id").references(() => appointments.id),
-  clientId: varchar("client_id").references(() => clients.id),
+  attendanceRecordId: varchar("attendance_record_id").references(() => attendanceRecords.id, { onDelete: "set null" }),
+  appointmentId: varchar("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+  clientId: varchar("client_id").references(() => clients.id, { onDelete: "set null" }),
   
   audioUrl: text("audio_url"),
   audioDuration: integer("audio_duration"),
@@ -526,7 +532,7 @@ export type InsertMessage = z.infer<typeof insertMessageSchema>;
 // Doctor Breaks - scheduled pauses in doctor's agenda
 export const doctorBreaks = pgTable("doctor_breaks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  doctorId: varchar("doctor_id").notNull(),
+  doctorId: varchar("doctor_id").notNull().references(() => teamMembers.id, { onDelete: "cascade" }),
   doctorName: text("doctor_name").notNull(),
   date: text("date").notNull(), // YYYY-MM-DD
   startTime: text("start_time").notNull(), // HH:mm
@@ -586,7 +592,7 @@ export type Medication = typeof medications.$inferSelect;
 // Payment Method Fees - card and PIX processing fees configuration
 export const paymentMethodFees = pgTable("payment_method_fees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   creditFeePercentage: decimal("credit_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
   debitFeePercentage: decimal("debit_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
   pixFeePercentage: decimal("pix_fee_percentage", { precision: 5, scale: 2 }).notNull().default('0'),
@@ -609,7 +615,7 @@ export type PaymentMethodFees = typeof paymentMethodFees.$inferSelect;
 // WhatsApp API Configuration - per clinic settings for Vissmed send-template API
 export const whatsappApiConfig = pgTable("whatsapp_api_config", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   apiUrl: text("api_url").notNull().default('https://api.vissmed.com/core/v2/api/chats/send-template'),
   accessToken: text("access_token").notNull(),
   clinicName: text("clinic_name"),
@@ -648,7 +654,7 @@ export type WhatsappApiConfig = typeof whatsappApiConfig.$inferSelect;
 // WhatsApp Messages - tracking messages sent to patients
 export const whatsappMessages = pgTable("whatsapp_messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   notificationId: varchar("notification_id"),
   waitingListId: varchar("waiting_list_id"),
   patientName: text("patient_name").notNull(),
@@ -671,7 +677,7 @@ export type WhatsappMessage = typeof whatsappMessages.$inferSelect;
 
 export const appointmentReminders = pgTable("appointment_reminders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   minutesBefore: integer("minutes_before").notNull(),
   templateId: text("template_id"),
@@ -689,9 +695,9 @@ export type AppointmentReminder = typeof appointmentReminders.$inferSelect;
 
 export const sentReminders = pgTable("sent_reminders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
-  appointmentId: varchar("appointment_id").notNull(),
-  reminderId: varchar("reminder_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
+  appointmentId: varchar("appointment_id").notNull().references(() => appointments.id, { onDelete: "cascade" }),
+  reminderId: varchar("reminder_id").notNull().references(() => appointmentReminders.id, { onDelete: "cascade" }),
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone").notNull(),
   appointmentDate: text("appointment_date").notNull(),
@@ -716,8 +722,8 @@ export type SentReminder = typeof sentReminders.$inferSelect;
 
 export const sentConfirmations = pgTable("sent_confirmations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
-  appointmentId: varchar("appointment_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
+  appointmentId: varchar("appointment_id").notNull().references(() => appointments.id, { onDelete: "cascade" }),
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone").notNull(),
   appointmentDate: text("appointment_date").notNull(),
@@ -744,9 +750,9 @@ export type SentConfirmation = typeof sentConfirmations.$inferSelect;
 // Doctor electronic signatures
 export const doctorSignatures = pgTable("doctor_signatures", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id").notNull(),
-  teamMemberId: varchar("team_member_id").notNull(),
-  signatureData: text("signature_data").notNull(), // Base64 PNG of drawn signature
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
+  teamMemberId: varchar("team_member_id").notNull().references(() => teamMembers.id, { onDelete: "cascade" }),
+  signatureData: text("signature_data").notNull(),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -764,9 +770,9 @@ export type DoctorSignature = typeof doctorSignatures.$inferSelect;
 // Signed documents log (audit trail)
 export const signedDocuments = pgTable("signed_documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  medicalDocumentId: varchar("medical_document_id"),
-  clinicId: varchar("clinic_id").notNull(),
-  teamMemberId: varchar("team_member_id").notNull(),
+  medicalDocumentId: varchar("medical_document_id").references(() => medicalDocuments.id, { onDelete: "set null" }),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
+  teamMemberId: varchar("team_member_id").notNull().references(() => teamMembers.id, { onDelete: "restrict" }),
   doctorName: text("doctor_name").notNull(),
   crm: text("crm"),
   crmUf: text("crm_uf"),
@@ -791,7 +797,7 @@ export type SignedDocument = typeof signedDocuments.$inferSelect;
 
 export const pendingTelemedicineAppointments = pgTable("pending_telemedicine_appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   stripeSessionId: text("stripe_session_id"),
   appointmentData: text("appointment_data").notNull(),
   status: text("status").notNull().default('pending'),
@@ -808,7 +814,7 @@ export type PendingTelemedicineAppointment = typeof pendingTelemedicineAppointme
 
 export const paymentTransfers = pgTable("payment_transfers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
   clinicName: text("clinic_name").notNull(),
   periodStart: text("period_start").notNull(),
   periodEnd: text("period_end").notNull(),
@@ -833,7 +839,7 @@ export type PaymentTransfer = typeof paymentTransfers.$inferSelect;
 
 export const tvPanelConfigs = pgTable("tv_panel_configs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   clinicName: text("clinic_name"),
   showLogo: boolean("show_logo").notNull().default(true),
   logoUrl: text("logo_url"),
@@ -863,7 +869,7 @@ export type TvPanelConfig = typeof tvPanelConfigs.$inferSelect;
 
 export const apiKeys = pgTable("api_keys", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   key: text("key").notNull(),
   isActive: boolean("is_active").notNull().default(true),
@@ -882,9 +888,9 @@ export type ApiKey = typeof apiKeys.$inferSelect;
 
 export const patientCredits = pgTable("patient_credits", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
-  clientId: varchar("client_id").notNull(),
-  appointmentId: varchar("appointment_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
+  clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  appointmentId: varchar("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
   type: text("type").notNull(), // payment, consumption, refund
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).notNull(),
@@ -906,7 +912,7 @@ export type PatientCredit = typeof patientCredits.$inferSelect;
 
 export const cashRegisterSessions = pgTable("cash_register_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
   openedBy: varchar("opened_by").notNull(),
   openedAt: timestamp("opened_at").notNull().defaultNow(),
   closedBy: varchar("closed_by"),
@@ -929,8 +935,8 @@ export type CashRegisterSession = typeof cashRegisterSessions.$inferSelect;
 
 export const cashRegisterTransactions = pgTable("cash_register_transactions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clinicId: varchar("clinic_id"),
-  sessionId: varchar("session_id").notNull(),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "restrict" }),
+  sessionId: varchar("session_id").notNull().references(() => cashRegisterSessions.id, { onDelete: "cascade" }),
   type: text("type").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   description: text("description"),
@@ -938,7 +944,7 @@ export const cashRegisterTransactions = pgTable("cash_register_transactions", {
   createdBy: varchar("created_by").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   paymentMethod: text("payment_method"),
-  appointmentId: varchar("appointment_id"),
+  appointmentId: varchar("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
 });
 
 export const insertCashRegisterTransactionSchema = createInsertSchema(cashRegisterTransactions).omit({
