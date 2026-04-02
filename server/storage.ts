@@ -108,7 +108,7 @@ export interface IStorage {
   updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
   
   // Appointment methods
-  getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]>;
+  getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string, limit?: number, offset?: number): Promise<Appointment[]>;
   getAppointment(id: string, clinicId?: string): Promise<Appointment | undefined>;
   getAppointmentByRoomId(roomId: string): Promise<Appointment | undefined>;
   createAppointment(appointment: InsertAppointment): Promise<Appointment>;
@@ -214,7 +214,7 @@ export interface IStorage {
   resetCreditsForToday(): Promise<number>;
 
   // Medication methods
-  getMedications(): Promise<Medication[]>;
+  getMedications(limit?: number, offset?: number): Promise<Medication[]>;
   searchMedications(query: string): Promise<Medication[]>;
   getMedication(id: string): Promise<Medication | undefined>;
   createMedication(medication: InsertMedication): Promise<Medication>;
@@ -263,6 +263,7 @@ export interface IStorage {
   }>;
 
   getOpenCashSession(clinicId: string | undefined): Promise<CashRegisterSession | null>;
+  getAllOpenCashSessions(): Promise<CashRegisterSession[]>;
   getCashSessions(clinicId: string | undefined, startDate: string, endDate: string): Promise<CashRegisterSession[]>;
   getCashSession(id: string, clinicId?: string): Promise<CashRegisterSession | null>;
   createCashSession(data: InsertCashRegisterSession): Promise<CashRegisterSession>;
@@ -349,7 +350,7 @@ export interface IStorage {
   deleteWhatsappApiConfig(id: string): Promise<boolean>;
 
   // WhatsApp Messages methods
-  getWhatsappMessages(clinicId?: string): Promise<WhatsappMessage[]>;
+  getWhatsappMessages(clinicId?: string, limit?: number, offset?: number): Promise<WhatsappMessage[]>;
   getWhatsappMessage(id: string, clinicId?: string): Promise<WhatsappMessage | undefined>;
   createWhatsappMessage(message: InsertWhatsappMessage): Promise<WhatsappMessage>;
   updateWhatsappMessage(id: string, data: Partial<WhatsappMessage>, clinicId?: string): Promise<WhatsappMessage | undefined>;
@@ -464,7 +465,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Appointment methods
-  async getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string): Promise<Appointment[]> {
+  async getAppointments(clinicId?: string, date?: string, doctor?: string, search?: string, clientId?: string, startDate?: string, endDate?: string, limit?: number, offset?: number): Promise<Appointment[]> {
     let query = db.select().from(appointments);
     
     const conditions = [];
@@ -492,6 +493,12 @@ export class DatabaseStorage implements IStorage {
     
     if (conditions.length > 0) {
       query = query.where(and(...conditions)) as any;
+    }
+
+    if (limit) {
+      const safeLimit = Math.min(limit, 500);
+      query = query.limit(safeLimit) as any;
+      if (offset) query = query.offset(offset) as any;
     }
     
     return await query;
@@ -2204,315 +2211,211 @@ export class DatabaseStorage implements IStorage {
     }
     const today = `${year}-${String(month + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}`;
 
-    const completedStatuses = ['completed', 'checkin', 'in-progress'];
+    const clinicFilter = clinicId ? sql`AND clinic_id = ${clinicId}` : sql``;
 
-    const monthApptsConditions = [
-      gte(appointments.date, monthStart),
-      lte(appointments.date, monthEnd)
-    ];
-    if (clinicId) {
-      monthApptsConditions.push(eq(appointments.clinicId, clinicId));
-    }
-
-    const monthAppointments = await db
-      .select()
-      .from(appointments)
-      .where(and(...monthApptsConditions));
-
-    const totalAppts = monthAppointments.length;
-    const completedAppts = monthAppointments.filter(a => completedStatuses.includes(a.status)).length;
-    const cancelledAppts = monthAppointments.filter(a => a.status === 'cancelled').length;
-    const noShowAppts = monthAppointments.filter(a => a.status === 'no-show').length;
+    const [apptStats] = await db.execute<any>(sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status IN ('completed','checkin','in-progress'))::int AS completed,
+        COUNT(*) FILTER (WHERE status = 'cancelled')::int AS cancelled,
+        COUNT(*) FILTER (WHERE status = 'no-show')::int AS no_show
+      FROM appointments
+      WHERE date >= ${monthStart} AND date <= ${monthEnd} ${clinicFilter}
+    `);
+    const totalAppts = apptStats?.total ?? 0;
+    const completedAppts = apptStats?.completed ?? 0;
+    const cancelledAppts = apptStats?.cancelled ?? 0;
+    const noShowAppts = apptStats?.no_show ?? 0;
     const completionRate = totalAppts > 0 ? (completedAppts / totalAppts) * 100 : 0;
     const cancellationRate = totalAppts > 0 ? (cancelledAppts / totalAppts) * 100 : 0;
     const noShowRate = totalAppts > 0 ? (noShowAppts / totalAppts) * 100 : 0;
 
-    const clientConditions = [];
-    if (clinicId) {
-      clientConditions.push(eq(clients.clinicId, clinicId));
-    }
-    const allClients = clientConditions.length > 0 
-      ? await db.select().from(clients).where(and(...clientConditions))
-      : await db.select().from(clients);
-    const totalPatients = allClients.length;
-    const activePatients = allClients.filter(c => c.status === 'active').length;
-    const inactivePatients = allClients.filter(c => c.status === 'inactive').length;
+    const clientClinicFilter = clinicId ? sql`WHERE clinic_id = ${clinicId}` : sql``;
+    const [patientStats] = await db.execute<any>(sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'active')::int AS active,
+        COUNT(*) FILTER (WHERE status = 'inactive')::int AS inactive
+      FROM clients ${clientClinicFilter}
+    `);
+    const totalPatients = patientStats?.total ?? 0;
+    const activePatients = patientStats?.active ?? 0;
+    const inactivePatients = patientStats?.inactive ?? 0;
     const activeRate = totalPatients > 0 ? (activePatients / totalPatients) * 100 : 0;
 
-    const monthBreaks = await db
-      .select()
-      .from(doctorBreaks)
-      .where(
-        and(
-          gte(doctorBreaks.date, monthStart),
-          lte(doctorBreaks.date, monthEnd)
-        )
-      );
-    const totalBreaks = monthBreaks.length;
-    const activeBreaks = monthBreaks.filter(b => b.isActive === true).length;
+    const breaksClinicFilter = clinicId ? sql`AND clinic_id = ${clinicId}` : sql``;
+    const [breakStats] = await db.execute<any>(sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE is_active = true)::int AS active_breaks
+      FROM doctor_breaks
+      WHERE date >= ${monthStart} AND date <= ${monthEnd} ${breaksClinicFilter}
+    `);
+    const totalBreaks = breakStats?.total ?? 0;
+    const activeBreaks = breakStats?.active_breaks ?? 0;
 
-    // Get clinic data for AI credits
-    let credits = 250;
-    let maxCredits = 250;
-    let totalRecordings = 0;
-    
+    let credits = 250, maxCredits = 250, totalRecordings = 0;
+    let messageCredits = 100, maxMessageCredits = 100;
     if (clinicId) {
-      const clinic = await db.select().from(clinics).where(eq(clinics.id, clinicId));
-      if (clinic.length > 0) {
-        credits = clinic[0].currentCredits ?? 250;
-        maxCredits = clinic[0].monthlyCredits ?? 250;
+      const [clinic] = await db.select({
+        currentCredits: clinics.currentCredits,
+        monthlyCredits: clinics.monthlyCredits,
+        currentMessageCredits: clinics.currentMessageCredits,
+        monthlyMessageCredits: clinics.monthlyMessageCredits,
+      }).from(clinics).where(eq(clinics.id, clinicId));
+      if (clinic) {
+        credits = clinic.currentCredits ?? 250;
+        maxCredits = clinic.monthlyCredits ?? 250;
+        messageCredits = clinic.currentMessageCredits ?? 100;
+        maxMessageCredits = clinic.monthlyMessageCredits ?? 100;
       }
-      
-      // Count recordings only for this clinic
-      const clinicRecordings = await db
-        .select({ id: consultationRecordings.id })
-        .from(consultationRecordings)
-        .innerJoin(appointments, eq(consultationRecordings.appointmentId, appointments.id))
-        .where(
-          and(
-            eq(appointments.clinicId, clinicId),
-            gte(consultationRecordings.createdAt, new Date(monthStart)),
-            lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
-          )
-        );
-      totalRecordings = clinicRecordings.length;
+      const [recCount] = await db.execute<any>(sql`
+        SELECT COUNT(*)::int AS cnt FROM consultation_recordings cr
+        INNER JOIN appointments a ON cr.appointment_id = a.id
+        WHERE a.clinic_id = ${clinicId}
+          AND cr.created_at >= ${monthStart}::timestamp
+          AND cr.created_at <= (${monthEnd} || 'T23:59:59')::timestamp
+      `);
+      totalRecordings = recCount?.cnt ?? 0;
     } else {
-      // No clinic filter - count all recordings (for master view)
-      const allRecordings = await db
-        .select()
-        .from(consultationRecordings)
-        .where(
-          and(
-            gte(consultationRecordings.createdAt, new Date(monthStart)),
-            lte(consultationRecordings.createdAt, new Date(monthEnd + 'T23:59:59'))
-          )
-        );
-      totalRecordings = allRecordings.length;
+      const [recCount] = await db.execute<any>(sql`
+        SELECT COUNT(*)::int AS cnt FROM consultation_recordings
+        WHERE created_at >= ${monthStart}::timestamp
+          AND created_at <= (${monthEnd} || 'T23:59:59')::timestamp
+      `);
+      totalRecordings = recCount?.cnt ?? 0;
     }
-    
     const usedCredits = maxCredits - credits;
     const usageRate = maxCredits > 0 ? (usedCredits / maxCredits) * 100 : 0;
-
-    // Get clinic data for Message credits
-    let messageCredits = 100;
-    let maxMessageCredits = 100;
-    
-    if (clinicId) {
-      const clinicData = await db.select().from(clinics).where(eq(clinics.id, clinicId));
-      if (clinicData.length > 0) {
-        messageCredits = clinicData[0].currentMessageCredits ?? 100;
-        maxMessageCredits = clinicData[0].monthlyMessageCredits ?? 100;
-      }
-    }
-    
     const usedMessageCredits = maxMessageCredits - messageCredits;
     const totalSent = usedMessageCredits;
     const messageUsageRate = maxMessageCredits > 0 ? (usedMessageCredits / maxMessageCredits) * 100 : 0;
 
-    const doctorConditions = [eq(teamMembers.isActive, true)];
-    if (clinicId) {
-      doctorConditions.push(eq(teamMembers.clinicId, clinicId));
-    }
-    const activeDoctors = await db.select().from(teamMembers).where(and(...doctorConditions));
+    const teamClinicFilter = clinicId ? sql`AND clinic_id = ${clinicId}` : sql``;
+    const [doctorCount] = await db.execute<any>(sql`
+      SELECT COUNT(*)::int AS cnt FROM team_members WHERE is_active = true ${teamClinicFilter}
+    `);
     const slotsPerDoctor = 20;
-    const totalSlots = activeDoctors.length * slotsPerDoctor;
+    const totalSlots = (doctorCount?.cnt ?? 0) * slotsPerDoctor;
 
-    const todayConditions = [
-      eq(appointments.date, today),
-      ne(appointments.status, 'cancelled')
-    ];
-    if (clinicId) {
-      todayConditions.push(eq(appointments.clinicId, clinicId));
-    }
-    const todayAppointments = await db
-      .select()
-      .from(appointments)
-      .where(and(...todayConditions));
-    const scheduled = todayAppointments.length;
+    const [todayStats] = await db.execute<any>(sql`
+      SELECT COUNT(*)::int AS scheduled FROM appointments
+      WHERE date = ${today} AND status != 'cancelled' ${clinicFilter}
+    `);
+    const scheduled = todayStats?.scheduled ?? 0;
     const occupancyRate = totalSlots > 0 ? (scheduled / totalSlots) * 100 : 0;
 
-    const specialtyMap: Map<string, number> = new Map();
-    for (const apt of monthAppointments) {
-      if (apt.specialty) {
-        const current = specialtyMap.get(apt.specialty) || 0;
-        specialtyMap.set(apt.specialty, current + 1);
-      }
-    }
-    const topSpecialties = Array.from(specialtyMap.entries())
-      .map(([specialty, count]) => ({ specialty, count }))
-      .sort((a, b) => b.count - a.count);
+    const specialtyRows = await db.execute<any>(sql`
+      SELECT specialty, COUNT(*)::int AS count FROM appointments
+      WHERE date >= ${monthStart} AND date <= ${monthEnd} AND specialty IS NOT NULL ${clinicFilter}
+      GROUP BY specialty ORDER BY count DESC
+    `);
+    const topSpecialties = (specialtyRows as any[]).map((r: any) => ({ specialty: r.specialty, count: r.count }));
 
+    const [typeStats] = await db.execute<any>(sql`
+      SELECT
+        COUNT(*) FILTER (WHERE type = 'consultation')::int AS consultation,
+        COUNT(*) FILTER (WHERE type = 'follow-up')::int AS follow_up,
+        COUNT(*) FILTER (WHERE type = 'exam')::int AS exam
+      FROM appointments
+      WHERE date >= ${monthStart} AND date <= ${monthEnd} ${clinicFilter}
+    `);
     const appointmentsByType = {
-      consultation: monthAppointments.filter(a => a.type === 'consultation').length,
-      followUp: monthAppointments.filter(a => a.type === 'follow-up').length,
-      exam: monthAppointments.filter(a => a.type === 'exam').length
+      consultation: typeStats?.consultation ?? 0,
+      followUp: typeStats?.follow_up ?? 0,
+      exam: typeStats?.exam ?? 0,
     };
 
-    // Payment methods stats
-    const paidAppointments = monthAppointments.filter(a => a.paymentMethod);
+    const paymentRows = await db.execute<any>(sql`
+      SELECT LOWER(payment_method) AS method, COUNT(*)::int AS count FROM appointments
+      WHERE date >= ${monthStart} AND date <= ${monthEnd} AND payment_method IS NOT NULL ${clinicFilter}
+      GROUP BY LOWER(payment_method) ORDER BY count DESC
+    `);
     const methodNormalize: Record<string, string> = {
-      'cash': 'dinheiro',
-      'debit': 'debito',
-      'debit_card': 'debito',
-      'credit': 'credito',
-      'credit_card': 'credito',
-      'card': 'credito_online',
+      'cash': 'dinheiro', 'debit': 'debito', 'debit_card': 'debito',
+      'credit': 'credito', 'credit_card': 'credito', 'card': 'credito_online',
     };
-    const paymentMethodMap: Map<string, number> = new Map();
-    for (const apt of paidAppointments) {
-      if (apt.paymentMethod) {
-        const raw = apt.paymentMethod.toLowerCase();
-        const method = methodNormalize[raw] || raw;
-        const current = paymentMethodMap.get(method) || 0;
-        paymentMethodMap.set(method, current + 1);
-      }
-    }
-    const totalPaidCount = paidAppointments.length;
     const paymentMethodLabels: Record<string, string> = {
-      'dinheiro': 'Dinheiro',
-      'cash': 'Dinheiro',
-      'pix': 'PIX Presencial',
-      'pix_online': 'PIX Online',
-      'credito_online': 'Cartão Crédito Online',
-      'debito_online': 'Cartão Débito Online',
-      'debito': 'Cartão Débito Presencial',
-      'debit': 'Cartão Débito Presencial',
-      'debit_card': 'Cartão Débito Presencial',
-      'credito': 'Cartão Crédito Presencial',
-      'credit': 'Cartão Crédito Presencial',
-      'credit_card': 'Cartão Crédito Presencial',
-      'card': 'Cartão Crédito Online',
+      'dinheiro': 'Dinheiro', 'cash': 'Dinheiro', 'pix': 'PIX Presencial',
+      'pix_online': 'PIX Online', 'credito_online': 'Cartão Crédito Online',
+      'debito_online': 'Cartão Débito Online', 'debito': 'Cartão Débito Presencial',
+      'debit': 'Cartão Débito Presencial', 'debit_card': 'Cartão Débito Presencial',
+      'credito': 'Cartão Crédito Presencial', 'credit': 'Cartão Crédito Presencial',
+      'credit_card': 'Cartão Crédito Presencial', 'card': 'Cartão Crédito Online',
     };
-    const topPaymentMethods = Array.from(paymentMethodMap.entries())
+    const methodMap = new Map<string, number>();
+    let totalPaidCount = 0;
+    for (const r of paymentRows as any[]) {
+      const normalized = methodNormalize[r.method] || r.method;
+      methodMap.set(normalized, (methodMap.get(normalized) || 0) + r.count);
+      totalPaidCount += r.count;
+    }
+    const topPaymentMethods = Array.from(methodMap.entries())
       .map(([method, count]) => ({
         method,
         label: paymentMethodLabels[method] || method,
         count,
-        percentage: totalPaidCount > 0 ? (count / totalPaidCount) * 100 : 0
+        percentage: totalPaidCount > 0 ? (count / totalPaidCount) * 100 : 0,
       }))
       .sort((a, b) => b.count - a.count);
 
-    // Confirmation channels stats
-    const channelMap: Map<string, number> = new Map();
-    for (const apt of monthAppointments) {
-      if (!apt.confirmationChannel) continue;
-      const channel = apt.confirmationChannel;
-      const current = channelMap.get(channel) || 0;
-      channelMap.set(channel, current + 1);
-    }
+    const channelRows = await db.execute<any>(sql`
+      SELECT confirmation_channel AS channel, COUNT(*)::int AS count FROM appointments
+      WHERE date >= ${monthStart} AND date <= ${monthEnd} AND confirmation_channel IS NOT NULL ${clinicFilter}
+      GROUP BY confirmation_channel ORDER BY count DESC
+    `);
     const channelLabels: Record<string, string> = {
-      'whatsapp': 'WhatsApp',
-      'presencial': 'Presencial',
-      'ligacao': 'Ligação',
-      'online': 'Online',
-      'email': 'E-mail',
+      'whatsapp': 'WhatsApp', 'presencial': 'Presencial', 'ligacao': 'Ligação',
+      'online': 'Online', 'email': 'E-mail',
     };
-    const totalWithChannel = monthAppointments.length;
-    const confirmationChannels = Array.from(channelMap.entries())
-      .map(([channel, count]) => ({
-        channel,
-        label: channelLabels[channel] || channel,
-        count,
-        percentage: totalWithChannel > 0 ? (count / totalWithChannel) * 100 : 0
-      }))
-      .sort((a, b) => b.count - a.count);
+    const confirmationChannels = (channelRows as any[]).map((r: any) => ({
+      channel: r.channel,
+      label: channelLabels[r.channel] || r.channel,
+      count: r.count,
+      percentage: totalAppts > 0 ? (r.count / totalAppts) * 100 : 0,
+    }));
 
-    // Average consultation time
-    const recordConditions = [];
-    if (clinicId) {
-      recordConditions.push(eq(appointments.clinicId, clinicId));
-    }
-    const recordsWithDuration = await db
-      .select({
-        doctor: appointments.doctor,
-        duration: attendanceRecords.attendanceDuration
-      })
-      .from(attendanceRecords)
-      .innerJoin(appointments, eq(attendanceRecords.appointmentId, appointments.id))
-      .where(
-        clinicId 
-          ? and(
-              isNotNull(attendanceRecords.attendanceDuration),
-              eq(appointments.clinicId, clinicId)
-            )
-          : isNotNull(attendanceRecords.attendanceDuration)
-      );
-
-    const doctorDurations: Map<string, { total: number; count: number }> = new Map();
-    let totalDuration = 0;
-    let totalCount = 0;
-    for (const record of recordsWithDuration) {
-      if (record.duration && record.duration > 0) {
-        // Duration is stored in seconds, convert to minutes
-        const durationMinutes = record.duration / 60;
-        totalDuration += durationMinutes;
-        totalCount += 1;
-        const current = doctorDurations.get(record.doctor) || { total: 0, count: 0 };
-        doctorDurations.set(record.doctor, {
-          total: current.total + durationMinutes,
-          count: current.count + 1
-        });
-      }
-    }
-    const overallAvg = totalCount > 0 ? Math.round(totalDuration / totalCount) : 0;
-    const byDoctor = Array.from(doctorDurations.entries())
-      .map(([doctor, data]) => ({
-        doctor,
-        avgMinutes: Math.round(data.total / data.count)
-      }))
-      .sort((a, b) => b.avgMinutes - a.avgMinutes);
+    const avgClinicFilter = clinicId ? sql`AND a.clinic_id = ${clinicId}` : sql``;
+    const avgRows = await db.execute<any>(sql`
+      SELECT a.doctor, ROUND(AVG(ar.attendance_duration) / 60.0)::int AS avg_minutes
+      FROM attendance_records ar
+      INNER JOIN appointments a ON ar.appointment_id = a.id
+      WHERE ar.attendance_duration IS NOT NULL AND ar.attendance_duration > 0 ${avgClinicFilter}
+      GROUP BY a.doctor ORDER BY avg_minutes DESC
+    `);
+    const byDoctor = (avgRows as any[]).map((r: any) => ({ doctor: r.doctor, avgMinutes: r.avg_minutes ?? 0 }));
+    const [overallAvgRow] = await db.execute<any>(sql`
+      SELECT ROUND(AVG(ar.attendance_duration) / 60.0)::int AS avg_minutes
+      FROM attendance_records ar
+      INNER JOIN appointments a ON ar.appointment_id = a.id
+      WHERE ar.attendance_duration IS NOT NULL AND ar.attendance_duration > 0 ${avgClinicFilter}
+    `);
+    const overallAvg = overallAvgRow?.avg_minutes ?? 0;
 
     return {
-      appointments: {
-        total: totalAppts,
-        completed: completedAppts,
-        cancelled: cancelledAppts,
-        noShow: noShowAppts,
-        completionRate,
-        cancellationRate,
-        noShowRate
-      },
-      patients: {
-        total: totalPatients,
-        active: activePatients,
-        inactive: inactivePatients,
-        activeRate
-      },
-      breaks: {
-        total: totalBreaks,
-        activeBreaks
-      },
-      aiUsage: {
-        credits,
-        maxCredits,
-        usageRate,
-        totalRecordings
-      },
-      messageUsage: {
-        credits: messageCredits,
-        maxCredits: maxMessageCredits,
-        usageRate: messageUsageRate,
-        totalSent
-      },
-      scheduleOccupancy: {
-        totalSlots,
-        scheduled,
-        occupancyRate
-      },
+      appointments: { total: totalAppts, completed: completedAppts, cancelled: cancelledAppts, noShow: noShowAppts, completionRate, cancellationRate, noShowRate },
+      patients: { total: totalPatients, active: activePatients, inactive: inactivePatients, activeRate },
+      breaks: { total: totalBreaks, activeBreaks },
+      aiUsage: { credits, maxCredits, usageRate, totalRecordings },
+      messageUsage: { credits: messageCredits, maxCredits: maxMessageCredits, usageRate: messageUsageRate, totalSent },
+      scheduleOccupancy: { totalSlots, scheduled, occupancyRate },
       topSpecialties,
       appointmentsByType,
       topPaymentMethods,
       confirmationChannels,
-      avgConsultationTime: {
-        overall: overallAvg,
-        byDoctor
-      }
+      avgConsultationTime: { overall: overallAvg, byDoctor },
     };
   }
 
   // Medication methods
-  async getMedications(): Promise<Medication[]> {
-    return await db.select().from(medications).orderBy(desc(medications.usageCount));
+  async getMedications(limit?: number, offset?: number): Promise<Medication[]> {
+    let query = db.select().from(medications).orderBy(desc(medications.usageCount));
+    if (limit) {
+      const safeLimit = Math.min(limit, 100);
+      query = query.limit(safeLimit) as any;
+      if (offset) query = query.offset(offset) as any;
+    }
+    return await query;
   }
 
   async searchMedications(query: string): Promise<Medication[]> {
@@ -2709,11 +2612,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   // WhatsApp Messages methods
-  async getWhatsappMessages(clinicId?: string): Promise<WhatsappMessage[]> {
+  async getWhatsappMessages(clinicId?: string, limit?: number, offset?: number): Promise<WhatsappMessage[]> {
+    let query;
     if (clinicId) {
-      return await db.select().from(whatsappMessages).where(eq(whatsappMessages.clinicId, clinicId)).orderBy(desc(whatsappMessages.createdAt));
+      query = db.select().from(whatsappMessages).where(eq(whatsappMessages.clinicId, clinicId)).orderBy(desc(whatsappMessages.createdAt));
+    } else {
+      query = db.select().from(whatsappMessages).orderBy(desc(whatsappMessages.createdAt));
     }
-    return await db.select().from(whatsappMessages).orderBy(desc(whatsappMessages.createdAt));
+    if (limit) {
+      const safeLimit = Math.min(limit, 100);
+      query = query.limit(safeLimit) as any;
+      if (offset) query = query.offset(offset) as any;
+    }
+    return await query;
   }
 
   async getWhatsappMessage(id: string, clinicId?: string): Promise<WhatsappMessage | undefined> {
@@ -3118,6 +3029,10 @@ export class DatabaseStorage implements IStorage {
     if (clinicId) conditions.push(eq(cashRegisterSessions.clinicId, clinicId));
     const results = await db.select().from(cashRegisterSessions).where(and(...conditions)).orderBy(desc(cashRegisterSessions.openedAt)).limit(1);
     return results[0] || null;
+  }
+
+  async getAllOpenCashSessions(): Promise<CashRegisterSession[]> {
+    return db.select().from(cashRegisterSessions).where(eq(cashRegisterSessions.status, 'open'));
   }
 
   async getCashSessions(clinicId: string | undefined, startDate: string, endDate: string): Promise<CashRegisterSession[]> {

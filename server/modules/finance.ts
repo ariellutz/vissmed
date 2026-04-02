@@ -9,7 +9,7 @@ import { GoogleGenAI } from "@google/genai";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { getRedisClient } from "../redis";
 
-async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
+export async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
   try {
     const existingTransactions = await storage.getCashTransactions(session.id);
 
@@ -232,14 +232,6 @@ export function registerFinanceRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const session = await storage.getOpenCashSession(clinicId);
       if (!session) return res.json(null);
-      if (clinicId) {
-        const lastSync = await getCashSyncTimestamp(session.id);
-        const now = Date.now();
-        if (now - lastSync > 10000) {
-          await syncCashRegisterWithAppointments(session, clinicId);
-          await setCashSyncTimestamp(session.id, now);
-        }
-      }
       const transactions = await storage.getCashTransactions(session.id);
       res.json({ ...session, transactions });
     } catch (error) {
@@ -558,12 +550,26 @@ export function registerFinanceRoutes(app: Express) {
     }
   });
 
-  // GET /api/dashboard/stats - Get comprehensive dashboard statistics
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const { startDate, endDate } = req.query;
+      const cacheKey = `dashboard:${clinicId || 'all'}:${startDate || ''}:${endDate || ''}`;
+
+      const redis = getRedisClient();
+      if (redis) {
+        try {
+          const cached = await redis.get(cacheKey);
+          if (cached) return res.json(JSON.parse(cached));
+        } catch {}
+      }
+
       const stats = await storage.getDashboardStats(clinicId, startDate as string | undefined, endDate as string | undefined);
+
+      if (redis) {
+        redis.set(cacheKey, JSON.stringify(stats), "EX", 30).catch(() => {});
+      }
+
       res.json(stats);
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);

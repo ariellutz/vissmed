@@ -47,7 +47,7 @@ The backend utilizes Express.js with TypeScript, serving a RESTful API under the
 | shared | `server/modules/shared.ts` | — | AI client (callAi), HTML templates, utilities |
 
 ### Data Storage
-PostgreSQL serves as the primary database, managed by Drizzle ORM. Database schemas are defined in `shared/schema.ts`, and migrations are handled via drizzle-kit. **Database connection is centralized** in `server/db/pool.ts` (single Pool, max 20 connections) and `server/db/drizzle.ts` (single Drizzle instance). All modules import from these files — no direct `pg` imports elsewhere.
+PostgreSQL serves as the primary database, managed by Drizzle ORM. Database schemas are defined in `shared/schema.ts`, and migrations are handled via drizzle-kit. **Database connection is centralized** in `server/db/pool.ts` (single Pool, max 50 connections) and `server/db/drizzle.ts` (single Drizzle instance). All modules import from these files — no direct `pg` imports elsewhere.
 
 **Referential Integrity (FK Constraints)**: All 23 tables with `clinicId` have FK constraints referencing `clinics.id`. Cross-table relationships (e.g., `appointments → clients`, `attendance_records → appointments`, `patient_notes → clients`) are enforced with appropriate ON DELETE rules:
 - **RESTRICT**: `clinics` (from users, team_members, clients, appointments, convenios, doctor_signatures, signed_documents, payment_transfers, patient_credits, cash_register_sessions, cash_register_transactions) — prevents accidental clinic deletion
@@ -103,10 +103,32 @@ The system is prepared for horizontal scaling via Redis. When `REDIS_URL` is set
 
 **Config**: `server/redis.ts` — shared Redis client module with lazy connection, auto-retry (5 attempts), pub/sub clients for Socket.IO adapter.
 
+### BullMQ Async Job Processing
+When Redis is available, heavy AI operations (transcription, TTS) are processed asynchronously via BullMQ queues. Infrastructure in `server/queue/`:
+- `server/queue/index.ts` — Queue/Worker factory, `addJob()`, `getJobStatus()`, graceful `shutdownQueues()`
+- `server/queue/workers.ts` — `initWorkers()` registers workers for `ai:transcription` (concurrency 2) and `ai:tts` (concurrency 2)
+- **Fallback**: When Redis is not configured, all processing runs synchronously inline (no behavior change)
+- **Job status endpoint**: `GET /api/jobs/:queueName/:jobId` returns `{ status, result?, error? }`
+- **Audio transcription**: POST returns `202 { jobId, recordingId, status: "processing" }` when queue available; frontend can poll job status
+- Workers: 3 retry attempts with exponential backoff (2s base), completed jobs kept 100, failed kept 50
+
+### Distributed Locking
+`server/utils/distributed-lock.ts` provides `withLock(key, ttlSeconds, fn)` using Redis SET NX EX + Lua-script release. Falls back to direct execution when Redis unavailable.
+- **Patient credits**: All credit read-modify-write operations (`credit:lock:{clientId}`, 10s TTL) in appointment create/update/cancel are wrapped with distributed lock to prevent race conditions
+
+### Dashboard Cache
+Redis cache for `/api/dashboard/stats` with 30s TTL, keyed by `dashboard:{clinicId}:{startDate}:{endDate}`. Invalidated on appointment POST/PATCH/DELETE via `invalidateDashboardCache()` using Redis KEYS pattern scan.
+
+### Cash Register Sync
+Moved from inline sync on GET `/api/cash-register/current` to cron job (`*/2 * * * *`) that syncs all open cash sessions. Function `syncCashRegisterWithAppointments` exported from `server/modules/finance.ts`.
+
+### Performance Indexes
+Migration `0002_performance_indexes.sql` adds 11 indexes on high-traffic query paths (doctor_breaks, consultation_recordings, whatsapp_messages, patient_notes, users, cash_register_transactions, waiting_list).
+
 ### Production Readiness
 - **Healthcheck**: `GET /healthz` — liveness probe (always 200 if process running)
 - **Readiness**: `GET /readyz` — checks DB pool connectivity + Redis (if configured); returns 503 if unhealthy
-- **Graceful shutdown**: SIGTERM/SIGINT handlers close Socket.IO → HTTP server → Redis → DB pool; 15s force-exit timeout
+- **Graceful shutdown**: SIGTERM/SIGINT handlers close Socket.IO → HTTP server → BullMQ queues → Redis → DB pool; 15s force-exit timeout
 - Both endpoints bypass auth middleware and rate limiting
 
 ### Structured Logging
@@ -143,7 +165,7 @@ Rate limiting is configured in `server/middleware/rate-limiter.ts` with 8 limite
 - Both endpoints bypass auth middleware
 
 ### Feature Flags
-`server/feature-flags.ts` provides runtime toggles without redeploy. Storage: Redis key `app:feature_flags` (centralized across instances) with 5-second local cache TTL. Falls back to in-memory when Redis unavailable. `initFlags()` called on startup to load/initialize.
+`server/feature-flags.ts` provides runtime toggles without redeploy. Storage: Redis key `app:feature_flags` (centralized across instances) with 5-second local cache TTL. Falls back to in-memory when Redis unavailable. `initFlags()` called **before** `httpServer.listen()` to ensure flags are loaded before accepting requests.
 - `maintenanceMode` — blocks all API endpoints (except auth + master), returns 503
 - `disableAi` — disables AI endpoints
 - `disableWhatsapp` — disables WhatsApp notifications

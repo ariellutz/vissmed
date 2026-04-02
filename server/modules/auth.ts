@@ -641,8 +641,10 @@ export function registerAuthRoutes(app: Express) {
     }
   });
 
-  // Configure multer for admin avatar uploads
-  const avatarUpload = multer({ storage: multer.memoryStorage() });
+  const avatarUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+  });
 
   // POST /api/user/avatar - Upload admin avatar
   app.post("/api/user/avatar", avatarUpload.single('avatar'), async (req, res) => {

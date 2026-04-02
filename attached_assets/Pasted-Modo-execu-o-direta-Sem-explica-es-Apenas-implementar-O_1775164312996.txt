@@ -1,0 +1,160 @@
+Modo execução direta. Sem explicações. Apenas implementar.
+
+Objetivo: preparar o sistema para suportar 500–1000 usuários simultâneos sem degradação.
+
+========================
+FASE 1 — QUICK WINS (IMEDIATO)
+========================
+
+1. Aumentar pool de conexões PostgreSQL:
+- Arquivo: server/db/pool.ts
+- Alterar:
+  max: 20 → 50
+
+2. Criar migration com índices críticos (CONCURRENTLY):
+
+CREATE INDEX CONCURRENTLY idx_doctor_breaks_clinic ON doctor_breaks(clinic_id);
+CREATE INDEX CONCURRENTLY idx_doctor_breaks_doctor_date ON doctor_breaks(doctor_id, date);
+CREATE INDEX CONCURRENTLY idx_consultation_recordings_clinic ON consultation_recordings(clinic_id);
+CREATE INDEX CONCURRENTLY idx_consultation_recordings_appointment ON consultation_recordings(appointment_id);
+CREATE INDEX CONCURRENTLY idx_whatsapp_messages_clinic ON whatsapp_messages(clinic_id);
+CREATE INDEX CONCURRENTLY idx_patient_notes_client ON patient_notes(client_id);
+CREATE INDEX CONCURRENTLY idx_patient_notes_clinic ON patient_notes(clinic_id);
+CREATE INDEX CONCURRENTLY idx_users_clinic ON users(clinic_id);
+CREATE INDEX CONCURRENTLY idx_cash_transactions_session ON cash_register_transactions(session_id);
+CREATE INDEX CONCURRENTLY idx_payment_transactions_clinic ON payment_transactions(clinic_id);
+CREATE INDEX CONCURRENTLY idx_waiting_list_status ON waiting_list(clinic_id, status);
+
+3. Reduzir payload global:
+- express.json limit: 50mb → 5mb
+- Criar exceção apenas para rota de upload de áudio
+
+4. Multer:
+- Substituir memoryStorage → diskStorage
+- Diretório temporário /tmp/uploads
+
+========================
+FASE 2 — CACHE (ALTO IMPACTO)
+========================
+
+5. Cache Redis para dashboard:
+
+Key:
+dashboard:{clinicId}
+
+TTL:
+30 segundos
+
+Aplicar em:
+getDashboardStats()
+
+6. Invalidar cache em:
+- POST /appointments
+- PATCH /appointments
+- DELETE /appointments
+
+========================
+FASE 3 — PAGINAÇÃO OBRIGATÓRIA
+========================
+
+7. Adicionar paginação (limit + offset) em:
+
+- getAppointments()
+- getWhatsappMessages()
+- getMedications()
+
+Default:
+limit = 50
+max limit = 100
+
+========================
+FASE 4 — REFATORAÇÃO CRÍTICA
+========================
+
+8. Refatorar getDashboardStats:
+
+REMOVER:
+- .filter()
+- .reduce()
+- processamento em memória
+
+SUBSTITUIR por:
+- SQL com COUNT, SUM, AVG
+
+Objetivo:
+no máximo 2-3 queries agregadas
+
+========================
+FASE 5 — FILAS (ASSÍNCRONO)
+========================
+
+9. Implementar BullMQ + Redis
+
+Criar filas:
+
+- ai:transcription
+- ai:analysis
+- ai:tts
+- whatsapp:send
+- finance:nfse
+
+10. Mover para fila:
+
+- transcrição de áudio
+- psychology-progress
+- text-to-speech
+- envio WhatsApp
+- emissão NFS-e
+
+11. Resposta HTTP:
+- retornar jobId
+- frontend usa polling ou websocket
+
+========================
+FASE 6 — LOCKS CRÍTICOS
+========================
+
+12. Créditos:
+
+Implementar lock:
+
+Key:
+credit:lock:{clientId}
+
+OU usar SQL seguro:
+
+UPDATE credits
+SET balance = balance - X
+WHERE client_id = ? AND balance >= X
+
+========================
+FASE 7 — AJUSTES FINAIS
+========================
+
+13. Mover cash register sync:
+- remover do GET
+- criar cron job
+
+14. Preparar para PgBouncer:
+- manter pool interno ≤ 50
+- conexões externas escaláveis
+
+========================
+REGRAS
+========================
+
+- NÃO quebrar API existente
+- NÃO remover validações de segurança
+- NÃO alterar comportamento funcional
+- TODAS queries devem manter clinicId filtering
+
+========================
+RESULTADO ESPERADO
+========================
+
+- Suporte estável a 500 usuários simultâneos
+- Preparado para escalar até ~1000 com filas ativas
+- Redução de carga no DB > 60%
+- Zero operações pesadas no request thread
+
+Executar tudo em ordem.

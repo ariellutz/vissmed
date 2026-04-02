@@ -230,7 +230,9 @@ export function registerWhatsappRoutes(app: Express) {
         return res.status(403).json({ error: "Acesso negado" });
       }
       const clinicId = req.session.user?.clinicId;
-      const messages = await storage.getWhatsappMessages(clinicId);
+      const limit = Math.min(parseInt(req.query.limit as string) || 50, 100);
+      const offset = parseInt(req.query.offset as string) || 0;
+      const messages = await storage.getWhatsappMessages(clinicId, limit, offset);
       res.json(messages);
     } catch (error) {
       console.error("Error fetching WhatsApp messages:", error);

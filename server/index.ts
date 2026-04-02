@@ -314,14 +314,14 @@ app.post(
 
 app.use(
   express.json({
-    limit: '50mb',
+    limit: '5mb',
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     },
   }),
 );
 
-app.use(express.urlencoded({ extended: false, limit: '50mb' }));
+app.use(express.urlencoded({ extended: false, limit: '5mb' }));
 
 app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok", timestamp: Date.now() });
@@ -433,6 +433,23 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
+  const { initFlags } = await import("./feature-flags");
+  await initFlags();
+  log('Feature flags initialized before server listen', 'init');
+
+  try {
+    const { isQueueAvailable } = await import("./queue/index");
+    if (isQueueAvailable()) {
+      const { initWorkers } = await import("./queue/workers");
+      initWorkers();
+      log('BullMQ workers initialized', 'queue');
+    } else {
+      log('BullMQ not available (Redis not configured), using sync processing', 'queue');
+    }
+  } catch (err) {
+    log(`Failed to initialize BullMQ workers: ${err}`, 'queue');
+  }
+
   const port = parseInt(process.env.PORT || "5000", 10);
   httpServer.listen(
     {
@@ -443,8 +460,6 @@ app.use((req, res, next) => {
     async () => {
       log(`serving on port ${port}`);
       startMonitoring();
-      const { initFlags } = await import("./feature-flags");
-      await initFlags();
       
       try {
         await seedMedications();
@@ -601,6 +616,28 @@ app.use((req, res, next) => {
       });
       
       log('Appointment reminders cron job scheduled (every 5 minutes)', 'cron');
+
+      const runCashSync = async () => {
+        try {
+          const { syncCashRegisterWithAppointments } = await import("./modules/finance");
+          const allSessions = await storage.getAllOpenCashSessions();
+          for (const session of allSessions) {
+            if (session.clinicId) {
+              await syncCashRegisterWithAppointments(session, session.clinicId);
+            }
+          }
+          if (allSessions.length > 0) {
+            log(`Cash register synced for ${allSessions.length} open session(s)`, 'cron');
+          }
+        } catch (error) {
+          log(`Error syncing cash register: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('*/2 * * * *', () => withCronLock("cashsync", 180, runCashSync), {
+        timezone: 'America/Sao_Paulo'
+      });
+      log('Cash register sync cron job scheduled (every 2 minutes)', 'cron');
 
       const runAppointmentConfirmations = async () => {
         const debugLog = (msg: string, data?: any) => {
@@ -812,6 +849,12 @@ async function gracefulShutdown(signal: string) {
       resolve();
     });
   });
+
+  try {
+    const { shutdownQueues } = await import("./queue/index");
+    await shutdownQueues();
+    log("BullMQ queues closed", "shutdown");
+  } catch {}
 
   try {
     await closeRedis();

@@ -3,6 +3,8 @@ import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { aiLimiter } from "../middleware/rate-limiter";
 import multer from "multer";
+import path from "path";
+import fs from "fs";
 import { insertAttendanceRecordSchema, insertConsultationRecordingSchema, insertDoctorBreakSchema } from "@shared/schema";
 import { z } from "zod";
 import { callAi, AiConfig, sanitizeAiField, RESOURCE_NOT_FOUND } from "./shared";
@@ -10,6 +12,7 @@ import { textToSpeech } from "../replit_integrations/audio/client";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { getRedisClient } from "../redis";
 import { isAiEnabled } from "../feature-flags";
+import { addJob, getJobStatus, isQueueAvailable } from "../queue/index";
 
 const psychologyProgressCacheFallback = new Map<string, { data: any; sessionCount: number; timestamp: number }>();
 const PSYCH_CACHE_TTL = 24 * 60 * 60;
@@ -40,7 +43,16 @@ async function setPsychCache(clientId: string, data: any, sessionCount: number):
   psychologyProgressCacheFallback.set(clientId, entry);
 }
 
-const audioUpload = multer({ storage: multer.memoryStorage() });
+const uploadDir = '/tmp/uploads';
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+const audioUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, uploadDir),
+    filename: (_req, file, cb) => cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${path.extname(file.originalname)}`),
+  }),
+  limits: { fileSize: 50 * 1024 * 1024 },
+});
 
 export function registerClinicalRoutes(app: Express) {
   app.get("/api/attendance-records/count-sessions/:clientId", async (req, res) => {
@@ -495,7 +507,9 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         }
       }
 
-      const audioBase64 = audioFile.buffer.toString('base64');
+      const audioBuffer = fs.readFileSync(audioFile.path);
+      const audioBase64 = audioBuffer.toString('base64');
+      fs.unlink(audioFile.path, () => {});
       let mimeType = audioFile.mimetype || 'audio/webm';
       const originalMimeType = mimeType;
       if (!mimeType.startsWith('audio/')) {
@@ -503,12 +517,12 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
       }
       const geminiMimeType = mimeType.includes(';') ? mimeType.split(';')[0].trim() : mimeType;
       
-      if (audioFile.buffer.length < 5000) {
-        console.log(`Audio file too small: ${audioFile.buffer.length} bytes`);
+      if (audioBuffer.length < 5000) {
+        console.log(`Audio file too small: ${audioBuffer.length} bytes`);
         return res.status(400).json({ error: "Arquivo de áudio muito pequeno. Grave por mais tempo." });
       }
       
-      console.log(`Processing audio: ${audioFile.buffer.length} bytes, mimetype: ${geminiMimeType}`);
+      console.log(`Processing audio: ${audioBuffer.length} bytes, mimetype: ${geminiMimeType}`);
 
       let recording;
       try {
@@ -522,6 +536,25 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
       } catch (dbError) {
         console.error("Error creating recording in database:", dbError);
         return res.status(500).json({ error: "Erro ao salvar gravação no banco de dados" });
+      }
+
+      if (isQueueAvailable()) {
+        try {
+          const jobId = await addJob("ai:transcription", {
+            audioBase64,
+            mimeType: geminiMimeType,
+            clientId: clientId || null,
+            appointmentId: appointmentId || null,
+            duration: duration ? parseInt(duration) : null,
+            recordingId: recording.id,
+            aiConfig: consultAiConfig,
+          });
+          if (jobId) {
+            return res.status(202).json({ jobId, recordingId: recording.id, status: "processing" });
+          }
+        } catch (queueError) {
+          console.warn("[Queue] Failed to enqueue transcription job, falling back to sync:", queueError);
+        }
       }
 
       let transcriptionText = '';
@@ -608,6 +641,17 @@ Responda APENAS com o JSON, sem texto adicional.`;
     } catch (error) {
       console.error("Error processing audio transcription:", error);
       res.status(500).json({ error: "Erro ao processar transcrição de áudio" });
+    }
+  });
+
+  app.get("/api/jobs/:queueName/:jobId", async (req, res) => {
+    try {
+      const { queueName, jobId } = req.params;
+      const status = await getJobStatus(queueName, jobId);
+      if (!status) return res.status(404).json({ error: "Job não encontrado" });
+      res.json(status);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao consultar status do job" });
     }
   });
 
