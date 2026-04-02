@@ -52,6 +52,7 @@ import {
   MoreVertical,
   ChartColumn,
   Bell,
+  AlertTriangle,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6915,6 +6916,20 @@ export default function ProntuarioPage() {
     return teamMembers.find(m => m.name === user.name);
   }, [user, teamMembers]);
 
+  const { data: doctorSignatureData, isLoading: signatureCheckLoading } = useQuery<{ signatureData: string | null }>({
+    queryKey: ['/api/signatures/me', currentDoctor?.id],
+    queryFn: async () => {
+      if (!currentDoctor?.id) return { signatureData: null };
+      const res = await fetch(`/api/signatures/me?teamMemberId=${currentDoctor.id}`);
+      if (!res.ok) return { signatureData: null };
+      return res.json();
+    },
+    enabled: !!currentDoctor?.id,
+    staleTime: 30000,
+  });
+
+  const doctorHasSignature = !signatureCheckLoading && !!doctorSignatureData?.signatureData;
+
   const createBreakMutation = useMutation({
     mutationFn: async (breaks: Array<{ doctorId: string; doctorName: string; date: string; startTime: string; endTime: string; reason?: string }>) => {
       const results = [];
@@ -7253,6 +7268,15 @@ export default function ProntuarioPage() {
 
   const handleStartAttendance = () => {
     if (!selectedAppointment) return;
+    if (currentDoctor && !doctorHasSignature && !signatureCheckLoading) {
+      toast({
+        title: "Assinatura eletrônica obrigatória",
+        description: "Configure sua assinatura antes de iniciar o atendimento.",
+        variant: "destructive",
+      });
+      setSignatureModalOpen(true);
+      return;
+    }
     handleStatusChange('in-progress');
     createRecordMutation.mutate({
       ...getRecordData(),
@@ -9492,15 +9516,36 @@ export default function ProntuarioPage() {
             <div className="px-3 py-2 sm:px-6 sm:py-4 bg-white shrink-0 border-t border-slate-400">
               <div className="flex flex-wrap gap-2 sm:gap-3">
                   {(selectedAppointment?.status === 'checkin' || selectedAppointment?.status === 'calling') && (
-                    <Button
-                      onClick={handleStartAttendance}
-                      disabled={createRecordMutation.isPending}
-                      className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs sm:text-sm"
-                      data-testid="btn-start-attendance"
-                    >
-                      <PlayCircle className="h-4 w-4 mr-1 sm:mr-2" />
-                      Iniciar Atendimento
-                    </Button>
+                    <div className="flex-1 flex flex-col gap-1">
+                      <Button
+                        onClick={handleStartAttendance}
+                        disabled={createRecordMutation.isPending || signatureCheckLoading}
+                        className={cn(
+                          "w-full rounded-full text-xs sm:text-sm",
+                          currentDoctor && !doctorHasSignature && !signatureCheckLoading
+                            ? "bg-amber-500 hover:bg-amber-600 text-white"
+                            : "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                        )}
+                        data-testid="btn-start-attendance"
+                      >
+                        {currentDoctor && !doctorHasSignature && !signatureCheckLoading ? (
+                          <>
+                            <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
+                            Configurar Assinatura para Iniciar
+                          </>
+                        ) : (
+                          <>
+                            <PlayCircle className="h-4 w-4 mr-1 sm:mr-2" />
+                            Iniciar Atendimento
+                          </>
+                        )}
+                      </Button>
+                      {currentDoctor && !doctorHasSignature && !signatureCheckLoading && (
+                        <p className="text-[11px] text-amber-600 text-center">
+                          Assinatura eletrônica obrigatória antes de iniciar
+                        </p>
+                      )}
+                    </div>
                   )}
                   {selectedAppointment?.status === 'in-progress' && (
                     <>
@@ -9609,19 +9654,42 @@ export default function ProntuarioPage() {
         {currentDoctor && (
           <motion.button
             onClick={() => setSignatureModalOpen(true)}
-            className="fixed bottom-42 right-6 w-14 h-14 bg-slate-600 hover:bg-slate-700 text-white rounded-full shadow-lg flex items-center justify-center z-50"
+            className={cn(
+              "fixed bottom-42 right-6 w-14 h-14 text-white rounded-full shadow-lg flex items-center justify-center z-50",
+              !doctorHasSignature && !signatureCheckLoading
+                ? "bg-amber-500 hover:bg-amber-600"
+                : "bg-slate-600 hover:bg-slate-700"
+            )}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
+            animate={!doctorHasSignature && !signatureCheckLoading ? {
+              boxShadow: [
+                "0 0 0 0 rgba(245, 158, 11, 0)",
+                "0 0 0 6px rgba(245, 158, 11, 0.3)",
+                "0 0 0 0 rgba(245, 158, 11, 0)"
+              ]
+            } : {}}
+            transition={{ duration: 2, repeat: Infinity }}
             data-testid="btn-signature-float"
+            title={!doctorHasSignature && !signatureCheckLoading ? "Configure sua assinatura eletrônica (obrigatório)" : "Assinatura eletrônica"}
           >
-            <Pencil className="h-6 w-6" />
+            {!doctorHasSignature && !signatureCheckLoading ? (
+              <AlertTriangle className="h-6 w-6" />
+            ) : (
+              <Pencil className="h-6 w-6" />
+            )}
           </motion.button>
         )}
 
         {currentDoctor && (
           <SignaturePadModal
             open={signatureModalOpen}
-            onOpenChange={setSignatureModalOpen}
+            onOpenChange={(open) => {
+              setSignatureModalOpen(open);
+              if (!open) {
+                queryClient.invalidateQueries({ queryKey: ['/api/signatures/me', currentDoctor.id] });
+              }
+            }}
             teamMemberId={currentDoctor.id}
           />
         )}
