@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage, db } from "./storage";
 import { registerApiV1Routes } from "./api-v1";
@@ -362,7 +362,7 @@ export async function registerRoutes(
     
     // Check clinic status for non-master users
     const userRole = req.session.user.role;
-    const clinicId = (req.session.user as any).clinicId;
+    const clinicId = req.session.user?.clinicId;
     
     if (userRole !== 'master' && clinicId) {
       try {
@@ -441,7 +441,7 @@ export async function registerRoutes(
       return next();
     }
     
-    const clinicId = (req.session.user as any).clinicId;
+    const clinicId = req.session.user?.clinicId;
     if (clinicId) {
       try {
         const clinic = await storage.getClinic(clinicId);
@@ -485,7 +485,7 @@ export async function registerRoutes(
       }
       
       // Check if clinicId is in session (for team members like recepcao, gerente, doctor)
-      const sessionClinicId = (req.session.user as any).clinicId;
+      const sessionClinicId = req.session.user?.clinicId;
       if (sessionClinicId) {
         const clinic = await storage.getClinic(sessionClinicId);
         if (clinic) {
@@ -607,7 +607,7 @@ export async function registerRoutes(
     // Para outros usuários, busca a clínica pelo clinicId
     try {
       // Check if clinicId is in session (for team members like recepcao, gerente, doctor)
-      const sessionClinicId = (req.session.user as any).clinicId;
+      const sessionClinicId = req.session.user?.clinicId;
       if (sessionClinicId) {
         const clinic = await storage.getClinic(sessionClinicId);
         if (clinic) {
@@ -832,7 +832,7 @@ export async function registerRoutes(
       // Update session with new data
       req.session.user.name = updatedUser.name;
       req.session.user.username = updatedUser.username;
-      (req.session.user as any).clinicName = updatedUser.clinicName;
+      req.session.user!.clinicName = updatedUser.clinicName;
 
       res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role, avatar: updatedUser.avatar, clinicName: updatedUser.clinicName } });
     } catch (error) {
@@ -899,7 +899,7 @@ export async function registerRoutes(
       const mimeType = req.file.mimetype;
       const dataUrl = `data:${mimeType};base64,${base64}`;
 
-      let clinicId = (req.session.user as any).clinicId;
+      let clinicId = req.session.user?.clinicId;
       if (!clinicId) {
         const user = await storage.getUser(req.session.user.id);
         clinicId = user?.clinicId;
@@ -3751,7 +3751,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
   // ============================================
 
   // Middleware to verify master role
-  const requireMaster = (req: any, res: any, next: any) => {
+  const requireMaster = (req: Request, res: Response, next: NextFunction) => {
     if (!req.session.user) {
       return res.status(401).json({ error: "Não autenticado" });
     }
@@ -4268,7 +4268,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
         return res.status(403).json({ error: "Acesso negado" });
       }
-      const clinicId = (req.session.user as any).clinicId;
+      const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
       if (!config && req.session.user.role === 'master') {
         config = await storage.getFirstWhatsappApiConfig();
@@ -4298,7 +4298,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
         return res.status(403).json({ error: "Acesso negado" });
       }
-      const clinicId = (req.session.user as any).clinicId;
+      const clinicId = req.session.user?.clinicId;
       let effectiveClinicId = clinicId;
       debugLog('Session user', { role: req.session.user.role, clinicId, effectiveClinicId });
       if (!effectiveClinicId && req.session.user.role === 'master') {
@@ -4401,7 +4401,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
         return res.status(403).json({ error: "Acesso negado" });
       }
-      const clinicId = (req.session.user as any).clinicId;
+      const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
       if (!config && req.session.user.role === 'master') {
         config = await storage.getFirstWhatsappApiConfig();
@@ -4422,7 +4422,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
         return res.status(403).json({ error: "Acesso negado" });
       }
-      const clinicId = (req.session.user as any).clinicId;
+      const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
       if (!config && req.session.user.role === 'master') {
         config = await storage.getFirstWhatsappApiConfig();
@@ -4487,7 +4487,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
         return res.status(403).json({ error: "Acesso negado" });
       }
-      const clinicId = (req.session.user as any).clinicId;
+      const clinicId = req.session.user?.clinicId;
       const messages = await storage.getWhatsappMessages(clinicId);
       res.json(messages);
     } catch (error) {
@@ -4498,7 +4498,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.get("/api/appointment-reminders", async (req, res) => {
     try {
-      const clinicId = (req as any).session?.clinicId;
+      const clinicId = req.session?.user?.clinicId;
       const reminders = await storage.getAppointmentReminders(clinicId);
       res.json(reminders);
     } catch (error) {
@@ -4508,7 +4508,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.post("/api/appointment-reminders", async (req, res) => {
     try {
-      const clinicId = (req as any).session?.clinicId || null;
+      const clinicId = req.session?.user?.clinicId || null;
       const { name, minutesBefore, templateId, isActive } = req.body;
       if (!name || minutesBefore === undefined) {
         return res.status(400).json({ error: "Nome e tempo são obrigatórios" });
@@ -4569,7 +4569,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
 
   app.post("/api/appointment-reminders/seed-defaults", async (req, res) => {
     try {
-      const clinicId = (req as any).session?.clinicId || null;
+      const clinicId = req.session?.user?.clinicId || null;
       const existing = await storage.getAppointmentReminders(clinicId);
       if (existing.length > 0) {
         return res.json({ message: "Lembretes padrão já existem", reminders: existing });
@@ -5344,7 +5344,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       const userRole = req.session.user?.role;
 
       if (userRole === 'doctor') {
-        teamMemberId = (req.session.user as any)?.teamMemberId;
+        teamMemberId = req.session.user?.teamMemberId;
       } else {
         teamMemberId = req.query.teamMemberId as string | undefined;
       }
@@ -5353,7 +5353,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "teamMemberId não encontrado" });
       }
 
-      const clinicId = (req.session.user as any)?.clinicId;
+      const clinicId = req.session.user?.clinicId;
       if (!clinicId) {
         return res.status(400).json({ error: "clinicId não encontrado" });
       }
@@ -5382,7 +5382,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(400).json({ error: "teamMemberId e signatureData são obrigatórios" });
       }
 
-      const clinicId = (req.session.user as any)?.clinicId;
+      const clinicId = req.session.user?.clinicId;
       if (!clinicId) {
         return res.status(400).json({ error: "clinicId não encontrado" });
       }
@@ -5407,7 +5407,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const clinicId = (req.session.user as any)?.clinicId;
+      const clinicId = req.session.user?.clinicId;
       if (!clinicId) {
         return res.status(400).json({ error: "clinicId não encontrado" });
       }

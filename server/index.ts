@@ -200,20 +200,6 @@ declare module "http" {
   }
 }
 
-declare module "express-session" {
-  interface SessionData {
-    userId?: string;
-    user?: {
-      id: string;
-      username: string;
-      name: string;
-      role: string;
-      teamMemberId?: string;
-      clinicId?: string;
-    };
-  }
-}
-
 // Stripe Integration - Initialize schema and sync
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;

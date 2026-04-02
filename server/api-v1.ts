@@ -124,8 +124,8 @@ async function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
   if (!keyRecord || !keyRecord.isActive) {
     return res.status(403).json({ error: "Invalid or inactive API key." });
   }
-  (req as any).clinicId = keyRecord.clinicId;
-  (req as any).apiKeyId = keyRecord.id;
+  req.apiKeyClinicId = keyRecord.clinicId;
+  req.apiKeyId = keyRecord.id;
   storage.updateApiKeyLastUsed(keyRecord.id).catch(() => {});
   next();
 }
@@ -676,7 +676,7 @@ export function registerApiV1Routes(app: Express) {
   // -- APPOINTMENTS --
   app.get("/api/v1/appointments", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const { date, doctor, search, clientId, cpf, startDate, endDate } = req.query;
 
       if (cpf) {
@@ -711,7 +711,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.get("/api/v1/appointments/by-cpf/:cpf", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const cpfStr = req.params.cpf.replace(/\D/g, '');
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
@@ -735,7 +735,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/appointments/by-cpf/:cpf/:appointmentId", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const cpfStr = req.params.cpf.replace(/\D/g, '');
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
@@ -761,7 +761,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/appointments/by-cpf/:cpf/cancel/:appointmentId", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const cpfStr = req.params.cpf.replace(/\D/g, '');
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
@@ -795,7 +795,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const appointment = await storage.getAppointment(req.params.id);
       if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
-      if (appointment.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (appointment.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
       res.json(appointment);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar agendamento" });
@@ -804,7 +804,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/appointments", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const body = { ...req.body };
 
       let patientCreated = false;
@@ -887,7 +887,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getAppointment(req.params.id);
       if (!existing) return res.status(404).json({ error: "Agendamento não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
       const { clinicId: _, ...updateData } = req.body;
       const appointment = await storage.updateAppointment(req.params.id, updateData);
       if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
@@ -901,7 +901,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getAppointment(req.params.id);
       if (!existing) return res.status(404).json({ error: "Agendamento não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
       const deleted = await storage.deleteAppointment(req.params.id);
       if (!deleted) return res.status(404).json({ error: "Agendamento não encontrado" });
       res.json({ success: true });
@@ -913,7 +913,7 @@ export function registerApiV1Routes(app: Express) {
   // -- PATIENTS --
   app.get("/api/v1/patients", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const { search } = req.query;
       const patients = search
         ? await storage.searchClients(clinicId, search as string)
@@ -926,7 +926,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.get("/api/v1/patients/by-cpf/:cpf", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const cpfStr = req.params.cpf.replace(/\D/g, '');
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
@@ -945,7 +945,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const patient = await storage.getClient(req.params.id);
       if (!patient) return res.status(404).json({ error: "Paciente não encontrado" });
-      if (patient.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (patient.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       res.json(patient);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar paciente" });
@@ -954,7 +954,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/patients", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const body = sanitizePatientBody(req.body);
       const { data, errors } = normalizePatientFields(body);
 
@@ -982,7 +982,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getClient(req.params.id);
       if (!existing) return res.status(404).json({ error: "Paciente não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       const body = sanitizePatientBody(req.body);
       const { data, errors } = normalizePatientFields(body);
 
@@ -1003,7 +1003,7 @@ export function registerApiV1Routes(app: Express) {
   app.get("/api/v1/patients/:id/history", apiKeyAuth, async (req, res) => {
     try {
       const patient = await storage.getClient(req.params.id);
-      if (!patient || patient.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (!patient || patient.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       const history = await storage.getClientHistory(req.params.id);
       res.json(history);
     } catch (error) {
@@ -1014,7 +1014,7 @@ export function registerApiV1Routes(app: Express) {
   app.get("/api/v1/patients/:id/records", apiKeyAuth, async (req, res) => {
     try {
       const patient = await storage.getClient(req.params.id);
-      if (!patient || patient.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (!patient || patient.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       const records = await storage.getAttendanceRecordsByClientId(req.params.id);
       res.json(records);
     } catch (error) {
@@ -1032,7 +1032,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.get("/api/v1/team", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const { activeOnly } = req.query;
       const team = await storage.getTeamMembers(clinicId, activeOnly === "true");
       res.json(team.map(sanitizeTeamMember));
@@ -1045,7 +1045,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const member = await storage.getTeamMember(req.params.id);
       if (!member) return res.status(404).json({ error: "Membro não encontrado" });
-      if (member.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Membro não encontrado" });
+      if (member.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Membro não encontrado" });
       res.json(sanitizeTeamMember(member));
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar membro" });
@@ -1054,7 +1054,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/team", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const member = await storage.createTeamMember({ ...req.body, clinicId });
       res.status(201).json(member);
     } catch (error) {
@@ -1066,7 +1066,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getTeamMember(req.params.id);
       if (!existing) return res.status(404).json({ error: "Membro não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Membro não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Membro não encontrado" });
       const { clinicId: _, ...updateData } = req.body;
       const member = await storage.updateTeamMember(req.params.id, updateData);
       if (!member) return res.status(404).json({ error: "Membro não encontrado" });
@@ -1080,7 +1080,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getTeamMember(req.params.id);
       if (!existing) return res.status(404).json({ error: "Membro não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Membro não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Membro não encontrado" });
       const deleted = await storage.deleteTeamMember(req.params.id);
       if (!deleted) return res.status(404).json({ error: "Membro não encontrado" });
       res.json({ success: true });
@@ -1092,7 +1092,7 @@ export function registerApiV1Routes(app: Express) {
   // -- SPECIALTIES --
   app.get("/api/v1/specialties", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const team = await storage.getTeamMembers(clinicId, true);
       const specialtiesSet = new Set<string>();
       team.forEach(member => {
@@ -1109,7 +1109,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.get("/api/v1/doctors/by-specialty/:specialty", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const specialty = decodeURIComponent(req.params.specialty).toLowerCase();
       const team = await storage.getTeamMembers(clinicId, true);
       const doctors = team.filter(member =>
@@ -1134,7 +1134,7 @@ export function registerApiV1Routes(app: Express) {
   // -- CONVENIOS --
   app.get("/api/v1/convenios", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const { activeOnly } = req.query;
       const convenios = await storage.getConvenios(clinicId, activeOnly === "true");
       res.json(convenios);
@@ -1147,7 +1147,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const convenio = await storage.getConvenio(req.params.id);
       if (!convenio) return res.status(404).json({ error: "Convênio não encontrado" });
-      if (convenio.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Convênio não encontrado" });
+      if (convenio.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Convênio não encontrado" });
       res.json(convenio);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar convênio" });
@@ -1156,7 +1156,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/convenios", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const convenio = await storage.createConvenio({ ...req.body, clinicId });
       res.status(201).json(convenio);
     } catch (error) {
@@ -1168,7 +1168,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getConvenio(req.params.id);
       if (!existing) return res.status(404).json({ error: "Convênio não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Convênio não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Convênio não encontrado" });
       const { clinicId: _, ...updateData } = req.body;
       const convenio = await storage.updateConvenio(req.params.id, updateData);
       if (!convenio) return res.status(404).json({ error: "Convênio não encontrado" });
@@ -1182,7 +1182,7 @@ export function registerApiV1Routes(app: Express) {
     try {
       const existing = await storage.getConvenio(req.params.id);
       if (!existing) return res.status(404).json({ error: "Convênio não encontrado" });
-      if (existing.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Convênio não encontrado" });
+      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Convênio não encontrado" });
       const deleted = await storage.deleteConvenio(req.params.id);
       if (!deleted) return res.status(404).json({ error: "Convênio não encontrado" });
       res.json({ success: true });
@@ -1210,7 +1210,7 @@ export function registerApiV1Routes(app: Express) {
   // -- WAITING LIST --
   app.get("/api/v1/waitlist", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const { doctorId } = req.query;
       const waitlist = await storage.getWaitingList(clinicId, doctorId as string);
       res.json(waitlist);
@@ -1221,7 +1221,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/waitlist", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const entry = await storage.createWaitingListEntry({ ...req.body, clinicId });
       res.status(201).json(entry);
     } catch (error) {
@@ -1252,7 +1252,7 @@ export function registerApiV1Routes(app: Express) {
   // -- DASHBOARD STATS --
   app.get("/api/v1/dashboard", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const today = new Date().toISOString().split("T")[0];
       const [todayAppts, allPatients, team, waitlist] = await Promise.all([
         storage.getAppointments(clinicId, today),
@@ -1283,7 +1283,7 @@ export function registerApiV1Routes(app: Express) {
   // -- PAYMENT METHODS & FEES --
   app.get("/api/v1/payment-fees", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const fees = await storage.getPaymentMethodFees(clinicId);
       res.json(fees);
     } catch (error) {
@@ -1293,7 +1293,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.put("/api/v1/payment-fees", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const fees = await storage.upsertPaymentMethodFees(clinicId, req.body);
       res.json(fees);
     } catch (error) {
@@ -1304,7 +1304,7 @@ export function registerApiV1Routes(app: Express) {
   // -- WORK SCHEDULES --
   app.get("/api/v1/schedules", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const schedules = await storage.getWorkSchedulePresets(clinicId);
       res.json(schedules);
     } catch (error) {
@@ -1314,7 +1314,7 @@ export function registerApiV1Routes(app: Express) {
 
   app.post("/api/v1/schedules", apiKeyAuth, async (req, res) => {
     try {
-      const clinicId = (req as any).clinicId;
+      const clinicId = req.apiKeyClinicId;
       const schedule = await storage.createWorkSchedulePreset({ ...req.body, clinicId });
       res.status(201).json(schedule);
     } catch (error) {
@@ -1428,7 +1428,7 @@ export function registerApiV1Routes(app: Express) {
   app.get("/api/v1/patients/:id/notes", apiKeyAuth, async (req, res) => {
     try {
       const patient = await storage.getClient(req.params.id);
-      if (!patient || patient.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (!patient || patient.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       const notes = await storage.getPatientNotes(req.params.id);
       res.json(notes);
     } catch (error) {
@@ -1439,7 +1439,7 @@ export function registerApiV1Routes(app: Express) {
   app.post("/api/v1/patients/:id/notes", apiKeyAuth, async (req, res) => {
     try {
       const patient = await storage.getClient(req.params.id);
-      if (!patient || patient.clinicId !== (req as any).clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (!patient || patient.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       const note = await storage.createPatientNote({ ...req.body, clientId: req.params.id });
       res.status(201).json(note);
     } catch (error) {

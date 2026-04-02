@@ -1,0 +1,99 @@
+Você é um engenheiro sênior responsável por evoluir a segurança e consistência do sistema.
+
+CONTEXTO:
+O sistema já possui autenticação funcional (req.session.user), porém:
+- O campo clinicId NÃO está tipado corretamente
+- Existem múltiplos usos de (req.session.user as any)
+- Isso remove completamente a segurança de tipos
+- Pode causar falhas silenciosas e bugs críticos (especialmente multi-tenant)
+
+OBJETIVO:
+Eliminar completamente o uso de `as any` e garantir tipagem forte e segura da sessão.
+
+REGRAS:
+- ZERO uso de `any`
+- Tipagem deve refletir exatamente o que existe na sessão
+- Não quebrar o fluxo atual de autenticação
+- Não introduzir duplicação de tipos
+- Garantir compatibilidade com Express + express-session
+
+IMPLEMENTAÇÃO:
+
+1. Estender a tipagem global do Express Session
+
+- Criar ou atualizar:
+  server/types/express-session.d.ts
+
+- Definir corretamente:
+
+interface SessionUser {
+  id: string;
+  email: string;
+  clinicId: string;
+  role?: string;
+  // incluir todos os campos reais usados no projeto
+}
+
+declare module 'express-session' {
+  interface SessionData {
+    user?: SessionUser;
+  }
+}
+
+2. Remover TODOS os usos de:
+
+(req.session.user as any)
+
+Substituir por:
+req.session.user?.clinicId
+
+3. Garantir segurança de acesso:
+
+- Onde clinicId for obrigatório:
+  → validar explicitamente
+  → se não existir, retornar erro (não confiar na tipagem)
+
+Exemplo:
+if (!req.session.user?.clinicId) {
+  return res.status(403).json({ error: 'Clinic não identificado' });
+}
+
+4. Refatorar pontos críticos:
+
+- Buscar todos os usos de:
+  - clinicId
+  - req.session.user
+- Garantir que nenhum acesso assume existência sem validação
+
+5. Validação de multi-tenant:
+
+- Garantir que TODA query usa clinicId
+- Se clinicId estiver undefined → NUNCA executar query
+
+6. Testes obrigatórios:
+
+- Login → session.user contém clinicId corretamente tipado
+- Rotas autenticadas → funcionam normalmente
+- Rotas sem session → continuam bloqueadas
+- Nenhum erro de TypeScript
+- Build sem warnings
+
+7. Code quality:
+
+- Garantir autocomplete funcionando
+- Garantir que erros aparecem em tempo de compilação (não runtime)
+
+OUTPUT ESPERADO:
+
+- Arquivo de tipagem criado/modificado
+- Lista de arquivos refatorados (onde havia `as any`)
+- Confirmação de remoção total de `any`
+- Resultado dos testes
+- Garantia de que multi-tenant está protegido via tipagem + validação
+
+IMPORTANTE:
+Esse passo não é cosmético.
+Ele elimina uma classe inteira de bugs silenciosos e falhas de segurança.
+
+Entrada:
+[COLE OS TRECHOS COM req.session.user]
