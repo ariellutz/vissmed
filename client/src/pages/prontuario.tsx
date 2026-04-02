@@ -7269,11 +7269,6 @@ export default function ProntuarioPage() {
   const handleStartAttendance = () => {
     if (!selectedAppointment) return;
     if (currentDoctor && !doctorHasSignature && !signatureCheckLoading) {
-      toast({
-        title: "Assinatura eletrônica obrigatória",
-        description: "Configure sua assinatura antes de iniciar o atendimento.",
-        variant: "destructive",
-      });
       setSignatureModalOpen(true);
       return;
     }
