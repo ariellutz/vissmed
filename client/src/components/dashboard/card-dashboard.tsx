@@ -369,7 +369,7 @@ function CardDashboard() {
           <Settings className="w-6 h-6" />
         </button>
       )}
-      <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-[#019da9] hidden sm:block">
+      <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-white/30 hidden sm:block">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <span className="text-[9px]">Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           <span className="text-[10px]">Versão 1.0</span>
