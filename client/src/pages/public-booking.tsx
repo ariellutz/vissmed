@@ -698,10 +698,10 @@ export default function PublicBookingPage() {
                       type="button"
                       onClick={() => setAttendanceType("presencial")}
                       className={cn(
-                        "relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all",
+                        "relative flex flex-col items-center gap-2 p-4 rounded-2xl transition-all",
                         attendanceType === "presencial"
-                          ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
-                          : "border-gray-200 hover:border-gray-300 bg-white"
+                          ? "bg-[#4a9f91]/5 shadow-sm"
+                          : "bg-white"
                       )}
                       data-testid="button-presencial"
                     >
@@ -729,10 +729,10 @@ export default function PublicBookingPage() {
                         type="button"
                         onClick={() => setAttendanceType("telemedicina")}
                         className={cn(
-                          "relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all",
+                          "relative flex flex-col items-center gap-2 p-4 rounded-2xl transition-all",
                           attendanceType === "telemedicina"
-                            ? "border-[#4a9f91] bg-[#4a9f91]/5 shadow-sm"
-                            : "border-gray-200 hover:border-gray-300 bg-white"
+                            ? "bg-[#4a9f91]/5 shadow-sm"
+                            : "bg-white"
                         )}
                         data-testid="button-telemedicina"
                       >
