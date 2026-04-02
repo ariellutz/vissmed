@@ -1,0 +1,90 @@
+Tarefa: Aplicar correções críticas identificadas na auditoria de rate limiting e rotas de IA.
+
+Objetivo: Eliminar bug em runtime, remover código morto e fechar brechas de scraping antes de avançar para próxima fase.
+
+---
+
+ITEM 1 — CORRIGIR BUG CRÍTICO (getClinicAi)
+
+Problema:
+A rota POST /api/medications/validate utiliza getClinicAi(), que não existe, causando ReferenceError em runtime.
+
+Ação:
+1. Localizar a rota em server/routes.ts
+2. Substituir:
+   const ai = getClinicAi(medAiToken)
+
+   por:
+   import { GoogleGenerativeAI } from '@google/generative-ai';
+   const ai = new GoogleGenerativeAI(medAiToken);
+
+   (ou usar o wrapper já existente no projeto, se houver)
+
+3. Adicionar aiLimiter na rota:
+   app.post('/api/medications/validate', aiLimiter, async (...) => { ... })
+
+4. Validar que a rota responde corretamente após alteração
+
+---
+
+ITEM 2 — REMOVER OU INTEGRAR ROTAS DE INTEGRAÇÃO (CÓDIGO MORTO)
+
+Problema:
+Arquivos em server/replit_integrations/* possuem rotas que nunca são registradas no Express.
+
+Ação:
+1. Verificar se essas rotas são utilizadas em produção
+2. Se NÃO forem:
+   - Remover completamente a pasta:
+     server/replit_integrations/
+3. Se forem necessárias:
+   - Importar e registrar explicitamente em server/index.ts:
+     registerAudioRoutes(app)
+     registerChatRoutes(app)
+     registerImageRoutes(app)
+
+Regra:
+Não manter código morto no projeto
+
+---
+
+ITEM 3 — PROTEGER GETs PÚBLICOS CONTRA SCRAPING
+
+Problema:
+Rotas GET em /api/public/* não possuem rate limiting
+
+Ação:
+Aplicar publicLimiter em todas as rotas públicas
+
+Opção recomendada:
+app.use('/api/public', publicLimiter);
+
+Ou aplicar individualmente nos endpoints GET
+
+---
+
+VALIDAÇÃO FINAL
+
+Após implementar:
+
+1. Testar rota /api/medications/validate → não deve quebrar
+2. Testar limite de IA → bloquear após 15 req/min
+3. Testar limite público → bloquear após 20 req/5min
+4. Confirmar que não existem rotas mortas não utilizadas
+
+---
+
+IMPORTANTE
+
+- Não alterar comportamento funcional das rotas
+- Apenas corrigir segurança e estrutura
+- Manter logs limpos (sem warnings)
+- Garantir que o servidor inicia normalmente
+
+---
+
+Entregar:
+
+- Lista dos arquivos modificados
+- Confirmação de testes realizados
+- Status final: OK / ERRO

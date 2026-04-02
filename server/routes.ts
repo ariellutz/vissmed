@@ -3715,7 +3715,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
   });
 
   // POST /api/medications/validate - Validate medication name using Gemini AI
-  app.post("/api/medications/validate", async (req, res) => {
+  app.post("/api/medications/validate", aiLimiter, async (req, res) => {
     try {
       const { name } = req.body;
       if (!name || typeof name !== 'string') {
@@ -3731,7 +3731,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!medAiToken) {
         return res.json({ validatedName: name });
       }
-      const medAi = getClinicAi(medAiToken);
+      const medAi = new GoogleGenAI({ apiKey: medAiToken });
 
       const prompt = `Você é um farmacêutico especialista. O usuário digitou o medicamento: "${name}". Corrija erros de digitação e retorne o nome correto do medicamento em português brasileiro. Se o nome estiver correto, retorne o mesmo. Retorne apenas o nome corrigido, sem explicações.`;
 
@@ -4591,6 +4591,8 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
+  app.use("/api/public", publicLimiter);
+
   app.get("/api/public/clinic/:clinicId", async (req, res) => {
     try {
       const clinic = await storage.getClinic(req.params.clinicId);
@@ -4731,7 +4733,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.post("/api/public/waitlist", publicLimiter, async (req, res) => {
+  app.post("/api/public/waitlist", async (req, res) => {
     try {
       const { clinicId, patientName, contactPhone, doctorId, doctorName, specialty, acceptAnyDoctor, preferredWeekdays, preferredTimeStart, preferredTimeEnd, attendanceType } = req.body;
       if (!clinicId || !patientName || !contactPhone || !doctorId || !doctorName) {
@@ -4782,7 +4784,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.post("/api/public/appointments", publicLimiter, async (req, res) => {
+  app.post("/api/public/appointments", async (req, res) => {
     try {
       const { clinicId } = req.body;
       if (!clinicId) {
@@ -4901,7 +4903,7 @@ Responda APENAS com o JSON, sem texto adicional.`;
     }
   });
 
-  app.post("/api/public/checkout-telemedicine", publicLimiter, async (req, res) => {
+  app.post("/api/public/checkout-telemedicine", async (req, res) => {
     try {
       const { clinicId, patientName, patientPhone, patientAge, date, time, duration, type, doctor, specialty, attendanceType, paymentType, convenioId, convenioNumber, notes, consultationPrice } = req.body;
 
