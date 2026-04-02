@@ -1562,7 +1562,7 @@ export default function PublicBookingPage() {
                   href={`https://wa.me/55${clinic.phone.replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-3 w-full py-3 px-4 bg-[#25D366] hover:bg-[#20BD5A] text-white rounded-full font-medium transition-colors"
+                  className="flex items-center justify-center gap-3 w-full py-3 px-4 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full font-medium transition-colors"
                   data-testid="link-whatsapp-clinic"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
