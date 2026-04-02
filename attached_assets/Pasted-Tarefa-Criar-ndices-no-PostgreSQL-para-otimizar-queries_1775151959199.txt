@@ -1,0 +1,107 @@
+Tarefa: Criar índices no PostgreSQL para otimizar queries críticas e preparar o sistema para escala.
+
+Objetivo: Reduzir tempo de resposta, evitar full scans e garantir performance consistente com crescimento de dados.
+
+---
+
+CONTEXTO
+
+Atualmente o banco não possui índices explícitos para multi-tenant e queries frequentes.
+
+Isso causa:
+- lentidão progressiva com crescimento de dados
+- alto consumo de CPU no PostgreSQL
+- queries fazendo full table scan
+
+---
+
+ITEM 1 — CRIAR MIGRATION
+
+Criar nova migration SQL em:
+server/db/migrations/XXXX_add_indexes.sql
+
+IMPORTANTE:
+Usar CREATE INDEX CONCURRENTLY para evitar lock em produção.
+
+---
+
+ITEM 2 — ÍNDICES PRIORIDADE MÁXIMA (MULTI-TENANT)
+
+CREATE INDEX CONCURRENTLY idx_appointments_clinic_id ON appointments(clinic_id);
+CREATE INDEX CONCURRENTLY idx_clients_clinic_id ON clients(clinic_id);
+CREATE INDEX CONCURRENTLY idx_team_members_clinic_id ON team_members(clinic_id);
+CREATE INDEX CONCURRENTLY idx_waiting_list_clinic_id ON waiting_list(clinic_id);
+CREATE INDEX CONCURRENTLY idx_cash_register_sessions_clinic_id ON cash_register_sessions(clinic_id);
+
+---
+
+ITEM 3 — ÍNDICES DE QUERIES CRÍTICAS
+
+CREATE INDEX CONCURRENTLY idx_appointments_clinic_date ON appointments(clinic_id, date);
+CREATE INDEX CONCURRENTLY idx_appointments_clinic_status ON appointments(clinic_id, status);
+CREATE INDEX CONCURRENTLY idx_appointments_client_id ON appointments(client_id);
+
+CREATE INDEX CONCURRENTLY idx_clients_clinic_cpf ON clients(clinic_id, cpf);
+CREATE INDEX CONCURRENTLY idx_clients_clinic_phone ON clients(clinic_id, phone_digits);
+
+CREATE INDEX CONCURRENTLY idx_attendance_records_appointment_id ON attendance_records(appointment_id);
+
+---
+
+ITEM 4 — ÍNDICES DE BUSCA (TEXT SEARCH)
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE INDEX CONCURRENTLY idx_clients_name_trgm
+ON clients USING gin (name gin_trgm_ops);
+
+---
+
+ITEM 5 — EXECUÇÃO
+
+1. Rodar migration
+2. Confirmar que não houve lock (CONCURRENTLY)
+3. Verificar criação:
+
+SELECT indexname FROM pg_indexes WHERE tablename = 'appointments';
+
+---
+
+ITEM 6 — VALIDAÇÃO DE PERFORMANCE
+
+Antes/depois (opcional mas recomendado):
+
+EXPLAIN ANALYZE
+SELECT * FROM appointments
+WHERE clinic_id = 'X'
+AND date = '2026-04-02';
+
+Esperado:
+- Antes: Seq Scan
+- Depois: Index Scan
+
+---
+
+ITEM 7 — SEGURANÇA
+
+Garantir que:
+- Nenhum índice duplicado é criado
+- Nome dos índices é único
+- Migration pode rodar apenas uma vez
+
+---
+
+IMPORTANTE
+
+- NÃO alterar schema existente
+- NÃO remover índices existentes
+- NÃO executar sem CONCURRENTLY em produção
+
+---
+
+ENTREGAR
+
+- Lista de índices criados
+- Confirmação de execução sem erro
+- Comparação simples de performance (se possível)
+- Status final: OK / ERRO
