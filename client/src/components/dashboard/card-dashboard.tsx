@@ -218,7 +218,7 @@ function CardDashboard() {
 
   return (
     <div 
-      className="fixed inset-0 top-20 flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 top-20 flex items-center justify-center px-4 md:px-8 overflow-hidden md:pb-16 pb-8 pt-2 md:pt-0"
       style={{ 
         backgroundImage: `linear-gradient(rgba(0, 76, 72, 0.6), rgba(0, 76, 72, 0.6)), url(${bgDashboard})`,
         backgroundSize: 'cover',
@@ -227,8 +227,8 @@ function CardDashboard() {
         backgroundColor: '#004c48'
       }}
     >
-      <div className="hidden md:flex flex-col items-center justify-center gap-3 w-full h-full" style={{ maxWidth: 'calc((100vh - 5rem) * 16 / 9)', maxHeight: 'calc(100vh - 5rem)', aspectRatio: '16/9', padding: '3vh 4vw' }}>
-        <div className="grid grid-cols-3 gap-3 w-full shrink-0" style={{ maxWidth: '52%', margin: '0 auto' }}>
+      <div className="hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', width: 'min(48rem, 46vw)' }}>
+        <div className="grid grid-cols-3 gap-3 w-full shrink-0">
           {row1Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -240,7 +240,7 @@ function CardDashboard() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-4 gap-3 w-full shrink-0" style={{ maxWidth: '52%', margin: '0 auto' }}>
+        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto w-full shrink-0">
           {row2Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -354,8 +354,8 @@ function CardDashboard() {
         <button
           onClick={() => setShowTvPanelConfig(true)}
           data-testid="button-tv-panel"
-          className="hidden md:flex fixed z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
-          style={{ bottom: '4vh', left: '24%' }}
+          className="hidden md:flex fixed bottom-16 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          style={{ left: '3vw' }}
           title="Painel de Atendimento"
         >
           <Monitor className="w-6 h-6" />
@@ -365,14 +365,14 @@ function CardDashboard() {
         <button
           onClick={() => setShowWhatsappConfig(true)}
           data-testid="button-settings"
-          className="hidden md:flex fixed z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
-          style={{ bottom: '4vh', right: '24%' }}
+          className="hidden md:flex fixed bottom-16 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          style={{ right: '3vw' }}
           title="Configurações"
         >
           <Settings className="w-6 h-6" />
         </button>
       )}
-      <footer className="fixed bottom-0 left-0 right-0 py-3 text-white/70 text-sm border-t border-white/30 hidden md:block" style={{ paddingLeft: '24%', paddingRight: '24%' }}>
+      <footer className="fixed bottom-0 left-0 right-0 py-4 text-white/70 text-sm border-t border-white/30 hidden md:block" style={{ paddingLeft: '3vw', paddingRight: '3vw' }}>
         <div className="flex items-center justify-between">
           <span className="text-[9px]">Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           <span className="text-[10px]">Versão 1.0</span>
