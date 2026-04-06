@@ -2213,7 +2213,7 @@ export class DatabaseStorage implements IStorage {
 
     const clinicFilter = clinicId ? sql`AND clinic_id = ${clinicId}` : sql``;
 
-    const [apptStats] = await db.execute<any>(sql`
+    const apptStatsResult = await db.execute<any>(sql`
       SELECT
         COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE status IN ('completed','checkin','in-progress'))::int AS completed,
@@ -2222,6 +2222,7 @@ export class DatabaseStorage implements IStorage {
       FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} ${clinicFilter}
     `);
+    const apptStats = apptStatsResult.rows?.[0] ?? apptStatsResult[0];
     const totalAppts = apptStats?.total ?? 0;
     const completedAppts = apptStats?.completed ?? 0;
     const cancelledAppts = apptStats?.cancelled ?? 0;
@@ -2231,26 +2232,28 @@ export class DatabaseStorage implements IStorage {
     const noShowRate = totalAppts > 0 ? (noShowAppts / totalAppts) * 100 : 0;
 
     const clientClinicFilter = clinicId ? sql`WHERE clinic_id = ${clinicId}` : sql``;
-    const [patientStats] = await db.execute<any>(sql`
+    const patientStatsResult = await db.execute<any>(sql`
       SELECT
         COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE status = 'active')::int AS active,
         COUNT(*) FILTER (WHERE status = 'inactive')::int AS inactive
       FROM clients ${clientClinicFilter}
     `);
+    const patientStats = patientStatsResult.rows?.[0] ?? patientStatsResult[0];
     const totalPatients = patientStats?.total ?? 0;
     const activePatients = patientStats?.active ?? 0;
     const inactivePatients = patientStats?.inactive ?? 0;
     const activeRate = totalPatients > 0 ? (activePatients / totalPatients) * 100 : 0;
 
     const breaksClinicFilter = clinicId ? sql`AND clinic_id = ${clinicId}` : sql``;
-    const [breakStats] = await db.execute<any>(sql`
+    const breakStatsResult = await db.execute<any>(sql`
       SELECT
         COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE is_active = true)::int AS active_breaks
       FROM doctor_breaks
       WHERE date >= ${monthStart} AND date <= ${monthEnd} ${breaksClinicFilter}
     `);
+    const breakStats = breakStatsResult.rows?.[0] ?? breakStatsResult[0];
     const totalBreaks = breakStats?.total ?? 0;
     const activeBreaks = breakStats?.active_breaks ?? 0;
 
@@ -2269,21 +2272,23 @@ export class DatabaseStorage implements IStorage {
         messageCredits = clinic.currentMessageCredits ?? 100;
         maxMessageCredits = clinic.monthlyMessageCredits ?? 100;
       }
-      const [recCount] = await db.execute<any>(sql`
+      const recCountResult = await db.execute<any>(sql`
         SELECT COUNT(*)::int AS cnt FROM consultation_recordings cr
         INNER JOIN appointments a ON cr.appointment_id = a.id
         WHERE a.clinic_id = ${clinicId}
           AND cr.created_at >= ${monthStart}::timestamp
           AND cr.created_at <= (${monthEnd} || 'T23:59:59')::timestamp
       `);
+      const recCount = recCountResult.rows?.[0] ?? recCountResult[0];
       totalRecordings = recCount?.cnt ?? 0;
     } else {
-      const [recCount] = await db.execute<any>(sql`
+      const recCountResult2 = await db.execute<any>(sql`
         SELECT COUNT(*)::int AS cnt FROM consultation_recordings
         WHERE created_at >= ${monthStart}::timestamp
           AND created_at <= (${monthEnd} || 'T23:59:59')::timestamp
       `);
-      totalRecordings = recCount?.cnt ?? 0;
+      const recCount2 = recCountResult2.rows?.[0] ?? recCountResult2[0];
+      totalRecordings = recCount2?.cnt ?? 0;
     }
     const usedCredits = maxCredits - credits;
     const usageRate = maxCredits > 0 ? (usedCredits / maxCredits) * 100 : 0;
@@ -2292,27 +2297,30 @@ export class DatabaseStorage implements IStorage {
     const messageUsageRate = maxMessageCredits > 0 ? (usedMessageCredits / maxMessageCredits) * 100 : 0;
 
     const teamClinicFilter = clinicId ? sql`AND clinic_id = ${clinicId}` : sql``;
-    const [doctorCount] = await db.execute<any>(sql`
+    const doctorCountResult = await db.execute<any>(sql`
       SELECT COUNT(*)::int AS cnt FROM team_members WHERE is_active = true ${teamClinicFilter}
     `);
+    const doctorCount = doctorCountResult.rows?.[0] ?? doctorCountResult[0];
     const slotsPerDoctor = 20;
     const totalSlots = (doctorCount?.cnt ?? 0) * slotsPerDoctor;
 
-    const [todayStats] = await db.execute<any>(sql`
+    const todayStatsResult = await db.execute<any>(sql`
       SELECT COUNT(*)::int AS scheduled FROM appointments
       WHERE date = ${today} AND status != 'cancelled' ${clinicFilter}
     `);
+    const todayStats = todayStatsResult.rows?.[0] ?? todayStatsResult[0];
     const scheduled = todayStats?.scheduled ?? 0;
     const occupancyRate = totalSlots > 0 ? (scheduled / totalSlots) * 100 : 0;
 
-    const specialtyRows = await db.execute<any>(sql`
+    const specialtyRowsResult = await db.execute<any>(sql`
       SELECT specialty, COUNT(*)::int AS count FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} AND specialty IS NOT NULL ${clinicFilter}
       GROUP BY specialty ORDER BY count DESC
     `);
+    const specialtyRows = specialtyRowsResult.rows ?? specialtyRowsResult;
     const topSpecialties = (specialtyRows as any[]).map((r: any) => ({ specialty: r.specialty, count: r.count }));
 
-    const [typeStats] = await db.execute<any>(sql`
+    const typeStatsResult = await db.execute<any>(sql`
       SELECT
         COUNT(*) FILTER (WHERE type = 'consultation')::int AS consultation,
         COUNT(*) FILTER (WHERE type = 'follow-up')::int AS follow_up,
@@ -2320,17 +2328,19 @@ export class DatabaseStorage implements IStorage {
       FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} ${clinicFilter}
     `);
+    const typeStats = typeStatsResult.rows?.[0] ?? typeStatsResult[0];
     const appointmentsByType = {
       consultation: typeStats?.consultation ?? 0,
       followUp: typeStats?.follow_up ?? 0,
       exam: typeStats?.exam ?? 0,
     };
 
-    const paymentRows = await db.execute<any>(sql`
+    const paymentRowsResult = await db.execute<any>(sql`
       SELECT LOWER(payment_method) AS method, COUNT(*)::int AS count FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} AND payment_method IS NOT NULL ${clinicFilter}
       GROUP BY LOWER(payment_method) ORDER BY count DESC
     `);
+    const paymentRows = paymentRowsResult.rows ?? paymentRowsResult;
     const methodNormalize: Record<string, string> = {
       'cash': 'dinheiro', 'debit': 'debito', 'debit_card': 'debito',
       'credit': 'credito', 'credit_card': 'credito', 'card': 'credito_online',
@@ -2359,11 +2369,12 @@ export class DatabaseStorage implements IStorage {
       }))
       .sort((a, b) => b.count - a.count);
 
-    const channelRows = await db.execute<any>(sql`
+    const channelRowsResult = await db.execute<any>(sql`
       SELECT confirmation_channel AS channel, COUNT(*)::int AS count FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} AND confirmation_channel IS NOT NULL ${clinicFilter}
       GROUP BY confirmation_channel ORDER BY count DESC
     `);
+    const channelRows = channelRowsResult.rows ?? channelRowsResult;
     const channelLabels: Record<string, string> = {
       'whatsapp': 'WhatsApp', 'presencial': 'Presencial', 'ligacao': 'Ligação',
       'online': 'Online', 'email': 'E-mail',
@@ -2376,20 +2387,22 @@ export class DatabaseStorage implements IStorage {
     }));
 
     const avgClinicFilter = clinicId ? sql`AND a.clinic_id = ${clinicId}` : sql``;
-    const avgRows = await db.execute<any>(sql`
+    const avgRowsResult = await db.execute<any>(sql`
       SELECT a.doctor, ROUND(AVG(ar.attendance_duration) / 60.0)::int AS avg_minutes
       FROM attendance_records ar
       INNER JOIN appointments a ON ar.appointment_id = a.id
       WHERE ar.attendance_duration IS NOT NULL AND ar.attendance_duration > 0 ${avgClinicFilter}
       GROUP BY a.doctor ORDER BY avg_minutes DESC
     `);
+    const avgRows = avgRowsResult.rows ?? avgRowsResult;
     const byDoctor = (avgRows as any[]).map((r: any) => ({ doctor: r.doctor, avgMinutes: r.avg_minutes ?? 0 }));
-    const [overallAvgRow] = await db.execute<any>(sql`
+    const overallAvgResult = await db.execute<any>(sql`
       SELECT ROUND(AVG(ar.attendance_duration) / 60.0)::int AS avg_minutes
       FROM attendance_records ar
       INNER JOIN appointments a ON ar.appointment_id = a.id
       WHERE ar.attendance_duration IS NOT NULL AND ar.attendance_duration > 0 ${avgClinicFilter}
     `);
+    const overallAvgRow = overallAvgResult.rows?.[0] ?? overallAvgResult[0];
     const overallAvg = overallAvgRow?.avg_minutes ?? 0;
 
     return {
