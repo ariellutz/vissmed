@@ -4566,7 +4566,7 @@ _Clínica Vissmed_`;
     <AdminLayout>
       <div className="flex h-[calc(100dvh-5rem)] flex-col md:flex-row bg-slate-50/50">
         
-        <div className="hidden md:flex w-80 bg-white border-r border-slate-300 flex-col h-full overflow-hidden shrink-0">
+        <div className="hidden md:flex w-[22%] min-w-[260px] max-w-[320px] bg-white border-r border-slate-300 flex-col h-full overflow-hidden shrink-0">
            <div className="p-4 space-y-4 overflow-y-auto flex-1">
               <div className="flex items-center text-center">
                 <div className="flex-1 p-2 min-w-0">
