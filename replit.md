@@ -25,6 +25,10 @@ Vissmed is a medical clinic management platform designed for Brazilian healthcar
   - Do NOT use `sm:` (640px), `lg:` (1024px), or `xl:` (1280px) breakpoints in page/component layouts
   - Exception: `sm:max-w-` in shadcn/ui DialogContent is acceptable (controls modal max-width)
   - Mobile detection hook: `use-mobile.tsx` with MOBILE_BREAKPOINT = 768
+- **Desktop Aspect Ratio**: Dashboard desktop layout uses fixed 16:9 aspect ratio container
+  - Container: `aspectRatio: '16/9'`, `maxWidth: calc((100vh - 5rem) * 16 / 9)`
+  - Cards grid centered at 52% of container width
+  - Buttons and footer positioned with percentage-based offsets (24%)
 
 ## System Architecture
 
