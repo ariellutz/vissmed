@@ -1560,7 +1560,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 </div>
                             </div>
 
-                            <DialogFooter className="shrink-0 flex gap-3 sm:flex-row p-6 border-t bg-white">
+                            <DialogFooter className="shrink-0 flex gap-3 md:flex-row p-6 border-t bg-white">
                                 <Button
                                     variant="outline"
                                     className="flex-1 rounded-full"
@@ -1593,7 +1593,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 </Avatar>
                             </Button>
                         </SheetTrigger>
-                        <SheetContent side="right" className="w-[75%] sm:w-[400px] p-0 border-l border-border bg-white shadow-2xl">
+                        <SheetContent side="right" className="w-[75%] md:w-[400px] p-0 border-l border-border bg-white shadow-2xl">
                              <div className="flex flex-col h-full text-foreground">
                                  {/* Sheet Header Profile Section */}
                                  <div className="p-8 pb-8 bg-slate-50 border-b border-border relative">
@@ -1748,7 +1748,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 </div>
                             </div>
 
-                            <DialogFooter className="flex gap-3 sm:flex-row p-6 pt-0">
+                            <DialogFooter className="flex gap-3 md:flex-row p-6 pt-0">
                                 <Button
                                     variant="outline"
                                     className="flex-1 rounded-full"

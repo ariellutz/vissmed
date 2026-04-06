@@ -190,7 +190,7 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen w-full flex bg-background">
-      <div className="hidden lg:flex w-1/2 bg-[#4a9f91] relative overflow-hidden items-center justify-center">
+      <div className="hidden md:flex w-1/2 bg-[#4a9f91] relative overflow-hidden items-center justify-center">
         <div className="absolute inset-0 bg-[url('/login-bg.jpg')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
         <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent"></div>
         
@@ -205,10 +205,10 @@ export default function AuthPage() {
             </p>
         </div>
       </div>
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 relative" style={{ backgroundImage: "url('/auth-bg-right.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="w-full md:w-1/2 flex items-center justify-center p-8 relative" style={{ backgroundImage: "url('/auth-bg-right.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px]" />
         <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-700 relative z-10">
-          <div className="text-center lg:text-left">
+          <div className="text-center md:text-left">
             <img src={logoVissmed} alt="Vissmed" className="h-16 w-auto object-contain mb-4 mx-auto" style={{ filter: 'invert(55%) sepia(30%) saturate(600%) hue-rotate(130deg) brightness(95%) contrast(90%)' }} />
             <p className="text-muted-foreground text-center text-[12px]">
               Acesse sua conta para gerenciar sua clinica.
@@ -286,7 +286,7 @@ export default function AuthPage() {
           setShowMasterPassword(false);
         }
       }}>
-        <DialogContent className="sm:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
+        <DialogContent className="md:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
           <div className="flex flex-col">
             <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8a7e] p-6">
               <div className="flex items-center gap-3">
@@ -340,7 +340,7 @@ export default function AuthPage() {
                 </div>
               </div>
 
-              <DialogFooter className="flex gap-3 sm:flex-row pt-4">
+              <DialogFooter className="flex gap-3 md:flex-row pt-4">
                 <Button
                   type="button"
                   variant="outline"
@@ -370,7 +370,7 @@ export default function AuthPage() {
       </Dialog>
 
       <Dialog open={resetModalOpen} onOpenChange={(open) => !open && closeResetModal()}>
-        <DialogContent className="sm:max-w-[420px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0" data-testid="modal-reset-password">
+        <DialogContent className="md:max-w-[420px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0" data-testid="modal-reset-password">
           <div className="flex flex-col">
             <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8a7e] p-6">
               <div className="flex items-center gap-3">
@@ -415,7 +415,7 @@ export default function AuthPage() {
                       Um codigo de 6 digitos sera enviado para o WhatsApp cadastrado.
                     </p>
                   </div>
-                  <DialogFooter className="flex gap-3 sm:flex-row pt-2">
+                  <DialogFooter className="flex gap-3 md:flex-row pt-2">
                     <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={closeResetModal}>
                       Cancelar
                     </Button>
@@ -472,7 +472,7 @@ export default function AuthPage() {
                       </button>
                     )}
                   </div>
-                  <DialogFooter className="flex gap-3 sm:flex-row pt-2">
+                  <DialogFooter className="flex gap-3 md:flex-row pt-2">
                     <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => setResetStep(1)}>
                       <ArrowLeft className="h-4 w-4 mr-1" />
                       Voltar
@@ -535,7 +535,7 @@ export default function AuthPage() {
                       />
                     </div>
                   </div>
-                  <DialogFooter className="flex gap-3 sm:flex-row pt-2">
+                  <DialogFooter className="flex gap-3 md:flex-row pt-2">
                     <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={closeResetModal}>
                       Cancelar
                     </Button>

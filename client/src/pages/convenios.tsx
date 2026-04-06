@@ -417,7 +417,7 @@ export default function ConveniosPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <AnimatePresence>
                   {filteredConvenios.map((convenio, index) => (
                     <motion.div
@@ -709,7 +709,7 @@ export default function ConveniosPage() {
             </div>
           </ScrollArea>
 
-          <DialogFooter className="p-6 pt-4 border-t border-gray-200 shrink-0 flex gap-3 sm:flex-row">
+          <DialogFooter className="p-6 pt-4 border-t border-gray-200 shrink-0 flex gap-3 md:flex-row">
             <DialogClose asChild>
               <Button
                 variant="outline"
@@ -779,20 +779,20 @@ export default function ConveniosPage() {
       {/* Usage Details Modal */}
       <Dialog open={isUsageModalOpen} onOpenChange={(open) => !open && handleCloseUsageModal()}>
         <DialogContent className="bg-white border-gray-200 text-gray-800 max-w-2xl max-h-[85vh] flex flex-col p-0">
-          <DialogHeader className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 shrink-0">
-            <DialogTitle className="text-base sm:text-xl font-bold flex items-center gap-2 text-gray-800">
-              <ClipboardList className="w-5 h-5 sm:w-6 sm:h-6 text-[#4a9f91]" />
+          <DialogHeader className="px-4 md:px-6 py-3 md:py-4 border-b border-gray-200 shrink-0">
+            <DialogTitle className="text-base md:text-xl font-bold flex items-center gap-2 text-gray-800">
+              <ClipboardList className="w-5 h-5 md:w-6 md:h-6 text-[#4a9f91]" />
               Atendimentos - {selectedConvenio?.name}
             </DialogTitle>
           </DialogHeader>
 
-          <div className="px-4 sm:px-6 py-3 sm:pb-4 border-b border-gray-200 shrink-0">
-            <Label className="text-gray-600 mb-2 block text-xs sm:text-sm">Período</Label>
-            <div className="flex gap-2 sm:gap-3 items-center">
+          <div className="px-4 md:px-6 py-3 md:pb-4 border-b border-gray-200 shrink-0">
+            <Label className="text-gray-600 mb-2 block text-xs md:text-sm">Período</Label>
+            <div className="flex gap-2 md:gap-3 items-center">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start text-left font-normal rounded-full border-gray-300 text-xs sm:text-sm h-8 sm:h-10" data-testid="button-usage-start-date">
-                    <CalendarIcon className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <Button variant="outline" className="w-full justify-start text-left font-normal rounded-full border-gray-300 text-xs md:text-sm h-8 md:h-10" data-testid="button-usage-start-date">
+                    <CalendarIcon className="mr-1.5 md:mr-2 h-3.5 w-3.5 md:h-4 md:w-4" />
                     {format(usageDateRange.start, "dd/MM/yyyy", { locale: ptBR })}
                   </Button>
                 </PopoverTrigger>
@@ -805,11 +805,11 @@ export default function ConveniosPage() {
                   />
                 </PopoverContent>
               </Popover>
-              <span className="text-gray-500 text-xs sm:text-sm shrink-0">até</span>
+              <span className="text-gray-500 text-xs md:text-sm shrink-0">até</span>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start text-left font-normal rounded-full border-gray-300 text-xs sm:text-sm h-8 sm:h-10" data-testid="button-usage-end-date">
-                    <CalendarIcon className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <Button variant="outline" className="w-full justify-start text-left font-normal rounded-full border-gray-300 text-xs md:text-sm h-8 md:h-10" data-testid="button-usage-end-date">
+                    <CalendarIcon className="mr-1.5 md:mr-2 h-3.5 w-3.5 md:h-4 md:w-4" />
                     {format(usageDateRange.end, "dd/MM/yyyy", { locale: ptBR })}
                   </Button>
                 </PopoverTrigger>
@@ -845,7 +845,7 @@ export default function ConveniosPage() {
                 }}
                 data-testid="select-period-preset"
               >
-                <SelectTrigger className="flex-1 rounded-full border-gray-300 text-gray-600 text-[10px] sm:text-xs h-7 sm:h-8">
+                <SelectTrigger className="flex-1 rounded-full border-gray-300 text-gray-600 text-[10px] md:text-xs h-7 md:h-8">
                   <SelectValue placeholder="Período rápido" />
                 </SelectTrigger>
                 <SelectContent>
@@ -857,7 +857,7 @@ export default function ConveniosPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="flex-1 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 text-[10px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3"
+                className="flex-1 rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 text-[10px] md:text-xs h-7 md:h-8 px-2 md:px-3"
                 onClick={() => {
                   if (!selectedConvenio || convenioAppointments.length === 0) return;
                   
@@ -939,14 +939,14 @@ export default function ConveniosPage() {
                 disabled={convenioAppointments.length === 0}
                 data-testid="button-download-report"
               >
-                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" />
+                <Download className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1" />
                 Baixar PDF
               </Button>
             </div>
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto">
-            <div className="px-4 sm:px-6 py-4 sm:py-6">
+            <div className="px-4 md:px-6 py-4 md:py-6">
               {loadingAppointments ? (
                 <div className="flex items-center justify-center py-10">
                   <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#4a9f91]" />
@@ -975,25 +975,25 @@ export default function ConveniosPage() {
                     
                     return (
                       <>
-                        <div className="p-3 sm:p-4 bg-[#4a9f91]/10 rounded-xl border border-[#4a9f91]/20 mb-4">
-                          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                        <div className="p-3 md:p-4 bg-[#4a9f91]/10 rounded-xl border border-[#4a9f91]/20 mb-4">
+                          <div className="grid grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <p className="text-[10px] sm:text-xs text-gray-500">Atendimentos</p>
-                              <p className="text-sm sm:text-lg font-bold text-gray-800">{convenioAppointments.length}</p>
+                              <p className="text-[10px] md:text-xs text-gray-500">Atendimentos</p>
+                              <p className="text-sm md:text-lg font-bold text-gray-800">{convenioAppointments.length}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] sm:text-xs text-gray-500">Desconto do Convênio</p>
-                              <p className="text-sm sm:text-lg font-bold text-[#4a9f91]">{discountPct}%</p>
+                              <p className="text-[10px] md:text-xs text-gray-500">Desconto do Convênio</p>
+                              <p className="text-sm md:text-lg font-bold text-[#4a9f91]">{discountPct}%</p>
                             </div>
                             <div>
-                              <p className="text-[10px] sm:text-xs text-gray-500">Total coberto pelo convênio</p>
-                              <p className="text-sm sm:text-lg font-bold text-emerald-600">
+                              <p className="text-[10px] md:text-xs text-gray-500">Total coberto pelo convênio</p>
+                              <p className="text-sm md:text-lg font-bold text-emerald-600">
                                 R$ {totalCovered.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                               </p>
                             </div>
                             <div>
-                              <p className="text-[10px] sm:text-xs text-gray-500">Total pago na clínica</p>
-                              <p className="text-sm sm:text-lg font-bold text-gray-800">
+                              <p className="text-[10px] md:text-xs text-gray-500">Total pago na clínica</p>
+                              <p className="text-sm md:text-lg font-bold text-gray-800">
                                 R$ {totalClinic.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                               </p>
                             </div>
@@ -1003,29 +1003,29 @@ export default function ConveniosPage() {
                         {appointmentsWithValues.map((appointment) => (
                           <div
                             key={appointment.id}
-                            className="p-3 sm:p-4 bg-gray-50 rounded-xl border border-gray-200"
+                            className="p-3 md:p-4 bg-gray-50 rounded-xl border border-gray-200"
                             data-testid={`card-usage-appointment-${appointment.id}`}
                           >
                             <div className="flex items-start justify-between">
                               <div>
-                                <p className="font-medium text-gray-800 text-xs sm:text-base">{appointment.patientName}</p>
-                                <p className="text-[10px] sm:text-sm text-gray-500 flex items-center gap-1 mt-1">
+                                <p className="font-medium text-gray-800 text-xs md:text-base">{appointment.patientName}</p>
+                                <p className="text-[10px] md:text-sm text-gray-500 flex items-center gap-1 mt-1">
                                   <CalendarIcon className="w-3 h-3" />
                                   {format(parseISO(appointment.date), "dd/MM/yyyy", { locale: ptBR })}
-                                  <Clock className="w-3 h-3 ml-1 sm:ml-2" />
+                                  <Clock className="w-3 h-3 ml-1 md:ml-2" />
                                   {appointment.time}
                                 </p>
                               </div>
                               <div className="text-right">
-                                <p className="text-[10px] sm:text-sm text-gray-600">{appointment.doctor}</p>
-                                <p className="text-[10px] sm:text-xs text-gray-400">
+                                <p className="text-[10px] md:text-sm text-gray-600">{appointment.doctor}</p>
+                                <p className="text-[10px] md:text-xs text-gray-400">
                                   {appointment.type === 'consultation' ? 'Consulta' : 
                                    appointment.type === 'follow-up' ? 'Retorno' : 
                                    appointment.type === 'exam' ? 'Exame' : appointment.type}
                                 </p>
                               </div>
                             </div>
-                            <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-gray-200 flex items-center justify-between text-[10px] sm:text-sm">
+                            <div className="mt-2 md:mt-3 pt-2 md:pt-3 border-t border-gray-200 flex items-center justify-between text-[10px] md:text-sm">
                               <div>
                                 <span className="text-gray-500">Valor original:</span>
                                 <span className="font-medium text-gray-700 ml-1">
@@ -1040,7 +1040,7 @@ export default function ConveniosPage() {
                               </div>
                             </div>
                             {appointment.convenioNumber && (
-                              <p className="text-[10px] sm:text-xs text-gray-500 mt-1.5 sm:mt-2">
+                              <p className="text-[10px] md:text-xs text-gray-500 mt-1.5 md:mt-2">
                                 Carteirinha: {appointment.convenioNumber}
                               </p>
                             )}
@@ -1054,11 +1054,11 @@ export default function ConveniosPage() {
             </div>
           </div>
 
-          <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 shrink-0 flex gap-2 sm:gap-3 sm:flex-row">
+          <DialogFooter className="px-4 md:px-6 py-3 md:py-4 border-t border-gray-200 shrink-0 flex gap-2 md:gap-3 md:flex-row">
             <Button
               variant="outline"
               onClick={handleCloseUsageModal}
-              className="flex-1 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-full text-xs sm:text-sm"
+              className="flex-1 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-full text-xs md:text-sm"
               data-testid="button-close-usage-modal"
             >
               Fechar
@@ -1068,7 +1068,7 @@ export default function ConveniosPage() {
                 handleCloseUsageModal();
                 if (selectedConvenio) handleOpenEditModal(selectedConvenio);
               }}
-              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs sm:text-sm"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs md:text-sm"
               data-testid="button-edit-from-usage"
             >
               Editar Convênio
@@ -1106,7 +1106,7 @@ export default function ConveniosPage() {
               </p>
             </div>
           )}
-          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+          <AlertDialogFooter className="flex gap-3 md:flex-row">
             <AlertDialogCancel className="flex-1 rounded-full" data-testid="button-limit-close">
               Entendi
             </AlertDialogCancel>

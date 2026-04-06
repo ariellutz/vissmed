@@ -243,15 +243,15 @@ function TeamMemberCard({
       exit={{ opacity: 0 }}
       whileHover={{ x: 4 }}
       className={cn(
-        "flex items-start sm:items-center justify-between p-3 sm:p-4 cursor-pointer transition-all hover:bg-slate-50 border-b border-slate-200 gap-2",
+        "flex items-start md:items-center justify-between p-3 md:p-4 cursor-pointer transition-all hover:bg-slate-50 border-b border-slate-200 gap-2",
         !member.isActive && "opacity-50"
       )}
       onClick={onEdit}
       data-testid={`card-team-member-${member.id}`}
     >
-      <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
+      <div className="flex items-start md:items-center gap-3 md:gap-4 flex-1 min-w-0">
         <div 
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden mt-0.5 sm:mt-0"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden mt-0.5 md:mt-0"
           style={{ backgroundColor: member.color || '#4a9f91' }}
         >
           {member.avatar ? (
@@ -261,9 +261,9 @@ function TeamMemberCard({
           )}
         </div>
         
-        <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 sm:flex-wrap flex-1 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center gap-0.5 md:gap-2 md:flex-wrap flex-1 min-w-0">
           <h3 className="font-semibold text-sm text-slate-900 truncate">{member.name}</h3>
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap text-xs">
+          <div className="flex items-center gap-1.5 md:gap-2 flex-wrap text-xs">
             <span className="text-slate-800 font-medium">
               {member.role === 'recepcao' ? 'Recepção' : 
                member.role === 'gerente' ? 'Gerente' : 
@@ -271,15 +271,15 @@ function TeamMemberCard({
             </span>
             {member.role !== 'recepcao' && member.role !== 'gerente' && (
               <>
-                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-slate-300 hidden md:inline">•</span>
                 <span className="text-slate-800 font-medium">R$ {consultationPrice.toFixed(0)}</span>
-                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-slate-300 hidden md:inline">•</span>
                 <span className="text-[#4a9f91] font-semibold">{clinicPercentage}%</span>
               </>
             )}
             {member.workHoursStart && member.workHoursEnd && (
               <>
-                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-slate-300 hidden md:inline">•</span>
                 <span className="text-slate-800 font-medium">{member.workHoursStart} - {member.workHoursEnd}</span>
               </>
             )}
@@ -293,7 +293,7 @@ function TeamMemberCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 md:gap-2 shrink-0">
         <button
           onClick={(e) => { e.stopPropagation(); onPauseClick(); }}
           className={cn(
@@ -303,7 +303,7 @@ function TeamMemberCard({
           title={hasBreaks ? "Pausas Ativas" : "Pausas Programadas"}
           data-testid={`button-pause-${member.id}`}
         >
-          <Coffee className="h-5 w-5 sm:h-6 sm:w-6" />
+          <Coffee className="h-5 w-5 md:h-6 md:w-6" />
         </button>
         {member.phone && (
           <a
@@ -313,7 +313,7 @@ function TeamMemberCard({
             className="text-slate-300 hover:text-green-500 transition-colors p-1"
             onClick={(e) => e.stopPropagation()}
           >
-            <svg className="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="currentColor">
+            <svg className="h-5 w-5 md:h-6 md:w-6" viewBox="0 0 24 24" fill="currentColor">
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
             </svg>
           </a>
@@ -323,7 +323,7 @@ function TeamMemberCard({
             <Button 
               variant="ghost" 
               size="icon" 
-              className="h-7 w-7 sm:h-8 sm:w-8 text-slate-300 hover:text-slate-600"
+              className="h-7 w-7 md:h-8 md:w-8 text-slate-300 hover:text-slate-600"
               onClick={(e) => e.stopPropagation()}
             >
               <MoreVertical className="h-4 w-4" />
@@ -783,10 +783,10 @@ function TeamMemberDialog({
                   data-testid="input-avatar-file"
                 />
                 
-                <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+                <div className="flex flex-col md:flex-row items-center gap-3 md:gap-4">
                   {/* Avatar Preview or Camera */}
                   <div className="flex items-center gap-2">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center shrink-0">
+                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center shrink-0">
                       {showCamera ? (
                         <video
                           ref={videoRef}
@@ -802,42 +802,42 @@ function TeamMemberDialog({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <UserCircle className="h-10 w-10 sm:h-12 sm:w-12 text-slate-300" />
+                        <UserCircle className="h-10 w-10 md:h-12 md:w-12 text-slate-300" />
                       )}
                     </div>
                     {formData.avatar && !showCamera && (
                       <button
                         type="button"
                         onClick={removeAvatar}
-                        className="w-7 h-7 sm:w-8 sm:h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors shrink-0"
+                        className="w-7 h-7 md:w-8 md:h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white transition-colors shrink-0"
                         data-testid="button-remove-avatar"
                       >
-                        <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <X className="h-3.5 w-3.5 md:h-4 md:w-4" />
                       </button>
                     )}
                   </div>
                   
                   {/* Action Buttons */}
-                  <div className="flex flex-row gap-2 sm:ml-auto">
+                  <div className="flex flex-row gap-2 md:ml-auto">
                     {showCamera ? (
                       <>
                         <Button
                           type="button"
                           onClick={capturePhoto}
-                          className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
+                          className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full h-8 md:h-9 px-3 md:px-4 text-xs md:text-sm"
                           data-testid="button-capture-photo"
                         >
-                          <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+                          <Check className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-1.5" />
                           Capturar
                         </Button>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={stopCamera}
-                          className="rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
+                          className="rounded-full h-8 md:h-9 px-3 md:px-4 text-xs md:text-sm"
                           data-testid="button-cancel-camera"
                         >
-                          <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+                          <X className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-1.5" />
                           Cancelar
                         </Button>
                       </>
@@ -847,20 +847,20 @@ function TeamMemberDialog({
                           type="button"
                           variant="outline"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
+                          className="rounded-full h-8 md:h-9 px-3 md:px-4 text-xs md:text-sm"
                           data-testid="button-upload-photo"
                         >
-                          <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+                          <Upload className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-1.5" />
                           Enviar Foto
                         </Button>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={startCamera}
-                          className="rounded-full h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
+                          className="rounded-full h-8 md:h-9 px-3 md:px-4 text-xs md:text-sm"
                           data-testid="button-open-camera"
                         >
-                          <Camera className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+                          <Camera className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-1.5" />
                           Tirar Foto
                         </Button>
                       </>
@@ -1753,7 +1753,7 @@ function TeamMemberDialog({
                       </div>
                     )}
                   </div>
-                  <DialogFooter className="flex gap-3 sm:flex-row">
+                  <DialogFooter className="flex gap-3 md:flex-row">
                     <Button
                       type="button"
                       variant="outline"
@@ -2376,7 +2376,7 @@ function DoctorPauseDialog({
           </div>
         </div>
 
-        <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+        <DialogFooter className="flex gap-3 md:flex-row shrink-0 border-t pt-4">
           <DialogClose asChild>
             <Button variant="outline" className="flex-1 rounded-full">Fechar</Button>
           </DialogClose>
@@ -2439,7 +2439,7 @@ function DoctorPauseDialog({
               </div>
             )}
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+          <DialogFooter className="flex gap-3 md:flex-row shrink-0 border-t pt-4">
             <Button
               variant="outline"
               onClick={handleCancelConflictResolution}
@@ -2482,7 +2482,7 @@ function DoctorPauseDialog({
               </div>
             )}
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row">
+          <DialogFooter className="flex gap-3 md:flex-row">
             <Button
               variant="outline"
               onClick={() => { setDeleteConfirmOpen(false); setDeletingBreak(null); }}
@@ -3116,7 +3116,7 @@ export default function EquipePage() {
               </p>
             </div>
           )}
-          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+          <AlertDialogFooter className="flex gap-3 md:flex-row">
             <AlertDialogCancel className="flex-1 rounded-full" data-testid="button-limit-close">
               Entendi
             </AlertDialogCancel>

@@ -976,7 +976,7 @@ export default function MasterDashboard() {
   return (
     <div className="min-h-screen bg-gray-100">
       <header className="bg-[#4a9f91] text-white shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
               <img
@@ -1009,7 +1009,7 @@ export default function MasterDashboard() {
           </div>
         </div>
       </header>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
             <Building2 className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
@@ -1539,7 +1539,7 @@ export default function MasterDashboard() {
               </div>
             </div>
 
-            <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 sm:flex-row">
+            <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 md:flex-row">
               <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} className="flex-1 rounded-full" data-testid="button-cancel">
                 Cancelar
               </Button>
@@ -1954,7 +1954,7 @@ export default function MasterDashboard() {
               </div>
             </div>
 
-            <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 sm:flex-row">
+            <DialogFooter className="shrink-0 bg-white border-t px-6 py-4 flex gap-3 md:flex-row">
               <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)} className="flex-1 rounded-full" data-testid="button-edit-cancel">
                 Cancelar
               </Button>
@@ -1983,7 +1983,7 @@ export default function MasterDashboard() {
               </ul>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+          <AlertDialogFooter className="flex gap-3 md:flex-row">
             <AlertDialogCancel 
               className="flex-1 rounded-full"
               data-testid="button-delete-cancel"
@@ -2064,7 +2064,7 @@ export default function MasterDashboard() {
                   />
                 </div>
               </div>
-              <DialogFooter className="flex gap-3 sm:flex-row pt-4">
+              <DialogFooter className="flex gap-3 md:flex-row pt-4">
                 <Button
                   type="button"
                   variant="outline"
@@ -2254,7 +2254,7 @@ export default function MasterDashboard() {
               )}
             </div>
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
             <Button
               variant="outline"
               className="flex-1 rounded-full"

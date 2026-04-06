@@ -755,7 +755,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
           <div className="flex items-center gap-8 min-w-0">
             <img src={logoPocket} alt="Vissmed" className="h-8 w-auto shrink-0" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
-            <div className="hidden lg:flex items-center gap-0.5 min-w-0">
+            <div className="hidden md:flex items-center gap-0.5 min-w-0">
               {[
                 { label: "Funcionalidades", id: "funcionalidades" },
                 { label: "História", id: "historia" },
@@ -776,7 +776,7 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             <button
               onClick={() => scrollTo("cta")}
               className="w-[120px] py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all text-center"
@@ -790,7 +790,7 @@ export default function LandingPage() {
               </span>
             </Link>
           </div>
-          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden text-white p-2" data-testid="button-mobile-menu">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-white p-2" data-testid="button-mobile-menu">
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -800,7 +800,7 @@ export default function LandingPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="fixed top-16 left-0 right-0 z-50 lg:hidden border-b backdrop-blur-xl"
+          className="fixed top-16 left-0 right-0 z-50 md:hidden border-b backdrop-blur-xl"
           style={{ backgroundColor: "rgba(10,15,26,0.95)", borderColor: DARK_CARD_BORDER }}
         >
           <div className="flex flex-col px-6 py-4 gap-1">
@@ -831,13 +831,13 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-20 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
               <motion.h1
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6"
+                className="text-4xl md:text-6xl font-black leading-tight mb-6"
                 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
               >
                 <span className="text-white">O Futuro da</span>
@@ -860,7 +860,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.35 }}
-                className="flex flex-col sm:flex-row gap-4"
+                className="flex flex-col md:flex-row gap-4"
               >
                 <button
                   onClick={() => scrollTo("cta")}
@@ -885,7 +885,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, x: 40, scale: 0.95 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="hidden lg:block"
+              className="hidden md:block"
             >
               <HeroDashboard />
             </motion.div>
@@ -898,10 +898,10 @@ export default function LandingPage() {
       {/* STATS */}
       <section className="relative py-16 md:py-20" style={{ backgroundColor: DARK_CARD }}>
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((s, i) => (
               <AnimatedSection key={i} delay={i * 0.1}>
-                <div className={`text-center ${i > 0 ? 'lg:border-l' : ''}`} style={i > 0 ? { borderColor: `${CYAN}40` } : undefined}>
+                <div className={`text-center ${i > 0 ? 'md:border-l' : ''}`} style={i > 0 ? { borderColor: `${CYAN}40` } : undefined}>
                   <div className="text-4xl md:text-5xl font-black mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
                     <AnimatedCounter target={s.value} suffix={s.suffix} prefix={s.prefix || ""} />
                   </div>
@@ -926,7 +926,7 @@ export default function LandingPage() {
             </p>
           </AnimatedSection>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {features.map((f, i) => (
               <AnimatedSection key={i} delay={i * 0.05}>
                 <motion.div
@@ -1077,7 +1077,7 @@ export default function LandingPage() {
       <section id="whatsapp" className="relative py-20 md:py-32">
 
         <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             <AnimatedSection>
               <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-green-400">WhatsApp</p>
               <h2 className="text-3xl md:text-4xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
@@ -1202,7 +1202,7 @@ export default function LandingPage() {
       {/* AI SECTION */}
       <section id="ia" className="relative py-20 md:py-32">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             <AnimatedSection>
               <div className="flex justify-center">
                 <div className="relative">
@@ -1228,7 +1228,7 @@ export default function LandingPage() {
                 Grave consultas e deixe a inteligência artificial fazer o resto. Transcrição, análise, diagnóstico e plano de tratamento — tudo automático.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
                   { icon: Mic, title: "Transcrição", desc: "Gravação instantânea" },
                   { icon: Search, title: "Análise", desc: "Extração inteligente" },
@@ -1324,7 +1324,7 @@ export default function LandingPage() {
       {/* MOBILE */}
       <section id="mobile" className="relative py-20 md:py-32">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
             <AnimatedSection>
               <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Mobile</p>
               <h2 className="text-3xl md:text-4xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
@@ -1487,7 +1487,7 @@ export default function LandingPage() {
             </p>
           </AnimatedSection>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center mb-16">
             <AnimatedSection>
               <div className="flex justify-center">
                 <div className="relative">
@@ -1668,7 +1668,7 @@ export default function LandingPage() {
             </p>
           </AnimatedSection>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
             <AnimatedSection>
               <div className="space-y-4">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] mb-6" style={{ color: CYAN }}>Documentos Suportados</p>

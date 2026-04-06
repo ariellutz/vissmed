@@ -1351,7 +1351,7 @@ function HistoryTab({
       <div className="flex flex-col h-full min-h-0">
         <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-0 pb-3 border-b border-slate-400">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-1 md:gap-0 pb-3 border-b border-slate-400">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <CalendarIcon className="h-4 w-4" />
                 Consultas Anteriores ({patientAppointments.length})
@@ -1450,18 +1450,18 @@ function HistoryTab({
           </div>
         </div>
 
-        <div className="shrink-0 bg-white py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-400">
+        <div className="shrink-0 bg-white py-2 md:py-3 px-3 md:px-6 border-t border-slate-400">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <h4 className="text-xs md:text-sm font-semibold text-slate-700 flex items-center gap-1.5 md:gap-2 min-w-0">
+              <FileText className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
               <span className="truncate">Anotações Clínicas ({notes.length})</span>
             </h4>
             <Button
               onClick={() => setNoteModalOpen(true)}
-              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs sm:text-sm shrink-0"
+              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full text-xs md:text-sm shrink-0"
               data-testid="btn-add-note"
             >
-              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <Plus className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-2" />
               Nova Anotação
             </Button>
           </div>
@@ -1874,7 +1874,7 @@ function HistoryTab({
             )}
           </div>
 
-          <DialogFooter className="shrink-0 flex gap-3 sm:flex-row border-t pt-4">
+          <DialogFooter className="shrink-0 flex gap-3 md:flex-row border-t pt-4">
             <Button
               variant="outline"
               onClick={() => setHistoryModalOpen(false)}
@@ -4335,7 +4335,7 @@ function AttendanceTab({
   return (
     <>
       <div className="space-y-6 pb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-400">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-400">
           {isCompleted ? (
             <span className="text-sm font-medium text-emerald-600">Finalizado</span>
           ) : isInProgress ? (
@@ -4348,28 +4348,28 @@ function AttendanceTab({
                       <img 
                         src={doctor.avatar} 
                         alt={doctor.name} 
-                        className="h-10 w-10 sm:h-16 sm:w-16 rounded-full object-cover border-2 border-purple-300 shadow-sm shrink-0"
+                        className="h-10 w-10 md:h-16 md:w-16 rounded-full object-cover border-2 border-purple-300 shadow-sm shrink-0"
                       />
                     ) : (
-                      <div className="h-10 w-10 sm:h-16 sm:w-16 rounded-full bg-purple-100 flex items-center justify-center border-2 border-purple-300 shadow-sm shrink-0">
-                        <span className="text-xs sm:text-lg font-semibold text-purple-600">
+                      <div className="h-10 w-10 md:h-16 md:w-16 rounded-full bg-purple-100 flex items-center justify-center border-2 border-purple-300 shadow-sm shrink-0">
+                        <span className="text-xs md:text-lg font-semibold text-purple-600">
                           {doctor.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                         </span>
                       </div>
                     )}
-                    <span className="text-xs sm:text-sm text-slate-600 truncate">{doctor.name}</span>
+                    <span className="text-xs md:text-sm text-slate-600 truncate">{doctor.name}</span>
                   </div>
                 )}
               </div>
               {attendanceTimer > 0 && (
-                <span className="font-mono text-sm sm:text-lg font-bold bg-slate-100 px-2 sm:px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center justify-center gap-1.5 sm:gap-2 w-full sm:w-auto sm:shrink-0">
-                  <Timer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span className="font-mono text-sm md:text-lg font-bold bg-slate-100 px-2 md:px-3 py-1 rounded-full border border-slate-300 text-[#5d5e64] flex items-center justify-center gap-1.5 md:gap-2 w-full md:w-auto md:shrink-0">
+                  <Timer className="h-3.5 w-3.5 md:h-4 md:w-4" />
                   {formatAttendanceTime(attendanceTimer)}
                 </span>
               )}
             </>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 md:gap-3">
               {appointment.status === 'calling' ? (
                 <span className="text-sm font-medium text-amber-600 flex items-center gap-2">
                   <Bell className="h-4 w-4 animate-bounce" />
@@ -4695,24 +4695,24 @@ function AttendanceTab({
 
         {activeSubMenu === 'anamnese' && (
           <div className="pt-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
               <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                 <ClipboardList className="h-4 w-4" />
                 Anamnese
               </h4>
               {moduleAiTranscription && (
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 text-xs sm:text-[16px]" data-testid="text-recording-credits">
+                  <span className="text-slate-500 text-xs md:text-[16px]" data-testid="text-recording-credits">
                     {recordingCredits?.credits ?? 0} créditos
                   </span>
                   <Button
                     size="sm"
                     onClick={() => setRecordingModalOpen(true)}
                     disabled={!isEditable || !recordingCredits || recordingCredits.credits <= 0}
-                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-md text-xs sm:text-sm"
+                    className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full shadow-md text-xs md:text-sm"
                     data-testid="btn-gravar-consulta"
                   >
-                    <Mic className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+                    <Mic className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1" />
                     Gravar Consulta
                   </Button>
                 </div>
@@ -5628,7 +5628,7 @@ function AttendanceTab({
               </label>
             ))}
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row">
+          <DialogFooter className="flex gap-3 md:flex-row">
             <Button
               variant="outline"
               onClick={() => setCleanModalOpen(false)}
@@ -5746,7 +5746,7 @@ function AttendanceTab({
             {/* Receita B e A ocultas - aguardando integração com certificado digital ICP-Brasil */}
           </div>
           
-          <DialogFooter className="flex gap-3 sm:flex-row">
+          <DialogFooter className="flex gap-3 md:flex-row">
             <Button
               variant="outline"
               onClick={() => setPrescricaoModalOpen(false)}
@@ -5982,7 +5982,7 @@ function AttendanceTab({
               O conteúdo transcrito e a análise de IA serão apagados permanentemente. Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+          <AlertDialogFooter className="flex gap-3 md:flex-row">
             <AlertDialogCancel className="flex-1 rounded-full">
               Voltar
             </AlertDialogCancel>
@@ -6224,14 +6224,14 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 md:px-6 py-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
           <h4 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <FileText className="h-4 w-4" />
             Documentos ({documents.length})
           </h4>
           <Select value={documentFilter} onValueChange={setDocumentFilter}>
-            <SelectTrigger className="w-full sm:w-[180px] h-8 text-xs rounded-full" data-testid="select-document-filter">
+            <SelectTrigger className="w-full md:w-[180px] h-8 text-xs rounded-full" data-testid="select-document-filter">
               <SelectValue placeholder="Todos" />
             </SelectTrigger>
             <SelectContent>
@@ -6272,21 +6272,21 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
               return (
                 <div
                   key={doc.id}
-                  className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
+                  className="flex items-center gap-2 md:gap-3 p-2 md:p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
                   data-testid={`document-${doc.id}`}
                 >
-                  <div className="h-8 w-8 sm:h-10 sm:w-10 flex items-center justify-center shrink-0">
-                    <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400" />
+                  <div className="h-8 w-8 md:h-10 md:w-10 flex items-center justify-center shrink-0">
+                    <FileText className="h-4 w-4 md:h-5 md:w-5 text-slate-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1 sm:gap-2 mb-0.5">
-                      <span className="text-xs sm:text-sm font-medium text-slate-700 truncate">{doc.name}</span>
+                    <div className="flex items-center gap-1 md:gap-2 mb-0.5">
+                      <span className="text-xs md:text-sm font-medium text-slate-700 truncate">{doc.name}</span>
                       <span className="text-[10px] font-medium text-slate-500 shrink-0">{docType.label}</span>
                     </div>
                     {doc.description && (
                       <p className="text-xs text-slate-600 mb-0.5 truncate">{doc.description}</p>
                     )}
-                    <p className="text-[10px] sm:text-xs text-slate-400 truncate">
+                    <p className="text-[10px] md:text-xs text-slate-400 truncate">
                       {doc.documentDate && formatBrazilianDate(doc.documentDate)}
                       {doc.doctorName && ` • Dr(a). ${doc.doctorName}`}
                     </p>
@@ -6343,18 +6343,18 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
         })()}
       </div>
 
-      <div className="shrink-0 bg-white py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-400">
+      <div className="shrink-0 bg-white py-2 md:py-3 px-3 md:px-6 border-t border-slate-400">
         <Button
           onClick={() => setUploadDialogOpen(true)}
           disabled={!isEditable}
-          className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50 text-xs sm:text-sm"
+          className="w-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50 text-xs md:text-sm"
           data-testid="btn-upload-document"
         >
-          <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
+          <Upload className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1.5 md:mr-2" />
           Enviar Documento
         </Button>
         {!isEditable && (
-          <p className="text-[10px] sm:text-xs text-slate-400 text-center mt-2">
+          <p className="text-[10px] md:text-xs text-slate-400 text-center mt-2">
             Inicie o atendimento para enviar documentos
           </p>
         )}
@@ -6423,7 +6423,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
               />
             </div>
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row">
+          <DialogFooter className="flex gap-3 md:flex-row">
             <Button
               variant="outline"
               onClick={() => setUploadDialogOpen(false)}
@@ -6451,7 +6451,7 @@ function DocumentsTab({ clientId, isEditable = false }: { clientId: string | nul
               Tem certeza que deseja excluir o documento "{documentToDelete?.name}"? Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+          <AlertDialogFooter className="flex gap-3 md:flex-row">
             <AlertDialogCancel className="flex-1 rounded-full border-slate-200 text-slate-600 hover:bg-slate-50">
               Cancelar
             </AlertDialogCancel>
@@ -8574,10 +8574,10 @@ export default function ProntuarioPage() {
               <span className="text-slate-600">{groupedAppointments['cancelled'].length} cancelados</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-3 w-full md:w-auto">
             {isAdminOrMaster && (
               <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
-                <SelectTrigger className="flex-1 sm:flex-none sm:w-[180px] h-8 text-xs rounded-full border-slate-200" data-testid="select-doctor-filter">
+                <SelectTrigger className="flex-1 md:flex-none md:w-[180px] h-8 text-xs rounded-full border-slate-200" data-testid="select-doctor-filter">
                   <SelectValue placeholder="Todos os médicos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -8590,7 +8590,7 @@ export default function ProntuarioPage() {
             )}
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="flex-1 sm:flex-none h-8 text-xs rounded-full border-slate-200 gap-2" data-testid="btn-date-picker">
+                <Button variant="outline" className="flex-1 md:flex-none h-8 text-xs rounded-full border-slate-200 gap-2" data-testid="btn-date-picker">
                   <CalendarIcon className="h-3 w-3" />
                   {format(selectedDate, "dd/MM/yyyy")}
                 </Button>
@@ -8652,12 +8652,12 @@ export default function ProntuarioPage() {
                           isWaiting && "text-emerald-600",
                           isConfirmed && "text-violet-600"
                         )}>
-                          {isActive ? <Clock className="h-8 w-8 sm:h-10 sm:w-10" /> : isConfirmed ? <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10" /> : <MapPin className="h-8 w-8 sm:h-10 sm:w-10" />}
+                          {isActive ? <Clock className="h-8 w-8 md:h-10 md:w-10" /> : isConfirmed ? <CheckCircle2 className="h-8 w-8 md:h-10 md:w-10" /> : <MapPin className="h-8 w-8 md:h-10 md:w-10" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
                             <h3 className={cn(
-                              "font-medium text-sm sm:text-base truncate",
+                              "font-medium text-sm md:text-base truncate",
                               isActive && "text-purple-600",
                               isWaiting && "text-emerald-600",
                               isConfirmed && "text-violet-600"
@@ -8665,7 +8665,7 @@ export default function ProntuarioPage() {
                               {apt.patientName}
                             </h3>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className={cn("font-medium text-xs sm:text-sm whitespace-nowrap", config.color)}>
+                              <span className={cn("font-medium text-xs md:text-sm whitespace-nowrap", config.color)}>
                                 {config.label}
                               </span>
                               <button
@@ -8676,12 +8676,12 @@ export default function ProntuarioPage() {
                                 className="p-1 rounded-full hover:bg-slate-200 transition-colors"
                                 data-testid={`btn-status-change-${apt.id}`}
                               >
-                                <MoreVertical className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400" />
+                                <MoreVertical className="h-4 w-4 md:h-5 md:w-5 text-slate-400" />
                               </button>
-                              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 text-slate-300 hidden sm:block" />
+                              <ChevronRight className="h-4 w-4 md:h-5 md:w-5 text-slate-300 hidden md:block" />
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-500 text-xs sm:text-sm mt-0.5 flex-wrap">
+                          <div className="flex items-center gap-1.5 md:gap-2 text-slate-500 text-xs md:text-sm mt-0.5 flex-wrap">
                             <span>{apt.time}</span>
                             <span className="text-slate-300">•</span>
                             <span className="truncate max-w-[100px] sm:max-w-none">{apt.specialty || apt.type}</span>
@@ -8696,8 +8696,8 @@ export default function ProntuarioPage() {
                                 <span className="text-slate-300">•</span>
                                 <span className="flex items-center gap-1 text-[#4a9f91]">
                                   <Video className="h-3 w-3" />
-                                  <span className="hidden sm:inline">Telemedicina</span>
-                                  <span className="sm:hidden">Tele</span>
+                                  <span className="hidden md:inline">Telemedicina</span>
+                                  <span className="md:hidden">Tele</span>
                                 </span>
                               </>
                             )}
@@ -8849,8 +8849,8 @@ export default function ProntuarioPage() {
                                 <span className="text-slate-300">•</span>
                                 <span className="flex items-center gap-1 text-[#4a9f91] text-xs">
                                   <Video className="h-3 w-3" />
-                                  <span className="hidden sm:inline">Telemedicina</span>
-                                  <span className="sm:hidden">Tele</span>
+                                  <span className="hidden md:inline">Telemedicina</span>
+                                  <span className="md:hidden">Tele</span>
                                 </span>
                               </>
                             )}
@@ -8871,7 +8871,7 @@ export default function ProntuarioPage() {
         }}>
           <DialogContent 
             className={cn(
-              "flex flex-col p-0 overflow-hidden transition-all duration-300 !rounded-none sm:!rounded-none border-0",
+              "flex flex-col p-0 overflow-hidden transition-all duration-300 !rounded-none md:!rounded-none border-0",
               selectedAppointment?.status === 'in-progress' 
                 ? "w-screen h-screen max-w-none max-h-none sm:max-w-none" 
                 : "sm:max-w-[700px] max-h-[90vh]"
@@ -8939,17 +8939,17 @@ export default function ProntuarioPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <DialogHeader className="px-3 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 shrink-0 bg-[#4a9f91]">
+            <DialogHeader className="px-3 pt-3 pb-2 md:px-6 md:pt-6 md:pb-4 shrink-0 bg-[#4a9f91]">
               <DialogTitle>
                 <div className="flex items-center justify-between">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+                  <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-3 min-w-0">
                     <span className="text-white truncate">
                       {selectedAppointment?.patientName}
                       {selectedAppointment?.specialty && (
-                        <span className="sm:hidden text-white/70 font-normal"> - {selectedAppointment.specialty}</span>
+                        <span className="md:hidden text-white/70 font-normal"> - {selectedAppointment.specialty}</span>
                       )}
                     </span>
-                    <span className="text-white/50 hidden sm:inline">|</span>
+                    <span className="text-white/50 hidden md:inline">|</span>
                     <div className="flex items-center gap-2 text-xs font-normal text-white/80 flex-wrap">
                       {selectedClient?.birthDate && (
                         <>
@@ -8993,20 +8993,20 @@ export default function ProntuarioPage() {
                         );
                       })()}
                       {selectedAppointment?.specialty && (
-                        <span className="hidden sm:contents">
+                        <span className="hidden md:contents">
                           <span className="text-white/50">|</span>
                           <span className="font-medium">{selectedAppointment.specialty}</span>
                         </span>
                       )}
                     </div>
                   </div>
-                  <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6 hidden sm:block" />
+                  <img src={vissmedPocketLogo} alt="Vissmed Pocket" className="h-6 hidden md:block" />
                 </div>
               </DialogTitle>
             </DialogHeader>
 
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col sm:flex-row overflow-hidden min-h-0">
-              <div className="hidden sm:flex w-44 shrink-0 border-r border-slate-400 bg-slate-50 flex-col">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
+              <div className="hidden md:flex w-44 shrink-0 border-r border-slate-400 bg-slate-50 flex-col">
                 <TabsList className="flex flex-col h-auto bg-transparent p-3 gap-0">
                   <TabsTrigger
                     value="dados"
@@ -9240,7 +9240,7 @@ export default function ProntuarioPage() {
                 )}
               </div>
 
-              <div className="sm:hidden shrink-0 border-b border-slate-400 bg-slate-50">
+              <div className="md:hidden shrink-0 border-b border-slate-400 bg-slate-50">
                 <div className="flex overflow-x-auto scrollbar-hide">
                   <button
                     onClick={() => setActiveTab('dados')}
@@ -9509,15 +9509,15 @@ export default function ProntuarioPage() {
               </div>
             </Tabs>
 
-            <div className="px-3 py-2 sm:px-6 sm:py-4 bg-white shrink-0 border-t border-slate-400">
-              <div className="flex flex-wrap gap-2 sm:gap-3">
+            <div className="px-3 py-2 md:px-6 md:py-4 bg-white shrink-0 border-t border-slate-400">
+              <div className="flex flex-wrap gap-2 md:gap-3">
                   {(selectedAppointment?.status === 'checkin' || selectedAppointment?.status === 'calling') && (
                     <div className="flex-1 flex flex-col gap-1">
                       <Button
                         onClick={handleStartAttendance}
                         disabled={createRecordMutation.isPending || signatureCheckLoading}
                         className={cn(
-                          "w-full rounded-full text-xs sm:text-sm",
+                          "w-full rounded-full text-xs md:text-sm",
                           currentDoctor && !doctorHasSignature && !signatureCheckLoading
                             ? "bg-amber-500 hover:bg-amber-600 text-white"
                             : "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
@@ -9526,12 +9526,12 @@ export default function ProntuarioPage() {
                       >
                         {currentDoctor && !doctorHasSignature && !signatureCheckLoading ? (
                           <>
-                            <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
+                            <AlertTriangle className="h-4 w-4 mr-1 md:mr-2" />
                             Configurar Assinatura para Iniciar
                           </>
                         ) : (
                           <>
-                            <PlayCircle className="h-4 w-4 mr-1 sm:mr-2" />
+                            <PlayCircle className="h-4 w-4 mr-1 md:mr-2" />
                             Iniciar Atendimento
                           </>
                         )}
@@ -9588,7 +9588,7 @@ export default function ProntuarioPage() {
                         onClick={handleSaveProgress}
                         disabled={saveButtonState !== 'idle' || !hasUnsavedChanges}
                         className={cn(
-                          "flex-1 rounded-full relative overflow-hidden text-xs sm:text-sm",
+                          "flex-1 rounded-full relative overflow-hidden text-xs md:text-sm",
                           saveButtonState === 'saved' ? "text-white border-emerald-500" : 
                           hasUnsavedChanges && saveButtonState === 'idle' ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white shadow-md" :
                           "text-slate-400 border-slate-300 hover:bg-slate-50"
@@ -9617,10 +9617,10 @@ export default function ProntuarioPage() {
                       <Button
                         onClick={handleFinishAttendance}
                         disabled={updateRecordMutation.isPending || !hasSavedProgress}
-                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50 text-xs sm:text-sm"
+                        className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full disabled:opacity-50 text-xs md:text-sm"
                         data-testid="btn-finish-attendance"
                       >
-                        <CheckCircle2 className="h-4 w-4 mr-1 sm:mr-2" />
+                        <CheckCircle2 className="h-4 w-4 mr-1 md:mr-2" />
                         Finalizar Atendimento
                       </Button>
                     </>
@@ -10272,7 +10272,7 @@ export default function ProntuarioPage() {
                 </div>
               )}
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+            <DialogFooter className="flex gap-3 md:flex-row shrink-0 border-t pt-4">
               <Button
                 variant="outline"
                 onClick={() => setBreakModalOpen(false)}
@@ -10346,7 +10346,7 @@ export default function ProntuarioPage() {
                 </div>
               )}
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row shrink-0 border-t pt-4">
+            <DialogFooter className="flex gap-3 md:flex-row shrink-0 border-t pt-4">
               <Button
                 variant="outline"
                 onClick={handleCancelConflictResolution}

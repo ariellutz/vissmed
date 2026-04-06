@@ -20,6 +20,11 @@ Vissmed is a medical clinic management platform designed for Brazilian healthcar
 - **File Input**: Use custom button with Portuguese text instead of native input
   - Button text: "Escolher Arquivo"
   - Empty state: "Nenhum arquivo selecionado"
+- **Responsive Breakpoints**: Only 2 layouts allowed — mobile (<768px) and desktop (≥768px)
+  - Use only `md:` prefix for responsive classes (maps to 768px in Tailwind)
+  - Do NOT use `sm:` (640px), `lg:` (1024px), or `xl:` (1280px) breakpoints in page/component layouts
+  - Exception: `sm:max-w-` in shadcn/ui DialogContent is acceptable (controls modal max-width)
+  - Mobile detection hook: `use-mobile.tsx` with MOBILE_BREAKPOINT = 768
 
 ## System Architecture
 

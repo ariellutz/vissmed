@@ -863,7 +863,7 @@ export default function FinanceiroPage() {
     <AdminLayout>
       <div className="flex flex-col h-[calc(100vh-5rem)]">
         <div className="shrink-0 bg-white z-10 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
-          <div className="p-4 md:px-8 md:py-5 max-w-7xl mx-auto pt-6 sm:pt-20">
+          <div className="p-4 md:px-8 md:py-5 max-w-7xl mx-auto pt-6 md:pt-20">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-center justify-between w-full md:w-auto gap-3">
@@ -874,7 +874,7 @@ export default function FinanceiroPage() {
                 <Button
                   onClick={() => setCaixaOpen(true)}
                   variant="outline"
-                  className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 gap-2 px-5 py-2 h-auto text-xs sm:text-sm font-medium transition-all duration-200"
+                  className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 gap-2 px-5 py-2 h-auto text-xs md:text-sm font-medium transition-all duration-200"
                   data-testid="btn-open-caixa"
                 >
                   <DollarSign className="h-4 w-4 stroke-[1.5]" />
@@ -885,12 +885,12 @@ export default function FinanceiroPage() {
                 </Button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2 md:gap-3">
                 <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-full">
                   <Button
                     variant={periodFilter === "hoje" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("hoje")}
                     data-testid="button-filter-hoje"
                   >
@@ -899,7 +899,7 @@ export default function FinanceiroPage() {
                   <Button
                     variant={periodFilter === "semana" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("semana")}
                     data-testid="button-filter-semana"
                   >
@@ -908,7 +908,7 @@ export default function FinanceiroPage() {
                   <Button
                     variant={periodFilter === "mes" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("mes")}
                     data-testid="button-filter-mes"
                   >
@@ -917,7 +917,7 @@ export default function FinanceiroPage() {
                   <Button
                     variant={periodFilter === "custom" ? "default" : "ghost"}
                     size="sm"
-                    className={`rounded-full w-auto px-2 sm:px-4 sm:w-24 text-xs sm:text-sm ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
                     onClick={() => setPeriodFilter("custom")}
                     data-testid="button-filter-custom"
                   >
@@ -925,25 +925,25 @@ export default function FinanceiroPage() {
                     Período
                   </Button>
                 </div>
-                <div className="flex w-full sm:w-auto gap-2">
+                <div className="flex w-full md:w-auto gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-full flex-1 sm:flex-none px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
+                    className="rounded-full flex-1 md:flex-none px-2 md:px-4 border-slate-300 text-xs md:text-sm"
                     onClick={handleExportPDF}
                     data-testid="button-export-pdf"
                   >
-                    <Download className="h-4 w-4 mr-1 sm:mr-2" />
+                    <Download className="h-4 w-4 mr-1 md:mr-2" />
                     Exportar PDF
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-full flex-1 sm:flex-none px-2 sm:px-4 border-slate-300 text-xs sm:text-sm"
+                    className="rounded-full flex-1 md:flex-none px-2 md:px-4 border-slate-300 text-xs md:text-sm"
                     onClick={() => setFeesModalOpen(true)}
                     data-testid="button-config-fees"
                   >
-                    <Settings className="h-4 w-4 mr-1 sm:mr-2" />
+                    <Settings className="h-4 w-4 mr-1 md:mr-2" />
                     Taxas
                   </Button>
                 </div>
@@ -1021,59 +1021,59 @@ export default function FinanceiroPage() {
         <ScrollArea className="flex-1">
         <div className="p-4 md:p-8 max-w-7xl mx-auto pb-12">
           {/* KPIs principais */}
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8 py-3 sm:py-4 border-b border-slate-300 relative">
+          <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:items-center md:gap-6 mb-6 md:mb-8 py-3 md:py-4 border-b border-slate-300 relative">
             <div data-testid="card-receita-total">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Receita Total</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block">Receita Total</span>
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm sm:text-xl font-bold text-slate-900" data-testid="text-receita-total">
+                <span className="text-sm md:text-xl font-bold text-slate-900" data-testid="text-receita-total">
                   {formatCurrency(summary?.totalRevenue || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
+            <span className="text-slate-400 text-xl hidden md:inline">|</span>
             <div data-testid="card-repasse-medicos">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Repasse Médicos</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block">Repasse Médicos</span>
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm sm:text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
+                <span className="text-sm md:text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
                   {formatCurrency(totalDoctorPayout)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
+            <span className="text-slate-400 text-xl hidden md:inline">|</span>
             <div data-testid="card-receita-clinica">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Receita Clínica</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block">Receita Clínica</span>
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm sm:text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
+                <span className="text-sm md:text-xl font-bold text-[#4a9f91]" data-testid="text-receita-clinica">
                   {formatCurrency(totalClinicShare)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
+            <span className="text-slate-400 text-xl hidden md:inline">|</span>
             <div data-testid="card-ticket-medio">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Ticket Médio</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block">Ticket Médio</span>
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm sm:text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
+                <span className="text-sm md:text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
                   {formatCurrency(summary?.averageTicket || 0)}
                 </span>
               )}
             </div>
             {totalFees > 0 && (
               <>
-                <span className="text-slate-400 text-xl hidden sm:inline">|</span>
+                <span className="text-slate-400 text-xl hidden md:inline">|</span>
                 <div data-testid="card-taxas-cartao">
-                  <span className="text-[10px] sm:text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
+                  <span className="text-[10px] md:text-sm font-medium text-slate-600 block">Taxas Cartão/PIX</span>
                   {loadingDoctors ? (
                     <Skeleton className="h-7 w-28" />
                   ) : (
-                    <span className="text-sm sm:text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
+                    <span className="text-sm md:text-xl font-bold text-red-600" data-testid="text-taxas-cartao">
                       -{formatCurrency(totalFees)}
                     </span>
                   )}
@@ -1083,35 +1083,35 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Taxas de desempenho */}
-          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-6 mb-6 sm:mb-8" data-testid="taxas-container">
+          <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:items-center md:gap-6 mb-6 md:mb-8" data-testid="taxas-container">
             <div data-testid="taxa-conclusao">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block sm:inline">Conclusão</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block md:inline">Conclusão</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-sm sm:text-lg font-bold text-emerald-600 block sm:inline sm:ml-2" data-testid="text-taxa-conclusao">
+                <span className="text-sm md:text-lg font-bold text-emerald-600 block md:inline md:ml-2" data-testid="text-taxa-conclusao">
                   {formatPercent(summary?.completionRate || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
+            <span className="text-slate-400 text-xl hidden md:inline">|</span>
             <div data-testid="taxa-cancelamento">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block sm:inline">Cancelamento</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block md:inline">Cancelamento</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-sm sm:text-lg font-bold text-red-600 block sm:inline sm:ml-2" data-testid="text-taxa-cancelamento">
+                <span className="text-sm md:text-lg font-bold text-red-600 block md:inline md:ml-2" data-testid="text-taxa-cancelamento">
                   {formatPercent(summary?.cancellationRate || 0)}
                 </span>
               )}
             </div>
-            <span className="text-slate-400 text-xl hidden sm:inline">|</span>
+            <span className="text-slate-400 text-xl hidden md:inline">|</span>
             <div data-testid="taxa-noshow">
-              <span className="text-[10px] sm:text-sm font-medium text-slate-600 block sm:inline">No-Show</span>
+              <span className="text-[10px] md:text-sm font-medium text-slate-600 block md:inline">No-Show</span>
               {loadingSummary ? (
                 <Skeleton className="h-5 w-12" />
               ) : (
-                <span className="text-sm sm:text-lg font-bold text-amber-600 block sm:inline sm:ml-2" data-testid="text-taxa-noshow">
+                <span className="text-sm md:text-lg font-bold text-amber-600 block md:inline md:ml-2" data-testid="text-taxa-noshow">
                   {formatPercent(summary?.noShowRate || 0)}
                 </span>
               )}
@@ -1134,51 +1134,51 @@ export default function FinanceiroPage() {
                 {sortedDoctorRevenue.map((doctor, index) => (
                   <div 
                     key={`${doctor.doctorName}-${index}`} 
-                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 py-4 border-b border-slate-300"
+                    className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-0 py-4 border-b border-slate-300"
                     data-testid={`row-doctor-${index}`}
                   >
-                    <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 md:gap-4">
                       {doctor.profileImage ? (
                         <img 
                           src={doctor.profileImage} 
                           alt={doctor.doctorName}
-                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shrink-0"
+                          className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover shrink-0"
                         />
                       ) : (
                         <div 
-                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white text-xs sm:text-sm font-bold shrink-0"
+                          className="w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-white text-xs md:text-sm font-bold shrink-0"
                           style={{ backgroundColor: "#4a9f91" }}
                         >
                           {doctor.doctorName.split(" ").slice(0, 2).map(n => n[0]).join("")}
                         </div>
                       )}
                       <div>
-                        <span className="font-semibold text-slate-900 block text-xs sm:text-base">{doctor.doctorName}</span>
-                        <span className="text-[10px] sm:text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
+                        <span className="font-semibold text-slate-900 block text-xs md:text-base">{doctor.doctorName}</span>
+                        <span className="text-[10px] md:text-sm text-slate-600">{doctor.appointmentCount} atendimentos</span>
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 sm:flex sm:items-center gap-x-3 gap-y-2 sm:gap-6 text-left sm:text-right w-full sm:w-auto pl-11 sm:pl-0">
+                    <div className="grid grid-cols-3 md:flex md:items-center gap-x-3 gap-y-2 md:gap-6 text-left md:text-right w-full md:w-auto pl-11 md:pl-0">
                       <div>
-                        <span className="text-[10px] sm:text-xs text-slate-600 block">Receita Bruta</span>
-                        <span className="font-semibold text-slate-900 text-xs sm:text-base">{formatCurrency(doctor.totalRevenue)}</span>
+                        <span className="text-[10px] md:text-xs text-slate-600 block">Receita Bruta</span>
+                        <span className="font-semibold text-slate-900 text-xs md:text-base">{formatCurrency(doctor.totalRevenue)}</span>
                       </div>
                       {(doctor.totalFees || 0) > 0 && (
                         <div>
-                          <span className="text-[10px] sm:text-xs text-slate-600 block">Taxas</span>
-                          <span className="font-medium text-red-600 text-xs sm:text-base">-{formatCurrency(doctor.totalFees)}</span>
+                          <span className="text-[10px] md:text-xs text-slate-600 block">Taxas</span>
+                          <span className="font-medium text-red-600 text-xs md:text-base">-{formatCurrency(doctor.totalFees)}</span>
                         </div>
                       )}
                       <div>
-                        <span className="text-[10px] sm:text-xs text-slate-600 block">Valor Líquido</span>
-                        <span className="font-semibold text-slate-900 text-xs sm:text-base">{formatCurrency(doctor.netRevenue)}</span>
+                        <span className="text-[10px] md:text-xs text-slate-600 block">Valor Líquido</span>
+                        <span className="font-semibold text-slate-900 text-xs md:text-base">{formatCurrency(doctor.netRevenue)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] sm:text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
-                        <span className="font-medium text-slate-800 text-xs sm:text-base">{formatCurrency(doctor.doctorPayout)}</span>
+                        <span className="text-[10px] md:text-xs text-slate-600 block">Repasse ({formatPercent(100 - doctor.clinicPercentage)})</span>
+                        <span className="font-medium text-slate-800 text-xs md:text-base">{formatCurrency(doctor.doctorPayout)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] sm:text-xs text-slate-600 block">Clínica ({formatPercent(doctor.clinicPercentage)})</span>
-                        <span className="font-bold text-[#4a9f91] text-xs sm:text-base">{formatCurrency(doctor.clinicShare)}</span>
+                        <span className="text-[10px] md:text-xs text-slate-600 block">Clínica ({formatPercent(doctor.clinicPercentage)})</span>
+                        <span className="font-bold text-[#4a9f91] text-xs md:text-base">{formatCurrency(doctor.clinicShare)}</span>
                       </div>
                     </div>
                   </div>
@@ -1188,10 +1188,10 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Grid com Convênios e Pagamentos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 mb-8 mt-6 sm:mt-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 mb-8 mt-6 md:mt-12">
             {/* Receita por Convênio */}
             <div data-testid="card-receita-por-convenio">
-              <h2 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Receita por Convênio</h2>
+              <h2 className="text-sm md:text-lg font-bold text-slate-800 mb-3 md:mb-4">Receita por Convênio</h2>
               {loadingConvenios ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
@@ -1205,15 +1205,15 @@ export default function FinanceiroPage() {
                   {convenioRevenue.map((convenio, index) => (
                     <div 
                       key={convenio.convenioId || `particular-${index}`} 
-                      className="flex items-center justify-between py-2.5 sm:py-3 border-b border-slate-300"
+                      className="flex items-center justify-between py-2.5 md:py-3 border-b border-slate-300"
                       data-testid={`row-convenio-${convenio.convenioId || 'particular'}`}
                     >
                       <div className="min-w-0">
-                        <span className="font-semibold text-slate-900 text-xs sm:text-base">{convenio.convenioName}</span>
-                        <span className="text-[10px] sm:text-sm text-slate-600 ml-1 sm:ml-2">• {convenio.appointmentCount} atend.</span>
+                        <span className="font-semibold text-slate-900 text-xs md:text-base">{convenio.convenioName}</span>
+                        <span className="text-[10px] md:text-sm text-slate-600 ml-1 md:ml-2">• {convenio.appointmentCount} atend.</span>
                       </div>
                       <div className="text-right shrink-0 ml-2">
-                        <span className="font-bold text-slate-900 text-xs sm:text-base">{formatCurrency(convenio.totalRevenue)}</span>
+                        <span className="font-bold text-slate-900 text-xs md:text-base">{formatCurrency(convenio.totalRevenue)}</span>
                       </div>
                     </div>
                   ))}
@@ -1222,8 +1222,8 @@ export default function FinanceiroPage() {
             </div>
 
             {/* Formas de Pagamento */}
-            <div data-testid="card-formas-pagamento" className="lg:border-l lg:border-slate-300 lg:pl-12">
-              <h2 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Formas de Pagamento</h2>
+            <div data-testid="card-formas-pagamento" className="md:border-l md:border-slate-300 md:pl-12">
+              <h2 className="text-sm md:text-lg font-bold text-slate-800 mb-3 md:mb-4">Formas de Pagamento</h2>
               {loadingPaymentMethods ? (
                 <div className="space-y-3">
                   {[1, 2, 3, 4].map((i) => (
@@ -1239,19 +1239,19 @@ export default function FinanceiroPage() {
                     return (
                       <div 
                         key={payment.method} 
-                        className="flex items-center justify-between py-2.5 sm:py-3 border-b border-slate-300"
+                        className="flex items-center justify-between py-2.5 md:py-3 border-b border-slate-300"
                         data-testid={`row-payment-method-${payment.method}`}
                       >
-                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
                           <div 
-                            className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#4a9f91] shrink-0"
+                            className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#4a9f91] shrink-0"
                           />
-                          <span className="font-semibold text-slate-900 text-xs sm:text-base">{payment.label}</span>
-                          <span className="text-[10px] sm:text-sm text-slate-600">• {payment.count}x</span>
+                          <span className="font-semibold text-slate-900 text-xs md:text-base">{payment.label}</span>
+                          <span className="text-[10px] md:text-sm text-slate-600">• {payment.count}x</span>
                         </div>
                         <div className="text-right shrink-0 ml-2">
-                          <span className="font-bold text-slate-900 text-xs sm:text-base">{formatCurrency(payment.revenue)}</span>
-                          <span className="text-[10px] sm:text-sm text-slate-600 ml-1 sm:ml-2">({formatPercent(percentage)})</span>
+                          <span className="font-bold text-slate-900 text-xs md:text-base">{formatCurrency(payment.revenue)}</span>
+                          <span className="text-[10px] md:text-sm text-slate-600 ml-1 md:ml-2">({formatPercent(percentage)})</span>
                         </div>
                       </div>
                     );
@@ -1273,8 +1273,8 @@ export default function FinanceiroPage() {
             ) : (
               <div className="flex flex-col md:flex-row md:divide-x md:divide-slate-300">
                 <div className="p-4 flex-1" data-testid="card-total-dinheiro">
-                  <div className="text-xs sm:text-sm text-slate-600 font-medium mb-1">Total Recebido em Dinheiro</div>
-                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
+                  <div className="text-xs md:text-sm text-slate-600 font-medium mb-1">Total Recebido em Dinheiro</div>
+                  <div className="text-xl md:text-2xl font-bold text-slate-900">
                     {formatCurrency(cashDrawerSummary?.totalCash || 0)}
                   </div>
                   <div className="text-xs text-slate-500 mt-1">
@@ -1283,8 +1283,8 @@ export default function FinanceiroPage() {
                 </div>
                 
                 <div className="p-4 flex-1" data-testid="card-quantidade-pagamentos">
-                  <div className="text-xs sm:text-sm text-slate-600 font-medium mb-1">Pagamentos em Dinheiro</div>
-                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
+                  <div className="text-xs md:text-sm text-slate-600 font-medium mb-1">Pagamentos em Dinheiro</div>
+                  <div className="text-xl md:text-2xl font-bold text-slate-900">
                     {cashDrawerSummary?.cashCount || 0}
                   </div>
                   <div className="text-xs text-slate-500 mt-1">
@@ -1293,8 +1293,8 @@ export default function FinanceiroPage() {
                 </div>
                 
                 <div className="p-4 flex-1" data-testid="card-ticket-medio-dinheiro">
-                  <div className="text-xs sm:text-sm text-slate-600 font-medium mb-1">Ticket Médio em Dinheiro</div>
-                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
+                  <div className="text-xs md:text-sm text-slate-600 font-medium mb-1">Ticket Médio em Dinheiro</div>
+                  <div className="text-xl md:text-2xl font-bold text-slate-900">
                     {formatCurrency((cashDrawerSummary?.cashCount || 0) > 0 
                       ? (cashDrawerSummary?.totalCash || 0) / (cashDrawerSummary?.cashCount || 1)
                       : 0
@@ -1309,8 +1309,8 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Receita por Tipo de Atendimento */}
-          <div data-testid="card-receita-por-tipo" className="mt-6 sm:mt-[50px] mb-6 pt-4 sm:pt-8 border-t border-slate-300">
-            <h2 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Tipo de Atendimento</h2>
+          <div data-testid="card-receita-por-tipo" className="mt-6 md:mt-[50px] mb-6 pt-4 md:pt-8 border-t border-slate-300">
+            <h2 className="text-sm md:text-lg font-bold text-slate-800 mb-3 md:mb-4">Tipo de Atendimento</h2>
             {loadingAppointmentTypes ? (
               <div className="flex gap-8">
                 {[1, 2, 3].map((i) => (
@@ -1320,16 +1320,16 @@ export default function FinanceiroPage() {
             ) : appointmentTypeRevenue.length === 0 ? (
               <p className="text-slate-600 py-6">Nenhum dado encontrado</p>
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-8">
+              <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:gap-8">
                 {appointmentTypeRevenue.map((type) => (
                   <div 
                     key={type.type}
-                    className="flex items-center gap-2 sm:gap-4"
+                    className="flex items-center gap-2 md:gap-4"
                     data-testid={`card-appointment-type-${type.type}`}
                   >
-                    <span className="font-semibold text-slate-800 text-xs sm:text-base">{type.label}:</span>
-                    <span className="text-sm sm:text-xl font-bold text-slate-900">{type.count}</span>
-                    <span className="text-sm sm:text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
+                    <span className="font-semibold text-slate-800 text-xs md:text-base">{type.label}:</span>
+                    <span className="text-sm md:text-xl font-bold text-slate-900">{type.count}</span>
+                    <span className="text-sm md:text-xl font-bold text-[#4a9f91]">{formatCurrency(type.revenue)}</span>
                   </div>
                 ))}
               </div>
@@ -1337,18 +1337,18 @@ export default function FinanceiroPage() {
           </div>
         </div>
         {/* Footer */}
-        <div className="bg-white/70 backdrop-blur-md py-2 sm:py-3 px-3 sm:px-6 border-t border-slate-300">
+        <div className="bg-white/70 backdrop-blur-md py-2 md:py-3 px-3 md:px-6 border-t border-slate-300">
           <div className="flex items-center justify-between max-w-7xl mx-auto text-[12px]">
-            <span className="text-[10px] sm:text-xs text-[#5e6776] font-medium whitespace-nowrap">
+            <span className="text-[10px] md:text-xs text-[#5e6776] font-medium whitespace-nowrap">
               Vissmed - Painel de Gestão
             </span>
-            <span className="text-[10px] sm:text-xs text-[#5e6776] font-medium whitespace-nowrap">Versão 1.0</span>
+            <span className="text-[10px] md:text-xs text-[#5e6776] font-medium whitespace-nowrap">Versão 1.0</span>
           </div>
         </div>
         </ScrollArea>
       </div>
       <Dialog open={feesModalOpen} onOpenChange={setFeesModalOpen}>
-        <DialogContent className="sm:max-w-md" hideCloseButton>
+        <DialogContent className="md:max-w-md" hideCloseButton>
           <DialogHeader>
             <DialogTitle>Configurar Taxas de Cartão</DialogTitle>
           </DialogHeader>
@@ -1486,8 +1486,8 @@ export default function FinanceiroPage() {
       <Dialog open={caixaOpen} onOpenChange={setCaixaOpen}>
         <DialogContent className="max-w-full w-full h-full max-h-full m-0 p-0 rounded-none flex flex-col [&>button]:hidden">
           <div className="shrink-0 bg-white border-b border-slate-200">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
-              <div className="flex items-center h-14 sm:h-16">
+            <div className="max-w-6xl mx-auto px-4 md:px-6">
+              <div className="flex items-center h-14 md:h-16">
                 <div className="flex items-center gap-3 shrink-0">
                   <Button
                     variant="ghost"
@@ -1498,7 +1498,7 @@ export default function FinanceiroPage() {
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </Button>
-                  <h2 className="text-base sm:text-lg font-semibold text-slate-800">Fluxo de Caixa</h2>
+                  <h2 className="text-base md:text-lg font-semibold text-slate-800">Fluxo de Caixa</h2>
                 </div>
                 <div className="flex-1 flex justify-center">
                   {currentCashSession ? (
@@ -1523,7 +1523,7 @@ export default function FinanceiroPage() {
                   data-testid="btn-cash-history"
                 >
                   <History className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Histórico</span>
+                  <span className="hidden md:inline">Histórico</span>
                 </Button>
               </div>
             </div>
@@ -1551,21 +1551,21 @@ export default function FinanceiroPage() {
             ) : (
               <div className="flex flex-col h-full">
                 <div className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200/80">
-                  <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-4 space-y-4">
+                  <div className="max-w-6xl mx-auto px-4 md:px-6 pt-5 md:pt-6 pb-4 space-y-4">
                     <div className="flex items-center divide-x divide-slate-300">
                       <div className="flex-1 px-4 py-3">
                         <div className="flex items-center gap-1.5 mb-2">
                           <DollarSign className="h-3.5 w-3.5 text-slate-400 stroke-[1.5]" />
                           <p className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Saldo Inicial</p>
                         </div>
-                        <p className="text-lg sm:text-xl font-bold text-slate-800">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
+                        <p className="text-lg md:text-xl font-bold text-slate-800">{formatCurrency(parseFloat(currentCashSession.openingBalance) || 0)}</p>
                       </div>
                       <div className="flex-1 px-4 py-3">
                         <div className="flex items-center gap-1.5 mb-2">
                           <ArrowUpCircle className="h-3.5 w-3.5 text-emerald-500 stroke-[1.5]" />
                           <p className="text-[11px] text-emerald-600 font-medium uppercase tracking-wide">Entradas</p>
                         </div>
-                        <p className="text-lg sm:text-xl font-bold text-emerald-700">{formatCurrency(cashTotals.entries)}</p>
+                        <p className="text-lg md:text-xl font-bold text-emerald-700">{formatCurrency(cashTotals.entries)}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.entryCount} movimentações</p>
                       </div>
                       <div className="flex-1 px-4 py-3">
@@ -1573,7 +1573,7 @@ export default function FinanceiroPage() {
                           <ArrowDownCircle className="h-3.5 w-3.5 text-red-500 stroke-[1.5]" />
                           <p className="text-[11px] text-red-600 font-medium uppercase tracking-wide">Saídas</p>
                         </div>
-                        <p className="text-lg sm:text-xl font-bold text-red-700">{formatCurrency(cashTotals.withdrawals)}</p>
+                        <p className="text-lg md:text-xl font-bold text-red-700">{formatCurrency(cashTotals.withdrawals)}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">{cashTotals.withdrawalCount} movimentações</p>
                       </div>
                       <div className="flex-1 px-4 py-3">
@@ -1581,11 +1581,11 @@ export default function FinanceiroPage() {
                           <Wallet className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
                           <p className="text-[11px] text-[#4a9f91] font-medium uppercase tracking-wide">Saldo Atual</p>
                         </div>
-                        <p className={cn("text-lg sm:text-xl font-bold", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
+                        <p className={cn("text-lg md:text-xl font-bold", cashSessionBalance >= 0 ? "text-[#4a9f91]" : "text-red-700")}>{formatCurrency(cashSessionBalance)}</p>
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
                       <div className="flex gap-2">
                         <Button
                           onClick={() => { setTxType("entry"); setAddTransactionModal(true); }}
@@ -1629,7 +1629,7 @@ export default function FinanceiroPage() {
                   </div>
                 </div>
 
-                <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5">
+                <div className="flex-1 max-w-6xl mx-auto w-full px-4 md:px-6 py-5">
                 <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Movimentações</h3>
@@ -1795,7 +1795,7 @@ export default function FinanceiroPage() {
       </Dialog>
       {/* Modal Abrir Caixa */}
       <Dialog open={openCaixaModal} onOpenChange={setOpenCaixaModal}>
-        <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
+        <DialogContent className="md:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b">
             <DialogTitle className="flex items-center gap-2">
               <Unlock className="h-5 w-5 text-[#4a9f91]" />
@@ -1830,7 +1830,7 @@ export default function FinanceiroPage() {
               />
             </div>
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
             <Button variant="outline" onClick={() => setOpenCaixaModal(false)} className="flex-1 rounded-full">
               Cancelar
             </Button>
@@ -1847,7 +1847,7 @@ export default function FinanceiroPage() {
       </Dialog>
       {/* Modal Fechar Caixa */}
       <Dialog open={closeCaixaModal} onOpenChange={setCloseCaixaModal}>
-        <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
+        <DialogContent className="md:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b">
             <DialogTitle className="flex items-center gap-2">
               <LockKeyhole className="h-5 w-5 text-red-500" />
@@ -1909,7 +1909,7 @@ export default function FinanceiroPage() {
               />
             </div>
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
             <Button variant="outline" onClick={() => setCloseCaixaModal(false)} className="flex-1 rounded-full">
               Cancelar
             </Button>
@@ -1926,7 +1926,7 @@ export default function FinanceiroPage() {
       </Dialog>
       {/* Modal Nova Movimentação */}
       <Dialog open={addTransactionModal} onOpenChange={setAddTransactionModal}>
-        <DialogContent className="sm:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
+        <DialogContent className="md:max-w-[420px] p-0 flex flex-col [&>button]:hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b">
             <DialogTitle className="flex items-center gap-2">
               {txType === 'entry' ? (
@@ -1989,7 +1989,7 @@ export default function FinanceiroPage() {
               />
             </div>
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
             <Button variant="outline" onClick={() => setAddTransactionModal(false)} className="flex-1 rounded-full">
               Cancelar
             </Button>
@@ -2011,7 +2011,7 @@ export default function FinanceiroPage() {
       </Dialog>
       {/* Modal Histórico de Caixas */}
       <Dialog open={historyModal} onOpenChange={setHistoryModal}>
-        <DialogContent className="sm:max-w-[600px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
+        <DialogContent className="md:max-w-[600px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <History className="h-5 w-5 text-[#4a9f91]" />
@@ -2083,7 +2083,7 @@ export default function FinanceiroPage() {
               })
             )}
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t shrink-0">
             <Button variant="outline" onClick={() => setHistoryModal(false)} className="flex-1 rounded-full">
               Fechar
             </Button>
@@ -2092,7 +2092,7 @@ export default function FinanceiroPage() {
       </Dialog>
       {/* Modal Detalhe Sessão Histórico */}
       <Dialog open={!!selectedHistorySession} onOpenChange={(open) => { if (!open) setSelectedHistorySession(null); }}>
-        <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
+        <DialogContent className="md:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <Receipt className="h-5 w-5 text-[#4a9f91]" />
@@ -2190,7 +2190,7 @@ export default function FinanceiroPage() {
               )}
             </div>
           )}
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t shrink-0">
             <Button variant="outline" onClick={() => setSelectedHistorySession(null)} className="flex-1 rounded-full">
               Fechar
             </Button>
@@ -2198,7 +2198,7 @@ export default function FinanceiroPage() {
         </DialogContent>
       </Dialog>
       <Dialog open={nfseModal} onOpenChange={(open) => { if (!open) { setNfseModal(false); setNfseResult(null); } }}>
-        <DialogContent className="sm:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
+        <DialogContent className="md:max-w-[500px] p-0 flex flex-col max-h-[85vh] [&>button]:hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5 text-[#4a9f91]" />
@@ -2318,7 +2318,7 @@ export default function FinanceiroPage() {
               </>
             )}
           </div>
-          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+          <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t shrink-0">
             <Button variant="outline" onClick={() => { setNfseModal(false); setNfseResult(null); }} className="flex-1 rounded-full">
               {nfseResult ? "Fechar" : "Cancelar"}
             </Button>

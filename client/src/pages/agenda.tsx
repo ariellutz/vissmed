@@ -6853,7 +6853,7 @@ _Clínica Vissmed_`;
                 Deseja aplicar o crédito para abater o valor desta consulta?
               </p>
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row shrink-0 px-6 py-4 border-t">
+            <DialogFooter className="flex gap-3 md:flex-row shrink-0 px-6 py-4 border-t">
               <Button
                 type="button"
                 variant="outline"
@@ -7371,7 +7371,7 @@ _Clínica Vissmed_`;
                 </>
               )}
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setStatusConfirmModalOpen(false); setStatusConfirmAppointment(null); setConvenioVerified(false); setConfirmationChannel(null); }} className="flex-1 rounded-full">
                 Voltar
               </Button>
@@ -7496,7 +7496,7 @@ _Clínica Vissmed_`;
                 );
               })()}
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setCancelModalOpen(false); setCancelModalAppointment(null); setCancelReason(''); }} className="flex-1 rounded-full">
                 Voltar
               </Button>
@@ -7596,7 +7596,7 @@ _Clínica Vissmed_`;
                 </div>
               </button>
             </div>
-            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setCancelOptionsModalOpen(false); setCancelModalOpen(true); }} className="flex-1 rounded-full" data-testid="btn-cancel-options-back">
                 Voltar
               </Button>
@@ -7717,7 +7717,7 @@ _Clínica Vissmed_`;
                 </div>
               </div>
             )}
-            <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <DialogFooter className="flex gap-3 md:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => { setCancelRefundModalOpen(false); setCancelOptionsModalOpen(true); }} className="flex-1 rounded-full" data-testid="btn-refund-back">
                 Voltar
               </Button>
@@ -7911,7 +7911,7 @@ _Clínica Vissmed_`;
                 )}
               </div>
             )}
-            <DialogFooter className="shrink-0 flex gap-3 sm:flex-row px-6 py-4 border-t">
+            <DialogFooter className="shrink-0 flex gap-3 md:flex-row px-6 py-4 border-t">
               <Button variant="outline" onClick={() => setCancelledDetailAppointment(null)} className="flex-1 rounded-full">
                 Fechar
               </Button>
