@@ -10,6 +10,40 @@ function formatPhoneForWhatsApp(phone: string): string {
   return `55${digits}`;
 }
 
+export async function sendWhatsAppText(
+  apiBaseUrl: string,
+  accessToken: string,
+  phone: string,
+  text: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const formattedPhone = formatPhoneForWhatsApp(phone);
+    const sendUrl = apiBaseUrl.replace(/\/send-template$/, "/send");
+    console.log("[WhatsApp] Sending text to:", sendUrl, "phone:", formattedPhone);
+    const res = await fetch(sendUrl, {
+      method: "POST",
+      headers: {
+        "access-token": accessToken,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      body: JSON.stringify({
+        number: formattedPhone,
+        forceSend: true,
+        verifyContact: false,
+        message: text,
+      }),
+    });
+    const data = await res.json();
+    console.log("[WhatsApp] Text response:", res.status, JSON.stringify(data));
+    if (res.ok) return { success: true };
+    return { success: false, error: data?.message || `HTTP ${res.status}` };
+  } catch (error: any) {
+    console.error("[WhatsApp] Text send error:", error.message);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function sendWhatsAppTemplate(
   apiUrl: string,
   accessToken: string,

@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import logoVissmed from "@/assets/vissmed-pocket-logo.png";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Shield, Eye, EyeOff } from "lucide-react";
+import { Loader2, Shield, Eye, EyeOff, ArrowLeft, Smartphone, KeyRound, CheckCircle2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -25,6 +26,128 @@ export default function AuthPage() {
   const [masterPassword, setMasterPassword] = useState("");
   const [showMasterPassword, setShowMasterPassword] = useState(false);
   const [isMasterLoading, setIsMasterLoading] = useState(false);
+
+  // Password reset states
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetStep, setResetStep] = useState<1 | 2 | 3>(1);
+  const [resetUsername, setResetUsername] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [maskedPhone, setMaskedPhone] = useState("");
+  const [countdown, setCountdown] = useState(0);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+  const closeResetModal = () => {
+    setResetModalOpen(false);
+    setResetStep(1);
+    setResetUsername("");
+    setResetCode("");
+    setResetNewPassword("");
+    setResetConfirmPassword("");
+    setShowResetPassword(false);
+    setMaskedPhone("");
+    setCountdown(0);
+  };
+
+  const handleRequestCode = async () => {
+    if (!resetUsername.trim()) {
+      toast.error("Informe o nome de usuario");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: resetUsername.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Erro ao solicitar codigo");
+        return;
+      }
+      setMaskedPhone(data.maskedPhone || "");
+      setResetStep(2);
+      setCountdown(60);
+      toast.success("Codigo enviado via WhatsApp!");
+    } catch {
+      toast.error("Erro ao conectar com o servidor");
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const handleVerifyCode = async () => {
+    if (!resetCode.trim() || resetCode.trim().length !== 6) {
+      toast.error("Informe o codigo de 6 digitos");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const res = await fetch("/api/auth/verify-reset-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: resetUsername.trim(), code: resetCode.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Codigo invalido");
+        return;
+      }
+      setResetStep(3);
+    } catch {
+      toast.error("Erro ao conectar com o servidor");
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetNewPassword || resetNewPassword.length < 4) {
+      toast.error("A senha deve ter pelo menos 4 caracteres");
+      return;
+    }
+    if (resetNewPassword !== resetConfirmPassword) {
+      toast.error("As senhas nao coincidem");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: resetUsername.trim(),
+          code: resetCode.trim(),
+          newPassword: resetNewPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Erro ao redefinir senha");
+        return;
+      }
+      toast.success("Senha redefinida com sucesso!");
+      closeResetModal();
+    } catch {
+      toast.error("Erro ao conectar com o servidor");
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    if (countdown > 0) return;
+    await handleRequestCode();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +231,7 @@ export default function AuthPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                     <Label htmlFor="password">Senha</Label>
-                    <a href="#" className="text-xs text-[#4a9f91] font-medium hover:underline">Esqueceu a senha?</a>
+                    <button type="button" onClick={() => setResetModalOpen(true)} className="text-xs text-[#4a9f91] font-medium hover:underline" data-testid="link-forgot-password">Esqueceu a senha?</button>
                 </div>
                 <Input
                   id="password"
@@ -242,6 +365,194 @@ export default function AuthPage() {
                 </Button>
               </DialogFooter>
             </form>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resetModalOpen} onOpenChange={(open) => !open && closeResetModal()}>
+        <DialogContent className="sm:max-w-[420px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0" data-testid="modal-reset-password">
+          <div className="flex flex-col">
+            <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8a7e] p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
+                  {resetStep === 1 && <Smartphone className="h-6 w-6 text-white" />}
+                  {resetStep === 2 && <KeyRound className="h-6 w-6 text-white" />}
+                  {resetStep === 3 && <CheckCircle2 className="h-6 w-6 text-white" />}
+                </div>
+                <div>
+                  <DialogTitle className="text-xl font-bold text-white">Recuperar Senha</DialogTitle>
+                  <DialogDescription className="text-white/70 text-sm">
+                    {resetStep === 1 && "Informe seu usuario"}
+                    {resetStep === 2 && "Digite o codigo recebido"}
+                    {resetStep === 3 && "Defina sua nova senha"}
+                  </DialogDescription>
+                </div>
+              </div>
+              <div className="flex gap-1.5 mt-4">
+                {[1, 2, 3].map((s) => (
+                  <div key={s} className={`h-1 flex-1 rounded-full transition-colors ${s <= resetStep ? "bg-white" : "bg-white/30"}`} />
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {resetStep === 1 && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="resetUsername" className="text-sm font-medium text-slate-700">
+                      Nome de Usuario
+                    </Label>
+                    <Input
+                      id="resetUsername"
+                      data-testid="input-reset-username"
+                      value={resetUsername}
+                      onChange={(e) => setResetUsername(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleRequestCode()}
+                      placeholder="Digite seu usuario"
+                      className="rounded-full"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Um codigo de 6 digitos sera enviado para o WhatsApp cadastrado.
+                    </p>
+                  </div>
+                  <DialogFooter className="flex gap-3 sm:flex-row pt-2">
+                    <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={closeResetModal}>
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      data-testid="button-request-code"
+                      className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                      onClick={handleRequestCode}
+                      disabled={resetLoading}
+                    >
+                      {resetLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+                      Enviar Codigo
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
+
+              {resetStep === 2 && (
+                <>
+                  <div className="text-center space-y-2">
+                    <p className="text-sm text-slate-600">
+                      Codigo enviado para o WhatsApp
+                    </p>
+                    <p className="text-lg font-semibold text-[#4a9f91]" data-testid="text-masked-phone">{maskedPhone}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="resetCode" className="text-sm font-medium text-slate-700">
+                      Codigo de Verificacao
+                    </Label>
+                    <Input
+                      id="resetCode"
+                      data-testid="input-reset-code"
+                      value={resetCode}
+                      onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      onKeyDown={(e) => e.key === "Enter" && handleVerifyCode()}
+                      placeholder="000000"
+                      className="rounded-full text-center text-xl tracking-[0.5em] font-mono"
+                      maxLength={6}
+                    />
+                  </div>
+                  <div className="text-center">
+                    {countdown > 0 ? (
+                      <p className="text-xs text-muted-foreground">
+                        Reenviar em <span className="font-medium text-[#4a9f91]">{countdown}s</span>
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="button-resend-code"
+                        onClick={handleResendCode}
+                        className="text-xs text-[#4a9f91] font-medium hover:underline"
+                      >
+                        Reenviar codigo
+                      </button>
+                    )}
+                  </div>
+                  <DialogFooter className="flex gap-3 sm:flex-row pt-2">
+                    <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => setResetStep(1)}>
+                      <ArrowLeft className="h-4 w-4 mr-1" />
+                      Voltar
+                    </Button>
+                    <Button
+                      type="button"
+                      data-testid="button-verify-code"
+                      className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                      onClick={handleVerifyCode}
+                      disabled={resetLoading || resetCode.length !== 6}
+                    >
+                      {resetLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+                      Verificar
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
+
+              {resetStep === 3 && (
+                <>
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="resetNewPassword" className="text-sm font-medium text-slate-700">
+                        Nova Senha
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id="resetNewPassword"
+                          data-testid="input-reset-new-password"
+                          type={showResetPassword ? "text" : "password"}
+                          value={resetNewPassword}
+                          onChange={(e) => setResetNewPassword(e.target.value)}
+                          placeholder="Digite a nova senha"
+                          className="pr-10 rounded-full"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                          onClick={() => setShowResetPassword(!showResetPassword)}
+                        >
+                          {showResetPassword ? <EyeOff className="h-4 w-4 text-slate-400" /> : <Eye className="h-4 w-4 text-slate-400" />}
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="resetConfirmPassword" className="text-sm font-medium text-slate-700">
+                        Confirmar Nova Senha
+                      </Label>
+                      <Input
+                        id="resetConfirmPassword"
+                        data-testid="input-reset-confirm-password"
+                        type={showResetPassword ? "text" : "password"}
+                        value={resetConfirmPassword}
+                        onChange={(e) => setResetConfirmPassword(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleResetPassword()}
+                        placeholder="Repita a nova senha"
+                        className="rounded-full"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter className="flex gap-3 sm:flex-row pt-2">
+                    <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={closeResetModal}>
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      data-testid="button-reset-password"
+                      className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]"
+                      onClick={handleResetPassword}
+                      disabled={resetLoading || !resetNewPassword || !resetConfirmPassword}
+                    >
+                      {resetLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+                      Redefinir Senha
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

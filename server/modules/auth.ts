@@ -7,6 +7,38 @@ import path from "path";
 import fs from "fs";
 import { generateSlug } from "./shared";
 import { audit } from "../audit";
+import { sendWhatsAppText } from "../whatsapp-service";
+
+interface ResetCodeEntry {
+  code: string;
+  phone: string;
+  expiresAt: number;
+  userType: "user" | "team";
+  userId: string;
+  clinicId: string | null;
+  attempts: number;
+}
+
+const resetCodes = new Map<string, ResetCodeEntry>();
+
+function cleanupExpiredCodes() {
+  const now = Date.now();
+  for (const [key, entry] of resetCodes) {
+    if (entry.expiresAt < now) resetCodes.delete(key);
+  }
+}
+
+setInterval(cleanupExpiredCodes, 60_000);
+
+function generateCode(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 6) return "***";
+  return `(${digits.slice(0, 2)}) •••••-${digits.slice(-4)}`;
+}
 
 export function registerAuthRoutes(app: Express) {
   // Serve downloadable files (PDF/DOCX) from client/public
@@ -719,6 +751,176 @@ export function registerAuthRoutes(app: Express) {
     } catch (error) {
       console.error("Error uploading clinic logo:", error);
       res.status(500).json({ error: "Erro ao fazer upload do logo" });
+    }
+  });
+
+  app.post("/api/auth/forgot-password", authLimiter, async (req, res) => {
+    try {
+      const { username } = req.body;
+      if (!username) {
+        return res.status(400).json({ error: "Informe o nome de usuario" });
+      }
+
+      let phone: string | null = null;
+      let userId: string = "";
+      let userType: "user" | "team" = "user";
+      let clinicId: string | null = null;
+
+      const user = await storage.getUserByUsername(username);
+      if (user) {
+        userId = user.id;
+        clinicId = user.clinicId || null;
+        userType = "user";
+        if (clinicId) {
+          const team = await storage.getTeamMembers(clinicId);
+          const match = team.find(
+            (m) => m.email === user.username || m.username === user.username
+          );
+          if (match?.phone) phone = match.phone;
+        }
+        if (!phone) {
+          const clinic = clinicId ? await storage.getClinic(clinicId) : null;
+          if (clinic?.phone) phone = clinic.phone;
+        }
+      } else {
+        const member = await storage.getTeamMemberByUsername(username);
+        if (member && member.hasLogin && member.phone) {
+          userId = member.id;
+          clinicId = member.clinicId || null;
+          userType = "team";
+          phone = member.phone;
+        }
+      }
+
+      if (!phone || !userId) {
+        return res.json({
+          sent: true,
+          maskedPhone: "(••) •••••-••••",
+          message: "Se o usuario existir e tiver telefone cadastrado, um codigo sera enviado",
+        });
+      }
+
+      const code = generateCode();
+      const key = username.toLowerCase().trim();
+      resetCodes.set(key, {
+        code,
+        phone,
+        expiresAt: Date.now() + 10 * 60 * 1000,
+        userType,
+        userId,
+        clinicId,
+        attempts: 0,
+      });
+
+      let whatsappConfig = clinicId
+        ? await storage.getWhatsappApiConfig(clinicId)
+        : null;
+      if (!whatsappConfig) {
+        whatsappConfig = await storage.getFirstWhatsappApiConfig();
+      }
+
+      if (whatsappConfig?.accessToken && whatsappConfig?.apiUrl) {
+        const text = `Vissmed - Codigo de recuperacao de senha: ${code}\n\nEsse codigo expira em 10 minutos. Se voce nao solicitou, ignore esta mensagem.`;
+        const result = await sendWhatsAppText(
+          whatsappConfig.apiUrl,
+          whatsappConfig.accessToken,
+          phone,
+          text
+        );
+        if (!result.success) {
+          console.error("[PasswordReset] WhatsApp send failed:", result.error);
+        }
+      } else {
+        console.error("[PasswordReset] No WhatsApp config available to send reset code");
+      }
+
+      console.log(`[PasswordReset] Code generated for user: ${username}`);
+
+      res.json({
+        sent: true,
+        maskedPhone: maskPhone(phone),
+        message: "Codigo enviado via WhatsApp",
+      });
+    } catch (error) {
+      console.error("Error in forgot-password:", error);
+      res.status(500).json({ error: "Erro ao processar solicitacao" });
+    }
+  });
+
+  app.post("/api/auth/verify-reset-code", authLimiter, async (req, res) => {
+    try {
+      const { username, code } = req.body;
+      if (!username || !code) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+
+      const key = username.toLowerCase().trim();
+      const entry = resetCodes.get(key);
+
+      if (!entry || entry.expiresAt < Date.now()) {
+        resetCodes.delete(key);
+        return res
+          .status(400)
+          .json({ error: "Codigo expirado ou invalido. Solicite um novo." });
+      }
+
+      if (entry.attempts >= 5) {
+        resetCodes.delete(key);
+        return res
+          .status(429)
+          .json({ error: "Muitas tentativas. Solicite um novo codigo." });
+      }
+
+      entry.attempts++;
+
+      if (entry.code !== code.trim()) {
+        return res.status(400).json({ error: "Codigo incorreto" });
+      }
+
+      res.json({ valid: true });
+    } catch (error) {
+      console.error("Error verifying reset code:", error);
+      res.status(500).json({ error: "Erro ao verificar codigo" });
+    }
+  });
+
+  app.post("/api/auth/reset-password", authLimiter, async (req, res) => {
+    try {
+      const { username, code, newPassword } = req.body;
+      if (!username || !code || !newPassword) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+
+      if (newPassword.length < 4) {
+        return res
+          .status(400)
+          .json({ error: "A senha deve ter pelo menos 4 caracteres" });
+      }
+
+      const key = username.toLowerCase().trim();
+      const entry = resetCodes.get(key);
+
+      if (!entry || entry.expiresAt < Date.now() || entry.code !== code.trim()) {
+        resetCodes.delete(key);
+        return res
+          .status(400)
+          .json({ error: "Codigo expirado ou invalido. Solicite um novo." });
+      }
+
+      const hashed = await bcrypt.hash(newPassword, 10);
+
+      if (entry.userType === "user") {
+        await storage.updateUser(entry.userId, { password: hashed });
+      } else {
+        await storage.updateTeamMember(entry.userId, { password: hashed });
+      }
+
+      resetCodes.delete(key);
+      console.log(`[PasswordReset] Password reset successful for user: ${username}`);
+      res.json({ success: true, message: "Senha redefinida com sucesso" });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ error: "Erro ao redefinir senha" });
     }
   });
 }
