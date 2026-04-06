@@ -862,164 +862,197 @@ export default function FinanceiroPage() {
   return (
     <AdminLayout>
       <div className="flex flex-col h-[calc(100vh-5rem)]">
-        <div className="shrink-0 bg-white z-10 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
-          <div className="p-4 md:px-8 md:py-5 max-w-7xl mx-auto pt-6 md:pt-20">
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div className="flex items-center justify-between w-full md:w-auto gap-3">
-                <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
-                  <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
-                  Financeiro
-                </h1>
+        <div className="shrink-0 border-b border-slate-300 bg-white z-10 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]">
+          <div className="flex items-center justify-between px-6 py-4">
+            <div className="flex items-center gap-3">
+              <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
+                <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
+                Financeiro
+              </h1>
+              <Button
+                onClick={() => setCaixaOpen(true)}
+                variant="outline"
+                className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 gap-2 px-4 h-9 text-xs md:text-sm font-medium"
+                data-testid="btn-open-caixa"
+              >
+                <DollarSign className="h-4 w-4 stroke-[1.5]" />
+                Fluxo de Caixa
+                {currentCashSession && (
+                  <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
+                )}
+              </Button>
+            </div>
+
+            <div className="flex items-center gap-2 md:gap-3">
+              <div className="hidden md:flex gap-1 bg-slate-100 p-1 rounded-full">
                 <Button
-                  onClick={() => setCaixaOpen(true)}
-                  variant="outline"
-                  className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 gap-2 px-5 py-2 h-auto text-xs md:text-sm font-medium transition-all duration-200"
-                  data-testid="btn-open-caixa"
+                  variant={periodFilter === "hoje" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-4 w-24 text-sm ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("hoje")}
+                  data-testid="button-filter-hoje"
                 >
-                  <DollarSign className="h-4 w-4 stroke-[1.5]" />
-                  Fluxo de Caixa
-                  {currentCashSession && (
-                    <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
-                  )}
+                  Hoje
+                </Button>
+                <Button
+                  variant={periodFilter === "semana" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-4 w-24 text-sm ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("semana")}
+                  data-testid="button-filter-semana"
+                >
+                  Semana
+                </Button>
+                <Button
+                  variant={periodFilter === "mes" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-4 w-24 text-sm ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("mes")}
+                  data-testid="button-filter-mes"
+                >
+                  Mês
+                </Button>
+                <Button
+                  variant={periodFilter === "custom" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-4 w-24 text-sm ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("custom")}
+                  data-testid="button-filter-custom"
+                >
+                  <CalendarIcon className="h-4 w-4 mr-1" />
+                  Período
                 </Button>
               </div>
-
-              <div className="flex flex-wrap items-center gap-2 md:gap-3">
-                <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-full">
-                  <Button
-                    variant={periodFilter === "hoje" ? "default" : "ghost"}
-                    size="sm"
-                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                    onClick={() => setPeriodFilter("hoje")}
-                    data-testid="button-filter-hoje"
-                  >
-                    Hoje
-                  </Button>
-                  <Button
-                    variant={periodFilter === "semana" ? "default" : "ghost"}
-                    size="sm"
-                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                    onClick={() => setPeriodFilter("semana")}
-                    data-testid="button-filter-semana"
-                  >
-                    Semana
-                  </Button>
-                  <Button
-                    variant={periodFilter === "mes" ? "default" : "ghost"}
-                    size="sm"
-                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                    onClick={() => setPeriodFilter("mes")}
-                    data-testid="button-filter-mes"
-                  >
-                    Mês
-                  </Button>
-                  <Button
-                    variant={periodFilter === "custom" ? "default" : "ghost"}
-                    size="sm"
-                    className={`rounded-full w-auto px-2 md:px-4 md:w-24 text-xs md:text-sm ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
-                    onClick={() => setPeriodFilter("custom")}
-                    data-testid="button-filter-custom"
-                  >
-                    <CalendarIcon className="h-4 w-4 mr-1" />
-                    Período
-                  </Button>
-                </div>
-                <div className="flex w-full md:w-auto gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full flex-1 md:flex-none px-2 md:px-4 border-slate-300 text-xs md:text-sm"
-                    onClick={handleExportPDF}
-                    data-testid="button-export-pdf"
-                  >
-                    <Download className="h-4 w-4 mr-1 md:mr-2" />
-                    Exportar PDF
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full flex-1 md:flex-none px-2 md:px-4 border-slate-300 text-xs md:text-sm"
-                    onClick={() => setFeesModalOpen(true)}
-                    data-testid="button-config-fees"
-                  >
-                    <Settings className="h-4 w-4 mr-1 md:mr-2" />
-                    Taxas
-                  </Button>
-                </div>
+              <div className="md:hidden flex gap-1 bg-slate-100 p-1 rounded-full">
+                <Button
+                  variant={periodFilter === "hoje" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-2 text-xs ${periodFilter === "hoje" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("hoje")}
+                  data-testid="button-filter-hoje-mobile"
+                >
+                  Hoje
+                </Button>
+                <Button
+                  variant={periodFilter === "semana" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-2 text-xs ${periodFilter === "semana" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("semana")}
+                  data-testid="button-filter-semana-mobile"
+                >
+                  Sem
+                </Button>
+                <Button
+                  variant={periodFilter === "mes" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-2 text-xs ${periodFilter === "mes" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("mes")}
+                  data-testid="button-filter-mes-mobile"
+                >
+                  Mês
+                </Button>
+                <Button
+                  variant={periodFilter === "custom" ? "default" : "ghost"}
+                  size="sm"
+                  className={`rounded-full px-2 text-xs ${periodFilter === "custom" ? "bg-[#4a9f91] hover:bg-[#5cc4b3]" : ""}`}
+                  onClick={() => setPeriodFilter("custom")}
+                  data-testid="button-filter-custom-mobile"
+                >
+                  <CalendarIcon className="h-3.5 w-3.5" />
+                </Button>
               </div>
-            </div>
-
-            {periodFilter === "custom" && (
-              <div className="flex flex-wrap gap-4 items-center">
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-slate-600">De:</label>
-                  <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-40 rounded-full border-slate-300 justify-start text-left font-normal",
-                          !customStartDate && "text-muted-foreground"
-                        )}
-                        data-testid="input-custom-start-date"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {customStartDate ? formatDateBR(customStartDate) : "Selecione"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <CalendarComponent
-                        mode="single"
-                        selected={customStartDate}
-                        onSelect={(date) => {
-                          setCustomStartDate(date);
-                          setStartDateOpen(false);
-                        }}
-                        locale={ptBR}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-slate-600">Até:</label>
-                  <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-40 rounded-full border-slate-300 justify-start text-left font-normal",
-                          !customEndDate && "text-muted-foreground"
-                        )}
-                        data-testid="input-custom-end-date"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {customEndDate ? formatDateBR(customEndDate) : "Selecione"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <CalendarComponent
-                        mode="single"
-                        selected={customEndDate}
-                        onSelect={(date) => {
-                          setCustomEndDate(date);
-                          setEndDateOpen(false);
-                        }}
-                        locale={ptBR}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </div>
-            )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full px-3 md:px-4 border-slate-300 text-xs md:text-sm"
+                onClick={handleExportPDF}
+                data-testid="button-export-pdf"
+              >
+                <Download className="h-4 w-4 mr-1" />
+                <span className="hidden md:inline">Exportar PDF</span>
+                <span className="md:hidden">PDF</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full px-3 md:px-4 border-slate-300 text-xs md:text-sm"
+                onClick={() => setFeesModalOpen(true)}
+                data-testid="button-config-fees"
+              >
+                <Settings className="h-4 w-4 mr-1" />
+                Taxas
+              </Button>
             </div>
           </div>
+
+          {periodFilter === "custom" && (
+            <div className="flex flex-wrap gap-4 items-center px-6 pb-4">
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-slate-600">De:</label>
+                <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-40 rounded-full border-slate-300 justify-start text-left font-normal",
+                        !customStartDate && "text-muted-foreground"
+                      )}
+                      data-testid="input-custom-start-date"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {customStartDate ? formatDateBR(customStartDate) : "Selecione"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={customStartDate}
+                      onSelect={(date) => {
+                        setCustomStartDate(date);
+                        setStartDateOpen(false);
+                      }}
+                      locale={ptBR}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-slate-600">Até:</label>
+                <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-40 rounded-full border-slate-300 justify-start text-left font-normal",
+                        !customEndDate && "text-muted-foreground"
+                      )}
+                      data-testid="input-custom-end-date"
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {customEndDate ? formatDateBR(customEndDate) : "Selecione"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={customEndDate}
+                      onSelect={(date) => {
+                        setCustomEndDate(date);
+                        setEndDateOpen(false);
+                      }}
+                      locale={ptBR}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          )}
         </div>
 
         <ScrollArea className="flex-1">
-        <div className="p-4 md:p-8 max-w-7xl mx-auto pb-12">
+        <div className="p-4 md:px-6 md:py-6 pb-12">
           {/* KPIs principais */}
           <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:items-center md:gap-6 mb-6 md:mb-8 py-3 md:py-4 border-b border-slate-300 relative">
             <div data-testid="card-receita-total">
@@ -1338,7 +1371,7 @@ export default function FinanceiroPage() {
         </div>
         {/* Footer */}
         <div className="bg-white/70 backdrop-blur-md py-2 md:py-3 px-3 md:px-6 border-t border-slate-300">
-          <div className="flex items-center justify-between max-w-7xl mx-auto text-[12px]">
+          <div className="flex items-center justify-between text-[12px]">
             <span className="text-[10px] md:text-xs text-[#5e6776] font-medium whitespace-nowrap">
               Vissmed - Painel de Gestão
             </span>
