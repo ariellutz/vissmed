@@ -227,7 +227,7 @@ function CardDashboard() {
         backgroundColor: '#004c48'
       }}
     >
-      <div className="hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', width: 'clamp(28rem, 48vw, 48rem)' }}>
+      <div className="hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', width: 'min(48rem, 46vw)' }}>
         <div className="grid grid-cols-3 gap-3 w-full shrink-0">
           {row1Cards.map((card, index) => (
             <NavigationCard
@@ -354,7 +354,8 @@ function CardDashboard() {
         <button
           onClick={() => setShowTvPanelConfig(true)}
           data-testid="button-tv-panel"
-          className="hidden md:flex fixed bottom-16 left-6 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          className="hidden md:flex fixed bottom-16 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          style={{ left: '3vw' }}
           title="Painel de Atendimento"
         >
           <Monitor className="w-6 h-6" />
@@ -364,14 +365,15 @@ function CardDashboard() {
         <button
           onClick={() => setShowWhatsappConfig(true)}
           data-testid="button-settings"
-          className="hidden md:flex fixed bottom-16 right-6 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          className="hidden md:flex fixed bottom-16 z-50 w-12 h-12 rounded-full bg-transparent text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:bg-white/10"
+          style={{ right: '3vw' }}
           title="Configurações"
         >
           <Settings className="w-6 h-6" />
         </button>
       )}
-      <footer className="fixed bottom-0 left-0 right-0 py-4 px-6 text-white/70 text-sm border-t border-white/30 hidden md:block">
-        <div className="flex items-center justify-between max-w-7xl mx-auto">
+      <footer className="fixed bottom-0 left-0 right-0 py-4 text-white/70 text-sm border-t border-white/30 hidden md:block" style={{ paddingLeft: '3vw', paddingRight: '3vw' }}>
+        <div className="flex items-center justify-between">
           <span className="text-[9px]">Vissmed - Sistema de Gestão de Clínicas e Consultórios Médicos</span>
           <span className="text-[10px]">Versão 1.0</span>
         </div>
