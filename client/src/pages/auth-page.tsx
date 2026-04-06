@@ -68,7 +68,7 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen w-full flex bg-background">
       <div className="hidden lg:flex w-1/2 bg-[#4a9f91] relative overflow-hidden items-center justify-center">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-[url('/login-bg.jpg')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
         <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent"></div>
         
         <div className="relative z-10 text-white max-w-lg px-12">
