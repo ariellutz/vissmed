@@ -227,7 +227,7 @@ function CardDashboard() {
         backgroundColor: '#004c48'
       }}
     >
-      <div className="w-full hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', maxWidth: '48rem' }}>
+      <div className="hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', width: 'clamp(28rem, 48vw, 48rem)' }}>
         <div className="grid grid-cols-3 gap-3 w-full shrink-0">
           {row1Cards.map((card, index) => (
             <NavigationCard
