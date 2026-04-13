@@ -503,14 +503,15 @@ export default function PublicBookingPage() {
 
   if (waitlistSuccess) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} data-testid="waitlist-success-screen">
-        <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
+      <div className="min-h-screen flex flex-col relative" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} data-testid="waitlist-success-screen">
+        <div className="absolute inset-0 bg-white/75 z-0" />
+        <div className="bg-[#4a9f91] text-white py-6 px-4 text-center relative z-10">
           <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
             {clinic.name}
           </h1>
           <p className="text-white/80 text-sm mt-1">Agendamento Online</p>
         </div>
-        <div className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4 relative z-10">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -554,14 +555,15 @@ export default function PublicBookingPage() {
 
   if (bookingSuccess) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} data-testid="success-screen">
-        <div className="bg-[#4a9f91] text-white py-6 px-4 text-center">
+      <div className="min-h-screen flex flex-col relative" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} data-testid="success-screen">
+        <div className="absolute inset-0 bg-white/75 z-0" />
+        <div className="bg-[#4a9f91] text-white py-6 px-4 text-center relative z-10">
           <h1 className="text-2xl font-bold" data-testid="text-clinic-name">
             {clinic.name}
           </h1>
           <p className="text-white/80 text-sm mt-1">Agendamento Online</p>
         </div>
-        <div className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4 relative z-10">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -617,7 +619,8 @@ export default function PublicBookingPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}>
+    <div className="min-h-screen flex flex-col relative" style={{ backgroundImage: 'url(/booking-bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}>
+      <div className="absolute inset-0 bg-white/75 z-0" />
       <div className="bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md">
         <div className="flex items-center justify-center gap-3">
           {clinic.logo ? (
@@ -636,7 +639,7 @@ export default function PublicBookingPage() {
         </div>
       </div>
 
-      <div className="flex justify-center gap-2 py-4 px-4">
+      <div className="flex justify-center gap-2 py-4 px-4 relative z-10">
         {[1, 2, 3, 4].map((s) => (
           <div
             key={s}
@@ -649,7 +652,7 @@ export default function PublicBookingPage() {
         ))}
       </div>
 
-      <div className="flex-1 flex justify-center px-4 pb-8">
+      <div className="flex-1 flex justify-center px-4 pb-8 relative z-10">
         <div className="w-full max-w-lg">
           {paymentCancelled && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800 flex items-center justify-between mb-4">
