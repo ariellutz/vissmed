@@ -692,7 +692,7 @@ function CardDashboard() {
             <Button
               onClick={() => window.open(tvPanelUrl, '_blank')}
               variant="outline"
-              className="w-full rounded-full"
+              className="w-full rounded-full border-slate-200"
               data-testid="button-preview-tv"
             >
               Visualizar Painel
@@ -701,7 +701,7 @@ function CardDashboard() {
             <Button
               onClick={handleCopyTvLink}
               variant="outline"
-              className="w-full rounded-full"
+              className="w-full rounded-full border-slate-200"
               data-testid="button-copy-tv-link"
             >
               {tvCopied ? "Copiado" : "Copiar Link do Painel"}
