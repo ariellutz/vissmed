@@ -69,7 +69,7 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
         </nav>
         <div className="shrink-0 border-t border-gray-300 px-4 py-4 space-y-1">
           <div className="px-3 py-2 text-sm text-gray-700 truncate">Olá, {patient.name.split(" ")[0]}</div>
-          <div className="border-t border-gray-100 my-1" />
+          <div className="border-t border-gray-300 my-1" />
           <Button data-testid="button-logout" variant="ghost" onClick={logout} className="w-full justify-start text-gray-600 rounded-full">
             <LogOut className="h-4 w-4 mr-2" /> Sair
           </Button>
