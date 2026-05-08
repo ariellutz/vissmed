@@ -75,12 +75,14 @@ export default function PatientPerfilPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <Field label="Senha atual" type="password" value={creds.currentPassword} onChange={(v: string) => setCreds({ ...creds, currentPassword: v })} testid="input-current-password" />
               <Field label="Novo usuário (opcional)" value={creds.newUsername} onChange={(v: string) => setCreds({ ...creds, newUsername: v.toLowerCase() })} testid="input-new-username" />
-              <Field label="Nova senha (opcional)" type="password" value={creds.newPassword} onChange={(v: string) => setCreds({ ...creds, newPassword: v })} testid="input-new-password" />
-            </div>
-            <div className="flex justify-end">
-              <Button data-testid="button-save-credentials" onClick={() => credsMut.mutate()} disabled={credsMut.isPending} className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
-                Atualizar credenciais
-              </Button>
+              <div className="flex items-end gap-3 md:col-span-2">
+                <div className="flex-1 min-w-0">
+                  <Field label="Nova senha (opcional)" type="password" value={creds.newPassword} onChange={(v: string) => setCreds({ ...creds, newPassword: v })} testid="input-new-password" />
+                </div>
+                <Button data-testid="button-save-credentials" onClick={() => credsMut.mutate()} disabled={credsMut.isPending} className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] shrink-0 h-10">
+                  Atualizar credenciais
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
