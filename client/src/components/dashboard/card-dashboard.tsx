@@ -212,10 +212,15 @@ function CardDashboard() {
     setShortUrl('');
     (async () => {
       try {
-        const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(publicUrl)}`);
+        const res = await fetch('/api/short-links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ url: publicUrl }),
+        });
         if (!res.ok) throw new Error('shorten failed');
-        const text = (await res.text()).trim();
-        if (!cancelled && text.startsWith('http')) setShortUrl(text);
+        const data = await res.json();
+        if (!cancelled && data?.shortUrl) setShortUrl(data.shortUrl);
       } catch {
         if (!cancelled) setShortUrl('');
       } finally {

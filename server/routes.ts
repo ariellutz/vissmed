@@ -19,6 +19,7 @@ import { registerMasterRoutes } from "./modules/master";
 import { registerWhatsappRoutes } from "./modules/whatsapp";
 import { registerPublicRoutes } from "./modules/public";
 import { registerMiscRoutes } from "./modules/misc";
+import { registerShortLinkRoutes } from "./modules/short-links";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -147,6 +148,7 @@ export async function registerRoutes(
   registerMiscRoutes(app);
   registerWhatsappRoutes(app);
   registerPublicRoutes(app);
+  registerShortLinkRoutes(app);
 
   registerApiV1Routes(app);
 

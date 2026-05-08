@@ -987,3 +987,23 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
 
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 export type AuditLog = typeof auditLogs.$inferSelect;
+
+export const shortLinks = pgTable("short_links", {
+  code: varchar("code").primaryKey(),
+  originalUrl: text("original_url").notNull(),
+  clinicId: varchar("clinic_id").references(() => clinics.id, { onDelete: "cascade" }),
+  createdBy: varchar("created_by"),
+  clickCount: integer("click_count").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("short_links_clinic_id_idx").on(table.clinicId),
+  index("short_links_original_url_idx").on(table.originalUrl),
+]);
+
+export const insertShortLinkSchema = createInsertSchema(shortLinks).omit({
+  createdAt: true,
+  clickCount: true,
+});
+
+export type InsertShortLink = z.infer<typeof insertShortLinkSchema>;
+export type ShortLink = typeof shortLinks.$inferSelect;

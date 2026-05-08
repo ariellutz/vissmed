@@ -46,6 +46,11 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     return;
   }
 
+  if (path.startsWith('/s/')) {
+    next();
+    return;
+  }
+
   if (isPublicPath(path)) {
     next();
     return;
