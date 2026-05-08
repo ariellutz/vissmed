@@ -9,10 +9,6 @@ import whatsappAutomationImg from "@/assets/images/whatsapp-automation.png";
 import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
-import phoneScreen1 from "@assets/001x_1771770249548.png";
-import phoneScreen2 from "@assets/002x_1771770249547.png";
-import phoneScreen3 from "@assets/003x_1771770249546.png";
-import phoneScreen4 from "@assets/004x_1771770249544.png";
 import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 import heroBgImg from "@assets/47895986_logo_make_11_06_2023_412_1778266065131.jpg";
 import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
@@ -23,7 +19,7 @@ import {
   Zap, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
   ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight,
   X, Check, Menu, Shield, Sparkles, CreditCard,
-  Fingerprint, FileBadge, Stethoscope, Star, Rocket,
+  Fingerprint, FileBadge, Stethoscope, Star, Rocket, Smartphone,
 } from "lucide-react";
 
 const TEAL = "#4a9f91";
@@ -114,15 +110,7 @@ export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
   const [billingAnnual, setBillingAnnual] = useState(true);
-  const [phoneScreenIndex, setPhoneScreenIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
-
-  useEffect(() => {
-    const timer = setInterval(() => setPhoneScreenIndex((p) => (p + 1) % 4), 3000);
-    return () => clearInterval(timer);
-  }, []);
 
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
@@ -668,18 +656,37 @@ export default function LandingPage() {
         </div>
       </section>
       {/* MOBILE */}
-      <section id="mobile" className="relative py-20 md:py-28 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
+      <section id="mobile" className="relative py-20 md:py-28 bg-gray-50 overflow-hidden">
+        <div className="relative max-w-6xl mx-auto px-6 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
+            {/* LEFT: copy + features */}
             <AnimatedSection>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: TEAL }}>Mobile</p>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                Gestão completa no seu bolso
+              <div className="inline-flex items-center gap-2.5 mb-5">
+                <Smartphone className="w-5 h-5" style={{ color: TEAL }} />
+                <span className="text-sm font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>Mobile</span>
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Sua clínica <span style={{ color: TEAL }}>na palma</span> da mão
               </h2>
-              <p className="text-base text-gray-600 mb-8 leading-relaxed">
-                Interface otimizada para celular com todas as funcionalidades do desktop. Gerencie sua clínica de qualquer lugar.
+              <p className="text-base md:text-lg text-gray-600 mb-10 leading-relaxed max-w-md">
+                Interface otimizada para celular com todas as funcionalidades do desktop. Atenda, agende e acompanhe de qualquer lugar.
               </p>
-              <div className="space-y-2">
+
+              <div className="grid grid-cols-2 gap-x-8 gap-y-5 mb-8 max-w-md">
+                {[
+                  { value: "100%", label: "Funcionalidades web" },
+                  { value: "iOS · Android", label: "Compatível com todos" },
+                ].map((stat, i) => (
+                  <div key={i} data-testid={`mobile-stat-${i}`}>
+                    <div className="text-2xl md:text-3xl font-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: TEAL }}>
+                      {stat.value}
+                    </div>
+                    <p className="text-xs text-gray-500 font-medium">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-3 max-w-md">
                 {[
                   { icon: CircleDot, text: "Menu circular intuitivo" },
                   { icon: LayoutGrid, text: "Cards de status com ações rápidas" },
@@ -687,40 +694,114 @@ export default function LandingPage() {
                   { icon: CalendarDays, text: "Agenda completa na palma da mão" },
                   { icon: ClipboardList, text: "Prontuário eletrônico mobile" },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3 py-3 px-4 rounded-xl bg-white border border-gray-200" data-testid={`mobile-feature-${i}`}>
-                    <item.icon className="w-5 h-5 flex-shrink-0" style={{ color: TEAL }} />
-                    <span className="text-sm font-medium text-gray-700">{item.text}</span>
+                  <div key={i} className="flex items-center gap-3" data-testid={`mobile-feature-${i}`}>
+                    <item.icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} style={{ color: TEAL }} />
+                    <span className="text-sm text-gray-700">{item.text}</span>
                   </div>
                 ))}
               </div>
             </AnimatedSection>
+
+            {/* RIGHT: pure-CSS phone mockup with coded UI */}
             <AnimatedSection className="flex justify-center" delay={0.15}>
-              <div className="relative">
-                <div className="relative w-[260px] h-[520px] rounded-[2.5rem] border-[6px] overflow-hidden bg-black border-gray-200 shadow-xl">
-                  <div className="h-7 flex items-center justify-between px-5 pt-1 bg-black">
-                    <span className="text-[8px] text-white/60 font-medium">9:41</span>
-                  </div>
-                  <div className="relative overflow-hidden" style={{ height: "calc(100% - 60px)" }}>
-                    {phoneScreens.map((screen, i) => (
-                      <motion.img
-                        key={i}
-                        src={screen}
-                        alt={`Vissmed tela ${i + 1}`}
-                        className="absolute inset-0 w-full h-full object-cover object-top"
-                        initial={false}
-                        animate={{ opacity: phoneScreenIndex === i ? 1 : 0 }}
-                        transition={{ duration: 0.6 }}
-                      />
-                    ))}
-                  </div>
-                  <div className="h-8 flex items-center justify-center bg-black">
-                    <div className="flex items-center gap-1.5">
-                      {phoneScreens.map((_, i) => (
-                        <div key={i} className="w-2 h-2 rounded-full transition-colors duration-300" style={{ backgroundColor: phoneScreenIndex === i ? TEAL : "rgba(255,255,255,0.25)" }} />
+              <div className="relative mx-auto w-full max-w-[300px]">
+                <div className="absolute -inset-8 rounded-[3rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}1A, transparent)` }} />
+                <motion.div
+                  className="relative w-[280px] h-[560px] rounded-[2.75rem] bg-gray-900 p-2.5 shadow-2xl mx-auto"
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  {/* notch */}
+                  <div className="absolute left-1/2 -translate-x-1/2 top-2.5 w-28 h-5 bg-gray-900 rounded-b-2xl z-20" />
+
+                  <div className="relative w-full h-full rounded-[2.25rem] bg-gray-50 overflow-hidden flex flex-col">
+                    {/* status bar */}
+                    <div className="flex items-center justify-between px-6 pt-3 pb-1 text-[10px] font-semibold text-gray-900">
+                      <span>9:41</span>
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-2 rounded-sm border border-gray-900" />
+                      </div>
+                    </div>
+
+                    {/* header */}
+                    <div className="px-5 pt-3 pb-4">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <p className="text-[10px] text-gray-400 font-medium">Bom dia,</p>
+                          <p className="text-sm font-bold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Dra. Ana Souza</p>
+                        </div>
+                        <div className="relative w-9 h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
+                          <Bell className="w-4 h-4" style={{ color: TEAL }} />
+                          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: TEAL }} />
+                        </div>
+                      </div>
+
+                      {/* today stats */}
+                      <div className="grid grid-cols-3 gap-2 mb-4">
+                        {[
+                          { v: "12", l: "Hoje" },
+                          { v: "08", l: "Pendentes" },
+                          { v: "04", l: "Concluídas" },
+                        ].map((s, i) => (
+                          <div key={i} className="bg-white rounded-xl p-2.5 text-center shadow-sm">
+                            <div className="text-base font-bold" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.v}</div>
+                            <p className="text-[8px] text-gray-500 font-medium">{s.l}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* next appointment card */}
+                      <div className="rounded-xl p-3 mb-3 text-white shadow-md" style={{ background: `linear-gradient(135deg, ${TEAL}, #5cc4b3)` }}>
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <Clock className="w-3 h-3" />
+                          <span className="text-[9px] font-semibold uppercase tracking-wider opacity-90">Próxima consulta</span>
+                        </div>
+                        <p className="text-sm font-bold mb-0.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Carlos Mendes</p>
+                        <p className="text-[10px] opacity-80 mb-2">Cardiologia · 09:30</p>
+                        <div className="flex items-center justify-between pt-2 border-t border-white/20">
+                          <div className="flex items-center gap-1">
+                            <Video className="w-3 h-3" />
+                            <span className="text-[9px] font-medium">Telemedicina</span>
+                          </div>
+                          <span className="text-[9px] font-bold bg-white/20 rounded-full px-2 py-0.5">em 15 min</span>
+                        </div>
+                      </div>
+
+                      {/* mini agenda list */}
+                      <div className="space-y-1.5">
+                        {[
+                          { h: "10:30", n: "Mariana Lima", t: "Retorno" },
+                          { h: "11:15", n: "Pedro Santos", t: "Consulta" },
+                          { h: "14:00", n: "Júlia Costa", t: "Exame" },
+                        ].map((a, i) => (
+                          <div key={i} className="flex items-center gap-2.5 bg-white rounded-lg p-2 shadow-sm">
+                            <div className="text-[9px] font-bold tabular-nums w-8" style={{ color: TEAL }}>{a.h}</div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[10px] font-semibold text-gray-900 truncate">{a.n}</p>
+                              <p className="text-[8px] text-gray-500">{a.t}</p>
+                            </div>
+                            <ChevronRight className="w-3 h-3 text-gray-300 flex-shrink-0" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* bottom nav */}
+                    <div className="mt-auto bg-white border-t border-gray-100 px-4 py-2.5 flex items-center justify-around">
+                      {[
+                        { icon: LayoutGrid, active: true },
+                        { icon: Calendar, active: false },
+                        { icon: Users, active: false },
+                        { icon: ClipboardList, active: false },
+                      ].map((n, i) => (
+                        <div key={i} className="flex flex-col items-center gap-1">
+                          <n.icon className="w-4 h-4" style={{ color: n.active ? TEAL : "#cbd5e1" }} />
+                          {n.active && <div className="w-1 h-1 rounded-full" style={{ backgroundColor: TEAL }} />}
+                        </div>
                       ))}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </div>
             </AnimatedSection>
           </div>
