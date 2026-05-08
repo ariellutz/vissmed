@@ -2840,7 +2840,8 @@ function PortalAccessTab({ clientId }: { clientId: string; clinicSlug: string | 
             <div className="flex gap-2 mt-1">
               <Input
                 value={usernameInput}
-                onChange={(e) => setUsernameInput(e.target.value.toLowerCase())}
+                onChange={(e) => setUsernameInput(e.target.value.toLowerCase().replace(/\s+/g, ""))}
+                onKeyDown={(e) => { if (e.key === " ") e.preventDefault(); }}
                 placeholder="ex: maria.silva"
                 className="rounded-full"
                 data-testid="input-portal-username"
