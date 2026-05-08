@@ -136,8 +136,8 @@ export default function PatientHomePage() {
 }
 
 function Shortcut({ href, icon: Icon, label, hint, testid, index = 0 }: any) {
-  const sepMobile = index % 2 === 1 ? "border-l border-gray-200" : "";
-  const sepDesktop = index > 0 ? "md:border-l md:border-gray-200" : "md:border-l-0";
+  const sepMobile = index % 2 === 1 ? "border-l border-gray-400" : "";
+  const sepDesktop = index > 0 ? "md:border-l md:border-gray-400" : "md:border-l-0";
   return (
     <Link
       href={href}
