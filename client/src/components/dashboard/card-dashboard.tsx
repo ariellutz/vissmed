@@ -383,7 +383,7 @@ function CardDashboard() {
         Vissmed v1.0
       </footer>
       <Dialog open={shareModalOpen} onOpenChange={setShareModalOpen}>
-        <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden gap-0 [&>button[class*='absolute']]:hidden" data-testid="modal-share-agenda">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-[420px] w-full p-0 overflow-hidden gap-0 [&>button[class*='absolute']]:hidden" data-testid="modal-share-agenda">
           <DialogHeader className="px-6 pt-6 pb-4 border-b">
             <DialogTitle className="text-slate-800 text-base font-semibold flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
