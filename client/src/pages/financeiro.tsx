@@ -1543,7 +1543,6 @@ export default function FinanceiroPage() {
                 <div className="flex-1 flex justify-center">
                   {currentCashSession ? (
                     <div className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       <span className="text-[11px] text-slate-400">
                         Aberto por {currentCashSession.openedBy} às {format(new Date(currentCashSession.openedAt), "HH:mm", { locale: ptBR })}
                       </span>
