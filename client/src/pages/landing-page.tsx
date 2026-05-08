@@ -1496,10 +1496,10 @@ export default function LandingPage() {
           <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-5">
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-500">
               <span>&copy; 2026 Vissmed. Todos os direitos reservados.</span>
-              <a href="#" className="hover:text-white transition-colors">Política de privacidade</a>
-              <a href="#" className="hover:text-white transition-colors">Termos de uso</a>
-              <a href="#" className="hover:text-white transition-colors">LGPD</a>
-              <a href="#" className="hover:text-white transition-colors">Cookies</a>
+              <Link href="/privacidade"><span className="hover:text-white transition-colors cursor-pointer">Política de privacidade</span></Link>
+              <Link href="/termos"><span className="hover:text-white transition-colors cursor-pointer">Termos de uso</span></Link>
+              <Link href="/lgpd"><span className="hover:text-white transition-colors cursor-pointer">LGPD</span></Link>
+              <Link href="/cookies"><span className="hover:text-white transition-colors cursor-pointer">Cookies</span></Link>
             </div>
 
             {/* social */}
