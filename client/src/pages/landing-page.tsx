@@ -14,6 +14,7 @@ import phoneScreen2 from "@assets/002x_1771770249547.png";
 import phoneScreen3 from "@assets/003x_1771770249546.png";
 import phoneScreen4 from "@assets/004x_1771770249544.png";
 import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
+import heroBgImg from "@assets/47895986_logo_make_11_06_2023_412_1778266065131.jpg";
 import {
   Calendar, Bell, CheckCircle, AlertCircle, Clock, FileText, Brain, Video,
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
@@ -207,9 +208,14 @@ export default function LandingPage() {
       <div className="h-16" />
 
       {/* HERO */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white">
-        <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${heroBgImg})` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/75 to-white" />
+        <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full opacity-25 pointer-events-none" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
