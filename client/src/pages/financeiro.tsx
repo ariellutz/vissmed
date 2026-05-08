@@ -1159,7 +1159,7 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Receita por Médico */}
-          <div className="mb-8 mt-12" data-testid="card-receita-por-medico">
+          <div className="mb-8 mt-6 md:mt-[50px] pt-4 md:pt-8 border-t border-slate-300" data-testid="card-receita-por-medico">
             <h2 className="text-lg font-bold text-slate-800 mb-4">Receita por Médico</h2>
             {loadingDoctors ? (
               <div className="space-y-3">
