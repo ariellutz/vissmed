@@ -869,18 +869,33 @@ export default function FinanceiroPage() {
                 <Wallet className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
                 Financeiro
               </h1>
-              <Button
+              <button
                 onClick={() => setCaixaOpen(true)}
-                variant="outline"
-                className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91]/10 gap-2 px-4 h-9 text-xs md:text-sm font-medium"
+                className="relative text-[#4a9f91] hover:text-[#5cc4b3] transition-colors"
+                title="Fluxo de Caixa"
                 data-testid="btn-open-caixa"
               >
-                <DollarSign className="h-4 w-4 stroke-[1.5]" />
-                Fluxo de Caixa
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5 md:h-6 md:w-6"
+                >
+                  <rect x="3" y="10" width="18" height="11" rx="1.5" />
+                  <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+                  <path d="M7 14h2" />
+                  <path d="M11 14h2" />
+                  <path d="M15 14h2" />
+                  <path d="M7 17h10" />
+                </svg>
                 {currentCashSession && (
-                  <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 )}
-              </Button>
+              </button>
             </div>
 
             <div className="flex items-center gap-2 md:gap-3">
