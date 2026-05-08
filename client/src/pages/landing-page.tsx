@@ -1149,112 +1149,79 @@ export default function LandingPage() {
               ] },
             ].map((plan, i) => (
               <AnimatedSection key={i} delay={i * 0.1} className="h-full">
-                <div className={`relative h-full ${plan.popular ? "md:-mt-4 md:-mb-4" : ""}`}>
-                  {/* glow for popular */}
-                  {plan.popular && (
-                    <div className="absolute -inset-3 rounded-[2rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}25, transparent 70%)` }} />
-                  )}
-                  <div
-                    className={`relative rounded-3xl h-full flex flex-col bg-white overflow-hidden transition-all duration-300 ${
-                      plan.popular
-                        ? "shadow-2xl ring-1"
-                        : "border border-gray-200 hover:border-gray-300 hover:shadow-md hover:-translate-y-1"
-                    }`}
-                    style={plan.popular ? { boxShadow: `0 20px 50px -20px ${TEAL}55`, ['--tw-ring-color' as any]: TEAL } : undefined}
-                    data-testid={`card-plan-${plan.name.toLowerCase()}`}
-                  >
-                    {/* popular ribbon */}
-                    {plan.popular && (
-                      <div className="absolute top-5 right-5 flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-white shadow-sm" style={{ backgroundColor: TEAL }}>
-                        <Star className="w-3 h-3 fill-current" />
-                        Mais popular
-                      </div>
-                    )}
-
-                    <div className="p-8 flex-1 flex flex-col">
-                      {/* header */}
-                      <div className="mb-6">
-                        <div
-                          className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
-                          style={{ backgroundColor: plan.popular ? TEAL : `${TEAL}12` }}
-                        >
-                          <plan.icon className="w-6 h-6" style={{ color: plan.popular ? "#fff" : TEAL }} />
-                        </div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] mb-2" style={{ color: TEAL }}>
-                          {plan.tagline}
-                        </p>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-1.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                          {plan.name}
-                        </h3>
-                        <p className="text-sm text-gray-500 leading-relaxed">{plan.desc}</p>
-                      </div>
-
-                      {/* price */}
-                      <div className="mb-6 pb-6 border-b border-gray-100">
-                        <div className="flex items-end gap-1.5">
-                          <span className="text-base text-gray-500 mb-1.5">R$</span>
-                          <motion.span
-                            key={billingAnnual ? "annual" : "monthly"}
-                            initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3 }}
-                            className="text-5xl font-bold text-gray-900 leading-none tabular-nums"
-                            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                          >
-                            {billingAnnual ? plan.priceAnnual : plan.priceMonthly}
-                          </motion.span>
-                          <span className="text-sm text-gray-500 mb-2">/mês</span>
-                        </div>
-                        <div className="mt-2 h-5 flex items-center gap-2">
-                          {billingAnnual ? (
-                            <>
-                              <span className="text-xs text-gray-400 line-through tabular-nums">R$ {plan.priceMonthly}</span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ color: TEAL, backgroundColor: `${TEAL}15` }}>
-                                -{plan.discount}%
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-xs text-gray-400">Cobrado mensalmente</span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* features */}
-                      <div className="flex-1 space-y-3 mb-8">
-                        {plan.features.map((f, fi) => (
-                          <div key={fi} className="flex items-start gap-3">
-                            {f.included ? (
-                              <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: `${TEAL}15` }}>
-                                <Check className="w-3 h-3" style={{ color: TEAL }} strokeWidth={3} />
-                              </div>
-                            ) : (
-                              <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 bg-gray-100">
-                                <X className="w-3 h-3 text-gray-400" strokeWidth={3} />
-                              </div>
-                            )}
-                            <span className={`text-sm leading-relaxed ${f.included ? "text-gray-700" : "text-gray-400 line-through"}`}>{f.text}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* CTA */}
-                      <button
-                        onClick={() => scrollTo("cta")}
-                        className={`w-full py-3.5 text-sm font-semibold rounded-full transition-all ${
-                          plan.popular
-                            ? "text-white hover:opacity-90 shadow-md hover:shadow-lg"
-                            : "border-2 hover:bg-gray-50"
-                        }`}
-                        style={plan.popular ? { backgroundColor: TEAL } : { color: TEAL, borderColor: `${TEAL}40` }}
-                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
-                      >
-                        Começar agora
-                      </button>
-                      {billingAnnual && (
-                        <p className="text-[11px] text-gray-400 text-center mt-3 tabular-nums">
-                          Total anual: R$ {(plan.priceAnnual * 12).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                        </p>
-                      )}
+                <div
+                  className="relative rounded-3xl h-full flex flex-col bg-white overflow-hidden border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-300"
+                  data-testid={`card-plan-${plan.name.toLowerCase()}`}
+                >
+                  <div className="p-8 flex-1 flex flex-col">
+                    {/* header */}
+                    <div className="mb-6">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] mb-2" style={{ color: TEAL }}>
+                        {plan.tagline}
+                      </p>
+                      <h3 className="text-2xl font-bold text-gray-900 mb-1.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                        {plan.name}
+                      </h3>
+                      <p className="text-sm text-gray-500 leading-relaxed">{plan.desc}</p>
                     </div>
+
+                    {/* price */}
+                    <div className="mb-6 pb-6 border-b border-gray-100">
+                      <div className="flex items-end gap-1.5">
+                        <span className="text-base text-gray-500 mb-1.5">R$</span>
+                        <motion.span
+                          key={billingAnnual ? "annual" : "monthly"}
+                          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="text-5xl font-bold text-gray-900 leading-none tabular-nums"
+                          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                        >
+                          {billingAnnual ? plan.priceAnnual : plan.priceMonthly}
+                        </motion.span>
+                        <span className="text-sm text-gray-500 mb-2">/mês</span>
+                      </div>
+                      <div className="mt-2 h-5 flex items-center gap-2">
+                        {billingAnnual ? (
+                          <>
+                            <span className="text-xs text-gray-400 line-through tabular-nums">R$ {plan.priceMonthly}</span>
+                            <span className="text-[10px] font-semibold" style={{ color: TEAL }}>
+                              -{plan.discount}%
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-xs text-gray-400">Cobrado mensalmente</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* features */}
+                    <div className="flex-1 space-y-3 mb-8">
+                      {plan.features.map((f, fi) => (
+                        <div key={fi} className="flex items-start gap-2.5">
+                          {f.included ? (
+                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: TEAL }} strokeWidth={2.5} />
+                          ) : (
+                            <X className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-300" strokeWidth={2.5} />
+                          )}
+                          <span className={`text-sm leading-relaxed ${f.included ? "text-gray-700" : "text-gray-400"}`}>{f.text}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* CTA */}
+                    <button
+                      onClick={() => scrollTo("cta")}
+                      className="w-full py-3.5 text-sm font-semibold rounded-full transition-all border-2 hover:bg-gray-50"
+                      style={{ color: TEAL, borderColor: `${TEAL}40` }}
+                      data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                    >
+                      Começar agora
+                    </button>
+                    {billingAnnual && (
+                      <p className="text-[11px] text-gray-400 text-center mt-3 tabular-nums">
+                        Total anual: R$ {(plan.priceAnnual * 12).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                      </p>
+                    )}
                   </div>
                 </div>
               </AnimatedSection>
