@@ -513,7 +513,7 @@ export default function LandingPage() {
         <div className="relative max-w-6xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
             {/* LEFT: copy + stats + bullets */}
-            <AnimatedSection>
+            <AnimatedSection className="md:order-2">
               <div className="inline-flex items-center gap-2.5 mb-5">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
                   <Brain className="w-5 h-5" style={{ color: TEAL }} />
