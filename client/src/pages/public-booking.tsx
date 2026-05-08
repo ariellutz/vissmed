@@ -630,7 +630,7 @@ export default function PublicBookingPage() {
               {clinic.name?.charAt(0)}
             </div>
           )}
-          <div className="text-left">
+          <div className="text-left flex items-baseline gap-2">
             <h1 className="text-lg font-bold leading-tight" data-testid="text-clinic-name">
               {clinic.name}
             </h1>
