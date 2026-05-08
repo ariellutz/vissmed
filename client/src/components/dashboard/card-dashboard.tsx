@@ -26,7 +26,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 
 const bgDashboard = "/bg-dashboard.jpg";
 
@@ -96,7 +95,7 @@ function CardDashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const [showWhatsappConfig, setShowWhatsappConfig] = useState(false);
-  const [shareModalOpen, setShareModalOpen] = useState(true);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showTvPanelConfig, setShowTvPanelConfig] = useState(false);
   const [tvCopied, setTvCopied] = useState(false);
@@ -383,100 +382,96 @@ function CardDashboard() {
         Vissmed v1.0
       </footer>
       <Dialog open={shareModalOpen} onOpenChange={setShareModalOpen}>
-        <DialogContent
-          style={{ width: 'min(420px, calc(100vw - 2rem))', maxWidth: 'min(420px, calc(100vw - 2rem))' }}
-          className="p-0 overflow-hidden gap-0 [&>button[class*='absolute']]:hidden"
-          data-testid="modal-share-agenda"
-        >
-          <DialogHeader className="px-6 pt-6 pb-4 border-b">
-            <DialogTitle className="text-slate-800 text-base font-semibold flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
-                <Share2 className="w-4 h-4 text-[#4a9f91]" />
-              </div>
-              Compartilhar Agenda
+        <DialogContent className="sm:max-w-[450px] p-0 [&>button[class*='absolute']]:hidden" data-testid="modal-share-agenda">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b bg-[#4a9f91] rounded-t-lg">
+            <DialogTitle className="text-white flex items-center gap-2">
+              <Share2 className="w-5 h-5" />
+              Compartilhar Agenda Online
             </DialogTitle>
           </DialogHeader>
-
-          <div className="px-6 py-5 space-y-5">
-            <div>
-              <p className="text-xs font-medium text-slate-500 mb-2">Link de agendamento</p>
-              <div className="flex items-stretch gap-2 min-w-0">
-                <div className="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                  <p className="text-sm text-slate-700 truncate" data-testid="text-public-url">{publicUrl}</p>
-                </div>
+          <div className="px-6 py-5 space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Url Personalizada</label>
+              <div className="flex gap-2">
+                <Input
+                  value={publicUrl}
+                  readOnly
+                  className="flex-1 bg-slate-50 text-sm"
+                  data-testid="input-public-url"
+                />
                 <Button
                   onClick={handleCopyLink}
-                  size="sm"
-                  className={cn(
-                    "rounded-xl shrink-0 h-auto px-3 transition-all",
-                    copied
-                      ? "bg-green-500 hover:bg-green-500 text-white"
-                      : "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
-                  )}
+                  variant="outline"
+                  className="rounded-full shrink-0 px-4"
                   data-testid="button-copy-link"
                 >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? (
+                    <><Check className="w-4 h-4 mr-1 text-green-600" /> Copiado</>
+                  ) : (
+                    <><Copy className="w-4 h-4 mr-1" /> Copiar</>
+                  )}
                 </Button>
               </div>
             </div>
-
-            <div>
-              <p className="text-xs font-medium text-slate-500 mb-3">Compartilhar via</p>
-              <div className="grid grid-cols-4 gap-2">
-                <button
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700">Compartilhar via</label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
                   onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Agende sua consulta online: ${publicUrl}`)}`, '_blank')}
-                  className="group flex flex-col items-center gap-1.5 py-2 rounded-xl hover:bg-slate-50 transition-colors"
+                  variant="outline"
+                  className="rounded-full text-sm"
                   data-testid="button-share-whatsapp"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#25D366] flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                  </div>
-                  <span className="text-[11px] text-slate-600">WhatsApp</span>
-                </button>
-
-                <button
+                  <svg className="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  WhatsApp
+                </Button>
+                <Button
                   onClick={() => window.open(`mailto:?subject=${encodeURIComponent('Agende sua consulta online')}&body=${encodeURIComponent(`Olá! Agende sua consulta de forma prática pelo link:\n\n${publicUrl}`)}`, '_blank')}
-                  className="group flex flex-col items-center gap-1.5 py-2 rounded-xl hover:bg-slate-50 transition-colors"
+                  variant="outline"
+                  className="rounded-full text-sm"
                   data-testid="button-share-email"
                 >
-                  <div className="w-11 h-11 rounded-full bg-slate-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                  </div>
-                  <span className="text-[11px] text-slate-600">E-mail</span>
-                </button>
-
-                <button
+                  <svg className="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  E-mail
+                </Button>
+                <Button
                   onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}`, '_blank', 'width=600,height=400')}
-                  className="group flex flex-col items-center gap-1.5 py-2 rounded-xl hover:bg-slate-50 transition-colors"
+                  variant="outline"
+                  className="rounded-full text-sm"
                   data-testid="button-share-facebook"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#1877F2] flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                  </div>
-                  <span className="text-[11px] text-slate-600">Facebook</span>
-                </button>
-
-                <button
+                  <svg className="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                  Facebook
+                </Button>
+                <Button
                   onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Agende sua consulta online: ${publicUrl}`)}`, '_blank', 'width=600,height=400')}
-                  className="group flex flex-col items-center gap-1.5 py-2 rounded-xl hover:bg-slate-50 transition-colors"
+                  variant="outline"
+                  className="rounded-full text-sm"
                   data-testid="button-share-twitter"
                 >
-                  <div className="w-11 h-11 rounded-full bg-black flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                  </div>
-                  <span className="text-[11px] text-slate-600">X / Twitter</span>
-                </button>
+                  <svg className="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                  X (Twitter)
+                </Button>
               </div>
             </div>
-
-            <button
-              onClick={() => window.open(publicUrl, '_blank')}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm hover:bg-slate-50 hover:text-[#4a9f91] hover:border-[#4a9f91]/40 transition-all"
-              data-testid="button-open-link"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Abrir página de agendamento
-            </button>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => window.open(publicUrl, '_blank')}
+                variant="outline"
+                className="flex-1 rounded-full"
+                data-testid="button-open-link"
+              >
+                <ExternalLink className="w-4 h-4 mr-1" />
+                Abrir Página
+              </Button>
+              <Button
+                onClick={() => setShareModalOpen(false)}
+                className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                data-testid="button-close-share"
+              >
+                Fechar
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
