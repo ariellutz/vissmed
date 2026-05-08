@@ -66,9 +66,8 @@ export function registerShortLinkRoutes(app: Express) {
         });
       }
 
-      const host = (req.headers["x-forwarded-host"] as string) || req.headers.host || "";
-      const proto = (req.headers["x-forwarded-proto"] as string) || (req.secure ? "https" : "http");
-      const shortUrl = `${proto}://${host}/s/${code}`;
+      const base = (process.env.SHORT_URL_BASE || "https://sistema.vissmed.com.br").replace(/\/+$/, "");
+      const shortUrl = `${base}/s/${code}`;
 
       res.json({ code, shortUrl });
     } catch (err) {
