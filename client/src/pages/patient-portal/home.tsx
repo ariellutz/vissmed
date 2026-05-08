@@ -1,8 +1,22 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { Calendar, FileText, Wallet, CreditCard, CalendarPlus, ArrowRight, Video, MapPin, Check, X } from "lucide-react";
+import { Calendar, FileText, Wallet, CreditCard, CalendarPlus, ArrowRight, Video, MapPin, Check, X, Activity, CheckCircle2, Clock, Stethoscope } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  CartesianGrid,
+} from "recharts";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePatient, patientApi } from "@/hooks/use-patient";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -32,6 +46,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default function PatientHomePage() {
   const params = useParams<{ clinicSlug: string }>();
   const { patient, clinic } = usePatient();
+  const isMobile = useIsMobile();
   const { toast } = useToast();
   const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
   const base = `/p/${params.clinicSlug}/portal`;
@@ -72,6 +87,45 @@ export default function PatientHomePage() {
   const canConfirm = upcoming && ["scheduled"].includes(upcoming.status);
   const canCancel = upcoming && ["scheduled", "confirmed"].includes(upcoming.status);
   const canJoinTele = upcoming && upcoming.attendanceType === "telemedicina" && upcoming.telemedicineRoomId;
+
+  const stats = useMemo(() => {
+    const completed = appointments.filter((a) => a.status === "completed").length;
+    const upcomingCount = appointments.filter((a) => !["cancelled", "completed", "no-show"].includes(a.status)).length;
+    const total = appointments.length;
+    const specialties = new Set(appointments.filter((a) => a.specialty).map((a) => a.specialty)).size;
+    return { completed, upcomingCount, total, specialties };
+  }, [appointments]);
+
+  const monthlyData = useMemo(() => {
+    const now = new Date();
+    const months: { key: string; label: string; total: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      months.push({ key, label: format(d, "MMM", { locale: ptBR }), total: 0 });
+    }
+    appointments.forEach((a) => {
+      if (!a.date) return;
+      const key = a.date.slice(0, 7);
+      const m = months.find((x) => x.key === key);
+      if (m) m.total++;
+    });
+    return months;
+  }, [appointments]);
+
+  const specialtyData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    appointments
+      .filter((a) => a.status === "completed" && a.specialty)
+      .forEach((a) => {
+        counts[a.specialty] = (counts[a.specialty] || 0) + 1;
+      });
+    return Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [appointments]);
+
+  const SPEC_COLORS = ["#4a9f91", "#5cc4b3", "#7dd3c5", "#a8e0d6", "#cdeae4", "#e6f5f1"];
 
   const upcomingDt = upcoming?.date && upcoming?.time
     ? new Date(`${upcoming.date}T${upcoming.time.length === 5 ? upcoming.time + ":00" : upcoming.time}`)
@@ -196,7 +250,7 @@ export default function PatientHomePage() {
         </section>
 
         {/* Atalhos */}
-        <section>
+        <section className="pb-6 border-b border-gray-400">
           <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">Atalhos</h2>
           <div className="grid grid-cols-2 md:grid-cols-4">
             <Shortcut index={0} href={`${base}/consultas`} icon={Calendar} label="Consultas" testid="shortcut-consultas" />
@@ -210,6 +264,90 @@ export default function PatientHomePage() {
               hint={credits ? `R$ ${credits.balance.toFixed(2)}` : undefined}
               testid="shortcut-creditos"
             />
+          </div>
+        </section>
+
+        {/* Sua atividade */}
+        <section data-testid="section-activity">
+          <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">Sua atividade</h2>
+
+          {/* Stats strip */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-1 mb-8">
+            <Stat icon={CheckCircle2} label="Concluídas" value={stats.completed} testid="stat-completed" />
+            <Stat icon={Clock} label="Próximas" value={stats.upcomingCount} testid="stat-upcoming" sep />
+            <Stat icon={Activity} label="Total" value={stats.total} testid="stat-total" sep />
+            <Stat icon={Stethoscope} label="Especialidades" value={stats.specialties} testid="stat-specialties" sep />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Consultas por mês */}
+            <div data-testid="chart-monthly">
+              <div className="flex items-baseline justify-between mb-3">
+                <h3 className="text-sm font-medium text-gray-900">Consultas por mês</h3>
+                <span className="text-xs text-gray-500">últimos 6 meses</span>
+              </div>
+              {stats.total === 0 ? (
+                <EmptyChart>Sem histórico ainda.</EmptyChart>
+              ) : (
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={monthlyData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                      <Tooltip
+                        cursor={{ fill: "#f9fafb" }}
+                        contentStyle={{ borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 12 }}
+                        formatter={(v: any) => [`${v} consulta${v === 1 ? "" : "s"}`, ""]}
+                        labelFormatter={(l) => l}
+                      />
+                      <Bar dataKey="total" fill="#4a9f91" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+
+            {/* Distribuição por especialidade */}
+            <div data-testid="chart-specialty">
+              <div className="flex items-baseline justify-between mb-3">
+                <h3 className="text-sm font-medium text-gray-900">Por especialidade</h3>
+                <span className="text-xs text-gray-500">consultas concluídas</span>
+              </div>
+              {specialtyData.length === 0 ? (
+                <EmptyChart>Você ainda não realizou consultas.</EmptyChart>
+              ) : (
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={specialtyData}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={45}
+                        outerRadius={75}
+                        paddingAngle={2}
+                      >
+                        {specialtyData.map((_, i) => (
+                          <Cell key={i} fill={SPEC_COLORS[i % SPEC_COLORS.length]} stroke="white" strokeWidth={2} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{ borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 12 }}
+                        formatter={(v: any, n: any) => [`${v} consulta${v === 1 ? "" : "s"}`, n]}
+                      />
+                      <Legend
+                        verticalAlign={isMobile ? "bottom" : "middle"}
+                        align={isMobile ? "center" : "right"}
+                        layout={isMobile ? "horizontal" : "vertical"}
+                        iconType="circle"
+                        wrapperStyle={{ fontSize: 12, color: "#374151" }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
           </div>
         </section>
       </div>
@@ -235,6 +373,29 @@ export default function PatientHomePage() {
         </AlertDialogContent>
       </AlertDialog>
     </PatientLayout>
+  );
+}
+
+function Stat({ icon: Icon, label, value, testid, sep }: any) {
+  return (
+    <div
+      data-testid={testid}
+      className={`flex items-center gap-3 py-3 px-4 ${sep ? "border-l border-gray-400" : ""}`}
+    >
+      <div className="h-10 w-10 rounded-full flex items-center justify-center text-[#4a9f91]">
+        <Icon className="h-5 w-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-xl font-semibold text-gray-900 leading-none">{value}</div>
+        <div className="text-xs text-gray-500 mt-1">{label}</div>
+      </div>
+    </div>
+  );
+}
+
+function EmptyChart({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="h-56 flex items-center justify-center text-sm text-gray-400">{children}</div>
   );
 }
 
