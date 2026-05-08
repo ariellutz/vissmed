@@ -1302,7 +1302,7 @@ export default function FinanceiroPage() {
           </div>
 
           {/* Sangria do Caixa */}
-          <div data-testid="card-sangria-caixa" className="mt-12 mb-8">
+          <div data-testid="card-sangria-caixa" className="mt-6 md:mt-[50px] mb-8 pt-4 md:pt-8 border-t border-slate-300">
             <h2 className="text-lg font-bold text-slate-800 mb-4">Controle de Caixa</h2>
             {loadingCashDrawer ? (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
