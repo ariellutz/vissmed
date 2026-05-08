@@ -384,7 +384,7 @@ function RightAction({
         disabled={disabled}
         variant={isPrimary ? "default" : "outline"}
         size="sm"
-        className={`rounded-full md:shrink-0 ${
+        className={`rounded-full md:shrink-0 w-full md:w-40 h-10 ${
           isPrimary
             ? "bg-[#4a9f91] hover:bg-[#5cc4b3]"
             : isDanger
@@ -392,7 +392,7 @@ function RightAction({
             : "border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91] hover:text-white"
         }`}
       >
-        {disabled ? "Aguarde..." : isDanger ? "Solicitar" : isPrimary ? "Baixar" : "Solicitar"}
+        {disabled ? "Aguarde..." : isPrimary ? "Baixar dados" : "Solicitar"}
       </Button>
     </div>
   );
