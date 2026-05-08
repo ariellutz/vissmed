@@ -745,30 +745,40 @@ export default function LandingPage() {
             {/* RIGHT: pure-CSS phone mockup with coded UI */}
             <AnimatedSection className="flex justify-center" delay={0.15}>
               <div className="relative mx-auto w-full max-w-[300px]">
-                <div className="absolute -inset-8 rounded-[3rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}1A, transparent)` }} />
-                <div className="relative w-[280px] h-[560px] rounded-[2.75rem] bg-gray-900 p-2.5 shadow-2xl mx-auto">
-                  {/* notch */}
-                  <div className="absolute left-1/2 -translate-x-1/2 top-2.5 w-28 h-5 bg-gray-900 rounded-b-2xl z-20" />
+                <div className="absolute -inset-10 rounded-[3rem] blur-3xl pointer-events-none" style={{ background: `radial-gradient(circle at 50% 30%, ${TEAL}22, transparent 70%)` }} />
 
-                  <div className="relative w-full h-full rounded-[2.25rem] bg-gray-50 overflow-hidden flex flex-col">
+                {/* phone frame — light, clean */}
+                <div className="relative w-[280px] h-[570px] rounded-[2.75rem] bg-white p-2 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.18),0_0_0_1px_rgba(0,0,0,0.04)] mx-auto border border-gray-100">
+                  {/* dynamic island */}
+                  <div className="absolute left-1/2 -translate-x-1/2 top-3.5 w-20 h-5 rounded-full bg-gray-900 z-20" />
+
+                  <div className="relative w-full h-full rounded-[2.25rem] bg-gradient-to-b from-gray-50 to-white overflow-hidden flex flex-col border border-gray-100">
                     {/* status bar */}
-                    <div className="flex items-center justify-between px-6 pt-3 pb-1 text-[10px] font-semibold text-gray-900">
+                    <div className="flex items-center justify-between px-6 pt-3 pb-1 text-[10px] font-semibold text-gray-700 tabular-nums">
                       <span>9:41</span>
-                      <div className="flex items-center gap-1">
-                        <div className="w-3 h-2 rounded-sm border border-gray-900" />
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex gap-[2px]">
+                          {[3,4,5,6].map((h, i) => (
+                            <span key={i} className="w-[2px] rounded-[1px] bg-gray-700" style={{ height: `${h}px` }} />
+                          ))}
+                        </div>
+                        <span className="text-[8px] font-bold">5G</span>
+                        <div className="relative w-4 h-2 rounded-[3px] border border-gray-700">
+                          <span className="absolute inset-0.5 rounded-[1px] bg-gray-700" />
+                        </div>
                       </div>
                     </div>
 
                     {/* header */}
-                    <div className="px-5 pt-3 pb-4">
+                    <div className="px-5 pt-4 pb-3">
                       <div className="flex items-center justify-between mb-4">
                         <div>
                           <p className="text-[10px] text-gray-400 font-medium">Bom dia,</p>
                           <p className="text-sm font-bold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Dra. Ana Souza</p>
                         </div>
-                        <div className="relative w-9 h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
+                        <div className="relative w-9 h-9 rounded-full flex items-center justify-center border border-gray-100" style={{ backgroundColor: `${TEAL}10` }}>
                           <Bell className="w-4 h-4" style={{ color: TEAL }} />
-                          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: TEAL }} />
+                          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ring-2 ring-white" style={{ backgroundColor: TEAL }} />
                         </div>
                       </div>
 
@@ -779,7 +789,7 @@ export default function LandingPage() {
                           { v: "08", l: "Pendentes" },
                           { v: "04", l: "Concluídas" },
                         ].map((s, i) => (
-                          <div key={i} className="bg-white rounded-xl p-2.5 text-center shadow-sm">
+                          <div key={i} className="bg-white rounded-xl p-2.5 text-center border border-gray-100">
                             <div className="text-base font-bold" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.v}</div>
                             <p className="text-[8px] text-gray-500 font-medium">{s.l}</p>
                           </div>
@@ -787,19 +797,20 @@ export default function LandingPage() {
                       </div>
 
                       {/* next appointment card */}
-                      <div className="rounded-xl p-3 mb-3 text-white shadow-md" style={{ background: `linear-gradient(135deg, ${TEAL}, #5cc4b3)` }}>
-                        <div className="flex items-center gap-1.5 mb-2">
+                      <div className="relative rounded-xl p-3 mb-3 text-white overflow-hidden shadow-[0_8px_20px_-8px_rgba(74,159,145,0.55)]" style={{ background: `linear-gradient(135deg, ${TEAL}, #5cc4b3)` }}>
+                        <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 pointer-events-none" />
+                        <div className="relative flex items-center gap-1.5 mb-2">
                           <Clock className="w-3 h-3" />
                           <span className="text-[9px] font-semibold uppercase tracking-wider opacity-90">Próxima consulta</span>
                         </div>
-                        <p className="text-sm font-bold mb-0.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Carlos Mendes</p>
-                        <p className="text-[10px] opacity-80 mb-2">Cardiologia · 09:30</p>
-                        <div className="flex items-center justify-between pt-2 border-t border-white/20">
+                        <p className="relative text-sm font-bold mb-0.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Carlos Mendes</p>
+                        <p className="relative text-[10px] opacity-80 mb-2">Cardiologia · 09:30</p>
+                        <div className="relative flex items-center justify-between pt-2 border-t border-white/20">
                           <div className="flex items-center gap-1">
                             <Video className="w-3 h-3" />
                             <span className="text-[9px] font-medium">Telemedicina</span>
                           </div>
-                          <span className="text-[9px] font-bold bg-white/20 rounded-full px-2 py-0.5">em 15 min</span>
+                          <span className="text-[9px] font-bold bg-white/25 rounded-full px-2 py-0.5">em 15 min</span>
                         </div>
                       </div>
 
@@ -810,8 +821,10 @@ export default function LandingPage() {
                           { h: "11:15", n: "Pedro Santos", t: "Consulta" },
                           { h: "14:00", n: "Júlia Costa", t: "Exame" },
                         ].map((a, i) => (
-                          <div key={i} className="flex items-center gap-2.5 bg-white rounded-lg p-2 shadow-sm">
-                            <div className="text-[9px] font-bold tabular-nums w-8" style={{ color: TEAL }}>{a.h}</div>
+                          <div key={i} className="flex items-center gap-2.5 bg-white rounded-lg p-2 border border-gray-100">
+                            <div className="flex flex-col items-center justify-center w-9 py-0.5 rounded-md" style={{ backgroundColor: `${TEAL}10` }}>
+                              <span className="text-[9px] font-bold tabular-nums leading-none" style={{ color: TEAL }}>{a.h}</span>
+                            </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-[10px] font-semibold text-gray-900 truncate">{a.n}</p>
                               <p className="text-[8px] text-gray-500">{a.t}</p>
@@ -831,10 +844,14 @@ export default function LandingPage() {
                         { icon: ClipboardList, active: false },
                       ].map((n, i) => (
                         <div key={i} className="flex flex-col items-center gap-1">
-                          <n.icon className="w-4 h-4" style={{ color: n.active ? TEAL : "#cbd5e1" }} />
+                          <n.icon className="w-4 h-4" style={{ color: n.active ? TEAL : "#cbd5e1" }} strokeWidth={n.active ? 2.25 : 2} />
                           {n.active && <div className="w-1 h-1 rounded-full" style={{ backgroundColor: TEAL }} />}
                         </div>
                       ))}
+                    </div>
+                    {/* home indicator */}
+                    <div className="flex items-center justify-center pb-1.5 bg-white">
+                      <div className="w-20 h-1 rounded-full bg-gray-300" />
                     </div>
                   </div>
                 </div>
