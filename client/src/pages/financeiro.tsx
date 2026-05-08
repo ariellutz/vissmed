@@ -1100,7 +1100,7 @@ export default function FinanceiroPage() {
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm md:text-xl font-bold text-slate-900" data-testid="text-ticket-medio">
+                <span className="text-sm md:text-xl font-bold text-slate-800" data-testid="text-ticket-medio">
                   {formatCurrency(summary?.averageTicket || 0)}
                 </span>
               )}
