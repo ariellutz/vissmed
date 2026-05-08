@@ -411,7 +411,7 @@ function CardDashboard() {
                 <Input
                   value={publicUrl}
                   readOnly
-                  className="flex-1 border-0 bg-transparent text-sm text-slate-700 focus-visible:ring-0 focus-visible:ring-offset-0 px-0 h-auto"
+                  className="flex-1 border-0 bg-transparent shadow-none text-sm text-slate-700 focus-visible:ring-0 focus-visible:ring-offset-0 px-0 h-auto"
                   data-testid="input-public-url"
                 />
                 <Button
