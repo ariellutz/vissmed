@@ -829,7 +829,7 @@ export default function Pacientes() {
                         const value = e.target.value.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
                         setFormData({ ...formData, fullName: value });
                       }}
-                      className="rounded-full"
+                      className="rounded-full border-slate-200"
                       placeholder="Nome completo do paciente"
                       data-testid="input-fullname"
                     />
