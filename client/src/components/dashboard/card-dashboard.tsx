@@ -536,19 +536,6 @@ function CardDashboard() {
             </DialogTitle>
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-5">
-            <Button
-              onClick={handleCopyTvLink}
-              variant="outline"
-              className="w-full rounded-full"
-              data-testid="button-copy-tv-link"
-            >
-              {tvCopied ? (
-                <><Check className="w-4 h-4 mr-1 text-green-600" /> Copiado</>
-              ) : (
-                <><Copy className="w-4 h-4 mr-1" /> Copiar Link do Painel</>
-              )}
-            </Button>
-
             <div className="space-y-2">
               <Label className="text-sm font-medium">Mensagem de Boas-vindas</Label>
               <Input
@@ -710,6 +697,19 @@ function CardDashboard() {
             >
               <ExternalLink className="w-4 h-4 mr-2" />
               Visualizar Painel
+            </Button>
+
+            <Button
+              onClick={handleCopyTvLink}
+              variant="outline"
+              className="w-full rounded-full"
+              data-testid="button-copy-tv-link"
+            >
+              {tvCopied ? (
+                <><Check className="w-4 h-4 mr-1 text-green-600" /> Copiado</>
+              ) : (
+                <><Copy className="w-4 h-4 mr-1" /> Copiar Link do Painel</>
+              )}
             </Button>
           </div>
           <div className="shrink-0 px-6 py-4 border-t flex gap-3">
