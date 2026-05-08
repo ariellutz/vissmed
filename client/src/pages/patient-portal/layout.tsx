@@ -33,8 +33,8 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 px-4 py-6">
-        <div className="flex items-center gap-3 mb-8 px-2">
+      <aside className="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 sticky top-0 h-screen">
+        <div className="shrink-0 flex items-center gap-3 px-4 py-6 border-b border-gray-100">
           {clinic.logo ? (
             <img src={clinic.logo} alt={clinic.name} className="h-10 w-10 rounded-full object-cover" />
           ) : (
@@ -47,7 +47,7 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
             <div className="text-xs text-gray-500">Portal do paciente</div>
           </div>
         </div>
-        <nav className="flex-1 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto space-y-1 px-4 py-4">
           {ITEMS.map((it) => {
             const href = `${base}${it.to}`;
             const active = location === href || (it.to === "" && location === base);
@@ -67,7 +67,7 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="pt-4 border-t border-gray-100 space-y-1">
+        <div className="shrink-0 border-t border-gray-100 px-4 py-4 space-y-1">
           <div className="px-3 py-2 text-sm text-gray-700 truncate">Olá, {patient.name.split(" ")[0]}</div>
           <Button data-testid="button-logout" variant="ghost" onClick={logout} className="w-full justify-start text-gray-600 rounded-full">
             <LogOut className="h-4 w-4 mr-2" /> Sair
