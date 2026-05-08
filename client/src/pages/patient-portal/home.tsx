@@ -98,7 +98,7 @@ export default function PatientHomePage() {
         </header>
 
         {/* Próxima consulta */}
-        <section data-testid="section-next-appointment">
+        <section data-testid="section-next-appointment" className="pb-6 border-b border-gray-400">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium">Próxima consulta</h2>
             {upcoming && (
