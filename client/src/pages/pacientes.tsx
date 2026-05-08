@@ -1134,9 +1134,8 @@ export default function Pacientes() {
             <Button 
               onClick={handleSubmitCreate}
               disabled={createClientMutation.isPending}
-              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full gap-2"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full"
             >
-              <Save className="h-4 w-4" />
               Cadastrar Paciente
             </Button>
           </DialogFooter>
