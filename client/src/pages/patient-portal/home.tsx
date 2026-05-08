@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, FileText, Wallet, CreditCard, Video } from "lucide-react";
+import { Calendar, FileText, Wallet, CreditCard, Video, CalendarPlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { usePatient } from "@/hooks/use-patient";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -26,9 +27,16 @@ export default function PatientHomePage() {
   return (
     <PatientLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Olá, {patient?.name?.split(" ")[0]}</h1>
-          <p className="text-gray-500 text-sm mt-1">Bem-vindo ao seu portal de paciente em {clinic?.name}.</p>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">Olá, {patient?.name?.split(" ")[0]}</h1>
+            <p className="text-gray-500 text-sm mt-1">Bem-vindo ao seu portal de paciente em {clinic?.name}.</p>
+          </div>
+          <Link href={`${base}/agendar`} data-testid="button-agendar-consulta">
+            <Button className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white w-full md:w-auto">
+              <CalendarPlus className="h-4 w-4 mr-2" /> Agendar consulta
+            </Button>
+          </Link>
         </div>
 
         <Card data-testid="card-next-appointment">

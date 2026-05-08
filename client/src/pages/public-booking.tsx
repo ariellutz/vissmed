@@ -157,9 +157,32 @@ function findFirstWorkDay(workDays?: string[] | null): Date {
   return new Date();
 }
 
-export default function PublicBookingPage() {
+export interface PublicBookingProps {
+  clinicSlug?: string;
+  embedded?: boolean;
+  prefilled?: {
+    name?: string | null;
+    phone?: string | null;
+    cpf?: string | null;
+    birthDate?: string | null;
+  };
+}
+
+export default function PublicBookingPage(props: PublicBookingProps = {}) {
   const params = useParams<{ clinicSlug: string }>();
-  const clinicSlug = params.clinicSlug;
+  const clinicSlug = props.clinicSlug ?? params.clinicSlug;
+  const prefilled = props.prefilled;
+
+  const computeAge = (iso?: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const today = new Date();
+    let age = today.getFullYear() - d.getFullYear();
+    const m = today.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+    return age > 0 ? String(age) : "";
+  };
 
   const [step, setStep] = useState(1);
   const [attendanceType, setAttendanceType] =
@@ -170,11 +193,11 @@ export default function PublicBookingPage() {
   const [selectedTime, setSelectedTime] = useState("");
   const [duration, setDuration] = useState(30);
 
-  const [patientName, setPatientName] = useState("");
-  const [patientPhone, setPatientPhone] = useState("");
-  const [patientCpf, setPatientCpf] = useState("");
-  const [cpfIsLocked, setCpfIsLocked] = useState(false);
-  const [patientAge, setPatientAge] = useState("");
+  const [patientName, setPatientName] = useState(prefilled?.name ?? "");
+  const [patientPhone, setPatientPhone] = useState(prefilled?.phone ? formatPhone(prefilled.phone) : "");
+  const [patientCpf, setPatientCpf] = useState(prefilled?.cpf ?? "");
+  const [cpfIsLocked, setCpfIsLocked] = useState(Boolean(prefilled?.cpf));
+  const [patientAge, setPatientAge] = useState(computeAge(prefilled?.birthDate));
   const [appointmentType, setAppointmentType] =
     useState<AppointmentType>("consultation");
   const [paymentType, setPaymentType] = useState<'particular' | 'convenio'>('particular');
