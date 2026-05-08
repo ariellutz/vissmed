@@ -629,7 +629,6 @@ export default function LandingPage() {
                       className="relative rounded-2xl p-3.5 overflow-hidden"
                       style={{ background: `linear-gradient(135deg, ${TEAL}12, ${TEAL}05)`, border: `1px solid ${TEAL}25` }}
                     >
-                      <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-10 pointer-events-none" style={{ backgroundColor: TEAL }} />
                       <div className="relative flex items-center gap-1.5 mb-2.5">
                         <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ backgroundColor: TEAL }}>
                           <Sparkles className="w-3 h-3 text-white" />
