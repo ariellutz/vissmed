@@ -508,8 +508,7 @@ export default function LandingPage() {
         </div>
       </section>
       {/* AI SECTION */}
-      <section id="ia" className="relative py-20 md:py-28 overflow-hidden bg-white">
-        <div className="absolute -top-32 -right-32 w-[420px] h-[420px] rounded-full opacity-[0.07] pointer-events-none" style={{ backgroundColor: TEAL }} />
+      <section id="ia" className="relative py-20 md:py-28 bg-white">
         <div className="relative max-w-6xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
             {/* LEFT: copy + stats + bullets */}
