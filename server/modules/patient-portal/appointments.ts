@@ -74,49 +74,30 @@ export function registerPatientPortalAppointmentsRoutes(app: Express) {
       return res.status(400).json({ error: "Profissional desta consulta não encontrado." });
     }
 
-    const existing = await db
-      .select()
-      .from(appointmentRatings)
-      .where(eq(appointmentRatings.appointmentId, appt.id))
-      .limit(1);
-
-    let saved;
-    if (existing[0]) {
-      const upd = await db
-        .update(appointmentRatings)
-        .set({ stars, comment } as any)
-        .where(eq(appointmentRatings.id, existing[0].id))
-        .returning();
-      saved = upd[0];
-      audit(req, "UPDATE" as any, "appointment_ratings" as any, saved.id, {
+    // Atomic upsert on UNIQUE(appointment_id) to avoid race conditions
+    const upserted = await db
+      .insert(appointmentRatings)
+      .values({
         clinicId: p.clinicId,
-        userId: p.clientId,
-        userName: p.name,
-        userRole: "patient",
-        oldData: { stars: existing[0].stars },
-        newData: { stars, comment: !!comment },
-      });
-    } else {
-      const ins = await db
-        .insert(appointmentRatings)
-        .values({
-          clinicId: p.clinicId,
-          doctorId,
-          appointmentId: appt.id,
-          clientId: p.clientId,
-          stars,
-          comment,
-        } as any)
-        .returning();
-      saved = ins[0];
-      audit(req, "CREATE" as any, "appointment_ratings" as any, saved.id, {
-        clinicId: p.clinicId,
-        userId: p.clientId,
-        userName: p.name,
-        userRole: "patient",
-        newData: { stars, comment: !!comment, doctorId },
-      });
-    }
+        doctorId,
+        appointmentId: appt.id,
+        clientId: p.clientId,
+        stars,
+        comment,
+      } as any)
+      .onConflictDoUpdate({
+        target: appointmentRatings.appointmentId,
+        set: { stars, comment } as any,
+      })
+      .returning();
+    const saved = upserted[0];
+    audit(req, "UPDATE" as any, "appointment_ratings" as any, saved.id, {
+      clinicId: p.clinicId,
+      userId: p.clientId,
+      userName: p.name,
+      userRole: "patient",
+      newData: { stars, comment: !!comment, doctorId },
+    });
 
     emitUpdate("ratings:updated");
     res.json({ stars: saved.stars, comment: saved.comment });

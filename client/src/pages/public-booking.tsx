@@ -20,6 +20,7 @@ import {
   AlertTriangle,
   Users,
   Star,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -186,6 +187,7 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
   };
 
   const [step, setStep] = useState(1);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [attendanceType, setAttendanceType] =
     useState<AttendanceType>("presencial");
   const [selectedSpecialty, setSelectedSpecialty] = useState("");
@@ -868,7 +870,16 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
                           )}
                           data-testid={`button-doctor-${doc.id}`}
                         >
-                          <Avatar className="h-10 w-10">
+                          <Avatar
+                            className={cn("h-10 w-10", doc.avatar && "cursor-zoom-in")}
+                            onClick={(e) => {
+                              if (doc.avatar) {
+                                e.stopPropagation();
+                                setFullscreenImage(doc.avatar);
+                              }
+                            }}
+                            data-testid={`avatar-doctor-${doc.id}`}
+                          >
                             {doc.avatar ? (
                               <AvatarImage src={doc.avatar} alt={doc.name} />
                             ) : null}
@@ -908,7 +919,11 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
 
                 {selectedSpecialty && doctorsForSpecialty.length === 1 && selectedDoctor && (
                   <div className="flex items-center gap-3 p-3 rounded-xl border-2 border-[#4a9f91] bg-[#4a9f91]/5">
-                    <Avatar className="h-10 w-10">
+                    <Avatar
+                      className={cn("h-10 w-10", selectedDoctor.avatar && "cursor-zoom-in")}
+                      onClick={() => selectedDoctor.avatar && setFullscreenImage(selectedDoctor.avatar)}
+                      data-testid={`avatar-doctor-selected-${selectedDoctor.id}`}
+                    >
                       {selectedDoctor.avatar ? (
                         <AvatarImage
                           src={selectedDoctor.avatar}
@@ -923,9 +938,26 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
                       <p className="text-sm font-medium text-gray-800 truncate">
                         {selectedDoctor.name}
                       </p>
-                      <p className="text-xs text-gray-500">
-                        {duration} min
-                      </p>
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <span>{duration} min</span>
+                        {(selectedDoctor as any).ratingCount > 0 && (
+                          <>
+                            <span className="text-gray-300">•</span>
+                            <span
+                              className="inline-flex items-center gap-1 text-gray-700"
+                              data-testid={`rating-doctor-selected-${selectedDoctor.id}`}
+                            >
+                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                              <span className="font-medium">
+                                {Number((selectedDoctor as any).ratingAvg).toFixed(1)}
+                              </span>
+                              <span className="text-gray-400">
+                                ({(selectedDoctor as any).ratingCount})
+                              </span>
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                     <Badge className="bg-[#4a9f91]/10 text-[#4a9f91] border-0">
                       Selecionado
@@ -1908,6 +1940,31 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
               </Button>
             </div>
           </div>
+        </div>
+      )}
+
+      {fullscreenImage && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 cursor-zoom-out"
+          onClick={() => setFullscreenImage(null)}
+          data-testid="overlay-fullscreen-image"
+        >
+          <button
+            type="button"
+            onClick={() => setFullscreenImage(null)}
+            className="absolute top-4 right-4 text-white/90 hover:text-white p-2 rounded-full bg-white/10 hover:bg-white/20"
+            data-testid="button-close-fullscreen"
+            aria-label="Fechar"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={fullscreenImage}
+            alt="Foto de perfil"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl cursor-default"
+            data-testid="img-fullscreen"
+          />
         </div>
       )}
     </div>
