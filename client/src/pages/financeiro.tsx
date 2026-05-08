@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import AdminLayout from "@/components/layout/admin-layout";
+import cashRegisterIcon from "@assets/image_1778248803189.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -955,23 +956,19 @@ export default function FinanceiroPage() {
                 title="Fluxo de Caixa"
                 data-testid="btn-open-caixa"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-5 w-5 md:h-6 md:w-6"
-                >
-                  <rect x="3" y="10" width="18" height="11" rx="1.5" />
-                  <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
-                  <path d="M7 14h2" />
-                  <path d="M11 14h2" />
-                  <path d="M15 14h2" />
-                  <path d="M7 17h10" />
-                </svg>
+                <span
+                  className="block h-5 w-5 md:h-6 md:w-6 bg-current"
+                  style={{
+                    WebkitMaskImage: `url(${cashRegisterIcon})`,
+                    maskImage: `url(${cashRegisterIcon})`,
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                  }}
+                />
               </button>
               <Button
                 variant="outline"
