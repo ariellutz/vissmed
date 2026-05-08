@@ -849,7 +849,7 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
           <div className="w-10 h-10 flex items-center justify-center">
             <Icon className="w-8 h-8 stroke-[1.5] text-white" />
           </div>
-          <span className="text-[10px] font-semibold tracking-wide uppercase text-white/20" style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
+          <span className="text-[9px] font-semibold tracking-wide uppercase text-white/10" style={{ textShadow: '0 1px 1px rgba(255,255,255,0.08)' }}>{card.label}</span>
         </>
       )}
     </motion.div>
