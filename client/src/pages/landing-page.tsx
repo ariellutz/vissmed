@@ -10,7 +10,7 @@ import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
 import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
-import heroBgImg from "@assets/47895986_logo_make_11_06_2023_412_1778266065131.jpg";
+import heroBgImg from "@assets/2148213991_1778272917695.jpg";
 import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
 import whatsappIconImg from "@assets/image_1778266775355.png";
 import ctaBgImg from "@assets/2150165411_1778269126391.jpg";
