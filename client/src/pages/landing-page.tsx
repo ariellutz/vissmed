@@ -15,6 +15,7 @@ import phoneScreen3 from "@assets/003x_1771770249546.png";
 import phoneScreen4 from "@assets/004x_1771770249544.png";
 import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 import heroBgImg from "@assets/47895986_logo_make_11_06_2023_412_1778266065131.jpg";
+import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
 import {
   Calendar, Bell, CheckCircle, AlertCircle, Clock, FileText, Brain, Video,
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
@@ -348,7 +349,12 @@ export default function LandingPage() {
       </section>
 
       {/* WHATSAPP */}
-      <section id="whatsapp" className="relative py-20 md:py-28 bg-gray-50 overflow-hidden">
+      <section
+        id="whatsapp"
+        className="relative py-20 md:py-28 overflow-hidden bg-gray-50"
+        style={{ backgroundImage: `url(${whatsappBgImg})`, backgroundSize: "cover", backgroundPosition: "center" }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/80 to-white/90 pointer-events-none" />
         <div className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full opacity-[0.07] pointer-events-none" style={{ backgroundColor: TEAL }} />
         <div className="relative max-w-6xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
