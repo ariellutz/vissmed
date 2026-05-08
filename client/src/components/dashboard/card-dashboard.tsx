@@ -807,7 +807,7 @@ function NavigationCard({ card, index, onClick, isLocked = false, onShareClick, 
       className={`aspect-square rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all duration-200 relative ${
         isLocked
           ? "bg-[#003330] opacity-70"
-          : "hover:scale-105 hover:bg-[#5cc4b3] bg-[#004c48]"
+          : "hover:scale-105"
       }`}
     >
       {onShareClick && !isLocked && (
