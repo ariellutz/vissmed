@@ -1127,14 +1127,14 @@ export default function Pacientes() {
             </div>
           </ScrollArea>
 
-          <DialogFooter className="px-6 py-4 border-t shrink-0">
-            <Button variant="outline" onClick={() => setDialogOpen(false)} className="rounded-full">
+          <DialogFooter className="flex gap-3 sm:flex-row px-6 py-4 border-t shrink-0">
+            <Button variant="outline" onClick={() => setDialogOpen(false)} className="flex-1 rounded-full">
               Cancelar
             </Button>
             <Button 
               onClick={handleSubmitCreate}
               disabled={createClientMutation.isPending}
-              className="bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full gap-2"
+              className="flex-1 bg-[#4a9f91] hover:bg-[#5cc4b3] text-white rounded-full gap-2"
             >
               <Save className="h-4 w-4" />
               Cadastrar Paciente
