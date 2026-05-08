@@ -1,10 +1,14 @@
 import type { Express } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
-import { insertClientSchema, insertPatientNoteSchema, insertMedicalDocumentSchema } from "@shared/schema";
+import { insertClientSchema, insertPatientNoteSchema, insertMedicalDocumentSchema, clients as clientsTable } from "@shared/schema";
 import { RESOURCE_NOT_FOUND } from "./shared";
 import { z } from "zod";
 import { audit, auditSuspiciousAccess } from "../audit";
+import { db } from "../db/drizzle";
+import { and, eq, ne, sql } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { normalizeEmail, normalizeUsername, findUniqueUsername } from "./patient-portal/helpers";
 
 export function registerClientRoutes(app: Express) {
   app.get("/api/clients", async (req, res) => {
@@ -100,6 +104,213 @@ export function registerClientRoutes(app: Express) {
       }
       console.error("Error updating client:", error);
       res.status(500).json({ error: "Failed to update client" });
+    }
+  });
+
+  // ============================================================================
+  // Patient Portal Access Management (admin/clinic side)
+  // ============================================================================
+
+  // GET /api/clients/:id/portal-access — current portal status for the patient
+  app.get("/api/clients/:id/portal-access", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.id, clinicId);
+      if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
+      audit(req, "VIEW", "clients", client.id, { metadata: { scope: "portal_access" } });
+      res.json({
+        portalEmail: client.portalEmail || client.email || null,
+        portalUsername: client.portalUsername || null,
+        portalAccessEnabled: client.portalAccessEnabled !== false,
+        portalEmailVerified: client.portalEmailVerified === true,
+        hasPassword: !!client.portalPasswordHash,
+        portalLastAccess: client.portalLastAccess || null,
+        portalLgpdAcceptedAt: client.portalLgpdAcceptedAt || null,
+      });
+    } catch (error) {
+      console.error("Error fetching portal access:", error);
+      res.status(500).json({ error: "Failed to fetch portal access" });
+    }
+  });
+
+  // PATCH /api/clients/:id/portal-access — update portal email/username/enabled
+  app.patch("/api/clients/:id/portal-access", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const oldClient = await storage.getClient(req.params.id, clinicId);
+      if (!oldClient) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
+
+      const schema = z.object({
+        portalEmail: z.string().email("E-mail inválido").optional().nullable(),
+        portalUsername: z.string().min(3, "Usuário muito curto").max(40).optional().nullable(),
+        portalAccessEnabled: z.boolean().optional(),
+      });
+      const data = schema.parse(req.body);
+      const updates: Record<string, any> = {};
+
+      if (data.portalEmail !== undefined) {
+        const newEmail = data.portalEmail ? normalizeEmail(data.portalEmail) : null;
+        if (newEmail) {
+          // Uniqueness within clinic (matches portal signup/setup behavior)
+          const dupe = await db
+            .select({ id: clientsTable.id })
+            .from(clientsTable)
+            .where(and(
+              eq(clientsTable.clinicId, oldClient.clinicId!),
+              eq(clientsTable.portalEmail, newEmail),
+              ne(clientsTable.id, oldClient.id),
+            ))
+            .limit(1);
+          if (dupe.length > 0) {
+            return res.status(409).json({ error: "Este e-mail já está em uso por outro paciente nesta clínica" });
+          }
+        }
+        updates.portalEmail = newEmail;
+        // Re-verification required when email changes
+        if (newEmail !== oldClient.portalEmail) {
+          updates.portalEmailVerified = false;
+        }
+      }
+      if (data.portalUsername !== undefined) {
+        const u = data.portalUsername ? normalizeUsername(data.portalUsername) : null;
+        if (u) {
+          // Uniqueness within clinic
+          const existing = await db
+            .select({ id: clientsTable.id })
+            .from(clientsTable)
+            .where(and(
+              eq(clientsTable.clinicId, oldClient.clinicId!),
+              eq(clientsTable.portalUsername, u),
+              ne(clientsTable.id, oldClient.id),
+            ))
+            .limit(1);
+          if (existing.length > 0) {
+            return res.status(409).json({ error: "Este usuário já está em uso nesta clínica" });
+          }
+        }
+        updates.portalUsername = u;
+      }
+      if (data.portalAccessEnabled !== undefined) {
+        updates.portalAccessEnabled = data.portalAccessEnabled;
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: "Nenhum campo informado" });
+      }
+      updates.updatedAt = new Date();
+
+      await db.update(clientsTable).set(updates).where(eq(clientsTable.id, oldClient.id));
+      const updated = await storage.getClient(oldClient.id, clinicId);
+
+      audit(req, "UPDATE", "clients", oldClient.id, {
+        oldData: {
+          portalEmail: oldClient.portalEmail,
+          portalUsername: oldClient.portalUsername,
+          portalAccessEnabled: oldClient.portalAccessEnabled,
+        } as any,
+        newData: updates as any,
+        metadata: { scope: "portal_access" },
+      });
+      emitUpdate('clients:updated');
+
+      res.json({
+        portalEmail: updated?.portalEmail || updated?.email || null,
+        portalUsername: updated?.portalUsername || null,
+        portalAccessEnabled: updated?.portalAccessEnabled !== false,
+        portalEmailVerified: updated?.portalEmailVerified === true,
+        hasPassword: !!updated?.portalPasswordHash,
+        portalLastAccess: updated?.portalLastAccess || null,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors[0]?.message || "Dados inválidos" });
+      }
+      console.error("Error updating portal access:", error);
+      res.status(500).json({ error: "Falha ao atualizar acesso ao portal" });
+    }
+  });
+
+  // POST /api/clients/:id/portal-access/reset-password — set a new password (clinic side)
+  app.post("/api/clients/:id/portal-access/reset-password", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.id, clinicId);
+      if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
+
+      const schema = z.object({
+        newPassword: z.string().min(8, "Senha deve ter ao menos 8 caracteres").max(128),
+        ensureUsername: z.boolean().optional(), // if true, auto-suggest username when none set
+      });
+      const { newPassword, ensureUsername } = schema.parse(req.body);
+
+      const updates: Record<string, any> = {
+        portalPasswordHash: await bcrypt.hash(newPassword, 12),
+        portalAccessEnabled: true,
+        updatedAt: new Date(),
+      };
+
+      let assignedUsername: string | null = client.portalUsername || null;
+      if (!assignedUsername && ensureUsername) {
+        assignedUsername = await findUniqueUsername(client.clinicId!, client.fullName || "paciente");
+        updates.portalUsername = assignedUsername;
+      }
+
+      if (!assignedUsername) {
+        return res.status(400).json({
+          error: "Defina um nome de usuário antes de redefinir a senha",
+        });
+      }
+
+      await db.update(clientsTable).set(updates).where(eq(clientsTable.id, client.id));
+
+      audit(req, "UPDATE", "clients", client.id, {
+        newData: { portalPasswordHash: "[REDACTED]", portalUsername: updates.portalUsername } as any,
+        metadata: { scope: "portal_password_reset" },
+      });
+
+      res.json({ ok: true, portalUsername: assignedUsername });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors[0]?.message || "Dados inválidos" });
+      }
+      console.error("Error resetting portal password:", error);
+      res.status(500).json({ error: "Falha ao redefinir senha" });
+    }
+  });
+
+  // POST /api/clients/:id/portal-access/revoke — clear credentials and disable access
+  app.post("/api/clients/:id/portal-access/revoke", async (req, res) => {
+    try {
+      const clinicId = req.session.user?.clinicId;
+      const client = await storage.getClient(req.params.id, clinicId);
+      if (!client) {
+        if (clinicId) auditSuspiciousAccess(req, "clients", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json(RESOURCE_NOT_FOUND);
+      }
+
+      await db.update(clientsTable).set({
+        portalPasswordHash: null,
+        portalAccessEnabled: false,
+        updatedAt: new Date(),
+      }).where(eq(clientsTable.id, client.id));
+
+      audit(req, "PORTAL_ACCESS_BLOCKED" as any, "clients" as any, client.id, {
+        metadata: { scope: "revoke_by_clinic" },
+      });
+
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error revoking portal access:", error);
+      res.status(500).json({ error: "Falha ao revogar acesso" });
     }
   });
 

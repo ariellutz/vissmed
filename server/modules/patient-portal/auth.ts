@@ -518,6 +518,17 @@ export function registerPatientPortalAuthRoutes(app: Express) {
       if (!clinic || !clinicIsActive(clinic)) return res.json({ ok: true });
       const client = await getClientByPortalUsername(clinic.id, username);
       if (!client || !client.portalEmail || !client.portalAccessEnabled) return res.json({ ok: true });
+      // Anti-takeover: only send password reset OTP when the portal email has
+      // been verified by the patient. Otherwise an attacker could change the
+      // email via clinic side and immediately recover the password.
+      if (!client.portalEmailVerified) {
+        audit(req, "PORTAL_ACCESS_BLOCKED" as any, "clients" as any, client.id, {
+          clinicId: clinic.id,
+          userRole: "patient",
+          metadata: { reason: "email_not_verified_forgot" },
+        });
+        return res.json({ ok: true });
+      }
       const code = await issueOtp({ email: client.portalEmail, clinicId: clinic.id, purpose: "password_reset", ip: req.ip });
       const tpl = passwordResetEmailTemplate({ code, clinicName: clinic.name, minutesValid: OTP_TTL_MIN });
       await sendEmail({ to: client.portalEmail, ...tpl });

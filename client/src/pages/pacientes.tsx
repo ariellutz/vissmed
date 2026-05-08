@@ -21,7 +21,7 @@ import {
   Plus, Search, Users, Phone, Mail, Calendar, Edit2, Trash2, MoreVertical,
   UserCircle, ChevronRight, Heart, AlertTriangle, Clock, FileText, Activity,
   MapPin, CreditCard, X, Save, Filter, Download, Stethoscope, TrendingUp,
-  UserCheck, UserX, CalendarCheck, History, Pill, Syringe, DropletIcon, ChevronDown, Wallet, ArrowUpRight, ArrowDownRight, RotateCcw, DollarSign
+  UserCheck, UserX, CalendarCheck, History, Pill, Syringe, DropletIcon, ChevronDown, Wallet, ArrowUpRight, ArrowDownRight, RotateCcw, DollarSign, ShieldCheck, KeyRound, Ban, RefreshCw, Eye, EyeOff, Copy
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -1253,6 +1253,19 @@ export default function Pacientes() {
                     Notas Clínicas
                   </button>
                   <button
+                    onClick={() => setActiveTab("portal")}
+                    className={cn(
+                      "px-4 py-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5",
+                      activeTab === "portal"
+                        ? "border-[#4a9f91] text-[#4a9f91]"
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    )}
+                    data-testid="tab-portal"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Acesso ao Portal
+                  </button>
+                  <button
                     onClick={() => setActiveTab("creditos")}
                     className={cn(
                       "px-4 py-3 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5",
@@ -1979,6 +1992,10 @@ export default function Pacientes() {
                     )}
                   </div>
                 )}
+
+                {activeTab === "portal" && selectedClient && (
+                  <PortalAccessTab clientId={selectedClient.id} clinicSlug={null} />
+                )}
               </ScrollArea>
 
               {/* Fixed Footer */}
@@ -2634,5 +2651,330 @@ export default function Pacientes() {
         </DialogContent>
       </Dialog>
     </AdminLayout>
+  );
+}
+
+// ============================================================================
+// Portal Access Tab — admin-side management of patient portal credentials
+// ============================================================================
+
+type PortalAccessData = {
+  portalEmail: string | null;
+  portalUsername: string | null;
+  portalAccessEnabled: boolean;
+  portalEmailVerified: boolean;
+  hasPassword: boolean;
+  portalLastAccess: string | null;
+  portalLgpdAcceptedAt: string | null;
+};
+
+function generatePassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  let out = "";
+  for (let i = 0; i < 10; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+  return out;
+}
+
+function PortalAccessTab({ clientId }: { clientId: string; clinicSlug: string | null }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [emailInput, setEmailInput] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [revokeConfirm, setRevokeConfirm] = useState(false);
+
+  const { data, isLoading } = useQuery<PortalAccessData>({
+    queryKey: ["/api/clients", clientId, "portal-access"],
+    queryFn: async () => {
+      const res = await fetch(`/api/clients/${clientId}/portal-access`);
+      if (!res.ok) throw new Error("Falha ao carregar acesso");
+      const d = await res.json();
+      setEmailInput(d.portalEmail || "");
+      setUsernameInput(d.portalUsername || "");
+      return d;
+    },
+  });
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/clients", clientId, "portal-access"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+  };
+
+  const updateMut = useMutation({
+    mutationFn: async (body: Partial<{ portalEmail: string | null; portalUsername: string | null; portalAccessEnabled: boolean }>) => {
+      const res = await fetch(`/api/clients/${clientId}/portal-access`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || "Falha ao salvar");
+      return out;
+    },
+    onSuccess: () => { invalidate(); toast({ title: "Acesso atualizado" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const resetMut = useMutation({
+    mutationFn: async (password: string) => {
+      const res = await fetch(`/api/clients/${clientId}/portal-access/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ newPassword: password, ensureUsername: true }),
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || "Falha ao redefinir senha");
+      return out;
+    },
+    onSuccess: () => { invalidate(); toast({ title: "Senha definida com sucesso" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  const revokeMut = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/clients/${clientId}/portal-access/revoke`, { method: "POST" });
+      if (!res.ok) {
+        const out = await res.json().catch(() => ({}));
+        throw new Error(out.error || "Falha ao revogar");
+      }
+      return true;
+    },
+    onSuccess: () => { invalidate(); setRevokeConfirm(false); setNewPassword(""); toast({ title: "Acesso revogado" }); },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  if (isLoading || !data) {
+    return <div className="p-6 text-sm text-slate-500">Carregando acesso ao portal...</div>;
+  }
+
+  const emailDirty = (emailInput || "") !== (data.portalEmail || "");
+  const usernameDirty = (usernameInput || "") !== (data.portalUsername || "");
+  const fieldsDirty = emailDirty || usernameDirty;
+
+  const copy = (text: string) => {
+    navigator.clipboard.writeText(text).then(
+      () => toast({ title: "Copiado para a área de transferência" }),
+      () => toast({ title: "Não foi possível copiar", variant: "destructive" }),
+    );
+  };
+
+  return (
+    <div className="p-6 space-y-6" data-testid="portal-access-tab">
+      {/* Status */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">Status do acesso</p>
+            <div className="flex items-center gap-2">
+              <span className={cn(
+                "inline-flex h-2 w-2 rounded-full",
+                data.portalAccessEnabled ? "bg-emerald-500" : "bg-slate-300"
+              )} />
+              <span className="text-sm font-medium text-slate-800">
+                {data.portalAccessEnabled ? "Ativo" : "Desativado"}
+              </span>
+              {data.hasPassword ? (
+                <span className="ml-2 text-xs text-emerald-600">• Senha cadastrada</span>
+              ) : (
+                <span className="ml-2 text-xs text-amber-600">• Sem senha</span>
+              )}
+            </div>
+            <p className="text-xs text-slate-400 mt-2">
+              Último acesso: {data.portalLastAccess ? format(new Date(data.portalLastAccess), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : "—"}
+            </p>
+            <p className="text-xs text-slate-400">
+              LGPD: {data.portalLgpdAcceptedAt ? `aceito em ${format(new Date(data.portalLgpdAcceptedAt), "dd/MM/yyyy", { locale: ptBR })}` : "não aceito"}
+            </p>
+          </div>
+          <Button
+            variant={data.portalAccessEnabled ? "outline" : "default"}
+            size="sm"
+            className={cn(
+              "rounded-full",
+              data.portalAccessEnabled ? "" : "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+            )}
+            onClick={() => updateMut.mutate({ portalAccessEnabled: !data.portalAccessEnabled })}
+            disabled={updateMut.isPending}
+            data-testid="button-toggle-portal-access"
+          >
+            {data.portalAccessEnabled ? "Desativar" : "Ativar"}
+          </Button>
+        </div>
+      </div>
+
+      {/* Credenciais */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-medium text-slate-800">Credenciais</h3>
+            <p className="text-xs text-slate-500">E-mail e nome de usuário usados pelo paciente para entrar no portal.</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label className="text-xs">E-mail do portal</Label>
+            <div className="flex gap-2 mt-1">
+              <Input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="paciente@exemplo.com"
+                className="rounded-full"
+                data-testid="input-portal-email"
+              />
+              {data.portalEmail && (
+                <Button type="button" variant="ghost" size="icon" className="rounded-full shrink-0" onClick={() => copy(data.portalEmail!)} title="Copiar">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {data.portalEmailVerified ? "E-mail verificado pelo paciente." : "Não verificado. Será necessário OTP no próximo acesso."}
+            </p>
+          </div>
+
+          <div>
+            <Label className="text-xs">Nome de usuário</Label>
+            <div className="flex gap-2 mt-1">
+              <Input
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value.toLowerCase())}
+                placeholder="ex: maria.silva"
+                className="rounded-full"
+                data-testid="input-portal-username"
+              />
+              {data.portalUsername && (
+                <Button type="button" variant="ghost" size="icon" className="rounded-full shrink-0" onClick={() => copy(data.portalUsername!)} title="Copiar">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1">Mínimo 3 caracteres, único por clínica.</p>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            className="rounded-full"
+            disabled={!fieldsDirty || updateMut.isPending}
+            onClick={() => { setEmailInput(data.portalEmail || ""); setUsernameInput(data.portalUsername || ""); }}
+          >
+            Cancelar
+          </Button>
+          <Button
+            className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+            disabled={!fieldsDirty || updateMut.isPending}
+            onClick={() => updateMut.mutate({
+              ...(emailDirty ? { portalEmail: emailInput.trim() || null } : {}),
+              ...(usernameDirty ? { portalUsername: usernameInput.trim() || null } : {}),
+            })}
+            data-testid="button-save-credentials"
+          >
+            <Save className="h-4 w-4 mr-2" /> Salvar credenciais
+          </Button>
+        </div>
+      </div>
+
+      {/* Senha */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div>
+          <h3 className="text-sm font-medium text-slate-800 flex items-center gap-2">
+            <KeyRound className="h-4 w-4 text-[#4a9f91]" /> Redefinir senha
+          </h3>
+          <p className="text-xs text-slate-500 mt-1">
+            Use quando o paciente esquecer a senha e não conseguir recuperar pelo e-mail.
+            Informe a senha temporária ao paciente por um canal seguro e oriente a trocar no primeiro acesso.
+          </p>
+        </div>
+
+        <div className="flex flex-col md:flex-row gap-2">
+          <div className="flex-1 relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Mínimo 8 caracteres"
+              className="rounded-full pr-20"
+              data-testid="input-new-password"
+            />
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center">
+              <Button type="button" variant="ghost" size="icon" className="rounded-full h-8 w-8" onClick={() => setShowPassword((s) => !s)}>
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+              {newPassword && (
+                <Button type="button" variant="ghost" size="icon" className="rounded-full h-8 w-8" onClick={() => copy(newPassword)} title="Copiar">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => { const p = generatePassword(); setNewPassword(p); setShowPassword(true); }}
+            data-testid="button-generate-password"
+          >
+            <RefreshCw className="h-4 w-4 mr-2" /> Gerar
+          </Button>
+          <Button
+            className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+            disabled={newPassword.length < 8 || resetMut.isPending}
+            onClick={() => resetMut.mutate(newPassword)}
+            data-testid="button-reset-password"
+          >
+            <KeyRound className="h-4 w-4 mr-2" /> Aplicar nova senha
+          </Button>
+        </div>
+        <p className="text-[11px] text-slate-400">
+          Esta ação ativa o acesso automaticamente. Se o paciente ainda não tiver um nome de usuário, geraremos um a partir do nome completo.
+        </p>
+      </div>
+
+      {/* Revogar */}
+      <div className="rounded-2xl border border-red-200 bg-red-50/40 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-medium text-red-700 flex items-center gap-2">
+              <Ban className="h-4 w-4" /> Revogar acesso ao portal
+            </h3>
+            <p className="text-xs text-red-600/80 mt-1">
+              Apaga a senha e desativa o acesso. O paciente precisará passar pelo fluxo de recuperação ou
+              ser reativado pela clínica para entrar novamente. Os dados do prontuário não são afetados.
+            </p>
+          </div>
+          {!revokeConfirm ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full border-red-300 text-red-700 hover:bg-red-100"
+              onClick={() => setRevokeConfirm(true)}
+              disabled={!data.hasPassword && !data.portalAccessEnabled}
+              data-testid="button-revoke-portal"
+            >
+              Revogar
+            </Button>
+          ) : (
+            <div className="flex gap-2 shrink-0">
+              <Button variant="outline" size="sm" className="rounded-full" onClick={() => setRevokeConfirm(false)}>
+                Cancelar
+              </Button>
+              <Button
+                size="sm"
+                className="rounded-full bg-red-600 hover:bg-red-700 text-white"
+                disabled={revokeMut.isPending}
+                onClick={() => revokeMut.mutate()}
+                data-testid="button-confirm-revoke-portal"
+              >
+                Confirmar
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
