@@ -892,9 +892,6 @@ export default function FinanceiroPage() {
                   <path d="M15 14h2" />
                   <path d="M7 17h10" />
                 </svg>
-                {currentCashSession && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                )}
               </button>
             </div>
 
