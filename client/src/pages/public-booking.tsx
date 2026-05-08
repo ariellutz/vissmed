@@ -644,7 +644,12 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
   return (
     <div className="min-h-screen flex flex-col relative" style={{ backgroundColor: '#F5F2EF' }}>
       <div className="absolute inset-0 bg-white/75 z-0" />
-      <div className="bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md">
+      <div
+        className={cn(
+          "bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md",
+          props.embedded && "md:mx-[calc((100%-100vw+16rem)/2)]",
+        )}
+      >
         <div className="flex items-center justify-center gap-3">
           {clinic.logo ? (
             <img src={clinic.logo} alt={clinic.name} className="w-14 h-14 rounded-full object-cover ring-2 ring-white/50" />
