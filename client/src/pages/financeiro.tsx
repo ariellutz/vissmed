@@ -1590,7 +1590,7 @@ export default function FinanceiroPage() {
               </div>
             ) : (
               <div className="flex flex-col h-full">
-                <div className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200/80">
+                <div className="sticky top-0 z-10 backdrop-blur-sm border-b border-slate-200/80" style={{ backgroundColor: "#f5f5f0" }}>
                   <div className="max-w-6xl mx-auto px-4 md:px-6 pt-5 md:pt-6 pb-4 space-y-4">
                     <div className="flex items-center divide-x divide-slate-300">
                       <div className="flex-1 px-4 py-3">
