@@ -420,8 +420,7 @@ export default function LandingPage() {
                     <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm font-semibold">V</div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold leading-tight">Clínica Vissmed</div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-white/80">
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+                      <div className="text-[10px] text-white/80">
                         online agora
                       </div>
                     </div>
