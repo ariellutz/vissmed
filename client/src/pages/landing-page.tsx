@@ -349,48 +349,39 @@ export default function LandingPage() {
 
       {/* WHATSAPP */}
       <section id="whatsapp" className="relative py-20 md:py-28 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
-            <AnimatedSection>
+        <div className="max-w-5xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <div className="text-center max-w-2xl mx-auto mb-12">
               <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3 text-emerald-600">WhatsApp</p>
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                 Automação 100% sem intervenção humana
               </h2>
-              <p className="text-base text-gray-600 mb-8 leading-relaxed">
+              <p className="text-base text-gray-600 leading-relaxed">
                 Lembretes, confirmações e cancelamentos acontecem automaticamente. Sua equipe não precisa fazer absolutamente nada.
               </p>
-              <div className="space-y-3">
-                {[
-                  { icon: Calendar, title: "Agendamento criado", desc: "Consulta registrada no sistema" },
-                  { icon: Bell, title: "Lembretes automáticos", desc: "48h, 24h e 2h antes da consulta" },
-                  { icon: CheckCircle, title: "Confirmação pelo paciente", desc: "Link direto no WhatsApp" },
-                  { icon: AlertCircle, title: "Fila de espera inteligente", desc: "Notificação automática de vagas" },
-                ].map((step, i) => (
-                  <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`whatsapp-step-${i}`}>
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-50">
-                      <step.icon className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-semibold text-gray-900">{step.title}</h4>
-                      <p className="text-xs text-gray-500 mt-0.5">{step.desc}</p>
-                    </div>
-                    <span className="text-xs font-semibold text-emerald-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+            </div>
+          </AnimatedSection>
+          <AnimatedSection delay={0.1}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                { icon: Calendar, title: "Agendamento criado", desc: "Consulta registrada no sistema" },
+                { icon: Bell, title: "Lembretes automáticos", desc: "48h, 24h e 2h antes da consulta" },
+                { icon: CheckCircle, title: "Confirmação pelo paciente", desc: "Link direto no WhatsApp" },
+                { icon: AlertCircle, title: "Fila de espera inteligente", desc: "Notificação automática de vagas" },
+              ].map((step, i) => (
+                <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`whatsapp-step-${i}`}>
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-50">
+                    <step.icon className="w-5 h-5 text-emerald-600" />
                   </div>
-                ))}
-              </div>
-            </AnimatedSection>
-            <AnimatedSection delay={0.15}>
-              <div className="flex justify-center">
-                <motion.img
-                  src={whatsappAutomationImg}
-                  alt="WhatsApp Automation"
-                  className="w-[360px] md:w-[440px]"
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                />
-              </div>
-            </AnimatedSection>
-          </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-semibold text-gray-900">{step.title}</h4>
+                    <p className="text-xs text-gray-500 mt-0.5">{step.desc}</p>
+                  </div>
+                  <span className="text-xs font-semibold text-emerald-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                </div>
+              ))}
+            </div>
+          </AnimatedSection>
         </div>
       </section>
 
