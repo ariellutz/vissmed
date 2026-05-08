@@ -490,8 +490,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* footer hint */}
-                  <div className="px-4 py-2.5 bg-white border-t border-gray-100 flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5" style={{ color: TEAL }} />
+                  <div className="px-4 py-2.5 bg-white border-t border-gray-100 flex items-center justify-center">
                     <span className="text-[11px] text-gray-500">Enviado automaticamente pelo Vissmed</span>
                   </div>
                 </div>
