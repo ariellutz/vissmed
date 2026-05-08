@@ -13,6 +13,7 @@ import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 import heroBgImg from "@assets/47895986_logo_make_11_06_2023_412_1778266065131.jpg";
 import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
 import whatsappIconImg from "@assets/image_1778266775355.png";
+import ctaBgImg from "@assets/2150165411_1778269126391.jpg";
 import {
   Calendar, Bell, CheckCircle, AlertCircle, Clock, FileText, Brain, Video,
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
@@ -1305,8 +1306,17 @@ export default function LandingPage() {
         </div>
       </section>
       {/* CTA */}
-      <section id="cta" className="relative py-20 md:py-28 bg-white border-t border-gray-200">
-        <div className="max-w-5xl mx-auto px-6 md:px-8">
+      <section
+        id="cta"
+        className="relative py-20 md:py-28 border-t border-gray-200 overflow-hidden"
+        style={{
+          backgroundImage: `url(${ctaBgImg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="absolute inset-0 bg-white/85 backdrop-blur-[2px]" />
+        <div className="relative max-w-5xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <AnimatedSection>
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
