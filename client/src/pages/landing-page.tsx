@@ -138,7 +138,7 @@ export default function LandingPage() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/85 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 px-4 md:px-6 h-16">
           <div className="flex items-center gap-3 md:gap-5 min-w-0 flex-1">
-            <img src={logoPocket} alt="Vissmed" className="h-14 w-auto shrink-0 object-contain" style={{ filter: "invert(1)" }} data-testid="img-logo" />
+            <img src={logoPocket} alt="Vissmed" className="h-9 w-auto shrink-0 object-contain" style={{ filter: "invert(1)" }} data-testid="img-logo" />
             <div className="hidden md:flex items-center gap-0 min-w-0 flex-wrap">
               {navItems.map((item, idx) => (
                 <div key={item.id} className="flex items-center">
