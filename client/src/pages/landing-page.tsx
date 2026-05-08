@@ -20,6 +20,7 @@ import {
   ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight,
   X, Check, Menu, Shield, Sparkles, CreditCard,
   Fingerprint, FileBadge, Stethoscope, Star, Rocket, Smartphone,
+  Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, Send,
 } from "lucide-react";
 
 const TEAL = "#4a9f91";
@@ -1365,14 +1366,184 @@ export default function LandingPage() {
         </div>
       </section>
       {/* FOOTER */}
-      <footer className="py-10 bg-gray-50 border-t border-gray-200">
+      <footer className="bg-gray-900 text-gray-300 pt-16 pb-8">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" style={{ filter: "invert(1)" }} />
-              <span className="text-xs text-gray-500">Sistema de gestão de clínicas e consultórios médicos</span>
+          {/* main grid */}
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-10 md:gap-8 pb-12 border-b border-gray-800">
+            {/* brand column */}
+            <div className="col-span-2 md:col-span-4">
+              <div className="flex items-center gap-3 mb-5">
+                <img src={logoPocket} alt="Vissmed" className="h-8 w-auto" />
+                <span className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Vissmed
+                </span>
+              </div>
+              <p className="text-sm text-gray-400 leading-relaxed mb-6 max-w-sm">
+                Plataforma completa de gestão para clínicas e consultórios médicos no Brasil. Simplifique sua operação e foque no que importa: cuidar do paciente.
+              </p>
+
+              {/* contact */}
+              <ul className="space-y-2.5 text-sm">
+                <li className="flex items-center gap-3">
+                  <Mail className="w-4 h-4 flex-shrink-0" style={{ color: TEAL }} />
+                  <a href="mailto:contato@vissmed.com.br" className="text-gray-400 hover:text-white transition-colors" data-testid="footer-email">
+                    contato@vissmed.com.br
+                  </a>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 flex-shrink-0" style={{ color: TEAL }} />
+                  <a href="https://wa.me/5551983237805" target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors tabular-nums" data-testid="footer-phone">
+                    +55 (51) 98323-7805
+                  </a>
+                </li>
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
+                  <span className="text-gray-400">Porto Alegre, RS · Brasil</span>
+                </li>
+              </ul>
             </div>
-            <p className="text-xs text-gray-400">&copy; 2026 Vissmed. Todos os direitos reservados.</p>
+
+            {/* product nav */}
+            <div className="col-span-1 md:col-span-2">
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Produto
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                {[
+                  { label: "Funcionalidades", id: "funcionalidades" },
+                  { label: "Telemedicina", id: "telemedicina" },
+                  { label: "WhatsApp", id: "whatsapp" },
+                  { label: "IA Médica", id: "ia" },
+                  { label: "Assinatura digital", id: "assinatura" },
+                  { label: "Mobile", id: "mobile" },
+                ].map((item) => (
+                  <li key={item.id}>
+                    <button onClick={() => scrollTo(item.id)} className="text-gray-400 hover:text-white transition-colors text-left" data-testid={`footer-link-${item.id}`}>
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* company */}
+            <div className="col-span-1 md:col-span-2">
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Empresa
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                <li><button onClick={() => scrollTo("historia")} className="text-gray-400 hover:text-white transition-colors text-left">Nossa história</button></li>
+                <li><button onClick={() => scrollTo("planos")} className="text-gray-400 hover:text-white transition-colors text-left">Planos e preços</button></li>
+                <li><button onClick={() => scrollTo("cta")} className="text-gray-400 hover:text-white transition-colors text-left">Contato</button></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Blog</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Carreiras</a></li>
+              </ul>
+            </div>
+
+            {/* access */}
+            <div className="col-span-1 md:col-span-2">
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Acesso
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                <li><Link href="/auth"><span className="text-gray-400 hover:text-white transition-colors cursor-pointer">Entrar no sistema</span></Link></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Portal do paciente</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Status do sistema</a></li>
+                <li><a href="https://wa.me/5551983237805" target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors">Suporte WhatsApp</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Central de ajuda</a></li>
+              </ul>
+            </div>
+
+            {/* newsletter */}
+            <div className="col-span-2 md:col-span-2">
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Newsletter
+              </h4>
+              <p className="text-sm text-gray-400 leading-relaxed mb-4">
+                Novidades, dicas de gestão e atualizações do Vissmed.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const input = (e.target as HTMLFormElement).elements.namedItem("nlEmail") as HTMLInputElement;
+                  if (input?.value) {
+                    window.open(`https://wa.me/5551983237805?text=${encodeURIComponent(`Inscreva-me na newsletter: ${input.value}`)}`, "_blank");
+                    input.value = "";
+                  }
+                }}
+                className="flex items-center gap-2"
+                data-testid="footer-newsletter-form"
+              >
+                <input
+                  name="nlEmail"
+                  type="email"
+                  required
+                  placeholder="Seu e-mail"
+                  className="flex-1 min-w-0 px-3 py-2.5 rounded-full text-xs bg-gray-800 border border-gray-700 text-white placeholder-gray-500 outline-none focus:border-[#4a9f91] transition-colors"
+                  data-testid="footer-newsletter-input"
+                />
+                <button
+                  type="submit"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white transition-all hover:opacity-90 flex-shrink-0"
+                  style={{ backgroundColor: TEAL }}
+                  data-testid="footer-newsletter-submit"
+                  aria-label="Inscrever"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* bottom bar */}
+          <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-500">
+              <span>&copy; 2026 Vissmed. Todos os direitos reservados.</span>
+              <a href="#" className="hover:text-white transition-colors">Política de privacidade</a>
+              <a href="#" className="hover:text-white transition-colors">Termos de uso</a>
+              <a href="#" className="hover:text-white transition-colors">LGPD</a>
+              <a href="#" className="hover:text-white transition-colors">Cookies</a>
+            </div>
+
+            {/* social */}
+            <div className="flex items-center gap-2">
+              {[
+                { icon: Instagram, label: "Instagram", href: "#" },
+                { icon: Facebook, label: "Facebook", href: "#" },
+                { icon: Linkedin, label: "LinkedIn", href: "#" },
+                { icon: Youtube, label: "YouTube", href: "#" },
+              ].map((s, i) => (
+                <a
+                  key={i}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={s.label}
+                  className="w-9 h-9 rounded-full flex items-center justify-center bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition-all"
+                  data-testid={`footer-social-${s.label.toLowerCase()}`}
+                >
+                  <s.icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* compliance line */}
+          <div className="mt-8 pt-6 border-t border-gray-800 flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 text-[11px] text-gray-500">
+            <div className="flex items-center gap-2">
+              <Shield className="w-3.5 h-3.5" style={{ color: TEAL }} />
+              <span>Conformidade LGPD · Lei 13.709/2018</span>
+            </div>
+            <span className="hidden md:inline text-gray-700">·</span>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-3.5 h-3.5" style={{ color: TEAL }} />
+              <span>Padrões CFM e Lei 14.063/2020</span>
+            </div>
+            <span className="hidden md:inline text-gray-700">·</span>
+            <div className="flex items-center gap-2">
+              <Fingerprint className="w-3.5 h-3.5" style={{ color: TEAL }} />
+              <span>ICP-Brasil · Criptografia AES-256</span>
+            </div>
           </div>
         </div>
       </footer>
