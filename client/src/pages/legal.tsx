@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowLeft, Shield, FileText, Lock, Cookie } from "lucide-react";
+import { ArrowLeft, Shield, FileText, Lock as LockIcon, Cookie } from "lucide-react";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
 
 const TEAL = "#4a9f91";
@@ -230,7 +230,7 @@ export function TermosPage() {
 export function LgpdPage() {
   return (
     <LegalLayout
-      icon={Lock}
+      icon={LockIcon}
       eyebrow="LGPD"
       title="Conformidade com a LGPD"
       intro="A Vissmed está em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018). Aqui detalhamos como exercer seus direitos como titular de dados."

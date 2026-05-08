@@ -22,7 +22,7 @@ import {
   X, Check, Menu, Shield, Sparkles, CreditCard,
   Fingerprint, FileBadge, Stethoscope, Star, Rocket, Smartphone,
   Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, Send,
-  Lock,
+  Lock as LockIcon,
 } from "lucide-react";
 
 const TEAL = "#4a9f91";
@@ -1115,7 +1115,7 @@ export default function LandingPage() {
                   { icon: Sparkles, title: "Créditos pré-pagos", desc: "Recarga via Stripe (PIX ou cartão) para usar em consultas e telemedicina, com extrato detalhado e reembolso automático." },
                   { icon: CalendarDays, title: "Agendamento próprio", desc: "Marcar nova consulta com dados pré-preenchidos, escolhendo profissional, data e horário disponíveis." },
                   { icon: Bell, title: "Notificações centralizadas", desc: "Lembretes da clínica, mensagens do WhatsApp e alertas importantes em uma caixa de entrada única." },
-                  { icon: Lock, title: "Privacidade LGPD", desc: "Solicitar exportação ou exclusão de dados, ver o log completo de acessos e revogar consentimentos a qualquer momento." },
+                  { icon: LockIcon, title: "Privacidade LGPD", desc: "Solicitar exportação ou exclusão de dados, ver o log completo de acessos e revogar consentimentos a qualquer momento." },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-4" data-testid={`portal-cap-${i}`}>
                     <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />

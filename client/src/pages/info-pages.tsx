@@ -13,7 +13,7 @@ import {
   CreditCard,
   Video,
   FileText,
-  Lock,
+  Lock as LockIcon,
   Bell,
   ChevronDown,
   ExternalLink,
@@ -95,7 +95,7 @@ export function PortalPacientePage() {
     { icon: CreditCard, title: "Financeiro", desc: "Histórico de pagamentos, emissão da sua nota fiscal de serviço (NFS-e) e recarga de créditos." },
     { icon: Video, title: "Telemedicina", desc: "Acesso direto à sua videoconsulta com link seguro e sem instalação de aplicativos." },
     { icon: Bell, title: "Notificações", desc: "Lembretes de consulta, mensagens da clínica e atualizações importantes em um só lugar." },
-    { icon: Lock, title: "Privacidade LGPD", desc: "Solicite exportação ou exclusão dos seus dados, veja seu log de acesso e gerencie consentimentos." },
+    { icon: LockIcon, title: "Privacidade LGPD", desc: "Solicite exportação ou exclusão dos seus dados, veja seu log de acesso e gerencie consentimentos." },
   ];
 
   return (
@@ -161,7 +161,7 @@ export function PortalPacientePage() {
 
       {/* Segurança */}
       <div className="mt-12 flex items-start gap-4 p-6 rounded-2xl border border-gray-200">
-        <Lock className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
+        <LockIcon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
         <div>
           <h3 className="text-base font-semibold text-gray-900 mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
             Seguro por padrão
@@ -314,7 +314,7 @@ export function AjudaPage() {
     { icon: Video, title: "Telemedicina", desc: "Iniciar videoconsulta, áudio, câmera e gravação." },
     { icon: CreditCard, title: "Financeiro", desc: "Pagamentos, NFS-e, repasses e fluxo de caixa." },
     { icon: MessageSquare, title: "WhatsApp", desc: "Mensagens automáticas, lembretes e templates." },
-    { icon: Lock, title: "Segurança & LGPD", desc: "Permissões, auditoria e proteção de dados." },
+    { icon: LockIcon, title: "Segurança & LGPD", desc: "Permissões, auditoria e proteção de dados." },
   ];
 
   const faqs = [
