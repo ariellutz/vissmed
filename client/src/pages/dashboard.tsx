@@ -783,7 +783,7 @@ export default function DashboardPage() {
             <button
               onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}
               onBlur={() => setTimeout(() => setPeriodDropdownOpen(false), 150)}
-              className="flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#4a9f91] transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full text-slate-700 hover:text-[#4a9f91] transition-colors"
               data-testid="period-dropdown-trigger"
             >
               <Calendar className="w-3.5 h-3.5 text-[#4a9f91]" />
