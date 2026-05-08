@@ -82,7 +82,7 @@ export default function PatientHomePage() {
     <PatientLayout>
       <div className="space-y-12 py-2">
         {/* Greeting */}
-        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 border-b border-gray-200">
           <div>
             <p className="text-sm text-gray-500">{clinic?.name}</p>
             <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1">
