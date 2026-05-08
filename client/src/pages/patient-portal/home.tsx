@@ -137,7 +137,30 @@ export default function PatientHomePage() {
     <PatientLayout>
       <div className="space-y-12 py-2">
         {/* Greeting */}
-        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 border-b border-gray-400">
+        <header className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-8">
+          <svg
+            aria-hidden="true"
+            className="absolute -bottom-1 left-0 right-0 w-full h-4 pointer-events-none"
+            viewBox="0 0 1200 16"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="wave-grad-home" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#4a9f91" stopOpacity="0" />
+                <stop offset="20%" stopColor="#4a9f91" stopOpacity="0.55" />
+                <stop offset="50%" stopColor="#5cc4b3" stopOpacity="0.85" />
+                <stop offset="80%" stopColor="#4a9f91" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#4a9f91" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 8 Q 75 0, 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8"
+              fill="none"
+              stroke="url(#wave-grad-home)"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+          </svg>
           <div>
             <p className="text-sm text-gray-500">{clinic?.name}</p>
             <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1 flex items-center gap-3">
