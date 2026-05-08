@@ -258,7 +258,7 @@ function CardDashboard() {
       }}
     >
       <div className="hidden md:flex flex-col items-center justify-center gap-3" style={{ maxHeight: 'calc(100vh - 5rem - 4rem)', height: '100%', width: 'min(48rem, 46vw)' }}>
-        <div className="grid grid-cols-3 gap-3 w-full shrink-0">
+        <div className="grid grid-cols-3 gap-3 w-full shrink-0 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-white/20">
           {row1Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
@@ -270,7 +270,7 @@ function CardDashboard() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto w-full shrink-0">
+        <div className="grid grid-cols-4 gap-3 max-w-full mx-auto w-full shrink-0 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-white/20">
           {row2Cards.map((card, index) => (
             <NavigationCard
               key={card.id}
