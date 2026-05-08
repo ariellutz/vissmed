@@ -431,7 +431,7 @@ function CardDashboard() {
             </div>
           </DialogHeader>
 
-          <div className="px-6 py-6 space-y-6 bg-slate-50/50">
+          <div className="px-6 py-6 space-y-6 bg-[#F5F2EF]">
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
                 Link da sua agenda
