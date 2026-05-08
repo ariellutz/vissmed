@@ -277,7 +277,7 @@ export default function LandingPage() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/85 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
           <div className="flex items-center gap-8 min-w-0">
-            <img src={logoPocket} alt="Vissmed" className="h-8 w-auto shrink-0" data-testid="img-logo" />
+            <img src={logoPocket} alt="Vissmed" className="h-8 w-auto shrink-0" style={{ filter: "invert(1)" }} data-testid="img-logo" />
             <div className="hidden md:flex items-center gap-1">
               {navItems.map((item) => (
                 <button
@@ -1046,7 +1046,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" />
+              <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" style={{ filter: "invert(1)" }} />
               <span className="text-xs text-gray-500">Sistema de gestão de clínicas e consultórios médicos</span>
             </div>
             <p className="text-xs text-gray-400">&copy; 2026 Vissmed. Todos os direitos reservados.</p>
