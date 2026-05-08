@@ -147,7 +147,7 @@ export default function PatientDocumentosPage() {
         {/* Header */}
         <header className="pb-6 border-b border-gray-200/70">
           <p className="text-sm text-gray-500">Portal do paciente</p>
-          <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1 flex items-center gap-3">
+          <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3">
             <FileText className="h-7 w-7 md:h-8 md:w-8 text-[#4a9f91]" />
             <span>Meus documentos</span>
           </h1>

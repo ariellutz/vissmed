@@ -42,7 +42,7 @@ export default function PatientPerfilPage() {
   return (
     <PatientLayout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold text-gray-900">Meu perfil</h1>
+        <h1 className="text-2xl font-medium text-gray-700">Meu perfil</h1>
 
         <Card>
           <CardContent className="p-5 space-y-4">

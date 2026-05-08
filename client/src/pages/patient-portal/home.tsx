@@ -200,7 +200,7 @@ export default function PatientHomePage() {
           </svg>
           <div>
             <p className="text-sm text-gray-500">{clinic?.name}</p>
-            <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1 flex items-center gap-3">
+            <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3">
               <img
                 src={patientIcon}
                 alt=""
