@@ -355,8 +355,8 @@ export default function LandingPage() {
             {/* LEFT: copy + stats */}
             <AnimatedSection>
               <div className="inline-flex items-center gap-2.5 mb-5">
-                <img src={whatsappIconImg} alt="WhatsApp" className="w-8 h-8 object-contain" />
-                <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>WhatsApp</span>
+                <img src={whatsappIconImg} alt="WhatsApp" className="w-14 h-14 object-contain" />
+                <span className="text-sm font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>WhatsApp</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                 Automação <span style={{ color: TEAL }}>100%</span> sem intervenção humana
