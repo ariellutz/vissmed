@@ -145,7 +145,7 @@ export default function PatientDocumentosPage() {
     <PatientLayout>
       <div className="space-y-10 py-2">
         {/* Header */}
-        <header className="pb-6 border-b border-gray-400">
+        <header className="pb-6 border-b border-gray-200/70">
           <p className="text-sm text-gray-500">Portal do paciente</p>
           <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1 flex items-center gap-3">
             <FileText className="h-7 w-7 md:h-8 md:w-8 text-[#4a9f91]" />
@@ -225,7 +225,7 @@ export default function PatientDocumentosPage() {
                 <section
                   key={typeKey}
                   data-testid={`group-${typeKey}`}
-                  className="pb-6 border-b border-gray-400 last:border-b-0"
+                  className="pb-6 border-b border-gray-200/70 last:border-b-0"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium flex items-center gap-2">

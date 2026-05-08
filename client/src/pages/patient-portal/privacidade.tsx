@@ -115,7 +115,7 @@ export default function PatientPrivacidadePage() {
     <PatientLayout>
       <div className="space-y-12 py-2">
         {/* Header */}
-        <header className="pb-6 border-b border-gray-400">
+        <header className="pb-6 border-b border-gray-200/70">
           <p className="text-sm text-gray-500">Portal do paciente</p>
           <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1 flex items-center gap-3">
             <ShieldCheck className="h-7 w-7 md:h-8 md:w-8 text-[#4a9f91]" />
@@ -127,7 +127,7 @@ export default function PatientPrivacidadePage() {
         </header>
 
         {/* Consentimentos */}
-        <section className="pb-8 border-b border-gray-400">
+        <section className="pb-8 border-b border-gray-200/70">
           <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">
             Consentimentos
           </h2>
@@ -165,7 +165,7 @@ export default function PatientPrivacidadePage() {
         </section>
 
         {/* Seus direitos */}
-        <section className="pb-8 border-b border-gray-400">
+        <section className="pb-8 border-b border-gray-200/70">
           <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">
             Seus direitos
           </h2>
@@ -200,7 +200,7 @@ export default function PatientPrivacidadePage() {
 
         {/* Minhas solicitações */}
         {requests.length > 0 && (
-          <section className="pb-8 border-b border-gray-400">
+          <section className="pb-8 border-b border-gray-200/70">
             <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">
               Minhas solicitações
             </h2>

@@ -131,7 +131,7 @@ export default function PatientConsultasPage() {
     <PatientLayout>
       <div className="space-y-10">
         {/* Header */}
-        <header className="pb-6 border-b border-gray-400">
+        <header className="pb-6 border-b border-gray-200/70">
           <h1 className="text-2xl md:text-3xl font-semibold text-gray-900" data-testid="text-page-title">
             Minhas consultas
           </h1>
@@ -145,7 +145,7 @@ export default function PatientConsultasPage() {
         {!isLoading && (
           <>
             {/* Próximas */}
-            <section data-testid="section-upcoming" className="pb-6 border-b border-gray-400">
+            <section data-testid="section-upcoming" className="pb-6 border-b border-gray-200/70">
               <div className="flex items-baseline justify-between mb-4">
                 <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium">Próximas</h2>
                 <span className="text-xs text-gray-400">{upcoming.length}</span>
