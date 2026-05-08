@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Video, Check, X, Calendar, MapPin, CheckCircle2, Clock, Stethoscope } from "lucide-react";
+import { Video, Check, X, Calendar, MapPin, CheckCircle2, Clock, Stethoscope, Star } from "lucide-react";
 import { patientApi } from "@/hooks/use-patient";
 import {
   AlertDialog,
@@ -18,6 +19,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import PatientLayout from "./layout";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -46,6 +55,37 @@ export default function PatientConsultasPage() {
   useParams<{ clinicSlug: string }>();
   const { toast } = useToast();
   const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
+  const [ratingFor, setRatingFor] = useState<any | null>(null);
+  const [ratingStars, setRatingStars] = useState(0);
+  const [ratingHover, setRatingHover] = useState(0);
+  const [ratingComment, setRatingComment] = useState("");
+
+  const openRating = (appt: any) => {
+    setRatingFor(appt);
+    setRatingStars(appt.rating?.stars ?? 0);
+    setRatingHover(0);
+    setRatingComment(appt.rating?.comment ?? "");
+  };
+  const closeRating = () => {
+    setRatingFor(null);
+    setRatingStars(0);
+    setRatingHover(0);
+    setRatingComment("");
+  };
+
+  const ratingMut = useMutation({
+    mutationFn: (vars: { id: string; stars: number; comment: string }) =>
+      patientApi("POST", `/api/patient-portal/appointments/${vars.id}/rating`, {
+        stars: vars.stars,
+        comment: vars.comment || null,
+      }),
+    onSuccess: () => {
+      toast({ title: "Avaliação enviada", description: "Obrigado pelo seu feedback!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/appointments"] });
+      closeRating();
+    },
+    onError: (e: any) => toast({ variant: "destructive", title: "Erro", description: e.message }),
+  });
 
   const { data: appointments = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/patient-portal/appointments"],
@@ -140,7 +180,7 @@ export default function PatientConsultasPage() {
                 <ul className="divide-y divide-gray-200">
                   {past.map((a) => (
                     <li key={a.id}>
-                      <ApptRow appt={a} readonly />
+                      <ApptRow appt={a} readonly onRate={() => openRating(a)} />
                     </li>
                   ))}
                 </ul>
@@ -149,6 +189,70 @@ export default function PatientConsultasPage() {
           </>
         )}
       </div>
+
+      <Dialog open={!!ratingFor} onOpenChange={(o) => !o && closeRating()}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Avaliar atendimento</DialogTitle>
+            <DialogDescription>
+              {ratingFor?.doctor ? `Como foi sua consulta com ${ratingFor.doctor}?` : "Como foi sua consulta?"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <div className="flex items-center justify-center gap-2" data-testid="rating-stars">
+              {[1, 2, 3, 4, 5].map((n) => {
+                const active = (ratingHover || ratingStars) >= n;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setRatingStars(n)}
+                    onMouseEnter={() => setRatingHover(n)}
+                    onMouseLeave={() => setRatingHover(0)}
+                    className="p-1 transition-transform hover:scale-110"
+                    data-testid={`rating-star-${n}`}
+                    aria-label={`${n} estrela${n > 1 ? "s" : ""}`}
+                  >
+                    <Star
+                      className={`h-9 w-9 ${active ? "fill-amber-400 text-amber-400" : "text-gray-300"}`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+            <Textarea
+              placeholder="Comentário (opcional)"
+              value={ratingComment}
+              onChange={(e) => setRatingComment(e.target.value.slice(0, 500))}
+              className="rounded-2xl resize-none"
+              rows={3}
+              data-testid="input-rating-comment"
+            />
+            <div className="text-xs text-gray-400 text-right">{ratingComment.length}/500</div>
+          </div>
+          <DialogFooter className="flex gap-3 sm:flex-row">
+            <Button
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={closeRating}
+              data-testid="button-rating-cancel"
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+              disabled={ratingStars < 1 || ratingMut.isPending}
+              onClick={() =>
+                ratingFor &&
+                ratingMut.mutate({ id: ratingFor.id, stars: ratingStars, comment: ratingComment })
+              }
+              data-testid="button-rating-submit"
+            >
+              {ratingFor?.rating ? "Atualizar avaliação" : "Enviar avaliação"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!confirmCancel} onOpenChange={(o) => !o && setConfirmCancel(null)}>
         <AlertDialogContent>
@@ -183,12 +287,14 @@ function ApptRow({
   appt,
   onConfirm,
   onCancel,
+  onRate,
   confirmLoading,
   readonly,
 }: {
   appt: any;
   onConfirm?: () => void;
   onCancel?: () => void;
+  onRate?: () => void;
   confirmLoading?: boolean;
   readonly?: boolean;
 }) {
@@ -255,6 +361,45 @@ function ApptRow({
           {appt.paymentStatus === "paid" && <span className="text-emerald-600">Pago</span>}
           {appt.paymentStatus === "refunded" && <span className="text-gray-500">Estornado</span>}
         </div>
+        {appt.status === "completed" && (
+          <div className="mt-2 flex items-center gap-2">
+            {appt.rating ? (
+              <>
+                <div className="flex items-center gap-0.5" data-testid={`stars-display-${appt.id}`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      className={`h-4 w-4 ${
+                        n <= appt.rating.stars ? "fill-amber-400 text-amber-400" : "text-gray-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+                {onRate && (
+                  <button
+                    type="button"
+                    onClick={onRate}
+                    className="text-xs text-[#4a9f91] hover:underline"
+                    data-testid={`button-edit-rating-${appt.id}`}
+                  >
+                    Editar
+                  </button>
+                )}
+              </>
+            ) : (
+              onRate && (
+                <button
+                  type="button"
+                  onClick={onRate}
+                  className="inline-flex items-center gap-1 text-xs text-[#4a9f91] hover:underline"
+                  data-testid={`button-rate-${appt.id}`}
+                >
+                  <Star className="h-3.5 w-3.5" /> Avaliar atendimento
+                </button>
+              )
+            )}
+          </div>
+        )}
       </div>
 
       {/* Ações */}

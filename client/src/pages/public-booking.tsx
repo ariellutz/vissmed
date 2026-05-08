@@ -19,6 +19,7 @@ import {
   AlertCircle,
   AlertTriangle,
   Users,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -879,9 +880,22 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
                             <p className="text-sm font-medium text-gray-800 truncate">
                               {doc.name}
                             </p>
-                            <p className="text-xs text-gray-500">
-                              {getSpecialtyDuration(doc, selectedSpecialty)} min
-                            </p>
+                            <div className="flex items-center gap-2 text-xs text-gray-500">
+                              <span>{getSpecialtyDuration(doc, selectedSpecialty)} min</span>
+                              {(doc as any).ratingCount > 0 && (
+                                <>
+                                  <span className="text-gray-300">•</span>
+                                  <span
+                                    className="inline-flex items-center gap-1 text-gray-700"
+                                    data-testid={`rating-doctor-${doc.id}`}
+                                  >
+                                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                    <span className="font-medium">{Number((doc as any).ratingAvg).toFixed(1)}</span>
+                                    <span className="text-gray-400">({(doc as any).ratingCount})</span>
+                                  </span>
+                                </>
+                              )}
+                            </div>
                           </div>
                           {selectedDoctor?.id === doc.id && (
                             <Check className="h-5 w-5 text-[#4a9f91]" />

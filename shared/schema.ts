@@ -1074,3 +1074,25 @@ export const insertPatientLgpdRequestSchema = createInsertSchema(patientLgpdRequ
 });
 export type InsertPatientLgpdRequest = z.infer<typeof insertPatientLgpdRequestSchema>;
 export type PatientLgpdRequest = typeof patientLgpdRequests.$inferSelect;
+
+// Patient ratings for completed appointments. One rating per appointment.
+export const appointmentRatings = pgTable("appointment_ratings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
+  doctorId: varchar("doctor_id").notNull().references(() => teamMembers.id, { onDelete: "cascade" }),
+  appointmentId: varchar("appointment_id").notNull().unique().references(() => appointments.id, { onDelete: "cascade" }),
+  clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  stars: integer("stars").notNull(),
+  comment: text("comment"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("appointment_ratings_doctor_idx").on(table.doctorId),
+  index("appointment_ratings_clinic_idx").on(table.clinicId),
+]);
+
+export const insertAppointmentRatingSchema = createInsertSchema(appointmentRatings).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertAppointmentRating = z.infer<typeof insertAppointmentRatingSchema>;
+export type AppointmentRating = typeof appointmentRatings.$inferSelect;

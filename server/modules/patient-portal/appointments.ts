@@ -1,7 +1,7 @@
 import type { Express } from "express";
-import { and, eq, desc, sql } from "drizzle-orm";
+import { and, eq, desc, inArray, sql } from "drizzle-orm";
 import { db } from "../../db/drizzle";
-import { appointments, clients, patientCredits } from "@shared/schema";
+import { appointments, appointmentRatings, clients, patientCredits, teamMembers } from "@shared/schema";
 import { audit, auditSuspiciousAccess } from "../../audit";
 import { requirePatientAuth } from "../../middleware/require-patient-auth";
 import { storage } from "../../storage";
@@ -9,7 +9,7 @@ import { emitUpdate } from "../../index";
 import { withLock } from "../../utils/distributed-lock";
 
 export function registerPatientPortalAppointmentsRoutes(app: Express) {
-  // GET list of patient appointments
+  // GET list of patient appointments — augmented with patient's own rating per appointment
   app.get("/api/patient-portal/appointments", requirePatientAuth, async (req, res) => {
     const p = req.session.patient!;
     const rows = await db
@@ -17,6 +17,19 @@ export function registerPatientPortalAppointmentsRoutes(app: Express) {
       .from(appointments)
       .where(and(eq(appointments.clientId, p.clientId), eq(appointments.clinicId, p.clinicId)))
       .orderBy(desc(appointments.date), desc(appointments.time));
+
+    let ratingByAppt = new Map<string, { stars: number; comment: string | null }>();
+    if (rows.length) {
+      const ids = rows.map((r) => r.id);
+      const ratings = await db
+        .select()
+        .from(appointmentRatings)
+        .where(and(eq(appointmentRatings.clientId, p.clientId), inArray(appointmentRatings.appointmentId, ids)));
+      ratingByAppt = new Map(ratings.map((r) => [r.appointmentId, { stars: r.stars, comment: r.comment }]));
+    }
+
+    const enriched = rows.map((r) => ({ ...r, rating: ratingByAppt.get(r.id) || null }));
+
     audit(req, "VIEW" as any, "appointments" as any, null, {
       clinicId: p.clinicId,
       userId: p.clientId,
@@ -24,7 +37,89 @@ export function registerPatientPortalAppointmentsRoutes(app: Express) {
       userRole: "patient",
       metadata: { scope: "list", count: rows.length },
     });
-    res.json(rows);
+    res.json(enriched);
+  });
+
+  // POST/UPSERT rating for a completed appointment
+  app.post("/api/patient-portal/appointments/:id/rating", requirePatientAuth, async (req, res) => {
+    const p = req.session.patient!;
+    const stars = Number(req.body?.stars);
+    const comment = typeof req.body?.comment === "string" ? req.body.comment.slice(0, 500) : null;
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+      return res.status(400).json({ error: "Avaliação deve ter entre 1 e 5 estrelas." });
+    }
+
+    const rows = await db
+      .select()
+      .from(appointments)
+      .where(and(eq(appointments.id, req.params.id), eq(appointments.clinicId, p.clinicId)))
+      .limit(1);
+    const appt = rows[0];
+    if (!appt || appt.clientId !== p.clientId) {
+      auditSuspiciousAccess(req, "appointments", req.params.id, "OWNERSHIP_FAILED");
+      return res.status(404).json({ error: "Recurso não encontrado" });
+    }
+    if (appt.status !== "completed") {
+      return res.status(400).json({ error: "Só é possível avaliar consultas concluídas." });
+    }
+
+    // Resolve doctorId from doctor name within the clinic
+    const doctorRows = await db
+      .select()
+      .from(teamMembers)
+      .where(and(eq(teamMembers.clinicId, p.clinicId), eq(teamMembers.name, appt.doctor)))
+      .limit(1);
+    const doctorId = doctorRows[0]?.id;
+    if (!doctorId) {
+      return res.status(400).json({ error: "Profissional desta consulta não encontrado." });
+    }
+
+    const existing = await db
+      .select()
+      .from(appointmentRatings)
+      .where(eq(appointmentRatings.appointmentId, appt.id))
+      .limit(1);
+
+    let saved;
+    if (existing[0]) {
+      const upd = await db
+        .update(appointmentRatings)
+        .set({ stars, comment } as any)
+        .where(eq(appointmentRatings.id, existing[0].id))
+        .returning();
+      saved = upd[0];
+      audit(req, "UPDATE" as any, "appointment_ratings" as any, saved.id, {
+        clinicId: p.clinicId,
+        userId: p.clientId,
+        userName: p.name,
+        userRole: "patient",
+        oldData: { stars: existing[0].stars },
+        newData: { stars, comment: !!comment },
+      });
+    } else {
+      const ins = await db
+        .insert(appointmentRatings)
+        .values({
+          clinicId: p.clinicId,
+          doctorId,
+          appointmentId: appt.id,
+          clientId: p.clientId,
+          stars,
+          comment,
+        } as any)
+        .returning();
+      saved = ins[0];
+      audit(req, "CREATE" as any, "appointment_ratings" as any, saved.id, {
+        clinicId: p.clinicId,
+        userId: p.clientId,
+        userName: p.name,
+        userRole: "patient",
+        newData: { stars, comment: !!comment, doctorId },
+      });
+    }
+
+    emitUpdate("ratings:updated");
+    res.json({ stars: saved.stars, comment: saved.comment });
   });
 
   app.get("/api/patient-portal/appointments/:id", requirePatientAuth, async (req, res) => {

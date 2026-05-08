@@ -85,18 +85,25 @@ export function registerPublicRoutes(app: Express) {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
       const members = await storage.getTeamMembers(req.params.clinicId, true);
-      const publicMembers = members.map(m => ({
-        id: m.id,
-        name: m.name,
-        specialties: m.specialties,
-        specialtyDurations: m.specialtyDurations,
-        avatar: m.avatar,
-        consultationPrice: m.consultationPrice,
-        attendsInPerson: m.attendsInPerson,
-        attendsTelemedicine: m.attendsTelemedicine,
-        workDays: m.workDays,
-        acceptedConvenios: m.acceptedConvenios,
-      }));
+      const { getRatingAggregatesByDoctorIds } = await import("./team");
+      const ratingMap = await getRatingAggregatesByDoctorIds(members.map(m => m.id));
+      const publicMembers = members.map(m => {
+        const r = ratingMap.get(m.id);
+        return {
+          id: m.id,
+          name: m.name,
+          specialties: m.specialties,
+          specialtyDurations: m.specialtyDurations,
+          avatar: m.avatar,
+          consultationPrice: m.consultationPrice,
+          attendsInPerson: m.attendsInPerson,
+          attendsTelemedicine: m.attendsTelemedicine,
+          workDays: m.workDays,
+          acceptedConvenios: m.acceptedConvenios,
+          ratingAvg: r?.avg ?? 0,
+          ratingCount: r?.count ?? 0,
+        };
+      });
       res.json(publicMembers);
     } catch (error) {
       console.error("Error fetching public team:", error);

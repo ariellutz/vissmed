@@ -50,7 +50,8 @@ import {
   ChevronDown,
   Coffee,
   CheckCircle,
-  Lock
+  Lock,
+  Star
 } from "lucide-react";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import {
@@ -286,6 +287,16 @@ function TeamMemberCard({
           </div>
           {member.phone && (
             <span className="text-slate-500 text-xs">{member.phone}</span>
+          )}
+          {(member as any).ratingCount > 0 && (
+            <span
+              className="inline-flex items-center gap-1 text-xs text-slate-700"
+              data-testid={`rating-team-${member.id}`}
+            >
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <span className="font-medium">{Number((member as any).ratingAvg).toFixed(1)}</span>
+              <span className="text-slate-400">({(member as any).ratingCount})</span>
+            </span>
           )}
           {!member.isActive && (
             <span className="text-amber-600 text-xs font-medium">Inativo</span>

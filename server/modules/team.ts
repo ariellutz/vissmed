@@ -1,11 +1,31 @@
 import type { Express } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
-import { insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema } from "@shared/schema";
+import { insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, appointmentRatings } from "@shared/schema";
 import { RESOURCE_NOT_FOUND } from "./shared";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { audit, auditSuspiciousAccess } from "../audit";
+import { db } from "../db/drizzle";
+import { inArray, sql, eq } from "drizzle-orm";
+
+export async function getRatingAggregatesByDoctorIds(doctorIds: string[]): Promise<Map<string, { avg: number; count: number }>> {
+  const map = new Map<string, { avg: number; count: number }>();
+  if (!doctorIds.length) return map;
+  const rows = await db
+    .select({
+      doctorId: appointmentRatings.doctorId,
+      avg: sql<string>`avg(${appointmentRatings.stars})`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(appointmentRatings)
+    .where(inArray(appointmentRatings.doctorId, doctorIds))
+    .groupBy(appointmentRatings.doctorId);
+  for (const r of rows) {
+    map.set(r.doctorId, { avg: parseFloat(r.avg as any) || 0, count: Number(r.count) || 0 });
+  }
+  return map;
+}
 
 export function registerTeamRoutes(app: Express) {
   app.get("/api/team", async (req, res) => {
@@ -13,7 +33,12 @@ export function registerTeamRoutes(app: Express) {
       const clinicId = req.session.user?.clinicId;
       const { activeOnly } = req.query;
       const members = await storage.getTeamMembers(clinicId, activeOnly === 'true');
-      res.json(members);
+      const ratingMap = await getRatingAggregatesByDoctorIds(members.map(m => m.id));
+      const enriched = members.map(m => {
+        const r = ratingMap.get(m.id);
+        return { ...m, ratingAvg: r?.avg ?? 0, ratingCount: r?.count ?? 0 };
+      });
+      res.json(enriched);
     } catch (error) {
       console.error("Error fetching team members:", error);
       res.status(500).json({ error: "Failed to fetch team members" });
