@@ -957,7 +957,7 @@ export default function FinanceiroPage() {
                 data-testid="btn-open-caixa"
               >
                 <span
-                  className="block h-8 w-8 md:h-10 md:w-10 bg-current"
+                  className="block h-6 w-6 md:h-7 md:w-7 bg-current"
                   style={{
                     WebkitMaskImage: `url(${cashRegisterIcon})`,
                     maskImage: `url(${cashRegisterIcon})`,
