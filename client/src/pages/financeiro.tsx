@@ -1669,7 +1669,7 @@ export default function FinanceiroPage() {
                   </div>
                 </div>
 
-                <div className="flex-1 max-w-6xl mx-auto w-full px-4 md:px-6 py-5">
+                <div className="flex-1 max-w-6xl mx-auto w-full px-4 md:px-6 py-5" style={{ backgroundColor: "#efefea" }}>
                 <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Movimentações</h3>
