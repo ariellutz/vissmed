@@ -980,9 +980,7 @@ export default function FinanceiroPage() {
                 onClick={handleExportPDF}
                 data-testid="button-export-pdf"
               >
-                <Download className="h-4 w-4 mr-1" />
-                <span className="hidden md:inline">Exportar PDF</span>
-                <span className="md:hidden">PDF</span>
+                <Download className="h-4 w-4" />
               </Button>
               <Button
                 variant="outline"
