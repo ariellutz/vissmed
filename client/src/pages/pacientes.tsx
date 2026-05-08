@@ -1101,10 +1101,10 @@ export default function Pacientes() {
                       key={tag}
                       variant={formData.tags.includes(tag) ? "default" : "outline"}
                       className={cn(
-                        "cursor-pointer transition-all",
+                        "cursor-pointer transition-all border-0",
                         formData.tags.includes(tag) 
                           ? "bg-[#4a9f91] hover:bg-[#5cc4b3] text-white" 
-                          : "hover:border-[#4a9f91]/50"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       )}
                       onClick={() => toggleTag(tag)}
                     >
