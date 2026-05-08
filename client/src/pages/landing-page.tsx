@@ -182,7 +182,6 @@ export default function LandingPage() {
           </button>
         </div>
       </nav>
-
       {mobileMenuOpen && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -205,9 +204,7 @@ export default function LandingPage() {
           </div>
         </motion.div>
       )}
-
       <div className="h-16" />
-
       {/* HERO */}
       <section className="relative overflow-hidden">
         <div
@@ -264,7 +261,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* STATS */}
       <section className="relative py-12 md:py-16 bg-white border-y border-gray-200">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -282,7 +278,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* FEATURES */}
       <section ref={featuresRef} id="funcionalidades" className="relative py-20 md:py-28 bg-gray-50">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
@@ -318,7 +313,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* HISTORY / TIMELINE */}
       <section id="historia" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-5xl mx-auto px-6 md:px-8">
@@ -347,7 +341,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* WHATSAPP */}
       <section
         id="whatsapp"
@@ -449,7 +442,7 @@ export default function LandingPage() {
                       className="flex justify-end"
                     >
                       <div className="max-w-[75%] rounded-2xl rounded-tr-sm px-3.5 py-2 shadow-sm" style={{ backgroundColor: `${TEAL}20` }}>
-                        <p className="text-[13px] text-gray-800">Confirmado ✅</p>
+                        <p className="text-[13px] text-gray-800">Confirmado</p>
                         <span className="block text-[9px] text-gray-500 text-right mt-0.5">14:33 ✓✓</span>
                       </div>
                     </motion.div>
@@ -499,7 +492,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* AI SECTION */}
       <section id="ia" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -542,7 +534,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* MOBILE */}
       <section id="mobile" className="relative py-20 md:py-28 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -604,7 +595,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* TELEMEDICINE */}
       <section id="telemedicina" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -681,7 +671,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* DIGITAL SIGNATURE */}
       <section id="assinatura" className="relative py-20 md:py-28 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -753,7 +742,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* PLANOS */}
       <section id="planos" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -891,7 +879,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* SECURITY */}
       <section className="relative py-20 md:py-28 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
@@ -944,7 +931,6 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
-
       {/* CTA */}
       <section id="cta" className="relative py-20 md:py-28 bg-white border-t border-gray-200">
         <div className="max-w-5xl mx-auto px-6 md:px-8">
@@ -1006,7 +992,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
       {/* FOOTER */}
       <footer className="py-10 bg-gray-50 border-t border-gray-200">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
@@ -1019,7 +1004,6 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-
       {/* FEATURE MODAL */}
       <AnimatePresence>
         {selectedFeature !== null && (() => {
