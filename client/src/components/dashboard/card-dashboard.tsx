@@ -266,7 +266,13 @@ function CardDashboard() {
               index={index}
               onClick={() => handleCardClick(card.id, card.path)}
               isLocked={!allowedMenus.includes(card.id)}
-              onShareClick={card.id === 'agenda' && clinicId ? () => setShareModalOpen(true) : undefined}
+              onShareClick={
+                card.id === 'agenda' && clinicId
+                  ? () => setShareModalOpen(true)
+                  : card.id === 'pacientes' && clinicId
+                    ? () => {}
+                    : undefined
+              }
             />
           ))}
         </div>
@@ -326,6 +332,15 @@ function CardDashboard() {
                     <button
                       onClick={(e) => { e.stopPropagation(); setShareModalOpen(true); }}
                       data-testid="button-share-agenda-mobile"
+                      className="absolute top-2 right-2 p-1.5 rounded-full"
+                    >
+                      <Share2 className="w-4 h-4 text-white/60" />
+                    </button>
+                  )}
+                  {card.id === 'pacientes' && !locked && clinicId && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); }}
+                      data-testid="button-share-pacientes-mobile"
                       className="absolute top-2 right-2 p-1.5 rounded-full"
                     >
                       <Share2 className="w-4 h-4 text-white/60" />
