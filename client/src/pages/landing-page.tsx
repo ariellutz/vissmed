@@ -1,45 +1,30 @@
-import { useRef, useState, useEffect, useId, Fragment } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
 import aiBrainImg from "@/assets/images/ai-brain.png";
 import medicalTechImg from "@/assets/images/medical-tech.png";
-import mobileHologramImg from "@/assets/images/mobile-hologram.png";
 import whatsappHologramImg from "@/assets/images/whatsapp-hologram.png";
 import whatsappAutomationImg from "@/assets/images/whatsapp-automation.png";
 import telemedicineHologramImg from "@/assets/images/telemedicine-hologram.png";
 import dashboardHologramImg from "@/assets/images/dashboard-hologram.png";
 import agendaHologramImg from "@/assets/images/agenda-hologram.png";
-import ctaVideo from "@assets/0_Brain_Medical_1920x1080_1771771353082.mp4";
-import heroBgImg from "@/assets/bg-dashboard-optimized.jpg";
-import heroModulesImg from "@assets/Design_sem_nome_(57)_1773244463514.png";
 import phoneScreen1 from "@assets/001x_1771770249548.png";
 import phoneScreen2 from "@assets/002x_1771770249547.png";
 import phoneScreen3 from "@assets/003x_1771770249546.png";
 import phoneScreen4 from "@assets/004x_1771770249544.png";
+import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 import {
   Calendar, Bell, CheckCircle, AlertCircle, Clock, FileText, Brain, Video,
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
-  Zap, Wifi, Smartphone, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
-  ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight, ChevronLeft,
-  Play, X, Check, Menu, Shield, Sparkles, Activity, Database, CreditCard,
-  Volume2, Pause, PenTool, Fingerprint, FileBadge, Stamp, Stethoscope, Star, Rocket,
+  Zap, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
+  ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight,
+  X, Check, Menu, Shield, Sparkles, CreditCard,
+  Fingerprint, FileBadge, Stethoscope, Star, Rocket,
 } from "lucide-react";
-import whatsappAudioFile from "@/assets/whatsapp-automation-explainer.mp3";
-import aiAudioFile from "@/assets/ai-explainer.mp3";
-import historyAudioFile from "@/assets/history-explainer.mp3";
-import mobileAudioFile from "@/assets/mobile-explainer.mp3";
-import telemedicineAudioFile from "@/assets/telemedicine-explainer.mp3";
-import signatureAudioFile from "@/assets/signature-explainer.mp3";
-import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 
-const CYAN = "#00e5ff";
 const TEAL = "#4a9f91";
-const TEAL_LIGHT = "#5cc4b3";
-const DARK_BG = "#0a0f1a";
-const DARK_CARD = "#0d1526";
-const DARK_CARD_BORDER = "#1a2744";
-const ACCENT_GLOW = "rgba(0, 229, 255, 0.15)";
+const TEAL_HOVER = "#5cc4b3";
 
 function AnimatedSection({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const ref = useRef(null);
@@ -47,9 +32,9 @@ function AnimatedSection({ children, className = "", delay = 0 }: { children: Re
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-      transition={{ duration: 0.7, ease: "easeOut", delay }}
+      initial={{ opacity: 0, y: 30 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+      transition={{ duration: 0.6, ease: "easeOut", delay }}
       className={className}
     >
       {children}
@@ -57,67 +42,14 @@ function AnimatedSection({ children, className = "", delay = 0 }: { children: Re
   );
 }
 
-function GlowingLine() {
-  const id = useId();
-  const gradientId = `hb-${id.replace(/:/g, '')}`;
-  const maskId = `mask-${id.replace(/:/g, '')}`;
-  return (
-    <div className="relative h-8 w-full my-12 md:my-20 flex items-center overflow-hidden">
-      <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-cyan-500/15 to-transparent" />
-      <svg className="absolute left-0 right-0 top-1/2 -translate-y-1/2 w-full h-8 overflow-visible" preserveAspectRatio="none" viewBox="0 0 1200 32">
-        <defs>
-          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="transparent" />
-            <stop offset="30%" stopColor="rgba(0,229,255,0.6)" />
-            <stop offset="50%" stopColor="rgba(0,229,255,1)" />
-            <stop offset="70%" stopColor="rgba(0,229,255,0.6)" />
-            <stop offset="100%" stopColor="transparent" />
-          </linearGradient>
-          <mask id={maskId}>
-            <motion.rect
-              x="-400"
-              y="0"
-              width="400"
-              height="32"
-              fill="white"
-              animate={{ x: [-400, 1600] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-            />
-          </mask>
-        </defs>
-        <path
-          d="M0,16 L100,16 L115,6 L130,26 L145,6 L160,26 L175,16 L300,16 L315,6 L330,26 L345,6 L360,26 L375,16 L500,16 L515,6 L530,26 L545,6 L560,26 L575,16 L700,16 L715,6 L730,26 L745,6 L760,26 L775,16 L900,16 L915,6 L930,26 L945,6 L960,26 L975,16 L1100,16 L1115,6 L1130,26 L1145,6 L1160,26 L1175,16 L1200,16"
-          fill="none"
-          stroke="rgba(0,229,255,0.08)"
-          strokeWidth="1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M0,16 L100,16 L115,6 L130,26 L145,6 L160,26 L175,16 L300,16 L315,6 L330,26 L345,6 L360,26 L375,16 L500,16 L515,6 L530,26 L545,6 L560,26 L575,16 L700,16 L715,6 L730,26 L745,6 L760,26 L775,16 L900,16 L915,6 L930,26 L945,6 L960,26 L975,16 L1100,16 L1115,6 L1130,26 L1145,6 L1160,26 L1175,16 L1200,16"
-          fill="none"
-          stroke={`url(#${gradientId})`}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          mask={`url(#${maskId})`}
-          style={{ filter: "drop-shadow(0 0 4px rgba(0,229,255,0.5))" }}
-        />
-      </svg>
-    </div>
-  );
-}
-
-
 function AnimatedCounter({ target, suffix = "", prefix = "" }: { target: number; suffix?: string; prefix?: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
-
   useEffect(() => {
     if (!isInView) return;
     let frame: number;
-    const duration = 2000;
+    const duration = 1800;
     const start = performance.now();
     const animate = (now: number) => {
       const progress = Math.min((now - start) / duration, 1);
@@ -128,183 +60,36 @@ function AnimatedCounter({ target, suffix = "", prefix = "" }: { target: number;
     frame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frame);
   }, [isInView, target]);
+  return <span ref={ref}>{prefix}{count}{suffix}</span>;
+}
 
+function SectionHeader({ eyebrow, title, highlight, subtitle, align = "center" }: { eyebrow: string; title: string; highlight?: string; subtitle?: string; align?: "center" | "left" }) {
+  const isCenter = align === "center";
   return (
-    <span ref={ref}>
-      {prefix}{count}{suffix}
-    </span>
+    <div className={isCenter ? "text-center mb-16 max-w-3xl mx-auto" : "mb-10"}>
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: TEAL }}>{eyebrow}</p>
+      <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        {title}
+        {highlight && <> <span style={{ color: TEAL }}>{highlight}</span></>}
+      </h2>
+      {subtitle && <p className="text-base text-gray-500 leading-relaxed">{subtitle}</p>}
+    </div>
   );
 }
 
 const features = [
-  {
-    icon: Clock, title: "Agenda Inteligente",
-    desc: "Agenda contínua 24h com verificação automática de conflitos, múltiplos tipos de atendimento e sistema completo de status em tempo real.",
-    image: agendaHologramImg,
-    details: [
-      "Linha do tempo contínua de 24 horas com visualização completa",
-      "Verificação automática de conflitos de horário",
-      "Múltiplos tipos de atendimento: presencial, telemedicina, retorno",
-      "Sistema de status em tempo real: agendado, check-in, em atendimento, finalizado",
-      "Integração direta com WhatsApp para confirmações",
-      "Filtro por profissional, especialidade e tipo de atendimento",
-      "Drag and drop para reagendamento rápido",
-    ],
-  },
-  {
-    icon: FileText, title: "Prontuário Eletrônico",
-    desc: "Prontuário médico com histórico completo. Template especializado para Psicologia com demanda, avaliação, plano terapêutico e evolução.",
-    image: medicalTechImg,
-    details: [
-      "Histórico completo de atendimentos do paciente",
-      "Template especializado para Psicologia: demanda, avaliação, plano terapêutico",
-      "Evolução por sessão com registro detalhado",
-      "Campos personalizáveis por especialidade",
-      "Anexo de arquivos e documentos",
-      "Impressão de receitas e atestados",
-      "Busca rápida no histórico do paciente",
-    ],
-  },
-  {
-    icon: Brain, title: "Inteligência Artificial",
-    desc: "Transcrição automática de consultas. IA extrai resumo, queixa principal, sintomas, diagnóstico e tratamento automaticamente.",
-    image: aiBrainImg,
-    details: [
-      "Gravação de consultas com transcrição instantânea",
-      "IA extrai automaticamente: resumo, queixa principal, sintomas",
-      "Sugestão automática de diagnóstico e plano de tratamento",
-      "Aplique sugestões da IA direto no prontuário com um clique",
-      "Acompanhamento visual de evolução psicológica",
-      "Gráficos de progresso do paciente ao longo das sessões",
-      "Análise de padrões e tendências no tratamento",
-    ],
-  },
-  {
-    icon: Video, title: "Telemedicina",
-    desc: "Videochamadas integradas com pagamento online via PIX e cartão. Fluxo completo do agendamento ao prontuário na plataforma.",
-    image: telemedicineHologramImg,
-    details: [
-      "Videochamadas integradas direto na plataforma",
-      "Pagamento online via PIX e cartão de crédito/débito",
-      "Checkout seguro via Stripe com múltiplas opções",
-      "Fluxo completo: agendamento → pagamento → consulta → prontuário",
-      "Sala de espera virtual para o paciente",
-      "Compartilhamento de tela durante a consulta",
-      "Confirmação automática após pagamento aprovado",
-    ],
-  },
-  {
-    icon: MessageSquare, title: "WhatsApp Automatizado",
-    desc: "Lembretes automáticos configuráveis, confirmação e cancelamento direto no WhatsApp. Tudo sem intervenção manual da equipe.",
-    image: whatsappHologramImg,
-    details: [
-      "Lembretes automáticos configuráveis: 48h, 24h, 2h antes",
-      "Confirmação de consulta pelo paciente via link no WhatsApp",
-      "Cancelamento direto com formulário de motivo",
-      "Fila de espera inteligente com notificação de vagas",
-      "Notificação automática de novo agendamento",
-      "Templates personalizáveis por tipo de mensagem",
-      "Histórico completo de mensagens enviadas",
-    ],
-  },
-  {
-    icon: Users, title: "Gestão de Pacientes",
-    desc: "Cadastro completo com dados pessoais, médicos e convênio. Histórico de consultas, frequência, tags e categorização.",
-    image: null,
-    details: [
-      "Cadastro completo: dados pessoais, contato, endereço",
-      "Dados médicos e informações de convênio",
-      "Histórico completo de consultas e atendimentos",
-      "Sistema de tags e categorização de pacientes",
-      "Controle de frequência e faltas",
-      "Busca rápida por nome, CPF ou telefone",
-      "Exportação de dados e relatórios",
-    ],
-  },
-  {
-    icon: Monitor, title: "Painel TV",
-    desc: "Display em tempo real da fila de atendimento na recepção. Chamada de pacientes pelo painel com personalização completa.",
-    image: null,
-    details: [
-      "Display em tempo real na TV da recepção",
-      "Fila de atendimento com status: aguardando e em atendimento",
-      "Chamada de pacientes com destaque visual",
-      "Personalização completa: cores, mensagens, logo",
-      "Privacidade: nomes parcialmente ocultos automaticamente",
-      "Auto-atualização configurável (intervalo de refresh)",
-      "URL pública para qualquer TV com navegador",
-    ],
-  },
-  {
-    icon: Globe, title: "Agendamento Online",
-    desc: "Página pública para pacientes agendarem sozinhos. Link compartilhável com fluxo guiado completo.",
-    image: null,
-    details: [
-      "Página pública sem necessidade de login",
-      "Fluxo guiado: tipo de atendimento → especialidade → profissional",
-      "Seleção de data e horário com disponibilidade em tempo real",
-      "Cadastro automático de novos pacientes",
-      "Link compartilhável por WhatsApp, e-mail ou redes sociais",
-      "Integração com agenda do profissional",
-      "Confirmação instantânea do agendamento",
-    ],
-  },
-  {
-    icon: BarChart3, title: "Dashboard",
-    desc: "Painel com indicadores em tempo real, estatísticas de atendimento, tracking de confirmação e relatórios financeiros.",
-    image: dashboardHologramImg,
-    details: [
-      "Indicadores em tempo real de atendimentos do dia",
-      "Estatísticas de agendamentos, confirmações e faltas",
-      "Tracking de canal de confirmação (WhatsApp, manual, online)",
-      "Relatórios financeiros com receita por período",
-      "Gráficos de ocupação por profissional",
-      "Comparativo mensal de desempenho",
-      "Exportação de relatórios em diferentes formatos",
-    ],
-  },
-  {
-    icon: UserCog, title: "Gestão de Equipe",
-    desc: "Cadastro de profissionais com especialidades e horários. Controle de acesso por perfil com login independente para médicos.",
-    image: null,
-    details: [
-      "Cadastro de profissionais com múltiplas especialidades",
-      "Configuração de horários de trabalho por dia da semana",
-      "Login independente para médicos com acesso restrito",
-      "Perfis de acesso: master, admin, usuário, médico",
-      "Foto e informações profissionais",
-      "Configuração de duração padrão de consulta",
-      "Gestão de tipos de atendimento por profissional",
-    ],
-  },
-  {
-    icon: Code, title: "API REST",
-    desc: "Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua clínica.",
-    image: null,
-    details: [
-      "API REST completa com documentação",
-      "Endpoints para todos os módulos do sistema",
-      "Autenticação segura via token",
-      "Integração com sistemas externos de ERP e faturamento",
-      "Webhooks para eventos do sistema",
-      "Suporte a operações CRUD completas",
-      "Rate limiting e controle de acesso",
-    ],
-  },
-  {
-    icon: Building2, title: "Multi-clínica",
-    desc: "Suporte a múltiplas unidades com gestão centralizada. Controle todas as suas clínicas em um só painel.",
-    image: null,
-    details: [
-      "Gestão centralizada de múltiplas unidades",
-      "Dashboard consolidado de todas as clínicas",
-      "Configurações independentes por unidade",
-      "Profissionais podem atuar em múltiplas unidades",
-      "Relatórios comparativos entre clínicas",
-      "Repasses financeiros por unidade",
-      "Controle de créditos de mensagem por clínica",
-    ],
-  },
+  { icon: Clock, title: "Agenda Inteligente", desc: "Agenda contínua 24h com verificação automática de conflitos, múltiplos tipos de atendimento e status em tempo real.", image: agendaHologramImg, details: ["Linha do tempo contínua de 24 horas com visualização completa", "Verificação automática de conflitos de horário", "Múltiplos tipos de atendimento: presencial, telemedicina, retorno", "Sistema de status em tempo real: agendado, check-in, em atendimento, finalizado", "Integração direta com WhatsApp para confirmações", "Filtro por profissional, especialidade e tipo de atendimento", "Drag and drop para reagendamento rápido"] },
+  { icon: FileText, title: "Prontuário Eletrônico", desc: "Prontuário médico com histórico completo. Template especializado para Psicologia com demanda, avaliação, plano terapêutico e evolução.", image: medicalTechImg, details: ["Histórico completo de atendimentos do paciente", "Template especializado para Psicologia: demanda, avaliação, plano terapêutico", "Evolução por sessão com registro detalhado", "Campos personalizáveis por especialidade", "Anexo de arquivos e documentos", "Impressão de receitas e atestados", "Busca rápida no histórico do paciente"] },
+  { icon: Brain, title: "Inteligência Artificial", desc: "Transcrição automática de consultas. IA extrai resumo, queixa principal, sintomas, diagnóstico e tratamento automaticamente.", image: aiBrainImg, details: ["Gravação de consultas com transcrição instantânea", "IA extrai automaticamente: resumo, queixa principal, sintomas", "Sugestão automática de diagnóstico e plano de tratamento", "Aplique sugestões da IA direto no prontuário com um clique", "Acompanhamento visual de evolução psicológica", "Gráficos de progresso do paciente ao longo das sessões", "Análise de padrões e tendências no tratamento"] },
+  { icon: Video, title: "Telemedicina", desc: "Videochamadas integradas com pagamento online via PIX e cartão. Fluxo completo do agendamento ao prontuário na plataforma.", image: telemedicineHologramImg, details: ["Videochamadas integradas direto na plataforma", "Pagamento online via PIX e cartão de crédito/débito", "Checkout seguro via Stripe com múltiplas opções", "Fluxo completo: agendamento → pagamento → consulta → prontuário", "Sala de espera virtual para o paciente", "Compartilhamento de tela durante a consulta", "Confirmação automática após pagamento aprovado"] },
+  { icon: MessageSquare, title: "WhatsApp Automatizado", desc: "Lembretes automáticos configuráveis, confirmação e cancelamento direto no WhatsApp. Tudo sem intervenção manual da equipe.", image: whatsappHologramImg, details: ["Lembretes automáticos configuráveis: 48h, 24h, 2h antes", "Confirmação de consulta pelo paciente via link no WhatsApp", "Cancelamento direto com formulário de motivo", "Fila de espera inteligente com notificação de vagas", "Notificação automática de novo agendamento", "Templates personalizáveis por tipo de mensagem", "Histórico completo de mensagens enviadas"] },
+  { icon: Users, title: "Gestão de Pacientes", desc: "Cadastro completo com dados pessoais, médicos e convênio. Histórico de consultas, frequência, tags e categorização.", image: null, details: ["Cadastro completo: dados pessoais, contato, endereço", "Dados médicos e informações de convênio", "Histórico completo de consultas e atendimentos", "Sistema de tags e categorização de pacientes", "Controle de frequência e faltas", "Busca rápida por nome, CPF ou telefone", "Exportação de dados e relatórios"] },
+  { icon: Monitor, title: "Painel TV", desc: "Display em tempo real da fila de atendimento na recepção. Chamada de pacientes pelo painel com personalização completa.", image: null, details: ["Display em tempo real na TV da recepção", "Fila de atendimento com status: aguardando e em atendimento", "Chamada de pacientes com destaque visual", "Personalização completa: cores, mensagens, logo", "Privacidade: nomes parcialmente ocultos automaticamente", "Auto-atualização configurável (intervalo de refresh)", "URL pública para qualquer TV com navegador"] },
+  { icon: Globe, title: "Agendamento Online", desc: "Página pública para pacientes agendarem sozinhos. Link compartilhável com fluxo guiado completo.", image: null, details: ["Página pública sem necessidade de login", "Fluxo guiado: tipo de atendimento → especialidade → profissional", "Seleção de data e horário com disponibilidade em tempo real", "Cadastro automático de novos pacientes", "Link compartilhável por WhatsApp, e-mail ou redes sociais", "Integração com agenda do profissional", "Confirmação instantânea do agendamento"] },
+  { icon: BarChart3, title: "Dashboard", desc: "Painel com indicadores em tempo real, estatísticas de atendimento, tracking de confirmação e relatórios financeiros.", image: dashboardHologramImg, details: ["Indicadores em tempo real de atendimentos do dia", "Estatísticas de agendamentos, confirmações e faltas", "Tracking de canal de confirmação (WhatsApp, manual, online)", "Relatórios financeiros com receita por período", "Gráficos de ocupação por profissional", "Comparativo mensal de desempenho", "Exportação de relatórios em diferentes formatos"] },
+  { icon: UserCog, title: "Gestão de Equipe", desc: "Cadastro de profissionais com especialidades e horários. Controle de acesso por perfil com login independente para médicos.", image: null, details: ["Cadastro de profissionais com múltiplas especialidades", "Configuração de horários de trabalho por dia da semana", "Login independente para médicos com acesso restrito", "Perfis de acesso: master, admin, usuário, médico", "Foto e informações profissionais", "Configuração de duração padrão de consulta", "Gestão de tipos de atendimento por profissional"] },
+  { icon: Code, title: "API REST", desc: "Acesso externo completo ao sistema via API. Integre o Vissmed com qualquer outro sistema da sua clínica.", image: null, details: ["API REST completa com documentação", "Endpoints para todos os módulos do sistema", "Autenticação segura via token", "Integração com sistemas externos de ERP e faturamento", "Webhooks para eventos do sistema", "Suporte a operações CRUD completas", "Rate limiting e controle de acesso"] },
+  { icon: Building2, title: "Multi-clínica", desc: "Suporte a múltiplas unidades com gestão centralizada. Controle todas as suas clínicas em um só painel.", image: null, details: ["Gestão centralizada de múltiplas unidades", "Dashboard consolidado de todas as clínicas", "Configurações independentes por unidade", "Profissionais podem atuar em múltiplas unidades", "Relatórios comparativos entre clínicas", "Repasses financeiros por unidade", "Controle de créditos de mensagem por clínica"] },
 ];
 
 const timelineSteps = [
@@ -318,9 +103,8 @@ const stats = [
   { value: 100, suffix: "%", label: "Automatizado" },
   { value: 24, suffix: "h", label: "Agenda Contínua" },
   { value: 12, suffix: "+", label: "Módulos Integrados" },
-  { value: 0, suffix: "", label: "Intervenção Manual", prefix: "" },
+  { value: 0, suffix: "", label: "Intervenção Manual" },
 ];
-
 
 function HeroDashboard() {
   const linePoints = [25, 38, 30, 52, 45, 62, 50, 70, 60, 55, 68, 78, 65, 82, 74, 70, 80, 88, 76, 85];
@@ -328,262 +112,131 @@ function HeroDashboard() {
     const x = i * 16;
     const y = 100 - p;
     if (i === 0) return `M${x},${y}`;
-    const prev = linePoints[i - 1];
+    const prevY = 100 - linePoints[i - 1];
     const prevX = (i - 1) * 16;
-    const prevY = 100 - prev;
-    const cpx1 = prevX + 8;
-    const cpx2 = x - 8;
-    return `C${cpx1},${prevY} ${cpx2},${y} ${x},${y}`;
-  }).join(' ');
+    return `C${prevX + 8},${prevY} ${x - 8},${y} ${x},${y}`;
+  }).join(" ");
   const areaPath = `${linePath} L${(linePoints.length - 1) * 16},100 L0,100 Z`;
-
-  const bars = [
-    { label: "Seg", h: 55 }, { label: "Ter", h: 72 }, { label: "Qua", h: 40 },
-    { label: "Qui", h: 85 }, { label: "Sex", h: 65 }, { label: "Sáb", h: 30 },
-  ];
-
-  const donutSegs = [
-    { pct: 55, color: TEAL, label: "Presencial" },
-    { pct: 25, color: CYAN, label: "Telemedicina" },
-    { pct: 20, color: "#a78bfa", label: "Retorno" },
-  ];
+  const bars = [{ label: "Seg", h: 55 }, { label: "Ter", h: 72 }, { label: "Qua", h: 40 }, { label: "Qui", h: 85 }, { label: "Sex", h: 65 }, { label: "Sáb", h: 30 }];
+  const donutSegs = [{ pct: 55, color: TEAL, label: "Presencial" }, { pct: 25, color: TEAL_HOVER, label: "Telemedicina" }, { pct: 20, color: "#a78bfa", label: "Retorno" }];
   let acc = 0;
   const circ = 2 * Math.PI * 44;
 
   return (
-    <div className="relative w-full h-[470px]" data-testid="hero-dashboard">
-      <motion.div
-        className="absolute top-[30px] left-0"
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-      >
-        <div className="flex items-center gap-3 mb-1">
-          <motion.div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center"
-            style={{ background: `linear-gradient(135deg, ${TEAL}15, ${CYAN}15)`, border: `1px solid ${CYAN}25` }}
-            animate={{ boxShadow: [`0 0 0px ${CYAN}00`, `0 0 15px ${CYAN}20`, `0 0 0px ${CYAN}00`] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
-            <span className="text-xl font-black text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>24</span>
-          </motion.div>
+    <div className="relative w-full bg-white rounded-3xl border border-gray-200 shadow-sm p-6 overflow-hidden" data-testid="hero-dashboard">
+      <div className="flex items-start justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
+            <span className="text-lg font-bold" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>24</span>
+          </div>
           <div>
-            <p className="text-xs text-white/80 font-bold">Consultas Hoje</p>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <motion.div
-                className="w-1.5 h-1.5 rounded-full"
-                style={{ backgroundColor: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.5)" }}
-                animate={{ scale: [1, 1.3, 1] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              />
-              <span className="text-[9px] text-green-400/70">18 confirmadas</span>
-              <span className="text-[9px] text-white/15">•</span>
-              <span className="text-[9px] text-amber-400/50">4 pendentes</span>
+            <p className="text-xs text-gray-500 font-medium">Consultas hoje</p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="text-[11px] text-gray-600">18 confirmadas · 4 pendentes</span>
             </div>
           </div>
         </div>
-      </motion.div>
-
-      <motion.div
-        className="absolute top-0 right-0 flex flex-row items-start gap-3"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.7, delay: 0.5 }}
-      >
-        <div className="flex flex-col gap-1.5 pt-6">
-          {donutSegs.map((seg, i) => (
-            <motion.div
-              key={i}
-              className="flex items-center gap-1.5"
-              initial={{ opacity: 0, x: -5 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 1.1 + i * 0.08 }}
-            >
-              <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: seg.color, boxShadow: `0 0 4px ${seg.color}50` }} />
-              <span className="text-[9px] text-white/40 whitespace-nowrap">{seg.label}</span>
-              <span className="text-[9px] text-white/60 font-bold">{seg.pct}%</span>
-            </motion.div>
-          ))}
-        </div>
-        <div className="w-[100px] shrink-0">
-          <svg viewBox="0 0 110 110" className="w-full h-auto">
-            <defs>
-              <linearGradient id="heroDonutG1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={TEAL} />
-                <stop offset="100%" stopColor={CYAN} />
-              </linearGradient>
-            </defs>
-            {donutSegs.map((seg, i) => {
-              const offset = acc;
-              acc += seg.pct;
-              const dashLen = (seg.pct / 100) * circ;
-              const dashGap = circ - dashLen;
-              const dashOffset = -((offset / 100) * circ);
-              return (
-                <motion.circle
-                  key={i}
-                  cx="55" cy="55" r="44"
-                  fill="none"
-                  stroke={i === 0 ? "url(#heroDonutG1)" : seg.color}
-                  strokeWidth={i === 0 ? "8" : "6"}
-                  strokeDasharray={`${dashLen} ${dashGap}`}
-                  strokeDashoffset={dashOffset}
-                  strokeLinecap="round"
-                  transform="rotate(-90 55 55)"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 1, delay: 0.6 + i * 0.15, ease: "easeOut" }}
-                  style={{ filter: `drop-shadow(0 0 4px ${seg.color}30)` }}
-                />
-              );
-            })}
-            <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="white" fontSize="16" fontWeight="900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
-            <text x="55" y="66" textAnchor="middle" dominantBaseline="middle" fill="rgba(255,255,255,0.35)" fontSize="7">consultas/mês</text>
-          </svg>
-        </div>
-      </motion.div>
-
-      <motion.div
-        className="absolute top-[130px] left-0 right-0"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.7 }}
-      >
-        <div className="flex items-center justify-between mb-2 px-1">
-          <span className="text-[10px] text-white/40 font-semibold">Receita Mensal</span>
-          <div className="flex items-center gap-1.5">
-            <TrendingUp className="w-3 h-3 text-green-400" />
-            <span className="text-[10px] text-green-400 font-bold">+18.4%</span>
+        <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-1">
+            {donutSegs.map((s, i) => (
+              <div key={i} className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: s.color }} />
+                {s.label} <span className="font-semibold text-gray-700">{s.pct}%</span>
+              </div>
+            ))}
+          </div>
+          <div className="w-[80px] shrink-0">
+            <svg viewBox="0 0 110 110" className="w-full h-auto">
+              {donutSegs.map((seg, i) => {
+                const offset = acc;
+                acc += seg.pct;
+                const dashLen = (seg.pct / 100) * circ;
+                const dashGap = circ - dashLen;
+                const dashOffset = -((offset / 100) * circ);
+                return (
+                  <motion.circle
+                    key={i} cx="55" cy="55" r="44" fill="none"
+                    stroke={seg.color}
+                    strokeWidth="9"
+                    strokeDasharray={`${dashLen} ${dashGap}`}
+                    strokeDashoffset={dashOffset}
+                    strokeLinecap="round"
+                    transform="rotate(-90 55 55)"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1, delay: 0.4 + i * 0.15 }}
+                  />
+                );
+              })}
+              <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="#0f172a" fontSize="18" fontWeight="700" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
+              <text x="55" y="68" textAnchor="middle" dominantBaseline="middle" fill="#94a3b8" fontSize="7">consultas/mês</text>
+            </svg>
           </div>
         </div>
-        <svg viewBox="0 0 304 110" className="w-full h-auto overflow-visible">
+      </div>
+
+      <div className="border-t border-gray-100 pt-4">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[11px] text-gray-500 font-medium">Receita mensal</span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+            <TrendingUp className="w-3 h-3" /> +18.4%
+          </span>
+        </div>
+        <svg viewBox="0 0 304 110" className="w-full h-auto">
           <defs>
-            <linearGradient id="heroLineG" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor={TEAL} />
-              <stop offset="100%" stopColor={CYAN} />
-            </linearGradient>
-            <linearGradient id="heroAreaG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={CYAN} stopOpacity="0.12" />
-              <stop offset="100%" stopColor={CYAN} stopOpacity="0" />
+            <linearGradient id="hAreaG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={TEAL} stopOpacity="0.18" />
+              <stop offset="100%" stopColor={TEAL} stopOpacity="0" />
             </linearGradient>
           </defs>
-          {[0, 25, 50, 75, 100].map((y) => (
-            <line key={y} x1="0" y1={y} x2="304" y2={y} stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
-          ))}
-          <motion.path
-            d={areaPath}
-            fill="url(#heroAreaG)"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.2, delay: 0.9 }}
-          />
-          <motion.path
-            d={linePath}
-            fill="none"
-            stroke="url(#heroLineG)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 2, delay: 0.9, ease: "easeOut" }}
-            style={{ filter: `drop-shadow(0 0 6px ${CYAN}40)` }}
-          />
-          <motion.circle
-            cx={(linePoints.length - 1) * 16}
-            cy={100 - linePoints[linePoints.length - 1]}
-            r="3.5"
-            fill={CYAN}
-            initial={{ scale: 0 }}
-            animate={{ scale: [1, 1.2, 1] }}
-            transition={{ scale: { duration: 2, repeat: Infinity }, delay: 2.9 }}
-            style={{ filter: `drop-shadow(0 0 6px ${CYAN})` }}
-          />
-          <motion.circle
-            cx={(linePoints.length - 1) * 16}
-            cy={100 - linePoints[linePoints.length - 1]}
-            r="8"
-            fill="none"
-            stroke={CYAN}
-            strokeWidth="0.8"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: [1, 2.2], opacity: [0.4, 0] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 2.9 }}
-          />
+          <motion.path d={areaPath} fill="url(#hAreaG)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.6 }} />
+          <motion.path d={linePath} fill="none" stroke={TEAL} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, delay: 0.6, ease: "easeOut" }} />
+          <motion.circle cx={(linePoints.length - 1) * 16} cy={100 - linePoints[linePoints.length - 1]} r="3.5" fill={TEAL}
+            initial={{ scale: 0 }} animate={{ scale: [1, 1.2, 1] }} transition={{ scale: { duration: 2, repeat: Infinity }, delay: 2.2 }} />
         </svg>
-        <div className="flex items-center justify-between mt-1 px-1">
-          <span className="text-[9px] text-white/20">01</span>
-          <span className="text-[9px] text-white/20">10</span>
-          <span className="text-[9px] text-white/20">20</span>
-          <span className="text-[9px] text-white/25 font-medium">Fev 2026</span>
-        </div>
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="absolute top-[330px] left-0 w-[45%]"
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 1 }}
-      >
-        <span className="text-[10px] text-white/40 font-semibold">Atendimentos por Dia</span>
-        <div className="flex items-end gap-3 mt-2 h-[90px]">
-          {bars.map((bar, i) => (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <motion.div
-                className="w-5 rounded-t-sm"
-                style={{ background: `linear-gradient(to top, ${TEAL}60, ${CYAN}90)`, filter: `drop-shadow(0 0 3px ${CYAN}20)` }}
-                initial={{ height: 0 }}
-                animate={{ height: bar.h }}
-                transition={{ duration: 0.5, delay: 1.2 + i * 0.06, ease: "easeOut" }}
-              />
-              <span className="text-[7px] text-white/25">{bar.label}</span>
-            </div>
-          ))}
+      <div className="grid grid-cols-2 gap-4 mt-6 pt-4 border-t border-gray-100">
+        <div>
+          <p className="text-xs text-gray-500 font-medium mb-2">Atendimentos / dia</p>
+          <div className="flex items-end gap-2 h-[70px]">
+            {bars.map((b, i) => (
+              <div key={i} className="flex flex-col items-center gap-1 flex-1">
+                <motion.div
+                  className="w-full rounded-t-sm"
+                  style={{ backgroundColor: TEAL }}
+                  initial={{ height: 0 }}
+                  animate={{ height: b.h }}
+                  transition={{ duration: 0.5, delay: 0.9 + i * 0.06 }}
+                />
+                <span className="text-[9px] text-gray-400">{b.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </motion.div>
-
-      <motion.div
-        className="absolute top-[340px] right-0"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", delay: 1.4 }}
-      >
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(34,197,94,0.1)" }}>
-              <TrendingUp className="w-3.5 h-3.5 text-green-400" />
+        <div className="space-y-3">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-white">
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
             <div>
-              <p className="text-xs text-white/80 font-bold">R$ 48.520</p>
-              <p className="text-[8px] text-green-400/50">receita mensal</p>
+              <p className="text-sm font-bold text-gray-900">R$ 48.520</p>
+              <p className="text-[10px] text-emerald-700 font-medium">receita do mês</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `rgba(0,229,255,0.08)` }}>
-              <Users className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="flex items-center gap-3 p-3 rounded-xl" style={{ backgroundColor: `${TEAL}10` }}>
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-white">
+              <Users className="w-4 h-4" style={{ color: TEAL }} />
             </div>
             <div>
-              <p className="text-xs text-white/80 font-bold">1.842</p>
-              <p className="text-[8px] text-cyan-400/50">pacientes ativos</p>
+              <p className="text-sm font-bold text-gray-900">1.842</p>
+              <p className="text-[10px] font-medium" style={{ color: TEAL }}>pacientes ativos</p>
             </div>
           </div>
         </div>
-      </motion.div>
-
-      {[
-        { x: "75%", y: "55%", size: 2.5, delay: 2 },
-        { x: "15%", y: "85%", size: 2, delay: 2.4 },
-        { x: "55%", y: "10%", size: 2, delay: 2.2 },
-        { x: "90%", y: "75%", size: 2.5, delay: 2.6 },
-      ].map((p, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{ left: p.x, top: p.y, width: p.size, height: p.size, backgroundColor: CYAN }}
-          animate={{ opacity: [0, 0.5, 0], scale: [0.5, 1.5, 0.5] }}
-          transition={{ duration: 3.5, repeat: Infinity, delay: p.delay }}
-        />
-      ))}
+      </div>
     </div>
   );
 }
@@ -594,148 +247,7 @@ export default function LandingPage() {
   const [billingAnnual, setBillingAnnual] = useState(true);
   const [phoneScreenIndex, setPhoneScreenIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [whatsappAudioPlaying, setWhatsappAudioPlaying] = useState(false);
-  const [whatsappAudioProgress, setWhatsappAudioProgress] = useState(0);
-  const whatsappAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [aiAudioPlaying, setAiAudioPlaying] = useState(false);
-  const [aiAudioProgress, setAiAudioProgress] = useState(0);
-  const aiAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [historyAudioPlaying, setHistoryAudioPlaying] = useState(false);
-  const [historyAudioProgress, setHistoryAudioProgress] = useState(0);
-  const historyAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [mobileAudioPlaying, setMobileAudioPlaying] = useState(false);
-  const [mobileAudioProgress, setMobileAudioProgress] = useState(0);
-  const mobileAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [teleAudioPlaying, setTeleAudioPlaying] = useState(false);
-  const [teleAudioProgress, setTeleAudioProgress] = useState(0);
-  const teleAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [sigAudioPlaying, setSigAudioPlaying] = useState(false);
-  const [sigAudioProgress, setSigAudioProgress] = useState(0);
-  const sigAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => {
-    const audio = new Audio(whatsappAudioFile);
-    whatsappAudioRef.current = audio;
-    audio.addEventListener("timeupdate", () => {
-      if (audio.duration) setWhatsappAudioProgress(audio.currentTime / audio.duration);
-    });
-    audio.addEventListener("ended", () => {
-      setWhatsappAudioPlaying(false);
-      setWhatsappAudioProgress(0);
-    });
-    const aiAudio = new Audio(aiAudioFile);
-    aiAudioRef.current = aiAudio;
-    aiAudio.addEventListener("timeupdate", () => {
-      if (aiAudio.duration) setAiAudioProgress(aiAudio.currentTime / aiAudio.duration);
-    });
-    aiAudio.addEventListener("ended", () => {
-      setAiAudioPlaying(false);
-      setAiAudioProgress(0);
-    });
-    const historyAudio = new Audio(historyAudioFile);
-    historyAudioRef.current = historyAudio;
-    historyAudio.addEventListener("timeupdate", () => {
-      if (historyAudio.duration) setHistoryAudioProgress(historyAudio.currentTime / historyAudio.duration);
-    });
-    historyAudio.addEventListener("ended", () => {
-      setHistoryAudioPlaying(false);
-      setHistoryAudioProgress(0);
-    });
-    const mobileAudio = new Audio(mobileAudioFile);
-    mobileAudioRef.current = mobileAudio;
-    mobileAudio.addEventListener("timeupdate", () => {
-      if (mobileAudio.duration) setMobileAudioProgress(mobileAudio.currentTime / mobileAudio.duration);
-    });
-    mobileAudio.addEventListener("ended", () => {
-      setMobileAudioPlaying(false);
-      setMobileAudioProgress(0);
-    });
-    const teleAudio = new Audio(telemedicineAudioFile);
-    teleAudioRef.current = teleAudio;
-    teleAudio.addEventListener("timeupdate", () => {
-      if (teleAudio.duration) setTeleAudioProgress(teleAudio.currentTime / teleAudio.duration);
-    });
-    teleAudio.addEventListener("ended", () => {
-      setTeleAudioPlaying(false);
-      setTeleAudioProgress(0);
-    });
-    const sigAudio = new Audio(signatureAudioFile);
-    sigAudioRef.current = sigAudio;
-    sigAudio.addEventListener("timeupdate", () => {
-      if (sigAudio.duration) setSigAudioProgress(sigAudio.currentTime / sigAudio.duration);
-    });
-    sigAudio.addEventListener("ended", () => {
-      setSigAudioPlaying(false);
-      setSigAudioProgress(0);
-    });
-    return () => { audio.pause(); audio.src = ""; aiAudio.pause(); aiAudio.src = ""; historyAudio.pause(); historyAudio.src = ""; mobileAudio.pause(); mobileAudio.src = ""; teleAudio.pause(); teleAudio.src = ""; sigAudio.pause(); sigAudio.src = ""; };
-  }, []);
-
-  const toggleWhatsappAudio = () => {
-    const audio = whatsappAudioRef.current;
-    if (!audio) return;
-    if (whatsappAudioPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
-    setWhatsappAudioPlaying(!whatsappAudioPlaying);
-  };
-
-  const toggleAiAudio = () => {
-    const audio = aiAudioRef.current;
-    if (!audio) return;
-    if (aiAudioPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
-    setAiAudioPlaying(!aiAudioPlaying);
-  };
-
-  const toggleHistoryAudio = () => {
-    const audio = historyAudioRef.current;
-    if (!audio) return;
-    if (historyAudioPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
-    setHistoryAudioPlaying(!historyAudioPlaying);
-  };
-
-  const toggleMobileAudio = () => {
-    const audio = mobileAudioRef.current;
-    if (!audio) return;
-    if (mobileAudioPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
-    setMobileAudioPlaying(!mobileAudioPlaying);
-  };
-
-  const toggleTeleAudio = () => {
-    const audio = teleAudioRef.current;
-    if (!audio) return;
-    if (teleAudioPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
-    setTeleAudioPlaying(!teleAudioPlaying);
-  };
-
-  const toggleSigAudio = () => {
-    const audio = sigAudioRef.current;
-    if (!audio) return;
-    if (sigAudioPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
-    }
-    setSigAudioPlaying(!sigAudioPlaying);
-  };
   const phoneScreens = [phoneScreen1, phoneScreen2, phoneScreen3, phoneScreen4];
 
   useEffect(() => {
@@ -748,28 +260,30 @@ export default function LandingPage() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const navItems = [
+    { label: "Funcionalidades", id: "funcionalidades" },
+    { label: "História", id: "historia" },
+    { label: "WhatsApp", id: "whatsapp" },
+    { label: "IA", id: "ia" },
+    { label: "Mobile", id: "mobile" },
+    { label: "Telemedicina", id: "telemedicina" },
+    { label: "Assinatura", id: "assinatura" },
+    { label: "Planos", id: "planos" },
+  ];
+
   return (
-    <div className="min-h-screen" style={{ backgroundColor: DARK_BG, fontFamily: "'Inter', sans-serif", color: "#e0e6ed" }}>
+    <div className="min-h-screen bg-white text-gray-900" style={{ fontFamily: "'Inter', sans-serif" }}>
       {/* NAV */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b" style={{ backgroundColor: "transparent", borderColor: "rgba(255,255,255,0.06)" }}>
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/85 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
           <div className="flex items-center gap-8 min-w-0">
-            <img src={logoPocket} alt="Vissmed" className="h-8 w-auto shrink-0" style={{ filter: "brightness(0) invert(1)" }} data-testid="img-logo" />
-            <div className="hidden md:flex items-center gap-0.5 min-w-0">
-              {[
-                { label: "Funcionalidades", id: "funcionalidades" },
-                { label: "História", id: "historia" },
-                { label: "WhatsApp", id: "whatsapp" },
-                { label: "IA", id: "ia" },
-                { label: "Mobile", id: "mobile" },
-                { label: "Telemedicina", id: "telemedicina" },
-                { label: "Assinatura", id: "assinatura" },
-                { label: "Planos", id: "planos" },
-              ].map((item) => (
+            <img src={logoPocket} alt="Vissmed" className="h-8 w-auto shrink-0" data-testid="img-logo" />
+            <div className="hidden md:flex items-center gap-1">
+              {navItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className="px-3 py-2 text-[11px] font-medium text-white/60 hover:text-cyan-400 transition-colors rounded-lg whitespace-nowrap"
+                  className="px-3 py-2 text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors rounded-full whitespace-nowrap"
                 >
                   {item.label}
                 </button>
@@ -779,18 +293,23 @@ export default function LandingPage() {
           <div className="hidden md:flex items-center gap-3 shrink-0">
             <button
               onClick={() => scrollTo("cta")}
-              className="w-[120px] py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all text-center"
+              className="px-5 py-2 text-xs font-semibold rounded-full border transition-all hover:bg-gray-50"
+              style={{ color: TEAL, borderColor: `${TEAL}40` }}
               data-testid="button-contact"
             >
               Fale Conosco
             </button>
             <Link href="/auth">
-              <span className="inline-block w-[120px] py-2.5 text-xs font-semibold text-cyan-400 rounded-full border border-cyan-500/30 hover:bg-cyan-500/10 transition-all cursor-pointer text-center" data-testid="button-login">
-                Login
+              <span
+                className="inline-block px-5 py-2 text-xs font-semibold text-white rounded-full transition-all cursor-pointer hover:opacity-90"
+                style={{ backgroundColor: TEAL }}
+                data-testid="button-login"
+              >
+                Entrar
               </span>
             </Link>
           </div>
-          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-white p-2" data-testid="button-mobile-menu">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-gray-700 p-2" data-testid="button-mobile-menu">
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -800,21 +319,20 @@ export default function LandingPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="fixed top-16 left-0 right-0 z-50 md:hidden border-b backdrop-blur-xl"
-          style={{ backgroundColor: "rgba(10,15,26,0.95)", borderColor: DARK_CARD_BORDER }}
+          className="fixed top-16 left-0 right-0 z-50 md:hidden bg-white border-b border-gray-200 shadow-sm"
         >
           <div className="flex flex-col px-6 py-4 gap-1">
-            {["Funcionalidades", "História", "WhatsApp", "IA", "Mobile", "Telemedicina", "Assinatura", "Planos"].map((label, i) => (
-              <button key={i} onClick={() => scrollTo(["funcionalidades", "historia", "whatsapp", "ia", "mobile", "telemedicina", "assinatura", "planos"][i])} className="text-left px-3 py-3 text-sm text-white/70 hover:text-cyan-400 transition-colors">
-                {label}
+            {navItems.map((item) => (
+              <button key={item.id} onClick={() => scrollTo(item.id)} className="text-left px-3 py-3 text-sm text-gray-700 hover:text-gray-900 transition-colors">
+                {item.label}
               </button>
             ))}
-            <div className="border-t border-white/10 my-2" />
-            <button onClick={() => scrollTo("cta")} className="w-full py-3 text-sm font-bold text-white rounded-full" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
+            <div className="border-t border-gray-200 my-2" />
+            <button onClick={() => scrollTo("cta")} className="w-full py-3 text-sm font-semibold text-white rounded-full" style={{ backgroundColor: TEAL }}>
               Fale Conosco
             </button>
             <Link href="/auth" onClick={() => setMobileMenuOpen(false)}>
-              <span className="block w-full text-center py-3 text-sm font-semibold text-cyan-400 rounded-full border border-cyan-500/30 mt-2 cursor-pointer">Login</span>
+              <span className="block w-full text-center py-3 text-sm font-semibold rounded-full border mt-2 cursor-pointer" style={{ color: TEAL, borderColor: `${TEAL}40` }}>Entrar</span>
             </Link>
           </div>
         </motion.div>
@@ -823,89 +341,76 @@ export default function LandingPage() {
       <div className="h-16" />
 
       {/* HERO */}
-      <section className="relative overflow-hidden min-h-[70vh] flex items-center">
-        <div className="absolute inset-0">
-          <img src={heroBgImg} alt="" className="w-full h-full object-cover" style={{ filter: "brightness(0.3) saturate(0.6) hue-rotate(150deg)" }} />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${DARK_BG}e6 0%, rgba(74,159,145,0.15) 40%, rgba(0,229,255,0.08) 60%, ${DARK_BG}e6 100%)` }} />
-          <div className="absolute bottom-0 left-0 right-0 h-40" style={{ background: `linear-gradient(to bottom, transparent, ${DARK_BG})` }} />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-20 w-full">
+      <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white">
+        <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium mb-6 border"
+                style={{ color: TEAL, borderColor: `${TEAL}40`, backgroundColor: `${TEAL}08` }}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Plataforma completa para clínicas
+              </motion.div>
               <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-4xl md:text-6xl font-black leading-tight mb-6"
+                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-4xl md:text-6xl font-bold leading-tight text-gray-900 mb-6"
                 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
               >
-                <span className="text-white">O Futuro da</span>
-                <br />
-                <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                  Gestão Clínica
-                </span>
+                O futuro da<br />
+                <span style={{ color: TEAL }}>gestão clínica</span>
               </motion.h1>
-
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-base md:text-lg text-white/50 mb-10 max-w-xl leading-relaxed"
+                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
+                className="text-base md:text-lg text-gray-600 mb-10 max-w-xl leading-relaxed"
               >
                 Plataforma completa com inteligência artificial, automação total via WhatsApp, telemedicina integrada e prontuário eletrônico inteligente. Tudo em um só sistema.
               </motion.p>
-
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.35 }}
-                className="flex flex-col md:flex-row gap-4"
+                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
+                className="flex flex-col md:flex-row gap-3"
               >
                 <button
                   onClick={() => scrollTo("cta")}
-                  className="group flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:scale-105"
-                  style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
+                  className="group flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white rounded-full transition-all hover:opacity-90 shadow-sm"
+                  style={{ backgroundColor: TEAL }}
                   data-testid="button-start-now"
                 >
-                  Começar Agora
+                  Começar agora
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
                 <button
                   onClick={() => featuresRef.current?.scrollIntoView({ behavior: "smooth" })}
-                  className="flex items-center justify-center gap-2 px-8 py-4 text-sm font-medium text-cyan-400 border border-cyan-500/30 rounded-full hover:bg-cyan-500/10 transition-all"
+                  className="flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold rounded-full border transition-all hover:bg-gray-50"
+                  style={{ color: TEAL, borderColor: `${TEAL}50` }}
                   data-testid="button-see-features"
                 >
-                  Ver Funcionalidades
+                  Ver funcionalidades
                 </button>
               </motion.div>
             </div>
-
             <motion.div
-              initial={{ opacity: 0, x: 40, scale: 0.95 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
+              initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.3 }}
               className="hidden md:block"
             >
               <HeroDashboard />
             </motion.div>
           </div>
         </div>
-
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
       </section>
 
       {/* STATS */}
-      <section className="relative py-16 md:py-20" style={{ backgroundColor: DARK_CARD }}>
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+      <section className="relative py-12 md:py-16 bg-white border-y border-gray-200">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((s, i) => (
-              <AnimatedSection key={i} delay={i * 0.1}>
-                <div className={`text-center ${i > 0 ? 'md:border-l' : ''}`} style={i > 0 ? { borderColor: `${CYAN}40` } : undefined}>
-                  <div className="text-4xl md:text-5xl font-black mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
-                    <AnimatedCounter target={s.value} suffix={s.suffix} prefix={s.prefix || ""} />
+              <AnimatedSection key={i} delay={i * 0.08}>
+                <div className="text-center">
+                  <div className="text-3xl md:text-4xl font-bold mb-1" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                    <AnimatedCounter target={s.value} suffix={s.suffix} />
                   </div>
-                  <p className="text-sm text-white/40 font-medium">{s.label}</p>
+                  <p className="text-xs text-gray-500 font-medium">{s.label}</p>
                 </div>
               </AnimatedSection>
             ))}
@@ -914,40 +419,36 @@ export default function LandingPage() {
       </section>
 
       {/* FEATURES */}
-      <section ref={featuresRef} id="funcionalidades" className="relative py-20 md:py-32">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10">
-          <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Funcionalidades</p>
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Tudo que sua clínica precisa
-            </h2>
-            <p className="text-sm text-white/40 max-w-lg mx-auto">
-              12 módulos integrados para automatizar cada etapa do atendimento médico.
-            </p>
+      <section ref={featuresRef} id="funcionalidades" className="relative py-20 md:py-28 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Funcionalidades"
+              title="Tudo que sua clínica precisa"
+              subtitle="12 módulos integrados para automatizar cada etapa do atendimento médico."
+            />
           </AnimatedSection>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {features.map((f, i) => (
-              <AnimatedSection key={i} delay={i * 0.05}>
+              <AnimatedSection key={i} delay={(i % 3) * 0.05}>
                 <motion.div
-                  whileHover={{ y: -5, borderColor: "rgba(0,229,255,0.3)" }}
-                  className="rounded-xl p-6 h-full flex flex-col cursor-pointer transition-all duration-300 group"
-                  style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+                  whileHover={{ y: -3 }}
                   onClick={() => setSelectedFeature(i)}
+                  className="bg-white rounded-2xl p-6 h-full flex flex-col cursor-pointer border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all group"
                   data-testid={`card-feature-${i}`}
                 >
                   <div className="flex items-start gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-[0_0_15px_rgba(0,229,255,0.3)]" style={{ background: `linear-gradient(135deg, rgba(0,229,255,0.1), rgba(74,159,145,0.1))`, border: `1px solid rgba(0,229,255,0.2)` }}>
-                      <f.icon className="w-5 h-5 text-cyan-400" />
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
+                      <f.icon className="w-5 h-5" style={{ color: TEAL }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-bold text-white mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
-                      <p className="text-[12px] leading-relaxed text-white/40">{f.desc}</p>
+                      <h3 className="text-base font-semibold text-gray-900 mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
+                      <p className="text-sm leading-relaxed text-gray-500">{f.desc}</p>
                     </div>
                   </div>
                   <div className="mt-auto flex justify-end">
-                    <span className="text-[11px] font-semibold text-cyan-400 group-hover:text-cyan-300 flex items-center gap-1 transition-colors">
-                      Saiba mais <ChevronRight className="w-3 h-3" />
+                    <span className="text-xs font-semibold flex items-center gap-1 transition-colors" style={{ color: TEAL }}>
+                      Saiba mais <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
                 </motion.div>
@@ -957,380 +458,135 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <GlowingLine />
-
       {/* HISTORY / TIMELINE */}
-      <section id="historia" className="relative py-20 md:py-32">
+      <section id="historia" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-5xl mx-auto px-6 md:px-8">
-          <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Nossa História</p>
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Do Problema à Revolução
-            </h2>
-            <p className="text-sm text-white/40 max-w-lg mx-auto">
-              Como o Vissmed está transformando a gestão de clínicas e consultórios no Brasil.
-            </p>
+          <AnimatedSection>
+            <SectionHeader eyebrow="Nossa história" title="Do problema à revolução" subtitle="Como o Vissmed está transformando a gestão de clínicas e consultórios no Brasil." />
           </AnimatedSection>
-
           <div className="relative">
-            <div className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2 hidden md:block" style={{ background: `linear-gradient(to bottom, transparent, ${CYAN}40, transparent)` }} />
-
+            <div className="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2 hidden md:block bg-gray-200" />
             {timelineSteps.map((step, i) => (
-              <AnimatedSection key={i} delay={i * 0.15}>
-                <div className={`flex flex-col md:flex-row items-center gap-8 mb-16 last:mb-0 ${i % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
-                  <div className={`flex-1 ${i % 2 === 1 ? 'md:text-right' : ''}`}>
-                    <span className="text-xs font-bold mb-3 text-cyan-400 inline-block">
-                      {step.year}
-                    </span>
-                    <h3 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{step.title}</h3>
-                    <p className="text-sm text-white/40 leading-relaxed">{step.desc}</p>
+              <AnimatedSection key={i} delay={i * 0.1}>
+                <div className={`flex flex-col md:flex-row items-center gap-8 mb-14 last:mb-0 ${i % 2 === 1 ? "md:flex-row-reverse" : ""}`}>
+                  <div className={`flex-1 ${i % 2 === 1 ? "md:text-right" : ""}`}>
+                    <span className="text-xs font-semibold uppercase tracking-wider mb-2 inline-block" style={{ color: TEAL }}>{step.year}</span>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{step.title}</h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">{step.desc}</p>
                   </div>
-
                   <div className="relative z-10">
-                    <motion.div
-                      whileHover={{ scale: 1.1, boxShadow: `0 0 30px rgba(0,229,255,0.4)` }}
-                      className="w-16 h-16 rounded-full flex items-center justify-center"
-                      style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})`, boxShadow: `0 0 20px rgba(0,229,255,0.2)` }}
-                    >
-                      <step.icon className="w-7 h-7 text-white" />
-                    </motion.div>
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center shadow-md" style={{ backgroundColor: TEAL }}>
+                      <step.icon className="w-6 h-6 text-white" />
+                    </div>
                   </div>
-
                   <div className="flex-1" />
                 </div>
               </AnimatedSection>
             ))}
           </div>
-
-          <AnimatedSection delay={0.5}>
-            <div className="mt-12 flex flex-col items-center gap-2">
-              <motion.button
-                onClick={toggleHistoryAudio}
-                className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                style={{
-                  background: historyAudioPlaying
-                    ? "rgba(0,229,255,0.15)"
-                    : "rgba(0,229,255,0.08)",
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                data-testid="button-history-audio"
-              >
-                {historyAudioPlaying && (
-                  <motion.div
-                    className="absolute inset-0 rounded-full"
-                    style={{ border: "1px solid rgba(0,229,255,0.3)" }}
-                    animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                )}
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
-                  {historyAudioPlaying ? (
-                    <Pause className="w-5 h-5 text-white" />
-                  ) : (
-                    <Play className="w-5 h-5 text-white ml-0.5" />
-                  )}
-                </div>
-                <div className="flex flex-col items-start">
-                  <span className="text-[11px] font-bold text-cyan-400">
-                    {historyAudioPlaying ? "Reproduzindo..." : "Ouvir nossa história"}
-                  </span>
-                  <span className="text-[9px] text-white/30">Do problema à revolução</span>
-                </div>
-                {historyAudioPlaying && (
-                  <div className="flex items-center gap-[2px] ml-2">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <motion.div
-                        key={i}
-                        className="w-[3px] rounded-full bg-cyan-400"
-                        animate={{ height: [4, 14, 4] }}
-                        transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </motion.button>
-              {historyAudioPlaying && (
-                <motion.div
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 160 }}
-                  className="h-[3px] rounded-full overflow-hidden"
-                  style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
-                >
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{
-                      background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
-                      width: `${historyAudioProgress * 100}%`,
-                    }}
-                  />
-                </motion.div>
-              )}
-            </div>
-          </AnimatedSection>
         </div>
       </section>
 
-      <GlowingLine />
-
       {/* WHATSAPP */}
-      <section id="whatsapp" className="relative py-20 md:py-32">
-
-        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+      <section id="whatsapp" className="relative py-20 md:py-28 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
             <AnimatedSection>
-              <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-green-400">WhatsApp</p>
-              <h2 className="text-3xl md:text-4xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3 text-emerald-600">WhatsApp</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                 Automação 100% sem intervenção humana
               </h2>
-              <p className="text-sm text-white/40 mb-10 leading-relaxed">
+              <p className="text-base text-gray-600 mb-8 leading-relaxed">
                 Lembretes, confirmações e cancelamentos acontecem automaticamente. Sua equipe não precisa fazer absolutamente nada.
               </p>
-
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {[
                   { icon: Calendar, title: "Agendamento criado", desc: "Consulta registrada no sistema" },
                   { icon: Bell, title: "Lembretes automáticos", desc: "48h, 24h e 2h antes da consulta" },
                   { icon: CheckCircle, title: "Confirmação pelo paciente", desc: "Link direto no WhatsApp" },
                   { icon: AlertCircle, title: "Fila de espera inteligente", desc: "Notificação automática de vagas" },
                 ].map((step, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: i * 0.1 }}
-                    className="flex items-center gap-4 p-4 rounded-xl transition-all duration-300"
-                    data-testid={`whatsapp-step-${i}`}
-                  >
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <step.icon className="w-5 h-5 text-green-400" />
+                  <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`whatsapp-step-${i}`}>
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-50">
+                      <step.icon className="w-5 h-5 text-emerald-600" />
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">{step.title}</h4>
-                      <p className="text-xs text-white/40">{step.desc}</p>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-semibold text-gray-900">{step.title}</h4>
+                      <p className="text-xs text-gray-500 mt-0.5">{step.desc}</p>
                     </div>
-                    <div className="ml-auto text-[10px] font-bold text-green-400/50 tracking-widest">{String(i + 1).padStart(2, "0")}</div>
-                  </motion.div>
+                    <span className="text-xs font-semibold text-emerald-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
                 ))}
               </div>
             </AnimatedSection>
-
-            <AnimatedSection delay={0.2}>
-              <div className="flex flex-col items-center gap-8">
-                <div className="relative">
-                  <div className="absolute -inset-12 rounded-full blur-[60px]" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.12) 0%, transparent 70%)" }} />
-                  <motion.img
-                    src={whatsappAutomationImg}
-                    alt="WhatsApp Automation"
-                    className="relative w-[420px] md:w-[500px]"
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                </div>
-
-                <motion.button
-                  onClick={toggleWhatsappAudio}
-                  className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                  style={{
-                    background: whatsappAudioPlaying
-                      ? "rgba(34,197,94,0.15)"
-                      : "rgba(34,197,94,0.08)",
-                  }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  data-testid="button-whatsapp-audio"
-                >
-                  {whatsappAudioPlaying && (
-                    <motion.div
-                      className="absolute inset-0 rounded-full"
-                      style={{ border: "1px solid rgba(34,197,94,0.3)" }}
-                      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                    />
-                  )}
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, #22c55e, #16a34a)" }}>
-                    {whatsappAudioPlaying ? (
-                      <Pause className="w-5 h-5 text-white" />
-                    ) : (
-                      <Play className="w-5 h-5 text-white ml-0.5" />
-                    )}
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <span className="text-[11px] font-bold text-green-400">
-                      {whatsappAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
-                    </span>
-                    <span className="text-[9px] text-white/30">Como funciona a automação</span>
-                  </div>
-                  {whatsappAudioPlaying && (
-                    <div className="flex items-center gap-[2px] ml-2">
-                      {[0, 1, 2, 3, 4].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="w-[3px] rounded-full bg-green-400"
-                          animate={{ height: [4, 14, 4] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </motion.button>
-                {whatsappAudioPlaying && (
-                  <motion.div
-                    initial={{ opacity: 0, width: 0 }}
-                    animate={{ opacity: 1, width: 160 }}
-                    className="h-[3px] rounded-full overflow-hidden -mt-5"
-                    style={{ backgroundColor: "rgba(34,197,94,0.15)" }}
-                  >
-                    <motion.div
-                      className="h-full rounded-full"
-                      style={{
-                        background: "linear-gradient(90deg, #22c55e, #16a34a)",
-                        width: `${whatsappAudioProgress * 100}%`,
-                      }}
-                    />
-                  </motion.div>
-                )}
+            <AnimatedSection delay={0.15}>
+              <div className="flex justify-center">
+                <motion.img
+                  src={whatsappAutomationImg}
+                  alt="WhatsApp Automation"
+                  className="w-[360px] md:w-[440px]"
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                />
               </div>
             </AnimatedSection>
           </div>
         </div>
       </section>
 
-      <GlowingLine />
-
       {/* AI SECTION */}
-      <section id="ia" className="relative py-20 md:py-32">
+      <section id="ia" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
             <AnimatedSection>
               <div className="flex justify-center">
-                <div className="relative">
-                  <div className="absolute -inset-8 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${ACCENT_GLOW} 0%, transparent 70%)` }} />
-                  <motion.img
-                    src={aiBrainImg}
-                    alt="AI Brain"
-                    className="relative w-[420px] md:w-[550px]"
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    style={{ maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)" }}
-                  />
-                </div>
+                <motion.img
+                  src={aiBrainImg}
+                  alt="AI Brain"
+                  className="w-[360px] md:w-[460px]"
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                />
               </div>
             </AnimatedSection>
-
-            <AnimatedSection delay={0.2}>
-              <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Inteligência Artificial</p>
-              <h2 className="text-3xl md:text-4xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            <AnimatedSection delay={0.15}>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: TEAL }}>Inteligência Artificial</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                 IA que entende medicina
               </h2>
-              <p className="text-sm text-white/40 mb-10 leading-relaxed">
+              <p className="text-base text-gray-600 mb-8 leading-relaxed">
                 Grave consultas e deixe a inteligência artificial fazer o resto. Transcrição, análise, diagnóstico e plano de tratamento — tudo automático.
               </p>
-
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
                   { icon: Mic, title: "Transcrição", desc: "Gravação instantânea" },
                   { icon: Search, title: "Análise", desc: "Extração inteligente" },
                   { icon: TrendingUp, title: "Evolução", desc: "Gráficos de progresso" },
                 ].map((card, i) => (
-                  <motion.div
-                    key={i}
-                    whileHover={{ y: -3, borderColor: "rgba(0,229,255,0.3)" }}
-                    className="rounded-xl p-5 text-center transition-all duration-300"
-                    style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
-                    data-testid={`card-ai-${i}`}
-                  >
-                    <div className="w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center" style={{ background: `linear-gradient(135deg, rgba(0,229,255,0.1), rgba(74,159,145,0.1))`, border: `1px solid rgba(0,229,255,0.2)` }}>
-                      <card.icon className="w-5 h-5 text-cyan-400" />
+                  <div key={i} className="bg-white rounded-xl p-5 text-center border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all" data-testid={`card-ai-${i}`}>
+                    <div className="w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
+                      <card.icon className="w-5 h-5" style={{ color: TEAL }} />
                     </div>
-                    <h4 className="text-sm font-bold text-white mb-1">{card.title}</h4>
-                    <p className="text-[11px] text-white/40">{card.desc}</p>
-                  </motion.div>
+                    <h4 className="text-sm font-semibold text-gray-900 mb-1">{card.title}</h4>
+                    <p className="text-xs text-gray-500">{card.desc}</p>
+                  </div>
                 ))}
-              </div>
-
-              <div className="mt-8 flex flex-col items-start gap-2">
-                <motion.button
-                  onClick={toggleAiAudio}
-                  className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                  style={{
-                    background: aiAudioPlaying
-                      ? "rgba(0,229,255,0.15)"
-                      : "rgba(0,229,255,0.08)",
-                  }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  data-testid="button-ai-audio"
-                >
-                  {aiAudioPlaying && (
-                    <motion.div
-                      className="absolute inset-0 rounded-full"
-                      style={{ border: "1px solid rgba(0,229,255,0.3)" }}
-                      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                    />
-                  )}
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
-                    {aiAudioPlaying ? (
-                      <Pause className="w-5 h-5 text-white" />
-                    ) : (
-                      <Play className="w-5 h-5 text-white ml-0.5" />
-                    )}
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <span className="text-[11px] font-bold text-cyan-400">
-                      {aiAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
-                    </span>
-                    <span className="text-[9px] text-white/30">Como funciona a IA médica</span>
-                  </div>
-                  {aiAudioPlaying && (
-                    <div className="flex items-center gap-[2px] ml-2">
-                      {[0, 1, 2, 3, 4].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="w-[3px] rounded-full bg-cyan-400"
-                          animate={{ height: [4, 14, 4] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </motion.button>
-                {aiAudioPlaying && (
-                  <motion.div
-                    initial={{ opacity: 0, width: 0 }}
-                    animate={{ opacity: 1, width: 160 }}
-                    className="h-[3px] rounded-full overflow-hidden ml-3"
-                    style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
-                  >
-                    <motion.div
-                      className="h-full rounded-full"
-                      style={{
-                        background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
-                        width: `${aiAudioProgress * 100}%`,
-                      }}
-                    />
-                  </motion.div>
-                )}
               </div>
             </AnimatedSection>
           </div>
         </div>
       </section>
 
-      <GlowingLine />
-
       {/* MOBILE */}
-      <section id="mobile" className="relative py-20 md:py-32">
+      <section id="mobile" className="relative py-20 md:py-28 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
             <AnimatedSection>
-              <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Mobile</p>
-              <h2 className="text-3xl md:text-4xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                Gestão Completa no Seu Bolso
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: TEAL }}>Mobile</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Gestão completa no seu bolso
               </h2>
-              <p className="text-sm text-white/40 mb-10 leading-relaxed">
+              <p className="text-base text-gray-600 mb-8 leading-relaxed">
                 Interface otimizada para celular com todas as funcionalidades do desktop. Gerencie sua clínica de qualquer lugar.
               </p>
               <div className="space-y-2">
@@ -1341,103 +597,22 @@ export default function LandingPage() {
                   { icon: CalendarDays, text: "Agenda completa na palma da mão" },
                   { icon: ClipboardList, text: "Prontuário eletrônico mobile" },
                 ].map((item, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -15 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.3, delay: i * 0.06 }}
-                    className="flex items-center gap-3 py-3 px-4 rounded-xl transition-all"
-                    style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
-                    data-testid={`mobile-feature-${i}`}
-                  >
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg, rgba(0,229,255,0.1), rgba(74,159,145,0.1))", border: "1px solid rgba(0,229,255,0.2)" }}>
-                      <item.icon className="w-4 h-4 text-cyan-400" />
+                  <div key={i} className="flex items-center gap-3 py-3 px-4 rounded-xl bg-white border border-gray-200" data-testid={`mobile-feature-${i}`}>
+                    <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
+                      <item.icon className="w-4 h-4" style={{ color: TEAL }} />
                     </div>
-                    <span className="text-sm font-medium text-white/80">{item.text}</span>
-                  </motion.div>
+                    <span className="text-sm font-medium text-gray-700">{item.text}</span>
+                  </div>
                 ))}
               </div>
-
-              <div className="mt-8 flex flex-col items-start gap-2">
-                <motion.button
-                  onClick={toggleMobileAudio}
-                  className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                  style={{
-                    background: mobileAudioPlaying
-                      ? "rgba(0,229,255,0.15)"
-                      : "rgba(0,229,255,0.08)",
-                  }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  data-testid="button-mobile-audio"
-                >
-                  {mobileAudioPlaying && (
-                    <motion.div
-                      className="absolute inset-0 rounded-full"
-                      style={{ border: "1px solid rgba(0,229,255,0.3)" }}
-                      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                    />
-                  )}
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
-                    {mobileAudioPlaying ? (
-                      <Pause className="w-5 h-5 text-white" />
-                    ) : (
-                      <Play className="w-5 h-5 text-white ml-0.5" />
-                    )}
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <span className="text-[11px] font-bold text-cyan-400">
-                      {mobileAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
-                    </span>
-                    <span className="text-[9px] text-white/30">Gestão mobile completa</span>
-                  </div>
-                  {mobileAudioPlaying && (
-                    <div className="flex items-center gap-[2px] ml-2">
-                      {[0, 1, 2, 3, 4].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="w-[3px] rounded-full bg-cyan-400"
-                          animate={{ height: [4, 14, 4] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </motion.button>
-                {mobileAudioPlaying && (
-                  <motion.div
-                    initial={{ opacity: 0, width: 0 }}
-                    animate={{ opacity: 1, width: 160 }}
-                    className="h-[3px] rounded-full overflow-hidden ml-3"
-                    style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
-                  >
-                    <motion.div
-                      className="h-full rounded-full"
-                      style={{
-                        background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
-                        width: `${mobileAudioProgress * 100}%`,
-                      }}
-                    />
-                  </motion.div>
-                )}
-              </div>
             </AnimatedSection>
-
-            <AnimatedSection className="flex justify-center" delay={0.2}>
+            <AnimatedSection className="flex justify-center" delay={0.15}>
               <div className="relative">
-                <div className="absolute -inset-10 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${ACCENT_GLOW} 0%, transparent 70%)` }} />
-                <div className="relative w-[260px] h-[520px] rounded-[2.5rem] border-[6px] overflow-hidden" style={{ borderColor: "rgba(0,229,255,0.3)", backgroundColor: "#000", boxShadow: `0 0 40px rgba(0,229,255,0.15)` }}>
-                  <div className="shrink-0 h-7 flex items-center justify-between px-5 pt-1" style={{ backgroundColor: "#0d0d0d" }}>
+                <div className="relative w-[260px] h-[520px] rounded-[2.5rem] border-[6px] overflow-hidden bg-black border-gray-200 shadow-xl">
+                  <div className="h-7 flex items-center justify-between px-5 pt-1 bg-black">
                     <span className="text-[8px] text-white/60 font-medium">9:41</span>
-                    <div className="flex items-center gap-1">
-                      <div className="w-3 h-1.5 rounded-sm border border-white/40 relative">
-                        <div className="absolute inset-0.5 rounded-sm bg-cyan-400" />
-                      </div>
-                    </div>
                   </div>
-                  <div className="flex-1 relative overflow-hidden" style={{ height: "calc(100% - 60px)" }}>
+                  <div className="relative overflow-hidden" style={{ height: "calc(100% - 60px)" }}>
                     {phoneScreens.map((screen, i) => (
                       <motion.img
                         key={i}
@@ -1450,10 +625,10 @@ export default function LandingPage() {
                       />
                     ))}
                   </div>
-                  <div className="shrink-0 h-8 flex items-center justify-center" style={{ backgroundColor: "#0d0d0d" }}>
+                  <div className="h-8 flex items-center justify-center bg-black">
                     <div className="flex items-center gap-1.5">
                       {phoneScreens.map((_, i) => (
-                        <div key={i} className="w-2 h-2 rounded-full transition-colors duration-300" style={{ backgroundColor: phoneScreenIndex === i ? CYAN : "rgba(255,255,255,0.2)" }} />
+                        <div key={i} className="w-2 h-2 rounded-full transition-colors duration-300" style={{ backgroundColor: phoneScreenIndex === i ? TEAL : "rgba(255,255,255,0.25)" }} />
                       ))}
                     </div>
                   </div>
@@ -1464,595 +639,285 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <GlowingLine />
-
-      {/* TELEMEDICINE DEDICATED SECTION */}
-      <section id="telemedicina" className="relative py-20 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
-          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
-        </div>
-
-        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-          <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Telemedicina</p>
-            <h2 className="text-3xl md:text-5xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Consultas a distância,{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                sem limites
-              </span>
-            </h2>
-            <p className="text-sm text-white/40 max-w-2xl mx-auto leading-relaxed">
-              Videochamada integrada com pagamento online, prontuário em tempo real e lembretes automáticos. Do agendamento à prescrição, tudo em uma única plataforma.
-            </p>
+      {/* TELEMEDICINE */}
+      <section id="telemedicina" className="relative py-20 md:py-28 bg-white">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Telemedicina"
+              title="Consultas a distância,"
+              highlight="sem limites"
+              subtitle="Videochamada integrada com pagamento online, prontuário em tempo real e lembretes automáticos. Do agendamento à prescrição, tudo em uma única plataforma."
+            />
           </AnimatedSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center mb-16">
             <AnimatedSection>
               <div className="flex justify-center">
-                <div className="relative">
-                  <div className="absolute -inset-10 rounded-full blur-[60px]" style={{ background: `radial-gradient(circle, ${ACCENT_GLOW} 0%, transparent 70%)` }} />
-                  <motion.img
-                    src={telemedicineSectionImg}
-                    alt="Telemedicina Vissmed"
-                    className="relative w-[420px] md:w-[550px]"
-                    animate={{ y: [0, -12, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }}
-                  />
-                </div>
+                <motion.img
+                  src={telemedicineSectionImg}
+                  alt="Telemedicina Vissmed"
+                  className="w-[380px] md:w-[480px]"
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                />
               </div>
             </AnimatedSection>
-
-            <AnimatedSection delay={0.2}>
-              <div className="space-y-6">
+            <AnimatedSection delay={0.15}>
+              <div className="space-y-4">
                 {[
-                  { icon: Globe, title: "Agendamento Online", desc: "O paciente escolhe médico, especialidade e horário pelo link público. Sem ligações, sem espera.", color: CYAN },
-                  { icon: CreditCard, title: "Pagamento Integrado", desc: "PIX ou cartão de crédito via Stripe. Pagamento confirmado automaticamente antes da consulta.", color: TEAL },
-                  { icon: Video, title: "Videochamada no Sistema", desc: "Médico e paciente se conectam direto na plataforma. Prontuário aberto ao lado para registro em tempo real.", color: CYAN },
-                  { icon: FileText, title: "Prontuário Automático", desc: "Evolução, prescrições, exames e diagnósticos registrados durante a chamada. Tudo salvo automaticamente.", color: TEAL_LIGHT },
-                  { icon: Brain, title: "IA na Teleconsulta", desc: "Transcrição automática da consulta com análise inteligente. Sugestões de diagnóstico e tratamento em segundos.", color: CYAN },
-                  { icon: Bell, title: "Lembretes Automáticos", desc: "WhatsApp envia lembretes 48h, 24h e 2h antes. O paciente nunca esquece da consulta.", color: TEAL },
+                  { icon: Globe, title: "Agendamento online", desc: "O paciente escolhe médico, especialidade e horário pelo link público. Sem ligações, sem espera." },
+                  { icon: CreditCard, title: "Pagamento integrado", desc: "PIX ou cartão de crédito via Stripe. Pagamento confirmado automaticamente antes da consulta." },
+                  { icon: Video, title: "Videochamada no sistema", desc: "Médico e paciente se conectam direto na plataforma. Prontuário aberto ao lado para registro em tempo real." },
+                  { icon: FileText, title: "Prontuário automático", desc: "Evolução, prescrições, exames e diagnósticos registrados durante a chamada. Tudo salvo automaticamente." },
+                  { icon: Brain, title: "IA na teleconsulta", desc: "Transcrição automática da consulta com análise inteligente. Sugestões de diagnóstico em segundos." },
+                  { icon: Bell, title: "Lembretes automáticos", desc: "WhatsApp envia lembretes 48h, 24h e 2h antes. O paciente nunca esquece da consulta." },
                 ].map((item, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: 30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: i * 0.08 }}
-                    className="flex items-start gap-4 group"
-                    data-testid={`tele-feature-${i}`}
-                  >
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-lg">
-                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                  <div key={i} className="flex items-start gap-4" data-testid={`tele-feature-${i}`}>
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
+                      <item.icon className="w-5 h-5" style={{ color: TEAL }} />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white mb-1">{item.title}</h4>
-                      <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
+                      <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.title}</h4>
+                      <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </AnimatedSection>
           </div>
 
-          <AnimatedSection delay={0.3}>
-            <div className="rounded-2xl p-8 md:p-10 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
-              <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full blur-[80px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent)` }} />
-              <div className="relative z-10">
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-4 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  Fluxo Completo da Teleconsulta
-                </h3>
-                <p className="text-sm text-white/30 text-center mb-10 max-w-xl mx-auto">
-                  Do primeiro clique ao prontuário finalizado — veja como cada etapa funciona de forma integrada.
-                </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                  {[
-                    { step: "01", label: "Agendamento", desc: "Paciente escolhe horário online", icon: Calendar, color: CYAN },
-                    { step: "02", label: "Pagamento", desc: "PIX ou cartão via Stripe", icon: CreditCard, color: TEAL },
-                    { step: "03", label: "Videochamada", desc: "Consulta com prontuário ao vivo", icon: Video, color: CYAN },
-                    { step: "04", label: "Prontuário", desc: "Registro completo e automático", icon: FileText, color: TEAL_LIGHT },
-                  ].map((item, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: i * 0.1 }}
-                      className="text-center"
-                      data-testid={`tele-step-${i}`}
-                    >
-                      <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center transition-all duration-300">
-                        <item.icon className="w-7 h-7" style={{ color: item.color }} />
-                      </div>
-                      <span className="text-[10px] font-bold tracking-widest block mb-1" style={{ color: item.color }}>{item.step}</span>
-                      <h4 className="text-sm font-bold text-white mb-1">{item.label}</h4>
-                      <p className="text-[11px] text-white/30">{item.desc}</p>
-                      {i < 3 && (
-                        <div className="hidden md:block absolute top-1/2 -translate-y-1/2" style={{ right: "-12px" }}>
-                          <ChevronRight className="w-4 h-4 text-white/10" />
-                        </div>
-                      )}
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </AnimatedSection>
-
-          <AnimatedSection delay={0.4}>
-            <div className="mt-10 flex flex-col items-center gap-2">
-              <motion.button
-                onClick={toggleTeleAudio}
-                className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                style={{
-                  background: teleAudioPlaying
-                    ? "rgba(0,229,255,0.15)"
-                    : "rgba(0,229,255,0.08)",
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                data-testid="button-tele-audio"
-              >
-                {teleAudioPlaying && (
-                  <motion.div
-                    className="absolute inset-0 rounded-full"
-                    style={{ border: "1px solid rgba(0,229,255,0.3)" }}
-                    animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                )}
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
-                  {teleAudioPlaying ? (
-                    <Pause className="w-5 h-5 text-white" />
-                  ) : (
-                    <Play className="w-5 h-5 text-white ml-0.5" />
-                  )}
-                </div>
-                <div className="flex flex-col items-start">
-                  <span className="text-[11px] font-bold text-cyan-400">
-                    {teleAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
-                  </span>
-                  <span className="text-[9px] text-white/30">Como funciona a telemedicina</span>
-                </div>
-                {teleAudioPlaying && (
-                  <div className="flex items-center gap-[2px] ml-2">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <motion.div
-                        key={i}
-                        className="w-[3px] rounded-full bg-cyan-400"
-                        animate={{ height: [4, 14, 4] }}
-                        transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                      />
-                    ))}
+          <AnimatedSection delay={0.2}>
+            <div className="rounded-2xl p-8 md:p-10 bg-gray-50 border border-gray-200">
+              <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Fluxo completo da teleconsulta
+              </h3>
+              <p className="text-sm text-gray-500 text-center mb-10 max-w-xl mx-auto">
+                Do primeiro clique ao prontuário finalizado — veja como cada etapa funciona de forma integrada.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {[
+                  { step: "01", label: "Agendamento", desc: "Paciente escolhe horário online", icon: Calendar },
+                  { step: "02", label: "Pagamento", desc: "PIX ou cartão via Stripe", icon: CreditCard },
+                  { step: "03", label: "Videochamada", desc: "Consulta com prontuário ao vivo", icon: Video },
+                  { step: "04", label: "Prontuário", desc: "Registro completo e automático", icon: FileText },
+                ].map((item, i) => (
+                  <div key={i} className="text-center" data-testid={`tele-step-${i}`}>
+                    <div className="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-white border border-gray-200">
+                      <item.icon className="w-6 h-6" style={{ color: TEAL }} />
+                    </div>
+                    <span className="text-[10px] font-bold tracking-widest block mb-1" style={{ color: TEAL }}>{item.step}</span>
+                    <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.label}</h4>
+                    <p className="text-xs text-gray-500">{item.desc}</p>
                   </div>
-                )}
-              </motion.button>
-              {teleAudioPlaying && (
-                <motion.div
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 160 }}
-                  className="h-[3px] rounded-full overflow-hidden"
-                  style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
-                >
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{
-                      background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
-                      width: `${teleAudioProgress * 100}%`,
-                    }}
-                  />
-                </motion.div>
-              )}
+                ))}
+              </div>
             </div>
           </AnimatedSection>
         </div>
       </section>
 
-      <GlowingLine />
-
       {/* DIGITAL SIGNATURE */}
-      <section id="assinatura" className="relative py-20 md:py-32">
-
-        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-          <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Documentação Clínica</p>
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Assinatura Digital{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                Integrada
-              </span>
-            </h2>
-            <p className="text-sm text-white/40 max-w-2xl mx-auto">
-              Emita e assine documentos médicos com validade jurídica diretamente pelo sistema. Sem impressão, sem carimbo, sem complicação.
-            </p>
+      <section id="assinatura" className="relative py-20 md:py-28 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Documentação clínica"
+              title="Assinatura digital"
+              highlight="integrada"
+              subtitle="Emita e assine documentos médicos com validade jurídica diretamente pelo sistema. Sem impressão, sem carimbo, sem complicação."
+            />
           </AnimatedSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-start">
             <AnimatedSection>
-              <div className="space-y-4">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] mb-6" style={{ color: CYAN }}>Documentos Suportados</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-5" style={{ color: TEAL }}>Documentos suportados</p>
+              <div className="space-y-3">
                 {[
-                  { icon: ClipboardList, title: "Receitas e Prescrições", desc: "Receita simples, controle especial e uso contínuo. Geradas a partir do prontuário com assinatura digital válida.", color: CYAN },
-                  { icon: FileText, title: "Atestados Médicos", desc: "Atestado de comparecimento, afastamento e declarações diversas. Prontos para download pelo paciente.", color: TEAL },
-                  { icon: Search, title: "Pedidos de Exames", desc: "Exames laboratoriais, de imagem e complementares. Vinculados ao prontuário com rastreabilidade completa.", color: CYAN },
-                  { icon: FileBadge, title: "Laudos e Relatórios", desc: "Relatórios para convênios, seguradoras e encaminhamentos. Formatados automaticamente com dados clínicos.", color: TEAL_LIGHT },
-                  { icon: Stethoscope, title: "Encaminhamentos", desc: "Encaminhamento para especialistas com histórico clínico, exames e diagnóstico do paciente incluídos.", color: CYAN },
+                  { icon: ClipboardList, title: "Receitas e prescrições", desc: "Receita simples, controle especial e uso contínuo. Geradas a partir do prontuário com assinatura digital válida." },
+                  { icon: FileText, title: "Atestados médicos", desc: "Atestado de comparecimento, afastamento e declarações diversas. Prontos para download pelo paciente." },
+                  { icon: Search, title: "Pedidos de exames", desc: "Exames laboratoriais, de imagem e complementares. Vinculados ao prontuário com rastreabilidade." },
+                  { icon: FileBadge, title: "Laudos e relatórios", desc: "Relatórios para convênios, seguradoras e encaminhamentos. Formatados automaticamente." },
+                  { icon: Stethoscope, title: "Encaminhamentos", desc: "Encaminhamento para especialistas com histórico clínico, exames e diagnóstico do paciente." },
                 ].map((item, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: i * 0.08 }}
-                    className="flex items-start gap-4 group"
-                    data-testid={`sig-doc-${i}`}
-                  >
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:shadow-lg">
-                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                  <div key={i} className="flex items-start gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`sig-doc-${i}`}>
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
+                      <item.icon className="w-5 h-5" style={{ color: TEAL }} />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white mb-1">{item.title}</h4>
-                      <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
+                      <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.title}</h4>
+                      <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </AnimatedSection>
-
-            <AnimatedSection delay={0.2}>
-              <div className="space-y-6">
-                <div className="rounded-2xl p-8 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
-                  <div className="absolute top-0 right-0 w-[200px] h-[200px] rounded-full blur-[60px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent)` }} />
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-3 mb-6">
-                      <Fingerprint className="w-7 h-7 text-cyan-400" />
-                      <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Como Funciona</h3>
+            <AnimatedSection delay={0.15}>
+              <div className="space-y-5">
+                <div className="rounded-2xl p-7 bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
+                      <Fingerprint className="w-5 h-5" style={{ color: TEAL }} />
                     </div>
-                    <div className="space-y-5">
-                      {[
-                        { step: "01", text: "O médico preenche o prontuário normalmente durante a consulta" },
-                        { step: "02", text: "O sistema gera o documento automaticamente com os dados clínicos" },
-                        { step: "03", text: "O médico revisa e assina digitalmente com um clique" },
-                        { step: "04", text: "O paciente acessa e baixa o documento pelo sistema" },
-                      ].map((item, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, y: 10 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.3, delay: i * 0.1 }}
-                          className="flex items-start gap-4"
-                          data-testid={`sig-step-${i}`}
-                        >
-                          <span className="text-[10px] font-black tracking-widest mt-1 flex-shrink-0" style={{ color: CYAN }}>{item.step}</span>
-                          <p className="text-sm text-white/50 leading-relaxed">{item.text}</p>
-                        </motion.div>
-                      ))}
-                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Como funciona</h3>
+                  </div>
+                  <div className="space-y-4">
+                    {[
+                      "O médico preenche o prontuário normalmente durante a consulta",
+                      "O sistema gera o documento automaticamente com os dados clínicos",
+                      "O médico revisa e assina digitalmente com um clique",
+                      "O paciente acessa e baixa o documento pelo sistema",
+                    ].map((text, i) => (
+                      <div key={i} className="flex items-start gap-4" data-testid={`sig-step-${i}`}>
+                        <span className="text-xs font-bold tracking-wider mt-0.5 flex-shrink-0 tabular-nums" style={{ color: TEAL }}>{String(i + 1).padStart(2, "0")}</span>
+                        <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
-
-                <div className="rounded-xl p-6" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
-                  <div className="flex items-center gap-3 mb-3">
-                    <Shield className="w-5 h-5 text-cyan-400" />
-                    <h4 className="text-sm font-bold text-white">Certificado ICP-Brasil</h4>
+                <div className="rounded-xl p-5 bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 mb-2">
+                    <Shield className="w-5 h-5" style={{ color: TEAL }} />
+                    <h4 className="text-sm font-semibold text-gray-900">Certificado ICP-Brasil</h4>
                   </div>
-                  <p className="text-xs text-white/40 leading-relaxed">
-                    Assinatura com certificado digital padrão ICP-Brasil, garantindo autenticidade, integridade e validade jurídica em todo o território nacional.
+                  <p className="text-sm text-gray-500 leading-relaxed">
+                    Suporte para certificados digitais A1 e A3 com validade jurídica plena. Assinatura conforme padrões CFM e Lei 14.063/2020.
                   </p>
                 </div>
               </div>
             </AnimatedSection>
           </div>
-
-          <AnimatedSection delay={0.4}>
-            <div className="mt-10 flex flex-col items-center gap-2">
-              <motion.button
-                onClick={toggleSigAudio}
-                className="relative flex items-center gap-3 px-6 py-3 rounded-full cursor-pointer"
-                style={{
-                  background: sigAudioPlaying
-                    ? "rgba(0,229,255,0.15)"
-                    : "rgba(0,229,255,0.08)",
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                data-testid="button-sig-audio"
-              >
-                {sigAudioPlaying && (
-                  <motion.div
-                    className="absolute inset-0 rounded-full"
-                    style={{ border: "1px solid rgba(0,229,255,0.3)" }}
-                    animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                )}
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
-                  {sigAudioPlaying ? (
-                    <Pause className="w-5 h-5 text-white" />
-                  ) : (
-                    <Play className="w-5 h-5 text-white ml-0.5" />
-                  )}
-                </div>
-                <div className="flex flex-col items-start">
-                  <span className="text-[11px] font-bold text-cyan-400">
-                    {sigAudioPlaying ? "Reproduzindo..." : "Ouvir explicação"}
-                  </span>
-                  <span className="text-[9px] text-white/30">Assinatura digital e documentos</span>
-                </div>
-                {sigAudioPlaying && (
-                  <div className="flex items-center gap-[2px] ml-2">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <motion.div
-                        key={i}
-                        className="w-[3px] rounded-full bg-cyan-400"
-                        animate={{ height: [4, 14, 4] }}
-                        transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </motion.button>
-              {sigAudioPlaying && (
-                <motion.div
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 160 }}
-                  className="h-[3px] rounded-full overflow-hidden"
-                  style={{ backgroundColor: "rgba(0,229,255,0.15)" }}
-                >
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{
-                      background: `linear-gradient(90deg, ${TEAL}, ${CYAN})`,
-                      width: `${sigAudioProgress * 100}%`,
-                    }}
-                  />
-                </motion.div>
-              )}
-            </div>
-          </AnimatedSection>
         </div>
       </section>
 
-      <GlowingLine />
-
-      {/* PLANOS / PRICING */}
-      <section id="planos" className="relative py-20 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/3 left-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-15" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[100px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent 70%)` }} />
-        </div>
-
-        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-          <AnimatedSection className="text-center mb-12">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Planos</p>
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Escolha o plano{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                ideal
-              </span>
-            </h2>
-            <p className="text-sm text-white/40 max-w-lg mx-auto">
-              Todos os planos incluem agenda, prontuário, gestão de pacientes e painel TV. Escale conforme sua clínica cresce.
-            </p>
+      {/* PLANOS */}
+      <section id="planos" className="relative py-20 md:py-28 bg-white">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Planos"
+              title="Escolha o plano"
+              highlight="ideal"
+              subtitle="Todos os planos incluem agenda, prontuário, gestão de pacientes e painel TV. Escale conforme sua clínica cresce."
+            />
           </AnimatedSection>
 
           <AnimatedSection delay={0.1}>
-            <div className="flex items-center justify-center gap-3 mb-12">
-              <span className={`text-sm font-medium transition-colors ${!billingAnnual ? 'text-white' : 'text-white/40'}`}>Mensal</span>
+            <div className="flex items-center justify-center gap-3 mb-10">
+              <span className={`text-sm font-medium ${!billingAnnual ? "text-gray-900" : "text-gray-400"}`}>Mensal</span>
               <button
                 onClick={() => setBillingAnnual(!billingAnnual)}
-                className="relative w-14 h-7 rounded-full transition-all duration-300"
-                style={{ background: billingAnnual ? `linear-gradient(135deg, ${TEAL}, ${CYAN})` : 'rgba(255,255,255,0.15)' }}
+                className="relative w-14 h-7 rounded-full transition-all"
+                style={{ backgroundColor: billingAnnual ? TEAL : "#e5e7eb" }}
                 data-testid="toggle-billing"
               >
-                <motion.div
-                  className="absolute top-1 w-5 h-5 rounded-full bg-white shadow-md"
-                  animate={{ left: billingAnnual ? 32 : 4 }}
-                  transition={{ duration: 0.2 }}
-                />
+                <motion.div className="absolute top-1 w-5 h-5 rounded-full bg-white shadow" animate={{ left: billingAnnual ? 32 : 4 }} transition={{ duration: 0.2 }} />
               </button>
-              <span className={`text-sm font-medium transition-colors ${billingAnnual ? 'text-white' : 'text-white/40'}`}>Anual</span>
+              <span className={`text-sm font-medium ${billingAnnual ? "text-gray-900" : "text-gray-400"}`}>Anual</span>
               {billingAnnual && (
-                <motion.span
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-[10px] font-bold px-3 py-1 rounded-full"
-                  style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})`, color: '#fff' }}
-                >
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full text-white" style={{ backgroundColor: TEAL }}>
                   Economize até 22%
-                </motion.span>
+                </span>
               )}
             </div>
           </AnimatedSection>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              {
-                name: "Básico",
-                desc: "Consultórios e clínicas pequenas",
-                priceMonthly: 197,
-                priceAnnual: 167,
-                discount: 15,
-                popular: false,
-                icon: Zap,
-                features: [
-                  { text: "Até 3 profissionais", included: true },
-                  { text: "2 usuários admin", included: true },
-                  { text: "Pacientes ilimitados", included: true },
-                  { text: "Agendamentos ilimitados", included: true },
-                  { text: "Prontuário geral", included: true },
-                  { text: "50 créditos IA/mês", included: true },
-                  { text: "100 créditos WhatsApp/mês", included: true },
-                  { text: "Fila de espera", included: true },
-                  { text: "Agendamento online público", included: true },
-                  { text: "Painel TV", included: true },
-                  { text: "Até 5 convênios", included: true },
-                  { text: "Telemedicina", included: false },
-                  { text: "Pagamento online (Stripe)", included: false },
-                  { text: "API REST v1", included: false },
-                  { text: "IA Psicologia", included: false },
-                ],
-              },
-              {
-                name: "Premium",
-                desc: "Clínicas médias com automação completa",
-                priceMonthly: 397,
-                priceAnnual: 327,
-                discount: 18,
-                popular: true,
-                icon: Star,
-                features: [
-                  { text: "Até 10 profissionais", included: true },
-                  { text: "5 usuários admin", included: true },
-                  { text: "Pacientes ilimitados", included: true },
-                  { text: "Agendamentos ilimitados", included: true },
-                  { text: "Prontuário geral + Psicologia", included: true },
-                  { text: "500 créditos IA/mês", included: true },
-                  { text: "500 créditos WhatsApp/mês", included: true },
-                  { text: "Fila de espera", included: true },
-                  { text: "Agendamento online público", included: true },
-                  { text: "Painel TV", included: true },
-                  { text: "Até 20 convênios", included: true },
-                  { text: "Telemedicina integrada", included: true },
-                  { text: "Pagamento online (PIX, Cartão, Apple/Google Pay)", included: true },
-                  { text: "API REST v1 (2 API Keys)", included: true },
-                  { text: "IA Psicologia + Chat por voz", included: true },
-                  { text: "Assinatura digital", included: true },
-                  { text: "Lembretes automáticos", included: true },
-                  { text: "Suporte WhatsApp 24h", included: true },
-                ],
-              },
-              {
-                name: "Enterprise",
-                desc: "Clínicas grandes e redes multi-unidade",
-                priceMonthly: 697,
-                priceAnnual: 547,
-                discount: 22,
-                popular: false,
-                icon: Rocket,
-                features: [
-                  { text: "Profissionais ilimitados", included: true },
-                  { text: "Usuários admin ilimitados", included: true },
-                  { text: "Pacientes ilimitados", included: true },
-                  { text: "Agendamentos ilimitados", included: true },
-                  { text: "Prontuário completo + Templates", included: true },
-                  { text: "2.000 créditos IA/mês", included: true },
-                  { text: "2.000 créditos WhatsApp/mês", included: true },
-                  { text: "Tudo do Premium +", included: true },
-                  { text: "Convênios ilimitados", included: true },
-                  { text: "API Keys ilimitadas", included: true },
-                  { text: "Dashboard multi-unidade", included: true },
-                  { text: "Repasses automatizados", included: true },
-                  { text: "Text-to-Speech (narração IA)", included: true },
-                  { text: "Suporte prioritário (SLA 4h)", included: true },
-                  { text: "Onboarding + treinamento incluso", included: true },
-                  { text: "Customizações sob consulta", included: true },
-                ],
-              },
+              { name: "Básico", desc: "Consultórios e clínicas pequenas", priceMonthly: 197, priceAnnual: 167, discount: 15, popular: false, icon: Zap, features: [
+                { text: "Até 3 profissionais", included: true }, { text: "2 usuários admin", included: true }, { text: "Pacientes ilimitados", included: true }, { text: "Agendamentos ilimitados", included: true }, { text: "Prontuário geral", included: true }, { text: "50 créditos IA/mês", included: true }, { text: "100 créditos WhatsApp/mês", included: true }, { text: "Fila de espera", included: true }, { text: "Agendamento online público", included: true }, { text: "Painel TV", included: true }, { text: "Até 5 convênios", included: true }, { text: "Telemedicina", included: false }, { text: "Pagamento online (Stripe)", included: false }, { text: "API REST v1", included: false }, { text: "IA Psicologia", included: false },
+              ] },
+              { name: "Premium", desc: "Clínicas médias com automação completa", priceMonthly: 397, priceAnnual: 327, discount: 18, popular: true, icon: Star, features: [
+                { text: "Até 10 profissionais", included: true }, { text: "5 usuários admin", included: true }, { text: "Pacientes ilimitados", included: true }, { text: "Agendamentos ilimitados", included: true }, { text: "Prontuário geral + Psicologia", included: true }, { text: "500 créditos IA/mês", included: true }, { text: "500 créditos WhatsApp/mês", included: true }, { text: "Fila de espera", included: true }, { text: "Agendamento online público", included: true }, { text: "Painel TV", included: true }, { text: "Até 20 convênios", included: true }, { text: "Telemedicina integrada", included: true }, { text: "Pagamento online (PIX, Cartão, Apple/Google Pay)", included: true }, { text: "API REST v1 (2 API Keys)", included: true }, { text: "IA Psicologia + Chat por voz", included: true }, { text: "Assinatura digital", included: true }, { text: "Lembretes automáticos", included: true }, { text: "Suporte WhatsApp 24h", included: true },
+              ] },
+              { name: "Enterprise", desc: "Clínicas grandes e redes multi-unidade", priceMonthly: 697, priceAnnual: 547, discount: 22, popular: false, icon: Rocket, features: [
+                { text: "Profissionais ilimitados", included: true }, { text: "Usuários admin ilimitados", included: true }, { text: "Pacientes ilimitados", included: true }, { text: "Agendamentos ilimitados", included: true }, { text: "Prontuário completo + Templates", included: true }, { text: "2.000 créditos IA/mês", included: true }, { text: "2.000 créditos WhatsApp/mês", included: true }, { text: "Tudo do Premium +", included: true }, { text: "Convênios ilimitados", included: true }, { text: "API Keys ilimitadas", included: true }, { text: "Dashboard multi-unidade", included: true }, { text: "Repasses automatizados", included: true }, { text: "Text-to-Speech (narração IA)", included: true }, { text: "Suporte prioritário (SLA 4h)", included: true }, { text: "Onboarding + treinamento incluso", included: true }, { text: "Customizações sob consulta", included: true },
+              ] },
             ].map((plan, i) => (
               <AnimatedSection key={i} delay={i * 0.1}>
-                <motion.div
-                  whileHover={{ y: -6 }}
-                  className={`rounded-2xl p-[1px] h-full transition-all duration-300 ${plan.popular ? 'shadow-[0_0_40px_rgba(0,229,255,0.15)]' : ''}`}
-                  style={{
-                    background: plan.popular
-                      ? `linear-gradient(135deg, ${TEAL}, ${CYAN})`
-                      : DARK_CARD_BORDER,
-                  }}
+                <div
+                  className={`rounded-2xl h-full flex flex-col bg-white transition-all ${plan.popular ? "border-2 shadow-lg" : "border border-gray-200 hover:border-gray-300"}`}
+                  style={plan.popular ? { borderColor: TEAL } : undefined}
                   data-testid={`card-plan-${plan.name.toLowerCase()}`}
                 >
-                  <div className="rounded-2xl h-full flex flex-col" style={{ backgroundColor: DARK_CARD }}>
-                    {plan.popular && (
-                      <div className="text-center py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white rounded-t-2xl" style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}>
-                        Mais Popular
-                      </div>
-                    )}
-                    <div className="p-6 flex-1 flex flex-col">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, rgba(0,229,255,0.1), rgba(74,159,145,0.1))`, border: `1px solid rgba(0,229,255,0.2)` }}>
-                          <plan.icon className="w-5 h-5 text-cyan-400" />
-                        </div>
-                        <div>
-                          <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{plan.name}</h3>
-                          <p className="text-[11px] text-white/40">{plan.desc}</p>
-                        </div>
-                      </div>
-
-                      <div className="my-6">
-                        <div className="flex items-end gap-1">
-                          <span className="text-sm text-white/40">R$</span>
-                          <motion.span
-                            key={billingAnnual ? 'annual' : 'monthly'}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="text-4xl font-black text-white"
-                            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                          >
-                            {billingAnnual ? plan.priceAnnual : plan.priceMonthly}
-                          </motion.span>
-                          <span className="text-sm text-white/40 mb-1">/mês</span>
-                        </div>
-                        {billingAnnual && (
-                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1 flex items-center gap-2">
-                            <span className="text-xs text-white/30 line-through">R$ {plan.priceMonthly}/mês</span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(0,229,255,0.1)', color: CYAN }}>
-                              -{plan.discount}%
-                            </span>
-                          </motion.div>
-                        )}
-                        {billingAnnual && (
-                          <p className="text-[11px] text-white/30 mt-1">
-                            R$ {(plan.priceAnnual * 12).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/ano
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex-1 space-y-2.5 mb-6">
-                        {plan.features.map((f, fi) => (
-                          <div key={fi} className="flex items-start gap-2.5">
-                            {f.included ? (
-                              <Check className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" />
-                            ) : (
-                              <X className="w-4 h-4 text-white/15 flex-shrink-0 mt-0.5" />
-                            )}
-                            <span className={`text-xs leading-relaxed ${f.included ? 'text-white/60' : 'text-white/20'}`}>{f.text}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <button
-                        onClick={() => scrollTo("cta")}
-                        className={`w-full py-3.5 text-sm font-bold rounded-full transition-all duration-300 ${
-                          plan.popular
-                            ? 'text-white hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] hover:scale-105'
-                            : 'text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10'
-                        }`}
-                        style={plan.popular ? { background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` } : undefined}
-                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
-                      >
-                        Começar Agora
-                      </button>
+                  {plan.popular && (
+                    <div className="text-center py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white rounded-t-2xl" style={{ backgroundColor: TEAL }}>
+                      Mais popular
                     </div>
+                  )}
+                  <div className="p-7 flex-1 flex flex-col">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
+                        <plan.icon className="w-5 h-5" style={{ color: TEAL }} />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{plan.name}</h3>
+                        <p className="text-xs text-gray-500">{plan.desc}</p>
+                      </div>
+                    </div>
+                    <div className="my-6">
+                      <div className="flex items-end gap-1">
+                        <span className="text-sm text-gray-500">R$</span>
+                        <motion.span
+                          key={billingAnnual ? "annual" : "monthly"}
+                          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                          className="text-4xl font-bold text-gray-900"
+                          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                        >
+                          {billingAnnual ? plan.priceAnnual : plan.priceMonthly}
+                        </motion.span>
+                        <span className="text-sm text-gray-500 mb-1">/mês</span>
+                      </div>
+                      {billingAnnual && (
+                        <div className="mt-1 flex items-center gap-2">
+                          <span className="text-xs text-gray-400 line-through">R$ {plan.priceMonthly}/mês</span>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ color: TEAL, backgroundColor: `${TEAL}15` }}>
+                            -{plan.discount}%
+                          </span>
+                        </div>
+                      )}
+                      {billingAnnual && (
+                        <p className="text-xs text-gray-400 mt-1">
+                          R$ {(plan.priceAnnual * 12).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/ano
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-2.5 mb-6">
+                      {plan.features.map((f, fi) => (
+                        <div key={fi} className="flex items-start gap-2.5">
+                          {f.included ? (
+                            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
+                          ) : (
+                            <X className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-300" />
+                          )}
+                          <span className={`text-sm leading-relaxed ${f.included ? "text-gray-700" : "text-gray-400"}`}>{f.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => scrollTo("cta")}
+                      className={`w-full py-3 text-sm font-semibold rounded-full transition-all ${plan.popular ? "text-white hover:opacity-90 shadow-sm" : "border hover:bg-gray-50"}`}
+                      style={plan.popular ? { backgroundColor: TEAL } : { color: TEAL, borderColor: `${TEAL}50` }}
+                      data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                    >
+                      Começar agora
+                    </button>
                   </div>
-                </motion.div>
+                </div>
               </AnimatedSection>
             ))}
           </div>
 
-          <AnimatedSection delay={0.4}>
+          <AnimatedSection delay={0.3}>
             <div className="mt-12 text-center">
-              <p className="text-xs text-white/30 mb-4">Precisa de mais créditos? Compre pacotes avulsos a qualquer momento.</p>
-              <div className="flex flex-wrap justify-center gap-4">
+              <p className="text-sm text-gray-500 mb-4">Precisa de mais créditos? Compre pacotes avulsos a qualquer momento.</p>
+              <div className="flex flex-wrap justify-center gap-3">
                 {[
                   { label: "+100 créditos IA", price: "R$ 49,90" },
                   { label: "+200 créditos WhatsApp", price: "R$ 39,90" },
                   { label: "Profissional adicional", price: "a partir de R$ 29,90/mês" },
                 ].map((addon, i) => (
-                  <div key={i} className="flex items-center gap-2 px-4 py-2 rounded-full text-xs" style={{ border: `1px solid ${DARK_CARD_BORDER}`, backgroundColor: 'rgba(255,255,255,0.03)' }} data-testid={`addon-${i}`}>
-                    <span className="text-white/50">{addon.label}</span>
-                    <span className="font-bold text-cyan-400">{addon.price}</span>
+                  <div key={i} className="flex items-center gap-2 px-4 py-2 rounded-full text-xs border border-gray-200 bg-white" data-testid={`addon-${i}`}>
+                    <span className="text-gray-600">{addon.label}</span>
+                    <span className="font-semibold" style={{ color: TEAL }}>{addon.price}</span>
                   </div>
                 ))}
               </div>
@@ -2061,72 +926,52 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <GlowingLine />
-
-      {/* SECURITY, MULTI-CLINIC & EXTRAS */}
-      <section className="relative py-20 md:py-32">
-
-        <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-          <AnimatedSection className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] mb-4 text-cyan-400">Infraestrutura</p>
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Segurança, controle e{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                escalabilidade
-              </span>
-            </h2>
-            <p className="text-sm text-white/40 max-w-2xl mx-auto">
-              Por trás de cada funcionalidade, uma infraestrutura robusta que garante a proteção dos dados, o controle total e o crescimento da sua operação.
-            </p>
+      {/* SECURITY */}
+      <section className="relative py-20 md:py-28 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Infraestrutura"
+              title="Segurança, controle e"
+              highlight="escalabilidade"
+              subtitle="Por trás de cada funcionalidade, uma infraestrutura robusta que garante a proteção dos dados, o controle total e o crescimento da sua operação."
+            />
           </AnimatedSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
             {[
-              { icon: Building2, title: "Multi-Clínica", desc: "Gerencie múltiplas unidades com um único painel master. Cada clínica tem seus dados isolados, mas você acompanha tudo de um lugar só." },
-              { icon: Shield, title: "Segurança Total", desc: "Dados criptografados, sessões protegidas e controle de acesso por função. Médicos só veem o que precisam. Administradores controlam tudo." },
-              { icon: Monitor, title: "Painel TV", desc: "Tela de chamada para a recepção. Exibe a fila de atendimento em tempo real com nomes protegidos por privacidade. Configurável por clínica." },
-              { icon: Users, title: "Fila de Espera", desc: "Quando um paciente cancela, o sistema notifica automaticamente via WhatsApp quem está na fila. O paciente confirma e a vaga é preenchida." },
-              { icon: CreditCard, title: "Créditos de Paciente", desc: "Consultas canceladas com pagamento geram crédito automático. O paciente usa o saldo em futuros agendamentos sem burocracia." },
-              { icon: UserCog, title: "Controle de Acesso", desc: "4 níveis de permissão: master, admin, usuário e médico. Cada perfil vê apenas os módulos autorizados. Médicos acessam só agenda e prontuário." },
+              { icon: Building2, title: "Multi-clínica", desc: "Gerencie múltiplas unidades com um único painel master. Cada clínica tem seus dados isolados, mas você acompanha tudo de um lugar só." },
+              { icon: Shield, title: "Segurança total", desc: "Dados criptografados, sessões protegidas e controle de acesso por função. Médicos só veem o que precisam." },
+              { icon: Monitor, title: "Painel TV", desc: "Tela de chamada para a recepção. Exibe a fila de atendimento em tempo real com nomes protegidos por privacidade." },
+              { icon: Users, title: "Fila de espera", desc: "Quando um paciente cancela, o sistema notifica automaticamente via WhatsApp quem está na fila." },
+              { icon: CreditCard, title: "Créditos de paciente", desc: "Consultas canceladas com pagamento geram crédito automático. O paciente usa o saldo em futuros agendamentos." },
+              { icon: UserCog, title: "Controle de acesso", desc: "4 níveis de permissão: master, admin, usuário e médico. Cada perfil vê apenas os módulos autorizados." },
             ].map((item, i) => (
-              <AnimatedSection key={i} delay={i * 0.08}>
-                <motion.div
-                  whileHover={{ y: -4 }}
-                  className="rounded-xl p-6 h-full transition-all duration-300"
-                  style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
-                  data-testid={`infra-card-${i}`}
-                >
-                  <item.icon className="w-6 h-6 text-cyan-400 mb-4" />
-                  <h3 className="text-sm font-bold text-white mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{item.title}</h3>
-                  <p className="text-xs text-white/40 leading-relaxed">{item.desc}</p>
-                </motion.div>
+              <AnimatedSection key={i} delay={(i % 3) * 0.08}>
+                <div className="bg-white rounded-2xl p-6 h-full border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all" data-testid={`infra-card-${i}`}>
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: `${TEAL}12` }}>
+                    <item.icon className="w-5 h-5" style={{ color: TEAL }} />
+                  </div>
+                  <h3 className="text-base font-semibold text-gray-900 mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{item.title}</h3>
+                  <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+                </div>
               </AnimatedSection>
             ))}
           </div>
-
-          <AnimatedSection delay={0.5}>
-            <div className="rounded-2xl p-8 md:p-10 relative overflow-hidden" style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}>
-              <div className="absolute top-0 left-0 w-[300px] h-[300px] rounded-full blur-[80px] opacity-10" style={{ background: `radial-gradient(circle, ${CYAN}, transparent)` }} />
-              <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <AnimatedSection delay={0.3}>
+            <div className="rounded-2xl p-8 md:p-10 bg-white border border-gray-200">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
                 {[
                   { value: "256", suffix: "-bit", label: "Criptografia AES" },
                   { value: "99.9", suffix: "%", label: "Uptime garantido" },
                   { value: "4", suffix: "", label: "Níveis de acesso" },
                   { value: "24", suffix: "/7", label: "Monitoramento" },
                 ].map((stat, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 15 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: i * 0.1 }}
-                    data-testid={`infra-stat-${i}`}
-                  >
-                    <div className="text-2xl md:text-3xl font-black mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: CYAN }}>
+                  <div key={i} data-testid={`infra-stat-${i}`}>
+                    <div className="text-2xl md:text-3xl font-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: TEAL }}>
                       {stat.value}<span className="text-lg">{stat.suffix}</span>
                     </div>
-                    <p className="text-[11px] text-white/30 font-medium">{stat.label}</p>
-                  </motion.div>
+                    <p className="text-xs text-gray-500 font-medium">{stat.label}</p>
+                  </div>
                 ))}
               </div>
             </div>
@@ -2134,45 +979,33 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <GlowingLine />
-
       {/* CTA */}
-      <section id="cta" className="relative py-20 md:py-32 overflow-hidden">
-        <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover opacity-30" src={ctaVideo} />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, rgba(10,15,26,0.95) 0%, rgba(0,40,60,0.9) 50%, rgba(10,15,26,0.95) 100%)` }} />
-
-
-        <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
+      <section id="cta" className="relative py-20 md:py-28 bg-white border-t border-gray-200">
+        <div className="max-w-5xl mx-auto px-6 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <AnimatedSection>
-              <h2 className="text-3xl md:text-4xl font-black text-white mb-6" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                Pronto para o{" "}
-                <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                  futuro
-                </span>
-                ?
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Pronto para o <span style={{ color: TEAL }}>futuro</span>?
               </h2>
-              <p className="text-white/40 text-sm mb-8 leading-relaxed">
+              <p className="text-base text-gray-600 mb-8 leading-relaxed">
                 Comece a usar o Vissmed hoje e automatize completamente a gestão do seu consultório com inteligência artificial.
               </p>
               <Link href="/auth">
                 <span
-                  className="inline-flex items-center gap-2 px-8 py-4 text-sm font-bold text-white rounded-full transition-all duration-300 cursor-pointer hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:scale-105"
-                  style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
+                  className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold text-white rounded-full transition-all cursor-pointer hover:opacity-90 shadow-sm"
+                  style={{ backgroundColor: TEAL }}
                   data-testid="button-cta-access"
                 >
-                  Acessar o Sistema
+                  Acessar o sistema
                   <ArrowRight className="w-4 h-4" />
                 </span>
               </Link>
             </AnimatedSection>
 
             <AnimatedSection delay={0.15}>
-              <div className="rounded-2xl p-6 backdrop-blur-xl" style={{ backgroundColor: "rgba(13,21,38,0.8)", border: `1px solid ${DARK_CARD_BORDER}` }}>
-                <h3 className="text-lg font-bold text-white mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg, ${CYAN}, ${TEAL_LIGHT})` }}>
-                    Fale Conosco
-                  </span>
+              <div className="rounded-2xl p-7 bg-gray-50 border border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Fale conosco
                 </h3>
                 <form
                   onSubmit={(e) => {
@@ -2188,14 +1021,14 @@ export default function LandingPage() {
                   className="space-y-3"
                   data-testid="form-cta-contact"
                 >
-                  <input name="ctaName" type="text" required placeholder="Seu nome" className="w-full px-4 py-3 rounded-xl text-sm bg-white/5 border border-white/10 text-white placeholder-white/30 outline-none focus:border-cyan-500/50 transition-colors" data-testid="input-cta-name" />
-                  <input name="ctaEmail" type="email" required placeholder="Seu e-mail" className="w-full px-4 py-3 rounded-xl text-sm bg-white/5 border border-white/10 text-white placeholder-white/30 outline-none focus:border-cyan-500/50 transition-colors" data-testid="input-cta-email" />
-                  <input name="ctaClinic" type="text" placeholder="Nome da clínica" className="w-full px-4 py-3 rounded-xl text-sm bg-white/5 border border-white/10 text-white placeholder-white/30 outline-none focus:border-cyan-500/50 transition-colors" data-testid="input-cta-clinic" />
-                  <textarea name="ctaMessage" required placeholder="Sua mensagem" rows={3} className="w-full px-4 py-3 rounded-xl text-sm bg-white/5 border border-white/10 text-white placeholder-white/30 outline-none focus:border-cyan-500/50 transition-colors resize-none" data-testid="input-cta-message" />
+                  <input name="ctaName" type="text" required placeholder="Seu nome" className="w-full px-4 py-3 rounded-xl text-sm bg-white border border-gray-200 text-gray-900 placeholder-gray-400 outline-none focus:border-[#4a9f91] transition-colors" data-testid="input-cta-name" />
+                  <input name="ctaEmail" type="email" required placeholder="Seu e-mail" className="w-full px-4 py-3 rounded-xl text-sm bg-white border border-gray-200 text-gray-900 placeholder-gray-400 outline-none focus:border-[#4a9f91] transition-colors" data-testid="input-cta-email" />
+                  <input name="ctaClinic" type="text" placeholder="Nome da clínica" className="w-full px-4 py-3 rounded-xl text-sm bg-white border border-gray-200 text-gray-900 placeholder-gray-400 outline-none focus:border-[#4a9f91] transition-colors" data-testid="input-cta-clinic" />
+                  <textarea name="ctaMessage" required placeholder="Sua mensagem" rows={3} className="w-full px-4 py-3 rounded-xl text-sm bg-white border border-gray-200 text-gray-900 placeholder-gray-400 outline-none focus:border-[#4a9f91] transition-colors resize-none" data-testid="input-cta-message" />
                   <button
                     type="submit"
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold text-white rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,229,255,0.3)]"
-                    style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
+                    className="w-full flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white rounded-full transition-all hover:opacity-90 shadow-sm"
+                    style={{ backgroundColor: TEAL }}
                     data-testid="button-cta-send"
                   >
                     Enviar pelo WhatsApp
@@ -2209,14 +1042,14 @@ export default function LandingPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="py-10 border-t" style={{ backgroundColor: DARK_CARD, borderColor: DARK_CARD_BORDER }}>
+      <footer className="py-10 bg-gray-50 border-t border-gray-200">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" style={{ filter: "brightness(0) invert(1)" }} />
-              <span className="text-xs text-white/30">Sistema de Gestão de Clínicas e Consultórios Médicos</span>
+              <img src={logoPocket} alt="Vissmed" className="h-7 w-auto" />
+              <span className="text-xs text-gray-500">Sistema de gestão de clínicas e consultórios médicos</span>
             </div>
-            <p className="text-[11px] text-white/20">&copy; 2026 Vissmed. Todos os direitos reservados.</p>
+            <p className="text-xs text-gray-400">&copy; 2026 Vissmed. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
@@ -2229,31 +1062,26 @@ export default function LandingPage() {
           return (
             <motion.div
               key="modal-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-[60] flex items-center justify-center p-4"
               onClick={() => setSelectedFeature(null)}
             >
-              <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
               <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                transition={{ duration: 0.3 }}
-                className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-2xl overflow-hidden"
-                style={{ backgroundColor: DARK_CARD, border: `1px solid ${DARK_CARD_BORDER}` }}
+                initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                transition={{ duration: 0.25 }}
+                className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="shrink-0 px-6 py-5 flex items-center justify-between" style={{ borderBottom: `1px solid ${DARK_CARD_BORDER}` }}>
+                <div className="shrink-0 px-6 py-5 flex items-center justify-between border-b border-gray-200">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, rgba(0,229,255,0.1), rgba(74,159,145,0.1))`, border: `1px solid rgba(0,229,255,0.2)` }}>
-                      <Icon className="w-5 h-5 text-cyan-400" />
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
+                      <Icon className="w-5 h-5" style={{ color: TEAL }} />
                     </div>
-                    <h3 className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
+                    <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
                   </div>
-                  <button onClick={() => setSelectedFeature(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer" data-testid="button-close-modal">
-                    <X className="w-4 h-4 text-white/50" />
+                  <button onClick={() => setSelectedFeature(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer" data-testid="button-close-modal">
+                    <X className="w-4 h-4 text-gray-500" />
                   </button>
                 </div>
                 <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
@@ -2262,23 +1090,23 @@ export default function LandingPage() {
                       <img src={f.image} alt={f.title} className="w-32 h-32 object-contain" />
                     </div>
                   )}
-                  <p className="text-sm leading-relaxed text-white/50 mb-6">{f.desc}</p>
+                  <p className="text-sm leading-relaxed text-gray-600 mb-6">{f.desc}</p>
                   <div className="space-y-3">
                     {f.details.map((detail, di) => (
                       <div key={di} className="flex items-start gap-3">
-                        <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: "rgba(0,229,255,0.1)" }}>
-                          <Check className="w-3 h-3 text-cyan-400" />
+                        <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: `${TEAL}15` }}>
+                          <Check className="w-3 h-3" style={{ color: TEAL }} />
                         </div>
-                        <span className="text-sm text-white/60 leading-relaxed">{detail}</span>
+                        <span className="text-sm text-gray-700 leading-relaxed">{detail}</span>
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="shrink-0 px-6 py-4" style={{ borderTop: `1px solid ${DARK_CARD_BORDER}` }}>
+                <div className="shrink-0 px-6 py-4 border-t border-gray-200">
                   <button
                     onClick={() => setSelectedFeature(null)}
-                    className="w-full py-3 text-sm font-bold text-white rounded-full transition-all hover:shadow-[0_0_20px_rgba(0,229,255,0.3)]"
-                    style={{ background: `linear-gradient(135deg, ${TEAL}, ${CYAN})` }}
+                    className="w-full py-3 text-sm font-semibold text-white rounded-full transition-all hover:opacity-90"
+                    style={{ backgroundColor: TEAL }}
                   >
                     Fechar
                   </button>
