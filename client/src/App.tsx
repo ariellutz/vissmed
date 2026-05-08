@@ -76,6 +76,7 @@ import VerificarAssinatura from "@/pages/verificar-assinatura";
 import PainelTvPage from "@/pages/painel-tv";
 import LandingPage from "@/pages/landing-page";
 import { PrivacidadePage, TermosPage, LgpdPage, CookiesPage } from "@/pages/legal";
+import { PortalPacientePage, StatusPage, AjudaPage } from "@/pages/info-pages";
 import { PatientProvider } from "@/hooks/use-patient";
 import PatientLoginPage from "@/pages/patient-portal/login";
 import PatientHomePage from "@/pages/patient-portal/home";
@@ -168,6 +169,9 @@ function Router() {
       <Route path="/termos"><TermosPage /></Route>
       <Route path="/lgpd"><LgpdPage /></Route>
       <Route path="/cookies"><CookiesPage /></Route>
+      <Route path="/portal-paciente"><PortalPacientePage /></Route>
+      <Route path="/status"><StatusPage /></Route>
+      <Route path="/ajuda"><AjudaPage /></Route>
 
       <Route path="/">
         <LandingPage />

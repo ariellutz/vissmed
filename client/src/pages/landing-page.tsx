@@ -1454,10 +1454,10 @@ export default function LandingPage() {
               </h4>
               <ul className="space-y-2.5 text-sm">
                 <li><Link href="/auth"><span className="text-gray-400 hover:text-white transition-colors cursor-pointer">Entrar no sistema</span></Link></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Portal do paciente</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Status do sistema</a></li>
+                <li><Link href="/portal-paciente"><span className="text-gray-400 hover:text-white transition-colors cursor-pointer">Portal do paciente</span></Link></li>
+                <li><Link href="/status"><span className="text-gray-400 hover:text-white transition-colors cursor-pointer">Status do sistema</span></Link></li>
                 <li><a href="https://wa.me/5551983237805" target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors">Suporte WhatsApp</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Central de ajuda</a></li>
+                <li><Link href="/ajuda"><span className="text-gray-400 hover:text-white transition-colors cursor-pointer">Central de ajuda</span></Link></li>
               </ul>
             </div>
 
