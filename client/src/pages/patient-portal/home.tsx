@@ -33,6 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import PatientLayout from "./layout";
+import patientIcon from "@assets/image_1778260794312.png";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Agendada",
@@ -139,8 +140,15 @@ export default function PatientHomePage() {
         <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 border-b border-gray-400">
           <div>
             <p className="text-sm text-gray-500">{clinic?.name}</p>
-            <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1">
-              Olá, {patient?.name?.split(" ")[0]}
+            <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mt-1 flex items-center gap-3">
+              <img
+                src={patientIcon}
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 md:h-9 md:w-9 object-contain"
+                data-testid="img-patient-icon"
+              />
+              <span>Olá, {patient?.name?.split(" ")[0]}</span>
             </h1>
             <p className="text-gray-500 mt-2 text-sm">Bem-vindo ao seu portal de paciente.</p>
           </div>
