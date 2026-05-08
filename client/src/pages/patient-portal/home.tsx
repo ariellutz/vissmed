@@ -130,56 +130,58 @@ export default function PatientHomePage() {
                   {format(upcomingDt!, "HH:mm")} · {upcoming.doctor}
                   {upcoming.specialty ? ` · ${upcoming.specialty}` : ""}
                 </div>
-                <div className="flex items-center gap-3 mt-3 text-xs text-gray-500">
-                  <span className="flex items-center gap-1">
-                    {upcoming.attendanceType === "telemedicina" ? (
-                      <><Video className="h-3.5 w-3.5" /> Telemedicina</>
-                    ) : (
-                      <><MapPin className="h-3.5 w-3.5" /> Presencial</>
-                    )}
-                  </span>
-                  <span>·</span>
-                  <span>{STATUS_LABEL[upcoming.status] || upcoming.status}</span>
-                </div>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mt-3">
+                  <div className="flex items-center gap-3 text-xs text-gray-500">
+                    <span className="flex items-center gap-1">
+                      {upcoming.attendanceType === "telemedicina" ? (
+                        <><Video className="h-3.5 w-3.5" /> Telemedicina</>
+                      ) : (
+                        <><MapPin className="h-3.5 w-3.5" /> Presencial</>
+                      )}
+                    </span>
+                    <span>·</span>
+                    <span>{STATUS_LABEL[upcoming.status] || upcoming.status}</span>
+                  </div>
 
-                {(canConfirm || canCancel || canJoinTele) && (
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {canConfirm && (
-                      <Button
-                        size="sm"
-                        data-testid="button-home-confirm"
-                        onClick={() => confirmMut.mutate(upcoming.id)}
-                        disabled={confirmMut.isPending}
-                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
-                      >
-                        <Check className="h-4 w-4 mr-1" /> Confirmar
-                      </Button>
-                    )}
-                    {canJoinTele && (
-                      <a href={`/videochamada/${upcoming.telemedicineRoomId}`} target="_blank" rel="noreferrer">
+                  {(canConfirm || canCancel || canJoinTele) && (
+                    <div className="flex flex-wrap gap-2">
+                      {canConfirm && (
+                        <Button
+                          size="sm"
+                          data-testid="button-home-confirm"
+                          onClick={() => confirmMut.mutate(upcoming.id)}
+                          disabled={confirmMut.isPending}
+                          className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                        >
+                          <Check className="h-4 w-4 mr-1" /> Confirmar
+                        </Button>
+                      )}
+                      {canJoinTele && (
+                        <a href={`/videochamada/${upcoming.telemedicineRoomId}`} target="_blank" rel="noreferrer">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            data-testid="button-home-join-tele"
+                            className="rounded-full"
+                          >
+                            <Video className="h-4 w-4 mr-1" /> Entrar na sala
+                          </Button>
+                        </a>
+                      )}
+                      {canCancel && (
                         <Button
                           size="sm"
                           variant="outline"
-                          data-testid="button-home-join-tele"
-                          className="rounded-full"
+                          data-testid="button-home-cancel"
+                          onClick={() => setConfirmCancel(upcoming.id)}
+                          className="rounded-full text-red-600 border-red-200 hover:bg-red-50"
                         >
-                          <Video className="h-4 w-4 mr-1" /> Entrar na sala
+                          <X className="h-4 w-4 mr-1" /> Cancelar
                         </Button>
-                      </a>
-                    )}
-                    {canCancel && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        data-testid="button-home-cancel"
-                        onClick={() => setConfirmCancel(upcoming.id)}
-                        className="rounded-full text-red-600 border-red-200 hover:bg-red-50"
-                      >
-                        <X className="h-4 w-4 mr-1" /> Cancelar
-                      </Button>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ) : (
