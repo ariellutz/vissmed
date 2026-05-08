@@ -16,6 +16,7 @@ import phoneScreen4 from "@assets/004x_1771770249544.png";
 import telemedicineSectionImg from "@/assets/images/telemedicine-section.png";
 import heroBgImg from "@assets/47895986_logo_make_11_06_2023_412_1778266065131.jpg";
 import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
+import whatsappIconImg from "@assets/image_1778266775355.png";
 import {
   Calendar, Bell, CheckCircle, AlertCircle, Clock, FileText, Brain, Video,
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
@@ -354,10 +355,7 @@ export default function LandingPage() {
             {/* LEFT: copy + stats */}
             <AnimatedSection>
               <div className="inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full mb-5" style={{ backgroundColor: `${TEAL}15` }}>
-                <svg viewBox="0 0 32 32" className="w-7 h-7" aria-hidden="true">
-                  <path fill={TEAL} d="M16 .4C7.4.4.4 7.4.4 16c0 2.8.7 5.5 2.1 7.9L.3 31.6l7.9-2.1c2.3 1.3 4.9 1.9 7.6 1.9h.1c8.6 0 15.6-7 15.6-15.6 0-4.2-1.6-8.1-4.6-11C24.1 2 20.2.4 16 .4z" />
-                  <path fill="#FFF" d="M16 28.7h-.1c-2.4 0-4.7-.6-6.7-1.9l-.5-.3-4.7 1.2 1.3-4.6-.3-.5C3.6 20.5 3 18.3 3 16 3 8.8 8.8 3 16 3c3.5 0 6.7 1.4 9.2 3.8 2.5 2.5 3.8 5.7 3.8 9.2 0 7.1-5.8 12.7-13 12.7zm7.1-9.5c-.4-.2-2.3-1.1-2.7-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3.1-1.9-1.1-1-1.9-2.3-2.2-2.7-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.3 0-.5-.1-.7-.1-.2-.9-2.1-1.2-2.9-.3-.8-.6-.7-.9-.7h-.7c-.2 0-.7.1-1 .5s-1.2 1.2-1.2 2.9 1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.8 5.2.8.4 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.7-.5z" />
-                </svg>
+                <img src={whatsappIconImg} alt="WhatsApp" className="w-8 h-8 object-contain" />
                 <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>WhatsApp</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
