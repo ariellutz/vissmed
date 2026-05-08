@@ -1723,13 +1723,7 @@ export default function FinanceiroPage() {
                         const isAutomatic = ['pagamento_consulta', 'credito_paciente', 'estorno'].includes(tx.category);
                         return (
                           <div key={tx.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50/50 transition-colors group" data-testid={`cash-tx-${tx.id}`}>
-                            <div className={cn(
-                              "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
-                              tx.category === 'pagamento_consulta' ? 'bg-[#4a9f91]/8' 
-                                : tx.category === 'credito_paciente' ? 'bg-amber-50'
-                                : tx.category === 'estorno' ? 'bg-orange-50'
-                                : isEntry ? 'bg-emerald-50' : 'bg-red-50'
-                            )}>
+                            <div className="w-7 h-7 flex items-center justify-center shrink-0">
                               {tx.category === 'pagamento_consulta' ? <Stethoscope className="h-3.5 w-3.5 text-[#4a9f91] stroke-[1.5]" />
                                 : tx.category === 'credito_paciente' ? <Wallet className="h-3.5 w-3.5 text-amber-600 stroke-[1.5]" />
                                 : tx.category === 'estorno' ? <RotateCcw className="h-3.5 w-3.5 text-orange-600 stroke-[1.5]" />
