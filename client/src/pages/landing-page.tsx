@@ -706,11 +706,7 @@ export default function LandingPage() {
             <AnimatedSection className="flex justify-center" delay={0.15}>
               <div className="relative mx-auto w-full max-w-[300px]">
                 <div className="absolute -inset-8 rounded-[3rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}1A, transparent)` }} />
-                <motion.div
-                  className="relative w-[280px] h-[560px] rounded-[2.75rem] bg-gray-900 p-2.5 shadow-2xl mx-auto"
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                >
+                <div className="relative w-[280px] h-[560px] rounded-[2.75rem] bg-gray-900 p-2.5 shadow-2xl mx-auto">
                   {/* notch */}
                   <div className="absolute left-1/2 -translate-x-1/2 top-2.5 w-28 h-5 bg-gray-900 rounded-b-2xl z-20" />
 
@@ -801,7 +797,7 @@ export default function LandingPage() {
                       ))}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               </div>
             </AnimatedSection>
           </div>
