@@ -21,6 +21,7 @@ For deep technical reference (modules, security, Redis, audit, FKs, jobs, etc.),
 - **File input**: custom button in Portuguese ("Escolher Arquivo" / "Nenhum arquivo selecionado") instead of the native input.
 - **Responsive breakpoints**: only 2 layouts — mobile (<768px) and desktop (≥768px). Use only the `md:` prefix (768px). Do **not** use `sm:`, `lg:`, `xl:` for layout. Exception: `sm:max-w-` in shadcn `DialogContent`. Hook: `use-mobile.tsx` with `MOBILE_BREAKPOINT = 768`.
 - **Dashboard desktop layout**: cards container `width: min(48rem, 46vw)`; buttons `3vw` from edges; footer `3vw` padding.
+- **Sem círculos decorativos**: nunca usar "bolas"/círculos decorativos absolutos como ornamento visual em cards (ex: `absolute -top-X -right-X w-X h-X rounded-full bg-white/10`). Manter superfícies limpas, sem ornamentos abstratos.
 
 ## Architecture (Summary)
 

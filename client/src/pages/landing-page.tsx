@@ -798,7 +798,6 @@ export default function LandingPage() {
 
                       {/* next appointment card */}
                       <div className="relative rounded-xl p-3 mb-3 text-white overflow-hidden shadow-[0_8px_20px_-8px_rgba(74,159,145,0.55)]" style={{ background: `linear-gradient(135deg, ${TEAL}, #5cc4b3)` }}>
-                        <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 pointer-events-none" />
                         <div className="relative flex items-center gap-1.5 mb-2">
                           <Clock className="w-3 h-3" />
                           <span className="text-[9px] font-semibold uppercase tracking-wider opacity-90">Próxima consulta</span>
