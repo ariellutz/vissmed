@@ -508,42 +508,167 @@ export default function LandingPage() {
         </div>
       </section>
       {/* AI SECTION */}
-      <section id="ia" className="relative py-20 md:py-28 bg-white">
-        <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
+      <section id="ia" className="relative py-20 md:py-28 overflow-hidden bg-white">
+        <div className="absolute -top-32 -right-32 w-[420px] h-[420px] rounded-full opacity-[0.07] pointer-events-none" style={{ backgroundColor: TEAL }} />
+        <div className="relative max-w-6xl mx-auto px-6 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
+            {/* LEFT: copy + stats + bullets */}
             <AnimatedSection>
-              <div className="flex justify-center">
-                <motion.img
-                  src={aiBrainImg}
-                  alt="AI Brain"
-                  className="w-[360px] md:w-[460px]"
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                />
+              <div className="inline-flex items-center gap-2.5 mb-5">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
+                  <Brain className="w-5 h-5" style={{ color: TEAL }} />
+                </div>
+                <span className="text-sm font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>Inteligência Artificial</span>
               </div>
-            </AnimatedSection>
-            <AnimatedSection delay={0.15}>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: TEAL }}>Inteligência Artificial</p>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                IA que entende medicina
+              <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                IA que <span style={{ color: TEAL }}>entende</span> medicina
               </h2>
-              <p className="text-base text-gray-600 mb-8 leading-relaxed">
-                Grave consultas e deixe a inteligência artificial fazer o resto. Transcrição, análise, diagnóstico e plano de tratamento — tudo automático.
+              <p className="text-base md:text-lg text-gray-600 mb-10 leading-relaxed max-w-md">
+                Grave a consulta e a IA cuida do resto: transcrição, análise, diagnóstico e plano de tratamento prontos em segundos.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+              <div className="grid grid-cols-3 gap-6 mb-10 max-w-md">
                 {[
-                  { icon: Mic, title: "Transcrição", desc: "Gravação instantânea" },
-                  { icon: Search, title: "Análise", desc: "Extração inteligente" },
-                  { icon: TrendingUp, title: "Evolução", desc: "Gráficos de progresso" },
-                ].map((card, i) => (
-                  <div key={i} className="bg-white rounded-xl p-5 text-center border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all" data-testid={`card-ai-${i}`}>
-                    <div className="w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
-                      <card.icon className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
-                    <h4 className="text-sm font-semibold text-gray-900 mb-1">{card.title}</h4>
-                    <p className="text-xs text-gray-500">{card.desc}</p>
+                  { value: "10×", label: "mais rápido" },
+                  { value: "95%", label: "de precisão" },
+                  { value: "0", label: "digitação manual" },
+                ].map((s, i) => (
+                  <div key={i} data-testid={`ai-stat-${i}`}>
+                    <div className="text-2xl md:text-3xl font-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: TEAL }}>{s.value}</div>
+                    <p className="text-[11px] text-gray-500 leading-tight">{s.label}</p>
                   </div>
                 ))}
+              </div>
+
+              <div className="space-y-2.5 max-w-md">
+                {[
+                  { icon: Mic, text: "Transcrição em tempo real durante a consulta" },
+                  { icon: Search, text: "Extração de sintomas, diagnóstico e prescrições" },
+                  { icon: TrendingUp, text: "Evolução clínica com gráficos automáticos" },
+                  { icon: FileText, text: "Resumo pronto para o prontuário" },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-3" data-testid={`ai-bullet-${i}`}>
+                    <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}15` }}>
+                      <item.icon className="w-3.5 h-3.5" strokeWidth={2.25} style={{ color: TEAL }} />
+                    </div>
+                    <span className="text-sm text-gray-700">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            </AnimatedSection>
+
+            {/* RIGHT: AI mockup card */}
+            <AnimatedSection delay={0.15}>
+              <div className="relative mx-auto w-full max-w-[380px]">
+                <div className="absolute -inset-6 rounded-[2rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}1A, transparent)` }} />
+                <div className="relative rounded-[2rem] bg-white shadow-xl border border-gray-200 overflow-hidden">
+                  {/* header */}
+                  <div className="flex items-center gap-3 px-5 py-4 text-white" style={{ backgroundColor: TEAL }}>
+                    <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                      <Brain className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold leading-tight">Análise Vissmed IA</div>
+                      <div className="text-[10px] text-white/80">processando consulta</div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[0, 0.2, 0.4].map((d, i) => (
+                        <motion.span
+                          key={i}
+                          className="w-1.5 h-1.5 rounded-full bg-white/80"
+                          animate={{ opacity: [0.3, 1, 0.3] }}
+                          transition={{ duration: 1.2, repeat: Infinity, delay: d }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* body */}
+                  <div className="px-5 py-5 space-y-4 bg-gray-50 min-h-[400px]">
+                    {/* waveform */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+                      className="bg-white rounded-xl p-3 shadow-sm border border-gray-100"
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <Mic className="w-3.5 h-3.5" style={{ color: TEAL }} />
+                        <span className="text-[11px] font-semibold text-gray-700">Gravação · 04:32</span>
+                      </div>
+                      <div className="flex items-end gap-[3px] h-8">
+                        {Array.from({ length: 36 }).map((_, i) => (
+                          <motion.span
+                            key={i}
+                            className="flex-1 rounded-full"
+                            style={{ backgroundColor: TEAL }}
+                            animate={{ height: [`${20 + (i * 7) % 60}%`, `${40 + (i * 11) % 50}%`, `${20 + (i * 7) % 60}%`] }}
+                            transition={{ duration: 1.4, repeat: Infinity, delay: (i % 8) * 0.08 }}
+                          />
+                        ))}
+                      </div>
+                    </motion.div>
+
+                    {/* transcript line */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}
+                      className="bg-white rounded-xl p-3 shadow-sm border border-gray-100"
+                    >
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Transcrição</div>
+                      <p className="text-[12px] text-gray-700 leading-snug">
+                        "Paciente relata <strong>cefaleia</strong> há 3 dias, acompanhada de <strong>náusea</strong> matinal..."
+                      </p>
+                    </motion.div>
+
+                    {/* extracted insights */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7 }}
+                      className="rounded-xl p-3"
+                      style={{ backgroundColor: `${TEAL}10`, border: `1px solid ${TEAL}25` }}
+                    >
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <Search className="w-3 h-3" style={{ color: TEAL }} />
+                        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: TEAL }}>Extraído pela IA</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {[
+                          { label: "Sintoma", value: "Cefaleia + náusea" },
+                          { label: "Hipótese", value: "Enxaqueca sem aura" },
+                          { label: "Conduta", value: "Sumatriptano 50mg" },
+                        ].map((row, i) => (
+                          <div key={i} className="flex items-center justify-between text-[11px]">
+                            <span className="text-gray-500">{row.label}</span>
+                            <span className="font-semibold text-gray-800">{row.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+
+                    {/* progress bar */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 1.0 }}
+                      className="bg-white rounded-xl p-3 shadow-sm border border-gray-100"
+                    >
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-[11px] font-semibold text-gray-700">Confiança da análise</span>
+                        <span className="text-[11px] font-bold" style={{ color: TEAL }}>96%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{ backgroundColor: TEAL }}
+                          initial={{ width: 0 }}
+                          whileInView={{ width: "96%" }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 1.4, delay: 1.1, ease: "easeOut" }}
+                        />
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  {/* footer */}
+                  <div className="px-4 py-2.5 bg-white border-t border-gray-100 flex items-center justify-center">
+                    <span className="text-[11px] text-gray-500">Pronto em segundos · Vissmed IA</span>
+                  </div>
+                </div>
               </div>
             </AnimatedSection>
           </div>
