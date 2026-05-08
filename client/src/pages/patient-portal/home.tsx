@@ -116,11 +116,12 @@ export default function PatientHomePage() {
         {/* Atalhos */}
         <section>
           <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">Atalhos</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-1">
-            <Shortcut href={`${base}/consultas`} icon={Calendar} label="Consultas" testid="shortcut-consultas" />
-            <Shortcut href={`${base}/documentos`} icon={FileText} label="Documentos" testid="shortcut-documentos" />
-            <Shortcut href={`${base}/financeiro`} icon={CreditCard} label="Financeiro" testid="shortcut-financeiro" />
+          <div className="grid grid-cols-2 md:grid-cols-4">
+            <Shortcut index={0} href={`${base}/consultas`} icon={Calendar} label="Consultas" testid="shortcut-consultas" />
+            <Shortcut index={1} href={`${base}/documentos`} icon={FileText} label="Documentos" testid="shortcut-documentos" />
+            <Shortcut index={2} href={`${base}/financeiro`} icon={CreditCard} label="Financeiro" testid="shortcut-financeiro" />
             <Shortcut
+              index={3}
               href={`${base}/creditos`}
               icon={Wallet}
               label="Créditos"
@@ -134,12 +135,14 @@ export default function PatientHomePage() {
   );
 }
 
-function Shortcut({ href, icon: Icon, label, hint, testid }: any) {
+function Shortcut({ href, icon: Icon, label, hint, testid, index = 0 }: any) {
+  const sepMobile = index % 2 === 1 ? "border-l border-gray-200" : "";
+  const sepDesktop = index > 0 ? "md:border-l md:border-gray-200" : "md:border-l-0";
   return (
     <Link
       href={href}
       data-testid={testid}
-      className="group flex items-center gap-3 py-4 px-2 rounded-2xl hover:bg-gray-50 transition-colors"
+      className={`group flex items-center gap-3 py-4 px-4 hover:bg-gray-50 transition-colors ${sepMobile} ${sepDesktop}`}
     >
       <div className="h-10 w-10 rounded-full flex items-center justify-center text-[#4a9f91] group-hover:bg-white transition-colors">
         <Icon className="h-5 w-5" />
