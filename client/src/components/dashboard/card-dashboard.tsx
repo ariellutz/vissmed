@@ -96,7 +96,7 @@ function CardDashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const [showWhatsappConfig, setShowWhatsappConfig] = useState(false);
-  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(true);
   const [copied, setCopied] = useState(false);
   const [showTvPanelConfig, setShowTvPanelConfig] = useState(false);
   const [tvCopied, setTvCopied] = useState(false);
