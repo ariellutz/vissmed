@@ -128,13 +128,14 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 function ApptCard({ appt, onConfirm, onCancel, readonly }: any) {
-  const dt = new Date(appt.date + "T" + appt.time + ":00");
+  const dt = appt.date && appt.time ? new Date(`${appt.date}T${appt.time.length === 5 ? appt.time + ":00" : appt.time}`) : null;
+  const dtLabel = dt && !isNaN(dt.getTime()) ? format(dt, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : "Data indisponível";
   return (
     <Card data-testid={`card-appointment-${appt.id}`}>
       <CardContent className="p-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <div className="font-medium text-gray-900">{format(dt, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</div>
+            <div className="font-medium text-gray-900">{dtLabel}</div>
             <div className="text-sm text-gray-600">{appt.doctor}{appt.specialty ? ` · ${appt.specialty}` : ""}</div>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline" className="font-normal">{appt.attendanceType === "telemedicina" ? "Telemedicina" : "Presencial"}</Badge>
