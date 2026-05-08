@@ -213,8 +213,8 @@ export default function LandingPage() {
           <div className="max-w-3xl mx-auto text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium mb-6 border"
-              style={{ color: TEAL, borderColor: `${TEAL}40`, backgroundColor: `${TEAL}08` }}
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] mb-6"
+              style={{ color: TEAL }}
             >
               Plataforma completa para clínicas
             </motion.div>
