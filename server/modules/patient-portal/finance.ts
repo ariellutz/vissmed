@@ -1,43 +1,93 @@
 import type { Express } from "express";
-import { and, eq, desc, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db/drizzle";
 import { cashRegisterTransactions, appointments, clinics, clients } from "@shared/schema";
 import { audit, auditSuspiciousAccess } from "../../audit";
 import { requirePatientAuth } from "../../middleware/require-patient-auth";
 
 const FOCUS_NFE_BASE = "https://homologacao.focusnfe.com.br/v2";
+const NFSE_TAG_RE = /\[NFSe ref=([^\]]+)\]/;
+
+type EmitSource =
+  | { kind: "transaction"; transactionId: string }
+  | { kind: "appointment"; appointmentId: string };
 
 /**
  * Internal NFS-e emission for the patient portal.
- * Uses the patient's clinic Focus NFe token; tomador info comes from the patient
- * record. Returns Focus NFe response.
- *
- * Stored side-effects: appends to cashRegisterTransactions.description with
- *   `[NFSe ref=<ref>]` so admins can trace it. (No new table.)
+ * Accepts either a cashRegisterTransactions row OR an appointments row that is
+ * marked as paid (without a tx). Stores the resulting `[NFSe ref=<ref>]` tag
+ * back on the originating record so we never emit twice.
  */
-export async function emitNfseForPatientTransaction(opts: {
+export async function emitNfseForPatient(opts: {
   clinicId: string;
   clientId: string;
-  transactionId: string;
+  source: EmitSource;
 }): Promise<{ ok: boolean; status?: number; ref?: string; error?: string; data?: any }> {
-  const txRows = await db
-    .select()
-    .from(cashRegisterTransactions)
-    .where(and(eq(cashRegisterTransactions.id, opts.transactionId), eq(cashRegisterTransactions.clinicId, opts.clinicId)))
-    .limit(1);
-  const tx = txRows[0];
-  if (!tx) return { ok: false, status: 404, error: "Pagamento não encontrado" };
+  let appt: any = null;
+  let valor = 0;
+  let existingTag: string | null = null;
+  let onSuccessTag: () => Promise<void> = async () => {};
+  let sourceShortId = "";
 
-  // Only allow NFS-e for transactions tied to one of the patient's appointments.
-  if (!tx.appointmentId) return { ok: false, status: 400, error: "Pagamento sem consulta vinculada" };
-  const apptRows = await db
-    .select()
-    .from(appointments)
-    .where(and(eq(appointments.id, tx.appointmentId), eq(appointments.clinicId, opts.clinicId)))
-    .limit(1);
-  const appt = apptRows[0];
-  if (!appt || appt.clientId !== opts.clientId) {
-    return { ok: false, status: 403, error: "Pagamento não pertence ao paciente" };
+  if (opts.source.kind === "transaction") {
+    const txRows = await db
+      .select()
+      .from(cashRegisterTransactions)
+      .where(and(
+        eq(cashRegisterTransactions.id, opts.source.transactionId),
+        eq(cashRegisterTransactions.clinicId, opts.clinicId),
+      ))
+      .limit(1);
+    const tx = txRows[0];
+    if (!tx) return { ok: false, status: 404, error: "Pagamento não encontrado" };
+    if (!tx.appointmentId) return { ok: false, status: 400, error: "Pagamento sem consulta vinculada" };
+    const apptRows = await db
+      .select()
+      .from(appointments)
+      .where(and(eq(appointments.id, tx.appointmentId), eq(appointments.clinicId, opts.clinicId)))
+      .limit(1);
+    appt = apptRows[0];
+    if (!appt || appt.clientId !== opts.clientId) {
+      return { ok: false, status: 403, error: "Pagamento não pertence ao paciente" };
+    }
+    valor = parseFloat(String(tx.amount));
+    existingTag = NFSE_TAG_RE.exec(tx.description || "")?.[1] || null;
+    sourceShortId = tx.id.slice(0, 8);
+    onSuccessTag = async () => {
+      const newDesc = `${tx.description || ""} [NFSe ref=__REF__]`.trim();
+      await db.update(cashRegisterTransactions)
+        .set({ description: newDesc.replace("__REF__", refOut) } as any)
+        .where(eq(cashRegisterTransactions.id, tx.id));
+    };
+  } else {
+    const apptRows = await db
+      .select()
+      .from(appointments)
+      .where(and(eq(appointments.id, opts.source.appointmentId), eq(appointments.clinicId, opts.clinicId)))
+      .limit(1);
+    appt = apptRows[0];
+    if (!appt || appt.clientId !== opts.clientId) {
+      return { ok: false, status: 403, error: "Consulta não pertence ao paciente" };
+    }
+    if (appt.paymentStatus !== "paid") {
+      return { ok: false, status: 400, error: "Consulta não está paga" };
+    }
+    valor = parseFloat(String(appt.paymentAmount || "0"));
+    existingTag = NFSE_TAG_RE.exec(appt.notes || "")?.[1] || null;
+    sourceShortId = appt.id.slice(0, 8);
+    onSuccessTag = async () => {
+      const newNotes = `${appt.notes || ""} [NFSe ref=${refOut}]`.trim();
+      await db.update(appointments)
+        .set({ notes: newNotes } as any)
+        .where(eq(appointments.id, appt.id));
+    };
+  }
+
+  if (existingTag) {
+    return { ok: false, status: 409, error: "NFS-e já emitida para este pagamento", ref: existingTag };
+  }
+  if (isNaN(valor) || valor <= 0) {
+    return { ok: false, status: 400, error: "Valor inválido" };
   }
 
   const cliRows = await db.select().from(clients).where(eq(clients.id, opts.clientId)).limit(1);
@@ -50,11 +100,11 @@ export async function emitNfseForPatientTransaction(opts: {
   if (!clinic.cnpj) return { ok: false, status: 400, error: "CNPJ da clínica não cadastrado. Procure a clínica." };
   if (!clinic.focusNfeToken) return { ok: false, status: 400, error: "Emissão de NFS-e não configurada para esta clínica" };
 
-  const ref = `nfse-pat-${opts.clinicId.slice(0, 8)}-${tx.id.slice(0, 8)}`;
-  const valor = parseFloat(String(tx.amount));
-  if (isNaN(valor) || valor <= 0) return { ok: false, status: 400, error: "Valor inválido" };
-  const discriminacao = `Servicos medicos - ${appt.specialty || appt.type || "Consulta"} em ${appt.date} ${appt.time}`;
+  const ref = `nfse-pat-${opts.clinicId.slice(0, 8)}-${sourceShortId}`;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  var refOut = ref; // captured by onSuccessTag closure above
 
+  const discriminacao = `Servicos medicos - ${appt.specialty || appt.type || "Consulta"} em ${appt.date} ${appt.time}`;
   const payload: any = {
     data_emissao: new Date().toISOString(),
     prestador: {
@@ -88,38 +138,105 @@ export async function emitNfseForPatientTransaction(opts: {
   if (!response.ok) {
     return { ok: false, status: response.status, ref, error: result?.mensagem || result?.message || `Erro Focus NFe (${response.status})`, data: result };
   }
-  // Tag the transaction
-  try {
-    const newDesc = `${tx.description || ""} [NFSe ref=${ref}]`.trim();
-    await db.update(cashRegisterTransactions).set({ description: newDesc } as any).where(eq(cashRegisterTransactions.id, tx.id));
-  } catch {}
+  try { await onSuccessTag(); } catch {}
   return { ok: true, ref, data: result };
 }
 
+// Backwards-compatible wrapper used elsewhere.
+export async function emitNfseForPatientTransaction(opts: {
+  clinicId: string;
+  clientId: string;
+  transactionId: string;
+}) {
+  return emitNfseForPatient({
+    clinicId: opts.clinicId,
+    clientId: opts.clientId,
+    source: { kind: "transaction", transactionId: opts.transactionId },
+  });
+}
+
 export function registerPatientPortalFinanceRoutes(app: Express) {
-  // List patient payments (cash transactions linked to patient appointments)
+  // List patient payments — UNION of cash transactions linked to patient
+  // appointments AND paid appointments without a transaction yet.
   app.get("/api/patient-portal/payments", requirePatientAuth, async (req, res) => {
     const p = req.session.patient!;
-    const rows = await db
+
+    // 1) All paid appointments of this patient.
+    const paidAppts = await db
       .select({
-        id: cashRegisterTransactions.id,
-        amount: cashRegisterTransactions.amount,
-        type: cashRegisterTransactions.type,
-        category: cashRegisterTransactions.category,
-        description: cashRegisterTransactions.description,
-        paymentMethod: cashRegisterTransactions.paymentMethod,
-        appointmentId: cashRegisterTransactions.appointmentId,
-        createdAt: cashRegisterTransactions.createdAt,
+        id: appointments.id,
+        date: appointments.date,
+        time: appointments.time,
+        specialty: appointments.specialty,
+        type: appointments.type,
+        doctor: appointments.doctor,
+        paymentAmount: appointments.paymentAmount,
+        paymentMethod: appointments.paymentMethod,
+        notes: appointments.notes,
       })
-      .from(cashRegisterTransactions)
-      .innerJoin(appointments, eq(appointments.id, cashRegisterTransactions.appointmentId))
-      .where(
-        and(
-          eq(cashRegisterTransactions.clinicId, p.clinicId),
-          eq(appointments.clientId, p.clientId),
-        ),
-      )
-      .orderBy(desc(cashRegisterTransactions.createdAt));
+      .from(appointments)
+      .where(and(
+        eq(appointments.clinicId, p.clinicId),
+        eq(appointments.clientId, p.clientId),
+        eq(appointments.paymentStatus, "paid"),
+      ));
+
+    const apptIds = paidAppts.map((a) => a.id);
+
+    // 2) Existing transactions for those appointments (entry only).
+    const txs = apptIds.length
+      ? await db
+          .select({
+            id: cashRegisterTransactions.id,
+            amount: cashRegisterTransactions.amount,
+            type: cashRegisterTransactions.type,
+            category: cashRegisterTransactions.category,
+            description: cashRegisterTransactions.description,
+            paymentMethod: cashRegisterTransactions.paymentMethod,
+            appointmentId: cashRegisterTransactions.appointmentId,
+            createdAt: cashRegisterTransactions.createdAt,
+          })
+          .from(cashRegisterTransactions)
+          .where(and(
+            eq(cashRegisterTransactions.clinicId, p.clinicId),
+            inArray(cashRegisterTransactions.appointmentId, apptIds),
+            eq(cashRegisterTransactions.type, "entry"),
+          ))
+      : [];
+
+    const txByAppt = new Map<string, typeof txs[number]>();
+    for (const t of txs) if (t.appointmentId) txByAppt.set(t.appointmentId, t);
+
+    // 3) Build merged list — one row per paid appointment.
+    const rows = paidAppts.map((a) => {
+      const t = txByAppt.get(a.id);
+      const composedDesc = `Consulta ${a.specialty || a.type || ""} - ${a.doctor || ""}`.trim();
+      const dateIso = a.date && a.time
+        ? new Date(`${a.date}T${a.time}:00`).toISOString()
+        : a.date;
+      // NFS-e tag may live in tx.description (legacy) or appointment.notes.
+      const nfseRef =
+        NFSE_TAG_RE.exec(t?.description || "")?.[1] ||
+        NFSE_TAG_RE.exec(a.notes || "")?.[1] ||
+        null;
+      return {
+        id: t ? t.id : `appt:${a.id}`,
+        amount: t?.amount ?? a.paymentAmount ?? "0",
+        type: t?.type ?? "entry",
+        category: t?.category ?? "pagamento_consulta",
+        description: t?.description ?? composedDesc,
+        paymentMethod: t?.paymentMethod ?? a.paymentMethod ?? null,
+        appointmentId: a.id,
+        appointmentDate: a.date,
+        appointmentTime: a.time,
+        doctor: a.doctor,
+        specialty: a.specialty || a.type,
+        nfseRef,
+        nfseEmitted: !!nfseRef,
+        createdAt: t?.createdAt ?? dateIso,
+      };
+    }).sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)));
+
     audit(req, "VIEW" as any, "cash_register_transactions" as any, null, {
       clinicId: p.clinicId,
       userId: p.clientId,
@@ -130,24 +247,34 @@ export function registerPatientPortalFinanceRoutes(app: Express) {
     res.json(rows);
   });
 
-  // Emit NFS-e for a specific payment
+  // Emit NFS-e for a specific payment. Accepts either a transaction id OR an
+  // `appt:<appointmentId>` synthetic id (for paid appointments without a tx).
   app.post("/api/patient-portal/payments/:id/nfse", requirePatientAuth, async (req, res) => {
-    const p = req.session.patient!;
-    const result = await emitNfseForPatientTransaction({ clinicId: p.clinicId, clientId: p.clientId, transactionId: req.params.id });
-    if (!result.ok) {
-      if (result.status === 403 || result.status === 404) {
-        auditSuspiciousAccess(req, "cash_register_transactions", req.params.id, "OWNERSHIP_FAILED");
+    try {
+      const p = req.session.patient!;
+      const id = req.params.id;
+      const source: EmitSource = id.startsWith("appt:")
+        ? { kind: "appointment", appointmentId: id.slice(5) }
+        : { kind: "transaction", transactionId: id };
+      const result = await emitNfseForPatient({ clinicId: p.clinicId, clientId: p.clientId, source });
+      if (!result.ok) {
+        if (result.status === 403 || result.status === 404) {
+          auditSuspiciousAccess(req, "cash_register_transactions", id, "OWNERSHIP_FAILED");
+        }
+        return res.status(result.status || 500).json({ error: result.error || "Erro ao emitir NFS-e", ref: result.ref });
       }
-      return res.status(result.status || 500).json({ error: result.error || "Erro ao emitir NFS-e" });
+      audit(req, "CREATE" as any, "cash_register_transactions" as any, id, {
+        clinicId: p.clinicId,
+        userId: p.clientId,
+        userName: p.name,
+        userRole: "patient",
+        metadata: { action: "nfse_emit", ref: result.ref },
+      });
+      res.json({ ok: true, ref: result.ref, data: result.data });
+    } catch (e: any) {
+      console.error("[patient-portal] nfse emit error:", e);
+      res.status(500).json({ error: "Erro interno ao emitir NFS-e" });
     }
-    audit(req, "CREATE" as any, "cash_register_transactions" as any, req.params.id, {
-      clinicId: p.clinicId,
-      userId: p.clientId,
-      userName: p.name,
-      userRole: "patient",
-      metadata: { action: "nfse_emit", ref: result.ref },
-    });
-    res.json({ ok: true, ref: result.ref, data: result.data });
   });
 
   // Check NFS-e status by ref
