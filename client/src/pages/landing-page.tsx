@@ -286,30 +286,26 @@ export default function LandingPage() {
               subtitle="12 módulos integrados para automatizar cada etapa do atendimento médico."
             />
           </AnimatedSection>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10 mt-4">
             {features.map((f, i) => (
               <AnimatedSection key={i} delay={(i % 3) * 0.05}>
-                <motion.div
-                  whileHover={{ y: -3 }}
+                <button
+                  type="button"
                   onClick={() => setSelectedFeature(i)}
-                  className="bg-white rounded-2xl p-6 h-full flex flex-col cursor-pointer border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all group"
+                  className="group text-left w-full h-full flex flex-col"
                   data-testid={`card-feature-${i}`}
                 >
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
-                      <f.icon className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-gray-900 mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
-                      <p className="text-sm leading-relaxed text-gray-500">{f.desc}</p>
-                    </div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <f.icon className="w-5 h-5 shrink-0" style={{ color: TEAL }} strokeWidth={1.75} />
+                    <h3 className="text-[15px] font-semibold text-gray-900 tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                      {f.title}
+                    </h3>
                   </div>
-                  <div className="mt-auto flex justify-end">
-                    <span className="text-xs font-semibold flex items-center gap-1 transition-colors" style={{ color: TEAL }}>
-                      Saiba mais <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                    </span>
-                  </div>
-                </motion.div>
+                  <p className="text-sm leading-relaxed text-gray-500 mb-4">{f.desc}</p>
+                  <span className="mt-auto inline-flex items-center gap-1 text-xs font-semibold transition-colors group-hover:gap-1.5" style={{ color: TEAL }}>
+                    Saiba mais <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </button>
               </AnimatedSection>
             ))}
           </div>
