@@ -987,6 +987,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                         Perfil
                                     </Button>
+                                    <div className="h-px bg-slate-200 mx-4" />
                                     <Button 
                                         variant="ghost" 
                                         className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
@@ -1621,6 +1622,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         <UserIcon className="h-4 w-4 mr-3 text-slate-400" />
                                         Perfil
                                     </Button>
+                                    <div className="h-px bg-slate-200 mx-4" />
                                     <Button 
                                         variant="ghost" 
                                         className="w-full justify-start h-12 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
