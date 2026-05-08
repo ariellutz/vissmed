@@ -17,6 +17,7 @@ Vissmed is a medical clinic management platform designed for Brazilian healthcar
   - Container: `flex flex-col h-full min-h-0`
   - Content area: `flex-1 min-h-0 overflow-y-auto`
   - Footer: `shrink-0 bg-white py-3 px-6 border-t`
+- **Link Sharing**: Always use a URL shortener (TinyURL public API: `https://tinyurl.com/api-create.php?url=...`) for any link displayed in share modals or sent via WhatsApp/email/social
 - **File Input**: Use custom button with Portuguese text instead of native input
   - Button text: "Escolher Arquivo"
   - Empty state: "Nenhum arquivo selecionado"

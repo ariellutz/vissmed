@@ -98,6 +98,8 @@ function CardDashboard() {
   const [showWhatsappConfig, setShowWhatsappConfig] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shortUrl, setShortUrl] = useState<string>('');
+  const [shorteningUrl, setShorteningUrl] = useState(false);
   const [showTvPanelConfig, setShowTvPanelConfig] = useState(false);
   const [tvCopied, setTvCopied] = useState(false);
   const queryClient = useQueryClient();
@@ -203,9 +205,31 @@ function CardDashboard() {
     setLocation(path);
   };
 
+  React.useEffect(() => {
+    if (!shareModalOpen || !publicUrl) return;
+    let cancelled = false;
+    setShorteningUrl(true);
+    setShortUrl('');
+    (async () => {
+      try {
+        const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(publicUrl)}`);
+        if (!res.ok) throw new Error('shorten failed');
+        const text = (await res.text()).trim();
+        if (!cancelled && text.startsWith('http')) setShortUrl(text);
+      } catch {
+        if (!cancelled) setShortUrl('');
+      } finally {
+        if (!cancelled) setShorteningUrl(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [shareModalOpen, publicUrl]);
+
+  const shareUrl = shortUrl || publicUrl;
+
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(publicUrl);
+      await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       toast.success("Link copiado!");
       setTimeout(() => setCopied(false), 2000);
@@ -409,7 +433,7 @@ function CardDashboard() {
               </label>
               <div className="flex items-center rounded-full pl-4 pr-1.5 py-1.5">
                 <Input
-                  value={publicUrl}
+                  value={shorteningUrl ? 'Encurtando link...' : shareUrl}
                   readOnly
                   className="flex-1 border-0 bg-transparent shadow-none text-sm text-slate-700 focus-visible:ring-0 focus-visible:ring-offset-0 px-0 h-auto"
                   data-testid="input-public-url"
@@ -440,7 +464,7 @@ function CardDashboard() {
               </label>
               <div className="grid grid-cols-4 gap-2">
                 <button
-                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Agende sua consulta online: ${publicUrl}`)}`, '_blank')}
+                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Agende sua consulta online: ${shareUrl}`)}`, '_blank')}
                   className="group flex items-center justify-center p-3 rounded-2xl transition-all hover:scale-110"
                   data-testid="button-share-whatsapp"
                 >
@@ -448,7 +472,7 @@ function CardDashboard() {
                 </button>
 
                 <button
-                  onClick={() => window.open(`mailto:?subject=${encodeURIComponent('Agende sua consulta online')}&body=${encodeURIComponent(`Olá! Agende sua consulta de forma prática pelo link:\n\n${publicUrl}`)}`, '_blank')}
+                  onClick={() => window.open(`mailto:?subject=${encodeURIComponent('Agende sua consulta online')}&body=${encodeURIComponent(`Olá! Agende sua consulta de forma prática pelo link:\n\n${shareUrl}`)}`, '_blank')}
                   className="group flex items-center justify-center p-3 rounded-2xl transition-all hover:scale-110"
                   data-testid="button-share-email"
                 >
@@ -456,7 +480,7 @@ function CardDashboard() {
                 </button>
 
                 <button
-                  onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}`, '_blank', 'width=600,height=400')}
+                  onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'width=600,height=400')}
                   className="group flex items-center justify-center p-3 rounded-2xl transition-all hover:scale-110"
                   data-testid="button-share-facebook"
                 >
@@ -464,7 +488,7 @@ function CardDashboard() {
                 </button>
 
                 <button
-                  onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Agende sua consulta online: ${publicUrl}`)}`, '_blank', 'width=600,height=400')}
+                  onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Agende sua consulta online: ${shareUrl}`)}`, '_blank', 'width=600,height=400')}
                   className="group flex items-center justify-center p-3 rounded-2xl transition-all hover:scale-110"
                   data-testid="button-share-twitter"
                 >
