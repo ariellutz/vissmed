@@ -1374,9 +1374,6 @@ export default function LandingPage() {
             <div className="col-span-2 md:col-span-4">
               <div className="flex items-center gap-3 mb-5">
                 <img src={logoPocket} alt="Vissmed" className="h-8 w-auto" />
-                <span className="text-lg font-bold text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  Vissmed
-                </span>
               </div>
               <p className="text-sm text-gray-400 leading-relaxed mb-6 max-w-sm">
                 Plataforma completa de gestão para clínicas e consultórios médicos no Brasil. Simplifique sua operação e foque no que importa: cuidar do paciente.
