@@ -209,7 +209,6 @@ export default function LandingPage() {
           style={{ backgroundImage: `url(${heroBgImg})` }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/75 to-white" />
-        <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full opacity-25 pointer-events-none" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div
