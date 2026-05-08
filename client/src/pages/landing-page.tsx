@@ -170,7 +170,7 @@ export default function LandingPage() {
             </button>
             <Link href="/auth">
               <span
-                className="inline-block px-3.5 py-2 text-[11px] font-semibold text-white rounded-full transition-all cursor-pointer hover:opacity-90 whitespace-nowrap"
+                className="inline-block w-[108px] text-center px-3.5 py-2 text-[11px] font-semibold text-white rounded-full transition-all cursor-pointer hover:opacity-90 whitespace-nowrap"
                 style={{ backgroundColor: TEAL }}
                 data-testid="button-login"
               >
