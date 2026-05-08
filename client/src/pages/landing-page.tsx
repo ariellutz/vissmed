@@ -1120,14 +1120,32 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { name: "Básico", desc: "Consultórios e clínicas pequenas", priceMonthly: 197, priceAnnual: 167, discount: 15, popular: false, icon: Zap, features: [
-                { text: "Até 3 profissionais", included: true }, { text: "2 usuários admin", included: true }, { text: "Pacientes ilimitados", included: true }, { text: "Agendamentos ilimitados", included: true }, { text: "Prontuário geral", included: true }, { text: "50 créditos IA/mês", included: true }, { text: "100 créditos WhatsApp/mês", included: true }, { text: "Fila de espera", included: true }, { text: "Agendamento online público", included: true }, { text: "Painel TV", included: true }, { text: "Até 5 convênios", included: true }, { text: "Telemedicina", included: false }, { text: "Pagamento online (Stripe)", included: false }, { text: "API REST v1", included: false }, { text: "IA Psicologia", included: false },
+              { name: "Básico", desc: "Para consultórios pequenos", priceMonthly: 197, priceAnnual: 167, discount: 15, popular: false, icon: Zap, features: [
+                { text: "Até 3 profissionais", included: true },
+                { text: "Pacientes e agendamentos ilimitados", included: true },
+                { text: "Prontuário geral + Painel TV", included: true },
+                { text: "50 créditos IA + 100 WhatsApp/mês", included: true },
+                { text: "Telemedicina", included: false },
+                { text: "Pagamento online", included: false },
+                { text: "IA Psicologia", included: false },
               ] },
-              { name: "Premium", desc: "Clínicas médias com automação completa", priceMonthly: 397, priceAnnual: 327, discount: 18, popular: true, icon: Star, features: [
-                { text: "Até 10 profissionais", included: true }, { text: "5 usuários admin", included: true }, { text: "Pacientes ilimitados", included: true }, { text: "Agendamentos ilimitados", included: true }, { text: "Prontuário geral + Psicologia", included: true }, { text: "500 créditos IA/mês", included: true }, { text: "500 créditos WhatsApp/mês", included: true }, { text: "Fila de espera", included: true }, { text: "Agendamento online público", included: true }, { text: "Painel TV", included: true }, { text: "Até 20 convênios", included: true }, { text: "Telemedicina integrada", included: true }, { text: "Pagamento online (PIX, Cartão, Apple/Google Pay)", included: true }, { text: "API REST v1 (2 API Keys)", included: true }, { text: "IA Psicologia + Chat por voz", included: true }, { text: "Assinatura digital", included: true }, { text: "Lembretes automáticos", included: true }, { text: "Suporte WhatsApp 24h", included: true },
+              { name: "Premium", desc: "Para clínicas em crescimento", priceMonthly: 397, priceAnnual: 327, discount: 18, popular: true, icon: Star, features: [
+                { text: "Até 10 profissionais", included: true },
+                { text: "Tudo do Básico, ilimitado", included: true },
+                { text: "Telemedicina + pagamento online", included: true },
+                { text: "Assinatura digital", included: true },
+                { text: "IA Psicologia + chat por voz", included: true },
+                { text: "500 créditos IA + 500 WhatsApp/mês", included: true },
+                { text: "Suporte WhatsApp 24h", included: true },
               ] },
-              { name: "Enterprise", desc: "Clínicas grandes e redes multi-unidade", priceMonthly: 697, priceAnnual: 547, discount: 22, popular: false, icon: Rocket, features: [
-                { text: "Profissionais ilimitados", included: true }, { text: "Usuários admin ilimitados", included: true }, { text: "Pacientes ilimitados", included: true }, { text: "Agendamentos ilimitados", included: true }, { text: "Prontuário completo + Templates", included: true }, { text: "2.000 créditos IA/mês", included: true }, { text: "2.000 créditos WhatsApp/mês", included: true }, { text: "Tudo do Premium +", included: true }, { text: "Convênios ilimitados", included: true }, { text: "API Keys ilimitadas", included: true }, { text: "Dashboard multi-unidade", included: true }, { text: "Repasses automatizados", included: true }, { text: "Text-to-Speech (narração IA)", included: true }, { text: "Suporte prioritário (SLA 4h)", included: true }, { text: "Onboarding + treinamento incluso", included: true }, { text: "Customizações sob consulta", included: true },
+              { name: "Enterprise", desc: "Para redes multi-unidade", priceMonthly: 697, priceAnnual: 547, discount: 22, popular: false, icon: Rocket, features: [
+                { text: "Profissionais ilimitados", included: true },
+                { text: "Tudo do Premium +", included: true },
+                { text: "Dashboard multi-clínica + repasses", included: true },
+                { text: "API REST com keys ilimitadas", included: true },
+                { text: "2.000 créditos IA + 2.000 WhatsApp/mês", included: true },
+                { text: "Onboarding e treinamento incluso", included: true },
+                { text: "Suporte prioritário (SLA 4h)", included: true },
               ] },
             ].map((plan, i) => (
               <AnimatedSection key={i} delay={i * 0.1}>
