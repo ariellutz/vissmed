@@ -22,6 +22,7 @@ import {
   X, Check, Menu, Shield, Sparkles, CreditCard,
   Fingerprint, FileBadge, Stethoscope, Star, Rocket, Smartphone,
   Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, Send,
+  Lock,
 } from "lucide-react";
 
 const TEAL = "#4a9f91";
@@ -127,6 +128,7 @@ export default function LandingPage() {
     { label: "Mobile", id: "mobile" },
     { label: "Telemedicina", id: "telemedicina" },
     { label: "Assinatura", id: "assinatura" },
+    { label: "Portal", id: "portal-paciente" },
     { label: "Planos", id: "planos" },
   ];
 
@@ -1088,6 +1090,159 @@ export default function LandingPage() {
           </AnimatedSection>
         </div>
       </section>
+      {/* PORTAL DO PACIENTE */}
+      <section id="portal-paciente" className="relative py-20 md:py-28 bg-gray-50 overflow-hidden">
+        <div className="relative max-w-6xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Portal do paciente"
+              title="Seus pacientes no"
+              highlight="controle"
+              subtitle="Um espaço seguro e exclusivo para cada paciente acompanhar consultas, baixar documentos, pagar e gerenciar a privacidade — disponível 24 horas, sem aplicativo."
+            />
+          </AnimatedSection>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center mb-16">
+            {/* LEFT: capability list */}
+            <AnimatedSection>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-6" style={{ color: TEAL }}>O que o paciente faz sozinho</p>
+              <div className="space-y-4">
+                {[
+                  { icon: Shield, title: "Login com código por e-mail", desc: "Sem senha decorada. Acesso por código de 6 dígitos enviado ao e-mail, com cadastro guiado e verificação por CPF." },
+                  { icon: Calendar, title: "Consultas e telemedicina", desc: "Visualizar agendamentos, confirmar presença, cancelar (com reembolso em crédito) e entrar direto na sala de vídeo." },
+                  { icon: FileText, title: "Documentos médicos", desc: "Receituários, atestados, laudos e exames disponíveis para download imediato, com auditoria de cada visualização." },
+                  { icon: CreditCard, title: "Financeiro e NFS-e", desc: "Histórico completo de pagamentos e emissão da própria nota fiscal de serviço, sem precisar pedir à recepção." },
+                  { icon: Sparkles, title: "Créditos pré-pagos", desc: "Recarga via Stripe (PIX ou cartão) para usar em consultas e telemedicina, com extrato detalhado e reembolso automático." },
+                  { icon: CalendarDays, title: "Agendamento próprio", desc: "Marcar nova consulta com dados pré-preenchidos, escolhendo profissional, data e horário disponíveis." },
+                  { icon: Bell, title: "Notificações centralizadas", desc: "Lembretes da clínica, mensagens do WhatsApp e alertas importantes em uma caixa de entrada única." },
+                  { icon: Lock, title: "Privacidade LGPD", desc: "Solicitar exportação ou exclusão de dados, ver o log completo de acessos e revogar consentimentos a qualquer momento." },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-start gap-4" data-testid={`portal-cap-${i}`}>
+                    <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.title}</h4>
+                      <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/portal-paciente">
+                <span
+                  className="inline-flex items-center gap-2 mt-8 px-6 py-3 text-sm font-semibold text-white rounded-full transition-all cursor-pointer hover:opacity-90 shadow-sm"
+                  style={{ backgroundColor: TEAL }}
+                  data-testid="link-portal-learn-more"
+                >
+                  Conhecer o Portal
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </Link>
+            </AnimatedSection>
+
+            {/* RIGHT: coded portal mockup (phone) */}
+            <AnimatedSection delay={0.15} className="flex justify-center">
+              <div className="relative w-full max-w-[360px]">
+                <div className="absolute -inset-6 rounded-[2.5rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}1f, transparent)` }} />
+
+                {/* phone frame */}
+                <div className="relative rounded-[2.25rem] bg-gray-900 p-3 shadow-2xl">
+                  <div className="rounded-[1.75rem] bg-white overflow-hidden">
+                    {/* status bar */}
+                    <div className="flex items-center justify-between px-5 pt-3 pb-2 text-[10px] text-gray-400 tabular-nums">
+                      <span>09:41</span>
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: `${TEAL}30` }} />
+                        <span>5G</span>
+                      </div>
+                    </div>
+
+                    {/* portal header */}
+                    <div className="px-5 pb-4 border-b border-gray-100">
+                      <p className="text-[10px] text-gray-400 uppercase tracking-wider">Portal · Clínica Vissmed</p>
+                      <h3 className="text-base font-bold text-gray-900 mt-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Olá, Maria</h3>
+                    </div>
+
+                    {/* next appointment card */}
+                    <div className="px-5 py-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider mb-2" style={{ color: TEAL }}>Próxima consulta</p>
+                      <div className="rounded-xl p-3 border border-gray-200">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-bold text-gray-900">Dr. Felipe Costa</span>
+                          <Video className="w-3.5 h-3.5" style={{ color: TEAL }} />
+                        </div>
+                        <p className="text-[11px] text-gray-500 mb-3">Cardiologia · Telemedicina</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] text-gray-700 tabular-nums">12/05/2026 · 14h30</span>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: `${TEAL}15`, color: TEAL }}>Confirmada</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* shortcuts grid */}
+                    <div className="px-5 pb-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider mb-2 text-gray-400">Atalhos</p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { icon: Calendar, label: "Agendar" },
+                          { icon: FileText, label: "Documentos" },
+                          { icon: CreditCard, label: "Financeiro" },
+                          { icon: Sparkles, label: "Créditos" },
+                        ].map((s, i) => (
+                          <div key={i} className="flex flex-col items-center gap-1.5 py-2 rounded-lg border border-gray-100">
+                            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
+                              <s.icon className="w-3.5 h-3.5" style={{ color: TEAL }} />
+                            </div>
+                            <span className="text-[9px] text-gray-600 font-medium">{s.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* notifications strip */}
+                    <div className="px-5 pb-5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider mb-2 text-gray-400">Notificações</p>
+                      <div className="space-y-2">
+                        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-gray-50">
+                          <Bell className="w-3 h-3 mt-0.5 flex-shrink-0" style={{ color: TEAL }} />
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-semibold text-gray-900 truncate">Receita disponível</p>
+                            <p className="text-[9px] text-gray-500 truncate">Sua receita foi liberada para download</p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-gray-50">
+                          <CheckCircle className="w-3 h-3 mt-0.5 flex-shrink-0" style={{ color: TEAL }} />
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-semibold text-gray-900 truncate">Pagamento confirmado</p>
+                            <p className="text-[9px] text-gray-500 truncate">R$ 250,00 · Telemedicina · 12/05</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </AnimatedSection>
+          </div>
+
+          {/* benefit strip */}
+          <AnimatedSection delay={0.2}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10 pt-10 border-t border-gray-200">
+              {[
+                { value: "24/7", label: "Disponível" },
+                { value: "0", label: "Apps para instalar" },
+                { value: "100%", label: "LGPD compliant" },
+                { value: "1 link", label: "Por clínica" },
+              ].map((s, i) => (
+                <div key={i} className="text-center md:text-left">
+                  <p className="text-3xl md:text-4xl font-bold mb-1 tabular-nums" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.value}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </AnimatedSection>
+        </div>
+      </section>
+
       {/* PLANOS */}
       <section id="planos" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
