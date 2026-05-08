@@ -1067,7 +1067,7 @@ export default function FinanceiroPage() {
               {loadingSummary ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm md:text-xl font-bold text-slate-900" data-testid="text-receita-total">
+                <span className="text-sm md:text-xl font-bold text-slate-800" data-testid="text-receita-total">
                   {formatCurrency(summary?.totalRevenue || 0)}
                 </span>
               )}
