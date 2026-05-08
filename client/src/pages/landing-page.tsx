@@ -401,9 +401,7 @@ export default function LandingPage() {
                   { icon: AlertCircle, text: "Fila de espera notificada na hora" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3" data-testid={`whatsapp-step-${i}`}>
-                    <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}15` }}>
-                      <item.icon className="w-3.5 h-3.5" strokeWidth={2.25} style={{ color: TEAL }} />
-                    </div>
+                    <item.icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} style={{ color: TEAL }} />
                     <span className="text-sm text-gray-700">{item.text}</span>
                   </div>
                 ))}
@@ -514,9 +512,7 @@ export default function LandingPage() {
             {/* LEFT: copy + stats + bullets */}
             <AnimatedSection className="md:order-2">
               <div className="inline-flex items-center gap-2.5 mb-5">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
-                  <Brain className="w-5 h-5" style={{ color: TEAL }} />
-                </div>
+                <Brain className="w-5 h-5" style={{ color: TEAL }} />
                 <span className="text-sm font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>Inteligência Artificial</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
@@ -547,9 +543,7 @@ export default function LandingPage() {
                   { icon: FileText, text: "Resumo pronto para o prontuário" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3" data-testid={`ai-bullet-${i}`}>
-                    <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}15` }}>
-                      <item.icon className="w-3.5 h-3.5" strokeWidth={2.25} style={{ color: TEAL }} />
-                    </div>
+                    <item.icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} style={{ color: TEAL }} />
                     <span className="text-sm text-gray-700">{item.text}</span>
                   </div>
                 ))}
@@ -694,9 +688,7 @@ export default function LandingPage() {
                   { icon: ClipboardList, text: "Prontuário eletrônico mobile" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3 py-3 px-4 rounded-xl bg-white border border-gray-200" data-testid={`mobile-feature-${i}`}>
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
-                      <item.icon className="w-4 h-4" style={{ color: TEAL }} />
-                    </div>
+                    <item.icon className="w-5 h-5 flex-shrink-0" style={{ color: TEAL }} />
                     <span className="text-sm font-medium text-gray-700">{item.text}</span>
                   </div>
                 ))}
@@ -768,9 +760,7 @@ export default function LandingPage() {
                   { icon: Bell, title: "Lembretes automáticos", desc: "WhatsApp envia lembretes 48h, 24h e 2h antes. O paciente nunca esquece da consulta." },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-4" data-testid={`tele-feature-${i}`}>
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
-                      <item.icon className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
+                    <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.title}</h4>
                       <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
@@ -797,8 +787,8 @@ export default function LandingPage() {
                   { step: "04", label: "Prontuário", desc: "Registro completo e automático", icon: FileText },
                 ].map((item, i) => (
                   <div key={i} className="text-center" data-testid={`tele-step-${i}`}>
-                    <div className="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-white border border-gray-200">
-                      <item.icon className="w-6 h-6" style={{ color: TEAL }} />
+                    <div className="mx-auto mb-3 flex items-center justify-center">
+                      <item.icon className="w-7 h-7" style={{ color: TEAL }} />
                     </div>
                     <span className="text-[10px] font-bold tracking-widest block mb-1" style={{ color: TEAL }}>{item.step}</span>
                     <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.label}</h4>
@@ -833,9 +823,7 @@ export default function LandingPage() {
                   { icon: Stethoscope, title: "Encaminhamentos", desc: "Encaminhamento para especialistas com histórico clínico, exames e diagnóstico do paciente." },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`sig-doc-${i}`}>
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}12` }}>
-                      <item.icon className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
+                    <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.title}</h4>
                       <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
@@ -848,9 +836,7 @@ export default function LandingPage() {
               <div className="space-y-5">
                 <div className="rounded-2xl p-7 bg-white border border-gray-200">
                   <div className="flex items-center gap-3 mb-5">
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
-                      <Fingerprint className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
+                    <Fingerprint className="w-5 h-5" style={{ color: TEAL }} />
                     <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Como funciona</h3>
                   </div>
                   <div className="space-y-4">
@@ -938,9 +924,7 @@ export default function LandingPage() {
                   )}
                   <div className="p-7 flex-1 flex flex-col">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
-                        <plan.icon className="w-5 h-5" style={{ color: TEAL }} />
-                      </div>
+                      <plan.icon className="w-5 h-5 flex-shrink-0" style={{ color: TEAL }} />
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{plan.name}</h3>
                         <p className="text-xs text-gray-500">{plan.desc}</p>
@@ -1040,9 +1024,7 @@ export default function LandingPage() {
             ].map((item, i) => (
               <AnimatedSection key={i} delay={(i % 3) * 0.08}>
                 <div className="bg-white rounded-2xl p-6 h-full border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all" data-testid={`infra-card-${i}`}>
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: `${TEAL}12` }}>
-                    <item.icon className="w-5 h-5" style={{ color: TEAL }} />
-                  </div>
+                  <item.icon className="w-6 h-6 mb-4" style={{ color: TEAL }} />
                   <h3 className="text-base font-semibold text-gray-900 mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{item.title}</h3>
                   <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
                 </div>
@@ -1164,9 +1146,7 @@ export default function LandingPage() {
               >
                 <div className="shrink-0 px-6 py-5 flex items-center justify-between border-b border-gray-200">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}12` }}>
-                      <Icon className="w-5 h-5" style={{ color: TEAL }} />
-                    </div>
+                    <Icon className="w-5 h-5 flex-shrink-0" style={{ color: TEAL }} />
                     <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
                   </div>
                   <button onClick={() => setSelectedFeature(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer" data-testid="button-close-modal">
@@ -1183,9 +1163,7 @@ export default function LandingPage() {
                   <div className="space-y-3">
                     {f.details.map((detail, di) => (
                       <div key={di} className="flex items-start gap-3">
-                        <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: `${TEAL}15` }}>
-                          <Check className="w-3 h-3" style={{ color: TEAL }} />
-                        </div>
+                        <Check className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
                         <span className="text-sm text-gray-700 leading-relaxed">{detail}</span>
                       </div>
                     ))}
