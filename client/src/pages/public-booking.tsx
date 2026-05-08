@@ -646,18 +646,24 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
       <div className="absolute inset-0 bg-white/75 z-0" />
       <div className="bg-[#4a9f91] text-white py-4 px-4 sticky top-0 z-50 shadow-md">
         <div className="flex items-center justify-center gap-3">
-          {clinic.logo ? (
-            <img src={clinic.logo} alt={clinic.name} className="w-14 h-14 rounded-full object-cover ring-2 ring-white/50" />
-          ) : (
-            <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xl ring-2 ring-white/50">
-              {clinic.name?.charAt(0)}
-            </div>
+          {!props.embedded && (
+            <>
+              {clinic.logo ? (
+                <img src={clinic.logo} alt={clinic.name} className="w-14 h-14 rounded-full object-cover ring-2 ring-white/50" />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xl ring-2 ring-white/50">
+                  {clinic.name?.charAt(0)}
+                </div>
+              )}
+            </>
           )}
           <div className="text-left flex items-baseline gap-2">
-            <h1 className="text-lg font-bold leading-tight" data-testid="text-clinic-name">
-              {clinic.name}
-            </h1>
-            <p className="text-white/80 text-xs">Agendamento Online</p>
+            {!props.embedded && (
+              <h1 className="text-lg font-bold leading-tight" data-testid="text-clinic-name">
+                {clinic.name}
+              </h1>
+            )}
+            <p className={cn("text-white/80 text-xs", props.embedded && "text-white text-base font-semibold")}>Agendamento Online</p>
           </div>
         </div>
       </div>
