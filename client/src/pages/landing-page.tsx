@@ -1248,36 +1248,42 @@ export default function LandingPage() {
         </div>
       </section>
       {/* SECURITY */}
-      <section className="relative py-20 md:py-28 bg-gray-50">
+      <section className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
           <AnimatedSection>
             <SectionHeader
               eyebrow="Infraestrutura"
               title="Segurança, controle e"
               highlight="escalabilidade"
-              subtitle="Por trás de cada funcionalidade, uma infraestrutura robusta que garante a proteção dos dados, o controle total e o crescimento da sua operação."
+              subtitle="Uma infraestrutura robusta por trás de cada funcionalidade, garantindo proteção, controle e crescimento."
             />
           </AnimatedSection>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+
+          {/* features grid — minimalist, no boxes */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 mb-16">
             {[
-              { icon: Building2, title: "Multi-clínica", desc: "Gerencie múltiplas unidades com um único painel master. Cada clínica tem seus dados isolados, mas você acompanha tudo de um lugar só." },
-              { icon: Shield, title: "Segurança total", desc: "Dados criptografados, sessões protegidas e controle de acesso por função. Médicos só veem o que precisam." },
-              { icon: Monitor, title: "Painel TV", desc: "Tela de chamada para a recepção. Exibe a fila de atendimento em tempo real com nomes protegidos por privacidade." },
-              { icon: Users, title: "Fila de espera", desc: "Quando um paciente cancela, o sistema notifica automaticamente via WhatsApp quem está na fila." },
-              { icon: CreditCard, title: "Créditos de paciente", desc: "Consultas canceladas com pagamento geram crédito automático. O paciente usa o saldo em futuros agendamentos." },
-              { icon: UserCog, title: "Controle de acesso", desc: "4 níveis de permissão: master, admin, usuário e médico. Cada perfil vê apenas os módulos autorizados." },
+              { icon: Building2, title: "Multi-clínica", desc: "Gerencie várias unidades em um único painel, com dados isolados por clínica." },
+              { icon: Shield, title: "Segurança total", desc: "Dados criptografados, sessões protegidas e controle de acesso por função." },
+              { icon: Monitor, title: "Painel TV", desc: "Fila de atendimento em tempo real, com nomes protegidos por privacidade." },
+              { icon: Users, title: "Fila de espera", desc: "Cancelou? O sistema notifica via WhatsApp quem está na fila, automaticamente." },
+              { icon: CreditCard, title: "Créditos de paciente", desc: "Cancelamentos pagos viram crédito automático, usado em futuros agendamentos." },
+              { icon: UserCog, title: "Controle de acesso", desc: "4 níveis de permissão: master, admin, usuário e médico." },
             ].map((item, i) => (
-              <AnimatedSection key={i} delay={(i % 3) * 0.08}>
-                <div className="bg-white rounded-2xl p-6 h-full border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all" data-testid={`infra-card-${i}`}>
-                  <item.icon className="w-6 h-6 mb-4" style={{ color: TEAL }} />
-                  <h3 className="text-base font-semibold text-gray-900 mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{item.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+              <AnimatedSection key={i} delay={(i % 2) * 0.08}>
+                <div className="flex items-start gap-4" data-testid={`infra-card-${i}`}>
+                  <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
+                  <div>
+                    <h3 className="text-base font-semibold text-gray-900 mb-1.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{item.title}</h3>
+                    <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+                  </div>
                 </div>
               </AnimatedSection>
             ))}
           </div>
-          <AnimatedSection delay={0.3}>
-            <div className="rounded-2xl p-8 md:p-10 bg-white border border-gray-200">
+
+          {/* stats — clean strip, no card */}
+          <AnimatedSection delay={0.2}>
+            <div className="border-t border-gray-200 pt-10">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
                 {[
                   { value: "256", suffix: "-bit", label: "Criptografia AES" },
@@ -1286,10 +1292,10 @@ export default function LandingPage() {
                   { value: "24", suffix: "/7", label: "Monitoramento" },
                 ].map((stat, i) => (
                   <div key={i} data-testid={`infra-stat-${i}`}>
-                    <div className="text-2xl md:text-3xl font-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: TEAL }}>
-                      {stat.value}<span className="text-lg">{stat.suffix}</span>
+                    <div className="text-3xl md:text-4xl font-bold mb-1.5 tabular-nums" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: TEAL }}>
+                      {stat.value}<span className="text-xl">{stat.suffix}</span>
                     </div>
-                    <p className="text-xs text-gray-500 font-medium">{stat.label}</p>
+                    <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">{stat.label}</p>
                   </div>
                 ))}
               </div>
