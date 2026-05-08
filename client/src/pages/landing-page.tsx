@@ -1052,11 +1052,6 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* floating verification chip */}
-                <div className="absolute -bottom-4 -left-4 md:-left-6 hidden md:flex items-center gap-2 px-3 py-2 rounded-full bg-white shadow-lg border border-gray-200">
-                  <Shield className="w-4 h-4" style={{ color: TEAL }} />
-                  <span className="text-[10px] font-semibold text-gray-700">Validade jurídica plena</span>
-                </div>
               </div>
             </AnimatedSection>
           </div>
