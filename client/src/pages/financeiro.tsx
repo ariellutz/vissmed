@@ -1078,7 +1078,7 @@ export default function FinanceiroPage() {
               {loadingDoctors ? (
                 <Skeleton className="h-7 w-28" />
               ) : (
-                <span className="text-sm md:text-xl font-bold text-slate-900" data-testid="text-repasse-medicos">
+                <span className="text-sm md:text-xl font-bold text-slate-800" data-testid="text-repasse-medicos">
                   {formatCurrency(totalDoctorPayout)}
                 </span>
               )}
