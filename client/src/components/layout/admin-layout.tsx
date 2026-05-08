@@ -1515,7 +1515,7 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                 </div>
                                 )}
 
-                                <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-2xl p-4 border border-amber-200/50">
+                                <div className="rounded-2xl p-4">
                                     <div className="flex items-center gap-2 mb-3">
                                         <Crown className="h-5 w-5 text-amber-500" />
                                         <span className="font-semibold text-slate-800">Plano {planLabels[clinicPlanTier] || 'Básico'}</span>
