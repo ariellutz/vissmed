@@ -11,10 +11,27 @@ export interface SessionUser {
   teamMemberId?: string;
 }
 
+export interface SessionPatient {
+  clientId: string;
+  clinicId: string;
+  name: string;
+  email: string;
+  loggedInAt: number;
+}
+
+export interface SessionPatientPending {
+  email: string;
+  clinicId: string;
+  verifiedAt: number;
+  expiresAt: number;
+}
+
 declare module 'express-session' {
   interface SessionData {
     user?: SessionUser;
     userId?: string;
+    patient?: SessionPatient;
+    patientPending?: SessionPatientPending;
   }
 }
 

@@ -325,10 +325,24 @@ export const clients = pgTable("clients", {
   tags: text("tags").array(), // VIP, attention, new, etc
   notes: text("notes"),
   avatar: text("avatar"),
-  
+
+  // ===== Patient Portal credentials =====
+  portalEmail: text("portal_email"),                                  // lowercase, unique per clinic when set
+  portalEmailVerified: boolean("portal_email_verified").notNull().default(false),
+  portalUsername: text("portal_username"),                            // unique per clinic when set
+  portalPasswordHash: text("portal_password_hash"),                   // bcrypt hash
+  portalLastAccess: timestamp("portal_last_access"),
+  portalAccessEnabled: boolean("portal_access_enabled").notNull().default(true),
+  portalLgpdAcceptedAt: timestamp("portal_lgpd_accepted_at"),
+  portalLgpdVersion: text("portal_lgpd_version"),
+
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at"),
-});
+}, (table) => [
+  index("clients_clinic_portal_username_idx").on(table.clinicId, table.portalUsername),
+  index("clients_clinic_portal_email_idx").on(table.clinicId, table.portalEmail),
+  index("clients_clinic_cpf_idx").on(table.clinicId, table.cpf),
+]);
 
 export const insertClientSchema = createInsertSchema(clients).omit({
   id: true,
@@ -1007,3 +1021,56 @@ export const insertShortLinkSchema = createInsertSchema(shortLinks).omit({
 
 export type InsertShortLink = z.infer<typeof insertShortLinkSchema>;
 export type ShortLink = typeof shortLinks.$inferSelect;
+
+// ============================================================================
+// Patient Portal: OTP codes + LGPD requests
+// ============================================================================
+
+export const patientEmailOtps = pgTable("patient_email_otps", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").references(() => clinics.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  codeHash: text("code_hash").notNull(),
+  purpose: text("purpose").notNull(), // login_start, password_reset, email_verification
+  expiresAt: timestamp("expires_at").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  consumed: boolean("consumed").notNull().default(false),
+  ipAddress: text("ip_address"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("patient_email_otps_email_idx").on(table.email, table.clinicId),
+  index("patient_email_otps_expires_idx").on(table.expiresAt),
+]);
+
+export const insertPatientEmailOtpSchema = createInsertSchema(patientEmailOtps).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertPatientEmailOtp = z.infer<typeof insertPatientEmailOtpSchema>;
+export type PatientEmailOtp = typeof patientEmailOtps.$inferSelect;
+
+export const patientLgpdRequests = pgTable("patient_lgpd_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
+  clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  type: text("type").notNull(), // export, deletion
+  status: text("status").notNull().default("pending"), // pending, completed, rejected
+  reason: text("reason"),
+  notes: text("notes"),
+  requestedAt: timestamp("requested_at").notNull().defaultNow(),
+  processedAt: timestamp("processed_at"),
+  processedBy: varchar("processed_by"),
+}, (table) => [
+  index("patient_lgpd_requests_clinic_idx").on(table.clinicId, table.status),
+  index("patient_lgpd_requests_client_idx").on(table.clientId),
+]);
+
+export const insertPatientLgpdRequestSchema = createInsertSchema(patientLgpdRequests).omit({
+  id: true,
+  requestedAt: true,
+  processedAt: true,
+  processedBy: true,
+  status: true,
+});
+export type InsertPatientLgpdRequest = z.infer<typeof insertPatientLgpdRequestSchema>;
+export type PatientLgpdRequest = typeof patientLgpdRequests.$inferSelect;

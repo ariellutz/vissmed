@@ -96,7 +96,9 @@ function CardDashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const [showWhatsappConfig, setShowWhatsappConfig] = useState(false);
-  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareMode, setShareMode] = useState<'agenda' | 'pacientes' | null>(null);
+  const shareModalOpen = shareMode !== null;
+  const setShareModalOpen = (open: boolean) => setShareMode(open ? (shareMode || 'agenda') : null);
   const [copied, setCopied] = useState(false);
   const [shortUrl, setShortUrl] = useState<string>('');
   const [shorteningUrl, setShorteningUrl] = useState(false);
@@ -118,6 +120,8 @@ function CardDashboard() {
 
   const clinicSlug = clinicData?.slug;
   const publicUrl = clinicSlug ? `${window.location.origin}/agendar/${clinicSlug}` : (clinicId ? `${window.location.origin}/agendar/${clinicId}` : '');
+  const patientPortalUrl = clinicSlug ? `${window.location.origin}/p/${clinicSlug}` : (clinicId ? `${window.location.origin}/p/${clinicId}` : '');
+  const currentLongUrl = shareMode === 'pacientes' ? patientPortalUrl : publicUrl;
 
   const { data: tvPanelConfig } = useQuery({
     queryKey: ["/api/tv-panel-config"],
@@ -206,7 +210,7 @@ function CardDashboard() {
   };
 
   React.useEffect(() => {
-    if (!shareModalOpen || !publicUrl) return;
+    if (!shareModalOpen || !currentLongUrl) return;
     let cancelled = false;
     setShorteningUrl(true);
     setShortUrl('');
@@ -216,7 +220,7 @@ function CardDashboard() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ url: publicUrl }),
+          body: JSON.stringify({ url: currentLongUrl }),
         });
         if (!res.ok) throw new Error('shorten failed');
         const data = await res.json();
@@ -228,9 +232,9 @@ function CardDashboard() {
       }
     })();
     return () => { cancelled = true; };
-  }, [shareModalOpen, publicUrl]);
+  }, [shareModalOpen, currentLongUrl]);
 
-  const shareUrl = shortUrl || publicUrl;
+  const shareUrl = shortUrl || currentLongUrl;
 
   const handleCopyLink = async () => {
     try {
@@ -268,9 +272,9 @@ function CardDashboard() {
               isLocked={!allowedMenus.includes(card.id)}
               onShareClick={
                 card.id === 'agenda' && clinicId
-                  ? () => setShareModalOpen(true)
+                  ? () => setShareMode('agenda')
                   : card.id === 'pacientes' && clinicId
-                    ? () => {}
+                    ? () => setShareMode('pacientes')
                     : undefined
               }
             />
@@ -330,7 +334,7 @@ function CardDashboard() {
                 >
                   {card.id === 'agenda' && !locked && clinicId && (
                     <button
-                      onClick={(e) => { e.stopPropagation(); setShareModalOpen(true); }}
+                      onClick={(e) => { e.stopPropagation(); setShareMode('agenda'); }}
                       data-testid="button-share-agenda-mobile"
                       className="absolute top-2 right-2 p-1.5 rounded-full"
                     >
@@ -339,7 +343,7 @@ function CardDashboard() {
                   )}
                   {card.id === 'pacientes' && !locked && clinicId && (
                     <button
-                      onClick={(e) => { e.stopPropagation(); }}
+                      onClick={(e) => { e.stopPropagation(); setShareMode('pacientes'); }}
                       data-testid="button-share-pacientes-mobile"
                       className="absolute top-2 right-2 p-1.5 rounded-full"
                     >
@@ -436,10 +440,12 @@ function CardDashboard() {
               </div>
               <div className="flex-1 text-left">
                 <DialogTitle className="text-white text-lg font-semibold leading-tight">
-                  Compartilhar Agenda
+                  {shareMode === 'pacientes' ? 'Compartilhar Portal do Paciente' : 'Compartilhar Agenda'}
                 </DialogTitle>
                 <p className="text-white/80 text-xs mt-0.5">
-                  Envie o link para seus pacientes agendarem online
+                  {shareMode === 'pacientes'
+                    ? 'Envie o link para seus pacientes acessarem o portal'
+                    : 'Envie o link para seus pacientes agendarem online'}
                 </p>
               </div>
             </div>
@@ -448,7 +454,7 @@ function CardDashboard() {
           <div className="px-6 py-6 space-y-6 bg-[#F5F2EF]">
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                Link da sua agenda
+                {shareMode === 'pacientes' ? 'Link do portal do paciente' : 'Link da sua agenda'}
               </label>
               <div className="flex items-center rounded-full pl-4 pr-1.5 py-1.5">
                 <Input
@@ -483,7 +489,7 @@ function CardDashboard() {
               </label>
               <div className="grid grid-cols-4 gap-2">
                 <button
-                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Agende sua consulta online: ${shareUrl}`)}`, '_blank')}
+                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(shareMode === 'pacientes' ? `Acesse seu portal do paciente: ${shareUrl}` : `Agende sua consulta online: ${shareUrl}`)}`, '_blank')}
                   className="group flex items-center justify-center p-3 rounded-2xl transition-all hover:scale-110"
                   data-testid="button-share-whatsapp"
                 >
@@ -519,7 +525,7 @@ function CardDashboard() {
 
           <div className="px-6 py-4 border-t bg-white flex gap-3">
             <Button
-              onClick={() => window.open(publicUrl, '_blank')}
+              onClick={() => window.open(currentLongUrl, '_blank')}
               variant="outline"
               className="flex-1 rounded-full border-slate-200 text-slate-700 hover:bg-slate-50"
               data-testid="button-open-link"

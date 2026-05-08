@@ -20,6 +20,7 @@ import { registerWhatsappRoutes } from "./modules/whatsapp";
 import { registerPublicRoutes } from "./modules/public";
 import { registerMiscRoutes } from "./modules/misc";
 import { registerShortLinkRoutes } from "./modules/short-links";
+import { registerPatientPortalRoutes, applyPatientCreditTopup } from "./modules/patient-portal";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -28,6 +29,22 @@ export async function registerRoutes(
   WebhookHandlers.setCheckoutCompletedCallback(async (session) => {
     if (session.payment_status !== 'paid') {
       console.log(`Checkout: payment_status is ${session.payment_status}, waiting for async confirmation`);
+      return;
+    }
+
+    if (session.metadata?.type === 'patient_credit_topup' && session.metadata?.clientId && session.metadata?.clinicId) {
+      try {
+        await applyPatientCreditTopup({
+          sessionId: session.id,
+          clinicId: session.metadata.clinicId,
+          clientId: session.metadata.clientId,
+          amountCents: session.amount_total || 0,
+          paymentMethodTypes: session.payment_method_types || [],
+        });
+        console.log(`Patient credit topup applied for client ${session.metadata.clientId} (${session.amount_total ? (session.amount_total / 100).toFixed(2) : '0.00'} BRL)`);
+      } catch (err) {
+        console.error("Error applying patient credit topup:", err);
+      }
       return;
     }
 
@@ -149,6 +166,7 @@ export async function registerRoutes(
   registerWhatsappRoutes(app);
   registerPublicRoutes(app);
   registerShortLinkRoutes(app);
+  registerPatientPortalRoutes(app);
 
   registerApiV1Routes(app);
 

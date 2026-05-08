@@ -238,3 +238,24 @@ The system supports four user roles (`master`, `admin`, `user`, `doctor`), with 
 
 ### Communication
 - **WhatsApp Integration**: Vissmed WhatsApp Cloud API proxy for sending automated messages (waitlist, new appointment, confirmation, reminder). Configurable templates and retry logic.
+
+## Patient Portal (`/p/:clinicSlug`)
+Patient-facing self-service portal, per clinic. Routes: login at `/p/:clinicSlug`, authenticated app at `/p/:clinicSlug/portal/*`.
+
+**Auth flow**: email → OTP (6 digits via `patient_email_otps`) → CPF check → branches into `existing_account` (login with username+password), `existing_no_account` (setup credentials with suggested username) or `new` (full signup with LGPD consent). Standard subsequent logins use clinicId+username+password (bcrypt). Forgot-password also uses OTP.
+
+**Backend modules** (`server/modules/patient-portal/`): `auth`, `me`, `appointments`, `documents`, `finance` (NFS-e self-emit via Focus NFe homologação), `credits` (Stripe top-up + cancel-with-refund), `notifications`, `lgpd` (export/deletion requests + access log + consents), `helpers`, `index`.
+
+**Schema**: `clients` extended with `portalEmail`, `portalEmailVerified`, `portalUsername`, `portalPasswordHash`, `portalLastAccess`, `portalAccessEnabled`, `portalLgpdAcceptedAt`, `portalLgpdVersion`. New tables: `patient_email_otps`, `patient_lgpd_requests`. Session field `req.session.patient` (coexists with admin session).
+
+**Security**: dedicated rate limiters (`patientAuthLimiter`, `patientOtpLimiter`, `patientApiLimiter`), `requirePatientAuth` middleware, anti-enumeration (always 200 on `otp/start`), full audit (LOGIN/LOGOUT/OTP_SENT/OTP_VERIFIED/SIGNUP/PORTAL_ACCESS_BLOCKED + VIEW on documents/appointments), distributed lock on credit operations (`credit:lock:{clientId}`), idempotent Stripe webhook branch (`patient_credit_topup` keyed by `session.id`).
+
+**Anti-takeover (CPF + email-on-file)**: `setup-credentials` only activates a portal account for an existing patient when the OTP-verified email matches the patient's `email` or `portalEmail` already on file at the clinic. Mismatch returns `existing_email_mismatch` (cpf-check) or 403 (setup) and audits `PORTAL_ACCESS_BLOCKED`. Patients without a registered email must have it added by the clinic before they can self-enroll. Defense-in-depth: check is enforced both at cpf-check (UX) and setup-credentials (final gate).
+
+**Migrations**: `server/db/migrations/0003_patient_portal.sql` provisions `clients.portal_*` columns, `patient_email_otps`, `patient_lgpd_requests`, and supporting indexes (idempotent — safe to re-run).
+
+**Mailer**: `server/mailer.ts` — Resend adapter (when `RESEND_API_KEY` + `EMAIL_FROM` set), console fallback in dev. Templates: `otpEmail`, `passwordResetEmail`, `welcomeEmail`.
+
+**Frontend** (`client/src/pages/patient-portal/`): `login`, `layout`, `home`, `consultas`, `documentos`, `financeiro`, `creditos`, `agendar`, `perfil`, `notificacoes`, `privacidade`. Auth via `usePatient()` hook.
+
+**Share link**: dashboard "Pacientes" card shares the portal URL (`/p/:clinicSlug`) through the in-house shortener, separate from the agenda share.

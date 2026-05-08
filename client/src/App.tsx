@@ -64,6 +64,17 @@ import PaymentConfirmedPage from "@/pages/payment-confirmed";
 import VerificarAssinatura from "@/pages/verificar-assinatura";
 import PainelTvPage from "@/pages/painel-tv";
 import LandingPage from "@/pages/landing-page";
+import { PatientProvider } from "@/hooks/use-patient";
+import PatientLoginPage from "@/pages/patient-portal/login";
+import PatientHomePage from "@/pages/patient-portal/home";
+import PatientConsultasPage from "@/pages/patient-portal/consultas";
+import PatientDocumentosPage from "@/pages/patient-portal/documentos";
+import PatientFinanceiroPage from "@/pages/patient-portal/financeiro";
+import PatientCreditosPage from "@/pages/patient-portal/creditos";
+import PatientPerfilPage from "@/pages/patient-portal/perfil";
+import PatientNotificacoesPage from "@/pages/patient-portal/notificacoes";
+import PatientPrivacidadePage from "@/pages/patient-portal/privacidade";
+import PatientAgendarPage from "@/pages/patient-portal/agendar";
 
 function Router() {
   const { user } = useAuth();
@@ -130,6 +141,17 @@ function Router() {
         <PainelTvPage />
       </Route>
 
+      <Route path="/p/:clinicSlug/portal/consultas"><PatientConsultasPage /></Route>
+      <Route path="/p/:clinicSlug/portal/agendar"><PatientAgendarPage /></Route>
+      <Route path="/p/:clinicSlug/portal/documentos"><PatientDocumentosPage /></Route>
+      <Route path="/p/:clinicSlug/portal/financeiro"><PatientFinanceiroPage /></Route>
+      <Route path="/p/:clinicSlug/portal/creditos"><PatientCreditosPage /></Route>
+      <Route path="/p/:clinicSlug/portal/notificacoes"><PatientNotificacoesPage /></Route>
+      <Route path="/p/:clinicSlug/portal/perfil"><PatientPerfilPage /></Route>
+      <Route path="/p/:clinicSlug/portal/privacidade"><PatientPrivacidadePage /></Route>
+      <Route path="/p/:clinicSlug/portal"><PatientHomePage /></Route>
+      <Route path="/p/:clinicSlug"><PatientLoginPage /></Route>
+
       <Route path="/">
         <LandingPage />
       </Route>
@@ -143,10 +165,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
         <AuthProvider>
+          <PatientProvider>
             <TooltipProvider>
                 <Toaster />
                 <Router />
             </TooltipProvider>
+          </PatientProvider>
         </AuthProvider>
     </QueryClientProvider>
   );

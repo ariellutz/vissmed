@@ -9,6 +9,8 @@ const PUBLIC_PATH_PREFIXES = [
   '/cancelar-agenda',
   '/api/cancel-appointment-reminder',
   '/api/videochamada/',
+  // Patient portal: protected internally by require-patient-auth.ts.
+  '/api/patient-portal/',
 ];
 
 const PUBLIC_EXACT_PATHS = [

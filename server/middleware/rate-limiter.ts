@@ -119,6 +119,51 @@ export const clinicLimiter = rateLimit({
   validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
 });
 
+// ===== Patient Portal limiters =====
+
+export const patientOtpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5, // 5 OTPs per 15 min per IP+email
+  message: { error: "Muitas solicitações de código. Aguarde alguns minutos." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore('patOtp'),
+  passOnStoreError,
+  keyGenerator: (req: Request) => {
+    const email = (req.body?.email || "").toString().toLowerCase().trim();
+    const ip = req.ip || "unknown";
+    return email ? `${ip}|${email}` : ip;
+  },
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+});
+
+export const patientAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { error: "Muitas tentativas. Aguarde 15 minutos." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore('patAuth'),
+  passOnStoreError,
+  validate: { xForwardedForHeader: false },
+});
+
+export const patientApiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  message: { error: "Muitas requisições. Aguarde um momento." },
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore('patApi'),
+  passOnStoreError,
+  keyGenerator: (req: Request) => {
+    const cid = req.session?.patient?.clientId;
+    if (cid) return `pat:${cid}`;
+    return req.ip || "unknown";
+  },
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+});
+
 export const globalApiLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 200,
