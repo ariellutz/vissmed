@@ -573,60 +573,84 @@ export default function LandingPage() {
                   </div>
 
                   {/* body */}
-                  <div className="px-5 py-5 space-y-4 bg-gray-50 min-h-[400px]">
+                  <div className="px-5 py-5 space-y-3.5 bg-gradient-to-b from-gray-50 to-white min-h-[400px]">
                     {/* waveform */}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
-                      className="bg-white rounded-xl p-3 shadow-sm border border-gray-100"
+                      className="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100"
                     >
-                      <div className="flex items-center gap-2 mb-2">
-                        <Mic className="w-3.5 h-3.5" style={{ color: TEAL }} />
-                        <span className="text-[11px] font-semibold text-gray-700">Gravação · 04:32</span>
+                      <div className="flex items-center justify-between mb-2.5">
+                        <div className="flex items-center gap-2">
+                          <span className="relative flex w-2 h-2">
+                            <span className="absolute inline-flex h-full w-full rounded-full opacity-60 animate-ping" style={{ backgroundColor: TEAL }} />
+                            <span className="relative inline-flex w-2 h-2 rounded-full" style={{ backgroundColor: TEAL }} />
+                          </span>
+                          <span className="text-[11px] font-semibold text-gray-800">Gravando consulta</span>
+                        </div>
+                        <span className="text-[10px] font-bold tabular-nums text-gray-500">04:32</span>
                       </div>
-                      <div className="flex items-end gap-[3px] h-8">
-                        {Array.from({ length: 36 }).map((_, i) => (
-                          <motion.span
-                            key={i}
-                            className="flex-1 rounded-full"
-                            style={{ backgroundColor: TEAL }}
-                            animate={{ height: [`${20 + (i * 7) % 60}%`, `${40 + (i * 11) % 50}%`, `${20 + (i * 7) % 60}%`] }}
-                            transition={{ duration: 1.4, repeat: Infinity, delay: (i % 8) * 0.08 }}
-                          />
-                        ))}
+                      <div className="flex items-center gap-[3px] h-9">
+                        {Array.from({ length: 38 }).map((_, i) => {
+                          const base = 25 + Math.abs(Math.sin(i * 0.7)) * 60;
+                          const peak = 50 + Math.abs(Math.cos(i * 0.5)) * 45;
+                          return (
+                            <motion.span
+                              key={i}
+                              className="flex-1 rounded-full"
+                              style={{ background: `linear-gradient(to top, ${TEAL}, #5cc4b3)` }}
+                              animate={{ height: [`${base}%`, `${peak}%`, `${base}%`] }}
+                              transition={{ duration: 1.2 + (i % 5) * 0.1, repeat: Infinity, delay: (i % 10) * 0.05 }}
+                            />
+                          );
+                        })}
                       </div>
                     </motion.div>
 
                     {/* transcript line */}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}
-                      className="bg-white rounded-xl p-3 shadow-sm border border-gray-100"
+                      className="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100"
                     >
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Transcrição</div>
-                      <p className="text-[12px] text-gray-700 leading-snug">
-                        "Paciente relata <strong>cefaleia</strong> há 3 dias, acompanhada de <strong>náusea</strong> matinal..."
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-1.5">
+                          <FileText className="w-3 h-3 text-gray-400" />
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Transcrição em tempo real</span>
+                        </div>
+                        <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">PT-BR</span>
+                      </div>
+                      <p className="text-[12px] text-gray-700 leading-relaxed">
+                        <span className="font-semibold text-gray-900">Paciente:</span> "Estou com <span className="font-semibold px-1 rounded" style={{ backgroundColor: `${TEAL}20`, color: TEAL }}>cefaleia</span> há 3 dias, com <span className="font-semibold px-1 rounded" style={{ backgroundColor: `${TEAL}20`, color: TEAL }}>náusea</span> matinal..."
                       </p>
                     </motion.div>
 
                     {/* extracted insights */}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7 }}
-                      className="rounded-xl p-3"
-                      style={{ backgroundColor: `${TEAL}10`, border: `1px solid ${TEAL}25` }}
+                      className="relative rounded-2xl p-3.5 overflow-hidden"
+                      style={{ background: `linear-gradient(135deg, ${TEAL}12, ${TEAL}05)`, border: `1px solid ${TEAL}25` }}
                     >
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <Search className="w-3 h-3" style={{ color: TEAL }} />
-                        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: TEAL }}>Extraído pela IA</span>
+                      <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-10 pointer-events-none" style={{ backgroundColor: TEAL }} />
+                      <div className="relative flex items-center gap-1.5 mb-2.5">
+                        <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ backgroundColor: TEAL }}>
+                          <Sparkles className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: TEAL }}>Análise da IA</span>
                       </div>
-                      <div className="space-y-1.5">
+                      <div className="relative space-y-2">
                         {[
-                          { label: "Sintoma", value: "Cefaleia + náusea" },
-                          { label: "Hipótese", value: "Enxaqueca sem aura" },
-                          { label: "Conduta", value: "Sumatriptano 50mg" },
+                          { icon: Stethoscope, label: "Sintoma", value: "Cefaleia + náusea" },
+                          { icon: Brain, label: "Hipótese", value: "Enxaqueca sem aura" },
+                          { icon: ClipboardList, label: "Conduta", value: "Sumatriptano 50mg" },
                         ].map((row, i) => (
-                          <div key={i} className="flex items-center justify-between text-[11px]">
-                            <span className="text-gray-500">{row.label}</span>
-                            <span className="font-semibold text-gray-800">{row.value}</span>
-                          </div>
+                          <motion.div
+                            key={i}
+                            initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.8 + i * 0.12 }}
+                            className="flex items-center gap-2.5 bg-white/70 backdrop-blur-sm rounded-lg px-2.5 py-1.5"
+                          >
+                            <row.icon className="w-3 h-3 flex-shrink-0" style={{ color: TEAL }} strokeWidth={2.25} />
+                            <span className="text-[10px] text-gray-500 font-medium w-14">{row.label}</span>
+                            <span className="text-[11px] font-semibold text-gray-900 flex-1 truncate">{row.value}</span>
+                          </motion.div>
                         ))}
                       </div>
                     </motion.div>
@@ -634,21 +658,30 @@ export default function LandingPage() {
                     {/* progress bar */}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 1.0 }}
-                      className="bg-white rounded-xl p-3 shadow-sm border border-gray-100"
+                      className="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100"
                     >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-semibold text-gray-700">Confiança da análise</span>
-                        <span className="text-[11px] font-bold" style={{ color: TEAL }}>96%</span>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-1.5">
+                          <CheckCircle className="w-3 h-3" style={{ color: TEAL }} />
+                          <span className="text-[11px] font-semibold text-gray-700">Confiança da análise</span>
+                        </div>
+                        <span className="text-[12px] font-bold tabular-nums" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>96%</span>
                       </div>
                       <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
                         <motion.div
-                          className="h-full rounded-full"
-                          style={{ backgroundColor: TEAL }}
+                          className="h-full rounded-full relative"
+                          style={{ background: `linear-gradient(to right, ${TEAL}, #5cc4b3)` }}
                           initial={{ width: 0 }}
                           whileInView={{ width: "96%" }}
                           viewport={{ once: true }}
                           transition={{ duration: 1.4, delay: 1.1, ease: "easeOut" }}
-                        />
+                        >
+                          <motion.span
+                            className="absolute inset-y-0 right-0 w-6 bg-white/40 blur-sm"
+                            animate={{ x: [-100, 0] }}
+                            transition={{ duration: 1.4, delay: 1.1, ease: "easeOut" }}
+                          />
+                        </motion.div>
                       </div>
                     </motion.div>
                   </div>
