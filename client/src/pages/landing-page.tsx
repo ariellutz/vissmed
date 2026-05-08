@@ -956,8 +956,8 @@ export default function LandingPage() {
         </div>
       </section>
       {/* DIGITAL SIGNATURE */}
-      <section id="assinatura" className="relative py-20 md:py-28 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-6 md:px-8">
+      <section id="assinatura" className="relative py-20 md:py-28 bg-white overflow-hidden">
+        <div className="relative max-w-6xl mx-auto px-6 md:px-8">
           <AnimatedSection>
             <SectionHeader
               eyebrow="Documentação clínica"
@@ -966,18 +966,20 @@ export default function LandingPage() {
               subtitle="Emita e assine documentos médicos com validade jurídica diretamente pelo sistema. Sem impressão, sem carimbo, sem complicação."
             />
           </AnimatedSection>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-start">
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center mb-16">
+            {/* LEFT: documents list (minimalist, no boxes) */}
             <AnimatedSection>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-5" style={{ color: TEAL }}>Documentos suportados</p>
-              <div className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-6" style={{ color: TEAL }}>Documentos suportados</p>
+              <div className="space-y-4">
                 {[
-                  { icon: ClipboardList, title: "Receitas e prescrições", desc: "Receita simples, controle especial e uso contínuo. Geradas a partir do prontuário com assinatura digital válida." },
-                  { icon: FileText, title: "Atestados médicos", desc: "Atestado de comparecimento, afastamento e declarações diversas. Prontos para download pelo paciente." },
-                  { icon: Search, title: "Pedidos de exames", desc: "Exames laboratoriais, de imagem e complementares. Vinculados ao prontuário com rastreabilidade." },
-                  { icon: FileBadge, title: "Laudos e relatórios", desc: "Relatórios para convênios, seguradoras e encaminhamentos. Formatados automaticamente." },
-                  { icon: Stethoscope, title: "Encaminhamentos", desc: "Encaminhamento para especialistas com histórico clínico, exames e diagnóstico do paciente." },
+                  { icon: ClipboardList, title: "Receitas e prescrições", desc: "Receita simples, controle especial e uso contínuo, geradas a partir do prontuário com assinatura válida." },
+                  { icon: FileText, title: "Atestados médicos", desc: "Comparecimento, afastamento e declarações diversas, prontos para download pelo paciente." },
+                  { icon: Search, title: "Pedidos de exames", desc: "Laboratoriais, de imagem e complementares, vinculados ao prontuário com rastreabilidade." },
+                  { icon: FileBadge, title: "Laudos e relatórios", desc: "Relatórios para convênios, seguradoras e encaminhamentos, formatados automaticamente." },
+                  { icon: Stethoscope, title: "Encaminhamentos", desc: "Para especialistas com histórico clínico, exames e diagnóstico do paciente." },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-start gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`sig-doc-${i}`}>
+                  <div key={i} className="flex items-start gap-4" data-testid={`sig-doc-${i}`}>
                     <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: TEAL }} />
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.title}</h4>
@@ -987,39 +989,106 @@ export default function LandingPage() {
                 ))}
               </div>
             </AnimatedSection>
-            <AnimatedSection delay={0.15}>
-              <div className="space-y-5">
-                <div className="rounded-2xl p-7 bg-white border border-gray-200">
-                  <div className="flex items-center gap-3 mb-5">
-                    <Fingerprint className="w-5 h-5" style={{ color: TEAL }} />
-                    <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Como funciona</h3>
+
+            {/* RIGHT: coded prescription mockup */}
+            <AnimatedSection delay={0.15} className="flex justify-center">
+              <div className="relative w-full max-w-[420px]">
+                <div className="absolute -inset-6 rounded-[2rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}14, transparent)` }} />
+
+                {/* document card */}
+                <div className="relative rounded-2xl bg-white shadow-xl overflow-hidden border border-gray-200">
+                  {/* doc header */}
+                  <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <ClipboardList className="w-4 h-4" style={{ color: TEAL }} />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-700">Receita Médica</span>
+                    </div>
+                    <span className="text-[10px] text-gray-400 tabular-nums">#RM-2026-08421</span>
                   </div>
-                  <div className="space-y-4">
-                    {[
-                      "O médico preenche o prontuário normalmente durante a consulta",
-                      "O sistema gera o documento automaticamente com os dados clínicos",
-                      "O médico revisa e assina digitalmente com um clique",
-                      "O paciente acessa e baixa o documento pelo sistema",
-                    ].map((text, i) => (
-                      <div key={i} className="flex items-start gap-4" data-testid={`sig-step-${i}`}>
-                        <span className="text-xs font-bold tracking-wider mt-0.5 flex-shrink-0 tabular-nums" style={{ color: TEAL }}>{String(i + 1).padStart(2, "0")}</span>
-                        <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
+
+                  {/* doc body */}
+                  <div className="px-6 py-5 space-y-4">
+                    {/* patient info */}
+                    <div className="space-y-1">
+                      <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-400">Paciente</p>
+                      <p className="text-sm font-semibold text-gray-900">Carlos Mendes</p>
+                      <p className="text-[11px] text-gray-500">CPF 123.456.789-00 · 48 anos</p>
+                    </div>
+
+                    {/* prescription items */}
+                    <div className="space-y-2.5 pt-2">
+                      <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-400">Prescrição</p>
+                      {[
+                        { name: "Losartana 50mg", dose: "1 comp · 1x ao dia · 30 dias" },
+                        { name: "Atorvastatina 20mg", dose: "1 comp à noite · 30 dias" },
+                        { name: "AAS 100mg", dose: "1 comp ao dia · uso contínuo" },
+                      ].map((m, i) => (
+                        <div key={i} className="flex items-start gap-2.5">
+                          <div className="w-1 h-1 rounded-full mt-2 flex-shrink-0" style={{ backgroundColor: TEAL }} />
+                          <div>
+                            <p className="text-sm font-medium text-gray-900 leading-tight">{m.name}</p>
+                            <p className="text-[11px] text-gray-500">{m.dose}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* signature block */}
+                  <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <CheckCircle className="w-3.5 h-3.5 flex-shrink-0" style={{ color: TEAL }} />
+                          <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: TEAL }}>Assinado digitalmente</span>
+                        </div>
+                        <p className="text-[11px] font-semibold text-gray-900 truncate">Dra. Ana Souza · CRM-SP 123.456</p>
+                        <p className="text-[10px] text-gray-500 tabular-nums">ICP-Brasil · 08/05/2026 12:43</p>
                       </div>
-                    ))}
+                      <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${TEAL}14` }}>
+                        <Fingerprint className="w-6 h-6" style={{ color: TEAL }} />
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="rounded-xl p-5 bg-white border border-gray-200">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Shield className="w-5 h-5" style={{ color: TEAL }} />
-                    <h4 className="text-sm font-semibold text-gray-900">Certificado ICP-Brasil</h4>
-                  </div>
-                  <p className="text-sm text-gray-500 leading-relaxed">
-                    Suporte para certificados digitais A1 e A3 com validade jurídica plena. Assinatura conforme padrões CFM e Lei 14.063/2020.
-                  </p>
+
+                {/* floating verification chip */}
+                <div className="absolute -bottom-4 -left-4 md:-left-6 hidden md:flex items-center gap-2 px-3 py-2 rounded-full bg-white shadow-lg border border-gray-200">
+                  <Shield className="w-4 h-4" style={{ color: TEAL }} />
+                  <span className="text-[10px] font-semibold text-gray-700">Validade jurídica plena</span>
                 </div>
               </div>
             </AnimatedSection>
           </div>
+
+          {/* "Como funciona" steps — full-width, minimalist */}
+          <AnimatedSection delay={0.2}>
+            <div className="rounded-2xl p-8 md:p-10 bg-gray-50 border border-gray-200">
+              <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3 text-center" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Como funciona
+              </h3>
+              <p className="text-sm text-gray-500 text-center mb-10 max-w-xl mx-auto">
+                Da consulta à entrega ao paciente — em quatro passos integrados, sem sair do sistema.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {[
+                  { step: "01", label: "Prontuário", desc: "O médico preenche durante a consulta", icon: FileText },
+                  { step: "02", label: "Geração", desc: "Documento gerado automaticamente", icon: ClipboardList },
+                  { step: "03", label: "Assinatura", desc: "Validação digital com um clique", icon: Fingerprint },
+                  { step: "04", label: "Entrega", desc: "Paciente acessa e baixa pelo portal", icon: CheckCircle },
+                ].map((item, i) => (
+                  <div key={i} className="text-center" data-testid={`sig-step-${i}`}>
+                    <div className="mx-auto mb-3 flex items-center justify-center">
+                      <item.icon className="w-7 h-7" style={{ color: TEAL }} />
+                    </div>
+                    <span className="text-[10px] font-bold tracking-widest block mb-1" style={{ color: TEAL }}>{item.step}</span>
+                    <h4 className="text-sm font-semibold text-gray-900 mb-1">{item.label}</h4>
+                    <p className="text-xs text-gray-500">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </AnimatedSection>
         </div>
       </section>
       {/* PLANOS */}
