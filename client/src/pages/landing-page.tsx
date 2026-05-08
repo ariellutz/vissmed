@@ -804,8 +804,8 @@ export default function LandingPage() {
         </div>
       </section>
       {/* TELEMEDICINE */}
-      <section id="telemedicina" className="relative py-20 md:py-28 bg-white">
-        <div className="max-w-6xl mx-auto px-6 md:px-8">
+      <section id="telemedicina" className="relative py-20 md:py-28 bg-white overflow-hidden">
+        <div className="relative max-w-6xl mx-auto px-6 md:px-8">
           <AnimatedSection>
             <SectionHeader
               eyebrow="Telemedicina"
@@ -814,18 +814,96 @@ export default function LandingPage() {
               subtitle="Videochamada integrada com pagamento online, prontuário em tempo real e lembretes automáticos. Do agendamento à prescrição, tudo em uma única plataforma."
             />
           </AnimatedSection>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 items-center mb-16">
-            <AnimatedSection>
-              <div className="flex justify-center">
-                <motion.img
-                  src={telemedicineSectionImg}
-                  alt="Telemedicina Vissmed"
-                  className="w-[380px] md:w-[480px]"
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center mb-16">
+            {/* LEFT: coded videocall mockup */}
+            <AnimatedSection className="flex justify-center">
+              <div className="relative w-full max-w-[460px]">
+                <div className="absolute -inset-6 rounded-[2rem] blur-2xl pointer-events-none" style={{ background: `linear-gradient(135deg, ${TEAL}1A, transparent)` }} />
+                <div className="relative rounded-2xl bg-gray-900 shadow-2xl overflow-hidden border border-gray-800">
+                  {/* top bar */}
+                  <div className="flex items-center justify-between px-4 py-2.5 bg-gray-950/80 border-b border-gray-800">
+                    <div className="flex items-center gap-2">
+                      <div className="flex gap-1.5">
+                        <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                        <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                        <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                      </div>
+                      <span className="text-[10px] text-gray-400 font-medium ml-2">vissmed.app/consulta/8421</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                      <span className="text-[10px] font-bold text-red-400 tracking-wider">REC</span>
+                    </div>
+                  </div>
+
+                  {/* main call area */}
+                  <div className="relative aspect-[4/3]" style={{ background: "linear-gradient(135deg, #1a2942, #0f1827)" }}>
+                    {/* doctor large tile (as initials placeholder, no img) */}
+                    <div className="absolute inset-3 rounded-xl overflow-hidden flex items-center justify-center" style={{ background: `radial-gradient(circle at 30% 30%, ${TEAL}60, #1f2a3d 70%)` }}>
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-16 h-16 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-white text-xl font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>AS</div>
+                        <span className="text-[11px] text-white/90 font-medium">Dra. Ana Souza</span>
+                        <span className="text-[9px] text-white/50">Cardiologia</span>
+                      </div>
+
+                      {/* live caption (IA transcription) */}
+                      <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 rounded-lg bg-black/50 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <Brain className="w-3 h-3" style={{ color: TEAL }} />
+                          <span className="text-[8px] font-bold uppercase tracking-wider" style={{ color: TEAL }}>IA Transcrevendo</span>
+                        </div>
+                        <p className="text-[10px] text-white/90 leading-snug">"Carlos, sua pressão está estável. Vou ajustar a dose..."</p>
+                      </div>
+                    </div>
+
+                    {/* patient PiP */}
+                    <div className="absolute top-5 right-5 w-20 h-24 rounded-lg overflow-hidden border border-white/20 shadow-lg flex items-center justify-center" style={{ background: "radial-gradient(circle at 40% 40%, #4a5568, #1a202c 70%)" }}>
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-[10px] text-white font-bold">CM</div>
+                        <span className="text-[8px] text-white/70">Você</span>
+                      </div>
+                    </div>
+
+                    {/* time badge */}
+                    <div className="absolute top-5 left-5 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur text-[9px] text-white font-medium">
+                      <span className="tabular-nums">12:43</span>
+                    </div>
+                  </div>
+
+                  {/* call controls */}
+                  <div className="flex items-center justify-center gap-3 py-3 bg-gray-950/80 border-t border-gray-800">
+                    <button className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gray-700 transition">
+                      <Mic className="w-4 h-4 text-white" />
+                    </button>
+                    <button className="w-9 h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: `${TEAL}30` }}>
+                      <Video className="w-4 h-4" style={{ color: TEAL }} />
+                    </button>
+                    <button className="w-11 h-11 rounded-full bg-red-500 hover:bg-red-600 transition flex items-center justify-center shadow-lg">
+                      <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.46l-5.27-.61-2.52 2.52a15.045 15.045 0 01-6.59-6.58l2.53-2.53L8.54 3H3.03C2.45 13.18 10.82 21.55 21 20.97v-5.51z"/></svg>
+                    </button>
+                    <button className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gray-700 transition">
+                      <FileText className="w-4 h-4 text-white" />
+                    </button>
+                    <button className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gray-700 transition">
+                      <Users className="w-4 h-4 text-white" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* floating prontuario card */}
+                <div className="absolute -bottom-4 -right-4 md:-right-6 w-44 rounded-xl bg-white shadow-xl border border-gray-200 p-3 hidden md:block">
+                  <div className="flex items-center gap-2 mb-2">
+                    <FileText className="w-4 h-4" style={{ color: TEAL }} />
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: TEAL }}>Prontuário ao vivo</span>
+                  </div>
+                  <p className="text-[10px] text-gray-700 leading-snug mb-1">PA: 130/85 mmHg</p>
+                  <p className="text-[10px] text-gray-700 leading-snug mb-1">FC: 78 bpm</p>
+                  <p className="text-[10px] text-gray-500 leading-snug">+ Losartana 50mg</p>
+                </div>
               </div>
             </AnimatedSection>
+
+            {/* RIGHT: features */}
             <AnimatedSection delay={0.15}>
               <div className="space-y-4">
                 {[
