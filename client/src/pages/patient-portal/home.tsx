@@ -1,10 +1,23 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { Calendar, FileText, Wallet, CreditCard, CalendarPlus, ArrowRight, Video, MapPin } from "lucide-react";
+import { Calendar, FileText, Wallet, CreditCard, CalendarPlus, ArrowRight, Video, MapPin, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePatient } from "@/hooks/use-patient";
+import { usePatient, patientApi } from "@/hooks/use-patient";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import PatientLayout from "./layout";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -19,6 +32,8 @@ const STATUS_LABEL: Record<string, string> = {
 export default function PatientHomePage() {
   const params = useParams<{ clinicSlug: string }>();
   const { patient, clinic } = usePatient();
+  const { toast } = useToast();
+  const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
   const base = `/p/${params.clinicSlug}/portal`;
 
   const { data: appointments = [] } = useQuery<any[]>({
@@ -28,9 +43,35 @@ export default function PatientHomePage() {
     queryKey: ["/api/patient-portal/credits"],
   });
 
+  const confirmMut = useMutation({
+    mutationFn: (id: string) => patientApi("POST", `/api/patient-portal/appointments/${id}/confirm`),
+    onSuccess: () => {
+      toast({ title: "Consulta confirmada" });
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/appointments"] });
+    },
+    onError: (e: any) => toast({ variant: "destructive", title: "Erro", description: e.message }),
+  });
+
+  const cancelMut = useMutation({
+    mutationFn: (id: string) => patientApi("POST", `/api/patient-portal/appointments/${id}/cancel`),
+    onSuccess: () => {
+      toast({ title: "Consulta cancelada", description: "Se houve pagamento, foi convertido em crédito." });
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/appointments"] });
+      setConfirmCancel(null);
+    },
+    onError: (e: any) => {
+      toast({ variant: "destructive", title: "Não foi possível cancelar", description: e.message });
+      setConfirmCancel(null);
+    },
+  });
+
   const upcoming = appointments
     .filter((a) => a.status !== "cancelled" && a.status !== "completed" && a.status !== "no-show")
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+
+  const canConfirm = upcoming && ["scheduled"].includes(upcoming.status);
+  const canCancel = upcoming && ["scheduled", "confirmed"].includes(upcoming.status);
+  const canJoinTele = upcoming && upcoming.attendanceType === "telemedicina" && upcoming.telemedicineRoomId;
 
   const upcomingDt = upcoming?.date && upcoming?.time
     ? new Date(`${upcoming.date}T${upcoming.time.length === 5 ? upcoming.time + ":00" : upcoming.time}`)
@@ -100,6 +141,45 @@ export default function PatientHomePage() {
                   <span>·</span>
                   <span>{STATUS_LABEL[upcoming.status] || upcoming.status}</span>
                 </div>
+
+                {(canConfirm || canCancel || canJoinTele) && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {canConfirm && (
+                      <Button
+                        size="sm"
+                        data-testid="button-home-confirm"
+                        onClick={() => confirmMut.mutate(upcoming.id)}
+                        disabled={confirmMut.isPending}
+                        className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white"
+                      >
+                        <Check className="h-4 w-4 mr-1" /> Confirmar
+                      </Button>
+                    )}
+                    {canJoinTele && (
+                      <a href={`/videochamada/${upcoming.telemedicineRoomId}`} target="_blank" rel="noreferrer">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          data-testid="button-home-join-tele"
+                          className="rounded-full"
+                        >
+                          <Video className="h-4 w-4 mr-1" /> Entrar na sala
+                        </Button>
+                      </a>
+                    )}
+                    {canCancel && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        data-testid="button-home-cancel"
+                        onClick={() => setConfirmCancel(upcoming.id)}
+                        className="rounded-full text-red-600 border-red-200 hover:bg-red-50"
+                      >
+                        <X className="h-4 w-4 mr-1" /> Cancelar
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -131,6 +211,27 @@ export default function PatientHomePage() {
           </div>
         </section>
       </div>
+
+      <AlertDialog open={!!confirmCancel} onOpenChange={(o) => !o && setConfirmCancel(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancelar consulta?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cancelamentos só podem ser feitos com mais de 4 horas de antecedência. Se a consulta já foi paga, o valor será convertido em créditos para uso futuro nesta clínica.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex gap-3 sm:flex-row">
+            <AlertDialogCancel className="flex-1 rounded-full">Manter</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="button-home-confirm-cancel"
+              className="flex-1 rounded-full bg-red-600 hover:bg-red-700"
+              onClick={() => confirmCancel && cancelMut.mutate(confirmCancel)}
+            >
+              Cancelar consulta
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PatientLayout>
   );
 }
