@@ -220,7 +220,7 @@ export default function PatientHomePage() {
         </header>
 
         {/* Próxima consulta */}
-        <section data-testid="section-next-appointment" className="pb-6 border-b border-gray-400">
+        <section data-testid="section-next-appointment" className="pb-6 border-b border-gray-200/70">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium">Próxima consulta</h2>
             {upcoming && (
@@ -318,7 +318,7 @@ export default function PatientHomePage() {
         </section>
 
         {/* Atalhos */}
-        <section className="pb-6 border-b border-gray-400">
+        <section className="pb-6 border-b border-gray-200/70">
           <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium mb-4">Atalhos</h2>
           <div className="grid grid-cols-2 md:grid-cols-4">
             <Shortcut index={0} href={`${base}/consultas`} icon={Calendar} label="Consultas" testid="shortcut-consultas" />
@@ -448,7 +448,7 @@ function Stat({ icon: Icon, label, value, testid, sep }: any) {
   return (
     <div
       data-testid={testid}
-      className={`flex items-center gap-3 py-3 px-4 ${sep ? "border-l border-gray-400" : ""}`}
+      className={`flex items-center gap-3 py-3 px-4 ${sep ? "border-l border-gray-200/70" : ""}`}
     >
       <div className="h-10 w-10 rounded-full flex items-center justify-center text-[#4a9f91]">
         <Icon className="h-5 w-5" />
@@ -468,8 +468,8 @@ function EmptyChart({ children }: { children: React.ReactNode }) {
 }
 
 function Shortcut({ href, icon: Icon, label, hint, testid, index = 0 }: any) {
-  const sepMobile = index % 2 === 1 ? "border-l border-gray-400" : "";
-  const sepDesktop = index > 0 ? "md:border-l md:border-gray-400" : "md:border-l-0";
+  const sepMobile = index % 2 === 1 ? "border-l border-gray-200/70" : "";
+  const sepDesktop = index > 0 ? "md:border-l md:border-gray-200/70" : "md:border-l-0";
   return (
     <Link
       href={href}
