@@ -407,7 +407,7 @@ function CardDashboard() {
               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
                 Link da sua agenda
               </label>
-              <div className="flex items-center bg-white rounded-full border border-slate-200 shadow-sm pl-4 pr-1.5 py-1.5 focus-within:border-[#4a9f91] transition-colors">
+              <div className="flex items-center rounded-full pl-4 pr-1.5 py-1.5">
                 <Input
                   value={publicUrl}
                   readOnly
