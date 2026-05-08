@@ -106,140 +106,6 @@ const stats = [
   { value: 0, suffix: "", label: "Intervenção Manual" },
 ];
 
-function HeroDashboard() {
-  const linePoints = [25, 38, 30, 52, 45, 62, 50, 70, 60, 55, 68, 78, 65, 82, 74, 70, 80, 88, 76, 85];
-  const linePath = linePoints.map((p, i) => {
-    const x = i * 16;
-    const y = 100 - p;
-    if (i === 0) return `M${x},${y}`;
-    const prevY = 100 - linePoints[i - 1];
-    const prevX = (i - 1) * 16;
-    return `C${prevX + 8},${prevY} ${x - 8},${y} ${x},${y}`;
-  }).join(" ");
-  const areaPath = `${linePath} L${(linePoints.length - 1) * 16},100 L0,100 Z`;
-  const bars = [{ label: "Seg", h: 55 }, { label: "Ter", h: 72 }, { label: "Qua", h: 40 }, { label: "Qui", h: 85 }, { label: "Sex", h: 65 }, { label: "Sáb", h: 30 }];
-  const donutSegs = [{ pct: 55, color: TEAL, label: "Presencial" }, { pct: 25, color: TEAL_HOVER, label: "Telemedicina" }, { pct: 20, color: "#a78bfa", label: "Retorno" }];
-  let acc = 0;
-  const circ = 2 * Math.PI * 44;
-
-  return (
-    <div className="relative w-full bg-white rounded-3xl border border-gray-200 shadow-sm p-6 overflow-hidden" data-testid="hero-dashboard">
-      <div className="flex items-start justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: `${TEAL}15` }}>
-            <span className="text-lg font-bold" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>24</span>
-          </div>
-          <div>
-            <p className="text-xs text-gray-500 font-medium">Consultas hoje</p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span className="text-[11px] text-gray-600">18 confirmadas · 4 pendentes</span>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col gap-1">
-            {donutSegs.map((s, i) => (
-              <div key={i} className="flex items-center gap-1.5 text-[10px] text-gray-500">
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: s.color }} />
-                {s.label} <span className="font-semibold text-gray-700">{s.pct}%</span>
-              </div>
-            ))}
-          </div>
-          <div className="w-[80px] shrink-0">
-            <svg viewBox="0 0 110 110" className="w-full h-auto">
-              {donutSegs.map((seg, i) => {
-                const offset = acc;
-                acc += seg.pct;
-                const dashLen = (seg.pct / 100) * circ;
-                const dashGap = circ - dashLen;
-                const dashOffset = -((offset / 100) * circ);
-                return (
-                  <motion.circle
-                    key={i} cx="55" cy="55" r="44" fill="none"
-                    stroke={seg.color}
-                    strokeWidth="9"
-                    strokeDasharray={`${dashLen} ${dashGap}`}
-                    strokeDashoffset={dashOffset}
-                    strokeLinecap="round"
-                    transform="rotate(-90 55 55)"
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 1, delay: 0.4 + i * 0.15 }}
-                  />
-                );
-              })}
-              <text x="55" y="50" textAnchor="middle" dominantBaseline="middle" fill="#0f172a" fontSize="18" fontWeight="700" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>247</text>
-              <text x="55" y="68" textAnchor="middle" dominantBaseline="middle" fill="#94a3b8" fontSize="7">consultas/mês</text>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-gray-100 pt-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] text-gray-500 font-medium">Receita mensal</span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-            <TrendingUp className="w-3 h-3" /> +18.4%
-          </span>
-        </div>
-        <svg viewBox="0 0 304 110" className="w-full h-auto">
-          <defs>
-            <linearGradient id="hAreaG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={TEAL} stopOpacity="0.18" />
-              <stop offset="100%" stopColor={TEAL} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <motion.path d={areaPath} fill="url(#hAreaG)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.6 }} />
-          <motion.path d={linePath} fill="none" stroke={TEAL} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, delay: 0.6, ease: "easeOut" }} />
-          <motion.circle cx={(linePoints.length - 1) * 16} cy={100 - linePoints[linePoints.length - 1]} r="3.5" fill={TEAL}
-            initial={{ scale: 0 }} animate={{ scale: [1, 1.2, 1] }} transition={{ scale: { duration: 2, repeat: Infinity }, delay: 2.2 }} />
-        </svg>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 mt-6 pt-4 border-t border-gray-100">
-        <div>
-          <p className="text-xs text-gray-500 font-medium mb-2">Atendimentos / dia</p>
-          <div className="flex items-end gap-2 h-[70px]">
-            {bars.map((b, i) => (
-              <div key={i} className="flex flex-col items-center gap-1 flex-1">
-                <motion.div
-                  className="w-full rounded-t-sm"
-                  style={{ backgroundColor: TEAL }}
-                  initial={{ height: 0 }}
-                  animate={{ height: b.h }}
-                  transition={{ duration: 0.5, delay: 0.9 + i * 0.06 }}
-                />
-                <span className="text-[9px] text-gray-400">{b.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-3">
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-white">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-gray-900">R$ 48.520</p>
-              <p className="text-[10px] text-emerald-700 font-medium">receita do mês</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 p-3 rounded-xl" style={{ backgroundColor: `${TEAL}10` }}>
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-white">
-              <Users className="w-4 h-4" style={{ color: TEAL }} />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-gray-900">1.842</p>
-              <p className="text-[10px] font-medium" style={{ color: TEAL }}>pacientes ativos</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function LandingPage() {
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -344,57 +210,49 @@ export default function LandingPage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white">
         <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" style={{ background: `radial-gradient(circle, ${TEAL}, transparent 70%)` }} />
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium mb-6 border"
-                style={{ color: TEAL, borderColor: `${TEAL}40`, backgroundColor: `${TEAL}08` }}
-              >
-                Plataforma completa para clínicas
-              </motion.div>
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-4xl md:text-6xl font-bold leading-tight text-gray-900 mb-6"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
-                O futuro da<br />
-                <span style={{ color: TEAL }}>gestão clínica</span>
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
-                className="text-base md:text-lg text-gray-600 mb-10 max-w-xl leading-relaxed"
-              >
-                Plataforma completa com inteligência artificial, automação total via WhatsApp, telemedicina integrada e prontuário eletrônico inteligente. Tudo em um só sistema.
-              </motion.p>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
-                className="flex flex-col md:flex-row gap-3"
-              >
-                <button
-                  onClick={() => scrollTo("cta")}
-                  className="group flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white rounded-full transition-all hover:opacity-90 shadow-sm"
-                  style={{ backgroundColor: TEAL }}
-                  data-testid="button-start-now"
-                >
-                  Começar agora
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
-                <button
-                  onClick={() => featuresRef.current?.scrollIntoView({ behavior: "smooth" })}
-                  className="flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold rounded-full border transition-all hover:bg-gray-50"
-                  style={{ color: TEAL, borderColor: `${TEAL}50` }}
-                  data-testid="button-see-features"
-                >
-                  Ver funcionalidades
-                </button>
-              </motion.div>
-            </div>
+          <div className="max-w-3xl mx-auto text-center">
             <motion.div
-              initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.3 }}
-              className="hidden md:block"
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium mb-6 border"
+              style={{ color: TEAL, borderColor: `${TEAL}40`, backgroundColor: `${TEAL}08` }}
             >
-              <HeroDashboard />
+              Plataforma completa para clínicas
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-4xl md:text-6xl font-bold leading-tight text-gray-900 mb-6"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              O futuro da{" "}
+              <span style={{ color: TEAL }}>gestão clínica</span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-base md:text-lg text-gray-600 mb-10 max-w-xl mx-auto leading-relaxed"
+            >
+              Plataforma completa com inteligência artificial, automação total via WhatsApp, telemedicina integrada e prontuário eletrônico inteligente. Tudo em um só sistema.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-col md:flex-row gap-3 justify-center"
+            >
+              <button
+                onClick={() => scrollTo("cta")}
+                className="group flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white rounded-full transition-all hover:opacity-90 shadow-sm"
+                style={{ backgroundColor: TEAL }}
+                data-testid="button-start-now"
+              >
+                Começar agora
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                onClick={() => featuresRef.current?.scrollIntoView({ behavior: "smooth" })}
+                className="flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold rounded-full border transition-all hover:bg-gray-50"
+                style={{ color: TEAL, borderColor: `${TEAL}50` }}
+                data-testid="button-see-features"
+              >
+                Ver funcionalidades
+              </button>
             </motion.div>
           </div>
         </div>
