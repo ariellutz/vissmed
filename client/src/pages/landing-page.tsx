@@ -348,40 +348,150 @@ export default function LandingPage() {
       </section>
 
       {/* WHATSAPP */}
-      <section id="whatsapp" className="relative py-20 md:py-28 bg-gray-50">
-        <div className="max-w-5xl mx-auto px-6 md:px-8">
-          <AnimatedSection>
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3 text-emerald-600">WhatsApp</p>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                Automação 100% sem intervenção humana
+      <section id="whatsapp" className="relative py-20 md:py-28 bg-gray-50 overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full opacity-[0.07] pointer-events-none bg-emerald-500" />
+        <div className="relative max-w-6xl mx-auto px-6 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
+            {/* LEFT: copy + stats */}
+            <AnimatedSection>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-700">WhatsApp</span>
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                Automação <span className="text-emerald-600">100%</span> sem intervenção humana
               </h2>
-              <p className="text-base text-gray-600 leading-relaxed">
-                Lembretes, confirmações e cancelamentos acontecem automaticamente. Sua equipe não precisa fazer absolutamente nada.
+              <p className="text-base md:text-lg text-gray-600 mb-10 leading-relaxed max-w-md">
+                Lembretes, confirmações e cancelamentos acontecem sozinhos. Sua equipe não precisa fazer absolutamente nada.
               </p>
-            </div>
-          </AnimatedSection>
-          <AnimatedSection delay={0.1}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {[
-                { icon: Calendar, title: "Agendamento criado", desc: "Consulta registrada no sistema" },
-                { icon: Bell, title: "Lembretes automáticos", desc: "48h, 24h e 2h antes da consulta" },
-                { icon: CheckCircle, title: "Confirmação pelo paciente", desc: "Link direto no WhatsApp" },
-                { icon: AlertCircle, title: "Fila de espera inteligente", desc: "Notificação automática de vagas" },
-              ].map((step, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-white border border-gray-200" data-testid={`whatsapp-step-${i}`}>
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-50">
-                    <step.icon className="w-5 h-5 text-emerald-600" />
+
+              <div className="grid grid-cols-3 gap-6 mb-10 max-w-md">
+                {[
+                  { value: "73%", label: "menos faltas" },
+                  { value: "24/7", label: "ativo sem parar" },
+                  { value: "0", label: "ligações manuais" },
+                ].map((s, i) => (
+                  <div key={i} data-testid={`wa-stat-${i}`}>
+                    <div className="text-2xl md:text-3xl font-bold text-emerald-600 mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.value}</div>
+                    <p className="text-[11px] text-gray-500 leading-tight">{s.label}</p>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-semibold text-gray-900">{step.title}</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">{step.desc}</p>
+                ))}
+              </div>
+
+              <div className="space-y-2.5 max-w-md">
+                {[
+                  { icon: Calendar, text: "Agendamento criado dispara o fluxo" },
+                  { icon: Bell, text: "Lembretes 48h, 24h e 2h antes" },
+                  { icon: CheckCircle, text: "Confirmação direto pelo paciente" },
+                  { icon: AlertCircle, text: "Fila de espera notificada na hora" },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-3" data-testid={`whatsapp-step-${i}`}>
+                    <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 bg-emerald-50">
+                      <item.icon className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2.25} />
+                    </div>
+                    <span className="text-sm text-gray-700">{item.text}</span>
                   </div>
-                  <span className="text-xs font-semibold text-emerald-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                ))}
+              </div>
+            </AnimatedSection>
+
+            {/* RIGHT: chat mockup */}
+            <AnimatedSection delay={0.15}>
+              <div className="relative mx-auto w-full max-w-[360px]">
+                <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-emerald-500/10 to-transparent blur-2xl pointer-events-none" />
+                <div className="relative rounded-[2rem] bg-white shadow-xl border border-gray-200 overflow-hidden">
+                  {/* header */}
+                  <div className="flex items-center gap-3 px-5 py-4 bg-emerald-600 text-white">
+                    <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm font-semibold">V</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold leading-tight">Clínica Vissmed</div>
+                      <div className="flex items-center gap-1.5 text-[10px] text-emerald-100">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
+                        online agora
+                      </div>
+                    </div>
+                    <Bell className="w-4 h-4 text-emerald-100" />
+                  </div>
+
+                  {/* chat body */}
+                  <div className="px-4 py-5 space-y-3 bg-[#ECE5DD]/40 min-h-[380px]">
+                    <div className="flex justify-center">
+                      <span className="text-[10px] text-gray-500 bg-white/80 px-2.5 py-1 rounded-full">Hoje</span>
+                    </div>
+
+                    {/* msg 1 - clinic */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+                      className="flex"
+                    >
+                      <div className="max-w-[85%] bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm">
+                        <p className="text-[13px] text-gray-800 leading-snug">
+                          Olá Maria! 👋 Lembrete da sua consulta com <strong>Dra. Ana</strong> amanhã às <strong>14:30</strong>.
+                        </p>
+                        <p className="text-[13px] text-gray-800 leading-snug mt-1.5">Posso confirmar?</p>
+                        <div className="flex gap-2 mt-2.5">
+                          <button className="flex-1 text-[11px] font-semibold text-emerald-600 border border-emerald-200 rounded-full py-1.5">Confirmar</button>
+                          <button className="flex-1 text-[11px] font-semibold text-gray-500 border border-gray-200 rounded-full py-1.5">Reagendar</button>
+                        </div>
+                        <span className="block text-[9px] text-gray-400 text-right mt-1">14:32</span>
+                      </div>
+                    </motion.div>
+
+                    {/* msg 2 - patient */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }}
+                      className="flex justify-end"
+                    >
+                      <div className="max-w-[75%] bg-emerald-100 rounded-2xl rounded-tr-sm px-3.5 py-2 shadow-sm">
+                        <p className="text-[13px] text-gray-800">Confirmado ✅</p>
+                        <span className="block text-[9px] text-gray-500 text-right mt-0.5">14:33 ✓✓</span>
+                      </div>
+                    </motion.div>
+
+                    {/* msg 3 - clinic auto */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.9 }}
+                      className="flex"
+                    >
+                      <div className="max-w-[85%] bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm">
+                        <p className="text-[13px] text-gray-800 leading-snug">
+                          Perfeito! Sua consulta está confirmada. Aqui está o endereço:
+                        </p>
+                        <div className="mt-2 p-2 rounded-lg bg-emerald-50 border border-emerald-100">
+                          <p className="text-[11px] font-semibold text-emerald-700">Av. Paulista, 1500 — sala 302</p>
+                          <p className="text-[10px] text-emerald-600">Chegue 10 min antes 🩺</p>
+                        </div>
+                        <span className="block text-[9px] text-gray-400 text-right mt-1">14:33</span>
+                      </div>
+                    </motion.div>
+
+                    {/* typing indicator */}
+                    <motion.div
+                      initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.4 }}
+                      className="flex"
+                    >
+                      <div className="bg-white rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-sm flex items-center gap-1">
+                        {[0, 0.15, 0.3].map((d, i) => (
+                          <motion.span
+                            key={i}
+                            className="w-1.5 h-1.5 rounded-full bg-gray-400"
+                            animate={{ opacity: [0.3, 1, 0.3] }}
+                            transition={{ duration: 1.2, repeat: Infinity, delay: d }}
+                          />
+                        ))}
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  {/* footer hint */}
+                  <div className="px-4 py-2.5 bg-white border-t border-gray-100 flex items-center gap-2">
+                    <Zap className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-[11px] text-gray-500">Enviado automaticamente pelo Vissmed</span>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </AnimatedSection>
+              </div>
+            </AnimatedSection>
+          </div>
         </div>
       </section>
 
