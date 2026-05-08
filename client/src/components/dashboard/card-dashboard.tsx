@@ -441,7 +441,7 @@ function CardDashboard() {
               <div className="grid grid-cols-4 gap-2">
                 <button
                   onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Agende sua consulta online: ${publicUrl}`)}`, '_blank')}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-slate-200 hover:border-[#25D366] hover:shadow-md transition-all"
+                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl transition-all"
                   data-testid="button-share-whatsapp"
                 >
                   <div className="w-10 h-10 rounded-full bg-[#25D366]/10 group-hover:bg-[#25D366] flex items-center justify-center transition-colors">
@@ -452,7 +452,7 @@ function CardDashboard() {
 
                 <button
                   onClick={() => window.open(`mailto:?subject=${encodeURIComponent('Agende sua consulta online')}&body=${encodeURIComponent(`Olá! Agende sua consulta de forma prática pelo link:\n\n${publicUrl}`)}`, '_blank')}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-slate-200 hover:border-[#4a9f91] hover:shadow-md transition-all"
+                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl transition-all"
                   data-testid="button-share-email"
                 >
                   <div className="w-10 h-10 rounded-full bg-[#4a9f91]/10 group-hover:bg-[#4a9f91] flex items-center justify-center transition-colors">
@@ -463,7 +463,7 @@ function CardDashboard() {
 
                 <button
                   onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}`, '_blank', 'width=600,height=400')}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-slate-200 hover:border-[#1877F2] hover:shadow-md transition-all"
+                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl transition-all"
                   data-testid="button-share-facebook"
                 >
                   <div className="w-10 h-10 rounded-full bg-[#1877F2]/10 group-hover:bg-[#1877F2] flex items-center justify-center transition-colors">
@@ -474,7 +474,7 @@ function CardDashboard() {
 
                 <button
                   onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Agende sua consulta online: ${publicUrl}`)}`, '_blank', 'width=600,height=400')}
-                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-slate-200 hover:border-slate-900 hover:shadow-md transition-all"
+                  className="group flex flex-col items-center gap-2 p-3 rounded-2xl transition-all"
                   data-testid="button-share-twitter"
                 >
                   <div className="w-10 h-10 rounded-full bg-slate-900/10 group-hover:bg-slate-900 flex items-center justify-center transition-colors">
