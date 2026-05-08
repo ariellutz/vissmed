@@ -355,7 +355,22 @@ export default function LandingPage() {
             {/* LEFT: copy + stats */}
             <AnimatedSection>
               <div className="inline-flex items-center gap-2.5 mb-5">
-                <img src={whatsappIconImg} alt="WhatsApp" className="w-14 h-14 object-contain" />
+                <span
+                  aria-label="WhatsApp"
+                  role="img"
+                  className="inline-block w-14 h-14"
+                  style={{
+                    backgroundColor: TEAL,
+                    WebkitMaskImage: `url(${whatsappIconImg})`,
+                    maskImage: `url(${whatsappIconImg})`,
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                  }}
+                />
                 <span className="text-sm font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>WhatsApp</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 leading-[1.1]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
