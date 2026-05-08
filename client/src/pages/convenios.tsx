@@ -377,7 +377,7 @@ export default function ConveniosPage() {
               className="rounded-2xl p-6"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-[#4a9f91]/10 flex items-center justify-center">
+                <div className="w-12 h-12 flex items-center justify-center">
                   <X className="w-6 h-6 text-[#4a9f91]" />
                 </div>
                 <div>
