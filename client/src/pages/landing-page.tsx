@@ -354,7 +354,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center">
             {/* LEFT: copy + stats */}
             <AnimatedSection>
-              <div className="inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full mb-5" style={{ backgroundColor: `${TEAL}15` }}>
+              <div className="inline-flex items-center gap-2.5 mb-5">
                 <img src={whatsappIconImg} alt="WhatsApp" className="w-8 h-8 object-contain" />
                 <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: TEAL }}>WhatsApp</span>
               </div>
