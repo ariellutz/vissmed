@@ -441,7 +441,7 @@ export default function LandingPage() {
                     >
                       <div className="max-w-[85%] bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm">
                         <p className="text-[13px] text-gray-800 leading-snug">
-                          Olá Maria! 👋 Lembrete da sua consulta com <strong>Dra. Ana</strong> amanhã às <strong>14:30</strong>.
+                          Olá Maria! Lembrete da sua consulta com <strong>Dra. Ana</strong> amanhã às <strong>14:30</strong>.
                         </p>
                         <p className="text-[13px] text-gray-800 leading-snug mt-1.5">Posso confirmar?</p>
                         <div className="flex gap-2 mt-2.5">
