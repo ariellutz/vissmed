@@ -1685,7 +1685,7 @@ export default function FinanceiroPage() {
                       <p className="text-xs text-slate-400">Nenhuma movimentação registrada</p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-100/80">
+                    <div className="divide-y divide-slate-300">
                       {(() => {
                         const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
                         const searchTerm = cashSearchTerm.trim();
