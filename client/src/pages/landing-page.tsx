@@ -141,15 +141,15 @@ export default function LandingPage() {
             <span
               aria-label="Vissmed"
               role="img"
-              className="inline-block h-12 w-12 shrink-0"
+              className="inline-block h-14 w-44 shrink-0"
               style={{
                 backgroundColor: TEAL,
                 WebkitMaskImage: `url(${logoPocket})`,
                 maskImage: `url(${logoPocket})`,
                 WebkitMaskRepeat: "no-repeat",
                 maskRepeat: "no-repeat",
-                WebkitMaskPosition: "center",
-                maskPosition: "center",
+                WebkitMaskPosition: "left center",
+                maskPosition: "left center",
                 WebkitMaskSize: "contain",
                 maskSize: "contain",
               }}
