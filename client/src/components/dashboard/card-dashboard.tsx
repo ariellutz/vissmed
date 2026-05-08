@@ -695,7 +695,6 @@ function CardDashboard() {
               className="w-full rounded-full"
               data-testid="button-preview-tv"
             >
-              <ExternalLink className="w-4 h-4 mr-2" />
               Visualizar Painel
             </Button>
 
@@ -705,11 +704,7 @@ function CardDashboard() {
               className="w-full rounded-full"
               data-testid="button-copy-tv-link"
             >
-              {tvCopied ? (
-                <><Check className="w-4 h-4 mr-1 text-green-600" /> Copiado</>
-              ) : (
-                <><Copy className="w-4 h-4 mr-1" /> Copiar Link do Painel</>
-              )}
+              {tvCopied ? "Copiado" : "Copiar Link do Painel"}
             </Button>
           </div>
           <div className="shrink-0 px-6 py-4 border-t flex gap-3">
