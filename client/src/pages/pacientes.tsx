@@ -703,7 +703,7 @@ export default function Pacientes() {
                     >
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-[#4a9f91] text-white text-xs font-medium">
+                          <AvatarFallback className="bg-white border border-[#4a9f91] text-[#4a9f91] text-xs font-medium">
                             {client.fullName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
