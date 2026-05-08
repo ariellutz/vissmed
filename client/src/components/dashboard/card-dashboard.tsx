@@ -270,6 +270,7 @@ function CardDashboard() {
             />
           ))}
         </div>
+        <div className="w-full h-px bg-white/20 shrink-0" />
         <div className="grid grid-cols-4 gap-3 max-w-full mx-auto w-full shrink-0 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-white/20">
           {row2Cards.map((card, index) => (
             <NavigationCard
