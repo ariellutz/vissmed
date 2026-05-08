@@ -581,7 +581,6 @@ function CardDashboard() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-2">
-                <Label className="text-xs">Cor Principal</Label>
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-full border border-[#4a9f91] overflow-hidden relative cursor-pointer">
                     <input
@@ -593,11 +592,9 @@ function CardDashboard() {
                       data-testid="input-primary-color"
                     />
                   </div>
-                  <span className="text-xs text-slate-500">{tvForm.primaryColor}</span>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs">Cor do Fundo</Label>
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-full border border-[#4a9f91] overflow-hidden relative cursor-pointer">
                     <input
@@ -609,11 +606,9 @@ function CardDashboard() {
                       data-testid="input-bg-color"
                     />
                   </div>
-                  <span className="text-xs text-slate-500">{tvForm.backgroundColor}</span>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs">Cor do Texto</Label>
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-full border border-[#4a9f91] overflow-hidden relative cursor-pointer">
                     <input
@@ -625,7 +620,6 @@ function CardDashboard() {
                       data-testid="input-text-color"
                     />
                   </div>
-                  <span className="text-xs text-slate-500">{tvForm.textColor}</span>
                 </div>
               </div>
             </div>
