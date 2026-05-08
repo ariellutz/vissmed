@@ -1137,7 +1137,6 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                     </div>
                                     <div>
                                         <h2 className="text-xl font-bold text-white">Editar Perfil</h2>
-                                        <p className="text-white/80 text-sm">Atualize suas informações e da clínica</p>
                                     </div>
                                 </div>
                             </div>
