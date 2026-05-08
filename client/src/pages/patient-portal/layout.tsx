@@ -16,7 +16,7 @@ const ITEMS = [
   { to: "/privacidade", label: "Privacidade", icon: Shield },
 ];
 
-export default function PatientLayout({ children }: { children: ReactNode }) {
+export default function PatientLayout({ children, fullBleed }: { children: ReactNode; fullBleed?: boolean }) {
   const params = useParams<{ clinicSlug: string }>();
   const [location] = useLocation();
   const { patient, clinic, isLoading, logout } = usePatient();
@@ -93,7 +93,13 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
         </Button>
       </header>
 
-      <main className="flex-1 min-w-0 px-4 md:px-8 py-6 pb-24 md:pb-8 max-w-5xl mx-auto w-full">
+      <main
+        className={
+          fullBleed
+            ? "flex-1 min-w-0 w-full"
+            : "flex-1 min-w-0 px-4 md:px-8 py-6 pb-24 md:pb-8 max-w-5xl mx-auto w-full"
+        }
+      >
         {children}
       </main>
 

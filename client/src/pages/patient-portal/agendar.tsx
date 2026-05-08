@@ -15,25 +15,23 @@ export default function PatientAgendarPage() {
   });
 
   return (
-    <PatientLayout>
-      <div className="-mx-4 md:-mx-8 -my-6">
-        {isLoading || !slug ? (
-          <div className="flex items-center justify-center py-20 text-gray-500">
-            <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando...
-          </div>
-        ) : (
-          <PublicBookingPage
-            clinicSlug={slug}
-            embedded
-            prefilled={{
-              name: me?.name,
-              phone: me?.phone,
-              cpf: me?.cpf,
-              birthDate: me?.birthDate,
-            }}
-          />
-        )}
-      </div>
+    <PatientLayout fullBleed>
+      {isLoading || !slug ? (
+        <div className="flex items-center justify-center py-20 text-gray-500">
+          <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando...
+        </div>
+      ) : (
+        <PublicBookingPage
+          clinicSlug={slug}
+          embedded
+          prefilled={{
+            name: me?.name,
+            phone: me?.phone,
+            cpf: me?.cpf,
+            birthDate: me?.birthDate,
+          }}
+        />
+      )}
     </PatientLayout>
   );
 }
