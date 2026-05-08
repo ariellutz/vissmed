@@ -458,7 +458,7 @@ export default function LandingPage() {
                         </p>
                         <div className="mt-2 p-2 rounded-lg" style={{ backgroundColor: `${TEAL}10`, border: `1px solid ${TEAL}25` }}>
                           <p className="text-[11px] font-semibold" style={{ color: TEAL }}>Av. Paulista, 1500 — sala 302</p>
-                          <p className="text-[10px]" style={{ color: TEAL }}>Chegue 10 min antes 🩺</p>
+                          <p className="text-[10px]" style={{ color: TEAL }}>Chegue 10 min antes </p>
                         </div>
                         <span className="block text-[9px] text-gray-400 text-right mt-1">14:33</span>
                       </div>
