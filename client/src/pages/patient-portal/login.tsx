@@ -258,7 +258,7 @@ export default function PatientLoginPage() {
 
             {step === "cpfStart" && (
               <>
-                <p className="text-sm text-gray-600">Digite seu CPF e receba o código de acesso pelo e-mail cadastrado na clínica.</p>
+                <p className="text-gray-600" style={{ fontSize: "12px" }}>Digite seu CPF e receba o código de acesso pelo e-mail cadastrado na clínica.</p>
                 <div className="space-y-2">
                   <Label>CPF</Label>
                   <Input data-testid="input-cpf-start" value={maskCpf(cpf)} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" className="rounded-full" />
