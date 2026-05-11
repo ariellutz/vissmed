@@ -135,7 +135,8 @@ export default function PatientConsultasPage() {
         {/* Header */}
         <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-6 bg-gray-50 relative">
           <HeaderLine />
-          <h1 className="text-2xl md:text-3xl font-medium text-gray-700 flex items-center gap-3" data-testid="text-page-title">
+          <p className="text-sm text-gray-500">Portal do paciente</p>
+          <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3" data-testid="text-page-title">
             <img
               src={consultasIcon}
               alt=""
