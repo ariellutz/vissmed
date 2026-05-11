@@ -201,7 +201,7 @@ export default function PatientLoginPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 pb-10">
-        <Card className="w-full max-w-md shadow-lg border-gray-100" data-testid="card-patient-login">
+        <Card className="w-full max-w-md shadow-xl border border-white/40 bg-white/30 backdrop-blur-xl backdrop-saturate-150 relative z-10" data-testid="card-patient-login">
           <CardHeader>
             <CardTitle className="text-xl text-gray-900">
               {step === "entry" && "Entrar com seu e-mail"}
