@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
@@ -23,7 +23,7 @@ import {
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
   Zap, CircleDot, LayoutGrid, SlidersHorizontal, CalendarDays,
   ClipboardList, Mic, Search, TrendingUp, ArrowRight, ChevronRight,
-  X, Check, Menu, Shield, Sparkles, CreditCard,
+  X, Check, Menu, Shield, Sparkles, CreditCard, ChevronDown,
   Fingerprint, FileBadge, Stethoscope, Star, Rocket, Smartphone,
   Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, Send,
   Lock as LockIcon,
@@ -67,6 +67,114 @@ function AnimatedCounter({ target, suffix = "", prefix = "" }: { target: number;
     return () => cancelAnimationFrame(frame);
   }, [isInView, target]);
   return <span ref={ref}>{prefix}{count}{suffix}</span>;
+}
+
+function OverflowNav({ items, onItemClick }: { items: { id: string; label: string }[]; onItemClick: (id: string) => void }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [visibleCount, setVisibleCount] = useState(items.length);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    const compute = () => {
+      const container = containerRef.current;
+      const measure = measureRef.current;
+      if (!container || !measure) return;
+      const containerWidth = container.offsetWidth;
+      const itemEls = Array.from(measure.querySelectorAll<HTMLElement>("[data-nav-item]"));
+      const sepEls = Array.from(measure.querySelectorAll<HTMLElement>("[data-nav-sep]"));
+      const moreEl = measure.querySelector<HTMLElement>("[data-nav-more]");
+      const moreWidth = (moreEl?.offsetWidth ?? 56) + 8;
+      let used = 0;
+      let count = 0;
+      for (let i = 0; i < itemEls.length; i++) {
+        const sepW = i > 0 ? (sepEls[i - 1]?.offsetWidth ?? 0) : 0;
+        const w = itemEls[i].offsetWidth + sepW;
+        const remaining = itemEls.length - (i + 1);
+        const reserve = remaining > 0 ? moreWidth : 0;
+        if (used + w + reserve <= containerWidth) {
+          used += w;
+          count = i + 1;
+        } else break;
+      }
+      setVisibleCount(count);
+    };
+    compute();
+    const ro = new ResizeObserver(compute);
+    if (containerRef.current) ro.observe(containerRef.current);
+    window.addEventListener("resize", compute);
+    return () => { ro.disconnect(); window.removeEventListener("resize", compute); };
+  }, [items.length]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [moreOpen]);
+
+  const visible = items.slice(0, visibleCount);
+  const overflow = items.slice(visibleCount);
+
+  return (
+    <div ref={containerRef} className="hidden md:flex items-center min-w-0 flex-1 relative overflow-hidden">
+      <div className="flex items-center flex-nowrap">
+        {visible.map((item, idx) => (
+          <div key={item.id} className="flex items-center">
+            {idx > 0 && <span className="text-gray-300 text-[11px] select-none" aria-hidden="true">|</span>}
+            <button
+              onClick={() => onItemClick(item.id)}
+              className="px-2 py-2 text-[11px] font-medium text-gray-600 hover:text-gray-900 transition-colors rounded-full whitespace-nowrap"
+              data-testid={`button-nav-${item.id}`}
+            >
+              {item.label}
+            </button>
+          </div>
+        ))}
+        {overflow.length > 0 && (
+          <div ref={dropdownRef} className="flex items-center relative">
+            {visible.length > 0 && <span className="text-gray-300 text-[11px] select-none" aria-hidden="true">|</span>}
+            <button
+              onClick={() => setMoreOpen((o) => !o)}
+              className="px-2 py-2 text-[11px] font-medium text-gray-600 hover:text-gray-900 transition-colors rounded-full whitespace-nowrap inline-flex items-center gap-1"
+              data-testid="button-nav-more"
+              aria-expanded={moreOpen}
+            >
+              Mais <ChevronDown className={`w-3 h-3 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
+            </button>
+            {moreOpen && (
+              <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg py-1 min-w-[170px] z-50">
+                {overflow.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => { onItemClick(item.id); setMoreOpen(false); }}
+                    className="w-full text-left px-4 py-2 text-[12px] text-gray-700 hover:bg-gray-50 whitespace-nowrap"
+                    data-testid={`button-nav-more-${item.id}`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <div ref={measureRef} aria-hidden="true" className="invisible absolute top-0 left-0 flex items-center pointer-events-none whitespace-nowrap">
+        {items.map((item, idx) => (
+          <span key={item.id} className="flex items-center">
+            {idx > 0 && <span data-nav-sep className="text-gray-300 text-[11px] select-none">|</span>}
+            <span data-nav-item className="px-2 py-2 text-[11px] font-medium whitespace-nowrap">{item.label}</span>
+          </span>
+        ))}
+        <span data-nav-more className="px-2 py-2 text-[11px] font-medium whitespace-nowrap inline-flex items-center gap-1">
+          Mais <ChevronDown className="w-3 h-3" />
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function SectionHeader({ eyebrow, title, highlight, subtitle, align = "center" }: { eyebrow: string; title: string; highlight?: string; subtitle?: string; align?: "center" | "left" }) {
@@ -143,21 +251,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 px-4 md:px-6 h-16">
           <div className="flex items-center gap-3 md:gap-5 min-w-0 flex-1">
             <img src={logoPocket} alt="Vissmed" className="h-9 w-auto shrink-0 object-contain" style={{ filter: "invert(1)" }} data-testid="img-logo" />
-            <div className="hidden md:flex items-center gap-0 min-w-0 flex-wrap">
-              {navItems.map((item, idx) => (
-                <div key={item.id} className="flex items-center">
-                  {idx > 0 && (
-                    <span className="text-gray-300 text-[11px] select-none" aria-hidden="true">|</span>
-                  )}
-                  <button
-                    onClick={() => scrollTo(item.id)}
-                    className="px-2 py-2 text-[11px] font-medium text-gray-600 hover:text-gray-900 transition-colors rounded-full whitespace-nowrap"
-                  >
-                    {item.label}
-                  </button>
-                </div>
-              ))}
-            </div>
+            <OverflowNav items={navItems} onItemClick={scrollTo} />
           </div>
           <div className="hidden md:flex items-center gap-2 shrink-0">
             <button
