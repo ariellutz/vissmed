@@ -208,7 +208,6 @@ export default function LandingPage() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${heroBgImg})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/75 to-white" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div
