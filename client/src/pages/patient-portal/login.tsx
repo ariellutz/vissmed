@@ -221,7 +221,7 @@ export default function PatientLoginPage() {
               <>
                 <div className="space-y-2">
                   <Label>E-mail</Label>
-                  <Input data-testid="input-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" />
+                  <Input data-testid="input-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" className="rounded-full" />
                 </div>
                 <Button data-testid="button-send-otp" disabled={busy} onClick={startOtp} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
                   <Mail className="h-4 w-4 mr-2" /> Enviar código
@@ -237,7 +237,7 @@ export default function PatientLoginPage() {
                 <Alert><AlertDescription>Enviamos um código para <strong>{email}</strong>.</AlertDescription></Alert>
                 <div className="space-y-2">
                   <Label>Código de 6 dígitos</Label>
-                  <Input data-testid="input-otp" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className="text-center text-2xl tracking-widest" />
+                  <Input data-testid="input-otp" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className="text-center text-2xl tracking-widest rounded-full" />
                 </div>
                 <Button data-testid="button-verify-otp" disabled={busy} onClick={verifyOtp} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
                   <ShieldCheck className="h-4 w-4 mr-2" /> Verificar
@@ -252,7 +252,7 @@ export default function PatientLoginPage() {
               <>
                 <div className="space-y-2">
                   <Label>Seu CPF</Label>
-                  <Input data-testid="input-cpf" value={maskCpf(cpf)} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" />
+                  <Input data-testid="input-cpf" value={maskCpf(cpf)} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" className="rounded-full" />
                 </div>
                 <Button data-testid="button-check-cpf" disabled={busy} onClick={checkCpf} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">Continuar</Button>
               </>
@@ -267,26 +267,26 @@ export default function PatientLoginPage() {
                   <>
                     <div className="space-y-2">
                       <Label>Nome completo</Label>
-                      <Input data-testid="input-name" value={name} onChange={(e) => setName(e.target.value)} />
+                      <Input data-testid="input-name" value={name} onChange={(e) => setName(e.target.value)} className="rounded-full" />
                     </div>
                     <div className="space-y-2">
                       <Label>Telefone</Label>
-                      <Input data-testid="input-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" />
+                      <Input data-testid="input-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" className="rounded-full" />
                     </div>
                     <div className="space-y-2">
                       <Label>Data de nascimento</Label>
-                      <Input data-testid="input-birthdate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
+                      <Input data-testid="input-birthdate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="rounded-full" />
                     </div>
                   </>
                 )}
                 <div className="space-y-2">
                   <Label>Usuário</Label>
-                  <Input data-testid="input-username" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="seu.usuario" />
+                  <Input data-testid="input-username" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="seu.usuario" className="rounded-full" />
                   <p className="text-xs text-gray-500">4-32 caracteres: letras minúsculas, números, ".", "_" ou "-".</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Senha</Label>
-                  <Input data-testid="input-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" />
+                  <Input data-testid="input-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" className="rounded-full" />
                 </div>
                 <label className="flex items-start gap-2 text-sm text-gray-700">
                   <Checkbox data-testid="checkbox-lgpd" checked={lgpd} onCheckedChange={(v) => setLgpd(!!v)} />
@@ -304,11 +304,11 @@ export default function PatientLoginPage() {
               <>
                 <div className="space-y-2">
                   <Label>Usuário</Label>
-                  <Input data-testid="input-login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value.toLowerCase())} />
+                  <Input data-testid="input-login-username" value={loginUsername} onChange={(e) => setLoginUsername(e.target.value.toLowerCase())} className="rounded-full" />
                 </div>
                 <div className="space-y-2">
                   <Label>Senha</Label>
-                  <Input data-testid="input-login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+                  <Input data-testid="input-login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className="rounded-full" />
                 </div>
                 <Button data-testid="button-login" disabled={busy} onClick={doLogin} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
                   <Lock className="h-4 w-4 mr-2" /> Entrar
@@ -324,7 +324,7 @@ export default function PatientLoginPage() {
               <>
                 <div className="space-y-2">
                   <Label>Usuário</Label>
-                  <Input data-testid="input-forgot-username" value={forgotUsername} onChange={(e) => setForgotUsername(e.target.value.toLowerCase())} />
+                  <Input data-testid="input-forgot-username" value={forgotUsername} onChange={(e) => setForgotUsername(e.target.value.toLowerCase())} className="rounded-full" />
                 </div>
                 <Button data-testid="button-forgot" disabled={busy} onClick={doForgot} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">Enviar código</Button>
                 <button type="button" className="text-sm text-gray-500 hover:underline w-full text-center" onClick={() => setStep("loginPwd")}>Voltar</button>
@@ -357,11 +357,11 @@ export default function PatientLoginPage() {
                 {emailHint && <Alert><AlertDescription>Código enviado para {emailHint}.</AlertDescription></Alert>}
                 <div className="space-y-2">
                   <Label>Código</Label>
-                  <Input data-testid="input-reset-code" inputMode="numeric" maxLength={6} value={resetCode} onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ""))} className="text-center tracking-widest" />
+                  <Input data-testid="input-reset-code" inputMode="numeric" maxLength={6} value={resetCode} onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ""))} className="text-center tracking-widest rounded-full" />
                 </div>
                 <div className="space-y-2">
                   <Label>Nova senha</Label>
-                  <Input data-testid="input-new-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Mínimo 8 caracteres" />
+                  <Input data-testid="input-new-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Mínimo 8 caracteres" className="rounded-full" />
                 </div>
                 <Button data-testid="button-reset" disabled={busy} onClick={doReset} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">Redefinir senha</Button>
               </>
