@@ -370,7 +370,7 @@ export default function PatientLoginPage() {
         </Card>
       </main>
 
-      <footer className="px-6 py-4 text-center text-xs text-gray-400">
+      <footer className="px-6 py-4 text-center md:text-left text-xs text-gray-400 relative z-10">
         Atendimento seguro com criptografia • Vissmed
       </footer>
     </div>
