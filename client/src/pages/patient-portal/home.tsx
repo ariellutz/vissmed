@@ -33,6 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import PatientLayout from "./layout";
+import HeaderLine from "./header-line";
 import patientIcon from "@assets/image_1778260794312.png";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -138,66 +139,7 @@ export default function PatientHomePage() {
       <div className="space-y-12 py-2">
         {/* Greeting */}
         <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-8 bg-gray-50 relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <svg
-            aria-hidden="true"
-            className="absolute bottom-0 left-0 right-0 w-full h-3 pointer-events-none"
-            viewBox="0 0 1200 12"
-            preserveAspectRatio="none"
-          >
-            <defs>
-              <linearGradient id="digi-fade-home" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="15%" stopColor="#ffffff" stopOpacity="1" />
-                <stop offset="85%" stopColor="#ffffff" stopOpacity="1" />
-                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-              </linearGradient>
-              <mask id="digi-mask-home">
-                <rect width="1200" height="12" fill="url(#digi-fade-home)" />
-              </mask>
-            </defs>
-            <g mask="url(#digi-mask-home)" strokeLinecap="round">
-              {/* base dashed digital line */}
-              <line
-                x1="0" y1="6" x2="540" y2="6"
-                stroke="#cbd5e1"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-              />
-              <line
-                x1="660" y1="6" x2="1200" y2="6"
-                stroke="#cbd5e1"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-              />
-              {/* ECG-style pulse with teal glow */}
-              <path
-                d="M540 6 L 555 6 L 562 1.5 L 569 10.5 L 576 6 L 590 6 L 600 0.5 L 610 11.5 L 620 6 L 631 6 L 638 1.5 L 645 10.5 L 652 6 L 660 6"
-                fill="none"
-                stroke="#4a9f91"
-                strokeWidth="1.25"
-                style={{ filter: "drop-shadow(0 0 3px rgba(92,196,179,0.9))" }}
-              />
-              {/* digital tick marks */}
-              <g stroke="#94a3b8" strokeWidth="1" opacity="0.45">
-                {Array.from({ length: 60 }).map((_, i) => {
-                  const x = i * 20 + 4;
-                  if (x > 520 && x < 680) return null;
-                  return <line key={i} x1={x} y1="4" x2={x} y2="8" />;
-                })}
-              </g>
-              {/* glowing data nodes */}
-              {[120, 280, 380, 820, 980, 1080].map((x, i) => (
-                <circle
-                  key={i}
-                  cx={x}
-                  cy="6"
-                  r="1.6"
-                  fill="#4a9f91"
-                  style={{ filter: "drop-shadow(0 0 2px rgba(74,159,145,0.9))" }}
-                />
-              ))}
-            </g>
-          </svg>
+          <HeaderLine />
           <div>
             <p className="text-sm text-gray-500">{clinic?.name}</p>
             <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3">

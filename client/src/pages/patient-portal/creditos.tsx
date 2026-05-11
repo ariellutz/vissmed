@@ -21,6 +21,7 @@ import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { patientApi } from "@/hooks/use-patient";
 import PatientLayout from "./layout";
+import HeaderLine from "./header-line";
 
 type Tx = {
   id: string;
@@ -108,7 +109,8 @@ export default function PatientCreditosPage() {
     <PatientLayout>
       <div className="space-y-10 py-2">
         {/* Header */}
-        <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-6 border-b border-gray-200/70 bg-gray-50">
+        <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-6 bg-gray-50 relative">
+          <HeaderLine />
           <p className="text-sm text-gray-500">Portal do paciente</p>
           <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3">
             <Wallet className="h-7 w-7 md:h-8 md:w-8 text-[#4a9f91]" />

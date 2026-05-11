@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import PatientLayout from "./layout";
+import HeaderLine from "./header-line";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Agendada",
@@ -131,7 +132,8 @@ export default function PatientConsultasPage() {
     <PatientLayout>
       <div className="space-y-10">
         {/* Header */}
-        <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-6 border-b border-gray-200/70 bg-gray-50">
+        <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-6 bg-gray-50 relative">
+          <HeaderLine />
           <h1 className="text-2xl md:text-3xl font-medium text-gray-700" data-testid="text-page-title">
             Minhas consultas
           </h1>
