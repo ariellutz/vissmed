@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { patientApi, usePatient } from "@/hooks/use-patient";
 import { ArrowLeft, Lock, Mail, ShieldCheck, User } from "lucide-react";
-import loginBgImg from "@assets/412394031_11595936_1778506063844.jpg";
+import loginBgImg from "@assets/grok-image-89b2a97e-2841-485a-9034-0ae2ba590344_1778506840197.png";
 
 type Step = "entry" | "otp" | "cpf" | "signup" | "setup" | "loginPwd" | "forgot" | "reset" | "emailMismatch";
 
