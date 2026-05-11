@@ -1438,7 +1438,8 @@ export default function LandingPage() {
               />
               <div
                 aria-hidden="true"
-                className="absolute top-0 right-0 w-16 h-14 bg-black z-10"
+                className="absolute top-0 right-0 w-16 h-14 z-10 bg-transparent cursor-default"
+                onClick={(e) => e.preventDefault()}
               />
             </div>
           </AnimatedSection>
