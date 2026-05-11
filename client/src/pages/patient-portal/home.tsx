@@ -137,7 +137,7 @@ export default function PatientHomePage() {
     <PatientLayout>
       <div className="space-y-12 py-2">
         {/* Greeting */}
-        <header className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-8">
+        <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-8 bg-gray-50 relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <svg
             aria-hidden="true"
             className="absolute bottom-0 left-0 right-0 w-full h-3 pointer-events-none"
