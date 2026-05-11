@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import PatientLayout from "./layout";
 import HeaderLine from "./header-line";
+import consultasIcon from "@assets/image_1778512850301.png";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Agendada",
@@ -134,8 +135,14 @@ export default function PatientConsultasPage() {
         {/* Header */}
         <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-6 bg-gray-50 relative">
           <HeaderLine />
-          <h1 className="text-2xl md:text-3xl font-medium text-gray-700" data-testid="text-page-title">
-            Minhas consultas
+          <h1 className="text-2xl md:text-3xl font-medium text-gray-700 flex items-center gap-3" data-testid="text-page-title">
+            <img
+              src={consultasIcon}
+              alt=""
+              aria-hidden="true"
+              className="h-7 w-7 md:h-8 md:w-8 object-contain"
+            />
+            <span>Minhas consultas</span>
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {isLoading
