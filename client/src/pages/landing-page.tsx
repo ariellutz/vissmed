@@ -1436,6 +1436,10 @@ export default function LandingPage() {
                 className="absolute inset-0 w-full h-full"
                 data-testid="iframe-presentation-video"
               />
+              <div
+                aria-hidden="true"
+                className="absolute top-0 right-0 w-16 h-14 bg-black z-10"
+              />
             </div>
           </AnimatedSection>
         </div>
