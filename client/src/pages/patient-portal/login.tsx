@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { patientApi, usePatient } from "@/hooks/use-patient";
 import { ArrowLeft, Lock, Mail, ShieldCheck, User } from "lucide-react";
 import loginBgImg from "@assets/grok-image-89b2a97e-2841-485a-9034-0ae2ba590344_1778506840197.png";
+import loginCornerImg from "@assets/Design_sem_nome_-_2026-05-11T104143.015_1778506928891.png";
 
 type Step = "entry" | "otp" | "cpf" | "signup" | "setup" | "loginPwd" | "forgot" | "reset" | "emailMismatch";
 
@@ -175,9 +176,16 @@ export default function PatientLoginPage() {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-cover bg-center"
+      className="min-h-screen flex flex-col bg-cover bg-center relative overflow-hidden"
       style={{ backgroundImage: `url(${loginBgImg})` }}
     >
+      <img
+        src={loginCornerImg}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute bottom-0 right-0 w-40 md:w-64 lg:w-80 z-0"
+        data-testid="img-login-corner"
+      />
       <header className="px-6 py-4 flex items-center gap-3">
         {clinic.logo ? (
           <img src={clinic.logo} alt={clinic.name} className="h-10 w-10 rounded-full object-cover" />
