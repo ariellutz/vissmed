@@ -188,7 +188,7 @@ export default function PatientLoginPage() {
         )}
         <div>
           <div className="font-semibold text-white">{clinic.name}</div>
-          <div className="text-xs text-white/80">Portal do Paciente</div>
+          <div className="text-xs text-gray-500">Portal do Paciente</div>
         </div>
       </header>
 
