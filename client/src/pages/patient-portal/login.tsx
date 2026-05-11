@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { patientApi, usePatient } from "@/hooks/use-patient";
 import { ArrowLeft, Lock, Mail, ShieldCheck, User } from "lucide-react";
+import loginBgImg from "@assets/412394025_11595939_1778505946767.jpg";
 
 type Step = "entry" | "otp" | "cpf" | "signup" | "setup" | "loginPwd" | "forgot" | "reset" | "emailMismatch";
 
@@ -173,7 +174,10 @@ export default function PatientLoginPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-teal-50 via-white to-emerald-50">
+    <div
+      className="min-h-screen flex flex-col bg-cover bg-center"
+      style={{ backgroundImage: `url(${loginBgImg})` }}
+    >
       <header className="px-6 py-4 flex items-center gap-3">
         {clinic.logo ? (
           <img src={clinic.logo} alt={clinic.name} className="h-10 w-10 rounded-full object-cover" />
