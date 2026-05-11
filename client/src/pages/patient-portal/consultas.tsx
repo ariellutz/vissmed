@@ -137,11 +137,19 @@ export default function PatientConsultasPage() {
           <HeaderLine />
           <p className="text-sm text-gray-500">Portal do paciente</p>
           <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3" data-testid="text-page-title">
-            <img
-              src={consultasIcon}
-              alt=""
+            <span
               aria-hidden="true"
-              className="h-7 w-7 md:h-8 md:w-8 object-contain"
+              className="h-7 w-7 md:h-8 md:w-8 bg-[#4a9f91] inline-block shrink-0"
+              style={{
+                WebkitMaskImage: `url(${consultasIcon})`,
+                maskImage: `url(${consultasIcon})`,
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "center",
+                maskPosition: "center",
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+              }}
             />
             <span>Minhas consultas</span>
           </h1>

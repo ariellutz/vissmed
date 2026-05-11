@@ -143,12 +143,20 @@ export default function PatientHomePage() {
           <div>
             <p className="text-sm text-gray-500">{clinic?.name}</p>
             <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3">
-              <img
-                src={patientIcon}
-                alt=""
+              <span
                 aria-hidden="true"
-                className="h-8 w-8 md:h-9 md:w-9 object-contain"
                 data-testid="img-patient-icon"
+                className="h-8 w-8 md:h-9 md:w-9 bg-[#4a9f91] inline-block shrink-0"
+                style={{
+                  WebkitMaskImage: `url(${patientIcon})`,
+                  maskImage: `url(${patientIcon})`,
+                  WebkitMaskRepeat: "no-repeat",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskPosition: "center",
+                  maskPosition: "center",
+                  WebkitMaskSize: "contain",
+                  maskSize: "contain",
+                }}
               />
               <span>Olá, {patient?.name?.split(" ")[0]}</span>
             </h1>
