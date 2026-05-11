@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { patientApi, usePatient } from "@/hooks/use-patient";
 import { ArrowLeft, Lock, Mail, ShieldCheck, User } from "lucide-react";
 import loginBgImg from "@assets/grok-image-89b2a97e-2841-485a-9034-0ae2ba590344_1778506840197.png";
-import loginCornerImg from "@assets/Design_sem_nome_-_2026-05-11T104143.015_1778506928891.png";
+import loginCornerImg from "@assets/Design_sem_nome_-_2026-05-11T112004.389_1778509219902.png";
 
 type Step = "cpfStart" | "otpCpf" | "entry" | "otp" | "cpf" | "signup" | "setup" | "loginPwd" | "forgot" | "reset" | "emailMismatch" | "noEmail" | "notFound";
 
