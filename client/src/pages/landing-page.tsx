@@ -120,7 +120,7 @@ function OverflowNav({ items, onItemClick }: { items: { id: string; label: strin
   const overflow = items.slice(visibleCount);
 
   return (
-    <div ref={containerRef} className="hidden md:flex items-center min-w-0 flex-1 relative overflow-hidden">
+    <div ref={containerRef} className="hidden md:flex items-center min-w-0 flex-1 relative">
       <div className="flex items-center flex-nowrap">
         {visible.map((item, idx) => (
           <div key={item.id} className="flex items-center">
