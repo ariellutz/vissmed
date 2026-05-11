@@ -1765,7 +1765,7 @@ export default function LandingPage() {
           </div>
 
           {/* compliance line */}
-          <div className="mt-8 pt-6 border-t border-gray-800 flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 text-[11px] text-gray-500">
+          <div className="mt-8 pt-6 border-t border-gray-800 flex flex-col md:flex-row items-start md:items-center justify-start md:justify-center gap-3 md:gap-6 text-[11px] text-gray-500">
             <div className="flex items-center gap-2">
               <Shield className="w-3.5 h-3.5" style={{ color: TEAL }} />
               <span>Conformidade LGPD · Lei 13.709/2018</span>
