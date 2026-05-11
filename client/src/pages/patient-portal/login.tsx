@@ -183,7 +183,7 @@ export default function PatientLoginPage() {
         src={loginCornerImg}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute right-0 w-40 md:w-64 lg:w-80 bottom-12 md:bottom-0 z-20 md:z-0"
+        className="pointer-events-none select-none absolute right-0 w-40 md:w-40 lg:w-48 bottom-12 md:bottom-0 z-20 md:z-0"
         data-testid="img-login-corner"
       />
       <header className="px-6 py-4 flex items-center gap-3">
