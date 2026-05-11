@@ -156,6 +156,135 @@ export function registerPatientPortalAuthRoutes(app: Express) {
     }
   });
 
+  // CPF-first OTP start: lookup patient by CPF + clinic, send OTP to email on file.
+  app.post("/api/patient-portal/auth/cpf-start", patientOtpLimiter, async (req, res) => {
+    try {
+      const cpf = normalizeCpf(req.body?.cpf);
+      const clinicIdInput = (req.body?.clinicId || "").toString();
+      if (!isValidCpf(cpf) || !clinicIdInput) {
+        return res.status(400).json({ error: "CPF e clínica são obrigatórios" });
+      }
+      const clinic = await getClinicByIdOrSlug(clinicIdInput);
+      if (!clinic || !clinicIsActive(clinic)) {
+        return res.status(404).json({ error: "Clínica não encontrada" });
+      }
+      const rows = await db
+        .select()
+        .from(clients)
+        .where(and(eq(clients.clinicId, clinic.id), eq(clients.cpf, cpf)))
+        .limit(1);
+      const client = rows[0];
+      if (!client) {
+        return res.json({ status: "not_found" });
+      }
+      if (client.portalAccessEnabled === false) {
+        audit(req, "PORTAL_ACCESS_BLOCKED" as any, "clients" as any, client.id, {
+          clinicId: clinic.id,
+          userRole: "patient",
+          metadata: { reason: "portal_disabled" },
+        });
+        return res.status(403).json({ error: "Portal desativado para este paciente. Procure a clínica." });
+      }
+      const email = normalizeEmail(client.portalEmail || client.email || "");
+      if (!email) {
+        return res.json({ status: "no_email" });
+      }
+      const code = await issueOtp({ email, clinicId: clinic.id, purpose: "login_start", ip: req.ip });
+      const tpl = otpEmailTemplate({ code, clinicName: clinic.name, minutesValid: OTP_TTL_MIN });
+      const result = await sendEmail({ to: email, ...tpl });
+      req.session.patientPreOtp = {
+        cpf,
+        clinicId: clinic.id,
+        email,
+        expiresAt: Date.now() + OTP_TTL_MIN * 60 * 1000,
+      };
+      audit(req, "OTP_SENT" as any, "patient_email_otps" as any, null, {
+        clinicId: clinic.id,
+        userRole: "patient",
+        metadata: { email, purpose: "login_start_by_cpf", provider: result.provider, simulated: result.simulated || false },
+      });
+      const [user, domain] = email.split("@");
+      const masked = user.length <= 2 ? user[0] + "***" : user.slice(0, 2) + "***";
+      return res.json({ status: "sent", emailHint: `${masked}@${domain}` });
+    } catch (err) {
+      console.error("[patient-portal] cpf-start", err);
+      res.status(500).json({ error: "Erro ao enviar código" });
+    }
+  });
+
+  // Verify OTP from CPF flow (uses session-stored email)
+  app.post("/api/patient-portal/auth/cpf-otp/verify", patientAuthLimiter, async (req, res) => {
+    try {
+      const code = (req.body?.code || "").toString().trim();
+      const pre = req.session.patientPreOtp;
+      if (!pre || pre.expiresAt < Date.now()) {
+        return res.status(400).json({ error: "Sessão expirada. Reinicie o login." });
+      }
+      if (!/^\d{6}$/.test(code)) {
+        return res.status(400).json({ error: "Código inválido" });
+      }
+      const clinic = await getClinicByIdOrSlug(pre.clinicId);
+      if (!clinic || !clinicIsActive(clinic)) {
+        return res.status(400).json({ error: "Código inválido ou expirado" });
+      }
+      const status = await consumeOtp({ email: pre.email, clinicId: clinic.id, code, purpose: "login_start" });
+      if (status !== "ok") {
+        return res.status(400).json({ error: "Código inválido ou expirado" });
+      }
+      const rows = await db
+        .select()
+        .from(clients)
+        .where(and(eq(clients.clinicId, clinic.id), eq(clients.cpf, pre.cpf)))
+        .limit(1);
+      const client = rows[0];
+      if (!client) {
+        delete req.session.patientPreOtp;
+        return res.status(404).json({ error: "Paciente não encontrado" });
+      }
+      // Existing account → login
+      if (client.portalAccessEnabled !== false && client.portalPasswordHash) {
+        setPatientSession(req, client);
+        delete req.session.patientPreOtp;
+        await db.update(clients).set({ portalLastAccess: new Date(), portalEmailVerified: true }).where(eq(clients.id, client.id));
+        audit(req, "LOGIN" as any, "patient_session" as any, client.id, {
+          clinicId: clinic.id,
+          userId: client.id,
+          userName: client.fullName,
+          userRole: "patient",
+          metadata: { method: "otp_by_cpf" },
+        });
+        return res.json({ status: "logged_in", patient: { id: client.id, name: client.fullName } });
+      }
+      // No account yet → setup credentials path (use pending session)
+      req.session.patientPending = {
+        email: pre.email,
+        clinicId: clinic.id,
+        verifiedAt: Date.now(),
+        expiresAt: Date.now() + PENDING_TTL_MS,
+      };
+      delete req.session.patientPreOtp;
+      const suggestion = await findUniqueUsername(clinic.id, client.fullName);
+      audit(req, "OTP_VERIFIED" as any, "patient_email_otps" as any, null, {
+        clinicId: clinic.id,
+        userRole: "patient",
+        metadata: { email: pre.email, method: "cpf" },
+      });
+      return res.json({
+        status: "setup_required",
+        patient: {
+          name: client.fullName,
+          phone: client.phone,
+          birthDate: client.birthDate,
+          suggestedUsername: suggestion,
+        },
+        cpf: pre.cpf,
+      });
+    } catch (err) {
+      console.error("[patient-portal] cpf-otp/verify", err);
+      res.status(500).json({ error: "Erro ao validar código" });
+    }
+  });
+
   // Verify OTP -> create temporary "pending" session
   app.post("/api/patient-portal/auth/otp/verify", patientAuthLimiter, async (req, res) => {
     try {

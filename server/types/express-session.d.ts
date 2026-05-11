@@ -26,12 +26,20 @@ export interface SessionPatientPending {
   expiresAt: number;
 }
 
+export interface SessionPatientPreOtp {
+  cpf: string;
+  clinicId: string;
+  email: string;
+  expiresAt: number;
+}
+
 declare module 'express-session' {
   interface SessionData {
     user?: SessionUser;
     userId?: string;
     patient?: SessionPatient;
     patientPending?: SessionPatientPending;
+    patientPreOtp?: SessionPatientPreOtp;
   }
 }
 

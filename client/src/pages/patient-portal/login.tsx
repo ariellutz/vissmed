@@ -12,7 +12,7 @@ import { ArrowLeft, Lock, Mail, ShieldCheck, User } from "lucide-react";
 import loginBgImg from "@assets/grok-image-89b2a97e-2841-485a-9034-0ae2ba590344_1778506840197.png";
 import loginCornerImg from "@assets/Design_sem_nome_-_2026-05-11T104143.015_1778506928891.png";
 
-type Step = "entry" | "otp" | "cpf" | "signup" | "setup" | "loginPwd" | "forgot" | "reset" | "emailMismatch";
+type Step = "cpfStart" | "otpCpf" | "entry" | "otp" | "cpf" | "signup" | "setup" | "loginPwd" | "forgot" | "reset" | "emailMismatch" | "noEmail" | "notFound";
 
 type ClinicInfo = { id: string; name: string; slug: string | null; logo: string | null };
 
@@ -30,7 +30,8 @@ export default function PatientLoginPage() {
   const { patient, clinic: ctxClinic, refresh } = usePatient();
 
   const [clinic, setClinic] = useState<ClinicInfo | null>(null);
-  const [step, setStep] = useState<Step>("entry");
+  const [step, setStep] = useState<Step>("cpfStart");
+  const [emailMaskHint, setEmailMaskHint] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [cpf, setCpf] = useState("");
@@ -87,6 +88,40 @@ export default function PatientLoginPage() {
     await patientApi("POST", "/api/patient-portal/auth/otp/start", { email: email.trim(), clinicId: clinic.id });
     setStep("otp");
     toast({ title: "Código enviado", description: "Verifique seu e-mail. O código expira em 10 minutos." });
+  });
+
+  const startCpf = () => guard(async () => {
+    const cleanCpf = cpf.replace(/\D/g, "");
+    if (cleanCpf.length !== 11) throw new Error("CPF inválido");
+    const r = await patientApi("POST", "/api/patient-portal/auth/cpf-start", { cpf: cleanCpf, clinicId: clinic.id });
+    if (r.status === "sent") {
+      setEmailMaskHint(r.emailHint || null);
+      setOtp("");
+      setStep("otpCpf");
+      toast({ title: "Código enviado", description: `Enviamos um código para ${r.emailHint || "seu e-mail"}.` });
+    } else if (r.status === "no_email") {
+      setStep("noEmail");
+    } else if (r.status === "not_found") {
+      setStep("notFound");
+    }
+  });
+
+  const verifyOtpCpf = () => guard(async () => {
+    if (!/^\d{6}$/.test(otp)) throw new Error("Código deve ter 6 dígitos");
+    const r = await patientApi("POST", "/api/patient-portal/auth/cpf-otp/verify", { code: otp });
+    if (r.status === "logged_in") {
+      await refresh();
+      setLocation(`/p/${params.clinicSlug}/portal`);
+      return;
+    }
+    if (r.status === "setup_required") {
+      setName(r.patient?.name || "");
+      setPhone(r.patient?.phone || "");
+      setBirthDate(r.patient?.birthDate || "");
+      setUsername(r.patient?.suggestedUsername || "");
+      if (r.cpf) setCpf(r.cpf);
+      setStep("setup");
+    }
   });
 
   const verifyOtp = () => guard(async () => {
@@ -204,6 +239,8 @@ export default function PatientLoginPage() {
         <Card className="w-full max-w-md shadow-xl border border-white/40 bg-white/30 backdrop-blur-xl backdrop-saturate-150 relative z-10" data-testid="card-patient-login">
           <CardHeader>
             <CardTitle className="text-xl font-semibold text-gray-500">
+              {step === "cpfStart" && "Entrar"}
+              {step === "otpCpf" && "Confirme o código"}
               {step === "entry" && "Entrar com seu e-mail"}
               {step === "otp" && "Confirme o código"}
               {step === "cpf" && "Identifique-se"}
@@ -213,9 +250,69 @@ export default function PatientLoginPage() {
               {step === "forgot" && "Recuperar senha"}
               {step === "reset" && "Redefinir senha"}
               {step === "emailMismatch" && "E-mail não cadastrado"}
+              {step === "noEmail" && "E-mail não cadastrado"}
+              {step === "notFound" && "Cadastro não encontrado"}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+
+            {step === "cpfStart" && (
+              <>
+                <p className="text-sm text-gray-600">Digite seu CPF e receba o código de acesso pelo e-mail cadastrado na clínica.</p>
+                <div className="space-y-2">
+                  <Label>CPF</Label>
+                  <Input data-testid="input-cpf-start" value={maskCpf(cpf)} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" className="rounded-full" />
+                </div>
+                <Button data-testid="button-send-cpf-otp" disabled={busy} onClick={startCpf} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
+                  <Mail className="h-4 w-4 mr-2" /> Enviar código
+                </Button>
+                <button type="button" className="text-sm text-[#4a9f91] hover:underline w-full text-center" onClick={() => setStep("loginPwd")}>
+                  Já tenho usuário e senha
+                </button>
+              </>
+            )}
+
+            {step === "otpCpf" && (
+              <>
+                <Alert><AlertDescription>Enviamos um código para <strong>{emailMaskHint || "seu e-mail cadastrado"}</strong>.</AlertDescription></Alert>
+                <div className="space-y-2">
+                  <Label>Código de 6 dígitos</Label>
+                  <Input data-testid="input-otp-cpf" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className="text-center text-2xl tracking-widest rounded-full" />
+                </div>
+                <Button data-testid="button-verify-otp-cpf" disabled={busy} onClick={verifyOtpCpf} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
+                  <ShieldCheck className="h-4 w-4 mr-2" /> Verificar
+                </Button>
+                <button type="button" className="text-sm text-gray-500 hover:underline w-full text-center flex items-center justify-center gap-1" onClick={() => { setStep("cpfStart"); setOtp(""); }}>
+                  <ArrowLeft className="h-3 w-3" /> Voltar
+                </button>
+              </>
+            )}
+
+            {step === "noEmail" && (
+              <>
+                <Alert>
+                  <AlertDescription>
+                    Encontramos seu cadastro, mas não há e-mail registrado em seu prontuário. Procure a recepção da clínica para cadastrar seu e-mail e ativar seu acesso ao portal.
+                  </AlertDescription>
+                </Alert>
+                <Button data-testid="button-back-cpf-noemail" onClick={() => { setStep("cpfStart"); setCpf(""); }} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Voltar
+                </Button>
+              </>
+            )}
+
+            {step === "notFound" && (
+              <>
+                <Alert>
+                  <AlertDescription>
+                    Não encontramos um cadastro com este CPF nesta clínica. Confira o número digitado ou procure a recepção para se cadastrar.
+                  </AlertDescription>
+                </Alert>
+                <Button data-testid="button-back-cpf-notfound" onClick={() => { setStep("cpfStart"); setCpf(""); }} className="w-full rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]">
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Tentar novamente
+                </Button>
+              </>
+            )}
 
             {step === "entry" && (
               <>
@@ -314,7 +411,7 @@ export default function PatientLoginPage() {
                   <Lock className="h-4 w-4 mr-2" /> Entrar
                 </Button>
                 <div className="flex justify-between text-sm">
-                  <button type="button" className="text-gray-500 hover:underline" onClick={() => setStep("entry")}>Entrar com e-mail</button>
+                  <button type="button" className="text-gray-500 hover:underline" onClick={() => setStep("cpfStart")}>Entrar com CPF</button>
                   <button type="button" className="text-[#4a9f91] hover:underline" onClick={() => setStep("forgot")}>Esqueci a senha</button>
                 </div>
               </>
