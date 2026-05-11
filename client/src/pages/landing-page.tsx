@@ -1415,6 +1415,32 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* APRESENTAÇÃO */}
+      <section id="apresentacao" className="relative py-20 md:py-28 bg-gray-50">
+        <div className="max-w-5xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Apresentação"
+              title="Conheça o"
+              highlight="Vissmed"
+              subtitle="Assista ao vídeo e descubra como a plataforma transforma a gestão da sua clínica."
+            />
+          </AnimatedSection>
+          <AnimatedSection delay={0.1}>
+            <div className="relative rounded-3xl overflow-hidden shadow-xl border border-gray-200 bg-black aspect-video">
+              <iframe
+                src="https://drive.google.com/file/d/1gNlAxVMMKuamheJI2J6fPxHpW84KRywo/preview"
+                title="Apresentação Vissmed"
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+                data-testid="iframe-presentation-video"
+              />
+            </div>
+          </AnimatedSection>
+        </div>
+      </section>
+
       {/* PARCEIROS */}
       <section id="parceiros" className="relative py-20 md:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
