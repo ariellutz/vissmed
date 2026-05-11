@@ -1343,12 +1343,14 @@ export default function LandingPage() {
                 <div
                   key={p.alt}
                   data-testid={`partner-${p.alt.toLowerCase().replace(/\s+/g, "-")}`}
-                  className="aspect-[3/2] rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-sm flex items-center justify-center transition-transform hover:-translate-y-1"
+                  className="aspect-[3/2] rounded-2xl overflow-hidden flex items-center justify-center transition-transform hover:-translate-y-1 shadow-sm"
+                  style={{ backgroundColor: TEAL }}
                 >
                   <img
                     src={p.src}
                     alt={p.alt}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover mix-blend-luminosity"
+                    style={{ filter: "brightness(1.05)" }}
                     loading="lazy"
                   />
                 </div>
