@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation, useParams, Redirect } from "wouter";
 import { Calendar, FileText, CreditCard, Wallet, Bell, Shield, Home, User, LogOut, CalendarPlus } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { usePatient } from "@/hooks/use-patient";
 
@@ -20,6 +21,10 @@ export default function PatientLayout({ children, fullBleed }: { children: React
   const params = useParams<{ clinicSlug: string }>();
   const [location] = useLocation();
   const { patient, clinic, isLoading, logout } = usePatient();
+  const { data: credits } = useQuery<{ balance: number }>({
+    queryKey: ["/api/patient-portal/credits"],
+    enabled: !!patient,
+  });
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center text-gray-500">Carregando...</div>;
@@ -68,7 +73,12 @@ export default function PatientLayout({ children, fullBleed }: { children: React
           })}
         </nav>
         <div className="shrink-0 border-t border-gray-300 px-4 py-4 space-y-1">
-          <div className="px-3 py-2 text-sm text-gray-700 truncate">Olá, {patient.name.split(" ")[0]}</div>
+          <div className="flex items-center justify-between px-3 py-2 text-sm" data-testid="text-saldo-credits">
+            <span className="text-gray-700">Saldo</span>
+            <span className="font-medium text-[#4a9f91]">
+              R$ {(credits?.balance ?? 0).toFixed(2).replace(".", ",")}
+            </span>
+          </div>
           <div className="border-t border-gray-300 my-1" />
           <Button data-testid="button-logout" variant="ghost" onClick={logout} className="w-full justify-start text-gray-600 rounded-full">
             <LogOut className="h-4 w-4 mr-2" /> Sair
