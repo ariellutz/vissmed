@@ -14,6 +14,10 @@ import heroBgImg from "@assets/159480811_18219ceb-2e5d-4f76-a431-9eb8fdfd05be_17
 import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
 import whatsappIconImg from "@assets/image_1778266775355.png";
 import ctaBgImg from "@assets/2150165411_1778269126391.jpg";
+import partnerDoctorSul from "@assets/003_1749572992404-CdBXsni9_1778516902212.png";
+import partnerCedeclin from "@assets/002_1749572992405-CBOxRhzd_1778516902213.png";
+import partnerAmme from "@assets/001_1749572992405-wKjxtQoD_1778516902214.png";
+import partnerAsbeviclin from "@assets/004_1749572923558-ByYGNgOP_1778516902215.png";
 import {
   Calendar, Bell, CheckCircle, AlertCircle, Clock, FileText, Brain, Video,
   MessageSquare, Users, Monitor, Globe, BarChart3, UserCog, Code, Building2,
@@ -1310,6 +1314,43 @@ export default function LandingPage() {
                 <div key={i} className="text-center md:text-left">
                   <p className="text-3xl md:text-4xl font-bold mb-1 tabular-nums" style={{ color: TEAL, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.value}</p>
                   <p className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </AnimatedSection>
+        </div>
+      </section>
+
+      {/* PARCEIROS */}
+      <section id="parceiros" className="relative py-20 md:py-28 bg-white">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <AnimatedSection>
+            <SectionHeader
+              eyebrow="Parceiros"
+              title="Nossos"
+              highlight="Parceiros"
+              subtitle="Trabalhamos com os melhores para oferecer soluções completas."
+            />
+          </AnimatedSection>
+          <AnimatedSection delay={0.1}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mt-4">
+              {[
+                { src: partnerDoctorSul, alt: "Doctor Sul" },
+                { src: partnerCedeclin, alt: "Cedeclin" },
+                { src: partnerAmme, alt: "AMME" },
+                { src: partnerAsbeviclin, alt: "Rede AsbeviClin" },
+              ].map((p) => (
+                <div
+                  key={p.alt}
+                  data-testid={`partner-${p.alt.toLowerCase().replace(/\s+/g, "-")}`}
+                  className="aspect-[3/2] rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-sm flex items-center justify-center transition-transform hover:-translate-y-1"
+                >
+                  <img
+                    src={p.src}
+                    alt={p.alt}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
                 </div>
               ))}
             </div>
