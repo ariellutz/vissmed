@@ -1839,8 +1839,6 @@ export default function LandingPage() {
                 <li><button onClick={() => scrollTo("historia")} className="text-gray-400 hover:text-white transition-colors text-left">Nossa história</button></li>
                 <li><button onClick={() => scrollTo("planos")} className="text-gray-400 hover:text-white transition-colors text-left">Planos e preços</button></li>
                 <li><button onClick={() => scrollTo("cta")} className="text-gray-400 hover:text-white transition-colors text-left">Contato</button></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Blog</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Carreiras</a></li>
               </ul>
             </div>
 
