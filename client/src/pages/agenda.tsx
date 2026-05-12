@@ -5627,6 +5627,9 @@ _Clínica Vissmed_`;
                                                  <div className="flex items-center gap-0.5">
                                                    <span className="font-semibold text-slate-800 truncate">{apt.patientName}</span>
                                                    <DollarSign className={cn("h-3 w-3 shrink-0", apt.paymentStatus === 'paid' ? "text-green-500" : apt.paymentStatus === 'refunded' ? "text-amber-500" : "text-red-500")} />
+                                                   {apt.attendanceType === 'telemedicina' && (
+                                                     <Video className="h-3 w-3 shrink-0 text-[#4a9f91]" data-testid={`icon-week-telemedicina-${apt.id}`} />
+                                                   )}
                                                  </div>
                                                  {height >= 40 && (
                                                    <div className="text-slate-500 truncate mt-0.5">
@@ -5644,6 +5647,9 @@ _Clínica Vissmed_`;
                                                      <div className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{apt.time} - {apt.duration}min</span></div>
                                                      <div className="flex items-center gap-2"><Stethoscope className="h-3 w-3" /><span>{apt.doctor}</span></div>
                                                      {apt.specialty && <div className="flex items-center gap-2"><span className="text-slate-400">Especialidade:</span><span>{apt.specialty}</span></div>}
+                                                     {apt.attendanceType === 'telemedicina' && (
+                                                       <div className="flex items-center gap-2 text-[#4a9f91]"><Video className="h-3 w-3" /><span>Telemedicina</span></div>
+                                                     )}
                                                      <div className="flex items-center gap-2"><span className={cn(status.color)}>{status.label}</span></div>
                                                      {apt.patientPhone && <div className="flex items-center gap-2"><Phone className="h-3 w-3" /><span>{apt.patientPhone}</span></div>}
                                                      {(apt.status === 'cancelled' || apt.status === 'no-show') && apt.paymentStatus === 'paid' && apt.paymentAmount && (
