@@ -1127,7 +1127,6 @@ export default function MasterDashboard() {
                 <TableRow>
                   <TableHead>Nome</TableHead>
                   <TableHead>WhatsApp</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>Plano</TableHead>
                   <TableHead>Receita Total</TableHead>
                   <TableHead>Status</TableHead>
@@ -1160,9 +1159,6 @@ export default function MasterDashboard() {
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
-                    </TableCell>
-                    <TableCell data-testid={`text-clinic-email-${clinic.id}`}>
-                      {clinic.email}
                     </TableCell>
                     <TableCell data-testid={`text-clinic-plan-${clinic.id}`}>
                       {getPlanLabel(clinic.planTier)}
