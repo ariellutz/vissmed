@@ -3,6 +3,7 @@ import { Switch, Route, Redirect, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
+import { Toaster as SonnerToaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
@@ -199,6 +200,7 @@ function App() {
           <PatientProvider>
             <TooltipProvider>
                 <Toaster />
+                <SonnerToaster position="top-right" richColors closeButton />
                 <ScrollToTop />
                 <Router />
             </TooltipProvider>
