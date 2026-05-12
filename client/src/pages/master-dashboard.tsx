@@ -124,6 +124,7 @@ export default function MasterDashboard() {
   const [isResettingAdminPassword, setIsResettingAdminPassword] = useState(false);
   const [isEnteringClinic, setIsEnteringClinic] = useState(false);
   const [clinicAdminName, setClinicAdminName] = useState("");
+  const [sitePlanPrices, setSitePlanPrices] = useState<Record<string, { priceMonthly: string; priceAnnual: string }>>({});
   const [editFormData, setEditFormData] = useState({
     name: "",
     cnpj: "",
@@ -247,16 +248,8 @@ export default function MasterDashboard() {
     }
   }
 
-  const planDefaults: Record<string, {
-    credits: number; messageCredits: number;
-    priceMonthly: string; priceAnnual: string;
-    maxTeamMembers: number; maxAdminUsers: number; maxConvenios: number; maxApiKeys: number;
-    moduleWaitlist: boolean; moduleAiTranscription: boolean; moduleTelemedicine: boolean;
-    moduleAutoConfirmation: boolean; moduleOnlinePayments: boolean; modulePublicBooking: boolean;
-    moduleTvPanel: boolean; moduleApi: boolean; modulePsychology: boolean; moduleVoiceChat: boolean;
-    moduleSignature: boolean; moduleReminders: boolean; moduleTts: boolean;
-    moduleDashboardMulti: boolean; moduleRepasses: boolean;
-  }> = {
+  const PLAN_SLUG_MAP: Record<string, string> = { basic: 'basico', premium: 'premium', enterprise: 'enterprise' };
+  const basePlanDefaults = {
     basic: {
       credits: 50, messageCredits: 100,
       priceMonthly: "197.00", priceAnnual: "167.00",
@@ -287,7 +280,16 @@ export default function MasterDashboard() {
       moduleSignature: true, moduleReminders: true, moduleTts: true,
       moduleDashboardMulti: true, moduleRepasses: true,
     },
-  };
+  } as const;
+
+  const planDefaults = (["basic", "premium", "enterprise"] as const).reduce((acc, tier) => {
+    const base = basePlanDefaults[tier];
+    const override = sitePlanPrices[PLAN_SLUG_MAP[tier]];
+    acc[tier] = override
+      ? { ...base, priceMonthly: override.priceMonthly, priceAnnual: override.priceAnnual }
+      : { ...base };
+    return acc;
+  }, {} as Record<string, typeof basePlanDefaults.basic>);
 
   const formatCNPJ = (value: string) => {
     const digits = value.replace(/\D/g, '').slice(0, 14);
@@ -425,6 +427,23 @@ export default function MasterDashboard() {
 
   useEffect(() => {
     fetchClinics();
+    (async () => {
+      try {
+        const res = await fetch('/api/master/site-plans', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const map: Record<string, { priceMonthly: string; priceAnnual: string }> = {};
+        (data.plans || []).forEach((p: any) => {
+          if (p?.slug) {
+            map[p.slug] = {
+              priceMonthly: Number(p.priceMonthly).toFixed(2),
+              priceAnnual: Number(p.priceAnnual).toFixed(2),
+            };
+          }
+        });
+        setSitePlanPrices(map);
+      } catch {}
+    })();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
