@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw, ChevronRight } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, CheckCheck, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw, ChevronRight, XCircle, Ban } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
@@ -851,12 +851,27 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                             {msg.phone}
                           </span>
                         </div>
-                        <Badge
-                          data-testid={`status-message-${msg.id}`}
-                          className={`text-white text-xs ${getStatusBadge(msg.status)}`}
-                        >
-                          {msg.status}
-                        </Badge>
+                        {(() => {
+                          const STATUS_ICONS: Record<string, { Icon: any; className: string; title: string }> = {
+                            pending:   { Icon: Clock,      className: "text-slate-400",  title: "Pendente" },
+                            sent:      { Icon: Send,       className: "text-[#4a9f91]", title: "Enviada" },
+                            delivered: { Icon: CheckCheck, className: "text-[#4a9f91]", title: "Entregue" },
+                            confirmed: { Icon: Check,      className: "text-green-600",  title: "Confirmada" },
+                            failed:    { Icon: XCircle,    className: "text-red-500",    title: "Falhou" },
+                            rejected:  { Icon: Ban,        className: "text-red-500",    title: "Rejeitada" },
+                          };
+                          const s = STATUS_ICONS[msg.status] || STATUS_ICONS.pending;
+                          const StatusIcon = s.Icon;
+                          return (
+                            <StatusIcon
+                              data-testid={`status-message-${msg.id}`}
+                              className={`w-4 h-4 shrink-0 ${s.className}`}
+                              aria-label={s.title}
+                            >
+                              <title>{s.title}</title>
+                            </StatusIcon>
+                          );
+                        })()}
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-2">{msg.message}</p>
                       <span className="text-xs text-muted-foreground">{formatDate(msg.createdAt)}</span>
