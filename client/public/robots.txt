@@ -11,4 +11,4 @@ Disallow: /videochamada
 Disallow: /p/
 Disallow: /painel/
 
-Sitemap: https://sisvissmed.replit.app/sitemap.xml
+Sitemap: https://sistema.vissmed.com.br/sitemap.xml
