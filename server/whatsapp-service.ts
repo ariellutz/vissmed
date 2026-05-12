@@ -819,11 +819,15 @@ export async function sendCallingNotification(
         if (!appointment.telemedicineRoomId) {
           return { success: false, error: "Sala de telemedicina não configurada" };
         }
-        // Security: never trust request headers for the public URL — use only the env var
-        // to avoid host-header injection sending phishing links to patients via WhatsApp.
-        const base = (process.env.PUBLIC_APP_URL || '').replace(/\/$/, '');
+        // Security: never trust request headers for the public URL — derive from trusted
+        // sources only (PUBLIC_APP_URL env, or REPLIT_DOMAINS managed by the platform)
+        // to avoid host-header injection sending phishing links via WhatsApp.
+        const fromEnv = (process.env.PUBLIC_APP_URL || '').trim();
+        const fromReplit = (process.env.REPLIT_DOMAINS || '').split(',')[0].trim();
+        const rawBase = fromEnv || (fromReplit ? `https://${fromReplit}` : '');
+        const base = rawBase.replace(/\/$/, '');
         if (!base) {
-          return { success: false, error: "PUBLIC_APP_URL não configurado" };
+          return { success: false, error: "Domínio público não configurado (PUBLIC_APP_URL/REPLIT_DOMAINS)" };
         }
         const videoUrl = `${base}/videochamada/${encodeURIComponent(appointment.telemedicineRoomId)}`;
         messageText =
