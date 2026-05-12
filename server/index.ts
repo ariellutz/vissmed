@@ -16,7 +16,7 @@ import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
 import { runAppMigrations } from "./db/run-migrations";
-import { processAppointmentReminder, sendConfirmationNotification, sendReminderNotification } from "./whatsapp-service";
+import { processAppointmentReminder, sendConfirmationNotification, sendReminderNotification, sendCheckinRequestNotification } from "./whatsapp-service";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
@@ -828,6 +828,56 @@ app.use((req, res, next) => {
         timezone: "America/Sao_Paulo"
       });
       log('Telemedicine room cleanup cron job scheduled (runs every hour)', 'cron');
+
+      // Check-in request: ask presencial patients to confirm arrival when their appointment time arrives.
+      // Runs every 5 minutes; sends a one-time WhatsApp link to appointments scheduled within the last 10 min.
+      const runCheckinRequests = async () => {
+        try {
+          const now = new Date();
+          const brtNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+          const pad = (n: number) => String(n).padStart(2, '0');
+          const todayStr = `${brtNow.getFullYear()}-${pad(brtNow.getMonth() + 1)}-${pad(brtNow.getDate())}`;
+
+          const appointments = await storage.getUpcomingAppointmentsForReminders(todayStr, todayStr);
+          let sentCount = 0;
+
+          for (const appointment of appointments) {
+            if (!appointment.patientPhone) continue;
+            if ((appointment.attendanceType || 'presencial') !== 'presencial') continue;
+            if (!['scheduled', 'confirmed'].includes(appointment.status || '')) continue;
+
+            const [h, mi] = (appointment.time || '00:00').split(':').map(Number);
+            const apptDateTime = new Date(brtNow.getFullYear(), brtNow.getMonth(), brtNow.getDate(), h, mi);
+            const diffMin = (brtNow.getTime() - apptDateTime.getTime()) / (1000 * 60);
+
+            // Send between 0 and 10 minutes after the scheduled time
+            if (diffMin < 0 || diffMin > 10) continue;
+
+            const result = await sendCheckinRequestNotification(storage, {
+              id: appointment.id,
+              clinicId: appointment.clinicId,
+              patientName: appointment.patientName,
+              patientPhone: appointment.patientPhone,
+              date: appointment.date,
+              time: appointment.time,
+              doctor: appointment.doctor,
+            });
+            if (result.success && !result.skipped) sentCount++;
+            else if (!result.success && !result.skipped) {
+              log(`Checkin request not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+            }
+          }
+
+          if (sentCount > 0) log(`Sent ${sentCount} checkin request(s)`, 'cron');
+        } catch (error) {
+          log(`Error processing checkin requests: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('*/5 * * * *', () => withCronLock("checkinreq", 240, runCheckinRequests), {
+        timezone: "America/Sao_Paulo"
+      });
+      log('Check-in request cron job scheduled (runs every 5 minutes)', 'cron');
     },
   );
 })();

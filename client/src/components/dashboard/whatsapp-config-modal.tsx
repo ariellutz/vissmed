@@ -835,6 +835,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                     reminder:              { label: "Lembrete",                            className: "bg-cyan-100 text-cyan-700 border-cyan-200" },
                     calling_presencial:    { label: "Chamada (Presencial)",                className: "bg-emerald-100 text-emerald-700 border-emerald-200" },
                     calling_telemedicina:  { label: "Chamada (Telemedicina)",              className: "bg-teal-100 text-teal-700 border-teal-200" },
+                    checkin_request:       { label: "Confirmação de chegada",              className: "bg-indigo-100 text-indigo-700 border-indigo-200" },
                     other:                 { label: "Outro",                               className: "bg-slate-100 text-slate-700 border-slate-200" },
                   };
                   const typeInfo = TYPE_LABELS[(msg as any).messageType as string] || { label: "Outro", className: "bg-slate-100 text-slate-700 border-slate-200" };
