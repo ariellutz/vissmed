@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /master/
+Disallow: /dashboard
+Disallow: /agenda
+Disallow: /pacientes
+Disallow: /prontuario
+Disallow: /financeiro
+Disallow: /videochamada
+Disallow: /p/
+Disallow: /painel/
+
+Sitemap: https://sisvissmed.replit.app/sitemap.xml
