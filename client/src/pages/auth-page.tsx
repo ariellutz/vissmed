@@ -179,7 +179,12 @@ export default function AuthPage() {
         }
         window.location.href = "/master/dashboard";
       } else {
-        toast.error("Credenciais inválidas");
+        let serverMessage = "Credenciais inválidas";
+        try {
+          const data = await response.json();
+          if (data?.error) serverMessage = data.error;
+        } catch {}
+        toast.error(serverMessage);
       }
     } catch (error) {
       toast.error("Erro ao conectar com o servidor");
