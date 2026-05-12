@@ -985,3 +985,116 @@ export async function sendCheckinRequestNotification(
     return { success: false, error: error.message || 'Erro ao enviar notificação' };
   }
 }
+
+// Sends the telemedicine video link automatically (cron-driven, no admin click required).
+// Mirrors sendCheckinRequestNotification but for attendanceType='telemedicina'.
+// Dedupe: messageType='telemedicine_link' on the same phone within last 24h.
+export async function sendTelemedicineLinkNotification(
+  storage: IStorage,
+  appointment: {
+    id: string;
+    clinicId?: string | null;
+    patientName: string;
+    patientPhone?: string | null;
+    date: string;
+    time: string;
+    doctor: string;
+    telemedicineRoomId?: string | null;
+  },
+): Promise<{ success: boolean; error?: string; skipped?: boolean }> {
+  const { withLock } = await import("./utils/distributed-lock");
+
+  try {
+    if (!appointment.patientPhone) {
+      return { success: false, error: "Paciente sem telefone cadastrado" };
+    }
+
+    return await withLock(`telelink:notify:${appointment.id}`, 30, async () => {
+      const fresh = await storage.getAppointment(appointment.id, appointment.clinicId || undefined);
+      if (!fresh) return { success: false, skipped: true, error: "Agendamento não encontrado" };
+      if (!['scheduled', 'confirmed'].includes(fresh.status || '')) {
+        return { success: false, skipped: true, error: `Status ${fresh.status} não elegível` };
+      }
+
+      const clinicId = appointment.clinicId || undefined;
+
+      // Ensure roomId exists; create one if missing.
+      let roomId = appointment.telemedicineRoomId || (fresh as any).telemedicineRoomId || null;
+      if (!roomId) {
+        roomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+        await storage.updateAppointment(appointment.id, { telemedicineRoomId: roomId } as any);
+      }
+
+      // Dedupe: skip if a telemedicine_link was sent to this phone in the last 24h.
+      try {
+        const recent = await storage.getWhatsappMessages(clinicId, 100, 0);
+        if (Array.isArray(recent)) {
+          const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+          const dup = recent.find((m: any) =>
+            m.phone === appointment.patientPhone &&
+            m.messageType === 'telemedicine_link' &&
+            m.createdAt && new Date(m.createdAt).getTime() >= oneDayAgo
+          );
+          if (dup) return { success: true, skipped: true, error: "Mensagem já enviada" };
+        }
+      } catch { /* segue */ }
+
+      const config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config) return { success: false, error: "WhatsApp config não encontrada" };
+
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        if (!clinic || !clinic.moduleAutoConfirmation) {
+          return { success: false, error: "Módulo de notificações desativado" };
+        }
+        if (clinic.currentMessageCredits <= 0) {
+          return { success: false, error: "Créditos de mensagem esgotados" };
+        }
+      }
+
+      const fromEnv = (process.env.PUBLIC_APP_URL || '').trim();
+      const fromReplit = (process.env.REPLIT_DOMAINS || '').split(',')[0].trim();
+      const rawBase = fromEnv || (fromReplit ? `https://${fromReplit}` : '');
+      const base = rawBase.replace(/\/$/, '');
+      if (!base) return { success: false, error: "Domínio público não configurado" };
+
+      const videoUrl = `${base}/videochamada/${encodeURIComponent(roomId)}`;
+      const firstName = (appointment.patientName || '').split(' ')[0] || appointment.patientName || '';
+      const clinicName = config.clinicName || 'a clínica';
+      const messageText =
+        `Olá, ${firstName}! Sua teleconsulta com ${appointment.doctor} às ${appointment.time} está prestes a começar.\n\n` +
+        `Acesse o link para entrar na sala de vídeo:\n${videoUrl}\n\n` +
+        `${clinicName}`;
+
+      const result = await sendWhatsAppText(config.apiUrl, config.accessToken, appointment.patientPhone!, messageText);
+
+      await storage.createWhatsappMessage({
+        clinicId: clinicId || null,
+        notificationId: null,
+        waitingListId: null,
+        patientName: appointment.patientName,
+        phone: appointment.patientPhone!,
+        message: `Link de telemedicina: ${appointment.patientName} - ${appointment.doctor} ${appointment.time}`,
+        messageType: 'telemedicine_link',
+        status: result.success ? 'sent' : 'failed',
+        apiResponse: JSON.stringify(result.error || 'ok'),
+        sentAt: result.success ? new Date() : null,
+      });
+
+      if (result.success && clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic && clinic.currentMessageCredits > 0) {
+          await storage.updateClinic(clinicId, {
+            currentMessageCredits: clinic.currentMessageCredits - 1,
+          });
+        }
+      }
+
+      console.log(`[WhatsApp] Telemedicine link ${result.success ? 'sent' : 'failed'} for ${appointment.patientName}`);
+      return { success: result.success, error: result.error };
+    });
+  } catch (error: any) {
+    console.error('[WhatsApp] Error sending telemedicine link:', error);
+    return { success: false, error: error.message || 'Erro ao enviar notificação' };
+  }
+}

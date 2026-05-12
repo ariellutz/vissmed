@@ -16,7 +16,7 @@ import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
 import { runAppMigrations } from "./db/run-migrations";
-import { processAppointmentReminder, sendConfirmationNotification, sendReminderNotification, sendCheckinRequestNotification } from "./whatsapp-service";
+import { processAppointmentReminder, sendConfirmationNotification, sendReminderNotification, sendCheckinRequestNotification, sendTelemedicineLinkNotification } from "./whatsapp-service";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
@@ -843,32 +843,51 @@ app.use((req, res, next) => {
 
           for (const appointment of appointments) {
             if (!appointment.patientPhone) continue;
-            if ((appointment.attendanceType || 'presencial') !== 'presencial') continue;
             if (!['scheduled', 'confirmed'].includes(appointment.status || '')) continue;
 
             const [h, mi] = (appointment.time || '00:00').split(':').map(Number);
             const apptDateTime = new Date(brtNow.getFullYear(), brtNow.getMonth(), brtNow.getDate(), h, mi);
             const diffMin = (brtNow.getTime() - apptDateTime.getTime()) / (1000 * 60);
 
-            // Send between 0 and 10 minutes after the scheduled time
-            if (diffMin < 0 || diffMin > 10) continue;
+            const attendanceType = appointment.attendanceType || 'presencial';
 
-            const result = await sendCheckinRequestNotification(storage, {
-              id: appointment.id,
-              clinicId: appointment.clinicId,
-              patientName: appointment.patientName,
-              patientPhone: appointment.patientPhone,
-              date: appointment.date,
-              time: appointment.time,
-              doctor: appointment.doctor,
-            });
-            if (result.success && !result.skipped) sentCount++;
-            else if (!result.success && !result.skipped) {
-              log(`Checkin request not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+            if (attendanceType === 'telemedicina') {
+              // Telemedicina: send video link from 5 min before until 10 min after scheduled time.
+              if (diffMin < -5 || diffMin > 10) continue;
+              const result = await sendTelemedicineLinkNotification(storage, {
+                id: appointment.id,
+                clinicId: appointment.clinicId,
+                patientName: appointment.patientName,
+                patientPhone: appointment.patientPhone,
+                date: appointment.date,
+                time: appointment.time,
+                doctor: appointment.doctor,
+                telemedicineRoomId: appointment.telemedicineRoomId,
+              });
+              if (result.success && !result.skipped) sentCount++;
+              else if (!result.success && !result.skipped) {
+                log(`Telemedicine link not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+              }
+            } else {
+              // Presencial: ask the patient to confirm arrival from the appointment time onward.
+              if (diffMin < 0 || diffMin > 10) continue;
+              const result = await sendCheckinRequestNotification(storage, {
+                id: appointment.id,
+                clinicId: appointment.clinicId,
+                patientName: appointment.patientName,
+                patientPhone: appointment.patientPhone,
+                date: appointment.date,
+                time: appointment.time,
+                doctor: appointment.doctor,
+              });
+              if (result.success && !result.skipped) sentCount++;
+              else if (!result.success && !result.skipped) {
+                log(`Checkin request not sent for appointment ${appointment.id}: ${result.error}`, 'cron');
+              }
             }
           }
 
-          if (sentCount > 0) log(`Sent ${sentCount} checkin request(s)`, 'cron');
+          if (sentCount > 0) log(`Sent ${sentCount} arrival/telemedicine notification(s)`, 'cron');
         } catch (error) {
           log(`Error processing checkin requests: ${error}`, 'cron');
         }
