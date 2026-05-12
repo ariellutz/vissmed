@@ -1346,7 +1346,6 @@ export default function MasterDashboard() {
               <Brain className="h-5 w-5 text-[#4a9f91]" />
               <div className="text-left">
                 <h2 className="text-lg font-semibold text-gray-900">Configurações Padrão de IA</h2>
-                <p className="text-xs text-slate-500">Tokens aplicados automaticamente em toda nova clínica criada (site ou painel master)</p>
               </div>
             </div>
             <ChevronDown className={`h-5 w-5 text-slate-400 transition-transform ${aiDefaultsOpen ? 'rotate-180' : ''}`} />
