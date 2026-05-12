@@ -130,24 +130,61 @@ export async function processWaitlistNotification(
       notification.specialty || "",
     ];
 
-    const templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }> = [
-      {
-        type: "BODY",
-        parameters: parameterValues.map(text => ({ type: "text", text })),
-      },
-      {
-        type: "BUTTON",
-        sub_type: "url",
-        index: 0,
-        parameters: [{ type: "text", text: `?id=${notification.id}` }],
-      },
-      {
-        type: "BUTTON",
-        sub_type: "url",
-        index: 1,
-        parameters: [{ type: "text", text: `?id=${notification.id}` }],
-      },
-    ];
+    let configuredComponents: any[] = [];
+    try {
+      configuredComponents = JSON.parse(config.templateComponents || '[]');
+      if (!Array.isArray(configuredComponents)) configuredComponents = [];
+    } catch {
+      configuredComponents = [];
+    }
+
+    let templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }>;
+
+    if (configuredComponents.length > 0) {
+      templateComponents = configuredComponents.map((comp: any) => {
+        if (comp?.type === "BODY" && Array.isArray(comp.parameters)) {
+          return {
+            ...comp,
+            parameters: comp.parameters.map((param: any) => {
+              if (param?.type === "text" && typeof param.text === "string") {
+                let text = param.text;
+                text = text.replace(/\{nome\}/gi, notification.patientName);
+                text = text.replace(/\{data\}/gi, formattedDate);
+                text = text.replace(/\{hora\}/gi, notification.availableTime);
+                text = text.replace(/\{medico\}/gi, notification.doctorName);
+                text = text.replace(/\{especialidade\}/gi, notification.specialty || "");
+                text = text.replace(/\{unidade\}/gi, config.clinicName || "");
+                text = text.replace(/\{endereco\}/gi, config.clinicAddress || "");
+                return { ...param, text };
+              }
+              return param;
+            }),
+          };
+        }
+        if (comp?.type === "BUTTON" && Array.isArray(comp.parameters)) {
+          return {
+            ...comp,
+            parameters: comp.parameters.map((param: any) => {
+              if (param?.type === "text" && typeof param.text === "string") {
+                return { ...param, text: param.text.replace(/\{notificationId\}/gi, notification.id) };
+              }
+              if (param?.type === "payload" && typeof param.payload === "string") {
+                return { ...param, payload: param.payload.replace(/\{notificationId\}/gi, notification.id) };
+              }
+              return param;
+            }),
+          };
+        }
+        return comp;
+      });
+    } else {
+      templateComponents = [
+        {
+          type: "BODY",
+          parameters: parameterValues.map(text => ({ type: "text", text })),
+        },
+      ];
+    }
 
     const messageDescription = `Template para ${notification.patientName}: ${formattedDate} ${notification.availableTime} - ${notification.doctorName} (${notification.specialty || ""})`;
 
