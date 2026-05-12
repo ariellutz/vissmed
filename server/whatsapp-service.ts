@@ -1,6 +1,55 @@
 import type { IStorage } from "./storage";
 import type { WaitlistNotification } from "@shared/schema";
 import { isWhatsappEnabled } from "./feature-flags";
+import { pool } from "./db/pool";
+import type { PoolClient } from "pg";
+
+const WAITLIST_LOCK_NS = 8472913; // arbitrary stable namespace for waitlist notif locks
+
+async function acquireNotifLockClient(notificationId: string): Promise<PoolClient | null> {
+  let client: PoolClient | null = null;
+  try {
+    client = await pool.connect();
+    const result = await client.query(
+      "SELECT pg_try_advisory_lock($1::int, hashtext($2)::int) AS locked",
+      [WAITLIST_LOCK_NS, notificationId]
+    );
+    const locked = result.rows?.[0]?.locked === true;
+    if (locked) return client;
+    client.release();
+    return null;
+  } catch (err) {
+    console.error("[WhatsApp] Failed to acquire advisory lock:", err);
+    if (client) try { client.release(); } catch {}
+    return null;
+  }
+}
+
+async function releaseNotifLockClient(client: PoolClient, notificationId: string): Promise<void> {
+  try {
+    await client.query(
+      "SELECT pg_advisory_unlock($1::int, hashtext($2)::int)",
+      [WAITLIST_LOCK_NS, notificationId]
+    );
+  } catch (err) {
+    console.error("[WhatsApp] Failed to release advisory lock:", err);
+  } finally {
+    try { client.release(); } catch {}
+  }
+}
+
+async function hasSentMessageForNotification(notificationId: string): Promise<boolean> {
+  try {
+    const result = await pool.query(
+      "SELECT 1 FROM whatsapp_messages WHERE notification_id = $1 AND status = 'sent' LIMIT 1",
+      [notificationId]
+    );
+    return result.rowCount! > 0;
+  } catch (err) {
+    console.error("[WhatsApp] Failed to check sent status — failing closed to prevent duplicates:", err);
+    return true;
+  }
+}
 
 function formatPhoneForWhatsApp(phone: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -92,7 +141,17 @@ export async function processWaitlistNotification(
   notification: WaitlistNotification,
   clinicId: string | undefined
 ): Promise<{ success: boolean; error?: string }> {
+  const lockClient = await acquireNotifLockClient(notification.id);
+  if (!lockClient) {
+    console.log(`[WhatsApp] Skipping notification ${notification.id} — lock held by another instance`);
+    return { success: false, error: "Notificação já está sendo processada por outra instância" };
+  }
   try {
+    if (await hasSentMessageForNotification(notification.id)) {
+      console.log(`[WhatsApp] Notification ${notification.id} already sent — skipping`);
+      return { success: true };
+    }
+
     const config = await storage.getWhatsappApiConfig(clinicId);
     if (!config || !config.isActive || !config.autoSendOnAvailability) {
       return { success: false, error: "WhatsApp config not active or auto-send disabled" };
@@ -130,61 +189,24 @@ export async function processWaitlistNotification(
       notification.specialty || "",
     ];
 
-    let configuredComponents: any[] = [];
-    try {
-      configuredComponents = JSON.parse(config.templateComponents || '[]');
-      if (!Array.isArray(configuredComponents)) configuredComponents = [];
-    } catch {
-      configuredComponents = [];
-    }
-
-    let templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }>;
-
-    if (configuredComponents.length > 0) {
-      templateComponents = configuredComponents.map((comp: any) => {
-        if (comp?.type === "BODY" && Array.isArray(comp.parameters)) {
-          return {
-            ...comp,
-            parameters: comp.parameters.map((param: any) => {
-              if (param?.type === "text" && typeof param.text === "string") {
-                let text = param.text;
-                text = text.replace(/\{nome\}/gi, notification.patientName);
-                text = text.replace(/\{data\}/gi, formattedDate);
-                text = text.replace(/\{hora\}/gi, notification.availableTime);
-                text = text.replace(/\{medico\}/gi, notification.doctorName);
-                text = text.replace(/\{especialidade\}/gi, notification.specialty || "");
-                text = text.replace(/\{unidade\}/gi, config.clinicName || "");
-                text = text.replace(/\{endereco\}/gi, config.clinicAddress || "");
-                return { ...param, text };
-              }
-              return param;
-            }),
-          };
-        }
-        if (comp?.type === "BUTTON" && Array.isArray(comp.parameters)) {
-          return {
-            ...comp,
-            parameters: comp.parameters.map((param: any) => {
-              if (param?.type === "text" && typeof param.text === "string") {
-                return { ...param, text: param.text.replace(/\{notificationId\}/gi, notification.id) };
-              }
-              if (param?.type === "payload" && typeof param.payload === "string") {
-                return { ...param, payload: param.payload.replace(/\{notificationId\}/gi, notification.id) };
-              }
-              return param;
-            }),
-          };
-        }
-        return comp;
-      });
-    } else {
-      templateComponents = [
-        {
-          type: "BODY",
-          parameters: parameterValues.map(text => ({ type: "text", text })),
-        },
-      ];
-    }
+    const templateComponents: Array<{ type: string; sub_type?: string; index?: number; parameters: Array<{ type: string; text?: string; payload?: string }> }> = [
+      {
+        type: "BODY",
+        parameters: parameterValues.map(text => ({ type: "text", text })),
+      },
+      {
+        type: "BUTTON",
+        sub_type: "url",
+        index: 0,
+        parameters: [{ type: "text", text: `?id=${notification.id}` }],
+      },
+      {
+        type: "BUTTON",
+        sub_type: "url",
+        index: 1,
+        parameters: [{ type: "text", text: `?id=${notification.id}` }],
+      },
+    ];
 
     const messageDescription = `Template para ${notification.patientName}: ${formattedDate} ${notification.availableTime} - ${notification.doctorName} (${notification.specialty || ""})`;
 
@@ -224,6 +246,8 @@ export async function processWaitlistNotification(
   } catch (error: any) {
     console.error("Error processing waitlist notification:", error);
     return { success: false, error: error.message || "Erro ao processar notificação" };
+  } finally {
+    await releaseNotifLockClient(lockClient, notification.id);
   }
 }
 
