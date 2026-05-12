@@ -230,7 +230,7 @@ export default function PatientLoginPage() {
           </div>
         )}
         <div className="flex items-baseline gap-2">
-          <div className="font-semibold text-gray-500">{clinic.name}</div>
+          <div className="font-semibold text-white">{clinic.name}</div>
           <div className="text-xs text-white">· Portal do Paciente</div>
         </div>
       </header>
