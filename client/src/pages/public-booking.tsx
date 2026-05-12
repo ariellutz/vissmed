@@ -447,17 +447,19 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
       notes: notes.trim() || null,
     };
 
-    if (clinic?.moduleOnlinePayments) {
+    // Online payment via Stripe is only required for telemedicine + particular (the patient
+    // needs to pay upfront to receive the video link). Everything else (presencial, convênio,
+    // or telemedicina sem preço) is saved directly so the appointment + client are persisted.
+    const consultationPriceNum = parseFloat(selectedDoctor?.consultationPrice || '0') || 0;
+    const requiresOnlinePayment =
+      !!clinic?.moduleOnlinePayments &&
+      attendanceType === 'telemedicina' &&
+      paymentType === 'particular' &&
+      consultationPriceNum > 0;
+
+    if (requiresOnlinePayment) {
       setCheckoutLoading(true);
-      let checkoutPrice = selectedDoctor?.consultationPrice || null;
-      if (checkoutPrice && paymentType === 'convenio' && convenioId) {
-        const conv = convenios.find(c => c.id === convenioId);
-        const discountPct = conv?.discountPercentage ? parseFloat(conv.discountPercentage) : 0;
-        if (discountPct > 0) {
-          const base = parseFloat(checkoutPrice);
-          checkoutPrice = (base * (1 - discountPct / 100)).toFixed(2);
-        }
-      }
+      const checkoutPrice = selectedDoctor!.consultationPrice;
       fetch("/api/public/checkout-telemedicine", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
