@@ -1078,7 +1078,7 @@ export default function MasterDashboard() {
               </div>
 
               {/* Clínicas Ativas */}
-              <div className="relative p-5" data-testid="card-stats-active">
+              <div className="relative p-5 md:border-l md:border-slate-200" data-testid="card-stats-active">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
                     <CheckCircle2 className="h-5 w-5 text-green-600" />
@@ -1097,7 +1097,7 @@ export default function MasterDashboard() {
               </div>
 
               {/* Clínicas Suspensas */}
-              <div className="relative p-5" data-testid="card-stats-suspended">
+              <div className="relative p-5 md:border-l md:border-slate-200" data-testid="card-stats-suspended">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
                     <AlertCircle className="h-5 w-5 text-amber-600" />
@@ -1116,7 +1116,7 @@ export default function MasterDashboard() {
               </div>
 
               {/* Receita Total */}
-              <div className="relative p-5" data-testid="card-stats-revenue">
+              <div className="relative p-5 md:border-l md:border-slate-200" data-testid="card-stats-revenue">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
                     <DollarSign className="h-5 w-5 text-[#4a9f91]" />
