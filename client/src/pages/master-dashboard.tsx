@@ -2155,21 +2155,23 @@ export default function MasterDashboard() {
                                 <p className="text-[10px] text-[#4a9f91]">Provedor detectado automaticamente</p>
                               )}
                             </div>
-                            <div className="space-y-1">
-                              <Label className="text-xs text-slate-500">Modelo {modelLabel}</Label>
-                              <Input value={model}
-                                onChange={(e) => setModel(e.target.value)}
-                                placeholder={modelPlaceholder}
-                                className="h-8 text-sm" data-testid={`input-edit-ai-${field}-model`} />
-                            </div>
                             {provider === 'openai-compatible' && (
-                              <div className="space-y-1">
-                                <Label className="text-xs text-slate-500">URL Base da API</Label>
-                                <Input value={baseUrl}
-                                  onChange={(e) => setBaseUrl(e.target.value)}
-                                  placeholder="https://api.exemplo.com/v1"
-                                  className="h-8 text-sm font-mono" data-testid={`input-edit-ai-${field}-base-url`} />
-                              </div>
+                              <>
+                                <div className="space-y-1">
+                                  <Label className="text-xs text-slate-500">Modelo</Label>
+                                  <Input value={model}
+                                    onChange={(e) => setModel(e.target.value)}
+                                    placeholder={modelPlaceholder}
+                                    className="h-8 text-sm" data-testid={`input-edit-ai-${field}-model`} />
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="text-xs text-slate-500">URL Base da API</Label>
+                                  <Input value={baseUrl}
+                                    onChange={(e) => setBaseUrl(e.target.value)}
+                                    placeholder="https://api.exemplo.com/v1"
+                                    className="h-8 text-sm font-mono" data-testid={`input-edit-ai-${field}-base-url`} />
+                                </div>
+                              </>
                             )}
                           </div>
                           {!configured && (
