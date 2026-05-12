@@ -1061,7 +1061,7 @@ export default function MasterDashboard() {
               {/* Total de Clínicas */}
               <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-[#4a9f91]/40 transition-colors" data-testid="card-stats-total">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="h-10 w-10 rounded-xl bg-[#4a9f91]/10 flex items-center justify-center">
+                  <div className="h-10 w-10 flex items-center justify-center">
                     <Building2 className="h-5 w-5 text-[#4a9f91]" />
                   </div>
                   <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Total</span>
@@ -1080,7 +1080,7 @@ export default function MasterDashboard() {
               {/* Clínicas Ativas */}
               <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-green-400/40 transition-colors" data-testid="card-stats-active">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="h-10 w-10 rounded-xl bg-green-50 flex items-center justify-center">
+                  <div className="h-10 w-10 flex items-center justify-center">
                     <CheckCircle2 className="h-5 w-5 text-green-600" />
                   </div>
                   <span className="text-[10px] font-medium text-green-600 uppercase tracking-wider">{activePct}%</span>
@@ -1099,7 +1099,7 @@ export default function MasterDashboard() {
               {/* Clínicas Suspensas */}
               <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-amber-400/40 transition-colors" data-testid="card-stats-suspended">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="h-10 w-10 rounded-xl bg-amber-50 flex items-center justify-center">
+                  <div className="h-10 w-10 flex items-center justify-center">
                     <AlertCircle className="h-5 w-5 text-amber-600" />
                   </div>
                   <span className="text-[10px] font-medium text-amber-600 uppercase tracking-wider">{suspendedPct}%</span>
@@ -1118,7 +1118,7 @@ export default function MasterDashboard() {
               {/* Receita Total */}
               <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8478] rounded-2xl p-5 text-white shadow-sm" data-testid="card-stats-revenue">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="h-10 w-10 rounded-xl bg-white/15 flex items-center justify-center">
+                  <div className="h-10 w-10 flex items-center justify-center">
                     <DollarSign className="h-5 w-5 text-white" />
                   </div>
                   <span className="text-[10px] font-medium text-white/70 uppercase tracking-wider">Mensal</span>
