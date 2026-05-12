@@ -675,6 +675,7 @@ export const whatsappMessages = pgTable("whatsapp_messages", {
   patientName: text("patient_name").notNull(),
   phone: text("phone").notNull(),
   message: text("message").notNull(),
+  messageType: text("message_type"), // waitlist_availability | new_appointment | confirmation | reminder | other
   status: text("status").notNull().default('pending'), // pending, sent, delivered, failed, confirmed, rejected
   apiResponse: text("api_response"),
   sentAt: timestamp("sent_at"),

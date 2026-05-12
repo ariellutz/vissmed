@@ -827,27 +827,42 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
               </div>
             ) : (
               <div className="space-y-2 max-h-[400px] overflow-y-auto" data-testid="list-messages">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    data-testid={`message-item-${msg.id}`}
-                    className="border rounded-lg p-3 space-y-1"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-sm" data-testid={`text-phone-${msg.id}`}>
-                        {msg.phone}
-                      </span>
-                      <Badge
-                        data-testid={`status-message-${msg.id}`}
-                        className={`text-white text-xs ${getStatusBadge(msg.status)}`}
-                      >
-                        {msg.status}
-                      </Badge>
+                {messages.map((msg) => {
+                  const TYPE_LABELS: Record<string, { label: string; className: string }> = {
+                    waitlist_availability: { label: "Vaga disponível (lista de espera)", className: "bg-amber-100 text-amber-700 border-amber-200" },
+                    new_appointment:       { label: "Novo agendamento",                   className: "bg-blue-100 text-blue-700 border-blue-200" },
+                    confirmation:          { label: "Confirmação",                         className: "bg-purple-100 text-purple-700 border-purple-200" },
+                    reminder:              { label: "Lembrete",                            className: "bg-cyan-100 text-cyan-700 border-cyan-200" },
+                    other:                 { label: "Outro",                               className: "bg-slate-100 text-slate-700 border-slate-200" },
+                  };
+                  const typeInfo = TYPE_LABELS[(msg as any).messageType as string] || { label: "Outro", className: "bg-slate-100 text-slate-700 border-slate-200" };
+                  return (
+                    <div
+                      key={msg.id}
+                      data-testid={`message-item-${msg.id}`}
+                      className="border rounded-lg p-3 space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${typeInfo.className}`} data-testid={`badge-type-${msg.id}`}>
+                            {typeInfo.label}
+                          </span>
+                          <span className="font-medium text-sm truncate" data-testid={`text-phone-${msg.id}`}>
+                            {msg.phone}
+                          </span>
+                        </div>
+                        <Badge
+                          data-testid={`status-message-${msg.id}`}
+                          className={`text-white text-xs ${getStatusBadge(msg.status)}`}
+                        >
+                          {msg.status}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-2">{msg.message}</p>
+                      <span className="text-xs text-muted-foreground">{formatDate(msg.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{msg.message}</p>
-                    <span className="text-xs text-muted-foreground">{formatDate(msg.createdAt)}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
             <div className="flex justify-end pt-3">
