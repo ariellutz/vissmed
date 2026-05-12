@@ -3703,6 +3703,7 @@ export default function AgendaPage() {
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
   const [statusFilterModalOpen, setStatusFilterModalOpen] = useState(false);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [telemedicineOnly, setTelemedicineOnly] = useState(false);
   const [showCurrentTimeLine, setShowCurrentTimeLine] = useState(true);
   const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
   const [availabilityCheckTrigger, setAvailabilityCheckTrigger] = useState(0);
@@ -4464,8 +4465,12 @@ _Clínica Vissmed_`;
       filtered = filtered.filter(apt => selectedStatuses.includes(apt.status));
     }
     
+    if (telemedicineOnly) {
+      filtered = filtered.filter(apt => apt.attendanceType === 'telemedicina');
+    }
+    
     return filtered;
-  }, [appointments, searchQuery, selectedStatuses]);
+  }, [appointments, searchQuery, selectedStatuses, telemedicineOnly]);
   const filteredWeekAppointments = React.useMemo(() => {
     let filtered = weekAppointments;
     
@@ -4479,8 +4484,12 @@ _Clínica Vissmed_`;
       filtered = filtered.filter(apt => selectedStatuses.includes(apt.status));
     }
     
+    if (telemedicineOnly) {
+      filtered = filtered.filter(apt => apt.attendanceType === 'telemedicina');
+    }
+    
     return filtered;
-  }, [weekAppointments, searchQuery, selectedStatuses]);
+  }, [weekAppointments, searchQuery, selectedStatuses, telemedicineOnly]);
   const getAppointmentsForHour = (hour: string) => {
     return filteredAppointments
       .filter(apt => apt.time.startsWith(hour.substring(0, 2)))
@@ -4928,6 +4937,21 @@ _Clínica Vissmed_`;
                              )}
                            </Button>
                            )}
+                           <Button
+                             variant="outline"
+                             size="icon"
+                             className={cn(
+                               "h-8 w-8 rounded-full shrink-0 transition-all",
+                               telemedicineOnly
+                                 ? "border-[#4a9f91] bg-[#4a9f91]/10 text-[#4a9f91] ring-2 ring-[#4a9f91]/30 ring-offset-1"
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setTelemedicineOnly(v => !v)}
+                             title={telemedicineOnly ? "Mostrar todos os agendamentos" : "Mostrar apenas telemedicina"}
+                             data-testid="button-telemedicine-filter"
+                           >
+                             <Video className="h-4 w-4" />
+                           </Button>
                        </div>
                    </div>
                    <div className="flex items-center gap-2">
@@ -5151,6 +5175,21 @@ _Clínica Vissmed_`;
                              )}
                            </Button>
                            )}
+                           <Button
+                             variant="outline"
+                             size="icon"
+                             className={cn(
+                               "h-8 w-8 rounded-full transition-all",
+                               telemedicineOnly
+                                 ? "border-[#4a9f91] bg-[#4a9f91]/10 text-[#4a9f91] ring-2 ring-[#4a9f91]/30 ring-offset-1"
+                                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                             )}
+                             onClick={() => setTelemedicineOnly(v => !v)}
+                             title={telemedicineOnly ? "Mostrar todos" : "Apenas telemedicina"}
+                             data-testid="button-telemedicine-filter-mobile"
+                           >
+                             <Video className="h-4 w-4" />
+                           </Button>
                        </div>
                        <Button 
                          onClick={() => { setQuickAddTime(undefined); setNewDialogOpen(true); }}
