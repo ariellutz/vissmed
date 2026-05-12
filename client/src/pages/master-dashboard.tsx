@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog, Percent, DollarSign, RotateCcw, Lock, Plug, Sparkles, ShieldAlert, Smartphone } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
@@ -1805,19 +1805,34 @@ export default function MasterDashboard() {
 
                 {editFormData.moduleOnlinePayments && (
                   <div className="border-t border-slate-200 pt-4">
-                    <h3 className="text-sm font-semibold text-gray-700 mb-3">Taxas por Transação Online (%)</h3>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="h-7 w-7 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
+                        <Percent className="h-4 w-4 text-[#4a9f91]" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-gray-800">Taxas por Transação Online</h3>
+                        <p className="text-[11px] text-slate-400">Percentual descontado sobre cada transação recebida.</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-5 gap-2">
                       {[
-                        { key: 'onlineFeePixPercent' as const, label: 'PIX' },
-                        { key: 'onlineFeeCreditPercent' as const, label: 'Crédito' },
-                        { key: 'onlineFeeDebitPercent' as const, label: 'Débito' },
-                        { key: 'onlineFeeApplePayPercent' as const, label: 'Apple Pay' },
-                        { key: 'onlineFeeGooglePayPercent' as const, label: 'Google Pay' },
-                      ].map(({ key, label }) => (
-                        <div key={key} className="space-y-1">
-                          <Label className="text-xs">{label}</Label>
-                          <Input type="number" step="0.01" min="0" max="100" value={editFormData[key]}
-                            onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })} className="h-8 text-sm" />
+                        { key: 'onlineFeePixPercent' as const, label: 'PIX', icon: Zap },
+                        { key: 'onlineFeeCreditPercent' as const, label: 'Crédito', icon: CreditCard },
+                        { key: 'onlineFeeDebitPercent' as const, label: 'Débito', icon: CreditCard },
+                        { key: 'onlineFeeApplePayPercent' as const, label: 'Apple Pay', icon: Smartphone },
+                        { key: 'onlineFeeGooglePayPercent' as const, label: 'Google Pay', icon: Smartphone },
+                      ].map(({ key, label, icon: Icon }) => (
+                        <div key={key} className="space-y-1.5">
+                          <Label className="text-[11px] text-slate-600 flex items-center gap-1">
+                            <Icon className="h-3 w-3 text-slate-400" />
+                            {label}
+                          </Label>
+                          <div className="relative">
+                            <Input type="number" step="0.01" min="0" max="100" value={editFormData[key]}
+                              onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })}
+                              className="h-9 text-sm pr-7 text-right font-medium" />
+                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -1825,95 +1840,225 @@ export default function MasterDashboard() {
                 )}
 
                 <div className="border-t border-slate-200 pt-4">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Créditos e Cobrança</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Limite Mensal IA</Label>
-                      <Input type="number" value={editFormData.monthlyCredits} onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm" data-testid="input-edit-monthly-credits" />
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-7 w-7 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
+                      <Wallet className="h-4 w-4 text-[#4a9f91]" />
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Créditos Atuais IA</Label>
-                      <div className="flex gap-2">
-                        <Input type="number" value={editFormData.currentCredits} onChange={(e) => setEditFormData({ ...editFormData, currentCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm flex-1" data-testid="input-edit-current-credits" />
-                        <Button type="button" variant="outline" className="h-8 px-2 text-xs rounded-full" onClick={() => setEditFormData({ ...editFormData, currentCredits: editFormData.monthlyCredits })}>
-                          Resetar
-                        </Button>
+                    <h3 className="text-sm font-semibold text-gray-800">Créditos e Cobrança</h3>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 mb-3">
+                    {/* Card Créditos IA */}
+                    <div className="rounded-xl border border-slate-200 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Brain className="h-4 w-4 text-[#4a9f91]" />
+                          <p className="text-xs font-semibold text-slate-700">Créditos IA</p>
+                        </div>
+                        <button type="button"
+                          onClick={() => setEditFormData({ ...editFormData, currentCredits: editFormData.monthlyCredits })}
+                          className="text-[10px] text-slate-500 hover:text-[#4a9f91] flex items-center gap-1">
+                          <RotateCcw className="h-3 w-3" /> Resetar
+                        </button>
+                      </div>
+                      {(() => {
+                        const limit = editFormData.monthlyCredits || 0;
+                        const used = Math.max(0, limit - (editFormData.currentCredits || 0));
+                        const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+                        return (
+                          <div className="space-y-1">
+                            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#4a9f91] rounded-full transition-all" style={{ width: `${pct}%` }} />
+                            </div>
+                            <p className="text-[10px] text-slate-400">{used.toLocaleString('pt-BR')} usados de {limit.toLocaleString('pt-BR')}</p>
+                          </div>
+                        );
+                      })()}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <Label className="text-[10px] text-slate-500">Limite mensal</Label>
+                          <Input type="number" value={editFormData.monthlyCredits}
+                            onChange={(e) => setEditFormData({ ...editFormData, monthlyCredits: parseInt(e.target.value) || 0 })}
+                            className="h-8 text-sm text-right" data-testid="input-edit-monthly-credits" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] text-slate-500">Disponíveis</Label>
+                          <Input type="number" value={editFormData.currentCredits}
+                            onChange={(e) => setEditFormData({ ...editFormData, currentCredits: parseInt(e.target.value) || 0 })}
+                            className="h-8 text-sm text-right" data-testid="input-edit-current-credits" />
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Limite Mensal WhatsApp</Label>
-                      <Input type="number" value={editFormData.monthlyMessageCredits} onChange={(e) => setEditFormData({ ...editFormData, monthlyMessageCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm" data-testid="input-edit-monthly-message-credits" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Créditos Atuais WhatsApp</Label>
-                      <div className="flex gap-2">
-                        <Input type="number" value={editFormData.currentMessageCredits} onChange={(e) => setEditFormData({ ...editFormData, currentMessageCredits: parseInt(e.target.value) || 0 })} className="h-8 text-sm flex-1" data-testid="input-edit-current-message-credits" />
-                        <Button type="button" variant="outline" className="h-8 px-2 text-xs rounded-full" onClick={() => setEditFormData({ ...editFormData, currentMessageCredits: editFormData.monthlyMessageCredits })}>
-                          Resetar
-                        </Button>
+
+                    {/* Card Créditos WhatsApp */}
+                    <div className="rounded-xl border border-slate-200 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <MessageSquare className="h-4 w-4 text-[#4a9f91]" />
+                          <p className="text-xs font-semibold text-slate-700">Créditos WhatsApp</p>
+                        </div>
+                        <button type="button"
+                          onClick={() => setEditFormData({ ...editFormData, currentMessageCredits: editFormData.monthlyMessageCredits })}
+                          className="text-[10px] text-slate-500 hover:text-[#4a9f91] flex items-center gap-1">
+                          <RotateCcw className="h-3 w-3" /> Resetar
+                        </button>
+                      </div>
+                      {(() => {
+                        const limit = editFormData.monthlyMessageCredits || 0;
+                        const used = Math.max(0, limit - (editFormData.currentMessageCredits || 0));
+                        const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+                        return (
+                          <div className="space-y-1">
+                            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#4a9f91] rounded-full transition-all" style={{ width: `${pct}%` }} />
+                            </div>
+                            <p className="text-[10px] text-slate-400">{used.toLocaleString('pt-BR')} usadas de {limit.toLocaleString('pt-BR')}</p>
+                          </div>
+                        );
+                      })()}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <Label className="text-[10px] text-slate-500">Limite mensal</Label>
+                          <Input type="number" value={editFormData.monthlyMessageCredits}
+                            onChange={(e) => setEditFormData({ ...editFormData, monthlyMessageCredits: parseInt(e.target.value) || 0 })}
+                            className="h-8 text-sm text-right" data-testid="input-edit-monthly-message-credits" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] text-slate-500">Disponíveis</Label>
+                          <Input type="number" value={editFormData.currentMessageCredits}
+                            onChange={(e) => setEditFormData({ ...editFormData, currentMessageCredits: parseInt(e.target.value) || 0 })}
+                            className="h-8 text-sm text-right" data-testid="input-edit-current-message-credits" />
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Dia de Renovação</Label>
+                  </div>
+
+                  {/* Cobrança */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-slate-600 flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                        Dia de Renovação
+                      </Label>
                       <Select value={String(editFormData.creditsResetDay)} onValueChange={(value) => setEditFormData({ ...editFormData, creditsResetDay: parseInt(value) })}>
-                        <SelectTrigger className="h-8 text-sm" data-testid="select-edit-credits-reset-day"><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="h-9 text-sm" data-testid="select-edit-credits-reset-day"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                            <SelectItem key={day} value={String(day)}>Dia {day}</SelectItem>
+                            <SelectItem key={day} value={String(day)}>Todo dia {day}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Valor Mensal (R$)</Label>
-                      <Input type="text" value={editFormData.monthlyPrice} onChange={(e) => setEditFormData({ ...editFormData, monthlyPrice: e.target.value })} className="h-8 text-sm" data-testid="input-edit-monthly-price" />
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-slate-600 flex items-center gap-1.5">
+                        <DollarSign className="h-3.5 w-3.5 text-slate-400" />
+                        Valor Mensal
+                      </Label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none font-medium">R$</span>
+                        <Input type="text" value={editFormData.monthlyPrice}
+                          onChange={(e) => setEditFormData({ ...editFormData, monthlyPrice: e.target.value })}
+                          className="h-9 pl-9 text-sm font-medium" data-testid="input-edit-monthly-price" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Acesso & Segurança - card combinado */}
+                <div className="border-t border-slate-200 pt-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-7 w-7 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
+                      <Lock className="h-4 w-4 text-[#4a9f91]" />
+                    </div>
+                    <h3 className="text-sm font-semibold text-gray-800">Acesso & Segurança</h3>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 overflow-hidden">
+                    {/* Linha: Entrar na clínica */}
+                    <div className="flex items-center justify-between gap-3 p-3 bg-slate-50/60">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-9 w-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                          <DoorOpen className="h-4 w-4 text-[#4a9f91]" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-800">Entrar na clínica</p>
+                          <p className="text-[11px] text-slate-500">Acessar o painel como administrador desta clínica.</p>
+                        </div>
+                      </div>
+                      <Button type="button" size="sm" className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] shrink-0"
+                        onClick={handleEnterClinic} disabled={isEnteringClinic} data-testid="button-enter-clinic">
+                        {isEnteringClinic ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Acessar"}
+                      </Button>
+                    </div>
+
+                    {/* Linha: Alterar senha admin */}
+                    <div className="p-3 border-t border-slate-200">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="h-9 w-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                          <Key className="h-4 w-4 text-amber-600" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-800">Redefinir senha do administrador</p>
+                          <p className="text-[11px] text-slate-500">Mínimo de 6 caracteres. A senha atual será substituída.</p>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                        <div className="space-y-1">
+                          <Label className="text-[11px] text-slate-500">Nova senha</Label>
+                          <Input type="password" value={adminPasswordData.newPassword}
+                            onChange={(e) => setAdminPasswordData({ ...adminPasswordData, newPassword: e.target.value })}
+                            placeholder="••••••" className="h-9 text-sm" data-testid="input-admin-new-password" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[11px] text-slate-500">Confirmar</Label>
+                          <Input type="password" value={adminPasswordData.confirmPassword}
+                            onChange={(e) => setAdminPasswordData({ ...adminPasswordData, confirmPassword: e.target.value })}
+                            placeholder="••••••" className="h-9 text-sm" data-testid="input-admin-confirm-password" />
+                        </div>
+                        <Button type="button" size="sm" variant="outline"
+                          className="rounded-full h-9 border-amber-300 text-amber-700 hover:bg-amber-50 shrink-0"
+                          onClick={handleResetAdminPassword}
+                          disabled={isResettingAdminPassword || !adminPasswordData.newPassword || !adminPasswordData.confirmPassword}
+                          data-testid="button-reset-admin-password">
+                          {isResettingAdminPassword ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Alterar"}
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="border-t border-slate-200 pt-4">
-                  <h3 className="text-sm font-semibold text-teal-700 mb-2">Acesso à Clínica</h3>
-                  <p className="text-xs text-slate-500 mb-3">Entrar diretamente na conta da clínica como administrador.</p>
-                  <Button type="button" className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" onClick={handleEnterClinic} disabled={isEnteringClinic} data-testid="button-enter-clinic">
-                    <DoorOpen className="w-4 h-4 mr-2" />
-                    {isEnteringClinic ? "Acessando..." : "Entrar na Clínica"}
-                  </Button>
-                </div>
-
-                <div className="border-t border-slate-200 pt-4">
-                  <h3 className="text-sm font-semibold text-amber-700 mb-3">Alterar Senha do Administrador</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label className="text-xs">Nova Senha</Label>
-                      <Input type="password" value={adminPasswordData.newPassword} onChange={(e) => setAdminPasswordData({ ...adminPasswordData, newPassword: e.target.value })} placeholder="Mínimo 6 caracteres" data-testid="input-admin-new-password" />
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-7 w-7 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
+                      <Plug className="h-4 w-4 text-[#4a9f91]" />
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs">Confirmar Senha</Label>
-                      <Input type="password" value={adminPasswordData.confirmPassword} onChange={(e) => setAdminPasswordData({ ...adminPasswordData, confirmPassword: e.target.value })} placeholder="Repita a senha" data-testid="input-admin-confirm-password" />
+                    <div>
+                      <h3 className="text-sm font-semibold text-gray-800">Tokens e Integrações</h3>
+                      <p className="text-[11px] text-slate-400">Necessários para IA e emissão de NFS-e.</p>
                     </div>
                   </div>
-                  <Button type="button" variant="outline" className="rounded-full mt-3 border-amber-300 text-amber-700 hover:bg-amber-100"
-                    onClick={handleResetAdminPassword} disabled={isResettingAdminPassword || !adminPasswordData.newPassword || !adminPasswordData.confirmPassword} data-testid="button-reset-admin-password">
-                    <Key className="w-4 h-4 mr-2" />
-                    {isResettingAdminPassword ? "Alterando..." : "Alterar Senha"}
-                  </Button>
-                </div>
-
-                <div className="border-t border-slate-200 pt-4">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-1">Tokens e Integrações</h3>
-                  <p className="text-xs text-slate-400 mb-3">As funcionalidades de IA e NFS-e só funcionarão com os tokens configurados.</p>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs text-slate-500">Token Focus NFe</Label>
+                  <div className="space-y-3">
+                    <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <FileSignature className="h-4 w-4 text-[#4a9f91]" />
+                          <p className="text-xs font-semibold text-slate-700">Focus NFe</p>
+                        </div>
+                        <span className={`text-[10px] font-medium ${editFormData.focusNfeToken ? 'text-green-600' : 'text-slate-400'}`}>
+                          {editFormData.focusNfeToken ? '● Configurado' : '○ Não configurado'}
+                        </span>
+                      </div>
                       <Input
                         type="password"
                         value={editFormData.focusNfeToken}
                         onChange={(e) => setEditFormData({ ...editFormData, focusNfeToken: e.target.value })}
                         placeholder="Token de acesso Focus NFe"
-                        className="h-8 text-sm font-mono"
+                        className="h-9 text-sm font-mono"
                         data-testid="input-edit-focus-nfe-token"
                       />
-                      <p className="text-[10px] text-slate-400">{editFormData.focusNfeToken ? 'Configurado' : 'Não configurado — emissão de NFS-e desabilitada'}</p>
+                      {!editFormData.focusNfeToken && (
+                        <p className="text-[10px] text-slate-400">Sem o token, a emissão de NFS-e fica desabilitada.</p>
+                      )}
                     </div>
 
                     {(['consultation', 'psychology'] as const).map((field) => {
@@ -1935,9 +2080,18 @@ export default function MasterDashboard() {
                       const showToken = showAiToken[field];
                       const modelPlaceholder = provider === 'gemini' ? 'gemini-2.5-flash' : provider === 'openai' ? 'gpt-4o' : provider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'nome-do-modelo';
                       const modelLabel = provider === 'gemini' ? '(ex: gemini-2.5-flash)' : provider === 'openai' ? '(ex: gpt-4o)' : provider === 'anthropic' ? '(ex: claude-sonnet-4-20250514)' : '(nome do modelo)';
+                      const configured = !!token;
                       return (
-                        <div key={field} className="bg-slate-50 rounded-xl p-4 space-y-3">
-                          <p className="text-xs font-semibold text-slate-600">{isConsultation ? 'IA Gravação de Consulta' : 'IA Acompanhamento Psicológico'}</p>
+                        <div key={field} className="rounded-xl border border-slate-200 p-3 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              {isConsultation ? <Stethoscope className="h-4 w-4 text-[#4a9f91]" /> : <Brain className="h-4 w-4 text-[#4a9f91]" />}
+                              <p className="text-xs font-semibold text-slate-700">{isConsultation ? 'IA Gravação de Consulta' : 'IA Acompanhamento Psicológico'}</p>
+                            </div>
+                            <span className={`text-[10px] font-medium ${configured ? 'text-green-600' : 'text-slate-400'}`}>
+                              {configured ? '● Configurado' : '○ Não configurado'}
+                            </span>
+                          </div>
                           <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
                               <Label className="text-xs text-slate-500">Provedor</Label>
@@ -2018,9 +2172,11 @@ export default function MasterDashboard() {
                               </div>
                             )}
                           </div>
-                          <p className="text-[10px] text-slate-400">
-                            {token ? 'Configurado' : isConsultation ? 'Não configurado — gravação e transcrição de consultas desabilitada' : 'Não configurado — análise de progresso psicológico desabilitada'}
-                          </p>
+                          {!configured && (
+                            <p className="text-[10px] text-slate-400">
+                              {isConsultation ? 'Sem token, gravação e transcrição de consultas ficam desabilitadas.' : 'Sem token, a análise de progresso psicológico fica desabilitada.'}
+                            </p>
+                          )}
                         </div>
                       );
                     })}
@@ -2028,12 +2184,22 @@ export default function MasterDashboard() {
                 </div>
 
                 <div className="border-t border-slate-200 pt-4">
-                  <h3 className="text-sm font-semibold text-red-700 mb-2">Zona de Perigo</h3>
-                  <p className="text-xs text-slate-500 mb-3">Esta ação não pode ser desfeita. Todos os dados da clínica serão excluídos permanentemente.</p>
-                  <Button type="button" variant="destructive" className="rounded-full" onClick={() => setIsDeleteDialogOpen(true)} data-testid="button-delete-clinic">
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Excluir Clínica
-                  </Button>
+                  <div className="rounded-xl border border-red-200 bg-red-50/50 p-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="h-9 w-9 rounded-lg bg-white border border-red-200 flex items-center justify-center shrink-0">
+                        <ShieldAlert className="h-4 w-4 text-red-600" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-red-700">Zona de Perigo</p>
+                        <p className="text-[11px] text-red-500/90">Excluir é permanente. Todos os dados da clínica serão removidos.</p>
+                      </div>
+                    </div>
+                    <Button type="button" size="sm" variant="destructive" className="rounded-full shrink-0"
+                      onClick={() => setIsDeleteDialogOpen(true)} data-testid="button-delete-clinic">
+                      <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                      Excluir
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
