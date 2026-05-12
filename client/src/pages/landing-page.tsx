@@ -1905,7 +1905,7 @@ export default function LandingPage() {
                 &copy; 2026 Vissmed. Todos os direitos reservados.
                 <span className="text-gray-700">|</span>
                 Desenvolvido por
-                <img src={wescctechLogo} alt="Wescctech" className="h-3.5 w-auto inline-block" data-testid="img-wescctech" />
+                <img src={wescctechLogo} alt="Wescctech" className="h-6 md:h-7 w-auto inline-block" data-testid="img-wescctech" />
               </span>
               <Link href="/privacidade"><span className="hover:text-white transition-colors cursor-pointer">Política de privacidade</span></Link>
               <Link href="/termos"><span className="hover:text-white transition-colors cursor-pointer">Termos de uso</span></Link>
