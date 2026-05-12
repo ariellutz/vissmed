@@ -103,6 +103,9 @@ export function registerMasterRoutes(app: Express) {
             validatedClinicData.aiPsychologyModel = defaults.defaultAiPsychologyModel ?? validatedClinicData.aiPsychologyModel;
             validatedClinicData.aiPsychologyBaseUrl = defaults.defaultAiPsychologyBaseUrl ?? validatedClinicData.aiPsychologyBaseUrl;
           }
+          if (!validatedClinicData.focusNfeToken && defaults.defaultFocusNfeToken) {
+            validatedClinicData.focusNfeToken = defaults.defaultFocusNfeToken;
+          }
         }
       } catch (err) {
         console.error("[master] failed to load default AI settings:", err);
@@ -154,6 +157,7 @@ export function registerMasterRoutes(app: Express) {
         defaultAiPsychologyToken: null,
         defaultAiPsychologyModel: null,
         defaultAiPsychologyBaseUrl: null,
+        defaultFocusNfeToken: null,
       });
     } catch (error) {
       console.error("Error fetching app settings:", error);
@@ -176,7 +180,7 @@ export function registerMasterRoutes(app: Express) {
       } else {
         [row] = await db.insert(appSettings).values(values as any).returning();
       }
-      audit(req, "UPDATE", "app_settings", 'default', { newData: { ...row, defaultAiConsultationToken: row.defaultAiConsultationToken ? '[REDACTED]' : null, defaultAiPsychologyToken: row.defaultAiPsychologyToken ? '[REDACTED]' : null } });
+      audit(req, "UPDATE", "app_settings", 'default', { newData: { ...row, defaultAiConsultationToken: row.defaultAiConsultationToken ? '[REDACTED]' : null, defaultAiPsychologyToken: row.defaultAiPsychologyToken ? '[REDACTED]' : null, defaultFocusNfeToken: row.defaultFocusNfeToken ? '[REDACTED]' : null } });
       res.json(row);
     } catch (error) {
       console.error("Error saving app settings:", error);

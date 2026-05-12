@@ -135,9 +135,10 @@ export default function MasterDashboard() {
     defaultAiPsychologyToken: '',
     defaultAiPsychologyModel: '',
     defaultAiPsychologyBaseUrl: '',
+    defaultFocusNfeToken: '',
   });
   const [aiDefaultsSaving, setAiDefaultsSaving] = useState(false);
-  const [showAiDefaultToken, setShowAiDefaultToken] = useState({ consultation: false, psychology: false });
+  const [showAiDefaultToken, setShowAiDefaultToken] = useState({ consultation: false, psychology: false, focusNfe: false });
   const [aiDefaultValidation, setAiDefaultValidation] = useState<{ consultation: { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string }; psychology: { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string } }>({ consultation: { status: 'idle' }, psychology: { status: 'idle' } });
   const [editFormData, setEditFormData] = useState({
     name: "",
@@ -472,6 +473,7 @@ export default function MasterDashboard() {
           defaultAiPsychologyToken: data.defaultAiPsychologyToken || '',
           defaultAiPsychologyModel: data.defaultAiPsychologyModel || '',
           defaultAiPsychologyBaseUrl: data.defaultAiPsychologyBaseUrl || '',
+          defaultFocusNfeToken: data.defaultFocusNfeToken || '',
         });
       } catch {}
     })();
@@ -1521,6 +1523,36 @@ export default function MasterDashboard() {
                       className="h-9 text-sm"
                       data-testid="input-default-ai-psychology-baseurl"
                     />
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-200" />
+
+              {/* Focus NFe Token */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <FileSignature className="h-4 w-4 text-[#4a9f91]" />
+                  <h3 className="text-sm font-semibold text-gray-800">Token Focus NFe (emissão de NFS-e)</h3>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-slate-600">Token Focus NFe</Label>
+                  <div className="relative">
+                    <Input
+                      type={showAiDefaultToken.focusNfe ? 'text' : 'password'}
+                      value={aiDefaults.defaultFocusNfeToken}
+                      onChange={(e) => setAiDefaults(prev => ({ ...prev, defaultFocusNfeToken: e.target.value }))}
+                      placeholder="Token de homologação ou produção"
+                      className="h-9 text-sm pr-10 font-mono"
+                      data-testid="input-default-focus-nfe-token"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAiDefaultToken(prev => ({ ...prev, focusNfe: !prev.focusNfe }))}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      {showAiDefaultToken.focusNfe ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
                   </div>
                 </div>
               </div>

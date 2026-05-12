@@ -60,6 +60,7 @@ const SENSITIVE_FIELDS = new Set([
   "defaultAiConsultationToken",
   "defaultAiPsychologyToken",
   "focusNfeToken",
+  "defaultFocusNfeToken",
 ]);
 
 function sanitizeData(data: Record<string, any> | null | undefined): Record<string, any> | null {

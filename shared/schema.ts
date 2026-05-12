@@ -1159,6 +1159,7 @@ export const appSettings = pgTable("app_settings", {
   defaultAiPsychologyToken: text("default_ai_psychology_token"),
   defaultAiPsychologyModel: text("default_ai_psychology_model"),
   defaultAiPsychologyBaseUrl: text("default_ai_psychology_base_url"),
+  defaultFocusNfeToken: text("default_focus_nfe_token"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
