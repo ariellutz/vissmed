@@ -1347,7 +1347,7 @@ export default function MasterDashboard() {
             <div className="flex items-center gap-2">
               <Brain className="h-5 w-5 text-[#4a9f91]" />
               <div className="text-left">
-                <h2 className="text-lg font-semibold text-gray-900">Configurações Padrão de IA</h2>
+                <h2 className="text-lg font-semibold text-gray-900">Configurações de Token Padrão</h2>
               </div>
             </div>
             <ChevronDown className={`h-5 w-5 text-slate-400 transition-transform ${aiDefaultsOpen ? 'rotate-180' : ''}`} />
