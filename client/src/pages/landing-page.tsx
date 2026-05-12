@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
 import aiBrainImg from "@/assets/images/ai-brain.png";
 import medicalTechImg from "@/assets/images/medical-tech.png";
@@ -1866,12 +1867,27 @@ export default function LandingPage() {
                 Novidades, dicas de gestão e atualizações do Vissmed.
               </p>
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  const input = (e.target as HTMLFormElement).elements.namedItem("nlEmail") as HTMLInputElement;
-                  if (input?.value) {
-                    window.open(`https://wa.me/5551983237805?text=${encodeURIComponent(`Inscreva-me na newsletter: ${input.value}`)}`, "_blank");
-                    input.value = "";
+                  const form = e.target as HTMLFormElement;
+                  const input = form.elements.namedItem("nlEmail") as HTMLInputElement;
+                  const email = input?.value?.trim();
+                  if (!email) return;
+                  try {
+                    const res = await fetch("/api/newsletter/subscribe", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ email }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                      input.value = "";
+                      toast.success(data.already ? "Você já estava inscrito!" : "Inscrição confirmada!");
+                    } else {
+                      toast.error(data.error || "Não foi possível inscrever. Tente novamente.");
+                    }
+                  } catch {
+                    toast.error("Erro de conexão. Tente novamente.");
                   }
                 }}
                 className="flex items-center gap-2"

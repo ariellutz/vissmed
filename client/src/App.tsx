@@ -69,6 +69,7 @@ import ProntuarioPage from "@/pages/prontuario";
 import FinanceiroPage from "@/pages/financeiro";
 import DashboardStatsPage from "@/pages/dashboard";
 import MasterDashboard from "@/pages/master-dashboard";
+import MasterNewsletterPage from "@/pages/master-newsletter";
 import VideochamadaPage from "@/pages/videochamada";
 import PublicBookingPage from "@/pages/public-booking";
 import PaymentConfirmedPage from "@/pages/payment-confirmed";
@@ -96,6 +97,10 @@ function Router() {
     <Switch>
       <Route path="/master/dashboard">
         <MasterProtectedRoute component={MasterDashboard} />
+      </Route>
+
+      <Route path="/master/newsletter">
+        <MasterProtectedRoute component={MasterNewsletterPage} />
       </Route>
 
       <Route path="/auth">

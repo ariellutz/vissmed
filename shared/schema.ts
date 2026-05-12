@@ -1075,6 +1075,33 @@ export const insertPatientLgpdRequestSchema = createInsertSchema(patientLgpdRequ
 export type InsertPatientLgpdRequest = z.infer<typeof insertPatientLgpdRequestSchema>;
 export type PatientLgpdRequest = typeof patientLgpdRequests.$inferSelect;
 
+// ============================================================================
+// Newsletter (landing page subscriptions)
+// ============================================================================
+
+export const newsletterSubscribers = pgTable("newsletter_subscribers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  status: text("status").notNull().default("active"), // active | unsubscribed
+  source: text("source").notNull().default("landing_footer"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  unsubscribedAt: timestamp("unsubscribed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("newsletter_subscribers_status_idx").on(table.status),
+  index("newsletter_subscribers_created_idx").on(table.createdAt),
+]);
+
+export const insertNewsletterSubscriberSchema = createInsertSchema(newsletterSubscribers).omit({
+  id: true,
+  createdAt: true,
+  unsubscribedAt: true,
+  status: true,
+});
+export type InsertNewsletterSubscriber = z.infer<typeof insertNewsletterSubscriberSchema>;
+export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
+
 // Patient ratings for completed appointments. One rating per appointment.
 export const appointmentRatings = pgTable("appointment_ratings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

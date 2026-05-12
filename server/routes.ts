@@ -20,6 +20,7 @@ import { registerWhatsappRoutes } from "./modules/whatsapp";
 import { registerPublicRoutes } from "./modules/public";
 import { registerMiscRoutes } from "./modules/misc";
 import { registerShortLinkRoutes } from "./modules/short-links";
+import { registerNewsletterRoutes } from "./modules/newsletter";
 import { registerPatientPortalRoutes, applyPatientCreditTopup } from "./modules/patient-portal";
 
 export async function registerRoutes(
@@ -166,6 +167,7 @@ export async function registerRoutes(
   registerWhatsappRoutes(app);
   registerPublicRoutes(app);
   registerShortLinkRoutes(app);
+  registerNewsletterRoutes(app);
   registerPatientPortalRoutes(app);
 
   registerApiV1Routes(app);

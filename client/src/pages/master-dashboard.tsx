@@ -38,7 +38,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail } from "lucide-react";
+import { Link } from "wouter";
 import { toast } from "sonner";
 
 interface Clinic {
@@ -987,6 +988,16 @@ export default function MasterDashboard() {
               />
             </div>
             <div className="flex items-center gap-2">
+              <Link href="/master/newsletter">
+                <Button
+                  variant="ghost"
+                  className="text-white hover:bg-[#5cc4b3] rounded-full"
+                  data-testid="button-newsletter"
+                >
+                  <Mail className="w-4 h-4 mr-2" />
+                  Newsletter
+                </Button>
+              </Link>
               <Button
                 variant="ghost"
                 className="text-white hover:bg-[#5cc4b3] rounded-full"
