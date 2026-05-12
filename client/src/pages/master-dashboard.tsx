@@ -1032,8 +1032,7 @@ export default function MasterDashboard() {
       </header>
       <main className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-sm md:text-2xl font-bold text-[#5e6776] flex items-center gap-2" data-testid="text-page-title">
-            <Building2 className="h-4 w-4 md:h-6 md:w-6 text-[#4a9f91]" />
+          <h1 className="text-sm md:text-2xl font-bold text-[#5e6776]" data-testid="text-page-title">
             Painel Master
           </h1>
           <Button
