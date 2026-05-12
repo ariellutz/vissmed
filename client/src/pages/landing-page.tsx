@@ -14,6 +14,7 @@ import heroBgImg from "@assets/159480811_18219ceb-2e5d-4f76-a431-9eb8fdfd05be_17
 import whatsappBgImg from "@assets/2149408824_1778266364000.jpg";
 import whatsappIconImg from "@assets/image_1778266775355.png";
 import ctaBgImg from "@assets/2150165411_1778269126391.jpg";
+import wescctechLogo from "@assets/image_1778591750985.png";
 import partnerDoctorSul from "@assets/003_1749572992404-CdBXsni9_1778516902212.png";
 import partnerCedeclin from "@assets/002_1749572992405-CBOxRhzd_1778516902213.png";
 import partnerAmme from "@assets/001_1749572992405-wKjxtQoD_1778516902214.png";
@@ -1900,7 +1901,12 @@ export default function LandingPage() {
           {/* bottom bar */}
           <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-5">
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-500">
-              <span>&copy; 2026 Vissmed. Todos os direitos reservados.</span>
+              <span className="inline-flex items-center gap-1.5">
+                &copy; 2026 Vissmed. Todos os direitos reservados.
+                <span className="text-gray-700">|</span>
+                Desenvolvido por
+                <img src={wescctechLogo} alt="Wescctech" className="h-3.5 w-auto inline-block" data-testid="img-wescctech" />
+              </span>
               <Link href="/privacidade"><span className="hover:text-white transition-colors cursor-pointer">Política de privacidade</span></Link>
               <Link href="/termos"><span className="hover:text-white transition-colors cursor-pointer">Termos de uso</span></Link>
               <Link href="/lgpd"><span className="hover:text-white transition-colors cursor-pointer">LGPD</span></Link>
