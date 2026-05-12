@@ -15,6 +15,7 @@ import { eq, and, isNotNull, lte } from "drizzle-orm";
 import { appointments } from "@shared/schema";
 import { seedMedications } from "./seed-medications";
 import { seedDefaultUsers } from "./seed-users";
+import { runAppMigrations } from "./db/run-migrations";
 import { processAppointmentReminder, sendConfirmationNotification, sendReminderNotification } from "./whatsapp-service";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
@@ -461,6 +462,13 @@ app.use((req, res, next) => {
       log(`serving on port ${port}`);
       startMonitoring();
       
+      try {
+        await runAppMigrations();
+        log('App SQL migrations applied', 'migrations');
+      } catch (error) {
+        log(`Error applying migrations: ${error}`, 'migrations');
+      }
+
       try {
         await seedMedications();
         log('Medications database initialized', 'seed');
