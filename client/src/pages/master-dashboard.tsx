@@ -1053,7 +1053,9 @@ export default function MasterDashboard() {
           const basicCount = planCount('basic');
           const premiumCount = planCount('premium');
           const enterpriseCount = planCount('enterprise');
-          const totalRevenue = clinicRevenues.reduce((s, r) => s + (parseFloat(r.totalRevenue) || 0), 0);
+          const totalRevenue = clinics
+            .filter(c => c.status === 'active')
+            .reduce((s, c) => s + (parseFloat(c.monthlyPrice || '0') || 0), 0);
           return (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               {/* Total de Clínicas */}
@@ -1119,15 +1121,15 @@ export default function MasterDashboard() {
                   <div className="h-10 w-10 rounded-xl bg-white/15 flex items-center justify-center">
                     <DollarSign className="h-5 w-5 text-white" />
                   </div>
-                  <span className="text-[10px] font-medium text-white/70 uppercase tracking-wider">Receita</span>
+                  <span className="text-[10px] font-medium text-white/70 uppercase tracking-wider">Mensal</span>
                 </div>
-                <p className="text-xs text-white/80 mb-0.5">Receita acumulada</p>
+                <p className="text-xs text-white/80 mb-0.5">Mensalidades acumuladas</p>
                 <p className="text-3xl font-bold leading-none mb-3" data-testid="text-stats-revenue">
                   R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </p>
                 <div className="flex items-center gap-1.5 text-[11px] text-white/80 pt-3 border-t border-white/15">
                   <TrendingUp className="h-3 w-3" />
-                  <span>Soma de todas as clínicas</span>
+                  <span>Soma das clínicas ativas</span>
                 </div>
               </div>
             </div>
