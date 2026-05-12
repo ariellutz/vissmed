@@ -1059,7 +1059,7 @@ export default function MasterDashboard() {
           return (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               {/* Total de Clínicas */}
-              <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-[#4a9f91]/40 transition-colors" data-testid="card-stats-total">
+              <div className="relative p-5" data-testid="card-stats-total">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
                     <Building2 className="h-5 w-5 text-[#4a9f91]" />
@@ -1078,7 +1078,7 @@ export default function MasterDashboard() {
               </div>
 
               {/* Clínicas Ativas */}
-              <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-green-400/40 transition-colors" data-testid="card-stats-active">
+              <div className="relative p-5" data-testid="card-stats-active">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
                     <CheckCircle2 className="h-5 w-5 text-green-600" />
@@ -1097,7 +1097,7 @@ export default function MasterDashboard() {
               </div>
 
               {/* Clínicas Suspensas */}
-              <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-amber-400/40 transition-colors" data-testid="card-stats-suspended">
+              <div className="relative p-5" data-testid="card-stats-suspended">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
                     <AlertCircle className="h-5 w-5 text-amber-600" />
@@ -1116,18 +1116,18 @@ export default function MasterDashboard() {
               </div>
 
               {/* Receita Total */}
-              <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8478] rounded-2xl p-5 text-white shadow-sm" data-testid="card-stats-revenue">
+              <div className="relative p-5" data-testid="card-stats-revenue">
                 <div className="flex items-start justify-between mb-3">
                   <div className="h-10 w-10 flex items-center justify-center">
-                    <DollarSign className="h-5 w-5 text-white" />
+                    <DollarSign className="h-5 w-5 text-[#4a9f91]" />
                   </div>
-                  <span className="text-[10px] font-medium text-white/70 uppercase tracking-wider">Mensal</span>
+                  <span className="text-[10px] font-medium text-[#4a9f91] uppercase tracking-wider">Mensal</span>
                 </div>
-                <p className="text-xs text-white/80 mb-0.5">Mensalidades acumuladas</p>
-                <p className="text-3xl font-bold leading-none mb-3" data-testid="text-stats-revenue">
+                <p className="text-xs text-slate-500 mb-0.5">Mensalidades acumuladas</p>
+                <p className="text-3xl font-bold text-slate-900 leading-none mb-3" data-testid="text-stats-revenue">
                   R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </p>
-                <div className="flex items-center gap-1.5 text-[11px] text-white/80 pt-3 border-t border-white/15">
+                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-3 border-t border-slate-100">
                   <TrendingUp className="h-3 w-3" />
                   <span>Soma das clínicas ativas</span>
                 </div>
