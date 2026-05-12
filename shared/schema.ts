@@ -1102,6 +1102,51 @@ export const insertNewsletterSubscriberSchema = createInsertSchema(newsletterSub
 export type InsertNewsletterSubscriber = z.infer<typeof insertNewsletterSubscriberSchema>;
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 
+// Landing page plans (editable from master dashboard)
+export const landingPlans = pgTable("landing_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  tagline: text("tagline").notNull().default(""),
+  description: text("description").notNull().default(""),
+  priceMonthly: integer("price_monthly").notNull().default(0),
+  priceAnnual: integer("price_annual").notNull().default(0),
+  discount: integer("discount").notNull().default(0),
+  popular: boolean("popular").notNull().default(false),
+  iconName: text("icon_name").notNull().default("Zap"),
+  highlights: text("highlights").notNull().default(""),
+  features: jsonb("features").notNull().default(sql`'[]'::jsonb`),
+  sortOrder: integer("sort_order").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertLandingPlanSchema = createInsertSchema(landingPlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertLandingPlan = z.infer<typeof insertLandingPlanSchema>;
+export type LandingPlan = typeof landingPlans.$inferSelect;
+
+// Landing page add-ons (avulsos)
+export const landingAddons = pgTable("landing_addons", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  label: text("label").notNull(),
+  price: text("price").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertLandingAddonSchema = createInsertSchema(landingAddons).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertLandingAddon = z.infer<typeof insertLandingAddonSchema>;
+export type LandingAddon = typeof landingAddons.$inferSelect;
+
 // Patient ratings for completed appointments. One rating per appointment.
 export const appointmentRatings = pgTable("appointment_ratings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

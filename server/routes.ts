@@ -21,6 +21,7 @@ import { registerPublicRoutes } from "./modules/public";
 import { registerMiscRoutes } from "./modules/misc";
 import { registerShortLinkRoutes } from "./modules/short-links";
 import { registerNewsletterRoutes } from "./modules/newsletter";
+import { registerSitePlansRoutes } from "./modules/site-plans";
 import { registerPatientPortalRoutes, applyPatientCreditTopup } from "./modules/patient-portal";
 
 export async function registerRoutes(
@@ -168,6 +169,7 @@ export async function registerRoutes(
   registerPublicRoutes(app);
   registerShortLinkRoutes(app);
   registerNewsletterRoutes(app);
+  registerSitePlansRoutes(app);
   registerPatientPortalRoutes(app);
 
   registerApiV1Routes(app);

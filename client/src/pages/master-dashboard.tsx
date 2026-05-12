@@ -988,6 +988,16 @@ export default function MasterDashboard() {
               />
             </div>
             <div className="flex items-center gap-2">
+              <Link href="/master/site-plans">
+                <Button
+                  variant="ghost"
+                  className="text-white hover:bg-[#5cc4b3] rounded-full"
+                  data-testid="button-site-plans"
+                >
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Planos do site
+                </Button>
+              </Link>
               <Link href="/master/newsletter">
                 <Button
                   variant="ghost"

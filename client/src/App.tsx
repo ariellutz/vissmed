@@ -70,6 +70,7 @@ import FinanceiroPage from "@/pages/financeiro";
 import DashboardStatsPage from "@/pages/dashboard";
 import MasterDashboard from "@/pages/master-dashboard";
 import MasterNewsletterPage from "@/pages/master-newsletter";
+import MasterSitePlansPage from "@/pages/master-site-plans";
 import VideochamadaPage from "@/pages/videochamada";
 import PublicBookingPage from "@/pages/public-booking";
 import PaymentConfirmedPage from "@/pages/payment-confirmed";
@@ -101,6 +102,10 @@ function Router() {
 
       <Route path="/master/newsletter">
         <MasterProtectedRoute component={MasterNewsletterPage} />
+      </Route>
+
+      <Route path="/master/site-plans">
+        <MasterProtectedRoute component={MasterSitePlansPage} />
       </Route>
 
       <Route path="/auth">

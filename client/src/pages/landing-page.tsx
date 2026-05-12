@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Link } from "wouter";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import logoPocket from "@/assets/vissmed-pocket-logo.png";
 import aiBrainImg from "@/assets/images/ai-brain.png";
 import medicalTechImg from "@/assets/images/medical-tech.png";
@@ -228,6 +229,50 @@ export default function LandingPage() {
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
   const [billingAnnual, setBillingAnnual] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const DEFAULT_PLANS_FALLBACK = [
+    { slug: "basico", name: "Básico", tagline: "Comece com o essencial", description: "Para consultórios pequenos", priceMonthly: 197, priceAnnual: 167, discount: 15, popular: false, iconName: "Zap", highlights: "Até 3 profissionais · Prontuário + Agenda", features: [
+      { text: "Até 3 profissionais", included: true },
+      { text: "Pacientes e agendamentos ilimitados", included: true },
+      { text: "Prontuário geral + Painel TV", included: true },
+      { text: "50 créditos IA + 100 WhatsApp/mês", included: true },
+      { text: "Telemedicina", included: false },
+      { text: "Pagamento online", included: false },
+      { text: "IA Psicologia", included: false },
+    ] },
+    { slug: "premium", name: "Premium", tagline: "O mais escolhido", description: "Para clínicas em crescimento", priceMonthly: 397, priceAnnual: 327, discount: 18, popular: true, iconName: "Star", highlights: "Até 10 profissionais · Telemedicina + IA", features: [
+      { text: "Até 10 profissionais", included: true },
+      { text: "Tudo do Básico, ilimitado", included: true },
+      { text: "Telemedicina + pagamento online", included: true },
+      { text: "Assinatura digital", included: true },
+      { text: "IA Psicologia + chat por voz", included: true },
+      { text: "500 créditos IA + 500 WhatsApp/mês", included: true },
+      { text: "Suporte WhatsApp 24h", included: true },
+    ] },
+    { slug: "enterprise", name: "Enterprise", tagline: "Para escalar sem limites", description: "Para redes multi-unidade", priceMonthly: 697, priceAnnual: 547, discount: 22, popular: false, iconName: "Rocket", highlights: "Profissionais ilimitados · Multi-clínica", features: [
+      { text: "Profissionais ilimitados", included: true },
+      { text: "Tudo do Premium +", included: true },
+      { text: "Dashboard multi-clínica + repasses", included: true },
+      { text: "API REST com keys ilimitadas", included: true },
+      { text: "2.000 créditos IA + 2.000 WhatsApp/mês", included: true },
+      { text: "Onboarding e treinamento incluso", included: true },
+      { text: "Suporte prioritário (SLA 4h)", included: true },
+    ] },
+  ];
+  const DEFAULT_ADDONS_FALLBACK = [
+    { label: "+100 créditos IA", price: "R$ 49,90" },
+    { label: "+200 créditos WhatsApp", price: "R$ 39,90" },
+    { label: "Profissional adicional", price: "a partir de R$ 29,90/mês" },
+  ];
+
+  const PLAN_ICONS: Record<string, any> = { Zap, Star, Rocket };
+
+  const { data: sitePlansData } = useQuery<{ plans: any[]; addons: any[] }>({
+    queryKey: ["/api/site-plans"],
+  });
+  const dynamicPlans = (sitePlansData?.plans?.length ? sitePlansData.plans : DEFAULT_PLANS_FALLBACK)
+    .map((p: any) => ({ ...p, icon: PLAN_ICONS[p.iconName] || Zap }));
+  const dynamicAddons = sitePlansData?.addons?.length ? sitePlansData.addons : DEFAULT_ADDONS_FALLBACK;
 
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
@@ -1520,35 +1565,7 @@ export default function LandingPage() {
           </AnimatedSection>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-7 items-stretch">
-            {[
-              { name: "Básico", tagline: "Comece com o essencial", desc: "Para consultórios pequenos", priceMonthly: 197, priceAnnual: 167, discount: 15, popular: false, icon: Zap, highlights: "Até 3 profissionais · Prontuário + Agenda", features: [
-                { text: "Até 3 profissionais", included: true },
-                { text: "Pacientes e agendamentos ilimitados", included: true },
-                { text: "Prontuário geral + Painel TV", included: true },
-                { text: "50 créditos IA + 100 WhatsApp/mês", included: true },
-                { text: "Telemedicina", included: false },
-                { text: "Pagamento online", included: false },
-                { text: "IA Psicologia", included: false },
-              ] },
-              { name: "Premium", tagline: "O mais escolhido", desc: "Para clínicas em crescimento", priceMonthly: 397, priceAnnual: 327, discount: 18, popular: true, icon: Star, highlights: "Até 10 profissionais · Telemedicina + IA", features: [
-                { text: "Até 10 profissionais", included: true },
-                { text: "Tudo do Básico, ilimitado", included: true },
-                { text: "Telemedicina + pagamento online", included: true },
-                { text: "Assinatura digital", included: true },
-                { text: "IA Psicologia + chat por voz", included: true },
-                { text: "500 créditos IA + 500 WhatsApp/mês", included: true },
-                { text: "Suporte WhatsApp 24h", included: true },
-              ] },
-              { name: "Enterprise", tagline: "Para escalar sem limites", desc: "Para redes multi-unidade", priceMonthly: 697, priceAnnual: 547, discount: 22, popular: false, icon: Rocket, highlights: "Profissionais ilimitados · Multi-clínica", features: [
-                { text: "Profissionais ilimitados", included: true },
-                { text: "Tudo do Premium +", included: true },
-                { text: "Dashboard multi-clínica + repasses", included: true },
-                { text: "API REST com keys ilimitadas", included: true },
-                { text: "2.000 créditos IA + 2.000 WhatsApp/mês", included: true },
-                { text: "Onboarding e treinamento incluso", included: true },
-                { text: "Suporte prioritário (SLA 4h)", included: true },
-              ] },
-            ].map((plan, i) => (
+            {dynamicPlans.map((plan: any, i: number) => (
               <AnimatedSection key={i} delay={i * 0.1} className="h-full">
                 <div
                   className="relative rounded-3xl h-full flex flex-col bg-white overflow-hidden border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-300"
@@ -1563,7 +1580,7 @@ export default function LandingPage() {
                       <h3 className="text-2xl font-bold text-gray-900 mb-1.5" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                         {plan.name}
                       </h3>
-                      <p className="text-sm text-gray-500 leading-relaxed">{plan.desc}</p>
+                      <p className="text-sm text-gray-500 leading-relaxed">{plan.description || plan.desc}</p>
                     </div>
 
                     {/* price */}
@@ -1597,7 +1614,7 @@ export default function LandingPage() {
 
                     {/* features */}
                     <div className="flex-1 space-y-3 mb-8">
-                      {plan.features.map((f, fi) => (
+                      {(plan.features || []).map((f: any, fi: number) => (
                         <div key={fi} className="flex items-start gap-2.5">
                           {f.included ? (
                             <Check className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: TEAL }} strokeWidth={2.5} />
@@ -1633,11 +1650,7 @@ export default function LandingPage() {
             <div className="mt-12 text-center">
               <p className="text-sm text-gray-500 mb-4">Precisa de mais créditos? Compre pacotes avulsos a qualquer momento.</p>
               <div className="flex flex-wrap justify-center gap-3">
-                {[
-                  { label: "+100 créditos IA", price: "R$ 49,90" },
-                  { label: "+200 créditos WhatsApp", price: "R$ 39,90" },
-                  { label: "Profissional adicional", price: "a partir de R$ 29,90/mês" },
-                ].map((addon, i) => (
+                {dynamicAddons.map((addon: any, i: number) => (
                   <div key={i} className="flex items-center gap-2 px-4 py-2 rounded-full text-xs border border-gray-200 bg-white" data-testid={`addon-${i}`}>
                     <span className="text-gray-600">{addon.label}</span>
                     <span className="font-semibold" style={{ color: TEAL }}>{addon.price}</span>

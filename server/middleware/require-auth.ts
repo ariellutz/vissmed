@@ -22,6 +22,7 @@ const PUBLIC_EXACT_PATHS = [
   '/api/auth/change-password',
   '/api/v1/docs',
   '/api/newsletter/subscribe',
+  '/api/site-plans',
 ];
 
 function isPublicPath(path: string): boolean {
