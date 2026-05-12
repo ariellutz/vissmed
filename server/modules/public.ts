@@ -141,6 +141,20 @@ export function registerPublicRoutes(app: Express) {
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
+      // Auto-create patient if not already in clinic (matched by phone or name)
+      try {
+        const existingClient = await storage.findClientByNameOrPhone(patientName, contactPhone, clinicId);
+        if (!existingClient) {
+          await storage.createClient({
+            clinicId,
+            fullName: patientName,
+            phone: contactPhone,
+          } as any);
+        }
+      } catch (clientErr) {
+        console.error('[public/waitlist] Could not auto-create client:', clientErr);
+      }
+
       const entry = await storage.createWaitingListEntry({
         clinicId,
         patientName,

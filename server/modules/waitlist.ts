@@ -177,6 +177,27 @@ export function registerWaitlistRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       const validatedData = insertWaitingListSchema.parse({ ...req.body, clinicId });
+
+      // Auto-create patient if not already registered in clinic (matched by phone or name)
+      if (clinicId && validatedData.patientName && validatedData.contactPhone) {
+        try {
+          const existingClient = await storage.findClientByNameOrPhone(
+            validatedData.patientName,
+            validatedData.contactPhone,
+            clinicId,
+          );
+          if (!existingClient) {
+            await storage.createClient({
+              clinicId,
+              fullName: validatedData.patientName,
+              phone: validatedData.contactPhone,
+            } as any);
+          }
+        } catch (clientErr) {
+          console.error('[waitlist] Could not auto-create client:', clientErr);
+        }
+      }
+
       const entry = await storage.createWaitingListEntry(validatedData);
       emitUpdate('waitlist:created');
       res.status(201).json(entry);
