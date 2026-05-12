@@ -442,11 +442,6 @@ function CardDashboard() {
                 <DialogTitle className="text-white text-lg font-semibold leading-tight">
                   {shareMode === 'pacientes' ? 'Compartilhar Portal do Paciente' : 'Compartilhar Agenda'}
                 </DialogTitle>
-                <p className="text-white/80 text-xs mt-0.5">
-                  {shareMode === 'pacientes'
-                    ? 'Envie o link para seus pacientes acessarem o portal'
-                    : 'Envie o link para seus pacientes agendarem online'}
-                </p>
               </div>
             </div>
           </DialogHeader>
