@@ -1912,7 +1912,7 @@ export default function LandingPage() {
             {/* social */}
             <div className="flex items-center gap-2">
               {[
-                { icon: Instagram, label: "Instagram", href: "#" },
+                { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/vissmed.br" },
                 { icon: Facebook, label: "Facebook", href: "https://www.facebook.com/people/VissMed/61578199171529/" },
                 { icon: Linkedin, label: "LinkedIn", href: "#" },
                 { icon: Youtube, label: "YouTube", href: "#" },
