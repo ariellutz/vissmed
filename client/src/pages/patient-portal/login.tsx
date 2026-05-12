@@ -239,7 +239,7 @@ export default function PatientLoginPage() {
         <Card className="w-full max-w-md shadow-xl border border-white/40 bg-white/30 backdrop-blur-xl backdrop-saturate-150 relative z-10" data-testid="card-patient-login">
           <CardHeader>
             <CardTitle className="text-xl font-semibold text-gray-500">
-              {step === "cpfStart" && "Entrar"}
+              {step === "cpfStart" && "Entrar - Portal do Paciente"}
               {step === "otpCpf" && "Confirme o código"}
               {step === "entry" && "Entrar com seu e-mail"}
               {step === "otp" && "Confirme o código"}
