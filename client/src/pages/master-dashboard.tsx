@@ -191,7 +191,7 @@ export default function MasterDashboard() {
   const [transactionsData, setTransactionsData] = useState<any[]>([]);
   const [transactionsLoading, setTransactionsLoading] = useState(false);
   const [transactionsClinicName, setTransactionsClinicName] = useState('');
-  const [clinicsSectionOpen, setClinicsSectionOpen] = useState(false);
+  const [clinicsSectionOpen, setClinicsSectionOpen] = useState(true);
 
   const [aiTokenValidation, setAiTokenValidation] = useState<{
     consultation: { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string };
