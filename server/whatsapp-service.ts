@@ -738,3 +738,138 @@ export async function processAppointmentReminder(
     return { success: false, error: error.message || "Erro ao enviar lembrete" };
   }
 }
+
+// Sends a "we're calling you now" notification when an appointment moves to 'calling' status.
+// Uses free-form text (24h conversation window assumed open from earlier reminder/confirmation).
+// - presencial: asks the patient to head to the clinic reception
+// - telemedicina: includes the video call link
+//
+// Idempotency: protected by a distributed lock per appointment + a recent-message check
+// to prevent duplicate sends from concurrent PATCH requests.
+export async function sendCallingNotification(
+  storage: IStorage,
+  appointment: {
+    id: string;
+    clinicId?: string | null;
+    patientName: string;
+    patientPhone?: string | null;
+    date: string;
+    time: string;
+    doctor: string;
+    attendanceType?: string | null;
+    telemedicineRoomId?: string | null;
+  },
+): Promise<{ success: boolean; error?: string; skipped?: boolean }> {
+  const { withLock } = await import("./utils/distributed-lock");
+
+  try {
+    if (!appointment.patientPhone) {
+      return { success: false, error: "Paciente sem telefone cadastrado" };
+    }
+
+    return await withLock(`calling:notify:${appointment.id}`, 30, async () => {
+      // Re-fetch to ensure status is still 'calling' under the lock
+      const fresh = await storage.getAppointment(appointment.id, appointment.clinicId || undefined);
+      if (!fresh || fresh.status !== 'calling') {
+        return { success: false, skipped: true, error: "Status mudou antes do envio" };
+      }
+
+      // Dedupe: if a calling_* message was already created for this phone in the last 10 min, skip.
+      const clinicId = appointment.clinicId || undefined;
+      try {
+        const recent = await storage.getWhatsappMessages(clinicId, 50, 0);
+        if (recent && Array.isArray(recent)) {
+          const tenMinAgo = Date.now() - 10 * 60 * 1000;
+          const dup = recent.find((m: any) =>
+            m.phone === appointment.patientPhone &&
+            typeof m.messageType === 'string' &&
+            m.messageType.startsWith('calling_') &&
+            m.createdAt && new Date(m.createdAt).getTime() >= tenMinAgo
+          );
+          if (dup) {
+            return { success: true, skipped: true, error: "Mensagem já enviada recentemente" };
+          }
+        }
+      } catch { /* tabela/método ausente: prossegue — lock já cobre o caso comum */ }
+
+      const config = await storage.getWhatsappApiConfig(clinicId);
+      if (!config) {
+        return { success: false, error: "WhatsApp config não encontrada" };
+      }
+
+      if (clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        if (!clinic || !clinic.moduleAutoConfirmation) {
+          return { success: false, error: "Módulo de notificações desativado" };
+        }
+        if (clinic.currentMessageCredits <= 0) {
+          return { success: false, error: "Créditos de mensagem esgotados" };
+        }
+      }
+
+      const isTelemedicina = (appointment.attendanceType || 'presencial') === 'telemedicina';
+      const firstName = (appointment.patientName || '').split(' ')[0] || appointment.patientName || '';
+      const clinicName = config.clinicName || 'a clínica';
+
+      let messageText: string;
+      let messageType: string;
+      let messageDescription: string;
+
+      if (isTelemedicina) {
+        if (!appointment.telemedicineRoomId) {
+          return { success: false, error: "Sala de telemedicina não configurada" };
+        }
+        // Security: never trust request headers for the public URL — use only the env var
+        // to avoid host-header injection sending phishing links to patients via WhatsApp.
+        const base = (process.env.PUBLIC_APP_URL || '').replace(/\/$/, '');
+        if (!base) {
+          return { success: false, error: "PUBLIC_APP_URL não configurado" };
+        }
+        const videoUrl = `${base}/videochamada/${encodeURIComponent(appointment.telemedicineRoomId)}`;
+        messageText =
+          `Olá, ${firstName}! Sua teleconsulta com ${appointment.doctor} já vai começar.\n\n` +
+          `Acesse o link para entrar na sala de vídeo:\n${videoUrl}\n\n` +
+          `${clinicName}`;
+        messageType = 'calling_telemedicina';
+        messageDescription = `Chamada (Telemedicina): ${appointment.patientName} - ${appointment.doctor}`;
+      } else {
+        messageText =
+          `Olá, ${firstName}! Sua consulta com ${appointment.doctor} está pronta para começar.\n\n` +
+          `Por favor, dirija-se à recepção de ${clinicName}.`;
+        messageType = 'calling_presencial';
+        messageDescription = `Chamada (Presencial): ${appointment.patientName} - ${appointment.doctor}`;
+      }
+
+      const apiUrl = config.apiUrl;
+      const result = await sendWhatsAppText(apiUrl, config.accessToken, appointment.patientPhone!, messageText);
+
+      await storage.createWhatsappMessage({
+        clinicId: clinicId || null,
+        notificationId: null,
+        waitingListId: null,
+        patientName: appointment.patientName,
+        phone: appointment.patientPhone!,
+        message: messageDescription,
+        messageType,
+        status: result.success ? 'sent' : 'failed',
+        apiResponse: JSON.stringify(result.error || 'ok'),
+        sentAt: result.success ? new Date() : null,
+      });
+
+      if (result.success && clinicId) {
+        const clinic = await storage.getClinic(clinicId);
+        if (clinic && clinic.currentMessageCredits > 0) {
+          await storage.updateClinic(clinicId, {
+            currentMessageCredits: clinic.currentMessageCredits - 1,
+          });
+        }
+      }
+
+      console.log(`[WhatsApp] Calling notification ${result.success ? 'sent' : 'failed'} for ${appointment.patientName} (${messageType})`);
+      return { success: result.success, error: result.error };
+    });
+  } catch (error: any) {
+    console.error('[WhatsApp] Error sending calling notification:', error);
+    return { success: false, error: error.message || 'Erro ao enviar notificação' };
+  }
+}

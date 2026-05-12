@@ -3,7 +3,7 @@ import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertAppointmentSchema } from "@shared/schema";
 import { z } from "zod";
-import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
+import { sendNewAppointmentNotification, sendConfirmationNotification, sendCallingNotification } from "../whatsapp-service";
 import { processWaitlistNotification } from "../whatsapp-service";
 import { sendingNotifications, RESOURCE_NOT_FOUND } from "./shared";
 import { audit, auditSuspiciousAccess } from "../audit";
@@ -365,6 +365,34 @@ export function registerAppointmentRoutes(app: Express) {
         }
       }
       
+      // If status changed to 'calling', notify the patient via WhatsApp.
+      // - presencial: pede que se dirija à recepção
+      // - telemedicina: envia o link da sala de vídeo
+      // A dedupe (lock + recent message check) é feita dentro de sendCallingNotification.
+      if (req.body.status === 'calling' && originalAppointment.status !== 'calling') {
+        // fire-and-forget: não bloqueia a resposta
+        (async () => {
+          try {
+            const result = await sendCallingNotification(storage, {
+              id: appointment.id,
+              clinicId: appointment.clinicId,
+              patientName: appointment.patientName,
+              patientPhone: appointment.patientPhone,
+              date: appointment.date,
+              time: appointment.time,
+              doctor: appointment.doctor,
+              attendanceType: appointment.attendanceType,
+              telemedicineRoomId: appointment.telemedicineRoomId,
+            });
+            if (!result.success && !result.skipped) {
+              console.warn(`[WhatsApp Calling] Falha ao notificar paciente ${appointment.patientName}: ${result.error}`);
+            }
+          } catch (err) {
+            console.error('[WhatsApp Calling] Erro inesperado:', err);
+          }
+        })();
+      }
+
       // If appointment was cancelled, check for waiting list entries
       if (req.body.status === 'cancelled' && originalAppointment.status !== 'cancelled') {
         const teamMembers = await storage.getTeamMembers();
