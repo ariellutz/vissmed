@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
@@ -1587,50 +1587,119 @@ export default function MasterDashboard() {
             <div className="flex-1 min-h-0 overflow-y-auto px-6 pr-4">
               <div className="grid gap-6 py-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Dados da Clínica</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-name">Nome da Clínica</Label>
-                      <Input id="edit-name" value={editFormData.name} onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })} required data-testid="input-edit-clinic-name" />
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="h-7 w-7 rounded-lg bg-[#4a9f91]/10 flex items-center justify-center">
+                      <Building2 className="h-4 w-4 text-[#4a9f91]" />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-cnpj">CNPJ</Label>
-                      <Input id="edit-cnpj" value={editFormData.cnpj} onChange={(e) => setEditFormData({ ...editFormData, cnpj: formatCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" required data-testid="input-edit-clinic-cnpj" />
+                    <h3 className="text-sm font-semibold text-gray-800">Dados da Clínica</h3>
+                  </div>
+
+                  <div className="space-y-5">
+                    {/* Identificação */}
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 mb-2">Identificação</p>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="col-span-2 space-y-1.5">
+                          <Label htmlFor="edit-name" className="text-xs text-slate-600">Nome da Clínica</Label>
+                          <div className="relative">
+                            <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <Input id="edit-name" value={editFormData.name} onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })} required className="h-9 pl-9 text-sm" data-testid="input-edit-clinic-name" />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="edit-cnpj" className="text-xs text-slate-600">CNPJ</Label>
+                          <div className="relative">
+                            <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <Input id="edit-cnpj" value={editFormData.cnpj} onChange={(e) => setEditFormData({ ...editFormData, cnpj: formatCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" required className="h-9 pl-9 text-sm font-mono" data-testid="input-edit-clinic-cnpj" />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-email">Email</Label>
-                      <Input id="edit-email" type="email" value={editFormData.email} onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })} required data-testid="input-edit-clinic-email" />
+
+                    {/* Contato */}
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 mb-2">Contato</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="edit-email" className="text-xs text-slate-600">Email</Label>
+                          <div className="relative">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <Input id="edit-email" type="email" value={editFormData.email} onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })} required className="h-9 pl-9 text-sm" data-testid="input-edit-clinic-email" />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="edit-phone" className="text-xs text-slate-600">Telefone</Label>
+                          <div className="relative">
+                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <Input id="edit-phone" value={editFormData.phone} onChange={(e) => setEditFormData({ ...editFormData, phone: formatPhone(e.target.value) })} placeholder="(00) 00000-0000" required className="h-9 pl-9 text-sm" data-testid="input-edit-clinic-phone" />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-phone">Telefone</Label>
-                      <Input id="edit-phone" value={editFormData.phone} onChange={(e) => setEditFormData({ ...editFormData, phone: formatPhone(e.target.value) })} placeholder="(00) 00000-0000" required data-testid="input-edit-clinic-phone" />
+
+                    {/* Endereço */}
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 mb-2">Endereço</p>
+                      <div className="grid grid-cols-6 gap-3">
+                        <div className="col-span-6 space-y-1.5">
+                          <Label htmlFor="edit-address" className="text-xs text-slate-600">Logradouro</Label>
+                          <div className="relative">
+                            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <Input id="edit-address" value={editFormData.address} onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })} required className="h-9 pl-9 text-sm" data-testid="input-edit-clinic-address" />
+                          </div>
+                        </div>
+                        <div className="col-span-4 space-y-1.5">
+                          <Label htmlFor="edit-city" className="text-xs text-slate-600">Cidade</Label>
+                          <Input id="edit-city" value={editFormData.city} onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })} required className="h-9 text-sm" data-testid="input-edit-clinic-city" />
+                        </div>
+                        <div className="col-span-2 space-y-1.5">
+                          <Label htmlFor="edit-state" className="text-xs text-slate-600">UF</Label>
+                          <Input id="edit-state" value={editFormData.state} onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value.toUpperCase() })} placeholder="RS" maxLength={2} required className="h-9 text-sm uppercase text-center font-medium" data-testid="input-edit-clinic-state" />
+                        </div>
+                      </div>
                     </div>
-                    <div className="space-y-2 col-span-2">
-                      <Label htmlFor="edit-address">Endereço</Label>
-                      <Input id="edit-address" value={editFormData.address} onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })} required data-testid="input-edit-clinic-address" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-city">Cidade</Label>
-                      <Input id="edit-city" value={editFormData.city} onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })} required data-testid="input-edit-clinic-city" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-state">Estado</Label>
-                      <Input id="edit-state" value={editFormData.state} onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })} placeholder="RS" maxLength={2} required data-testid="input-edit-clinic-state" />
-                    </div>
-                    <div className="space-y-2 col-span-2">
-                      <Label>Administrador</Label>
-                      <Input value={clinicAdminName || "Não definido"} disabled className="bg-slate-50" data-testid="input-edit-clinic-admin" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Status</Label>
-                      <Select value={editFormData.status} onValueChange={(value: "active" | "suspended" | "cancelled") => setEditFormData({ ...editFormData, status: value })}>
-                        <SelectTrigger data-testid="select-edit-clinic-status"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="active">Ativa</SelectItem>
-                          <SelectItem value="suspended">Suspensa</SelectItem>
-                          <SelectItem value="cancelled">Cancelada</SelectItem>
-                        </SelectContent>
-                      </Select>
+
+                    {/* Administrador + Status */}
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 mb-2">Conta & Status</p>
+                      <div className="grid grid-cols-5 gap-3">
+                        <div className="col-span-3 flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+                          <div className="h-8 w-8 rounded-full bg-[#4a9f91]/10 flex items-center justify-center shrink-0">
+                            <UserCog className="h-4 w-4 text-[#4a9f91]" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] uppercase tracking-wide text-slate-400">Administrador</p>
+                            <p className="text-sm font-medium text-slate-700 truncate" data-testid="input-edit-clinic-admin">
+                              {clinicAdminName || "Não definido"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="col-span-2 space-y-1.5">
+                          <Label className="text-xs text-slate-600">Status</Label>
+                          <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-100" data-testid="select-edit-clinic-status">
+                            {([
+                              { value: 'active' as const, label: 'Ativa', icon: CheckCircle2, activeCls: 'bg-white text-[#4a9f91] shadow-sm' },
+                              { value: 'suspended' as const, label: 'Suspensa', icon: Pause, activeCls: 'bg-white text-amber-600 shadow-sm' },
+                              { value: 'cancelled' as const, label: 'Cancelada', icon: Ban, activeCls: 'bg-white text-red-600 shadow-sm' },
+                            ]).map((opt) => {
+                              const Icon = opt.icon;
+                              const active = editFormData.status === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() => setEditFormData({ ...editFormData, status: opt.value })}
+                                  className={`h-7 rounded-full flex items-center justify-center gap-1 text-[11px] font-medium transition-all ${active ? opt.activeCls : 'text-slate-500 hover:text-slate-700'}`}
+                                  data-testid={`status-${opt.value}`}
+                                >
+                                  <Icon className="h-3 w-3" />
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
