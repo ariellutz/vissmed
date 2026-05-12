@@ -1343,7 +1343,7 @@ export default function MasterDashboard() {
                             {!done && (
                               <Button
                                 size="sm"
-                                className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-xs px-4"
+                                className="rounded-full text-xs px-4"
                                 onClick={() => handleCreateTransfer(clinic)}
                                 disabled={creatingTransfer === clinic.clinicId}
                                 data-testid={`button-confirm-transfer-${clinic.clinicId}`}
@@ -1606,7 +1606,7 @@ export default function MasterDashboard() {
               <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} className="flex-1 rounded-full" data-testid="button-cancel">
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" data-testid="button-submit-clinic">
+              <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full" data-testid="button-submit-clinic">
                 {isSubmitting ? "Criando..." : "Criar Clínica"}
               </Button>
             </DialogFooter>
@@ -2031,7 +2031,7 @@ export default function MasterDashboard() {
                           <p className="text-[11px] text-slate-500">Acessar o painel como administrador desta clínica.</p>
                         </div>
                       </div>
-                      <Button type="button" size="sm" className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] shrink-0"
+                      <Button type="button" size="sm" className="rounded-full shrink-0"
                         onClick={handleEnterClinic} disabled={isEnteringClinic} data-testid="button-enter-clinic">
                         {isEnteringClinic ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Acessar"}
                       </Button>
@@ -2256,7 +2256,7 @@ export default function MasterDashboard() {
               <Button type="button" variant="outline" onClick={() => setIsEditModalOpen(false)} className="flex-1 rounded-full" data-testid="button-edit-cancel">
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3]" data-testid="button-edit-submit">
+              <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-full" data-testid="button-edit-submit">
                 {isSubmitting ? "Salvando..." : "Salvar Alterações"}
               </Button>
             </DialogFooter>
