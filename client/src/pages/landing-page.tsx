@@ -1914,8 +1914,6 @@ export default function LandingPage() {
               {[
                 { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/vissmed.br" },
                 { icon: Facebook, label: "Facebook", href: "https://www.facebook.com/people/VissMed/61578199171529/" },
-                { icon: Linkedin, label: "LinkedIn", href: "#" },
-                { icon: Youtube, label: "YouTube", href: "#" },
               ].map((s, i) => (
                 <a
                   key={i}
