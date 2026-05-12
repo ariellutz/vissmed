@@ -294,13 +294,19 @@ export default function AuthPage() {
         <DialogContent
           className="md:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0"
           onInteractOutside={(e) => {
-            const target = e.target as HTMLElement | null;
-            if (target?.closest('[data-sonner-toaster], [data-sonner-toast]')) {
+            const target = (e.detail?.originalEvent?.target ?? e.target) as HTMLElement | null;
+            if (target?.closest('[data-sonner-toaster], [data-sonner-toast], [data-sonner-toast] *')) {
               e.preventDefault();
             }
           }}
           onPointerDownOutside={(e) => {
-            const target = e.target as HTMLElement | null;
+            const target = (e.detail?.originalEvent?.target ?? e.target) as HTMLElement | null;
+            if (target?.closest('[data-sonner-toaster], [data-sonner-toast], [data-sonner-toast] *')) {
+              e.preventDefault();
+            }
+          }}
+          onFocusOutside={(e) => {
+            const target = (e.detail?.originalEvent?.target ?? e.target) as HTMLElement | null;
             if (target?.closest('[data-sonner-toaster], [data-sonner-toast]')) {
               e.preventDefault();
             }
