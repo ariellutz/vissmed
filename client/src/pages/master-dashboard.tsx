@@ -2184,9 +2184,9 @@ export default function MasterDashboard() {
                 </div>
 
                 <div className="border-t border-slate-200 pt-4">
-                  <div className="rounded-xl border border-red-200 bg-red-50/50 p-3 flex items-center justify-between gap-3">
+                  <div className="p-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-9 w-9 rounded-lg bg-white border border-red-200 flex items-center justify-center shrink-0">
+                      <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0">
                         <ShieldAlert className="h-4 w-4 text-red-600" />
                       </div>
                       <div className="min-w-0">
