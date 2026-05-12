@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog, Percent, DollarSign, RotateCcw, Lock, Plug, Sparkles, ShieldAlert, Smartphone } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog, Percent, DollarSign, RotateCcw, Lock, Plug, Sparkles, ShieldAlert, Smartphone, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
@@ -1046,49 +1046,93 @@ export default function MasterDashboard() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-total">
-            <div className="flex items-center gap-4">
-              <div className="p-3">
-                <Building2 className="w-6 h-6 text-[#4a9f91]" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Total de Clínicas</p>
-                <p className="text-2xl font-bold text-gray-900" data-testid="text-stats-total">
+        {(() => {
+          const activePct = stats.total > 0 ? Math.round((stats.active / stats.total) * 100) : 0;
+          const suspendedPct = stats.total > 0 ? Math.round((stats.suspended / stats.total) * 100) : 0;
+          const planCount = (tier: string) => clinics.filter(c => c.planTier === tier).length;
+          const basicCount = planCount('basic');
+          const premiumCount = planCount('premium');
+          const enterpriseCount = planCount('enterprise');
+          const totalRevenue = clinicRevenues.reduce((s, r) => s + (parseFloat(r.totalRevenue) || 0), 0);
+          return (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {/* Total de Clínicas */}
+              <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-[#4a9f91]/40 transition-colors" data-testid="card-stats-total">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="h-10 w-10 rounded-xl bg-[#4a9f91]/10 flex items-center justify-center">
+                    <Building2 className="h-5 w-5 text-[#4a9f91]" />
+                  </div>
+                  <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Total</span>
+                </div>
+                <p className="text-xs text-slate-500 mb-0.5">Clínicas cadastradas</p>
+                <p className="text-3xl font-bold text-slate-900 leading-none mb-3" data-testid="text-stats-total">
                   {stats.total}
                 </p>
+                <div className="flex items-center gap-3 text-[11px] text-slate-500 pt-3 border-t border-slate-100">
+                  <span className="flex items-center gap-1"><Zap className="h-3 w-3 text-blue-400" />{basicCount}</span>
+                  <span className="flex items-center gap-1"><Star className="h-3 w-3 text-[#4a9f91]" />{premiumCount}</span>
+                  <span className="flex items-center gap-1"><Rocket className="h-3 w-3 text-purple-400" />{enterpriseCount}</span>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-active">
-            <div className="flex items-center gap-4">
-              <div className="p-3">
-                <Users className="w-6 h-6 text-[#4a9f91]" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Clínicas Ativas</p>
-                <p className="text-2xl font-bold text-gray-900" data-testid="text-stats-active">
+              {/* Clínicas Ativas */}
+              <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-green-400/40 transition-colors" data-testid="card-stats-active">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="h-10 w-10 rounded-xl bg-green-50 flex items-center justify-center">
+                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  </div>
+                  <span className="text-[10px] font-medium text-green-600 uppercase tracking-wider">{activePct}%</span>
+                </div>
+                <p className="text-xs text-slate-500 mb-0.5">Clínicas ativas</p>
+                <p className="text-3xl font-bold text-slate-900 leading-none mb-3" data-testid="text-stats-active">
                   {stats.active}
                 </p>
+                <div className="pt-3 border-t border-slate-100">
+                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-green-500 rounded-full transition-all" style={{ width: `${activePct}%` }} />
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div className="bg-white rounded-lg shadow p-6" data-testid="card-stats-suspended">
-            <div className="flex items-center gap-4">
-              <div className="p-3">
-                <AlertCircle className="w-6 h-6 text-[#4a9f91]" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Clínicas Suspensas</p>
-                <p className="text-2xl font-bold text-gray-900" data-testid="text-stats-suspended">
+              {/* Clínicas Suspensas */}
+              <div className="relative bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-amber-400/40 transition-colors" data-testid="card-stats-suspended">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="h-10 w-10 rounded-xl bg-amber-50 flex items-center justify-center">
+                    <AlertCircle className="h-5 w-5 text-amber-600" />
+                  </div>
+                  <span className="text-[10px] font-medium text-amber-600 uppercase tracking-wider">{suspendedPct}%</span>
+                </div>
+                <p className="text-xs text-slate-500 mb-0.5">Clínicas suspensas</p>
+                <p className="text-3xl font-bold text-slate-900 leading-none mb-3" data-testid="text-stats-suspended">
                   {stats.suspended}
                 </p>
+                <div className="pt-3 border-t border-slate-100">
+                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-amber-500 rounded-full transition-all" style={{ width: `${suspendedPct}%` }} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Receita Total */}
+              <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8478] rounded-2xl p-5 text-white shadow-sm" data-testid="card-stats-revenue">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="h-10 w-10 rounded-xl bg-white/15 flex items-center justify-center">
+                    <DollarSign className="h-5 w-5 text-white" />
+                  </div>
+                  <span className="text-[10px] font-medium text-white/70 uppercase tracking-wider">Receita</span>
+                </div>
+                <p className="text-xs text-white/80 mb-0.5">Receita acumulada</p>
+                <p className="text-3xl font-bold leading-none mb-3" data-testid="text-stats-revenue">
+                  R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <div className="flex items-center gap-1.5 text-[11px] text-white/80 pt-3 border-t border-white/15">
+                  <TrendingUp className="h-3 w-3" />
+                  <span>Soma de todas as clínicas</span>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
+          );
+        })()}
 
         <div className="bg-white rounded-lg shadow" data-testid="table-clinics-container">
           <button
