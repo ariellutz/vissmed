@@ -1575,9 +1575,7 @@ export default function MasterDashboard() {
             <DialogTitle className="text-white flex items-center gap-2">
               Editar Clínica
               {editFormData.plan && (
-                <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  editFormData.plan === 'enterprise' ? 'bg-purple-500/30' : editFormData.plan === 'premium' ? 'bg-yellow-500/30' : 'bg-white/20'
-                }`}>
+                <span className="text-xs text-white/80">
                   {editFormData.plan === 'basic' ? 'Básico' : editFormData.plan === 'premium' ? 'Premium' : 'Enterprise'}
                 </span>
               )}
