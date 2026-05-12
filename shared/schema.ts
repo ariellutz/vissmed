@@ -1147,6 +1147,27 @@ export const insertLandingAddonSchema = createInsertSchema(landingAddons).omit({
 export type InsertLandingAddon = z.infer<typeof insertLandingAddonSchema>;
 export type LandingAddon = typeof landingAddons.$inferSelect;
 
+// App-wide settings (singleton row with id='default').
+// Holds default AI tokens applied to every newly created clinic.
+export const appSettings = pgTable("app_settings", {
+  id: varchar("id").primaryKey().default('default'),
+  defaultAiConsultationProvider: text("default_ai_consultation_provider"),
+  defaultAiConsultationToken: text("default_ai_consultation_token"),
+  defaultAiConsultationModel: text("default_ai_consultation_model"),
+  defaultAiConsultationBaseUrl: text("default_ai_consultation_base_url"),
+  defaultAiPsychologyProvider: text("default_ai_psychology_provider"),
+  defaultAiPsychologyToken: text("default_ai_psychology_token"),
+  defaultAiPsychologyModel: text("default_ai_psychology_model"),
+  defaultAiPsychologyBaseUrl: text("default_ai_psychology_base_url"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertAppSettingsSchema = createInsertSchema(appSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+export type AppSettings = typeof appSettings.$inferSelect;
+
 // Patient ratings for completed appointments. One rating per appointment.
 export const appointmentRatings = pgTable("appointment_ratings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

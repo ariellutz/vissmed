@@ -1,6 +1,8 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
-import { insertClinicSchema } from "@shared/schema";
+import { insertClinicSchema, appSettings, insertAppSettingsSchema } from "@shared/schema";
+import { db } from "../db/drizzle";
+import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { generateSlug } from "./shared";
 import { callAi, AiConfig } from "./shared";
@@ -85,6 +87,27 @@ export function registerMasterRoutes(app: Express) {
         validatedClinicData.slug = generateSlug(validatedClinicData.name);
       }
 
+      // Apply system-wide default AI tokens when clinic doesn't provide them
+      try {
+        const [defaults] = await db.select().from(appSettings).where(eq(appSettings.id, 'default')).limit(1);
+        if (defaults) {
+          if (!validatedClinicData.aiConsultationToken && defaults.defaultAiConsultationToken) {
+            validatedClinicData.aiConsultationProvider = defaults.defaultAiConsultationProvider ?? validatedClinicData.aiConsultationProvider;
+            validatedClinicData.aiConsultationToken = defaults.defaultAiConsultationToken;
+            validatedClinicData.aiConsultationModel = defaults.defaultAiConsultationModel ?? validatedClinicData.aiConsultationModel;
+            validatedClinicData.aiConsultationBaseUrl = defaults.defaultAiConsultationBaseUrl ?? validatedClinicData.aiConsultationBaseUrl;
+          }
+          if (!validatedClinicData.aiPsychologyToken && defaults.defaultAiPsychologyToken) {
+            validatedClinicData.aiPsychologyProvider = defaults.defaultAiPsychologyProvider ?? validatedClinicData.aiPsychologyProvider;
+            validatedClinicData.aiPsychologyToken = defaults.defaultAiPsychologyToken;
+            validatedClinicData.aiPsychologyModel = defaults.defaultAiPsychologyModel ?? validatedClinicData.aiPsychologyModel;
+            validatedClinicData.aiPsychologyBaseUrl = defaults.defaultAiPsychologyBaseUrl ?? validatedClinicData.aiPsychologyBaseUrl;
+          }
+        }
+      } catch (err) {
+        console.error("[master] failed to load default AI settings:", err);
+      }
+
       const clinic = await storage.createClinic(validatedClinicData);
       audit(req, "CREATE", "clinics", clinic.id, { newData: clinic as any });
 
@@ -114,6 +137,50 @@ export function registerMasterRoutes(app: Express) {
       }
       console.error("Error creating clinic:", error);
       res.status(500).json({ error: "Erro ao criar clínica" });
+    }
+  });
+
+  // GET /api/master/app-settings - Read system-wide defaults (AI tokens etc)
+  app.get("/api/master/app-settings", requireMaster, async (_req, res) => {
+    try {
+      const [row] = await db.select().from(appSettings).where(eq(appSettings.id, 'default')).limit(1);
+      res.json(row || {
+        id: 'default',
+        defaultAiConsultationProvider: null,
+        defaultAiConsultationToken: null,
+        defaultAiConsultationModel: null,
+        defaultAiConsultationBaseUrl: null,
+        defaultAiPsychologyProvider: null,
+        defaultAiPsychologyToken: null,
+        defaultAiPsychologyModel: null,
+        defaultAiPsychologyBaseUrl: null,
+      });
+    } catch (error) {
+      console.error("Error fetching app settings:", error);
+      res.status(500).json({ error: "Erro ao buscar configurações" });
+    }
+  });
+
+  // PUT /api/master/app-settings - Upsert system-wide defaults
+  app.put("/api/master/app-settings", requireMaster, async (req, res) => {
+    try {
+      const parsed = insertAppSettingsSchema.partial().safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Dados inválidos", details: parsed.error.flatten() });
+      }
+      const values = { ...parsed.data, id: 'default', updatedAt: new Date() };
+      const [existing] = await db.select().from(appSettings).where(eq(appSettings.id, 'default')).limit(1);
+      let row;
+      if (existing) {
+        [row] = await db.update(appSettings).set(values).where(eq(appSettings.id, 'default')).returning();
+      } else {
+        [row] = await db.insert(appSettings).values(values as any).returning();
+      }
+      audit(req, "UPDATE", "app_settings", 'default', { newData: { ...row, defaultAiConsultationToken: row.defaultAiConsultationToken ? '[REDACTED]' : null, defaultAiPsychologyToken: row.defaultAiPsychologyToken ? '[REDACTED]' : null } });
+      res.json(row);
+    } catch (error) {
+      console.error("Error saving app settings:", error);
+      res.status(500).json({ error: "Erro ao salvar configurações" });
     }
   });
 

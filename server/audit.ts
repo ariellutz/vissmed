@@ -31,6 +31,7 @@ export type AuditEntity =
   | "signed_documents"
   | "whatsapp_api_config"
   | "payment_method_fees"
+  | "app_settings"
   | "session";
 
 interface AuditEntry {
@@ -56,6 +57,8 @@ const SENSITIVE_FIELDS = new Set([
   "key",
   "aiConsultationToken",
   "aiPsychologyToken",
+  "defaultAiConsultationToken",
+  "defaultAiPsychologyToken",
   "focusNfeToken",
 ]);
 

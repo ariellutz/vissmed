@@ -125,6 +125,20 @@ export default function MasterDashboard() {
   const [isEnteringClinic, setIsEnteringClinic] = useState(false);
   const [clinicAdminName, setClinicAdminName] = useState("");
   const [sitePlanPrices, setSitePlanPrices] = useState<Record<string, { priceMonthly: string; priceAnnual: string }>>({});
+  const [aiDefaultsOpen, setAiDefaultsOpen] = useState(false);
+  const [aiDefaults, setAiDefaults] = useState({
+    defaultAiConsultationProvider: '',
+    defaultAiConsultationToken: '',
+    defaultAiConsultationModel: '',
+    defaultAiConsultationBaseUrl: '',
+    defaultAiPsychologyProvider: '',
+    defaultAiPsychologyToken: '',
+    defaultAiPsychologyModel: '',
+    defaultAiPsychologyBaseUrl: '',
+  });
+  const [aiDefaultsSaving, setAiDefaultsSaving] = useState(false);
+  const [showAiDefaultToken, setShowAiDefaultToken] = useState({ consultation: false, psychology: false });
+  const [aiDefaultValidation, setAiDefaultValidation] = useState<{ consultation: { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string }; psychology: { status: 'idle' | 'loading' | 'valid' | 'invalid'; message?: string } }>({ consultation: { status: 'idle' }, psychology: { status: 'idle' } });
   const [editFormData, setEditFormData] = useState({
     name: "",
     cnpj: "",
@@ -444,7 +458,77 @@ export default function MasterDashboard() {
         setSitePlanPrices(map);
       } catch {}
     })();
+    (async () => {
+      try {
+        const res = await fetch('/api/master/app-settings', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        setAiDefaults({
+          defaultAiConsultationProvider: data.defaultAiConsultationProvider || '',
+          defaultAiConsultationToken: data.defaultAiConsultationToken || '',
+          defaultAiConsultationModel: data.defaultAiConsultationModel || '',
+          defaultAiConsultationBaseUrl: data.defaultAiConsultationBaseUrl || '',
+          defaultAiPsychologyProvider: data.defaultAiPsychologyProvider || '',
+          defaultAiPsychologyToken: data.defaultAiPsychologyToken || '',
+          defaultAiPsychologyModel: data.defaultAiPsychologyModel || '',
+          defaultAiPsychologyBaseUrl: data.defaultAiPsychologyBaseUrl || '',
+        });
+      } catch {}
+    })();
   }, []);
+
+  const handleAiDefaultTokenChange = (field: 'consultation' | 'psychology', value: string) => {
+    const detected = detectAiProvider(value);
+    const tokenKey = field === 'consultation' ? 'defaultAiConsultationToken' : 'defaultAiPsychologyToken';
+    const providerKey = field === 'consultation' ? 'defaultAiConsultationProvider' : 'defaultAiPsychologyProvider';
+    setAiDefaults(prev => ({
+      ...prev,
+      [tokenKey]: value,
+      ...(detected ? { [providerKey]: detected } : {}),
+    }));
+    setAiDefaultValidation(prev => ({ ...prev, [field]: { status: 'idle' } }));
+  };
+
+  const validateAiDefaultToken = async (field: 'consultation' | 'psychology') => {
+    const token = field === 'consultation' ? aiDefaults.defaultAiConsultationToken : aiDefaults.defaultAiPsychologyToken;
+    const provider = field === 'consultation' ? aiDefaults.defaultAiConsultationProvider : aiDefaults.defaultAiPsychologyProvider;
+    const baseUrl = field === 'consultation' ? aiDefaults.defaultAiConsultationBaseUrl : aiDefaults.defaultAiPsychologyBaseUrl;
+    if (!token) return;
+    setAiDefaultValidation(prev => ({ ...prev, [field]: { status: 'loading' } }));
+    try {
+      const res = await fetch('/api/master/validate-ai-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ token, provider, baseUrl }),
+      });
+      const data = await res.json();
+      setAiDefaultValidation(prev => ({ ...prev, [field]: { status: data.valid ? 'valid' : 'invalid', message: data.error } }));
+    } catch {
+      setAiDefaultValidation(prev => ({ ...prev, [field]: { status: 'invalid', message: 'Erro de conexão' } }));
+    }
+  };
+
+  const saveAiDefaults = async () => {
+    setAiDefaultsSaving(true);
+    try {
+      const res = await fetch('/api/master/app-settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(aiDefaults),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Erro ao salvar');
+      }
+      toast.success('Configurações de IA salvas. Serão aplicadas a novas clínicas.');
+    } catch (e: any) {
+      toast.error(e.message || 'Erro ao salvar configurações');
+    } finally {
+      setAiDefaultsSaving(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1247,6 +1331,218 @@ export default function MasterDashboard() {
             </Table>
           )}
           </>
+          )}
+        </div>
+
+        {/* Configurações Padrão de IA */}
+        <div className="bg-white rounded-lg shadow mt-8" data-testid="section-ai-defaults">
+          <button
+            type="button"
+            className="w-full px-6 py-4 border-b flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors"
+            onClick={() => setAiDefaultsOpen(!aiDefaultsOpen)}
+            data-testid="button-toggle-ai-defaults"
+          >
+            <div className="flex items-center gap-2">
+              <Brain className="h-5 w-5 text-[#4a9f91]" />
+              <div className="text-left">
+                <h2 className="text-lg font-semibold text-gray-900">Configurações Padrão de IA</h2>
+                <p className="text-xs text-slate-500">Tokens aplicados automaticamente em toda nova clínica criada (site ou painel master)</p>
+              </div>
+            </div>
+            <ChevronDown className={`h-5 w-5 text-slate-400 transition-transform ${aiDefaultsOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {aiDefaultsOpen && (
+            <div className="px-6 py-6 space-y-6">
+              {/* Consultation AI */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Stethoscope className="h-4 w-4 text-[#4a9f91]" />
+                  <h3 className="text-sm font-semibold text-gray-800">IA de Consulta (transcrição, prontuário, validação)</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1.5 md:col-span-2">
+                    <Label className="text-xs text-slate-600">Token / API Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          type={showAiDefaultToken.consultation ? 'text' : 'password'}
+                          value={aiDefaults.defaultAiConsultationToken}
+                          onChange={(e) => handleAiDefaultTokenChange('consultation', e.target.value)}
+                          placeholder="AIza... / sk-... / sk-ant-..."
+                          className="h-9 text-sm pr-10 font-mono"
+                          data-testid="input-default-ai-consultation-token"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowAiDefaultToken(prev => ({ ...prev, consultation: !prev.consultation }))}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          {showAiDefaultToken.consultation ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full"
+                        onClick={() => validateAiDefaultToken('consultation')}
+                        disabled={!aiDefaults.defaultAiConsultationToken || aiDefaultValidation.consultation.status === 'loading'}
+                        data-testid="button-validate-default-consultation"
+                      >
+                        {aiDefaultValidation.consultation.status === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Validar'}
+                      </Button>
+                    </div>
+                    {aiDefaultValidation.consultation.status === 'valid' && (
+                      <p className="text-xs text-green-600 flex items-center gap-1"><Check className="h-3 w-3" /> Token válido</p>
+                    )}
+                    {aiDefaultValidation.consultation.status === 'invalid' && (
+                      <p className="text-xs text-red-600 flex items-center gap-1"><X className="h-3 w-3" /> {aiDefaultValidation.consultation.message || 'Token inválido'}</p>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-slate-600">Provedor</Label>
+                    <Select
+                      value={aiDefaults.defaultAiConsultationProvider || ''}
+                      onValueChange={(v) => setAiDefaults(prev => ({ ...prev, defaultAiConsultationProvider: v }))}
+                    >
+                      <SelectTrigger className="h-9 text-sm" data-testid="select-default-ai-consultation-provider">
+                        <SelectValue placeholder="Auto-detectar" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="gemini">Google Gemini</SelectItem>
+                        <SelectItem value="openai">OpenAI</SelectItem>
+                        <SelectItem value="anthropic">Anthropic Claude</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-slate-600">Modelo (opcional)</Label>
+                    <Input
+                      value={aiDefaults.defaultAiConsultationModel}
+                      onChange={(e) => setAiDefaults(prev => ({ ...prev, defaultAiConsultationModel: e.target.value }))}
+                      placeholder="gemini-2.5-flash / gpt-4o-mini..."
+                      className="h-9 text-sm"
+                      data-testid="input-default-ai-consultation-model"
+                    />
+                  </div>
+                  <div className="space-y-1.5 md:col-span-2">
+                    <Label className="text-xs text-slate-600">Base URL (opcional)</Label>
+                    <Input
+                      value={aiDefaults.defaultAiConsultationBaseUrl}
+                      onChange={(e) => setAiDefaults(prev => ({ ...prev, defaultAiConsultationBaseUrl: e.target.value }))}
+                      placeholder="https://api.openai.com/v1"
+                      className="h-9 text-sm"
+                      data-testid="input-default-ai-consultation-baseurl"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-200" />
+
+              {/* Psychology AI */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Brain className="h-4 w-4 text-[#4a9f91]" />
+                  <h3 className="text-sm font-semibold text-gray-800">IA de Psicologia (análise terapêutica)</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1.5 md:col-span-2">
+                    <Label className="text-xs text-slate-600">Token / API Key</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          type={showAiDefaultToken.psychology ? 'text' : 'password'}
+                          value={aiDefaults.defaultAiPsychologyToken}
+                          onChange={(e) => handleAiDefaultTokenChange('psychology', e.target.value)}
+                          placeholder="AIza... / sk-... / sk-ant-..."
+                          className="h-9 text-sm pr-10 font-mono"
+                          data-testid="input-default-ai-psychology-token"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowAiDefaultToken(prev => ({ ...prev, psychology: !prev.psychology }))}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          {showAiDefaultToken.psychology ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full"
+                        onClick={() => validateAiDefaultToken('psychology')}
+                        disabled={!aiDefaults.defaultAiPsychologyToken || aiDefaultValidation.psychology.status === 'loading'}
+                        data-testid="button-validate-default-psychology"
+                      >
+                        {aiDefaultValidation.psychology.status === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Validar'}
+                      </Button>
+                    </div>
+                    {aiDefaultValidation.psychology.status === 'valid' && (
+                      <p className="text-xs text-green-600 flex items-center gap-1"><Check className="h-3 w-3" /> Token válido</p>
+                    )}
+                    {aiDefaultValidation.psychology.status === 'invalid' && (
+                      <p className="text-xs text-red-600 flex items-center gap-1"><X className="h-3 w-3" /> {aiDefaultValidation.psychology.message || 'Token inválido'}</p>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-slate-600">Provedor</Label>
+                    <Select
+                      value={aiDefaults.defaultAiPsychologyProvider || ''}
+                      onValueChange={(v) => setAiDefaults(prev => ({ ...prev, defaultAiPsychologyProvider: v }))}
+                    >
+                      <SelectTrigger className="h-9 text-sm" data-testid="select-default-ai-psychology-provider">
+                        <SelectValue placeholder="Auto-detectar" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="gemini">Google Gemini</SelectItem>
+                        <SelectItem value="openai">OpenAI</SelectItem>
+                        <SelectItem value="anthropic">Anthropic Claude</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-slate-600">Modelo (opcional)</Label>
+                    <Input
+                      value={aiDefaults.defaultAiPsychologyModel}
+                      onChange={(e) => setAiDefaults(prev => ({ ...prev, defaultAiPsychologyModel: e.target.value }))}
+                      placeholder="gemini-2.5-flash / gpt-4o-mini..."
+                      className="h-9 text-sm"
+                      data-testid="input-default-ai-psychology-model"
+                    />
+                  </div>
+                  <div className="space-y-1.5 md:col-span-2">
+                    <Label className="text-xs text-slate-600">Base URL (opcional)</Label>
+                    <Input
+                      value={aiDefaults.defaultAiPsychologyBaseUrl}
+                      onChange={(e) => setAiDefaults(prev => ({ ...prev, defaultAiPsychologyBaseUrl: e.target.value }))}
+                      placeholder="https://api.openai.com/v1"
+                      className="h-9 text-sm"
+                      data-testid="input-default-ai-psychology-baseurl"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
+                <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <Info className="h-3.5 w-3.5" />
+                  Estes valores serão pré-preenchidos em toda nova clínica que ainda não tiver token próprio.
+                </p>
+                <Button
+                  type="button"
+                  className="rounded-full"
+                  onClick={saveAiDefaults}
+                  disabled={aiDefaultsSaving}
+                  data-testid="button-save-ai-defaults"
+                >
+                  {aiDefaultsSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                  Salvar Configurações
+                </Button>
+              </div>
+            </div>
           )}
         </div>
 
