@@ -10,6 +10,7 @@ For deep technical reference (modules, security, Redis, audit, FKs, jobs, etc.),
 - **Language**: always respond in Portuguese (pt-BR).
 - **Primary brand color**: `#4a9f91` (teal), hover `#5cc4b3`.
 - **Buttons**: all `rounded-full`.
+- **Inputs**: all `rounded-full` (default in `client/src/components/ui/input.tsx`).
 - **Status badges**: text-only, no backgrounds or borders.
 - **Dates**: Brazilian format `dd/MM/yyyy` with `ptBR` locale.
 - **Modal footers**: buttons fill the full footer width — `<DialogFooter className="flex gap-3 sm:flex-row">` with `flex-1` on each button (same for `AlertDialogFooter`).
