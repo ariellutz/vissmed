@@ -75,6 +75,45 @@ export function registerAppointmentRoutes(app: Express) {
         );
         if (existingClient) {
           dataWithRoom.clientId = existingClient.id;
+          const clientUpdates: any = {};
+          if (dataWithRoom.convenioId && !existingClient.convenioId) clientUpdates.convenioId = dataWithRoom.convenioId;
+          if (dataWithRoom.convenioNumber && !existingClient.convenioNumber) clientUpdates.convenioNumber = dataWithRoom.convenioNumber;
+          if (dataWithRoom.patientCpf && !existingClient.cpf) clientUpdates.cpf = String(dataWithRoom.patientCpf).replace(/\D/g, '');
+          if (dataWithRoom.patientPhone && !existingClient.phone) clientUpdates.phone = dataWithRoom.patientPhone;
+          if (Object.keys(clientUpdates).length > 0) {
+            try {
+              const updated = await storage.updateClient(existingClient.id, clientUpdates);
+              if (updated) {
+                audit(req, "UPDATE", "clients", existingClient.id, { oldData: existingClient as any, newData: updated as any, metadata: { source: "appointment_auto" } });
+                emitUpdate('clients:updated');
+              }
+            } catch (e) { console.error('[Appointments] updateClient failed:', e); }
+          }
+        } else {
+          let birthDate: string | null = null;
+          if (dataWithRoom.patientAge) {
+            const age = parseInt(String(dataWithRoom.patientAge));
+            if (!isNaN(age)) {
+              const birthYear = new Date().getFullYear() - age;
+              birthDate = `${birthYear}-01-01`;
+            }
+          }
+          try {
+            const created = await storage.createClient({
+              fullName: dataWithRoom.patientName,
+              phone: dataWithRoom.patientPhone || null,
+              birthDate,
+              clinicId,
+              cpf: dataWithRoom.patientCpf ? String(dataWithRoom.patientCpf).replace(/\D/g, '') : null,
+              convenioId: dataWithRoom.convenioId || null,
+              convenioNumber: dataWithRoom.convenioNumber || null,
+            });
+            dataWithRoom.clientId = created.id;
+            audit(req, "CREATE", "clients", created.id, { newData: created as any, metadata: { source: "appointment_auto" } });
+            emitUpdate('clients:created');
+          } catch (e) {
+            console.error('[Appointments] Auto-create client failed:', e);
+          }
         }
       }
 
