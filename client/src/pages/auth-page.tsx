@@ -291,7 +291,21 @@ export default function AuthPage() {
           setShowMasterPassword(false);
         }
       }}>
-        <DialogContent className="md:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0">
+        <DialogContent
+          className="md:max-w-[400px] rounded-3xl p-0 [&>button]:hidden overflow-hidden gap-0 border-0"
+          onInteractOutside={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.closest('[data-sonner-toaster], [data-sonner-toast]')) {
+              e.preventDefault();
+            }
+          }}
+          onPointerDownOutside={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.closest('[data-sonner-toaster], [data-sonner-toast]')) {
+              e.preventDefault();
+            }
+          }}
+        >
           <div className="flex flex-col">
             <div className="relative bg-gradient-to-br from-[#4a9f91] to-[#3d8a7e] p-6">
               <div className="flex items-center gap-3">
