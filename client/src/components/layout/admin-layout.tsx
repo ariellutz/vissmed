@@ -27,6 +27,10 @@ import {
   MapPin,
   Loader2,
   Landmark,
+  CreditCard,
+  ExternalLink,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -80,6 +84,63 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [adminProfileModalOpen, setAdminProfileModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [stripeConnectLoading, setStripeConnectLoading] = useState(false);
+
+  const { data: stripeConnectStatus, isError: stripeStatusError, refetch: refetchStripeStatus } = useQuery<{
+    connected: boolean;
+    accountId?: string;
+    status: 'none' | 'pending' | 'active' | 'restricted';
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+    detailsSubmitted: boolean;
+    platformFeePercent?: string;
+  }>({
+    queryKey: ['/api/stripe/connect/status'],
+    enabled: adminProfileModalOpen && (user?.role === 'admin' || user?.role === 'master'),
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('stripe_connect') === 'return' || params.get('stripe_connect') === 'refresh') {
+      refetchStripeStatus();
+      params.delete('stripe_connect');
+      const newSearch = params.toString();
+      const newUrl = window.location.pathname + (newSearch ? `?${newSearch}` : '');
+      window.history.replaceState({}, '', newUrl);
+      if (params.get('stripe_connect') !== 'refresh') {
+        toast.success('Conta Stripe atualizada. Verificando status...');
+      }
+    }
+  }, [refetchStripeStatus]);
+
+  const handleStripeConnectOnboard = async () => {
+    setStripeConnectLoading(true);
+    try {
+      const res = await fetch('/api/stripe/connect/onboard', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'Erro ao iniciar onboarding');
+      window.location.href = data.url;
+    } catch (e: any) {
+      toast.error(e.message || 'Erro ao conectar Stripe');
+      setStripeConnectLoading(false);
+    }
+  };
+
+  const handleStripeDashboardLink = async () => {
+    setStripeConnectLoading(true);
+    try {
+      const res = await fetch('/api/stripe/connect/dashboard-link', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'Erro ao abrir painel');
+      window.open(data.url, '_blank');
+    } catch (e: any) {
+      toast.error(e.message || 'Erro ao abrir painel Stripe');
+    } finally {
+      setStripeConnectLoading(false);
+    }
+  };
+
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -1389,6 +1450,74 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         className="rounded-full bg-slate-50 text-slate-500"
                                     />
                                 </div>
+
+                                {clinicSettings?.moduleOnlinePayments && (
+                                <div className="bg-gradient-to-br from-[#4a9f91]/5 to-[#4a9f91]/10 rounded-2xl p-4 border border-[#4a9f91]/20" data-testid="card-stripe-connect">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <CreditCard className="h-5 w-5 text-[#4a9f91]" />
+                                        <span className="font-semibold text-slate-800">Pagamentos Online (Stripe)</span>
+                                    </div>
+                                    {stripeStatusError && (
+                                        <div className="flex items-center justify-between gap-2 mb-3 p-2 rounded-xl bg-red-50 border border-red-200">
+                                            <div className="flex items-center gap-2 text-red-700 text-xs">
+                                                <AlertCircle className="h-4 w-4" />
+                                                Não foi possível consultar o status do Stripe.
+                                            </div>
+                                            <Button type="button" size="sm" variant="outline" className="rounded-full text-xs h-7" onClick={() => refetchStripeStatus()} data-testid="button-stripe-status-retry">
+                                                Tentar novamente
+                                            </Button>
+                                        </div>
+                                    )}
+                                    {(() => {
+                                        const status = stripeConnectStatus?.status || 'none';
+                                        const fee = stripeConnectStatus?.platformFeePercent || '3.00';
+                                        const statusMap: Record<string, { label: string; color: string; icon: any; desc: string }> = {
+                                            none: { label: 'Não conectada', color: 'text-slate-500', icon: AlertCircle, desc: 'Conecte sua conta Stripe pra começar a receber pagamentos online direto na conta bancária da clínica.' },
+                                            pending: { label: 'Cadastro em andamento', color: 'text-amber-600', icon: AlertCircle, desc: 'Você precisa concluir o cadastro no Stripe pra começar a receber pagamentos.' },
+                                            restricted: { label: 'Restrita', color: 'text-red-600', icon: AlertCircle, desc: 'O Stripe pediu informações adicionais. Acesse o painel pra resolver.' },
+                                            active: { label: 'Ativa', color: 'text-[#4a9f91]', icon: CheckCircle2, desc: `Conta ativa. Vissmed retém ${fee}% por transação a título de taxa de plataforma.` },
+                                        };
+                                        const s = statusMap[status];
+                                        const Icon = s.icon;
+                                        return (
+                                            <>
+                                                <div className="flex items-center gap-2 mb-2" data-testid="status-stripe-connect">
+                                                    <Icon className={`h-4 w-4 ${s.color}`} />
+                                                    <span className={`text-sm font-medium ${s.color}`}>{s.label}</span>
+                                                </div>
+                                                <p className="text-xs text-slate-600 mb-3">{s.desc}</p>
+                                                <div className="flex flex-col md:flex-row gap-2">
+                                                    {status !== 'active' && (
+                                                        <Button
+                                                            type="button"
+                                                            onClick={handleStripeConnectOnboard}
+                                                            disabled={stripeConnectLoading}
+                                                            className="flex-1 rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white text-sm"
+                                                            data-testid="button-stripe-connect-onboard"
+                                                        >
+                                                            {stripeConnectLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ExternalLink className="h-4 w-4 mr-2" />}
+                                                            {status === 'none' ? 'Conectar conta Stripe' : 'Continuar cadastro'}
+                                                        </Button>
+                                                    )}
+                                                    {stripeConnectStatus?.connected && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            onClick={handleStripeDashboardLink}
+                                                            disabled={stripeConnectLoading}
+                                                            className="flex-1 rounded-full text-sm"
+                                                            data-testid="button-stripe-dashboard"
+                                                        >
+                                                            {stripeConnectLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ExternalLink className="h-4 w-4 mr-2" />}
+                                                            Acessar painel Stripe
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </>
+                                        );
+                                    })()}
+                                </div>
+                                )}
 
                                 {clinicSettings?.moduleOnlinePayments && (
                                 <div className="bg-gradient-to-br from-blue-50 to-blue-100/30 rounded-2xl p-4 border border-blue-200/50">

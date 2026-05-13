@@ -27,8 +27,18 @@ export class WebhookHandlers {
       if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && WebhookHandlers.checkoutCompletedCallback) {
         await WebhookHandlers.checkoutCompletedCallback(event.data.object);
       }
+
+      // Stripe Connect: account.updated avisa quando a clínica termina onboarding,
+      // tem capabilities habilitadas/restringidas, etc. Sincronizamos o DB pra
+      // refletir o estado real e liberar/bloquear pagamentos. Se sync falhar,
+      // propagamos o erro pra que o webhook responda não-2xx e o Stripe reenvie.
+      if (event.type === 'account.updated') {
+        const { syncClinicByStripeAccount } = await import('./modules/stripe-connect');
+        await syncClinicByStripeAccount(event.data.object);
+      }
     } catch (err) {
       console.error('Error in custom webhook handler:', err);
+      throw err;
     }
   }
 }

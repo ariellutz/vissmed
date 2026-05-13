@@ -44,6 +44,7 @@ export function registerPatientPortalCreditsRoutes(app: Express) {
         return res.status(400).json({ error: "Esta clínica não aceita pagamentos online" });
       }
       const { getUncachableStripeClient } = await import("../../stripeClient");
+      const { buildConnectCheckoutExtras, StripeConnectNotReady } = await import("../../utils/stripe-connect-fee");
       const stripe = await getUncachableStripeClient();
       const customDomain = process.env.CUSTOM_DOMAIN;
       const baseUrl = customDomain
@@ -51,6 +52,16 @@ export function registerPatientPortalCreditsRoutes(app: Express) {
         : `https://${process.env.REPLIT_DOMAINS?.split(",")[0]}`;
       const portalReturn = `${baseUrl}/p/${clinic.slug || clinic.id}/portal/creditos?topup=success`;
       const cancelUrl = `${baseUrl}/p/${clinic.slug || clinic.id}/portal/creditos?topup=cancel`;
+      const unitAmount = Math.round(amount * 100);
+      let connectExtras: any;
+      try {
+        connectExtras = buildConnectCheckoutExtras(clinic, unitAmount);
+      } catch (e) {
+        if (e instanceof StripeConnectNotReady) {
+          return res.status(400).json({ error: e.reason });
+        }
+        throw e;
+      }
       const session = await stripe.checkout.sessions.create({
         locale: "pt-BR",
         payment_method_types: ["card", "pix"],
@@ -58,7 +69,7 @@ export function registerPatientPortalCreditsRoutes(app: Express) {
           price_data: {
             currency: "brl",
             product_data: { name: `Recarga de créditos — ${clinic.name}` },
-            unit_amount: Math.round(amount * 100),
+            unit_amount: unitAmount,
           },
           quantity: 1,
         }],
@@ -71,6 +82,7 @@ export function registerPatientPortalCreditsRoutes(app: Express) {
           clientId: p.clientId,
         },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
+        ...connectExtras,
       });
       audit(req, "CREATE" as any, "patient_credits" as any, null, {
         clinicId: p.clinicId,

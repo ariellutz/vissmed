@@ -416,10 +416,21 @@ export function registerPublicRoutes(app: Express) {
       }
 
       const { getUncachableStripeClient } = await import('../stripeClient');
+      const { buildConnectCheckoutExtras, StripeConnectNotReady } = await import('../utils/stripe-connect-fee');
       const stripe = await getUncachableStripeClient();
 
       const customDomain = process.env.CUSTOM_DOMAIN;
       const baseUrl = customDomain ? `https://${customDomain}` : `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+
+      let connectExtras: any;
+      try {
+        connectExtras = buildConnectCheckoutExtras(clinic, unitAmount);
+      } catch (e) {
+        if (e instanceof StripeConnectNotReady) {
+          return res.status(400).json({ error: e.reason });
+        }
+        throw e;
+      }
 
       const checkoutParams: any = {
         locale: 'pt-BR',
@@ -443,6 +454,7 @@ export function registerPublicRoutes(app: Express) {
           clinicId,
         },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
+        ...connectExtras,
       };
 
       let session;

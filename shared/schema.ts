@@ -75,6 +75,12 @@ export const clinics = pgTable("clinics", {
   aiPsychologyToken: text("ai_psychology_token"),
   aiPsychologyModel: text("ai_psychology_model"),
   aiPsychologyBaseUrl: text("ai_psychology_base_url"),
+  stripeAccountId: text("stripe_account_id"),
+  stripeAccountStatus: text("stripe_account_status").notNull().default('none'),
+  stripeChargesEnabled: boolean("stripe_charges_enabled").notNull().default(false),
+  stripePayoutsEnabled: boolean("stripe_payouts_enabled").notNull().default(false),
+  stripeDetailsSubmitted: boolean("stripe_details_submitted").notNull().default(false),
+  platformFeePercent: decimal("platform_fee_percent", { precision: 5, scale: 2 }).notNull().default('3.00'),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

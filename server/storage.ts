@@ -332,6 +332,7 @@ export interface IStorage {
   // Clinic methods (Master Admin)
   getClinics(): Promise<Clinic[]>;
   getClinic(id: string): Promise<Clinic | undefined>;
+  getClinicByStripeAccountId(stripeAccountId: string): Promise<Clinic | undefined>;
   getClinicBySlug(slug: string): Promise<Clinic | undefined>;
   createClinic(clinic: InsertClinic): Promise<Clinic>;
   updateClinic(id: string, data: Partial<InsertClinic>): Promise<Clinic | undefined>;
@@ -2484,6 +2485,11 @@ export class DatabaseStorage implements IStorage {
 
   async getClinicBySlug(slug: string): Promise<Clinic | undefined> {
     const result = await db.select().from(clinics).where(eq(clinics.slug, slug));
+    return result[0];
+  }
+
+  async getClinicByStripeAccountId(stripeAccountId: string): Promise<Clinic | undefined> {
+    const result = await db.select().from(clinics).where(eq(clinics.stripeAccountId, stripeAccountId));
     return result[0];
   }
 

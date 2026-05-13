@@ -18,6 +18,7 @@ import { registerFinanceRoutes } from "./modules/finance";
 import { registerMasterRoutes } from "./modules/master";
 import { registerWhatsappRoutes } from "./modules/whatsapp";
 import { registerPublicRoutes } from "./modules/public";
+import { registerStripeConnectRoutes, syncClinicByStripeAccount } from "./modules/stripe-connect";
 import { registerMiscRoutes } from "./modules/misc";
 import { registerShortLinkRoutes } from "./modules/short-links";
 import { registerNewsletterRoutes } from "./modules/newsletter";
@@ -167,6 +168,7 @@ export async function registerRoutes(
   registerMiscRoutes(app);
   registerWhatsappRoutes(app);
   registerPublicRoutes(app);
+  registerStripeConnectRoutes(app);
   registerShortLinkRoutes(app);
   registerNewsletterRoutes(app);
   registerSitePlansRoutes(app);
