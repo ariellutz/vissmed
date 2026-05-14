@@ -165,7 +165,7 @@ export async function processWaitlistNotification(
       }
       if (clinic.currentMessageCredits <= 0) {
         await storage.createWhatsappMessage({
-          clinicId: (clinicId || null) as any,
+          clinicId: clinicId!,
           notificationId: notification.id,
           waitingListId: notification.waitingListId,
           patientName: notification.patientName,
@@ -221,7 +221,7 @@ export async function processWaitlistNotification(
     );
 
     await storage.createWhatsappMessage({
-      clinicId: (clinicId || null) as any,
+      clinicId: clinicId!,
       notificationId: notification.id,
       waitingListId: notification.waitingListId,
       patientName: notification.patientName,
@@ -330,7 +330,7 @@ export async function sendNewAppointmentNotification(
     const messageDescription = `Novo Agendamento: ${appointment.patientName} - ${formattedDate} ${appointment.time} - ${appointment.doctor}`;
 
     await storage.createWhatsappMessage({
-      clinicId: (clinicId || null) as any,
+      clinicId: clinicId!,
       notificationId: null,
       waitingListId: null,
       patientName: appointment.patientName,
@@ -463,7 +463,7 @@ export async function sendConfirmationNotification(
     const messageDescription = `Confirmação de Consulta: ${appointment.patientName} - ${formattedDate} ${appointment.time} - ${appointment.doctor}`;
 
     await storage.createWhatsappMessage({
-      clinicId: (clinicId || null) as any,
+      clinicId: clinicId!,
       notificationId: null,
       waitingListId: null,
       patientName: appointment.patientName,
@@ -477,7 +477,7 @@ export async function sendConfirmationNotification(
 
     if (result.success) {
       await storage.createSentConfirmation({
-        clinicId: (clinicId || null) as any,
+        clinicId: clinicId!,
         appointmentId: appointment.id,
         patientName: appointment.patientName,
         patientPhone: appointment.patientPhone,
@@ -599,7 +599,7 @@ export async function sendReminderNotification(
     const messageDescription = `Lembrete de Consulta: ${appointment.patientName} - ${formattedDate} ${appointment.time} - ${appointment.doctor}`;
 
     await storage.createWhatsappMessage({
-      clinicId: (clinicId || null) as any,
+      clinicId: clinicId!,
       notificationId: null,
       waitingListId: null,
       patientName: appointment.patientName,
@@ -613,7 +613,7 @@ export async function sendReminderNotification(
 
     if (result.success) {
       await storage.createSentReminder({
-        clinicId: (clinicId || null) as any,
+        clinicId: clinicId!,
         appointmentId: appointment.id,
         reminderId: dedupKey,
         patientName: appointment.patientName,
@@ -712,7 +712,7 @@ export async function processAppointmentReminder(
     );
 
     const sentReminder = await storage.createSentReminder({
-      clinicId: (clinicId || null) as any,
+      clinicId: clinicId!,
       appointmentId: appointment.id,
       reminderId,
       patientName: appointment.patientName,
@@ -849,7 +849,7 @@ export async function sendCallingNotification(
       const result = await sendWhatsAppText(apiUrl, config.accessToken, appointment.patientPhone!, messageText);
 
       await storage.createWhatsappMessage({
-        clinicId: (clinicId || null) as any,
+        clinicId: clinicId!,
         notificationId: null,
         waitingListId: null,
         patientName: appointment.patientName,

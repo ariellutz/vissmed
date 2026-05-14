@@ -203,7 +203,9 @@ export function registerClinicalRoutes(app: Express) {
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
         finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
       });
-      const validatedData = updateSchema.parse(req.body);
+      // SEGURANÇA: clinicId e appointmentId são imutáveis (isolamento multi-tenant)
+      const { clinicId: _stripClinicId, appointmentId: _stripAppointmentId, ...bodyWithoutTenantKeys } = req.body || {};
+      const validatedData = updateSchema.parse(bodyWithoutTenantKeys);
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
@@ -236,7 +238,9 @@ export function registerClinicalRoutes(app: Express) {
         startedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
         finishedAt: z.union([z.date(), z.string().transform(s => new Date(s))]).optional().nullable(),
       });
-      const validatedData = updateSchema.parse(req.body);
+      // SEGURANÇA: clinicId e appointmentId são imutáveis (isolamento multi-tenant)
+      const { clinicId: _stripClinicId, appointmentId: _stripAppointmentId, ...bodyWithoutTenantKeys } = req.body || {};
+      const validatedData = updateSchema.parse(bodyWithoutTenantKeys);
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
         return res.status(404).json(RESOURCE_NOT_FOUND);

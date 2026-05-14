@@ -1126,7 +1126,7 @@ export class DatabaseStorage implements IStorage {
 
         if (existingNotification.length === 0) {
           const notification = await this.createNotification({
-            clinicId: (entry.clinicId || undefined) as any,
+            clinicId: entry.clinicId!,
             waitingListId: entry.id,
             patientName: entry.patientName,
             contactPhone: entry.contactPhone,
@@ -2563,7 +2563,7 @@ export class DatabaseStorage implements IStorage {
     } else {
       const result = await db
         .insert(paymentMethodFees)
-        .values({ ...data, clinicId: (clinicId || null) as any })
+        .values({ ...data, clinicId: clinicId! })
         .returning();
       return result[0];
     }
@@ -2618,7 +2618,7 @@ export class DatabaseStorage implements IStorage {
     } else {
       const result = await db
         .insert(whatsappApiConfig)
-        .values({ ...data, clinicId: (clinicId || null) as any })
+        .values({ ...data, clinicId: clinicId! })
         .returning();
       debugLog('INSERT result', { id: result[0]?.id });
       return result[0];

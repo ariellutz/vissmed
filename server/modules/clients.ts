@@ -90,7 +90,8 @@ export function registerClientRoutes(app: Express) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       const partialSchema = insertClientSchema.partial();
-      const validatedData = partialSchema.parse(req.body);
+      const { clinicId: _stripClinicId, ...bodyWithoutClinicId } = req.body || {};
+      const validatedData = partialSchema.parse(bodyWithoutClinicId);
       const client = await storage.updateClient(req.params.id, validatedData, clinicId);
       if (!client) {
         return res.status(404).json(RESOURCE_NOT_FOUND);

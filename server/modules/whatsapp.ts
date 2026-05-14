@@ -109,6 +109,7 @@ export function registerWhatsappRoutes(app: Express) {
         accessToken: dataToSave.accessToken ? '***' + dataToSave.accessToken.slice(-4) : null,
       });
       
+      if (!effectiveClinicId) return res.status(400).json({ error: "Clínica não identificada." });
       const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, dataToSave as any);
       
       debugLog('Saved result from DB', {

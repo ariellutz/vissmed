@@ -131,7 +131,8 @@ export function registerTeamRoutes(app: Express) {
   app.patch("/api/team/:id", requireTeamAdmin, async (req, res) => {
     try {
       const partialSchema = insertTeamMemberSchema.partial();
-      const validatedData = partialSchema.parse(req.body);
+      const { clinicId: _stripClinicId, ...bodyWithoutClinicId } = req.body || {};
+      const validatedData = partialSchema.parse(bodyWithoutClinicId);
 
       const clinicId = req.session.user?.clinicId;
       if (validatedData.role === 'gerente') {
@@ -239,7 +240,8 @@ export function registerTeamRoutes(app: Express) {
   app.patch("/api/schedule-presets/:id", requireTeamAdmin, async (req, res) => {
     try {
       const partialSchema = insertWorkSchedulePresetSchema.partial();
-      const validatedData = partialSchema.parse(req.body);
+      const { clinicId: _stripClinicId, ...bodyWithoutClinicId } = req.body || {};
+      const validatedData = partialSchema.parse(bodyWithoutClinicId);
       const clinicId = req.session.user?.clinicId;
       const preset = await storage.updateWorkSchedulePreset(req.params.id, validatedData, clinicId);
       if (!preset) {
@@ -388,7 +390,8 @@ export function registerTeamRoutes(app: Express) {
   app.patch("/api/convenios/:id", requireTeamAdmin, async (req, res) => {
     try {
       const partialSchema = insertConvenioSchema.partial();
-      const validatedData = partialSchema.parse(req.body);
+      const { clinicId: _stripClinicId, ...bodyWithoutClinicId } = req.body || {};
+      const validatedData = partialSchema.parse(bodyWithoutClinicId);
       const clinicId = req.session.user?.clinicId;
       const convenio = await storage.updateConvenio(req.params.id, validatedData, clinicId);
       if (!convenio) {

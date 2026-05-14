@@ -619,7 +619,7 @@ export function registerPublicRoutes(app: Express) {
 
         const confirmAttendanceType = waitlistEntry?.attendanceType || 'presencial';
         const newAppointment = await storage.createAppointment({
-          clinicId: (notification.clinicId || undefined) as any,
+          clinicId: notification.clinicId!,
           clientId: client?.id || undefined,
           patientName: notification.patientName,
           patientPhone: notification.contactPhone,

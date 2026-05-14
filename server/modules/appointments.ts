@@ -282,6 +282,8 @@ export function registerAppointmentRoutes(app: Express) {
       }
 
       const updateData = { ...req.body };
+      // SEGURANÇA: clinicId nunca pode ser alterado via body (isolamento multi-tenant)
+      delete updateData.clinicId;
       // SEGURANÇA: campos financeiros Stripe só podem ser alterados pelo webhook ou
       // pelo endpoint dedicado /api/stripe/refund. Bloquear injeção via PATCH evita
       // que admin malicioso force "estornado" sem chamar Stripe ou injete um PI

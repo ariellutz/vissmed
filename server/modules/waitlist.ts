@@ -214,7 +214,8 @@ export function registerWaitlistRoutes(app: Express) {
   app.patch("/api/waitlist/:id", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
-      const entry = await storage.updateWaitingListEntry(req.params.id, req.body, clinicId);
+      const { clinicId: _stripClinicId, ...bodyWithoutClinicId } = req.body || {};
+      const entry = await storage.updateWaitingListEntry(req.params.id, bodyWithoutClinicId, clinicId);
       if (!entry) {
         return res.status(404).json({ error: "Waiting list entry not found" });
       }

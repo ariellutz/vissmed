@@ -272,12 +272,13 @@ export function registerFinanceRoutes(app: Express) {
   app.post("/api/cash-register/open", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
+      if (!clinicId) return res.status(400).json({ error: "Usuário sem clínica associada." });
       const existing = await storage.getOpenCashSession(clinicId);
       if (existing) return res.status(400).json({ error: "Já existe um caixa aberto. Feche o caixa atual antes de abrir outro." });
       const { openingBalance, notes } = req.body;
       const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
       const session = await storage.createCashSession({
-        clinicId: (clinicId || null) as any,
+        clinicId,
         openedBy: userName,
         openingBalance: String(openingBalance || 0),
         status: 'open',
@@ -286,7 +287,7 @@ export function registerFinanceRoutes(app: Express) {
       audit(req, "CREATE", "cash_register_sessions", session.id, { newData: session as any });
       if (parseFloat(String(openingBalance)) > 0) {
         await storage.createCashTransaction({
-          clinicId: (clinicId || null) as any,
+          clinicId,
           sessionId: session.id,
           type: 'entry',
           amount: String(openingBalance),
@@ -341,13 +342,14 @@ export function registerFinanceRoutes(app: Express) {
   app.post("/api/cash-register/transaction", async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
+      if (!clinicId) return res.status(400).json({ error: "Usuário sem clínica associada." });
       const session = await storage.getOpenCashSession(clinicId);
       if (!session) return res.status(400).json({ error: "Nenhum caixa aberto. Abra o caixa antes de registrar movimentações." });
       const { type, amount, description, category, paymentMethod } = req.body;
       if (!type || !amount || !category) return res.status(400).json({ error: "type, amount e category são obrigatórios" });
       const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
       const transaction = await storage.createCashTransaction({
-        clinicId: (clinicId || null) as any,
+        clinicId,
         sessionId: session.id,
         type,
         amount: String(amount),
@@ -541,7 +543,9 @@ export function registerFinanceRoutes(app: Express) {
   app.post("/api/finance/payment-fees", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
-      const validatedData = insertPaymentMethodFeesSchema.parse(req.body);
+      if (!clinicId) return res.status(400).json({ error: "Usuário sem clínica associada." });
+      const { clinicId: _stripClinicId, ...bodyWithoutClinicId } = req.body || {};
+      const validatedData = insertPaymentMethodFeesSchema.parse(bodyWithoutClinicId);
       const fees = await storage.upsertPaymentMethodFees(clinicId, validatedData);
       res.json(fees);
     } catch (error) {
