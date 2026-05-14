@@ -162,6 +162,17 @@ export function registerClinicalRoutes(app: Express) {
           auditSuspiciousAccess(req, "appointments", validatedData.appointmentId, "OWNERSHIP_FAILED");
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
+        if (validatedData.clientId && appointment.clientId && appointment.clientId !== validatedData.clientId) {
+          auditSuspiciousAccess(req, "attendance_records", validatedData.appointmentId, "OWNERSHIP_MISMATCH");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
+      if (clinicId && validatedData.clientId) {
+        const client = await storage.getClient(validatedData.clientId, clinicId);
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", validatedData.clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
       }
       const record = await storage.createAttendanceRecord(validatedData);
       audit(req, "CREATE", "attendance_records", record.id, { newData: record as any });
@@ -455,6 +466,17 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
+      if (clinicId && validatedData.appointmentId) {
+        const appointment = await storage.getAppointment(validatedData.appointmentId, clinicId);
+        if (!appointment) {
+          auditSuspiciousAccess(req, "appointments", validatedData.appointmentId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+        if (validatedData.clientId && appointment.clientId && appointment.clientId !== validatedData.clientId) {
+          auditSuspiciousAccess(req, "consultation_recordings", validatedData.appointmentId, "OWNERSHIP_MISMATCH");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
       const recording = await storage.createConsultationRecording(validatedData);
       emitUpdate('recordings:created');
       res.status(201).json(recording);
@@ -503,6 +525,17 @@ Responda APENAS com o JSON, sem texto adicional, sem markdown.`;
         const client = await storage.getClient(clientId, clinicId);
         if (!client) {
           auditSuspiciousAccess(req, "clients", clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
+      if (clinicId && appointmentId) {
+        const appointment = await storage.getAppointment(appointmentId, clinicId);
+        if (!appointment) {
+          auditSuspiciousAccess(req, "appointments", appointmentId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+        if (clientId && appointment.clientId && appointment.clientId !== clientId) {
+          auditSuspiciousAccess(req, "consultation_recordings", appointmentId, "OWNERSHIP_MISMATCH");
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
@@ -683,10 +716,20 @@ Responda APENAS com o JSON, sem texto adicional.`;
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
       const clinicId = req.session.user?.clinicId;
-      if (clinicId && recording.clientId) {
-        const client = await storage.getClient(recording.clientId, clinicId);
-        if (!client) {
-          auditSuspiciousAccess(req, "clients", recording.clientId, "OWNERSHIP_FAILED");
+      if (clinicId) {
+        const checks: boolean[] = [];
+        if (recording.clientId) {
+          const client = await storage.getClient(recording.clientId, clinicId);
+          checks.push(!!client);
+        }
+        if (recording.appointmentId) {
+          const appointment = await storage.getAppointment(recording.appointmentId, clinicId);
+          checks.push(!!appointment);
+        }
+        // Se algum FK existe, todos devem pertencer ao tenant atual (AND).
+        // Registros órfãos (ambos nulos) são inacessíveis para usuários com clinicId.
+        if (checks.length === 0 || checks.some(ok => !ok)) {
+          auditSuspiciousAccess(req, "consultation_recordings", String(id), "OWNERSHIP_FAILED");
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
@@ -724,10 +767,18 @@ Responda APENAS com o JSON, sem texto adicional.`;
       if (!recording) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
       }
-      if (clinicId && recording.clientId) {
-        const client = await storage.getClient(recording.clientId, clinicId);
-        if (!client) {
-          auditSuspiciousAccess(req, "clients", recording.clientId, "OWNERSHIP_FAILED");
+      if (clinicId) {
+        const checks: boolean[] = [];
+        if (recording.clientId) {
+          const client = await storage.getClient(recording.clientId, clinicId);
+          checks.push(!!client);
+        }
+        if (recording.appointmentId) {
+          const appointment = await storage.getAppointment(recording.appointmentId, clinicId);
+          checks.push(!!appointment);
+        }
+        if (checks.length === 0 || checks.some(ok => !ok)) {
+          auditSuspiciousAccess(req, "consultation_recordings", String(id), "OWNERSHIP_FAILED");
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }

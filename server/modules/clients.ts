@@ -463,6 +463,25 @@ export function registerClientRoutes(app: Express) {
   app.post("/api/medical-documents", async (req, res) => {
     try {
       const validatedData = insertMedicalDocumentSchema.parse(req.body);
+      const clinicId = req.session.user?.clinicId;
+      if (clinicId && validatedData.clientId) {
+        const client = await storage.getClient(validatedData.clientId, clinicId);
+        if (!client) {
+          auditSuspiciousAccess(req, "clients", validatedData.clientId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
+      if (clinicId && validatedData.appointmentId) {
+        const appointment = await storage.getAppointment(validatedData.appointmentId, clinicId);
+        if (!appointment) {
+          auditSuspiciousAccess(req, "appointments", validatedData.appointmentId, "OWNERSHIP_FAILED");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+        if (validatedData.clientId && appointment.clientId && appointment.clientId !== validatedData.clientId) {
+          auditSuspiciousAccess(req, "medical_documents", validatedData.appointmentId, "OWNERSHIP_MISMATCH");
+          return res.status(404).json(RESOURCE_NOT_FOUND);
+        }
+      }
       const document = await storage.createMedicalDocument(validatedData);
       audit(req, "CREATE", "medical_documents", document.id, { newData: { ...document as any, fileData: undefined } });
       emitUpdate('documents:created');

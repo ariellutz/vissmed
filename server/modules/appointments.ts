@@ -70,6 +70,32 @@ export function registerAppointmentRoutes(app: Express) {
       delete dataWithRoom.stripePaymentIntentId;
       delete dataWithRoom.stripeRefundId;
       delete dataWithRoom.stripeRefundedAt;
+
+      // Multi-tenant ownership: rejeitar FKs de outra clínica
+      if (clinicId) {
+        if (dataWithRoom.clientId) {
+          const c = await storage.getClient(dataWithRoom.clientId, clinicId);
+          if (!c) {
+            auditSuspiciousAccess(req, "clients", dataWithRoom.clientId, "OWNERSHIP_FAILED");
+            return res.status(404).json(RESOURCE_NOT_FOUND);
+          }
+        }
+        if (dataWithRoom.convenioId) {
+          const cv = await storage.getConvenio(dataWithRoom.convenioId, clinicId);
+          if (!cv) {
+            auditSuspiciousAccess(req, "convenios", dataWithRoom.convenioId, "OWNERSHIP_FAILED");
+            return res.status(404).json(RESOURCE_NOT_FOUND);
+          }
+        }
+        if (dataWithRoom.doctorId) {
+          const dm = await storage.getTeamMember(dataWithRoom.doctorId, clinicId);
+          if (!dm) {
+            auditSuspiciousAccess(req, "team_members", dataWithRoom.doctorId, "OWNERSHIP_FAILED");
+            return res.status(404).json(RESOURCE_NOT_FOUND);
+          }
+        }
+      }
+
       if (dataWithRoom.attendanceType === 'telemedicina' && !dataWithRoom.telemedicineRoomId) {
         dataWithRoom.telemedicineRoomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       }
