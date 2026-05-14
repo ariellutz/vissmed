@@ -268,17 +268,10 @@ export async function sendNewAppointmentNotification(
     if (!config) {
       return { success: false, error: "WhatsApp config não encontrada" };
     }
-    // Fallback: se a aba "Novo Agendamento" não estiver configurada, usar a config principal (Fila de Espera)
-    const effectiveIsActive = config.newAppointmentIsActive || config.isActive;
-    const effectiveTemplateId = config.newAppointmentTemplateId || config.templateId;
-    const effectiveApiUrl = config.newAppointmentApiUrl || config.apiUrl;
-    const effectiveComponentsJson = config.newAppointmentTemplateComponents && config.newAppointmentTemplateComponents !== '[]'
-      ? config.newAppointmentTemplateComponents
-      : (config.templateComponents || '[]');
-    if (!effectiveIsActive) {
+    if (!config.newAppointmentIsActive) {
       return { success: false, error: "Disparo de novo agendamento desativado" };
     }
-    if (!effectiveTemplateId) {
+    if (!config.newAppointmentTemplateId) {
       return { success: false, error: "Template de novo agendamento não configurado" };
     }
 
@@ -292,10 +285,10 @@ export async function sendNewAppointmentNotification(
       }
     }
 
-    const apiUrl = effectiveApiUrl;
+    const apiUrl = config.newAppointmentApiUrl || config.apiUrl;
     let templateComponents: any[];
     try {
-      templateComponents = JSON.parse(effectiveComponentsJson);
+      templateComponents = JSON.parse(config.newAppointmentTemplateComponents || '[]');
     } catch {
       templateComponents = [];
     }
@@ -326,21 +319,10 @@ export async function sendNewAppointmentNotification(
       return comp;
     });
 
-    // Garante BUTTONs URL (template registrado no Meta exige parâmetros dinâmicos para cada botão).
-    // O template padrão da Fila de Espera tem 2 botões (confirmar/cancelar).
-    const hasButton = templateComponents.some((c: any) => c.type === "BUTTON");
-    if (!hasButton) {
-      const buttonParam = { type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` };
-      templateComponents.push(
-        { type: "BUTTON", sub_type: "url", index: 0, parameters: [buttonParam] },
-        { type: "BUTTON", sub_type: "url", index: 1, parameters: [buttonParam] },
-      );
-    }
-
     const result = await sendWhatsAppTemplate(
       apiUrl,
       config.accessToken,
-      effectiveTemplateId,
+      config.newAppointmentTemplateId,
       appointment.patientPhone,
       templateComponents
     );
@@ -391,17 +373,10 @@ export async function sendConfirmationNotification(
     if (!config) {
       return { success: false, error: "WhatsApp config não encontrada" };
     }
-    // Fallback: se a aba "Confirmação" não estiver configurada, usar a config principal (Fila de Espera)
-    const effectiveIsActive = config.confirmationIsActive || config.isActive;
-    const effectiveTemplateId = config.confirmationTemplateId || config.templateId;
-    const effectiveApiUrl = config.confirmationApiUrl || config.apiUrl;
-    const effectiveComponentsJson = config.confirmationTemplateComponents && config.confirmationTemplateComponents !== '[]'
-      ? config.confirmationTemplateComponents
-      : (config.templateComponents || '[]');
-    if (!effectiveIsActive) {
+    if (!config.confirmationIsActive) {
       return { success: false, error: "Disparo de confirmação desativado" };
     }
-    if (!effectiveTemplateId) {
+    if (!config.confirmationTemplateId) {
       return { success: false, error: "Template de confirmação não configurado" };
     }
 
@@ -420,10 +395,10 @@ export async function sendConfirmationNotification(
       }
     }
 
-    const apiUrl = effectiveApiUrl;
+    const apiUrl = config.confirmationApiUrl || config.apiUrl;
     let parsedComponents: any[];
     try {
-      parsedComponents = JSON.parse(effectiveComponentsJson);
+      parsedComponents = JSON.parse(config.confirmationTemplateComponents || '[]');
     } catch {
       parsedComponents = [];
     }
@@ -450,40 +425,9 @@ export async function sendConfirmationNotification(
       parameters: [{ type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` }],
     });
 
-    // Detecta se o template usa placeholders {nome}{data}... (estilo Fila de Espera).
-    // Se sim, substitui tokens preservando a ordem/qtd de params do template.
-    // Senão, sobrescreve com o array fixo de 6 params (formato dedicado de Confirmação).
-    const hasPlaceholders = parsedComponents.some((comp: any) =>
-      comp.type === "BODY" && Array.isArray(comp.parameters) &&
-      comp.parameters.some((p: any) => typeof p?.text === "string" && /\{(nome|data|hora|medico|especialidade|unidade|endereco)\}/i.test(p.text))
-    );
-
     let templateComponents: any[];
 
-    if (parsedComponents.length > 0 && hasPlaceholders) {
-      templateComponents = parsedComponents.map((comp: any) => {
-        if (comp.type === "BODY" && Array.isArray(comp.parameters)) {
-          return {
-            ...comp,
-            parameters: comp.parameters.map((param: any) => {
-              if (param?.type === "text" && typeof param.text === "string") {
-                let text = param.text;
-                text = text.replace(/\{nome\}/gi, appointment.patientName);
-                text = text.replace(/\{data\}/gi, formattedDate);
-                text = text.replace(/\{hora\}/gi, appointment.time);
-                text = text.replace(/\{medico\}/gi, appointment.doctor);
-                text = text.replace(/\{especialidade\}/gi, appointment.specialty || "");
-                text = text.replace(/\{unidade\}/gi, unidade);
-                text = text.replace(/\{endereco\}/gi, endereco);
-                return { ...param, text };
-              }
-              return param;
-            }),
-          };
-        }
-        return comp;
-      });
-    } else if (parsedComponents.length > 0) {
+    if (parsedComponents.length > 0) {
       templateComponents = parsedComponents.map((comp: any) => {
         if (comp.type === "BODY") {
           return { ...comp, parameters: bodyParameters };
@@ -511,7 +455,7 @@ export async function sendConfirmationNotification(
     const result = await sendWhatsAppTemplate(
       apiUrl,
       config.accessToken,
-      effectiveTemplateId,
+      config.confirmationTemplateId,
       appointment.patientPhone,
       templateComponents
     );
@@ -576,17 +520,10 @@ export async function sendReminderNotification(
     if (!config) {
       return { success: false, error: "WhatsApp config não encontrada" };
     }
-    // Fallback: se a aba "Lembrete" não estiver configurada, usar a config principal (Fila de Espera)
-    const effectiveIsActive = config.reminderIsActive || config.isActive;
-    const effectiveTemplateId = config.reminderTemplateId || config.templateId;
-    const effectiveApiUrl = config.reminderApiUrl || config.apiUrl;
-    const effectiveComponentsJson = config.reminderTemplateComponents && config.reminderTemplateComponents !== '[]'
-      ? config.reminderTemplateComponents
-      : (config.templateComponents || '[]');
-    if (!effectiveIsActive) {
+    if (!config.reminderIsActive) {
       return { success: false, error: "Disparo de lembrete desativado" };
     }
-    if (!effectiveTemplateId) {
+    if (!config.reminderTemplateId) {
       return { success: false, error: "Template de lembrete não configurado" };
     }
 
@@ -606,10 +543,10 @@ export async function sendReminderNotification(
       }
     }
 
-    const apiUrl = effectiveApiUrl;
+    const apiUrl = config.reminderApiUrl || config.apiUrl;
     let parsedComponents: any[];
     try {
-      parsedComponents = JSON.parse(effectiveComponentsJson);
+      parsedComponents = JSON.parse(config.reminderTemplateComponents || '[]');
     } catch {
       parsedComponents = [];
     }
@@ -629,40 +566,9 @@ export async function sendReminderNotification(
       { type: "text", text: endereco },
     ];
 
-    // Detecta placeholders estilo Fila de Espera para reutilizar o template via substituição.
-    const hasPlaceholders = parsedComponents.some((comp: any) =>
-      comp.type === "BODY" && Array.isArray(comp.parameters) &&
-      comp.parameters.some((p: any) => typeof p?.text === "string" && /\{(nome|data|hora|medico|especialidade|unidade|endereco)\}/i.test(p.text))
-    );
-
     let templateComponents: any[];
 
-    if (parsedComponents.length > 0 && hasPlaceholders) {
-      templateComponents = parsedComponents
-        .filter((comp: any) => comp.type !== "BUTTON")
-        .map((comp: any) => {
-          if (comp.type === "BODY" && Array.isArray(comp.parameters)) {
-            return {
-              ...comp,
-              parameters: comp.parameters.map((param: any) => {
-                if (param?.type === "text" && typeof param.text === "string") {
-                  let text = param.text;
-                  text = text.replace(/\{nome\}/gi, appointment.patientName);
-                  text = text.replace(/\{data\}/gi, formattedDate);
-                  text = text.replace(/\{hora\}/gi, appointment.time);
-                  text = text.replace(/\{medico\}/gi, appointment.doctor);
-                  text = text.replace(/\{especialidade\}/gi, appointment.specialty || "");
-                  text = text.replace(/\{unidade\}/gi, unidade);
-                  text = text.replace(/\{endereco\}/gi, endereco);
-                  return { ...param, text };
-                }
-                return param;
-              }),
-            };
-          }
-          return comp;
-        });
-    } else if (parsedComponents.length > 0) {
+    if (parsedComponents.length > 0) {
       templateComponents = parsedComponents
         .filter((comp: any) => comp.type !== "BUTTON")
         .map((comp: any) => {
@@ -685,7 +591,7 @@ export async function sendReminderNotification(
     const result = await sendWhatsAppTemplate(
       apiUrl,
       config.accessToken,
-      effectiveTemplateId,
+      config.reminderTemplateId,
       appointment.patientPhone,
       templateComponents
     );
