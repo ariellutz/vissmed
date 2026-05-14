@@ -2,6 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { storage } from "./storage";
 import crypto from "crypto";
 import { apiV1Limiter, apiV1WriteLimiter } from "./middleware/rate-limiter";
+import { auditSuspiciousAccess } from "./audit";
 
 const VALID_PATIENT_FIELDS = new Set([
   'fullName', 'name', 'phone', 'email', 'cpf', 'rg',
@@ -757,6 +758,13 @@ export function registerApiV1Routes(app: Express) {
         return res.status(403).json({ error: "Este agendamento não pertence ao paciente com o CPF informado" });
       }
       const { clinicId: _, cpf: __, ...updateData } = req.body;
+      if (updateData.convenioId) {
+        const cv = await storage.getConvenio(updateData.convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", updateData.convenioId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "convenioId não pertence a esta clínica" });
+        }
+      }
       const appointment = await storage.updateAppointment(req.params.appointmentId, updateData);
       if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
       res.json(appointment);
@@ -856,6 +864,14 @@ export function registerApiV1Routes(app: Express) {
         if (!body.patientPhone) body.patientPhone = client.phone;
       }
 
+      if (body.convenioId) {
+        const cv = await storage.getConvenio(body.convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", body.convenioId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "convenioId não pertence a esta clínica" });
+        }
+      }
+
       const missing: string[] = [];
       if (!body.patientName) missing.push("patientName");
       if (!body.date) missing.push("date");
@@ -900,10 +916,18 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/appointments/:id", apiKeyAuth, async (req, res) => {
     try {
+      const clinicId = req.apiKeyClinicId;
       const existing = await storage.getAppointment(req.params.id);
       if (!existing) return res.status(404).json({ error: "Agendamento não encontrado" });
-      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
+      if (existing.clinicId !== clinicId) return res.status(404).json({ error: "Agendamento não encontrado" });
       const { clinicId: _, ...updateData } = req.body;
+      if (updateData.convenioId) {
+        const cv = await storage.getConvenio(updateData.convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", updateData.convenioId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "convenioId não pertence a esta clínica" });
+        }
+      }
       const appointment = await storage.updateAppointment(req.params.id, updateData);
       if (!appointment) return res.status(404).json({ error: "Agendamento não encontrado" });
       res.json(appointment);
@@ -985,6 +1009,14 @@ export function registerApiV1Routes(app: Express) {
         return res.status(400).json({ error: "Erro de validação", validation_errors: errors, campos_aceitos: PATIENT_FIELDS_DOC });
       }
 
+      if ((data as any).convenioId) {
+        const cv = await storage.getConvenio((data as any).convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", (data as any).convenioId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "convenioId não pertence a esta clínica" });
+        }
+      }
+
       const patient = await storage.createClient({ ...data, clinicId } as any);
       res.status(201).json(patient);
     } catch (error: any) {
@@ -995,9 +1027,10 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/patients/:id", apiKeyAuth, async (req, res) => {
     try {
+      const clinicId = req.apiKeyClinicId;
       const existing = await storage.getClient(req.params.id);
       if (!existing) return res.status(404).json({ error: "Paciente não encontrado" });
-      if (existing.clinicId !== req.apiKeyClinicId) return res.status(404).json({ error: "Paciente não encontrado" });
+      if (existing.clinicId !== clinicId) return res.status(404).json({ error: "Paciente não encontrado" });
       const body = sanitizePatientBody(req.body);
       const { data, errors } = normalizePatientFields(body);
 
@@ -1006,6 +1039,13 @@ export function registerApiV1Routes(app: Express) {
       }
 
       const { clinicId: _, ...updateData } = data;
+      if ((updateData as any).convenioId) {
+        const cv = await storage.getConvenio((updateData as any).convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", (updateData as any).convenioId, "OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "convenioId não pertence a esta clínica" });
+        }
+      }
       const patient = await storage.updateClient(req.params.id, updateData);
       if (!patient) return res.status(404).json({ error: "Paciente não encontrado" });
       res.json(patient);
@@ -1246,7 +1286,14 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/waitlist/:id", apiKeyAuth, async (req, res) => {
     try {
-      const entry = await storage.updateWaitingListEntry(req.params.id, req.body);
+      const clinicId = req.apiKeyClinicId;
+      const existing = await storage.getWaitingListEntry(req.params.id, clinicId);
+      if (!existing) {
+        auditSuspiciousAccess(req, "waiting_list", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Entrada não encontrada" });
+      }
+      const { clinicId: _strip, ...updateData } = req.body || {};
+      const entry = await storage.updateWaitingListEntry(req.params.id, updateData, clinicId);
       if (!entry) return res.status(404).json({ error: "Entrada não encontrada" });
       res.json(entry);
     } catch (error) {
@@ -1256,6 +1303,12 @@ export function registerApiV1Routes(app: Express) {
 
   app.delete("/api/v1/waitlist/:id", apiKeyAuth, async (req, res) => {
     try {
+      const clinicId = req.apiKeyClinicId;
+      const existing = await storage.getWaitingListEntry(req.params.id, clinicId);
+      if (!existing) {
+        auditSuspiciousAccess(req, "waiting_list", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Entrada não encontrada" });
+      }
       const deleted = await storage.deleteWaitingListEntry(req.params.id);
       if (!deleted) return res.status(404).json({ error: "Entrada não encontrada" });
       res.json({ success: true });
@@ -1339,7 +1392,14 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/schedules/:id", apiKeyAuth, async (req, res) => {
     try {
-      const schedule = await storage.updateWorkSchedulePreset(req.params.id, req.body);
+      const clinicId = req.apiKeyClinicId;
+      const existing = await storage.getWorkSchedulePreset(req.params.id, clinicId);
+      if (!existing) {
+        auditSuspiciousAccess(req, "work_schedule_presets", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Escala não encontrada" });
+      }
+      const { clinicId: _, ...updateData } = req.body || {};
+      const schedule = await storage.updateWorkSchedulePreset(req.params.id, updateData, clinicId);
       if (!schedule) return res.status(404).json({ error: "Escala não encontrada" });
       res.json(schedule);
     } catch (error) {
@@ -1349,7 +1409,13 @@ export function registerApiV1Routes(app: Express) {
 
   app.delete("/api/v1/schedules/:id", apiKeyAuth, async (req, res) => {
     try {
-      const deleted = await storage.deleteWorkSchedulePreset(req.params.id);
+      const clinicId = req.apiKeyClinicId;
+      const existing = await storage.getWorkSchedulePreset(req.params.id, clinicId);
+      if (!existing) {
+        auditSuspiciousAccess(req, "work_schedule_presets", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Escala não encontrada" });
+      }
+      const deleted = await storage.deleteWorkSchedulePreset(req.params.id, clinicId);
       if (!deleted) return res.status(404).json({ error: "Escala não encontrada" });
       res.json({ success: true });
     } catch (error) {
@@ -1442,13 +1508,24 @@ export function registerApiV1Routes(app: Express) {
 
   app.patch("/api/v1/records/:id", apiKeyAuth, async (req, res) => {
     try {
+      const clinicId = req.apiKeyClinicId;
       const existing = await storage.getAttendanceRecordById(req.params.id);
-      if (!existing) return res.status(404).json({ error: "Prontuário não encontrado" });
-      if (existing.appointmentId) {
-        const appointment = await storage.getAppointment(existing.appointmentId, req.apiKeyClinicId);
-        if (!appointment) return res.status(404).json({ error: "Prontuário não encontrado" });
+      if (!existing) {
+        auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Prontuário não encontrado" });
       }
-      const record = await storage.updateAttendanceRecord(req.params.id, req.body);
+      // appointmentId é NOT NULL no schema; valida ownership sempre
+      if (!existing.appointmentId) {
+        auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Prontuário não encontrado" });
+      }
+      const appointment = await storage.getAppointment(existing.appointmentId, clinicId);
+      if (!appointment) {
+        auditSuspiciousAccess(req, "attendance_records", req.params.id, "OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Prontuário não encontrado" });
+      }
+      const { clinicId: _strip, appointmentId: _appt, ...updateData } = req.body || {};
+      const record = await storage.updateAttendanceRecord(req.params.id, updateData);
       if (!record) return res.status(404).json({ error: "Prontuário não encontrado" });
       res.json(record);
     } catch (error) {

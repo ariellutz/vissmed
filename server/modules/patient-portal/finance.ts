@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, like } from "drizzle-orm";
 import { db } from "../../db/drizzle";
 import { cashRegisterTransactions, appointments, clinics, clients } from "@shared/schema";
 import { audit, auditSuspiciousAccess } from "../../audit";
@@ -280,8 +280,43 @@ export function registerPatientPortalFinanceRoutes(app: Express) {
   // Check NFS-e status by ref
   app.get("/api/patient-portal/payments/nfse/:ref/status", requirePatientAuth, async (req, res) => {
     const p = req.session.patient!;
-    if (!req.params.ref.startsWith(`nfse-pat-${p.clinicId.slice(0, 8)}-`)) {
-      auditSuspiciousAccess(req, "nfse", req.params.ref, "OWNERSHIP_FAILED");
+    const ref = req.params.ref;
+    // 1) Formato estrito: nfse-pat-<8hex>-<8hex> (sem wildcards LIKE possíveis)
+    if (!/^nfse-pat-[a-f0-9]{8}-[a-f0-9]{8}$/.test(ref)) {
+      auditSuspiciousAccess(req, "nfse", ref, "OWNERSHIP_FAILED");
+      return res.status(404).json({ error: "Recurso não encontrado" });
+    }
+    // 2) Defesa em profundidade: ref precisa começar com prefixo da clínica
+    if (!ref.startsWith(`nfse-pat-${p.clinicId.slice(0, 8)}-`)) {
+      auditSuspiciousAccess(req, "nfse", ref, "OWNERSHIP_FAILED");
+      return res.status(404).json({ error: "Recurso não encontrado" });
+    }
+    // 3) Propriedade real: a tag [NFSe ref=...] precisa existir em transação ou
+    //    consulta deste paciente nesta clínica
+    const tag = `%[NFSe ref=${ref}]%`;
+    const [txMatch] = await db.select({ id: cashRegisterTransactions.id })
+      .from(cashRegisterTransactions)
+      .innerJoin(appointments, eq(cashRegisterTransactions.appointmentId, appointments.id))
+      .where(and(
+        eq(cashRegisterTransactions.clinicId, p.clinicId),
+        eq(appointments.clientId, p.clientId),
+        like(cashRegisterTransactions.description, tag),
+      ))
+      .limit(1);
+    let owned = !!txMatch;
+    if (!owned) {
+      const [aptMatch] = await db.select({ id: appointments.id })
+        .from(appointments)
+        .where(and(
+          eq(appointments.clinicId, p.clinicId),
+          eq(appointments.clientId, p.clientId),
+          like(appointments.notes, tag),
+        ))
+        .limit(1);
+      owned = !!aptMatch;
+    }
+    if (!owned) {
+      auditSuspiciousAccess(req, "nfse", ref, "OWNERSHIP_FAILED");
       return res.status(404).json({ error: "Recurso não encontrado" });
     }
     const clinicRows = await db.select().from(clinics).where(eq(clinics.id, p.clinicId)).limit(1);
