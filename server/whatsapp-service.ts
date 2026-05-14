@@ -326,15 +326,15 @@ export async function sendNewAppointmentNotification(
       return comp;
     });
 
-    // Garante BUTTON URL (template registrado no Meta exige parâmetro de botão dinâmico).
+    // Garante BUTTONs URL (template registrado no Meta exige parâmetros dinâmicos para cada botão).
+    // O template padrão da Fila de Espera tem 2 botões (confirmar/cancelar).
     const hasButton = templateComponents.some((c: any) => c.type === "BUTTON");
     if (!hasButton) {
-      templateComponents.push({
-        type: "BUTTON",
-        sub_type: "URL",
-        index: 0,
-        parameters: [{ type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` }],
-      });
+      const buttonParam = { type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` };
+      templateComponents.push(
+        { type: "BUTTON", sub_type: "url", index: 0, parameters: [buttonParam] },
+        { type: "BUTTON", sub_type: "url", index: 1, parameters: [buttonParam] },
+      );
     }
 
     const result = await sendWhatsAppTemplate(
