@@ -326,6 +326,17 @@ export async function sendNewAppointmentNotification(
       return comp;
     });
 
+    // Garante BUTTON URL (template registrado no Meta exige parâmetro de botão dinâmico).
+    const hasButton = templateComponents.some((c: any) => c.type === "BUTTON");
+    if (!hasButton) {
+      templateComponents.push({
+        type: "BUTTON",
+        sub_type: "URL",
+        index: 0,
+        parameters: [{ type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` }],
+      });
+    }
+
     const result = await sendWhatsAppTemplate(
       apiUrl,
       config.accessToken,
