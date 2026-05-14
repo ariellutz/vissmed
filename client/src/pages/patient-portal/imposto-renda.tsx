@@ -14,6 +14,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import PatientLayout from "./layout";
 import HeaderLine from "./header-line";
+import { Lion } from "@/components/icons/lion";
 
 type IRRow = {
   id: string;
@@ -137,7 +138,7 @@ export default function PatientImpostoRendaPage() {
           <HeaderLine />
           <p className="text-sm text-gray-500">Portal do paciente</p>
           <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1 flex items-center gap-3">
-            <FileText className="h-7 w-7 md:h-8 md:w-8 text-[#4a9f91]" />
+            <Lion className="h-7 w-7 md:h-8 md:w-8 text-[#4a9f91]" />
             <span>Imposto de Renda</span>
           </h1>
           <p className="text-gray-500 mt-2 text-sm">
