@@ -1126,7 +1126,7 @@ export class DatabaseStorage implements IStorage {
 
         if (existingNotification.length === 0) {
           const notification = await this.createNotification({
-            clinicId: entry.clinicId || undefined,
+            clinicId: (entry.clinicId || undefined) as any,
             waitingListId: entry.id,
             patientName: entry.patientName,
             contactPhone: entry.contactPhone,
@@ -2223,7 +2223,7 @@ export class DatabaseStorage implements IStorage {
       FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} ${clinicFilter}
     `);
-    const apptStats = apptStatsResult.rows?.[0] ?? apptStatsResult[0];
+    const apptStats = apptStatsResult.rows?.[0] ?? (apptStatsResult as any)[0];
     const totalAppts = apptStats?.total ?? 0;
     const completedAppts = apptStats?.completed ?? 0;
     const cancelledAppts = apptStats?.cancelled ?? 0;
@@ -2240,7 +2240,7 @@ export class DatabaseStorage implements IStorage {
         COUNT(*) FILTER (WHERE status = 'inactive')::int AS inactive
       FROM clients ${clientClinicFilter}
     `);
-    const patientStats = patientStatsResult.rows?.[0] ?? patientStatsResult[0];
+    const patientStats = patientStatsResult.rows?.[0] ?? (patientStatsResult as any)[0];
     const totalPatients = patientStats?.total ?? 0;
     const activePatients = patientStats?.active ?? 0;
     const inactivePatients = patientStats?.inactive ?? 0;
@@ -2254,7 +2254,7 @@ export class DatabaseStorage implements IStorage {
       FROM doctor_breaks
       WHERE date >= ${monthStart} AND date <= ${monthEnd} ${breaksClinicFilter}
     `);
-    const breakStats = breakStatsResult.rows?.[0] ?? breakStatsResult[0];
+    const breakStats = breakStatsResult.rows?.[0] ?? (breakStatsResult as any)[0];
     const totalBreaks = breakStats?.total ?? 0;
     const activeBreaks = breakStats?.active_breaks ?? 0;
 
@@ -2280,7 +2280,7 @@ export class DatabaseStorage implements IStorage {
           AND cr.created_at >= ${monthStart}::timestamp
           AND cr.created_at <= (${monthEnd} || 'T23:59:59')::timestamp
       `);
-      const recCount = recCountResult.rows?.[0] ?? recCountResult[0];
+      const recCount = recCountResult.rows?.[0] ?? (recCountResult as any)[0];
       totalRecordings = recCount?.cnt ?? 0;
     } else {
       const recCountResult2 = await db.execute<any>(sql`
@@ -2288,7 +2288,7 @@ export class DatabaseStorage implements IStorage {
         WHERE created_at >= ${monthStart}::timestamp
           AND created_at <= (${monthEnd} || 'T23:59:59')::timestamp
       `);
-      const recCount2 = recCountResult2.rows?.[0] ?? recCountResult2[0];
+      const recCount2 = recCountResult2.rows?.[0] ?? (recCountResult2 as any)[0];
       totalRecordings = recCount2?.cnt ?? 0;
     }
     const usedCredits = maxCredits - credits;
@@ -2301,7 +2301,7 @@ export class DatabaseStorage implements IStorage {
     const doctorCountResult = await db.execute<any>(sql`
       SELECT COUNT(*)::int AS cnt FROM team_members WHERE is_active = true ${teamClinicFilter}
     `);
-    const doctorCount = doctorCountResult.rows?.[0] ?? doctorCountResult[0];
+    const doctorCount = doctorCountResult.rows?.[0] ?? (doctorCountResult as any)[0];
     const slotsPerDoctor = 20;
     const totalSlots = (doctorCount?.cnt ?? 0) * slotsPerDoctor;
 
@@ -2309,7 +2309,7 @@ export class DatabaseStorage implements IStorage {
       SELECT COUNT(*)::int AS scheduled FROM appointments
       WHERE date = ${today} AND status != 'cancelled' ${clinicFilter}
     `);
-    const todayStats = todayStatsResult.rows?.[0] ?? todayStatsResult[0];
+    const todayStats = todayStatsResult.rows?.[0] ?? (todayStatsResult as any)[0];
     const scheduled = todayStats?.scheduled ?? 0;
     const occupancyRate = totalSlots > 0 ? (scheduled / totalSlots) * 100 : 0;
 
@@ -2329,7 +2329,7 @@ export class DatabaseStorage implements IStorage {
       FROM appointments
       WHERE date >= ${monthStart} AND date <= ${monthEnd} ${clinicFilter}
     `);
-    const typeStats = typeStatsResult.rows?.[0] ?? typeStatsResult[0];
+    const typeStats = typeStatsResult.rows?.[0] ?? (typeStatsResult as any)[0];
     const appointmentsByType = {
       consultation: typeStats?.consultation ?? 0,
       followUp: typeStats?.follow_up ?? 0,
@@ -2403,7 +2403,7 @@ export class DatabaseStorage implements IStorage {
       INNER JOIN appointments a ON ar.appointment_id = a.id
       WHERE ar.attendance_duration IS NOT NULL AND ar.attendance_duration > 0 ${avgClinicFilter}
     `);
-    const overallAvgRow = overallAvgResult.rows?.[0] ?? overallAvgResult[0];
+    const overallAvgRow = overallAvgResult.rows?.[0] ?? (overallAvgResult as any)[0];
     const overallAvg = overallAvgRow?.avg_minutes ?? 0;
 
     return {
@@ -2563,7 +2563,7 @@ export class DatabaseStorage implements IStorage {
     } else {
       const result = await db
         .insert(paymentMethodFees)
-        .values({ ...data, clinicId: clinicId || null })
+        .values({ ...data, clinicId: (clinicId || null) as any })
         .returning();
       return result[0];
     }
@@ -2618,7 +2618,7 @@ export class DatabaseStorage implements IStorage {
     } else {
       const result = await db
         .insert(whatsappApiConfig)
-        .values({ ...data, clinicId: clinicId || null })
+        .values({ ...data, clinicId: (clinicId || null) as any })
         .returning();
       debugLog('INSERT result', { id: result[0]?.id });
       return result[0];

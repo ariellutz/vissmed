@@ -470,6 +470,7 @@ export default function Pacientes() {
 
     const clientData: InsertClient = {
       fullName: formData.fullName.trim(),
+      clinicId: "",
       phone: formData.phone || null,
       phoneDigits: formData.phone?.replace(/\D/g, "") || null,
       email: formData.email || null,

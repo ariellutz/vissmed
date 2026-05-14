@@ -412,7 +412,7 @@ export function registerMiscRoutes(app: Express) {
           runningBalance -= thisAmount;
 
           const credit = await storage.createPatientCredit({
-            clinicId,
+            clinicId: clinicId!,
             clientId,
             type: 'refund',
             amount: String(-thisAmount),
@@ -427,7 +427,7 @@ export function registerMiscRoutes(app: Express) {
       } else {
         const newBalance = currentBalance - refundAmount;
         const credit = await storage.createPatientCredit({
-          clinicId,
+          clinicId: clinicId!,
           clientId,
           type: 'refund',
           amount: String(-refundAmount),

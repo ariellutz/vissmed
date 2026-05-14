@@ -300,9 +300,9 @@ export default function MasterDashboard() {
   const planDefaults = (["basic", "premium", "enterprise"] as const).reduce((acc, tier) => {
     const base = basePlanDefaults[tier];
     const override = sitePlanPrices[PLAN_SLUG_MAP[tier]];
-    acc[tier] = override
+    acc[tier] = (override
       ? { ...base, priceMonthly: override.priceMonthly, priceAnnual: override.priceAnnual }
-      : { ...base };
+      : { ...base }) as any;
     return acc;
   }, {} as Record<string, typeof basePlanDefaults.basic>);
 

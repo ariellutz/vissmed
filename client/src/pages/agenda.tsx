@@ -116,7 +116,7 @@ function getStatusTransitions(currentStatus: AppointmentStatus): { forward: Appo
   
   return { forward, backward, special };
 }
-type PaymentType = 'particular' | 'convenio';
+type PaymentType = 'particular' | 'convenio' | 'courtesy';
 type PaymentStatusType = 'pending' | 'paid' | 'refunded';
 type PaymentMethodType = 'dinheiro' | 'debito' | 'credito' | 'pix' | 'pix_online' | 'credito_online' | 'debito_online' | 'apple_pay' | 'google_pay' | 'credito_paciente';
 function formatCurrencyInput(value: string): string {

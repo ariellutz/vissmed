@@ -261,7 +261,7 @@ async function initStripe() {
   }
   try {
     logger.info('Initializing Stripe schema...', 'stripe');
-    await runMigrations({ databaseUrl, schema: 'stripe' });
+    await runMigrations({ databaseUrl, schema: 'stripe' } as any);
     logger.info('Stripe schema ready', 'stripe');
     const stripeSync = await getStripeSync();
     const customDomain = process.env.CUSTOM_DOMAIN;

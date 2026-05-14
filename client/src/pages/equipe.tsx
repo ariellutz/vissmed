@@ -2096,6 +2096,7 @@ function DoctorPauseDialog({
         for (const brk of newBreaks) {
           await createMutation.mutateAsync({
             ...brk,
+            clinicId: "",
             isActive: true
           });
         }
@@ -2107,6 +2108,7 @@ function DoctorPauseDialog({
       for (const brk of newBreaks) {
         await createMutation.mutateAsync({
           ...brk,
+          clinicId: "",
           isActive: true
         });
       }
@@ -2185,6 +2187,7 @@ function DoctorPauseDialog({
     for (const brk of pendingBreaks) {
       await createMutation.mutateAsync({
         ...brk,
+        clinicId: "",
         isActive: true
       });
     }

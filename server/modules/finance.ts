@@ -277,7 +277,7 @@ export function registerFinanceRoutes(app: Express) {
       const { openingBalance, notes } = req.body;
       const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
       const session = await storage.createCashSession({
-        clinicId: clinicId || null,
+        clinicId: (clinicId || null) as any,
         openedBy: userName,
         openingBalance: String(openingBalance || 0),
         status: 'open',
@@ -286,7 +286,7 @@ export function registerFinanceRoutes(app: Express) {
       audit(req, "CREATE", "cash_register_sessions", session.id, { newData: session as any });
       if (parseFloat(String(openingBalance)) > 0) {
         await storage.createCashTransaction({
-          clinicId: clinicId || null,
+          clinicId: (clinicId || null) as any,
           sessionId: session.id,
           type: 'entry',
           amount: String(openingBalance),
@@ -347,7 +347,7 @@ export function registerFinanceRoutes(app: Express) {
       if (!type || !amount || !category) return res.status(400).json({ error: "type, amount e category são obrigatórios" });
       const userName = req.session.user?.name || req.session.user?.username || 'Sistema';
       const transaction = await storage.createCashTransaction({
-        clinicId: clinicId || null,
+        clinicId: (clinicId || null) as any,
         sessionId: session.id,
         type,
         amount: String(amount),

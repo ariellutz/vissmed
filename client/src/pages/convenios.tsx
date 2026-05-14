@@ -257,6 +257,7 @@ export default function ConveniosPage() {
 
     const data: InsertConvenio = {
       name: formData.name,
+      clinicId: "",
       code: formData.code || null,
       discountPercentage: formData.discountPercentage,
       contactName: formData.contactName || null,

@@ -691,7 +691,7 @@ export function registerApiV1Routes(app: Express) {
         if (cpfStr.length !== 11) {
           return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900 ou 123.456.789-00" });
         }
-        const patient = await storage.getClientByCpf(cpfStr, clinicId);
+        const patient = await storage.getClientByCpf(cpfStr, clinicId!);
         if (!patient) {
           return res.json([]);
         }
@@ -723,7 +723,7 @@ export function registerApiV1Routes(app: Express) {
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
       }
-      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      const patient = await storage.getClientByCpf(cpfStr, clinicId!);
       if (!patient) {
         return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
       }
@@ -747,7 +747,7 @@ export function registerApiV1Routes(app: Express) {
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
       }
-      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      const patient = await storage.getClientByCpf(cpfStr, clinicId!);
       if (!patient) {
         return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
       }
@@ -780,7 +780,7 @@ export function registerApiV1Routes(app: Express) {
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
       }
-      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      const patient = await storage.getClientByCpf(cpfStr, clinicId!);
       if (!patient) {
         return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
       }
@@ -828,7 +828,7 @@ export function registerApiV1Routes(app: Express) {
         if (cpfStr.length !== 11) {
           return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900 ou 123.456.789-00" });
         }
-        let patient = await storage.getClientByCpf(cpfStr, clinicId);
+        let patient = await storage.getClientByCpf(cpfStr, clinicId!);
         if (!patient) {
           // Auto-create patient from appointment data
           const patientName = body.patientName || body.name;
@@ -970,7 +970,7 @@ export function registerApiV1Routes(app: Express) {
       if (cpfStr.length !== 11) {
         return res.status(400).json({ error: "CPF inválido. Informe 11 dígitos. Ex: 12345678900" });
       }
-      const patient = await storage.getClientByCpf(cpfStr, clinicId);
+      const patient = await storage.getClientByCpf(cpfStr, clinicId!);
       if (!patient) {
         return res.status(404).json({ error: "Paciente não encontrado com este CPF" });
       }

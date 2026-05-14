@@ -7,7 +7,7 @@ function createStore(prefix: string) {
   const redis = getRedisClient();
   if (redis) {
     return new RedisStore({
-      sendCommand: (...args: string[]) => redis.call(...(args as [string, ...string[]])),
+      sendCommand: ((...args: string[]) => redis.call(...(args as [string, ...string[]]))) as any,
       prefix: `rl:${prefix}:`,
     });
   }

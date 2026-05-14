@@ -76,7 +76,6 @@ Transcrição: ${transcriptionText}`
       speakerDiarization,
       suggestedPrescriptions,
       status: "completed",
-      processedAt: new Date(),
     });
 
     return { recordingId, status: "completed" };

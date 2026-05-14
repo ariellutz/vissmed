@@ -9774,7 +9774,7 @@ export default function ProntuarioPage() {
                 const paidAppointments = filteredAppointments.filter(apt => {
                   if (apt.paymentStatus !== 'paid') return false;
                   if (apt.status === 'cancelled' && (apt.notes || '').includes('[Crédito]')) return false;
-                  if (apt.status === 'cancelled' && apt.paymentStatus === 'refunded') return false;
+                  if (apt.status === 'cancelled' && (apt.paymentStatus as string) === 'refunded') return false;
                   return true;
                 });
                 const allCompleted = filteredAppointments.filter(apt => apt.status === 'completed');

@@ -10,7 +10,7 @@ export function registerWhatsappRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
-      if (!config && req.session.user.role === 'master') {
+      if (!config && req.session.user?.role === 'master') {
         config = await storage.getFirstWhatsappApiConfig();
       }
       if (config) {
@@ -37,8 +37,8 @@ export function registerWhatsappRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       let effectiveClinicId = clinicId;
-      debugLog('Session user', { role: req.session.user.role, clinicId, effectiveClinicId });
-      if (!effectiveClinicId && req.session.user.role === 'master') {
+      debugLog('Session user', { role: req.session.user?.role, clinicId, effectiveClinicId });
+      if (!effectiveClinicId && req.session.user?.role === 'master') {
         const existingConfig = await storage.getFirstWhatsappApiConfig();
         if (existingConfig) {
           effectiveClinicId = existingConfig.clinicId || undefined;
@@ -68,7 +68,7 @@ export function registerWhatsappRoutes(app: Express) {
       let finalAccessToken = accessToken;
       if (accessToken.startsWith('••••••')) {
         const existing = await storage.getWhatsappApiConfig(effectiveClinicId);
-        if (!existing && req.session.user.role === 'master') {
+        if (!existing && req.session.user?.role === 'master') {
           const fallback = await storage.getFirstWhatsappApiConfig();
           if (fallback) {
             finalAccessToken = fallback.accessToken;
@@ -109,7 +109,7 @@ export function registerWhatsappRoutes(app: Express) {
         accessToken: dataToSave.accessToken ? '***' + dataToSave.accessToken.slice(-4) : null,
       });
       
-      const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, dataToSave);
+      const config = await storage.upsertWhatsappApiConfig(effectiveClinicId, dataToSave as any);
       
       debugLog('Saved result from DB', {
         id: config.id,
@@ -137,7 +137,7 @@ export function registerWhatsappRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
-      if (!config && req.session.user.role === 'master') {
+      if (!config && req.session.user?.role === 'master') {
         config = await storage.getFirstWhatsappApiConfig();
       }
       if (!config || !config.accessToken) {
@@ -155,7 +155,7 @@ export function registerWhatsappRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
-      if (!config && req.session.user.role === 'master') {
+      if (!config && req.session.user?.role === 'master') {
         config = await storage.getFirstWhatsappApiConfig();
       }
       if (!config) {
@@ -244,7 +244,7 @@ export function registerWhatsappRoutes(app: Express) {
         return res.status(400).json({ error: "Nome e tempo são obrigatórios" });
       }
       const reminder = await storage.createAppointmentReminder({
-        clinicId,
+        clinicId: clinicId as any,
         name,
         minutesBefore: Number(minutesBefore),
         templateId: templateId || null,
@@ -310,7 +310,7 @@ export function registerWhatsappRoutes(app: Express) {
   app.post("/api/appointment-reminders/seed-defaults", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session?.user?.clinicId || null;
-      const existing = await storage.getAppointmentReminders(clinicId);
+      const existing = await storage.getAppointmentReminders(clinicId as any);
       if (existing.length > 0) {
         return res.json({ message: "Lembretes padrão já existem", reminders: existing });
       }
@@ -321,7 +321,7 @@ export function registerWhatsappRoutes(app: Express) {
       ];
       const created = [];
       for (const d of defaults) {
-        const r = await storage.createAppointmentReminder(d);
+        const r = await storage.createAppointmentReminder(d as any);
         created.push(r);
       }
       res.json({ message: "Lembretes padrão criados", reminders: created });

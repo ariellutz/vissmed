@@ -1,5 +1,6 @@
 import type { Express, Response } from "express";
 import { and, eq, asc } from "drizzle-orm";
+// @ts-ignore - pdfkit has no types
 import PDFDocument from "pdfkit";
 import { db } from "../../db/drizzle";
 import { appointments, clinics, clients, cashRegisterTransactions } from "@shared/schema";

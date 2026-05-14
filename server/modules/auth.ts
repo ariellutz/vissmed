@@ -664,7 +664,7 @@ export function registerAuthRoutes(app: Express) {
       // Update session with new data
       req.session.user.name = updatedUser.name;
       req.session.user.username = updatedUser.username;
-      req.session.user!.clinicName = updatedUser.clinicName;
+      req.session.user!.clinicName = updatedUser.clinicName ?? undefined;
 
       res.json({ success: true, user: { id: updatedUser.id, name: updatedUser.name, username: updatedUser.username, role: updatedUser.role, avatar: updatedUser.avatar, clinicName: updatedUser.clinicName } });
     } catch (error) {
@@ -735,8 +735,8 @@ export function registerAuthRoutes(app: Express) {
 
       let clinicId = req.session.user?.clinicId;
       if (!clinicId) {
-        const user = await storage.getUser(req.session.user.id);
-        clinicId = user?.clinicId;
+        const user = await storage.getUser(req.session.user!.id);
+        clinicId = user?.clinicId ?? undefined;
       }
       if (!clinicId) {
         return res.status(400).json({ error: "Clínica não encontrada" });

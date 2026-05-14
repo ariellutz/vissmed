@@ -100,7 +100,7 @@ async function seed() {
 
   try {
     for (const apt of sampleAppointments) {
-      await db.insert(appointments).values(apt);
+      await db.insert(appointments).values(apt as any);
       console.log(`Created appointment for ${apt.patientName}`);
     }
 
