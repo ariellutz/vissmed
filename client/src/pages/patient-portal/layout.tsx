@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation, useParams, Redirect } from "wouter";
-import { Calendar, FileText, CreditCard, Wallet, Bell, Shield, Home, User, LogOut, CalendarPlus, Receipt } from "lucide-react";
+import { Calendar, FileText, CreditCard, Wallet, Bell, Shield, Home, User, LogOut, CalendarPlus } from "lucide-react";
+import { Lion } from "@/components/icons/lion";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { usePatient } from "@/hooks/use-patient";
@@ -11,7 +12,7 @@ const ITEMS = [
   { to: "/agendar", label: "Agendar", icon: CalendarPlus },
   { to: "/documentos", label: "Documentos", icon: FileText },
   { to: "/financeiro", label: "Financeiro", icon: CreditCard },
-  { to: "/imposto-renda", label: "Imposto de Renda", icon: Receipt },
+  { to: "/imposto-renda", label: "Imposto de Renda", icon: Lion },
   { to: "/creditos", label: "Créditos", icon: Wallet },
   { to: "/notificacoes", label: "Notificações", icon: Bell },
   { to: "/perfil", label: "Perfil", icon: User },
