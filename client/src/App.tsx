@@ -91,6 +91,7 @@ import PatientPerfilPage from "@/pages/patient-portal/perfil";
 import PatientNotificacoesPage from "@/pages/patient-portal/notificacoes";
 import PatientPrivacidadePage from "@/pages/patient-portal/privacidade";
 import PatientAgendarPage from "@/pages/patient-portal/agendar";
+import PatientImpostoRendaPage from "@/pages/patient-portal/imposto-renda";
 
 function Router() {
   const { user } = useAuth();
@@ -169,6 +170,7 @@ function Router() {
       <Route path="/p/:clinicSlug/portal/agendar"><PatientAgendarPage /></Route>
       <Route path="/p/:clinicSlug/portal/documentos"><PatientDocumentosPage /></Route>
       <Route path="/p/:clinicSlug/portal/financeiro"><PatientFinanceiroPage /></Route>
+      <Route path="/p/:clinicSlug/portal/imposto-renda"><PatientImpostoRendaPage /></Route>
       <Route path="/p/:clinicSlug/portal/creditos"><PatientCreditosPage /></Route>
       <Route path="/p/:clinicSlug/portal/notificacoes"><PatientNotificacoesPage /></Route>
       <Route path="/p/:clinicSlug/portal/perfil"><PatientPerfilPage /></Route>

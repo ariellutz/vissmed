@@ -8,6 +8,7 @@ import { registerPatientPortalFinanceRoutes } from "./finance";
 import { registerPatientPortalCreditsRoutes } from "./credits";
 import { registerPatientPortalNotificationsRoutes } from "./notifications";
 import { registerPatientPortalLgpdRoutes } from "./lgpd";
+import { registerPatientPortalImpostoRendaRoutes } from "./imposto-renda";
 
 export { applyPatientCreditTopup } from "./credits";
 
@@ -23,4 +24,5 @@ export function registerPatientPortalRoutes(app: Express) {
   registerPatientPortalCreditsRoutes(app);
   registerPatientPortalNotificationsRoutes(app);
   registerPatientPortalLgpdRoutes(app);
+  registerPatientPortalImpostoRendaRoutes(app);
 }
