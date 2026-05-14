@@ -112,10 +112,16 @@ export default function PatientImpostoRendaPage() {
 
   return (
     <PatientLayout>
-      <HeaderLine
-        title="Imposto de Renda"
-        subtitle="Baixe o informe anual dos seus pagamentos pra usar na declaração do IRPF."
-      />
+      <header className="sticky top-14 md:top-0 z-10 -mx-4 md:-mx-8 px-4 md:px-8 pt-4 pb-8 bg-gray-50 relative">
+        <HeaderLine />
+        <p className="text-sm text-gray-500">Imposto de Renda</p>
+        <h1 className="text-3xl md:text-4xl font-medium text-gray-700 mt-1" data-testid="text-page-title">
+          Informe de Rendimentos
+        </h1>
+        <p className="text-sm text-gray-500 mt-2 max-w-2xl">
+          Baixe o informe anual dos seus pagamentos pra usar na declaração do IRPF.
+        </p>
+      </header>
 
       {years.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center text-gray-500" data-testid="empty-ir">
