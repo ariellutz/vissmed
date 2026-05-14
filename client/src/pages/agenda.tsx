@@ -7704,38 +7704,79 @@ _Clínica Vissmed_`;
                   })()}
                 </div>
                 <div className="space-y-3">
-                  <button
-                    onClick={async () => {
-                      if (!cancelModalAppointment) return;
-                      try {
-                        const existingNotes = cancelModalAppointment.notes || '';
-                        const updatedNotes = existingNotes 
-                          ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente` 
-                          : `[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente`;
-                        handleUpdateAppointment(cancelModalAppointment.id, { 
-                          status: 'cancelled', 
-                          notes: updatedNotes,
-                          paymentStatus: 'refunded' as PaymentStatusType
-                        });
-                        setCancelRefundModalOpen(false);
-                        setCancelModalAppointment(null);
-                        setCancelReason('');
-                      } catch (error) {
-                        console.error('Error processing cancellation with refund:', error);
-                        toast({ title: 'Erro', description: 'Não foi possível processar o estorno. Tente novamente.', variant: 'destructive' });
-                      }
-                    }}
-                    className="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all text-left group"
-                    data-testid="btn-refund-value"
-                  >
-                    <div className="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
-                      <RotateCcw className="h-5 w-5 text-amber-600" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-sm text-slate-800 group-hover:text-[#4a9f91]">Estornar Valor</p>
-                      <p className="text-xs text-slate-500">Devolver o valor ao paciente</p>
-                    </div>
-                  </button>
+                  {(() => {
+                    const apt: any = cancelModalAppointment;
+                    const hasStripePI = !!apt?.stripePaymentIntentId;
+                    return (
+                      <button
+                        onClick={async () => {
+                          if (!cancelModalAppointment) return;
+                          const apt: any = cancelModalAppointment;
+                          const existingNotes = cancelModalAppointment.notes || '';
+                          try {
+                            if (apt.stripePaymentIntentId) {
+                              const resp = await fetch('/api/stripe/refund', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  appointmentId: cancelModalAppointment.id,
+                                  reason: cancelReason.trim(),
+                                }),
+                              });
+                              const data = await resp.json();
+                              if (!resp.ok) {
+                                toast({
+                                  title: 'Erro no estorno Stripe',
+                                  description: data.error || 'Não foi possível estornar via Stripe.',
+                                  variant: 'destructive',
+                                });
+                                return;
+                              }
+                              const updatedNotes = existingNotes
+                                ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}\n[Estorno Stripe] R$ ${Number(data.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} devolvido ao cartão/PIX (refund ${data.refundId})`
+                                : `[Cancelamento] ${cancelReason.trim()}\n[Estorno Stripe] R$ ${Number(data.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} devolvido ao cartão/PIX (refund ${data.refundId})`;
+                              handleUpdateAppointment(cancelModalAppointment.id, { notes: updatedNotes });
+                              toast({
+                                title: 'Estorno solicitado',
+                                description: `R$ ${Number(data.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} sendo devolvido. O paciente recebe em até 10 dias úteis.`,
+                              });
+                            } else {
+                              const updatedNotes = existingNotes
+                                ? `${existingNotes}\n[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente`
+                                : `[Cancelamento] ${cancelReason.trim()}\n[Estorno] Valor estornado ao paciente`;
+                              handleUpdateAppointment(cancelModalAppointment.id, {
+                                status: 'cancelled',
+                                notes: updatedNotes,
+                                paymentStatus: 'refunded' as PaymentStatusType,
+                              });
+                            }
+                            setCancelRefundModalOpen(false);
+                            setCancelModalAppointment(null);
+                            setCancelReason('');
+                          } catch (error) {
+                            console.error('Error processing cancellation with refund:', error);
+                            toast({ title: 'Erro', description: 'Não foi possível processar o estorno. Tente novamente.', variant: 'destructive' });
+                          }
+                        }}
+                        className="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-[#4a9f91] hover:bg-[#4a9f91]/5 transition-all text-left group"
+                        data-testid="btn-refund-value"
+                      >
+                        <div className="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                          <RotateCcw className="h-5 w-5 text-amber-600" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium text-sm text-slate-800 group-hover:text-[#4a9f91]">
+                            {hasStripePI ? 'Estornar via Stripe' : 'Estornar Valor'}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {hasStripePI
+                              ? 'Devolve ao cartão/PIX do paciente (até 10 dias)'
+                              : 'Devolver o valor ao paciente'}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })()}
                   <button
                     onClick={() => {
                       if (!cancelModalAppointment) return;

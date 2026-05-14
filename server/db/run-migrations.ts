@@ -39,6 +39,39 @@ const MIGRATIONS: Migration[] = [
         ON clinics (stripe_account_id) WHERE stripe_account_id IS NOT NULL;
     `,
   },
+  {
+    name: "0007_appointment_stripe_refund",
+    sql: `
+      ALTER TABLE appointments
+        ADD COLUMN IF NOT EXISTS stripe_payment_intent_id text,
+        ADD COLUMN IF NOT EXISTS stripe_refund_id text,
+        ADD COLUMN IF NOT EXISTS stripe_refunded_at timestamp;
+
+      CREATE INDEX IF NOT EXISTS appointments_stripe_payment_intent_idx
+        ON appointments (stripe_payment_intent_id) WHERE stripe_payment_intent_id IS NOT NULL;
+    `,
+  },
+  {
+    name: "0008_appointment_stripe_pi_unique",
+    sql: `
+      -- Garante mapeamento 1:1 PI ↔ appointment (integridade financeira do
+      -- reconcileRefundFromWebhook, que correlaciona refunds via PI).
+      -- Saneamento: zera PIs duplicados em registros mais antigos antes do índice.
+      WITH dups AS (
+        SELECT id,
+          ROW_NUMBER() OVER (PARTITION BY stripe_payment_intent_id ORDER BY created_at DESC, id) AS rn
+        FROM appointments
+        WHERE stripe_payment_intent_id IS NOT NULL
+      )
+      UPDATE appointments
+      SET stripe_payment_intent_id = NULL
+      WHERE id IN (SELECT id FROM dups WHERE rn > 1);
+
+      DROP INDEX IF EXISTS appointments_stripe_payment_intent_idx;
+      CREATE UNIQUE INDEX IF NOT EXISTS appointments_stripe_payment_intent_uidx
+        ON appointments (stripe_payment_intent_id) WHERE stripe_payment_intent_id IS NOT NULL;
+    `,
+  },
 ];
 
 export async function runAppMigrations(): Promise<void> {

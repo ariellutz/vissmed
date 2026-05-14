@@ -36,6 +36,13 @@ export class WebhookHandlers {
         const { syncClinicByStripeAccount } = await import('./modules/stripe-connect');
         await syncClinicByStripeAccount(event.data.object);
       }
+
+      // Refund assíncrono (PIX, requires_action, etc): quando o refund finalmente
+      // completa, atualizamos paymentStatus='refunded' + status='cancelled'.
+      if (event.type === 'charge.refunded' || event.type === 'refund.updated') {
+        const { reconcileRefundFromWebhook } = await import('./modules/stripe-connect');
+        await reconcileRefundFromWebhook(event.data.object, event.type);
+      }
     } catch (err) {
       console.error('Error in custom webhook handler:', err);
       throw err;

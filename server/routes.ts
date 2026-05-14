@@ -84,7 +84,8 @@ export async function registerRoutes(
           paymentStatus: 'paid',
           paymentMethod,
           paymentAmount: paymentAmount || undefined,
-        });
+          stripePaymentIntentId: session.payment_intent || undefined,
+        } as any);
 
         console.log(`Appointment ${appointmentId} paid via Stripe (${paymentMethod})`);
         emitUpdate('appointments:updated');
@@ -129,6 +130,10 @@ export async function registerRoutes(
 
       if (session.amount_total) {
         appointmentData.paymentAmount = (session.amount_total / 100).toFixed(2);
+      }
+
+      if (session.payment_intent) {
+        appointmentData.stripePaymentIntentId = session.payment_intent;
       }
 
       const appointment = await storage.createAppointment(appointmentData);

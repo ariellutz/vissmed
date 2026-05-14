@@ -63,6 +63,13 @@ export function registerAppointmentRoutes(app: Express) {
     try {
       const clinicId = req.session.user?.clinicId;
       const dataWithRoom = { ...req.body, clinicId };
+      // SEGURANÇA: nunca aceitar campos Stripe via POST. Esses campos só são
+      // populados internamente (webhook checkout.session.completed após pagamento)
+      // ou pelo endpoint dedicado /api/stripe/refund. Aceitar via POST permitiria
+      // criar appointment vinculado a um PI alheio.
+      delete dataWithRoom.stripePaymentIntentId;
+      delete dataWithRoom.stripeRefundId;
+      delete dataWithRoom.stripeRefundedAt;
       if (dataWithRoom.attendanceType === 'telemedicina' && !dataWithRoom.telemedicineRoomId) {
         dataWithRoom.telemedicineRoomId = `vissmed-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       }
@@ -249,6 +256,25 @@ export function registerAppointmentRoutes(app: Express) {
       }
 
       const updateData = { ...req.body };
+      // SEGURANÇA: campos financeiros Stripe só podem ser alterados pelo webhook ou
+      // pelo endpoint dedicado /api/stripe/refund. Bloquear injeção via PATCH evita
+      // que admin malicioso force "estornado" sem chamar Stripe ou injete um PI
+      // alheio pra disparar refund indevido.
+      delete updateData.stripePaymentIntentId;
+      delete updateData.stripeRefundId;
+      delete updateData.stripeRefundedAt;
+      // Bloquear marcar como 'refunded' via PATCH SEMPRE que a consulta tem PI Stripe.
+      // A única forma legítima de marcar refunded nesse caso é via endpoint dedicado
+      // (/api/stripe/refund após succeeded) ou via webhook (charge.refunded). Isso
+      // previne admin de forçar "refunded" enquanto refund está pending no Stripe.
+      if (
+        updateData.paymentStatus === 'refunded' &&
+        (originalAppointment as any).stripePaymentIntentId
+      ) {
+        return res.status(400).json({
+          error: "Esta consulta foi paga via Stripe. Use POST /api/stripe/refund para estornar.",
+        });
+      }
       if (updateData.paymentAmount && typeof updateData.paymentAmount === 'string') {
         updateData.paymentAmount = updateData.paymentAmount.replace(',', '.');
       }

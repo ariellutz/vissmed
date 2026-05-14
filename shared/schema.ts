@@ -141,6 +141,9 @@ export const appointments = pgTable("appointments", {
   callingCount: integer("calling_count").default(1),
   confirmationChannel: text("confirmation_channel"), // whatsapp, presencial, ligacao
   source: text("source").default('manual'), // manual, online, waitlist
+  stripePaymentIntentId: text("stripe_payment_intent_id"), // PI usado pra refund real via Stripe API
+  stripeRefundId: text("stripe_refund_id"), // ID do refund Stripe quando estornado de verdade
+  stripeRefundedAt: timestamp("stripe_refunded_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
