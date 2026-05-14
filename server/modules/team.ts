@@ -219,7 +219,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // POST /api/schedule-presets - Create new preset
-  app.post("/api/schedule-presets", async (req, res) => {
+  app.post("/api/schedule-presets", requireTeamAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const validatedData = insertWorkSchedulePresetSchema.parse({ ...req.body, clinicId });
@@ -236,7 +236,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // PATCH /api/schedule-presets/:id - Update preset
-  app.patch("/api/schedule-presets/:id", async (req, res) => {
+  app.patch("/api/schedule-presets/:id", requireTeamAdmin, async (req, res) => {
     try {
       const partialSchema = insertWorkSchedulePresetSchema.partial();
       const validatedData = partialSchema.parse(req.body);
@@ -258,7 +258,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // DELETE /api/schedule-presets/:id - Delete preset
-  app.delete("/api/schedule-presets/:id", async (req, res) => {
+  app.delete("/api/schedule-presets/:id", requireTeamAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const success = await storage.deleteWorkSchedulePreset(req.params.id, clinicId);
@@ -349,7 +349,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // POST /api/convenios - Create new convenio
-  app.post("/api/convenios", async (req, res) => {
+  app.post("/api/convenios", requireTeamAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
 
@@ -385,7 +385,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // PATCH /api/convenios/:id - Update convenio
-  app.patch("/api/convenios/:id", async (req, res) => {
+  app.patch("/api/convenios/:id", requireTeamAdmin, async (req, res) => {
     try {
       const partialSchema = insertConvenioSchema.partial();
       const validatedData = partialSchema.parse(req.body);
@@ -407,7 +407,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // DELETE /api/convenios/:id - Delete convenio
-  app.delete("/api/convenios/:id", async (req, res) => {
+  app.delete("/api/convenios/:id", requireTeamAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const success = await storage.deleteConvenio(req.params.id, clinicId);
