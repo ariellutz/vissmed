@@ -53,10 +53,9 @@ app.use(
   })
 );
 
-// Trust proxy for production (Replit uses HTTPS proxy)
-if (process.env.NODE_ENV === 'production') {
-  app.set('trust proxy', 1);
-}
+// Trust proxy — Replit usa proxy HTTPS tanto em dev quanto em produção.
+// Necessário para express-rate-limit identificar IPs reais via X-Forwarded-For.
+app.set('trust proxy', 1);
 
 const httpServer = createServer(app);
 

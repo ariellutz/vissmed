@@ -2546,8 +2546,8 @@ export class DatabaseStorage implements IStorage {
 
   // Payment Method Fees methods
   async getPaymentMethodFees(clinicId: string | undefined): Promise<PaymentMethodFees | null> {
-    const conditions = clinicId ? eq(paymentMethodFees.clinicId, clinicId) : sql`${paymentMethodFees.clinicId} IS NULL`;
-    const result = await db.select().from(paymentMethodFees).where(conditions);
+    if (!clinicId) return null;
+    const result = await db.select().from(paymentMethodFees).where(eq(paymentMethodFees.clinicId, clinicId));
     return result[0] || null;
   }
 
@@ -2571,8 +2571,8 @@ export class DatabaseStorage implements IStorage {
 
   // WhatsApp API Config methods
   async getWhatsappApiConfig(clinicId: string | undefined): Promise<WhatsappApiConfig | null> {
-    const conditions = clinicId ? eq(whatsappApiConfig.clinicId, clinicId) : sql`${whatsappApiConfig.clinicId} IS NULL`;
-    const result = await db.select().from(whatsappApiConfig).where(conditions);
+    if (!clinicId) return null;
+    const result = await db.select().from(whatsappApiConfig).where(eq(whatsappApiConfig.clinicId, clinicId));
     return result[0] || null;
   }
 
