@@ -1,6 +1,18 @@
 import { GoogleGenAI } from "@google/genai";
 import OpenAI from "openai";
+import type { Request, Response, NextFunction } from "express";
 import { getRedisClient } from "../redis";
+import { auditSuspiciousAccess } from "../audit";
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = req.session.user;
+  if (!user) return res.status(401).json({ error: "Não autenticado" });
+  if (user.role !== "admin" && user.role !== "master" && user.role !== "gerente") {
+    auditSuspiciousAccess(req, "users", req.params.id || "_", "ROLE_DENIED");
+    return res.status(403).json({ error: "Acesso negado" });
+  }
+  next();
+}
 
 const sendingNotificationsFallback = new Set<string>();
 const NOTIF_LOCK_TTL = 300;

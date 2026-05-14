@@ -3,13 +3,11 @@ import { storage } from "../storage";
 import { sendWhatsAppTemplate } from "../whatsapp-service";
 import { z } from "zod";
 import fs from "fs";
+import { requireAdmin } from "./shared";
 
 export function registerWhatsappRoutes(app: Express) {
-  app.get("/api/whatsapp/config", async (req, res) => {
+  app.get("/api/whatsapp/config", requireAdmin, async (req, res) => {
     try {
-      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
-        return res.status(403).json({ error: "Acesso negado" });
-      }
       const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
       if (!config && req.session.user.role === 'master') {
@@ -30,16 +28,13 @@ export function registerWhatsappRoutes(app: Express) {
   });
 
   // PUT /api/whatsapp/config - Save/Update WhatsApp API config
-  app.put("/api/whatsapp/config", async (req, res) => {
+  app.put("/api/whatsapp/config", requireAdmin, async (req, res) => {
     const debugLog = (msg: string, data?: any) => {
       const ts = new Date().toISOString();
       const line = `${ts} [PUT /api/whatsapp/config] ${msg}${data !== undefined ? ' ' + JSON.stringify(data, null, 2) : ''}\n`;
       try { fs.appendFileSync('/tmp/whatsapp-debug.log', line); } catch {}
     };
     try {
-      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
-        return res.status(403).json({ error: "Acesso negado" });
-      }
       const clinicId = req.session.user?.clinicId;
       let effectiveClinicId = clinicId;
       debugLog('Session user', { role: req.session.user.role, clinicId, effectiveClinicId });
@@ -138,11 +133,8 @@ export function registerWhatsappRoutes(app: Express) {
   });
 
   // POST /api/whatsapp/test-connection - Test WhatsApp API connection
-  app.post("/api/whatsapp/test-connection", async (req, res) => {
+  app.post("/api/whatsapp/test-connection", requireAdmin, async (req, res) => {
     try {
-      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
-        return res.status(403).json({ error: "Acesso negado" });
-      }
       const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
       if (!config && req.session.user.role === 'master') {
@@ -159,11 +151,8 @@ export function registerWhatsappRoutes(app: Express) {
   });
 
   // POST /api/whatsapp/send-test - Send a test WhatsApp message
-  app.post("/api/whatsapp/send-test", async (req, res) => {
+  app.post("/api/whatsapp/send-test", requireAdmin, async (req, res) => {
     try {
-      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
-        return res.status(403).json({ error: "Acesso negado" });
-      }
       const clinicId = req.session.user?.clinicId;
       let config = await storage.getWhatsappApiConfig(clinicId);
       if (!config && req.session.user.role === 'master') {
@@ -224,11 +213,8 @@ export function registerWhatsappRoutes(app: Express) {
   });
 
   // GET /api/whatsapp/messages - Get WhatsApp message history
-  app.get("/api/whatsapp/messages", async (req, res) => {
+  app.get("/api/whatsapp/messages", requireAdmin, async (req, res) => {
     try {
-      if (!req.session.user || !['admin', 'master'].includes(req.session.user.role)) {
-        return res.status(403).json({ error: "Acesso negado" });
-      }
       const clinicId = req.session.user?.clinicId;
       const limit = Math.min(parseInt(req.query.limit as string) || 50, 100);
       const offset = parseInt(req.query.offset as string) || 0;
@@ -250,7 +236,7 @@ export function registerWhatsappRoutes(app: Express) {
     }
   });
 
-  app.post("/api/appointment-reminders", async (req, res) => {
+  app.post("/api/appointment-reminders", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session?.user?.clinicId || null;
       const { name, minutesBefore, templateId, isActive } = req.body;
@@ -270,7 +256,7 @@ export function registerWhatsappRoutes(app: Express) {
     }
   });
 
-  app.put("/api/appointment-reminders/:id", async (req, res) => {
+  app.put("/api/appointment-reminders/:id", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;
       const clinicId = req.session.user?.clinicId;
@@ -290,7 +276,7 @@ export function registerWhatsappRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/appointment-reminders/:id", async (req, res) => {
+  app.delete("/api/appointment-reminders/:id", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const deleted = await storage.deleteAppointmentReminder(req.params.id, clinicId);
@@ -303,9 +289,17 @@ export function registerWhatsappRoutes(app: Express) {
     }
   });
 
-  app.get("/api/sent-reminders", async (req, res) => {
+  app.get("/api/sent-reminders", requireAdmin, async (req, res) => {
     try {
       const appointmentId = req.query.appointmentId as string | undefined;
+      const clinicId = req.session.user?.clinicId;
+      if (!appointmentId) {
+        return res.status(400).json({ error: "appointmentId é obrigatório" });
+      }
+      const appointment = await storage.getAppointment(appointmentId, clinicId);
+      if (!appointment) {
+        return res.status(404).json({ error: "Agendamento não encontrado" });
+      }
       const reminders = await storage.getSentReminders(appointmentId);
       res.json(reminders);
     } catch (error) {
@@ -313,7 +307,7 @@ export function registerWhatsappRoutes(app: Express) {
     }
   });
 
-  app.post("/api/appointment-reminders/seed-defaults", async (req, res) => {
+  app.post("/api/appointment-reminders/seed-defaults", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session?.user?.clinicId || null;
       const existing = await storage.getAppointmentReminders(clinicId);

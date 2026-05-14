@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertSignedDocumentSchema, insertTvPanelConfigSchema } from "@shared/schema";
-import { RESOURCE_NOT_FOUND } from "./shared";
+import { RESOURCE_NOT_FOUND, requireAdmin } from "./shared";
 import { z } from "zod";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { validateVideoToken, generateVideoToken } from "../middleware/video-token";
@@ -333,7 +333,7 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.put("/api/tv-panel-config", async (req, res) => {
+  app.put("/api/tv-panel-config", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       if (!clinicId) return res.status(401).json({ error: "Não autorizado" });
@@ -377,7 +377,7 @@ export function registerMiscRoutes(app: Express) {
     }
   });
 
-  app.post("/api/patient-credits/refund", async (req, res) => {
+  app.post("/api/patient-credits/refund", requireAdmin, async (req, res) => {
     try {
       const { clientId, amount, refundType, installments, description } = req.body;
       if (!clientId || !amount || !refundType) {

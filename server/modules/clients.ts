@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertClientSchema, insertPatientNoteSchema, insertMedicalDocumentSchema, clients as clientsTable } from "@shared/schema";
-import { RESOURCE_NOT_FOUND } from "./shared";
+import { RESOURCE_NOT_FOUND, requireAdmin } from "./shared";
 import { z } from "zod";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { db } from "../db/drizzle";
@@ -112,7 +112,7 @@ export function registerClientRoutes(app: Express) {
   // ============================================================================
 
   // GET /api/clients/:id/portal-access — current portal status for the patient
-  app.get("/api/clients/:id/portal-access", async (req, res) => {
+  app.get("/api/clients/:id/portal-access", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.id, clinicId);
@@ -137,7 +137,7 @@ export function registerClientRoutes(app: Express) {
   });
 
   // PATCH /api/clients/:id/portal-access — update portal email/username/enabled
-  app.patch("/api/clients/:id/portal-access", async (req, res) => {
+  app.patch("/api/clients/:id/portal-access", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const oldClient = await storage.getClient(req.params.id, clinicId);
@@ -237,7 +237,7 @@ export function registerClientRoutes(app: Express) {
   });
 
   // POST /api/clients/:id/portal-access/reset-password — set a new password (clinic side)
-  app.post("/api/clients/:id/portal-access/reset-password", async (req, res) => {
+  app.post("/api/clients/:id/portal-access/reset-password", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.id, clinicId);
@@ -288,7 +288,7 @@ export function registerClientRoutes(app: Express) {
   });
 
   // POST /api/clients/:id/portal-access/revoke — clear credentials and disable access
-  app.post("/api/clients/:id/portal-access/revoke", async (req, res) => {
+  app.post("/api/clients/:id/portal-access/revoke", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const client = await storage.getClient(req.params.id, clinicId);

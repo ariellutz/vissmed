@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertPaymentMethodFeesSchema, insertMedicationSchema } from "@shared/schema";
-import { RESOURCE_NOT_FOUND } from "./shared";
+import { RESOURCE_NOT_FOUND, requireAdmin } from "./shared";
 import { z } from "zod";
 import { aiLimiter } from "../middleware/rate-limiter";
 import { GoogleGenAI } from "@google/genai";
@@ -364,7 +364,7 @@ export function registerFinanceRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/cash-register/transaction/:id", async (req, res) => {
+  app.delete("/api/cash-register/transaction/:id", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       await storage.deleteCashTransaction(req.params.id, clinicId);
@@ -538,7 +538,7 @@ export function registerFinanceRoutes(app: Express) {
   });
 
   // POST /api/finance/payment-fees - Create/update payment method fees
-  app.post("/api/finance/payment-fees", async (req, res) => {
+  app.post("/api/finance/payment-fees", requireAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const validatedData = insertPaymentMethodFeesSchema.parse(req.body);
