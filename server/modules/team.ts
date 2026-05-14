@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
 import { emitUpdate } from "../index";
 import { insertTeamMemberSchema, insertWorkSchedulePresetSchema, insertConvenioSchema, appointmentRatings } from "@shared/schema";
@@ -8,6 +8,16 @@ import bcrypt from "bcryptjs";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { db } from "../db/drizzle";
 import { inArray, sql, eq } from "drizzle-orm";
+
+function requireTeamAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = req.session.user;
+  if (!user) return res.status(401).json({ error: "Não autenticado" });
+  if (user.role !== "admin" && user.role !== "master" && user.role !== "gerente") {
+    auditSuspiciousAccess(req, "team_members", req.params.id || "_", "ROLE_DENIED");
+    return res.status(403).json({ error: "Acesso negado" });
+  }
+  next();
+}
 
 export async function getRatingAggregatesByDoctorIds(doctorIds: string[]): Promise<Map<string, { avg: number; count: number }>> {
   const map = new Map<string, { avg: number; count: number }>();
@@ -62,7 +72,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // POST /api/team - Create new team member
-  app.post("/api/team", async (req, res) => {
+  app.post("/api/team", requireTeamAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       
@@ -118,7 +128,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // PATCH /api/team/:id - Update team member
-  app.patch("/api/team/:id", async (req, res) => {
+  app.patch("/api/team/:id", requireTeamAdmin, async (req, res) => {
     try {
       const partialSchema = insertTeamMemberSchema.partial();
       const validatedData = partialSchema.parse(req.body);
@@ -177,7 +187,7 @@ export function registerTeamRoutes(app: Express) {
   });
 
   // DELETE /api/team/:id - Delete team member
-  app.delete("/api/team/:id", async (req, res) => {
+  app.delete("/api/team/:id", requireTeamAdmin, async (req, res) => {
     try {
       const clinicId = req.session.user?.clinicId;
       const success = await storage.deleteTeamMember(req.params.id, clinicId);
