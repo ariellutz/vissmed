@@ -1,21 +1,17 @@
-import { useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
   Download,
   ShieldAlert,
-  Eye,
   FileText,
   ShieldCheck,
   CheckCircle2,
   XCircle,
   Calendar,
-  User,
-  Inbox,
   Clock,
   ShieldX,
 } from "lucide-react";
-import { format, isToday, isYesterday } from "date-fns";
+import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -29,14 +25,6 @@ type LgpdRequest = {
   status: string;
   requestedAt: string;
 };
-type AccessLog = {
-  id: string;
-  action: string;
-  entity: string;
-  userName?: string;
-  userRole?: string;
-  createdAt: string;
-};
 
 const REQUEST_STATUS: Record<string, { label: string; color: string; Icon: any }> = {
   pending: { label: "Em análise", color: "text-amber-600", Icon: Clock },
@@ -44,45 +32,10 @@ const REQUEST_STATUS: Record<string, { label: string; color: string; Icon: any }
   rejected: { label: "Rejeitada", color: "text-red-600", Icon: XCircle },
 };
 
-const ACTION_LABEL: Record<string, string> = {
-  VIEW: "Visualização",
-  CREATE: "Criação",
-  UPDATE: "Atualização",
-  DELETE: "Exclusão",
-  LOGIN: "Login",
-  LOGOUT: "Logout",
-};
-
-const ENTITY_LABEL: Record<string, string> = {
-  appointments: "Consulta",
-  documents: "Documento",
-  clients: "Cadastro",
-  cash_register_transactions: "Pagamento",
-  patient_credits: "Créditos",
-  whatsapp_messages: "Notificação",
-  prontuario: "Prontuário",
-  consultations: "Atendimento",
-};
-
-const ROLE_LABEL: Record<string, string> = {
-  doctor: "Médico(a)",
-  admin: "Administrador",
-  master: "Master",
-  user: "Atendente",
-  patient: "Paciente",
-};
-
-function dayBucket(d: Date) {
-  if (isToday(d)) return "Hoje";
-  if (isYesterday(d)) return "Ontem";
-  return format(d, "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
-}
-
 export default function PatientPrivacidadePage() {
   const { toast } = useToast();
   const { data: consents } = useQuery<any>({ queryKey: ["/api/patient-portal/lgpd/consents"] });
   const { data: requests = [] } = useQuery<LgpdRequest[]>({ queryKey: ["/api/patient-portal/lgpd/requests"] });
-  const { data: log = [] } = useQuery<AccessLog[]>({ queryKey: ["/api/patient-portal/lgpd/access-log"] });
 
   const exportMut = useMutation({
     mutationFn: () => patientApi("POST", "/api/patient-portal/lgpd/export-request"),
@@ -99,19 +52,6 @@ export default function PatientPrivacidadePage() {
     window.open("/api/patient-portal/lgpd/export-download", "_blank");
   };
 
-  const groupedLog = useMemo(() => {
-    const map = new Map<string, AccessLog[]>();
-    const sorted = [...log].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-    for (const e of sorted.slice(0, 30)) {
-      const key = dayBucket(new Date(e.createdAt));
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(e);
-    }
-    return Array.from(map.entries());
-  }, [log]);
-
   return (
     <PatientLayout>
       <div className="space-y-12 py-2">
@@ -124,7 +64,7 @@ export default function PatientPrivacidadePage() {
             <span>Privacidade e LGPD</span>
           </h1>
           <p className="text-gray-500 mt-2 text-sm max-w-2xl">
-            Você é titular dos seus dados pessoais. Aqui você pode exportá-los, solicitar exclusão e ver quem acessou seu prontuário.
+            Você é titular dos seus dados pessoais. Aqui você pode exportá-los e solicitar a exclusão da sua conta.
           </p>
         </header>
 
@@ -246,73 +186,6 @@ export default function PatientPrivacidadePage() {
           </section>
         )}
 
-        {/* Quem acessou seus dados */}
-        <section className="pb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xs uppercase tracking-wider text-gray-500 font-medium flex items-center gap-2">
-              <Eye className="h-3.5 w-3.5 text-[#4a9f91]" />
-              Quem acessou seus dados
-            </h2>
-            {log.length > 0 && (
-              <span className="text-xs text-gray-400">
-                Últimos {Math.min(log.length, 30)} acessos
-              </span>
-            )}
-          </div>
-
-          {log.length === 0 ? (
-            <EmptyState />
-          ) : (
-            <div className="space-y-10" data-testid="list-access-log">
-              {groupedLog.map(([day, items]) => (
-                <div key={day}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                    <h3 className="text-xs uppercase tracking-wider text-gray-500 font-medium">
-                      {day}
-                    </h3>
-                  </div>
-                  <ul className="divide-y divide-gray-200 border-t border-gray-200">
-                    {items.map((e) => (
-                      <li
-                        key={e.id}
-                        data-testid={`row-access-${e.id}`}
-                        className="flex items-start gap-3 py-3"
-                      >
-                        <div className="h-8 w-8 rounded-full bg-gray-50 text-gray-500 flex items-center justify-center shrink-0">
-                          <Eye className="h-4 w-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm text-gray-900">
-                            <span className="font-medium">
-                              {ACTION_LABEL[e.action] || e.action}
-                            </span>
-                            <span className="text-gray-400 mx-1.5">·</span>
-                            <span className="text-gray-700">
-                              {ENTITY_LABEL[e.entity] || e.entity}
-                            </span>
-                          </div>
-                          <div className="text-xs text-gray-500 mt-1 flex items-center flex-wrap gap-x-3 gap-y-1">
-                            {e.userName && (
-                              <span className="inline-flex items-center gap-1">
-                                <User className="h-3 w-3" />
-                                {e.userName}
-                                {e.userRole ? ` · ${ROLE_LABEL[e.userRole] || e.userRole}` : ""}
-                              </span>
-                            )}
-                            <span className="tabular-nums">
-                              {format(new Date(e.createdAt), "HH:mm", { locale: ptBR })}
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
       </div>
     </PatientLayout>
   );
@@ -400,19 +273,3 @@ function RightAction({
   );
 }
 
-function EmptyState() {
-  return (
-    <div
-      className="flex flex-col items-center justify-center text-center py-16 px-4"
-      data-testid="empty-access-log"
-    >
-      <div className="h-14 w-14 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mb-4">
-        <Inbox className="h-7 w-7" />
-      </div>
-      <h3 className="text-base font-medium text-gray-900">Nenhum acesso registrado</h3>
-      <p className="text-sm text-gray-500 mt-1 max-w-xs">
-        Quando alguém da clínica acessar seus dados, ficará registrado aqui.
-      </p>
-    </div>
-  );
-}
