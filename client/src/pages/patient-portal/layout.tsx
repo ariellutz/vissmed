@@ -41,7 +41,7 @@ export default function PatientLayout({ children, fullBleed }: { children: React
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       {/* Desktop sidebar */}
       <aside className="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 sticky top-0 h-screen">
-        <div className="shrink-0 flex items-center gap-3 px-4 py-6 border-b border-gray-100">
+        <div className="shrink-0 flex items-center gap-3 px-4 py-6 border-b border-gray-300">
           {clinic.logo ? (
             <img src={clinic.logo} alt={clinic.name} className="h-10 w-10 rounded-full object-cover" />
           ) : (
