@@ -5,6 +5,7 @@ import { publicLimiter } from "../middleware/rate-limiter";
 import { z } from "zod";
 import { generateResponseHtml, generateCancelFormHtml, generateSlug } from "./shared";
 import { auditSuspiciousAccess } from "../audit";
+import { verifyActionToken, verifyAnyActionToken } from "../utils/action-token";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { insertAppointmentSchema } from "@shared/schema";
 import { isPublicBookingEnabled, isMaintenanceMode } from "../feature-flags";
@@ -575,12 +576,18 @@ export function registerPublicRoutes(app: Express) {
 
   app.get("/confirmar-agenda", async (req, res) => {
     const id = req.query.id as string;
+    const token = req.query.t as string | undefined;
     if (!id) {
       return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
     }
+    const kind = verifyAnyActionToken(id, token);
+    if (!kind) {
+      auditSuspiciousAccess(req, "appointments", id, "INVALID_ACTION_TOKEN");
+      return res.send(generateResponseHtml("error", "Link inválido", "Este link não é válido ou já expirou."));
+    }
 
     try {
-      const notification = await storage.getNotification(id);
+      const notification = kind === "wl" ? await storage.getNotification(id) : null;
 
       if (notification) {
         if (notification.status === 'confirmed') {
@@ -665,7 +672,7 @@ export function registerPublicRoutes(app: Express) {
         ));
       }
 
-      const appointment = await storage.getAppointment(id);
+      const appointment = kind === "ap" ? await storage.getAppointment(id) : null;
       if (appointment) {
         if (appointment.status === 'cancelled') {
           return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
@@ -710,12 +717,18 @@ export function registerPublicRoutes(app: Express) {
 
   app.get("/cancelar-agenda", async (req, res) => {
     const id = req.query.id as string;
+    const token = req.query.t as string | undefined;
     if (!id) {
       return res.send(generateResponseHtml("error", "Link inválido", "O link não contém as informações necessárias."));
     }
+    const kind = verifyAnyActionToken(id, token);
+    if (!kind) {
+      auditSuspiciousAccess(req, "appointments", id, "INVALID_ACTION_TOKEN");
+      return res.send(generateResponseHtml("error", "Link inválido", "Este link não é válido ou já expirou."));
+    }
 
     try {
-      const notification = await storage.getNotification(id);
+      const notification = kind === "wl" ? await storage.getNotification(id) : null;
 
       if (notification) {
         if (notification.status === 'dismissed') {
@@ -744,7 +757,7 @@ export function registerPublicRoutes(app: Express) {
         ));
       }
 
-      const appointment = await storage.getAppointment(id);
+      const appointment = kind === "ap" ? await storage.getAppointment(id) : null;
       if (appointment) {
         if (appointment.status === 'cancelled') {
           return res.send(generateResponseHtml("info", "Já cancelado", "Esta consulta já foi cancelada anteriormente."));
@@ -756,7 +769,7 @@ export function registerPublicRoutes(app: Express) {
         const [y, m, d] = appointment.date.split("-");
         const formattedDate = `${d}/${m}/${y}`;
 
-        return res.send(generateCancelFormHtml(id, appointment.patientName, formattedDate, appointment.time, appointment.doctor, appointment.specialty || ""));
+        return res.send(generateCancelFormHtml(id, appointment.patientName, formattedDate, appointment.time, appointment.doctor, appointment.specialty || "", token || ""));
       }
 
       return res.send(generateResponseHtml("error", "Não encontrado", "Este link não é válido ou já expirou."));
@@ -767,9 +780,13 @@ export function registerPublicRoutes(app: Express) {
   });
 
   app.post("/api/cancel-appointment-reminder", async (req, res) => {
-    const { appointmentId, reason } = req.body;
+    const { appointmentId, reason, token } = req.body;
     if (!appointmentId) {
       return res.status(400).json({ error: "ID do agendamento é obrigatório" });
+    }
+    if (!verifyActionToken("ap", appointmentId, token)) {
+      auditSuspiciousAccess(req, "appointments", appointmentId, "INVALID_ACTION_TOKEN");
+      return res.status(404).json({ error: "Agendamento não encontrado" });
     }
 
     try {

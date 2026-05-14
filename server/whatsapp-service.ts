@@ -3,6 +3,7 @@ import type { WaitlistNotification } from "@shared/schema";
 import { isWhatsappEnabled } from "./feature-flags";
 import { pool } from "./db/pool";
 import type { PoolClient } from "pg";
+import { signActionToken } from "./utils/action-token";
 
 const WAITLIST_LOCK_NS = 8472913; // arbitrary stable namespace for waitlist notif locks
 
@@ -199,13 +200,13 @@ export async function processWaitlistNotification(
         type: "BUTTON",
         sub_type: "url",
         index: 0,
-        parameters: [{ type: "text", text: `?id=${notification.id}` }],
+        parameters: [{ type: "text", text: `?id=${notification.id}&t=${signActionToken("wl", notification.id)}` }],
       },
       {
         type: "BUTTON",
         sub_type: "url",
         index: 1,
-        parameters: [{ type: "text", text: `?id=${notification.id}` }],
+        parameters: [{ type: "text", text: `?id=${notification.id}&t=${signActionToken("wl", notification.id)}` }],
       },
     ];
 
@@ -421,7 +422,7 @@ export async function sendConfirmationNotification(
       type: "BUTTON",
       sub_type: "URL",
       index,
-      parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+      parameters: [{ type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` }],
     });
 
     let templateComponents: any[];
@@ -435,7 +436,7 @@ export async function sendConfirmationNotification(
           return {
             ...comp,
             sub_type: "URL",
-            parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+            parameters: [{ type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` }],
           };
         }
         return comp;
@@ -698,7 +699,7 @@ export async function processAppointmentReminder(
         type: "BUTTON",
         sub_type: "URL",
         index: 0,
-        parameters: [{ type: "text", text: `?id=${appointment.id}` }],
+        parameters: [{ type: "text", text: `?id=${appointment.id}&t=${signActionToken("ap", appointment.id)}` }],
       },
     ];
 

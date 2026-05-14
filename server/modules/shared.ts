@@ -256,7 +256,7 @@ export function generateResponseHtml(type: "success" | "error" | "info" | "cance
 </html>`;
 }
 
-export function generateCancelFormHtml(appointmentId: string, patientName: string, date: string, time: string, doctor: string, specialty: string): string {
+export function generateCancelFormHtml(appointmentId: string, patientName: string, date: string, time: string, doctor: string, specialty: string, token: string = ""): string {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -436,7 +436,7 @@ export function generateCancelFormHtml(appointmentId: string, patientName: strin
         const res = await fetch('/api/cancel-appointment-reminder', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ appointmentId: '${appointmentId}', reason })
+          body: JSON.stringify({ appointmentId: '${appointmentId}', token: '${token}', reason })
         });
         const data = await res.json();
         if (res.ok && data.success) {
