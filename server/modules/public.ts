@@ -4,6 +4,7 @@ import { emitUpdate } from "../index";
 import { publicLimiter } from "../middleware/rate-limiter";
 import { z } from "zod";
 import { generateResponseHtml, generateCancelFormHtml, generateSlug } from "./shared";
+import { auditSuspiciousAccess } from "../audit";
 import { sendNewAppointmentNotification, sendConfirmationNotification } from "../whatsapp-service";
 import { insertAppointmentSchema } from "@shared/schema";
 import { isPublicBookingEnabled, isMaintenanceMode } from "../feature-flags";
@@ -141,6 +142,12 @@ export function registerPublicRoutes(app: Express) {
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
+      // Cross-tenant: doctorId precisa pertencer à clínica informada
+      const doctor = await storage.getTeamMember(doctorId, clinicId);
+      if (!doctor) {
+        auditSuspiciousAccess(req, "team_members", doctorId, "PUBLIC_OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Profissional não encontrado nesta clínica" });
+      }
       // Auto-create patient if not already in clinic (matched by phone or name)
       try {
         const existingClient = await storage.findClientByNameOrPhone(patientName, contactPhone, clinicId);
@@ -180,9 +187,15 @@ export function registerPublicRoutes(app: Express) {
 
   app.get("/api/public/availability", async (req, res) => {
     try {
-      const { doctorId, date, duration } = req.query;
-      if (!doctorId || !date) {
-        return res.status(400).json({ error: "doctorId e date são obrigatórios" });
+      const { doctorId, date, duration, clinicId } = req.query;
+      if (!doctorId || !date || !clinicId) {
+        return res.status(400).json({ error: "clinicId, doctorId e date são obrigatórios" });
+      }
+      // Cross-tenant: doctorId precisa pertencer à clínica informada
+      const doctor = await storage.getTeamMember(doctorId as string, clinicId as string);
+      if (!doctor) {
+        auditSuspiciousAccess(req, "team_members", doctorId as string, "PUBLIC_OWNERSHIP_FAILED");
+        return res.status(404).json({ error: "Profissional não encontrado nesta clínica" });
       }
       let durationMinutes = duration ? parseInt(duration as string) : 30;
       if (isNaN(durationMinutes) || durationMinutes < 5 || durationMinutes > 480) {
@@ -212,7 +225,23 @@ export function registerPublicRoutes(app: Express) {
       if (!clinic || clinic.status !== 'active') {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
-      
+
+      // Cross-tenant: FKs no body precisam pertencer à clínica
+      if (req.body.clientId) {
+        const c = await storage.getClient(req.body.clientId, clinicId);
+        if (!c) {
+          auditSuspiciousAccess(req, "clients", req.body.clientId, "PUBLIC_OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Paciente não encontrado nesta clínica" });
+        }
+      }
+      if (req.body.convenioId) {
+        const cv = await storage.getConvenio(req.body.convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", req.body.convenioId, "PUBLIC_OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Convênio não encontrado nesta clínica" });
+        }
+      }
+
       let clientId = req.body.clientId;
       if (!clientId && req.body.patientName) {
         let birthDate: string | null = null;
@@ -282,7 +311,7 @@ export function registerPublicRoutes(app: Express) {
       };
 
       if (appointmentData.doctor && appointmentData.date && appointmentData.time) {
-        const teamMembers = await storage.getTeamMembers();
+        const teamMembers = await storage.getTeamMembers(clinicId);
         const doctor = teamMembers.find(m => m.name === appointmentData.doctor);
         if (doctor) {
           const isDuringBreak = await storage.isTimeDuringBreak(doctor.id, appointmentData.date, appointmentData.time);
@@ -341,6 +370,22 @@ export function registerPublicRoutes(app: Express) {
 
       if (!clinic.moduleOnlinePayments) {
         return res.status(400).json({ message: 'Esta clínica não aceita pagamentos online' });
+      }
+
+      // Cross-tenant: FKs no body precisam pertencer à clínica
+      if (req.body.clientId) {
+        const c = await storage.getClient(req.body.clientId, clinicId);
+        if (!c) {
+          auditSuspiciousAccess(req, "clients", req.body.clientId, "PUBLIC_OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Paciente não encontrado nesta clínica" });
+        }
+      }
+      if (convenioId) {
+        const cv = await storage.getConvenio(convenioId, clinicId);
+        if (!cv) {
+          auditSuspiciousAccess(req, "convenios", convenioId, "PUBLIC_OWNERSHIP_FAILED");
+          return res.status(404).json({ error: "Convênio não encontrado nesta clínica" });
+        }
       }
 
       let clientId = req.body.clientId;

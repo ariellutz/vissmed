@@ -354,7 +354,7 @@ export default function PublicBookingPage(props: PublicBookingProps = {}) {
     queryKey: ["public-availability", selectedDoctor?.id, dateStr, duration],
     queryFn: async () => {
       const res = await fetch(
-        `/api/public/availability?doctorId=${selectedDoctor!.id}&date=${dateStr}&duration=${duration}`
+        `/api/public/availability?clinicId=${clinicId}&doctorId=${selectedDoctor!.id}&date=${dateStr}&duration=${duration}`
       );
       if (!res.ok) throw new Error("Erro ao buscar horários");
       return res.json();
