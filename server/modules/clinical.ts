@@ -174,6 +174,14 @@ export function registerClinicalRoutes(app: Express) {
           return res.status(404).json(RESOURCE_NOT_FOUND);
         }
       }
+      // Garante que doctorId só persiste se for um team_member válido (evita FK violation
+      // quando um admin/master sem registro em team_members está logado).
+      if (validatedData.doctorId) {
+        const teamMember = await storage.getTeamMember(validatedData.doctorId, clinicId);
+        if (!teamMember) {
+          validatedData.doctorId = null;
+        }
+      }
       const record = await storage.createAttendanceRecord(validatedData);
       audit(req, "CREATE", "attendance_records", record.id, { newData: record as any });
       emitUpdate('attendance:created');
@@ -206,6 +214,12 @@ export function registerClinicalRoutes(app: Express) {
       // SEGURANÇA: clinicId e appointmentId são imutáveis (isolamento multi-tenant)
       const { clinicId: _stripClinicId, appointmentId: _stripAppointmentId, ...bodyWithoutTenantKeys } = req.body || {};
       const validatedData = updateSchema.parse(bodyWithoutTenantKeys);
+      if (validatedData.doctorId) {
+        const teamMember = await storage.getTeamMember(validatedData.doctorId, clinicId);
+        if (!teamMember) {
+          validatedData.doctorId = null;
+        }
+      }
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
         return res.status(404).json(RESOURCE_NOT_FOUND);
@@ -241,6 +255,12 @@ export function registerClinicalRoutes(app: Express) {
       // SEGURANÇA: clinicId e appointmentId são imutáveis (isolamento multi-tenant)
       const { clinicId: _stripClinicId, appointmentId: _stripAppointmentId, ...bodyWithoutTenantKeys } = req.body || {};
       const validatedData = updateSchema.parse(bodyWithoutTenantKeys);
+      if (validatedData.doctorId) {
+        const teamMember = await storage.getTeamMember(validatedData.doctorId, clinicId);
+        if (!teamMember) {
+          validatedData.doctorId = null;
+        }
+      }
       const record = await storage.updateAttendanceRecord(req.params.id, validatedData);
       if (!record) {
         return res.status(404).json(RESOURCE_NOT_FOUND);

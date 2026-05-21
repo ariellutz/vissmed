@@ -7295,18 +7295,28 @@ export default function ProntuarioPage() {
         setSaveButtonState('idle');
       }, 1500);
     };
+
+    const onSaveError = (err: unknown) => {
+      console.error('Erro ao salvar progresso:', err);
+      setSaveButtonState('idle');
+      toast({
+        title: 'Não foi possível salvar',
+        description: 'Ocorreu um erro ao salvar o progresso. Tente novamente.',
+        variant: 'destructive',
+      });
+    };
     
     if (attendanceId) {
       updateRecordMutation.mutate({
         id: attendanceId,
         data: getRecordData(),
-      }, { onSuccess: onSaveSuccess });
+      }, { onSuccess: onSaveSuccess, onError: onSaveError });
     } else {
       createRecordMutation.mutate({
         ...getRecordData(),
         status: 'in-progress',
         startedAt: new Date(),
-      }, { onSuccess: onSaveSuccess });
+      }, { onSuccess: onSaveSuccess, onError: onSaveError });
     }
   };
 
