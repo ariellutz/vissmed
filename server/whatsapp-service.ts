@@ -452,6 +452,26 @@ export async function sendConfirmationNotification(
       ];
     }
 
+    // Grava o dedup ANTES de enviar (com UNIQUE em appointment_id, dois workers
+    // concorrentes não conseguem inserir os dois). Se INSERT falhar, aborta.
+    let sentConfirmationRow: { id: string } | undefined;
+    try {
+      sentConfirmationRow = await storage.createSentConfirmation({
+        clinicId: clinicId!,
+        appointmentId: appointment.id,
+        patientName: appointment.patientName,
+        patientPhone: appointment.patientPhone,
+        appointmentDate: appointment.date,
+        appointmentTime: appointment.time,
+        doctor: appointment.doctor,
+        specialty: appointment.specialty || null,
+        status: "pending",
+      });
+    } catch (insertErr: any) {
+      console.error("[WhatsApp] Falha ao registrar dedup de confirmação, abortando envio:", insertErr?.message || insertErr);
+      return { success: false, error: "Confirmação já registrada para este agendamento" };
+    }
+
     const result = await sendWhatsAppTemplate(
       apiUrl,
       config.accessToken,
@@ -475,18 +495,12 @@ export async function sendConfirmationNotification(
       sentAt: result.success ? new Date() : null,
     });
 
-    if (result.success) {
-      await storage.createSentConfirmation({
-        clinicId: clinicId!,
-        appointmentId: appointment.id,
-        patientName: appointment.patientName,
-        patientPhone: appointment.patientPhone,
-        appointmentDate: appointment.date,
-        appointmentTime: appointment.time,
-        doctor: appointment.doctor,
-        specialty: appointment.specialty || null,
-        status: "sent",
-      });
+    if (sentConfirmationRow) {
+      try {
+        await storage.updateSentConfirmation(sentConfirmationRow.id, {
+          status: result.success ? "sent" : "failed",
+        });
+      } catch {}
     }
 
     if (result.success && clinicId) {
@@ -588,6 +602,29 @@ export async function sendReminderNotification(
       ];
     }
 
+    // Grava o dedup ANTES de disparar a mensagem. Se a gravação falhar (FK, lock,
+    // race entre crons) abortamos para não enviar duplicado. Se o envio falhar
+    // depois, atualizamos o status para "failed" mas mantemos a linha de dedup
+    // para impedir reenvio automático.
+    let sentReminderRow: { id: string } | undefined;
+    try {
+      sentReminderRow = await storage.createSentReminder({
+        clinicId: clinicId!,
+        appointmentId: appointment.id,
+        reminderId: dedupKey,
+        patientName: appointment.patientName,
+        patientPhone: appointment.patientPhone,
+        appointmentDate: appointment.date,
+        appointmentTime: appointment.time,
+        doctor: appointment.doctor,
+        specialty: appointment.specialty || null,
+        status: "pending",
+      });
+    } catch (insertErr: any) {
+      console.error("[WhatsApp] Falha ao registrar dedup de lembrete, abortando envio:", insertErr?.message || insertErr);
+      return { success: false, error: "Falha ao registrar dedup de lembrete" };
+    }
+
     const result = await sendWhatsAppTemplate(
       apiUrl,
       config.accessToken,
@@ -611,19 +648,12 @@ export async function sendReminderNotification(
       sentAt: result.success ? new Date() : null,
     });
 
-    if (result.success) {
-      await storage.createSentReminder({
-        clinicId: clinicId!,
-        appointmentId: appointment.id,
-        reminderId: dedupKey,
-        patientName: appointment.patientName,
-        patientPhone: appointment.patientPhone,
-        appointmentDate: appointment.date,
-        appointmentTime: appointment.time,
-        doctor: appointment.doctor,
-        specialty: appointment.specialty || null,
-        status: "sent",
-      });
+    if (sentReminderRow) {
+      try {
+        await storage.updateSentReminder(sentReminderRow.id, {
+          status: result.success ? "sent" : "failed",
+        });
+      } catch {}
     }
 
     if (result.success && clinicId) {
@@ -703,6 +733,27 @@ export async function processAppointmentReminder(
       },
     ];
 
+    // Grava dedup ANTES de enviar; com UNIQUE em (appointment_id, reminder_id)
+    // o segundo worker concorrente leva erro e aborta.
+    let sentReminder: { id: string };
+    try {
+      sentReminder = await storage.createSentReminder({
+        clinicId: clinicId!,
+        appointmentId: appointment.id,
+        reminderId,
+        patientName: appointment.patientName,
+        patientPhone: appointment.patientPhone,
+        appointmentDate: appointment.date,
+        appointmentTime: appointment.time,
+        doctor: appointment.doctor,
+        specialty: appointment.specialty || null,
+        status: "pending",
+      });
+    } catch (insertErr: any) {
+      console.error("[WhatsApp] Falha ao registrar dedup de lembrete (processAppointmentReminder):", insertErr?.message || insertErr);
+      return { success: false, error: "Lembrete já registrado" };
+    }
+
     const result = await sendWhatsAppTemplate(
       config.apiUrl,
       config.accessToken,
@@ -711,18 +762,11 @@ export async function processAppointmentReminder(
       templateComponents
     );
 
-    const sentReminder = await storage.createSentReminder({
-      clinicId: clinicId!,
-      appointmentId: appointment.id,
-      reminderId,
-      patientName: appointment.patientName,
-      patientPhone: appointment.patientPhone,
-      appointmentDate: appointment.date,
-      appointmentTime: appointment.time,
-      doctor: appointment.doctor,
-      specialty: appointment.specialty || null,
-      status: result.success ? "sent" : "failed",
-    });
+    try {
+      await storage.updateSentReminder(sentReminder.id, {
+        status: result.success ? "sent" : "failed",
+      });
+    } catch {}
 
     if (result.success && clinicId) {
       const clinic = await storage.getClinic(clinicId);

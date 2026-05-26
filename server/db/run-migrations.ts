@@ -72,6 +72,49 @@ const MIGRATIONS: Migration[] = [
         ON appointments (stripe_payment_intent_id) WHERE stripe_payment_intent_id IS NOT NULL;
     `,
   },
+  {
+    name: "0009_drop_sent_reminders_fk",
+    sql: `
+      -- Remove FK em sent_reminders.reminder_id. O campo é usado como chave lógica
+      -- de dedup por dois fluxos: processAppointmentReminder (com appointment_reminders.id)
+      -- e sendReminderNotification (com "whatsapp-reminder-<configId>" sintético).
+      -- A FK quebrava o segundo fluxo, fazendo o cron reenviar a cada 5 minutos.
+      ALTER TABLE sent_reminders
+        DROP CONSTRAINT IF EXISTS sent_reminders_reminder_id_appointment_reminders_id_fk;
+
+      CREATE INDEX IF NOT EXISTS idx_sent_reminders_appt_reminder
+        ON sent_reminders (appointment_id, reminder_id);
+    `,
+  },
+  {
+    name: "0010_dedup_unique_constraints",
+    sql: `
+      -- Saneamento: remove duplicatas de sent_reminders mantendo o mais antigo.
+      WITH dups AS (
+        SELECT id,
+          ROW_NUMBER() OVER (PARTITION BY appointment_id, reminder_id ORDER BY sent_at, id) AS rn
+        FROM sent_reminders
+      )
+      DELETE FROM sent_reminders
+      WHERE id IN (SELECT id FROM dups WHERE rn > 1);
+
+      DROP INDEX IF EXISTS idx_sent_reminders_appt_reminder;
+      CREATE UNIQUE INDEX IF NOT EXISTS sent_reminders_appt_reminder_uidx
+        ON sent_reminders (appointment_id, reminder_id);
+
+      -- Saneamento: remove duplicatas de sent_confirmations mantendo o mais antigo.
+      WITH dups2 AS (
+        SELECT id,
+          ROW_NUMBER() OVER (PARTITION BY appointment_id ORDER BY sent_at, id) AS rn
+        FROM sent_confirmations
+      )
+      DELETE FROM sent_confirmations
+      WHERE id IN (SELECT id FROM dups2 WHERE rn > 1);
+
+      CREATE UNIQUE INDEX IF NOT EXISTS sent_confirmations_appt_uidx
+        ON sent_confirmations (appointment_id);
+    `,
+  },
 ];
 
 export async function runAppMigrations(): Promise<void> {

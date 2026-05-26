@@ -722,7 +722,7 @@ export const sentReminders = pgTable("sent_reminders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
   appointmentId: varchar("appointment_id").notNull().references(() => appointments.id, { onDelete: "cascade" }),
-  reminderId: varchar("reminder_id").notNull().references(() => appointmentReminders.id, { onDelete: "cascade" }),
+  reminderId: varchar("reminder_id").notNull(),
   patientName: text("patient_name").notNull(),
   patientPhone: text("patient_phone").notNull(),
   appointmentDate: text("appointment_date").notNull(),
