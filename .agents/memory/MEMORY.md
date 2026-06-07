@@ -1,3 +1,4 @@
 - [Patient credit atomicity](patient-credit-atomicity.md) — all balance writes go through addPatientCreditAtomic/addPatientRefundAtomic (advisory lock); never read-then-write or withLock (Redis no-op without REDIS_URL).
 - [WhatsApp config fields](whatsapp-config-fields.md)
 - [NFS-e / Focus NFe](nfse-focus.md) — emit idempotency by ref, multi-tenant status 404 rule, per-clinic fiscal config must be in clinic-settings.
+- [Clinic credits auto-reset](clinic-credits-reset.md) — daily cron 00:05 BRT resets per-clinic credits on creditsResetDay; MUST reset both IA and WhatsApp credit counters together.

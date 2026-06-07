@@ -1673,7 +1673,10 @@ export class DatabaseStorage implements IStorage {
     const dayOfMonth = today.getDate();
     
     const result = await db.update(clinics)
-      .set({ currentCredits: sql`${clinics.monthlyCredits}` })
+      .set({
+        currentCredits: sql`${clinics.monthlyCredits}`,
+        currentMessageCredits: sql`${clinics.monthlyMessageCredits}`,
+      })
       .where(eq(clinics.creditsResetDay, dayOfMonth));
     
     return result.rowCount ?? 0;
