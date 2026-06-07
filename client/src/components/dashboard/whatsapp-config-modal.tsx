@@ -646,7 +646,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
 
             <div className="border-t pt-4">
               <Tabs value={activeSubTab} onValueChange={setActiveSubTab} className="w-full">
-                <TabsList className="w-full h-auto flex-wrap" data-testid="subtabs-config">
+                <TabsList className="w-full h-auto flex-wrap bg-slate-300" data-testid="subtabs-config">
                   <TabsTrigger value="waitlist" data-testid="subtab-waitlist" className="flex-1 text-xs gap-1 px-2 py-1.5">
                     <ListTodo className="w-3.5 h-3.5" />
                     Fila de Espera
