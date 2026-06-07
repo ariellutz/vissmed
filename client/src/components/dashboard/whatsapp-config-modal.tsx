@@ -646,20 +646,20 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
 
             <div className="border-t pt-4">
               <Tabs value={activeSubTab} onValueChange={setActiveSubTab} className="w-full">
-                <TabsList className="w-full h-auto flex-wrap bg-slate-300" data-testid="subtabs-config">
-                  <TabsTrigger value="waitlist" data-testid="subtab-waitlist" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                <TabsList className="w-full h-auto flex-wrap bg-slate-300 rounded-full" data-testid="subtabs-config">
+                  <TabsTrigger value="waitlist" data-testid="subtab-waitlist" className="flex-1 text-xs gap-1 px-2 py-1.5 rounded-full">
                     <ListTodo className="w-3.5 h-3.5" />
                     Fila de Espera
                   </TabsTrigger>
-                  <TabsTrigger value="new-appointment" data-testid="subtab-new-appointment" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                  <TabsTrigger value="new-appointment" data-testid="subtab-new-appointment" className="flex-1 text-xs gap-1 px-2 py-1.5 rounded-full">
                     <CalendarPlus className="w-3.5 h-3.5" />
                     Novo Agendamento
                   </TabsTrigger>
-                  <TabsTrigger value="confirmation" data-testid="subtab-confirmation" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                  <TabsTrigger value="confirmation" data-testid="subtab-confirmation" className="flex-1 text-xs gap-1 px-2 py-1.5 rounded-full">
                     <CalendarCheck className="w-3.5 h-3.5" />
                     Confirmação
                   </TabsTrigger>
-                  <TabsTrigger value="reminder" data-testid="subtab-reminder" className="flex-1 text-xs gap-1 px-2 py-1.5">
+                  <TabsTrigger value="reminder" data-testid="subtab-reminder" className="flex-1 text-xs gap-1 px-2 py-1.5 rounded-full">
                     <Bell className="w-3.5 h-3.5" />
                     Lembrete
                   </TabsTrigger>
