@@ -32,6 +32,7 @@ export type AuditEntity =
   | "whatsapp_api_config"
   | "payment_method_fees"
   | "app_settings"
+  | "nfse_emissions"
   | "session";
 
 interface AuditEntry {

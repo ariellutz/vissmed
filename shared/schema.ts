@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial, json, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, decimal, serial, json, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -67,6 +67,10 @@ export const clinics = pgTable("clinics", {
   accountHolder: text("account_holder"),
   accountHolderCpfCnpj: text("account_holder_cpf_cnpj"),
   focusNfeToken: text("focus_nfe_token"),
+  nfseAmbiente: text("nfse_ambiente").notNull().default('homologacao'), // homologacao | producao
+  nfseAliquotaIss: decimal("nfse_aliquota_iss", { precision: 5, scale: 2 }).notNull().default('5.00'),
+  nfseItemListaServico: text("nfse_item_lista_servico").notNull().default('0801'),
+  nfseCodigoTributarioMunicipio: text("nfse_codigo_tributario_municipio"),
   aiConsultationProvider: text("ai_consultation_provider"),
   aiConsultationToken: text("ai_consultation_token"),
   aiConsultationModel: text("ai_consultation_model"),
@@ -950,6 +954,42 @@ export const insertPatientCreditSchema = createInsertSchema(patientCredits).omit
 
 export type InsertPatientCredit = z.infer<typeof insertPatientCreditSchema>;
 export type PatientCredit = typeof patientCredits.$inferSelect;
+
+// NFS-e emissions (Focus NFe) — tracks each emission for status reconciliation + PDF/XML.
+export const nfseEmissions = pgTable("nfse_emissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clinicId: varchar("clinic_id").notNull().references(() => clinics.id, { onDelete: "cascade" }),
+  clientId: varchar("client_id").references(() => clients.id, { onDelete: "set null" }),
+  ref: text("ref").notNull(), // Focus NFe ref (idempotency key)
+  ambiente: text("ambiente").notNull().default('homologacao'), // homologacao | producao
+  source: text("source").notNull(), // transaction | appointment | manual
+  sourceId: text("source_id"), // transactionId / appointmentId when applicable
+  status: text("status").notNull().default('processando_autorizacao'), // processando_autorizacao | autorizado | cancelado | erro_autorizacao
+  numero: text("numero"),
+  codigoVerificacao: text("codigo_verificacao"),
+  urlPdf: text("url_pdf"),
+  urlXml: text("url_xml"),
+  valorServicos: decimal("valor_servicos", { precision: 10, scale: 2 }),
+  tomadorNome: text("tomador_nome"),
+  tomadorCpfCnpj: text("tomador_cpf_cnpj"),
+  discriminacao: text("discriminacao"),
+  errorMessage: text("error_message"),
+  origin: text("origin").notNull().default('admin'), // admin | patient_portal
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("nfse_emissions_ref_uidx").on(table.ref),
+  index("nfse_emissions_clinic_status_idx").on(table.clinicId, table.status),
+]);
+
+export const insertNfseEmissionSchema = createInsertSchema(nfseEmissions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertNfseEmission = z.infer<typeof insertNfseEmissionSchema>;
+export type NfseEmission = typeof nfseEmissions.$inferSelect;
 
 export const cashRegisterSessions = pgTable("cash_register_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

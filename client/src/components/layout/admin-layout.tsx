@@ -160,6 +160,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminCnpj, setAdminCnpj] = useState('');
   const [adminInscricaoMunicipal, setAdminInscricaoMunicipal] = useState('');
   const [adminCodigoMunicipio, setAdminCodigoMunicipio] = useState('');
+  const [adminNfseAmbiente, setAdminNfseAmbiente] = useState('homologacao');
+  const [adminNfseAliquotaIss, setAdminNfseAliquotaIss] = useState('5.00');
+  const [adminNfseItemListaServico, setAdminNfseItemListaServico] = useState('0801');
+  const [adminNfseCodigoTributarioMunicipio, setAdminNfseCodigoTributarioMunicipio] = useState('');
   const [adminBankName, setAdminBankName] = useState('');
   const [bankSearch, setBankSearch] = useState('');
   const BRAZILIAN_BANKS = [
@@ -628,6 +632,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
           cnpj: adminCnpj.trim(),
           inscricaoMunicipal: adminInscricaoMunicipal.trim(),
           codigoMunicipio: adminCodigoMunicipio.trim(),
+          nfseAmbiente: adminNfseAmbiente,
+          nfseAliquotaIss: adminNfseAliquotaIss.trim(),
+          nfseItemListaServico: adminNfseItemListaServico.trim(),
+          nfseCodigoTributarioMunicipio: adminNfseCodigoTributarioMunicipio.trim(),
           bankName: adminBankName.trim(),
           bankAgency: adminBankAgency.trim(),
           bankAccount: adminBankAccount.trim(),
@@ -747,6 +755,10 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       setAdminCnpj(clinicSettings?.cnpj || '');
       setAdminInscricaoMunicipal(clinicSettings?.inscricaoMunicipal || '');
       setAdminCodigoMunicipio(clinicSettings?.codigoMunicipio || '');
+      setAdminNfseAmbiente(clinicSettings?.nfseAmbiente || 'homologacao');
+      setAdminNfseAliquotaIss(clinicSettings?.nfseAliquotaIss || '5.00');
+      setAdminNfseItemListaServico(clinicSettings?.nfseItemListaServico || '0801');
+      setAdminNfseCodigoTributarioMunicipio(clinicSettings?.nfseCodigoTributarioMunicipio || '');
       setAdminBankName(clinicSettings?.bankName || '');
       setAdminBankAgency(clinicSettings?.bankAgency || '');
       setAdminBankAccount(clinicSettings?.bankAccount || '');
@@ -1421,6 +1433,63 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                             onChange={(e) => setAdminCodigoMunicipio(e.target.value.replace(/\D/g, '').slice(0, 7))}
                                             placeholder="Ex: 4314902"
                                             className="rounded-full"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-slate-700">
+                                            Ambiente NFS-e
+                                        </Label>
+                                        <Select value={adminNfseAmbiente} onValueChange={setAdminNfseAmbiente}>
+                                            <SelectTrigger className="rounded-full" data-testid="select-admin-nfse-ambiente"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="homologacao">Homologação (teste)</SelectItem>
+                                                <SelectItem value="producao">Produção</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-slate-700">
+                                            Alíquota ISS (%)
+                                        </Label>
+                                        <Input
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            value={adminNfseAliquotaIss}
+                                            onChange={(e) => setAdminNfseAliquotaIss(e.target.value)}
+                                            placeholder="5.00"
+                                            className="rounded-full"
+                                            data-testid="input-admin-nfse-aliquota"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-slate-700">
+                                            Item lista serviço
+                                        </Label>
+                                        <Input
+                                            value={adminNfseItemListaServico}
+                                            onChange={(e) => setAdminNfseItemListaServico(e.target.value)}
+                                            placeholder="0801"
+                                            className="rounded-full"
+                                            data-testid="input-admin-nfse-item"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-slate-700">
+                                            Cód. tributário município
+                                        </Label>
+                                        <Input
+                                            value={adminNfseCodigoTributarioMunicipio}
+                                            onChange={(e) => setAdminNfseCodigoTributarioMunicipio(e.target.value)}
+                                            placeholder="Opcional"
+                                            className="rounded-full"
+                                            data-testid="input-admin-nfse-codigo-tributario"
                                         />
                                     </div>
                                 </div>

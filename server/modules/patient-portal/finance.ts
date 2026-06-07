@@ -1,11 +1,12 @@
 import type { Express } from "express";
 import { and, eq, inArray, like } from "drizzle-orm";
 import { db } from "../../db/drizzle";
+import { storage } from "../../storage";
 import { cashRegisterTransactions, appointments, clinics, clients } from "@shared/schema";
 import { audit, auditSuspiciousAccess } from "../../audit";
 import { requirePatientAuth } from "../../middleware/require-patient-auth";
+import { focusNfeBaseUrl, buildTomadorEndereco, fetchNfseStatus } from "../nfse-shared";
 
-const FOCUS_NFE_BASE = "https://homologacao.focusnfe.com.br/v2";
 const NFSE_TAG_RE = /\[NFSe ref=([^\]]+)\]/;
 
 type EmitSource =
@@ -100,9 +101,15 @@ export async function emitNfseForPatient(opts: {
   if (!clinic.cnpj) return { ok: false, status: 400, error: "CNPJ da clínica não cadastrado. Procure a clínica." };
   if (!clinic.focusNfeToken) return { ok: false, status: 400, error: "Emissão de NFS-e não configurada para esta clínica" };
 
+  const ambiente = clinic.nfseAmbiente === "producao" ? "producao" : "homologacao";
   const ref = `nfse-pat-${opts.clinicId.slice(0, 8)}-${sourceShortId}`;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   var refOut = ref; // captured by onSuccessTag closure above
+
+  const aliquota = parseFloat(clinic.nfseAliquotaIss || "5") || 5;
+  const itemListaServico = (clinic.nfseItemListaServico || "0801").trim();
+  const tomadorEndereco = buildTomadorEndereco(client);
+  const cpfDigits = client.cpf.replace(/\D/g, "");
 
   const discriminacao = `Servicos medicos - ${appt.specialty || appt.type || "Consulta"} em ${appt.date} ${appt.time}`;
   const payload: any = {
@@ -113,21 +120,25 @@ export async function emitNfseForPatient(opts: {
       codigo_municipio: clinic.codigoMunicipio || "",
     },
     tomador: {
-      cpf_cnpj: client.cpf.replace(/\D/g, ""),
+      cpf_cnpj: cpfDigits,
       razao_social: client.fullName,
       email: client.portalEmail || client.email || undefined,
+      ...(tomadorEndereco ? { endereco: tomadorEndereco } : {}),
     },
     servico: {
-      aliquota: 5,
+      aliquota,
       discriminacao,
       iss_retido: false,
-      item_lista_servico: "0801",
+      item_lista_servico: itemListaServico,
+      ...(clinic.nfseCodigoTributarioMunicipio
+        ? { codigo_tributario_municipio: clinic.nfseCodigoTributarioMunicipio }
+        : {}),
       valor_servicos: valor.toFixed(2),
     },
   };
 
   const authToken = Buffer.from(`${clinic.focusNfeToken}:`).toString("base64");
-  const response = await fetch(`${FOCUS_NFE_BASE}/nfse?ref=${ref}`, {
+  const response = await fetch(`${focusNfeBaseUrl(ambiente)}/nfse?ref=${ref}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Basic ${authToken}` },
     body: JSON.stringify(payload),
@@ -137,6 +148,26 @@ export async function emitNfseForPatient(opts: {
   try { result = JSON.parse(txt); } catch { result = { raw: txt }; }
   if (!response.ok) {
     return { ok: false, status: response.status, ref, error: result?.mensagem || result?.message || `Erro Focus NFe (${response.status})`, data: result };
+  }
+
+  // Persiste o registro para reconciliação assíncrona de status + PDF/XML.
+  try {
+    await storage.upsertNfseEmission({
+      clinicId: opts.clinicId,
+      clientId: opts.clientId,
+      ref,
+      ambiente,
+      source: opts.source.kind === "transaction" ? "transaction" : "appointment",
+      sourceId: opts.source.kind === "transaction" ? opts.source.transactionId : opts.source.appointmentId,
+      status: result.status || "processando_autorizacao",
+      valorServicos: valor.toFixed(2),
+      tomadorNome: client.fullName,
+      tomadorCpfCnpj: cpfDigits,
+      discriminacao,
+      origin: "patient_portal",
+    });
+  } catch (e) {
+    console.error(`[patient-portal] NFS-e: falha ao persistir emissão ref=${ref}`, e);
   }
   // NFS-e was emitted successfully (deterministic `ref` makes Focus idempotent on
   // retry). Persisting the local NFSe tag is the realistic failure point (transient
@@ -251,6 +282,26 @@ export function registerPatientPortalFinanceRoutes(app: Express) {
       };
     }).sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)));
 
+    // Enriquece cada linha com o status real e o PDF da NFS-e (tabela de emissões),
+    // atualizada de forma assíncrona pelo cron de reconciliação.
+    const refs = Array.from(new Set(rows.map((r) => r.nfseRef).filter(Boolean))) as string[];
+    if (refs.length) {
+      const emissionByRef = new Map<string, any>();
+      for (const ref of refs) {
+        try {
+          const em = await storage.getNfseEmissionByRef(ref);
+          if (em && em.clinicId === p.clinicId) emissionByRef.set(ref, em);
+        } catch {}
+      }
+      for (const r of rows as any[]) {
+        if (r.nfseRef && emissionByRef.has(r.nfseRef)) {
+          const em = emissionByRef.get(r.nfseRef);
+          r.nfseStatus = em.status;
+          r.nfsePdfUrl = em.urlPdf || null;
+        }
+      }
+    }
+
     audit(req, "VIEW" as any, "cash_register_transactions" as any, null, {
       clinicId: p.clinicId,
       userId: p.clientId,
@@ -336,11 +387,30 @@ export function registerPatientPortalFinanceRoutes(app: Express) {
     const clinicRows = await db.select().from(clinics).where(eq(clinics.id, p.clinicId)).limit(1);
     const clinic = clinicRows[0];
     if (!clinic?.focusNfeToken) return res.status(400).json({ error: "Emissão de NFS-e não configurada" });
-    const auth = Buffer.from(`${clinic.focusNfeToken}:`).toString("base64");
-    const r = await fetch(`${FOCUS_NFE_BASE}/nfse/${req.params.ref}`, {
-      headers: { Authorization: `Basic ${auth}` },
+
+    const emission = await storage.getNfseEmissionByRef(ref);
+    const ambiente = emission?.ambiente || clinic.nfseAmbiente || "homologacao";
+    const result = await fetchNfseStatus(ambiente, clinic.focusNfeToken, ref);
+
+    if (emission && result.ok) {
+      await storage.updateNfseEmissionByRef(ref, {
+        status: result.status,
+        numero: result.numero ?? emission.numero ?? undefined,
+        codigoVerificacao: result.codigoVerificacao ?? emission.codigoVerificacao ?? undefined,
+        urlPdf: result.urlPdf ?? emission.urlPdf ?? undefined,
+        urlXml: result.urlXml ?? emission.urlXml ?? undefined,
+        errorMessage: result.status === "erro_autorizacao" ? (result.errorMessage || null) : null,
+      });
+    }
+
+    res.json({
+      ref,
+      status: result.status,
+      numero: result.numero,
+      codigo_verificacao: result.codigoVerificacao,
+      url_pdf: result.urlPdf,
+      url_xml: result.urlXml,
+      error: result.status === "erro_autorizacao" ? result.errorMessage : undefined,
     });
-    const data = await r.json().catch(() => ({}));
-    res.status(r.status).json(data);
   });
 }

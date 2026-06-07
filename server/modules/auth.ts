@@ -335,6 +335,10 @@ export function registerAuthRoutes(app: Express) {
             cnpj: clinic.cnpj || '',
             inscricaoMunicipal: clinic.inscricaoMunicipal || '',
             codigoMunicipio: clinic.codigoMunicipio || '',
+            nfseAmbiente: clinic.nfseAmbiente || 'homologacao',
+            nfseAliquotaIss: clinic.nfseAliquotaIss || '5',
+            nfseItemListaServico: clinic.nfseItemListaServico || '0801',
+            nfseCodigoTributarioMunicipio: clinic.nfseCodigoTributarioMunicipio || '',
             bankName: clinic.bankName || '',
             bankAgency: clinic.bankAgency || '',
             bankAccount: clinic.bankAccount || '',
@@ -376,6 +380,10 @@ export function registerAuthRoutes(app: Express) {
             cnpj: clinic.cnpj || '',
             inscricaoMunicipal: clinic.inscricaoMunicipal || '',
             codigoMunicipio: clinic.codigoMunicipio || '',
+            nfseAmbiente: clinic.nfseAmbiente || 'homologacao',
+            nfseAliquotaIss: clinic.nfseAliquotaIss || '5',
+            nfseItemListaServico: clinic.nfseItemListaServico || '0801',
+            nfseCodigoTributarioMunicipio: clinic.nfseCodigoTributarioMunicipio || '',
             bankName: clinic.bankName || '',
             bankAgency: clinic.bankAgency || '',
             bankAccount: clinic.bankAccount || '',
@@ -575,7 +583,7 @@ export function registerAuthRoutes(app: Express) {
         return res.status(401).json({ error: "Não autenticado" });
       }
 
-      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj, inscricaoMunicipal, codigoMunicipio, bankName, bankAgency, bankAccount, bankAccountType, pixKeyType, pixKey, accountHolder, accountHolderCpfCnpj } = req.body;
+      const { name, username, clinicName, cep, address, addressNumber, city, state, phone, cnpj, inscricaoMunicipal, codigoMunicipio, nfseAmbiente, nfseAliquotaIss, nfseItemListaServico, nfseCodigoTributarioMunicipio, bankName, bankAgency, bankAccount, bankAccountType, pixKeyType, pixKey, accountHolder, accountHolderCpfCnpj } = req.body;
       if (!name || name.trim().length < 2) {
         return res.status(400).json({ error: "Nome deve ter pelo menos 2 caracteres" });
       }
@@ -610,7 +618,7 @@ export function registerAuthRoutes(app: Express) {
       // Always update the clinic in the clinics table (name, cep, address, addressNumber, city, state, phone, cnpj)
       const user = await storage.getUser(userId);
       if (user?.clinicId) {
-        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string; inscricaoMunicipal?: string; codigoMunicipio?: string; bankName?: string; bankAgency?: string; bankAccount?: string; bankAccountType?: string; pixKeyType?: string; pixKey?: string; accountHolder?: string; accountHolderCpfCnpj?: string } = {};
+        const clinicUpdate: { name?: string; cep?: string; address?: string; addressNumber?: string; city?: string; state?: string; phone?: string; cnpj?: string; inscricaoMunicipal?: string; codigoMunicipio?: string; nfseAmbiente?: string; nfseAliquotaIss?: string; nfseItemListaServico?: string; nfseCodigoTributarioMunicipio?: string; bankName?: string; bankAgency?: string; bankAccount?: string; bankAccountType?: string; pixKeyType?: string; pixKey?: string; accountHolder?: string; accountHolderCpfCnpj?: string } = {};
         if (clinicName !== undefined && clinicName.trim()) {
           clinicUpdate.name = clinicName.trim();
           (clinicUpdate as any).slug = generateSlug(clinicName.trim());
@@ -641,6 +649,18 @@ export function registerAuthRoutes(app: Express) {
         }
         if (codigoMunicipio !== undefined) {
           clinicUpdate.codigoMunicipio = codigoMunicipio.trim();
+        }
+        if (nfseAmbiente !== undefined && ['homologacao', 'producao'].includes(nfseAmbiente)) {
+          clinicUpdate.nfseAmbiente = nfseAmbiente;
+        }
+        if (nfseAliquotaIss !== undefined) {
+          clinicUpdate.nfseAliquotaIss = String(nfseAliquotaIss).trim();
+        }
+        if (nfseItemListaServico !== undefined) {
+          clinicUpdate.nfseItemListaServico = String(nfseItemListaServico).trim();
+        }
+        if (nfseCodigoTributarioMunicipio !== undefined) {
+          clinicUpdate.nfseCodigoTributarioMunicipio = String(nfseCodigoTributarioMunicipio).trim();
         }
         if (bankName !== undefined) clinicUpdate.bankName = bankName.trim();
         if (bankAgency !== undefined) clinicUpdate.bankAgency = bankAgency.trim();

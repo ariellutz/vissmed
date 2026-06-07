@@ -10,6 +10,9 @@ import {
   Stethoscope,
   CreditCard,
   Inbox,
+  Download,
+  Clock,
+  XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -32,6 +35,10 @@ type Payment = {
   doctor?: string;
   specialty?: string;
   createdAt?: string;
+  nfseRef?: string | null;
+  nfseEmitted?: boolean;
+  nfseStatus?: string | null;
+  nfsePdfUrl?: string | null;
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -222,14 +229,50 @@ export default function PatientFinanceiroPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex md:shrink-0">
+                    <div className="flex items-center gap-3 md:shrink-0">
                       {hasNfse ? (
-                        <span
-                          data-testid={`status-nfse-emitted-${p.id}`}
-                          className="inline-flex items-center text-xs text-[#4a9f91] font-medium gap-1"
-                        >
-                          <FileCheck className="h-4 w-4" /> NFS-e emitida
-                        </span>
+                        <>
+                          {p.nfseStatus === 'cancelado' ? (
+                            <span
+                              data-testid={`status-nfse-emitted-${p.id}`}
+                              className="inline-flex items-center text-xs text-red-500 font-medium gap-1"
+                            >
+                              <XCircle className="h-4 w-4" /> NFS-e cancelada
+                            </span>
+                          ) : p.nfseStatus === 'erro_autorizacao' ? (
+                            <span
+                              data-testid={`status-nfse-emitted-${p.id}`}
+                              className="inline-flex items-center text-xs text-red-500 font-medium gap-1"
+                            >
+                              <XCircle className="h-4 w-4" /> NFS-e com erro
+                            </span>
+                          ) : p.nfseStatus === 'autorizado' ? (
+                            <span
+                              data-testid={`status-nfse-emitted-${p.id}`}
+                              className="inline-flex items-center text-xs text-[#4a9f91] font-medium gap-1"
+                            >
+                              <FileCheck className="h-4 w-4" /> NFS-e autorizada
+                            </span>
+                          ) : (
+                            <span
+                              data-testid={`status-nfse-emitted-${p.id}`}
+                              className="inline-flex items-center text-xs text-gray-500 font-medium gap-1"
+                            >
+                              <Clock className="h-4 w-4" /> NFS-e processando
+                            </span>
+                          )}
+                          {p.nfseStatus === 'autorizado' && p.nfsePdfUrl && (
+                            <Button
+                              data-testid={`button-nfse-pdf-${p.id}`}
+                              size="sm"
+                              variant="outline"
+                              onClick={() => window.open(p.nfsePdfUrl as string, '_blank')}
+                              className="rounded-full border-[#4a9f91] text-[#4a9f91] hover:bg-[#4a9f91] hover:text-white gap-1"
+                            >
+                              <Download className="h-4 w-4" /> PDF
+                            </Button>
+                          )}
+                        </>
                       ) : (
                         <Button
                           data-testid={`button-emit-nfse-${p.id}`}

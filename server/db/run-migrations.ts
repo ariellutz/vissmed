@@ -138,6 +138,45 @@ const MIGRATIONS: Migration[] = [
         ADD COLUMN IF NOT EXISTS telemed_precall_minutes_before integer DEFAULT 10;
     `,
   },
+  {
+    name: "0012_nfse_production",
+    sql: `
+      -- Configuração fiscal por clínica para emissão de NFS-e em produção.
+      -- Aditivo e idempotente. nfse_ambiente controla teste (homologacao) vs producao.
+      ALTER TABLE clinics
+        ADD COLUMN IF NOT EXISTS nfse_ambiente text NOT NULL DEFAULT 'homologacao',
+        ADD COLUMN IF NOT EXISTS nfse_aliquota_iss numeric(5,2) NOT NULL DEFAULT 5.00,
+        ADD COLUMN IF NOT EXISTS nfse_item_lista_servico text NOT NULL DEFAULT '0801',
+        ADD COLUMN IF NOT EXISTS nfse_codigo_tributario_municipio text;
+
+      -- Registro de cada emissão para reconciliação assíncrona de status + PDF/XML.
+      CREATE TABLE IF NOT EXISTS nfse_emissions (
+        id varchar PRIMARY KEY DEFAULT gen_random_uuid(),
+        clinic_id varchar NOT NULL REFERENCES clinics(id) ON DELETE CASCADE,
+        client_id varchar REFERENCES clients(id) ON DELETE SET NULL,
+        ref text NOT NULL,
+        ambiente text NOT NULL DEFAULT 'homologacao',
+        source text NOT NULL,
+        source_id text,
+        status text NOT NULL DEFAULT 'processando_autorizacao',
+        numero text,
+        codigo_verificacao text,
+        url_pdf text,
+        url_xml text,
+        valor_servicos numeric(10,2),
+        tomador_nome text,
+        tomador_cpf_cnpj text,
+        discriminacao text,
+        error_message text,
+        origin text NOT NULL DEFAULT 'admin',
+        created_at timestamp NOT NULL DEFAULT now(),
+        updated_at timestamp NOT NULL DEFAULT now()
+      );
+
+      CREATE UNIQUE INDEX IF NOT EXISTS nfse_emissions_ref_uidx ON nfse_emissions (ref);
+      CREATE INDEX IF NOT EXISTS nfse_emissions_clinic_status_idx ON nfse_emissions (clinic_id, status);
+    `,
+  },
 ];
 
 export async function runAppMigrations(): Promise<void> {

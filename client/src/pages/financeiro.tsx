@@ -354,6 +354,49 @@ export default function FinanceiroPage() {
     }
   });
 
+  const { data: nfseEmissions = [] } = useQuery<any[]>({
+    queryKey: ["/api/nfse/list"],
+    queryFn: async () => {
+      const res = await fetch("/api/nfse/list", { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    refetchInterval: 30000,
+  });
+
+  const nfseBySource = useMemo(() => {
+    const m = new Map<string, any>();
+    for (const e of nfseEmissions) {
+      if (e.sourceId) m.set(e.sourceId, e);
+    }
+    return m;
+  }, [nfseEmissions]);
+
+  const nfseStatusLabel = (status: string) => {
+    switch (status) {
+      case 'autorizado': return 'NFS-e autorizada';
+      case 'processando_autorizacao': return 'NFS-e processando';
+      case 'cancelado': return 'NFS-e cancelada';
+      case 'erro_autorizacao': return 'NFS-e com erro';
+      default: return status;
+    }
+  };
+
+  const cancelNfse = async (ref: string) => {
+    try {
+      const res = await fetch(`/api/nfse/cancel/${ref}`, { method: "POST", credentials: "include" });
+      const data = await res.json();
+      if (res.ok) {
+        toast({ title: "NFS-e cancelada" });
+        queryClient.invalidateQueries({ queryKey: ["/api/nfse/list"] });
+      } else {
+        toast({ title: "Erro ao cancelar", description: data.error || "Tente novamente", variant: "destructive" });
+      }
+    } catch (err: any) {
+      toast({ title: "Erro de conexão", description: err.message, variant: "destructive" });
+    }
+  };
+
   const { data: paymentFees, isLoading: loadingFees, refetch: refetchFees } = useQuery({
     queryKey: ["/api/finance/payment-fees"],
     queryFn: async () => {
@@ -1747,7 +1790,37 @@ export default function FinanceiroPage() {
                               </span>
                             </div>
                             <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                              {tx.type === 'entry' && tx.category === 'pagamento_consulta' && (
+                              {tx.type === 'entry' && tx.category === 'pagamento_consulta' && (() => {
+                                const em = nfseBySource.get(tx.id);
+                                if (em && em.status !== 'erro_autorizacao' && em.status !== 'cancelado') {
+                                  return (
+                                    <>
+                                      {em.status === 'autorizado' && (
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="h-7 w-7 p-0 text-slate-400 hover:text-[#4a9f91] rounded-lg"
+                                          onClick={(e) => { e.stopPropagation(); window.open(`/api/nfse/pdf/${em.ref}`, '_blank'); }}
+                                          title="Baixar PDF da NFS-e"
+                                          data-testid={`btn-nfse-pdf-${tx.id}`}
+                                        >
+                                          <Download className="h-3.5 w-3.5" />
+                                        </Button>
+                                      )}
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-7 w-7 p-0 text-slate-400 hover:text-red-500 rounded-lg"
+                                        onClick={(e) => { e.stopPropagation(); cancelNfse(em.ref); }}
+                                        title={em.status === 'processando_autorizacao' ? 'NFS-e processando — cancelar' : 'Cancelar NFS-e'}
+                                        data-testid={`btn-nfse-cancel-${tx.id}`}
+                                      >
+                                        <XCircle className="h-3.5 w-3.5" />
+                                      </Button>
+                                    </>
+                                  );
+                                }
+                                return (
                                 <Button
                                   variant="ghost"
                                   size="sm"
@@ -1763,8 +1836,8 @@ export default function FinanceiroPage() {
                                       email: "",
                                       discriminacao: `Consulta médica - ${tx.description || 'Atendimento'}`,
                                       valor: tx.amount,
-                                      codigo_servico: "0801",
-                                      aliquota_iss: "5",
+                                      codigo_servico: clinicSettings?.nfseItemListaServico || "0801",
+                                      aliquota_iss: clinicSettings?.nfseAliquotaIss || "5",
                                     });
                                     setNfseResult(null);
                                     setNfseModal(true);
@@ -1801,7 +1874,8 @@ export default function FinanceiroPage() {
                                 >
                                   <FileText className="h-3.5 w-3.5" />
                                 </Button>
-                              )}
+                                );
+                              })()}
                               {tx.category !== 'abertura' && !isAutomatic && (
                                 <Button
                                   variant="ghost"
@@ -2382,6 +2456,7 @@ export default function FinanceiroPage() {
                     const data = await res.json();
                     if (res.ok && data.success) {
                       setNfseResult({ success: true, ref: data.ref, status: data.status });
+                      queryClient.invalidateQueries({ queryKey: ["/api/nfse/list"] });
                       toast({ title: "NFS-e enviada para processamento!" });
                     } else {
                       setNfseResult({ success: false, error: data.error || "Erro desconhecido" });

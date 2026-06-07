@@ -182,6 +182,10 @@ export default function MasterDashboard() {
     creditsResetDay: 1,
     monthlyPrice: "197.00",
     focusNfeToken: "",
+    nfseAmbiente: "homologacao",
+    nfseAliquotaIss: "5.00",
+    nfseItemListaServico: "0801",
+    nfseCodigoTributarioMunicipio: "",
     aiConsultationProvider: "gemini",
     aiConsultationToken: "",
     aiConsultationModel: "",
@@ -648,6 +652,10 @@ export default function MasterDashboard() {
       currentMessageCredits: d.currentMessageCredits ?? d.monthlyMessageCredits ?? 100,
       creditsResetDay: d.creditsResetDay || 1, monthlyPrice: d.monthlyPrice || "197.00",
       focusNfeToken: d.focusNfeToken || "",
+      nfseAmbiente: d.nfseAmbiente || "homologacao",
+      nfseAliquotaIss: d.nfseAliquotaIss || "5.00",
+      nfseItemListaServico: d.nfseItemListaServico || "0801",
+      nfseCodigoTributarioMunicipio: d.nfseCodigoTributarioMunicipio || "",
       aiConsultationProvider: d.aiConsultationProvider || "gemini", aiConsultationToken: d.aiConsultationToken || "",
       aiConsultationModel: d.aiConsultationModel || "", aiConsultationBaseUrl: d.aiConsultationBaseUrl || "",
       aiPsychologyProvider: d.aiPsychologyProvider || "gemini", aiPsychologyToken: d.aiPsychologyToken || "",
@@ -725,6 +733,10 @@ export default function MasterDashboard() {
           creditsResetDay: editFormData.creditsResetDay,
           monthlyPrice: editFormData.monthlyPrice,
           focusNfeToken: editFormData.focusNfeToken,
+          nfseAmbiente: editFormData.nfseAmbiente,
+          nfseAliquotaIss: editFormData.nfseAliquotaIss,
+          nfseItemListaServico: editFormData.nfseItemListaServico,
+          nfseCodigoTributarioMunicipio: editFormData.nfseCodigoTributarioMunicipio,
           aiConsultationProvider: editFormData.aiConsultationProvider,
           aiConsultationToken: editFormData.aiConsultationToken,
           aiConsultationModel: editFormData.aiConsultationModel,
@@ -2450,6 +2462,63 @@ export default function MasterDashboard() {
                       {!editFormData.focusNfeToken && (
                         <p className="text-[10px] text-slate-400">Sem o token, a emissão de NFS-e fica desabilitada.</p>
                       )}
+                      <div className="border-t border-slate-100 pt-2 mt-1 space-y-2">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <Label className="text-xs text-slate-500">Ambiente</Label>
+                            <Select
+                              value={editFormData.nfseAmbiente}
+                              onValueChange={(v) => setEditFormData({ ...editFormData, nfseAmbiente: v })}
+                            >
+                              <SelectTrigger className="h-8 text-sm" data-testid="select-edit-nfse-ambiente"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="homologacao">Homologação (teste)</SelectItem>
+                                <SelectItem value="producao">Produção</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs text-slate-500">Alíquota ISS (%)</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={editFormData.nfseAliquotaIss}
+                              onChange={(e) => setEditFormData({ ...editFormData, nfseAliquotaIss: e.target.value })}
+                              placeholder="5.00"
+                              className="h-8 text-sm"
+                              data-testid="input-edit-nfse-aliquota"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <Label className="text-xs text-slate-500">Item lista serviço</Label>
+                            <Input
+                              value={editFormData.nfseItemListaServico}
+                              onChange={(e) => setEditFormData({ ...editFormData, nfseItemListaServico: e.target.value })}
+                              placeholder="0801"
+                              className="h-8 text-sm"
+                              data-testid="input-edit-nfse-item"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs text-slate-500">Cód. tributário município</Label>
+                            <Input
+                              value={editFormData.nfseCodigoTributarioMunicipio}
+                              onChange={(e) => setEditFormData({ ...editFormData, nfseCodigoTributarioMunicipio: e.target.value })}
+                              placeholder="Opcional"
+                              className="h-8 text-sm"
+                              data-testid="input-edit-nfse-codigo-tributario"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-slate-400">
+                          {editFormData.nfseAmbiente === 'producao'
+                            ? 'Produção: emite notas fiscais válidas na prefeitura.'
+                            : 'Homologação: ambiente de teste, sem valor fiscal.'}
+                        </p>
+                      </div>
                     </div>
 
                     {(['consultation', 'psychology'] as const).map((field) => {

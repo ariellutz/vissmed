@@ -646,6 +646,52 @@ app.use((req, res, next) => {
       });
       log('Cash register sync cron job scheduled (every 2 minutes)', 'cron');
 
+      // NFS-e: reconcilia emissões em "processando_autorizacao" consultando a
+      // Focus NFe e atualizando status/PDF/XML localmente. A autorização da
+      // prefeitura é assíncrona, então isso "fecha" cada emissão sem ação manual.
+      const runNfseReconcile = async () => {
+        try {
+          const { fetchNfseStatus } = await import("./modules/nfse-shared");
+          const pending = await storage.listPendingNfseEmissions(50);
+          if (pending.length === 0) return;
+          let updated = 0;
+          const clinicCache = new Map<string, any>();
+          for (const em of pending) {
+            try {
+              let clinic = clinicCache.get(em.clinicId);
+              if (!clinic) {
+                clinic = await storage.getClinic(em.clinicId);
+                clinicCache.set(em.clinicId, clinic);
+              }
+              if (!clinic?.focusNfeToken) continue;
+              const result = await fetchNfseStatus(em.ambiente, clinic.focusNfeToken, em.ref);
+              if (!result.ok) continue;
+              if (result.status !== em.status || result.urlPdf || result.numero) {
+                await storage.updateNfseEmissionByRef(em.ref, {
+                  status: result.status,
+                  numero: result.numero ?? em.numero ?? undefined,
+                  codigoVerificacao: result.codigoVerificacao ?? em.codigoVerificacao ?? undefined,
+                  urlPdf: result.urlPdf ?? em.urlPdf ?? undefined,
+                  urlXml: result.urlXml ?? em.urlXml ?? undefined,
+                  errorMessage: result.status === 'erro_autorizacao' ? (result.errorMessage || null) : null,
+                });
+                if (result.status !== 'processando_autorizacao') updated++;
+              }
+            } catch (e) {
+              log(`Error reconciling NFS-e ref=${em.ref}: ${e}`, 'cron');
+            }
+          }
+          if (updated > 0) log(`NFS-e reconcile: ${updated} emission(s) finalized`, 'cron');
+        } catch (error) {
+          log(`Error reconciling NFS-e: ${error}`, 'cron');
+        }
+      };
+
+      cron.schedule('*/3 * * * *', () => withCronLock("nfsereconcile", 240, runNfseReconcile), {
+        timezone: 'America/Sao_Paulo'
+      });
+      log('NFS-e reconciliation cron job scheduled (every 3 minutes)', 'cron');
+
       const runAppointmentConfirmations = async () => {
         const debugLog = (msg: string, data?: any) => {
           const ts = new Date().toISOString();

@@ -92,7 +92,10 @@ import {
   cashRegisterSessions,
   type CashRegisterTransaction,
   type InsertCashRegisterTransaction,
-  cashRegisterTransactions
+  cashRegisterTransactions,
+  type NfseEmission,
+  type InsertNfseEmission,
+  nfseEmissions
 } from "@shared/schema";
 
 import { pool } from "./db/pool";
@@ -462,6 +465,13 @@ export interface IStorage {
   }): Promise<{ ok: boolean; reason?: 'insufficient'; credits: PatientCredit[]; balance: number }>;
   createPatientCredit(credit: InsertPatientCredit): Promise<PatientCredit>;
   getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]>;
+
+  // NFS-e emissions
+  upsertNfseEmission(input: InsertNfseEmission): Promise<NfseEmission>;
+  getNfseEmissionByRef(ref: string): Promise<NfseEmission | null>;
+  getNfseEmissionsByClinic(clinicId: string): Promise<NfseEmission[]>;
+  listPendingNfseEmissions(limit: number): Promise<NfseEmission[]>;
+  updateNfseEmissionByRef(ref: string, patch: Partial<InsertNfseEmission>): Promise<NfseEmission | null>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -3230,6 +3240,47 @@ export class DatabaseStorage implements IStorage {
 
   async getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]> {
     return db.select().from(patientCredits).where(eq(patientCredits.appointmentId, appointmentId)).orderBy(desc(patientCredits.createdAt));
+  }
+
+  // ===== NFS-e emissions =====
+  async upsertNfseEmission(input: InsertNfseEmission): Promise<NfseEmission> {
+    // `ref` is the deterministic idempotency key (Focus NFe is idempotent by ref).
+    const [row] = await db
+      .insert(nfseEmissions)
+      .values(input)
+      .onConflictDoUpdate({
+        target: nfseEmissions.ref,
+        set: { ...input, updatedAt: new Date() },
+      })
+      .returning();
+    return row;
+  }
+
+  async getNfseEmissionByRef(ref: string): Promise<NfseEmission | null> {
+    const rows = await db.select().from(nfseEmissions).where(eq(nfseEmissions.ref, ref)).limit(1);
+    return rows[0] || null;
+  }
+
+  async getNfseEmissionsByClinic(clinicId: string): Promise<NfseEmission[]> {
+    return db.select().from(nfseEmissions).where(eq(nfseEmissions.clinicId, clinicId)).orderBy(desc(nfseEmissions.createdAt));
+  }
+
+  async listPendingNfseEmissions(limit: number): Promise<NfseEmission[]> {
+    return db
+      .select()
+      .from(nfseEmissions)
+      .where(eq(nfseEmissions.status, 'processando_autorizacao'))
+      .orderBy(nfseEmissions.createdAt)
+      .limit(limit);
+  }
+
+  async updateNfseEmissionByRef(ref: string, patch: Partial<InsertNfseEmission>): Promise<NfseEmission | null> {
+    const [row] = await db
+      .update(nfseEmissions)
+      .set({ ...patch, updatedAt: new Date() })
+      .where(eq(nfseEmissions.ref, ref))
+      .returning();
+    return row || null;
   }
 
   async getOpenCashSession(clinicId: string | undefined): Promise<CashRegisterSession | null> {
