@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog, Percent, DollarSign, RotateCcw, Lock, Plug, Sparkles, ShieldAlert, Smartphone, TrendingUp } from "lucide-react";
+import { Building2, Users, AlertCircle, Plus, LogOut, Trash2, User, DoorOpen, Key, Search, Wallet, CheckCircle2, History, Calendar, Loader2, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, Check, X, Zap, Star, Rocket, CreditCard, MessageSquare, Monitor, Globe, Stethoscope, Brain, Mic, FileSignature, Bell, Volume2, LayoutDashboard, ArrowLeftRight, Info, ShieldCheck, ShieldX, Mail, Phone, MapPin, Hash, Pause, Ban, UserCog, Percent, DollarSign, RotateCcw, Lock, Plug, Sparkles, ShieldAlert, Smartphone, TrendingUp, Download } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
@@ -2462,6 +2462,35 @@ export default function MasterDashboard() {
                       {!editFormData.focusNfeToken && (
                         <p className="text-[10px] text-slate-400">Sem o token, a emissão de NFS-e fica desabilitada.</p>
                       )}
+                      <div className="border-t border-slate-100 pt-2 mt-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Lock className="h-3.5 w-3.5 text-[#4a9f91] shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-700">Certificado Digital A1</p>
+                              {(selectedClinic as any)?.nfseCertFilename ? (
+                                <p className={`text-[10px] truncate ${(selectedClinic as any)?.nfseCertStatus === 'expirado' ? 'text-red-500' : 'text-slate-400'}`} data-testid="text-master-cert-status">
+                                  {(selectedClinic as any)?.nfseCertFilename}
+                                  {(selectedClinic as any)?.nfseCertExpiresAt && (
+                                    <> · {(selectedClinic as any)?.nfseCertStatus === 'expirado' ? 'Expirado em ' : 'Válido até '}{new Date((selectedClinic as any).nfseCertExpiresAt).toLocaleDateString('pt-BR')}</>
+                                  )}
+                                </p>
+                              ) : (
+                                <p className="text-[10px] text-slate-400" data-testid="text-master-cert-status">Não enviado pela clínica</p>
+                              )}
+                            </div>
+                          </div>
+                          {(selectedClinic as any)?.nfseCertFilename && (
+                            <a
+                              href={`/api/master/clinics/${selectedClinic?.id}/nfse-certificate/download`}
+                              className="inline-flex items-center gap-1 text-[11px] text-[#4a9f91] hover:underline shrink-0"
+                              data-testid="link-master-cert-download"
+                            >
+                              <Download className="h-3.5 w-3.5" /> Baixar
+                            </a>
+                          )}
+                        </div>
+                      </div>
                       <div className="border-t border-slate-100 pt-2 mt-1 space-y-2">
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1">

@@ -2,6 +2,60 @@
 // Used by both the admin module (server/modules/finance.ts) and the patient
 // portal module (server/modules/patient-portal/finance.ts).
 
+import forge from "node-forge";
+
+export type CertificateInfo = {
+  expiresAt: Date;
+  subjectName?: string;
+  status: "valido" | "expirado";
+};
+
+/**
+ * Lê e valida um certificado digital A1 (.pfx/.p12). Lança erro quando a senha
+ * está incorreta ou o arquivo é inválido. Retorna a validade para exibir status.
+ */
+export function parsePkcs12Certificate(buffer: Buffer, password: string): CertificateInfo {
+  const der = forge.util.createBuffer(buffer.toString("binary"));
+  const asn1 = forge.asn1.fromDer(der);
+  // pkcs12FromAsn1 lança se a senha estiver errada ou o arquivo for inválido.
+  const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, password);
+
+  const certBags = p12.getBags({ bagType: forge.pki.oids.certBag });
+  const bag = certBags[forge.pki.oids.certBag]?.[0];
+  const cert = bag?.cert;
+  if (!cert) {
+    throw new Error("Certificado não encontrado no arquivo enviado.");
+  }
+
+  const expiresAt = cert.validity.notAfter;
+  let subjectName: string | undefined;
+  try {
+    const cn = cert.subject.getField("CN");
+    subjectName = cn?.value;
+  } catch {
+    subjectName = undefined;
+  }
+
+  return {
+    expiresAt,
+    subjectName,
+    status: expiresAt.getTime() > Date.now() ? "valido" : "expirado",
+  };
+}
+
+/**
+ * Deriva o status do certificado (valido/expirado) a partir da validade,
+ * em tempo de leitura — assim o status nunca fica "preso" no momento do upload.
+ */
+export function certStatusFromExpiry(
+  expiresAt?: Date | string | null,
+): "valido" | "expirado" | null {
+  if (!expiresAt) return null;
+  const t = new Date(expiresAt).getTime();
+  if (Number.isNaN(t)) return null;
+  return t > Date.now() ? "valido" : "expirado";
+}
+
 export const FOCUS_NFE_PROD = "https://api.focusnfe.com.br/v2";
 export const FOCUS_NFE_HOMOLOG = "https://homologacao.focusnfe.com.br/v2";
 

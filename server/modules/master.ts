@@ -9,6 +9,18 @@ import { callAi, AiConfig } from "./shared";
 import { z } from "zod";
 import { audit } from "../audit";
 import { getFlags, setFlag, resetFlags } from "../feature-flags";
+import { certStatusFromExpiry } from "./nfse-shared";
+
+// Remove campos sensíveis do certificado e recalcula o status na leitura.
+// Usar em TODAS as respostas de clínica do master para evitar vazamentos.
+function sanitizeClinic(clinic: any) {
+  if (!clinic) return clinic;
+  const { nfseCertData, nfseCertPassword, ...rest } = clinic;
+  return {
+    ...rest,
+    nfseCertStatus: nfseCertData ? certStatusFromExpiry(rest.nfseCertExpiresAt) : rest.nfseCertStatus,
+  };
+}
 
 export function registerMasterRoutes(app: Express) {
   const requireMaster = (req: Request, res: Response, next: NextFunction) => {
@@ -25,7 +37,8 @@ export function registerMasterRoutes(app: Express) {
   app.get("/api/master/clinics", requireMaster, async (req, res) => {
     try {
       const clinics = await storage.getClinics();
-      res.json(clinics);
+      // Nunca expõe o certificado/senha ao frontend; só metadados de status.
+      res.json(clinics.map(sanitizeClinic));
     } catch (error) {
       console.error("Error fetching clinics:", error);
       res.status(500).json({ error: "Erro ao buscar clínicas" });
@@ -51,10 +64,28 @@ export function registerMasterRoutes(app: Express) {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
       const admins = await storage.getClinicAdmins(req.params.id);
-      res.json({ ...clinic, admins });
+      // Nunca expõe o certificado/senha ao frontend; só metadados de status.
+      res.json({ ...sanitizeClinic(clinic), admins });
     } catch (error) {
       console.error("Error fetching clinic:", error);
       res.status(500).json({ error: "Erro ao buscar clínica" });
+    }
+  });
+
+  // GET /api/master/clinics/:id/nfse-certificate/download - baixa o .pfx da clínica
+  app.get("/api/master/clinics/:id/nfse-certificate/download", requireMaster, async (req, res) => {
+    try {
+      const clinic = await storage.getClinic(req.params.id);
+      if (!clinic?.nfseCertData) {
+        return res.status(404).json({ error: "Certificado não encontrado" });
+      }
+      const buf = Buffer.from(clinic.nfseCertData, "base64");
+      res.setHeader("Content-Type", "application/x-pkcs12");
+      res.setHeader("Content-Disposition", `attachment; filename="${clinic.nfseCertFilename || "certificado.pfx"}"`);
+      res.send(buf);
+    } catch (error) {
+      console.error("Error downloading clinic certificate:", error);
+      res.status(500).json({ error: "Erro ao baixar certificado" });
     }
   });
 
@@ -126,7 +157,7 @@ export function registerMasterRoutes(app: Express) {
       audit(req, "CREATE", "users", admin.id, { newData: { id: admin.id, username: admin.username, name: admin.name, role: admin.role, clinicId: admin.clinicId } });
 
       res.status(201).json({
-        ...clinic,
+        ...sanitizeClinic(clinic),
         admin: {
           id: admin.id,
           username: admin.username,
@@ -221,7 +252,8 @@ export function registerMasterRoutes(app: Express) {
       if (!clinic) {
         return res.status(404).json({ error: "Clínica não encontrada" });
       }
-      res.json(clinic);
+      // Nunca expõe o certificado/senha ao frontend; só metadados de status.
+      res.json(sanitizeClinic(clinic));
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: "Dados da clínica inválidos", details: error.errors });

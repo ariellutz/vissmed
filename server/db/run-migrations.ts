@@ -177,6 +177,20 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS nfse_emissions_clinic_status_idx ON nfse_emissions (clinic_id, status);
     `,
   },
+  {
+    name: "0013_nfse_certificate",
+    sql: `
+      -- Certificado digital A1 (.pfx) por clínica para assinar NFS-e em produção.
+      -- Aditivo e idempotente. Dados sensíveis (cert + senha) nunca expostos a frontend.
+      ALTER TABLE clinics
+        ADD COLUMN IF NOT EXISTS nfse_cert_filename text,
+        ADD COLUMN IF NOT EXISTS nfse_cert_data text,
+        ADD COLUMN IF NOT EXISTS nfse_cert_password text,
+        ADD COLUMN IF NOT EXISTS nfse_cert_uploaded_at timestamp,
+        ADD COLUMN IF NOT EXISTS nfse_cert_expires_at timestamp,
+        ADD COLUMN IF NOT EXISTS nfse_cert_status text;
+    `,
+  },
 ];
 
 export async function runAppMigrations(): Promise<void> {

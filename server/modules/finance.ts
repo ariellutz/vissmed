@@ -8,8 +8,14 @@ import { aiLimiter } from "../middleware/rate-limiter";
 import { GoogleGenAI } from "@google/genai";
 import { audit, auditSuspiciousAccess } from "../audit";
 import { getRedisClient } from "../redis";
-import { focusNfeBaseUrl, focusNfeHost, buildTomadorEndereco, fetchNfseStatus } from "./nfse-shared";
+import { focusNfeBaseUrl, focusNfeHost, buildTomadorEndereco, fetchNfseStatus, parsePkcs12Certificate, certStatusFromExpiry } from "./nfse-shared";
 import { createHash } from "crypto";
+import multer from "multer";
+
+const nfseCertUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 1024 * 1024 }, // certificados A1 são pequenos (< 1MB)
+});
 
 export async function syncCashRegisterWithAppointments(session: any, clinicId: string) {
   try {
@@ -413,6 +419,13 @@ export function registerFinanceRoutes(app: Express) {
       }
 
       const ambiente = clinic.nfseAmbiente === "producao" ? "producao" : "homologacao";
+      // Defesa em profundidade: produção exige certificado A1 válido e não expirado.
+      if (ambiente === "producao") {
+        const certOk = !!clinic.nfseCertData && certStatusFromExpiry(clinic.nfseCertExpiresAt) === "valido";
+        if (!certOk) {
+          return res.status(400).json({ error: "Certificado digital A1 ausente ou expirado. Envie um certificado válido nas configurações da clínica para emitir em produção." });
+        }
+      }
       const cpfDigits = cpf_cnpj_tomador.replace(/\D/g, '');
       // Idempotência: emissão por transação usa ref determinístico (clinicId+txId);
       // emissão manual deriva o ref de um hash estável (clínica+cpf+valor+descrição+dia),
@@ -661,6 +674,117 @@ export function registerFinanceRoutes(app: Express) {
     } catch (error: any) {
       console.error("Error cancelling NFS-e:", error);
       res.status(500).json({ error: "Erro ao cancelar NFS-e" });
+    }
+  });
+
+  // ---- Certificado digital A1 (.pfx) para assinatura de NFS-e ----
+
+  async function resolveAdminClinicId(req: any): Promise<string | undefined> {
+    let clinicId = req.session.user?.clinicId;
+    if (!clinicId) {
+      const u = await storage.getUser(req.session.user!.id);
+      clinicId = u?.clinicId ?? undefined;
+    }
+    return clinicId;
+  }
+
+  // GET /api/clinic/nfse-certificate - status do certificado (sem expor dados sensíveis)
+  app.get("/api/clinic/nfse-certificate", requireAdmin, async (req, res) => {
+    try {
+      const clinicId = await resolveAdminClinicId(req);
+      if (!clinicId) return res.status(400).json({ error: "Clínica não encontrada" });
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic) return res.status(404).json({ error: "Clínica não encontrada" });
+      res.json({
+        hasCertificate: !!clinic.nfseCertData,
+        filename: clinic.nfseCertFilename || null,
+        uploadedAt: clinic.nfseCertUploadedAt || null,
+        expiresAt: clinic.nfseCertExpiresAt || null,
+        status: clinic.nfseCertData ? certStatusFromExpiry(clinic.nfseCertExpiresAt) : null,
+      });
+    } catch (error) {
+      console.error("Error fetching NFS-e certificate status:", error);
+      res.status(500).json({ error: "Erro ao buscar status do certificado" });
+    }
+  });
+
+  // POST /api/clinic/nfse-certificate - upload do certificado A1 (.pfx) + senha
+  app.post("/api/clinic/nfse-certificate", requireAdmin, nfseCertUpload.single("certificate"), async (req, res) => {
+    try {
+      const clinicId = await resolveAdminClinicId(req);
+      if (!clinicId) return res.status(400).json({ error: "Clínica não encontrada" });
+      if (!req.file) return res.status(400).json({ error: "Nenhum arquivo enviado" });
+      const password = (req.body?.password || "").toString();
+      if (!password) return res.status(400).json({ error: "Informe a senha do certificado" });
+
+      // Valida o certificado e extrai a validade. Senha errada lança erro.
+      let info;
+      try {
+        info = parsePkcs12Certificate(req.file.buffer, password);
+      } catch (e: any) {
+        return res.status(400).json({ error: "Certificado inválido ou senha incorreta. Verifique o arquivo (.pfx/.p12) e a senha." });
+      }
+
+      await storage.updateClinic(clinicId, {
+        nfseCertFilename: req.file.originalname,
+        nfseCertData: req.file.buffer.toString("base64"),
+        nfseCertPassword: password,
+        nfseCertUploadedAt: new Date(),
+        nfseCertExpiresAt: info.expiresAt,
+        nfseCertStatus: info.status,
+      } as any);
+
+      audit(req, "UPDATE", "clinics", clinicId, { newData: { nfseCertFilename: req.file.originalname, nfseCertExpiresAt: info.expiresAt } });
+
+      res.json({
+        success: true,
+        filename: req.file.originalname,
+        expiresAt: info.expiresAt,
+        status: info.status,
+        subjectName: info.subjectName,
+      });
+    } catch (error) {
+      console.error("Error uploading NFS-e certificate:", error);
+      res.status(500).json({ error: "Erro ao enviar certificado" });
+    }
+  });
+
+  // DELETE /api/clinic/nfse-certificate - remove o certificado
+  app.delete("/api/clinic/nfse-certificate", requireAdmin, async (req, res) => {
+    try {
+      const clinicId = await resolveAdminClinicId(req);
+      if (!clinicId) return res.status(400).json({ error: "Clínica não encontrada" });
+      await storage.updateClinic(clinicId, {
+        nfseCertFilename: null,
+        nfseCertData: null,
+        nfseCertPassword: null,
+        nfseCertUploadedAt: null,
+        nfseCertExpiresAt: null,
+        nfseCertStatus: null,
+      } as any);
+      audit(req, "DELETE", "clinics", clinicId, { newData: { nfseCertificate: "removed" } });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting NFS-e certificate:", error);
+      res.status(500).json({ error: "Erro ao remover certificado" });
+    }
+  });
+
+  // GET /api/clinic/nfse-certificate/download - baixa o .pfx da própria clínica
+  app.get("/api/clinic/nfse-certificate/download", requireAdmin, async (req, res) => {
+    try {
+      const clinicId = await resolveAdminClinicId(req);
+      if (!clinicId) return res.status(400).json({ error: "Clínica não encontrada" });
+      const clinic = await storage.getClinic(clinicId);
+      if (!clinic?.nfseCertData) return res.status(404).json({ error: RESOURCE_NOT_FOUND });
+      const buf = Buffer.from(clinic.nfseCertData, "base64");
+      audit(req, "VIEW", "clinics", clinicId, { newData: { nfseCertificate: "download" } });
+      res.setHeader("Content-Type", "application/x-pkcs12");
+      res.setHeader("Content-Disposition", `attachment; filename="${clinic.nfseCertFilename || "certificado.pfx"}"`);
+      res.send(buf);
+    } catch (error) {
+      console.error("Error downloading NFS-e certificate:", error);
+      res.status(500).json({ error: "Erro ao baixar certificado" });
     }
   });
 

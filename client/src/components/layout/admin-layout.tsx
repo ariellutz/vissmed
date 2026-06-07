@@ -164,6 +164,9 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
   const [adminNfseAliquotaIss, setAdminNfseAliquotaIss] = useState('5.00');
   const [adminNfseItemListaServico, setAdminNfseItemListaServico] = useState('0801');
   const [adminNfseCodigoTributarioMunicipio, setAdminNfseCodigoTributarioMunicipio] = useState('');
+  const [certFile, setCertFile] = useState<File | null>(null);
+  const [certPassword, setCertPassword] = useState('');
+  const [isUploadingCert, setIsUploadingCert] = useState(false);
   const [adminBankName, setAdminBankName] = useState('');
   const [bankSearch, setBankSearch] = useState('');
   const BRAZILIAN_BANKS = [
@@ -738,6 +741,39 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
       toast.error(error.message || 'Erro ao fazer upload');
     } finally {
       setIsUploadingLogo(false);
+    }
+  };
+
+  const handleUploadCertificate = async () => {
+    if (!certFile) {
+      toast.error('Selecione o arquivo do certificado (.pfx)');
+      return;
+    }
+    if (!certPassword) {
+      toast.error('Informe a senha do certificado');
+      return;
+    }
+    setIsUploadingCert(true);
+    try {
+      const formData = new FormData();
+      formData.append('certificate', certFile);
+      formData.append('password', certPassword);
+      const response = await fetch('/api/clinic/nfse-certificate', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao enviar certificado');
+      }
+      setCertFile(null);
+      setCertPassword('');
+      queryClient.invalidateQueries({ queryKey: ['/api/clinic-settings'] });
+      toast.success('Certificado digital enviado com sucesso!');
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao enviar certificado');
+    } finally {
+      setIsUploadingCert(false);
     }
   };
 
@@ -1493,6 +1529,89 @@ export default function AdminLayout({ children, transparentHeader = false }: Adm
                                         />
                                     </div>
                                 </div>
+
+                                {adminNfseAmbiente === 'producao' && (
+                                    <div className="space-y-3 rounded-2xl border border-[#4a9f91]/30 bg-[#4a9f91]/5 p-4">
+                                        <div className="flex items-center gap-2">
+                                            <Lock className="h-4 w-4 text-[#4a9f91]" />
+                                            <span className="text-sm font-semibold text-slate-800">Certificado Digital A1 (obrigatório em produção)</span>
+                                        </div>
+                                        <p className="text-xs text-slate-500">
+                                            Para emitir NFS-e em produção é obrigatório enviar o certificado digital A1 (arquivo .pfx) da empresa, junto com a senha.
+                                        </p>
+
+                                        {clinicSettings?.nfseCertHasCertificate ? (
+                                            <div className="flex flex-col gap-1 rounded-xl bg-white p-3 border border-slate-100" data-testid="status-cert-current">
+                                                <div className="flex items-center gap-2">
+                                                    <CheckCircle2 className="h-4 w-4 text-[#4a9f91]" />
+                                                    <span className="text-sm font-medium text-slate-700">{clinicSettings?.nfseCertFilename || 'Certificado enviado'}</span>
+                                                </div>
+                                                {clinicSettings?.nfseCertExpiresAt && (
+                                                    <span className={`text-xs ${clinicSettings?.nfseCertStatus === 'expirado' ? 'text-red-500' : 'text-slate-500'}`} data-testid="text-cert-validity">
+                                                        {clinicSettings?.nfseCertStatus === 'expirado' ? 'Certificado EXPIRADO em ' : 'Válido até '}
+                                                        {format(new Date(clinicSettings.nfseCertExpiresAt), 'dd/MM/yyyy', { locale: ptBR })}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-2 text-xs text-amber-600" data-testid="status-cert-missing">
+                                                <AlertCircle className="h-4 w-4" />
+                                                Nenhum certificado enviado.
+                                            </div>
+                                        )}
+
+                                        <div className="space-y-2">
+                                            <Label className="text-xs text-slate-600">Arquivo do certificado (.pfx)</Label>
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={() => document.getElementById('cert-upload')?.click()}
+                                                    className="rounded-full"
+                                                    data-testid="button-choose-cert"
+                                                >
+                                                    Escolher Arquivo
+                                                </Button>
+                                                <span className="text-xs text-slate-500 truncate" data-testid="text-cert-filename">
+                                                    {certFile ? certFile.name : 'Nenhum arquivo selecionado'}
+                                                </span>
+                                                <input
+                                                    id="cert-upload"
+                                                    type="file"
+                                                    accept=".pfx,.p12"
+                                                    className="hidden"
+                                                    onChange={(e) => setCertFile(e.target.files?.[0] || null)}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label className="text-xs text-slate-600">Senha do certificado</Label>
+                                            <Input
+                                                type="password"
+                                                value={certPassword}
+                                                onChange={(e) => setCertPassword(e.target.value)}
+                                                placeholder="Senha do arquivo .pfx"
+                                                className="rounded-full"
+                                                data-testid="input-cert-password"
+                                            />
+                                        </div>
+
+                                        <Button
+                                            type="button"
+                                            onClick={handleUploadCertificate}
+                                            disabled={isUploadingCert || !certFile || !certPassword}
+                                            className="rounded-full bg-[#4a9f91] hover:bg-[#5cc4b3] text-white w-full"
+                                            data-testid="button-upload-cert"
+                                        >
+                                            {isUploadingCert ? (
+                                                <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Enviando...</>
+                                            ) : (
+                                                <><Upload className="h-4 w-4 mr-2" /> {clinicSettings?.nfseCertHasCertificate ? 'Substituir certificado' : 'Enviar certificado'}</>
+                                            )}
+                                        </Button>
+                                    </div>
+                                )}
 
                                 <div className="space-y-2">
                                     <Label htmlFor="adminUsername" className="text-sm font-medium text-slate-700">

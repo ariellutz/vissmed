@@ -6,6 +6,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { generateSlug } from "./shared";
+import { certStatusFromExpiry } from "./nfse-shared";
 import { audit } from "../audit";
 import { sendWhatsAppText } from "../whatsapp-service";
 
@@ -339,6 +340,10 @@ export function registerAuthRoutes(app: Express) {
             nfseAliquotaIss: clinic.nfseAliquotaIss || '5',
             nfseItemListaServico: clinic.nfseItemListaServico || '0801',
             nfseCodigoTributarioMunicipio: clinic.nfseCodigoTributarioMunicipio || '',
+            nfseCertHasCertificate: !!clinic.nfseCertData,
+            nfseCertFilename: clinic.nfseCertFilename || '',
+            nfseCertExpiresAt: clinic.nfseCertExpiresAt || null,
+            nfseCertStatus: clinic.nfseCertData ? (certStatusFromExpiry(clinic.nfseCertExpiresAt) || '') : '',
             bankName: clinic.bankName || '',
             bankAgency: clinic.bankAgency || '',
             bankAccount: clinic.bankAccount || '',
@@ -384,6 +389,10 @@ export function registerAuthRoutes(app: Express) {
             nfseAliquotaIss: clinic.nfseAliquotaIss || '5',
             nfseItemListaServico: clinic.nfseItemListaServico || '0801',
             nfseCodigoTributarioMunicipio: clinic.nfseCodigoTributarioMunicipio || '',
+            nfseCertHasCertificate: !!clinic.nfseCertData,
+            nfseCertFilename: clinic.nfseCertFilename || '',
+            nfseCertExpiresAt: clinic.nfseCertExpiresAt || null,
+            nfseCertStatus: clinic.nfseCertData ? (certStatusFromExpiry(clinic.nfseCertExpiresAt) || '') : '',
             bankName: clinic.bankName || '',
             bankAgency: clinic.bankAgency || '',
             bankAccount: clinic.bankAccount || '',
@@ -651,6 +660,13 @@ export function registerAuthRoutes(app: Express) {
           clinicUpdate.codigoMunicipio = codigoMunicipio.trim();
         }
         if (nfseAmbiente !== undefined && ['homologacao', 'producao'].includes(nfseAmbiente)) {
+          if (nfseAmbiente === 'producao') {
+            const clinicForCert = await storage.getClinic(user.clinicId);
+            const certOk = !!clinicForCert?.nfseCertData && certStatusFromExpiry(clinicForCert?.nfseCertExpiresAt) === 'valido';
+            if (!certOk) {
+              return res.status(400).json({ error: "Para ativar o ambiente de Produção, envie um certificado digital A1 (.pfx) válido e não expirado." });
+            }
+          }
           clinicUpdate.nfseAmbiente = nfseAmbiente;
         }
         if (nfseAliquotaIss !== undefined) {
