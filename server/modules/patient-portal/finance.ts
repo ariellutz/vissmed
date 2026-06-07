@@ -5,7 +5,7 @@ import { storage } from "../../storage";
 import { cashRegisterTransactions, appointments, clinics, clients } from "@shared/schema";
 import { audit, auditSuspiciousAccess } from "../../audit";
 import { requirePatientAuth } from "../../middleware/require-patient-auth";
-import { focusNfeBaseUrl, buildTomadorEndereco, fetchNfseStatus } from "../nfse-shared";
+import { focusNfeBaseUrl, buildTomadorEndereco, fetchNfseStatus, certStatusFromExpiry } from "../nfse-shared";
 
 const NFSE_TAG_RE = /\[NFSe ref=([^\]]+)\]/;
 
@@ -102,6 +102,13 @@ export async function emitNfseForPatient(opts: {
   if (!clinic.focusNfeToken) return { ok: false, status: 400, error: "Emissão de NFS-e não configurada para esta clínica" };
 
   const ambiente = clinic.nfseAmbiente === "producao" ? "producao" : "homologacao";
+  // Defesa em profundidade: produção exige certificado A1 válido e não expirado.
+  if (ambiente === "producao") {
+    const certOk = !!clinic.nfseCertData && certStatusFromExpiry(clinic.nfseCertExpiresAt) === "valido";
+    if (!certOk) {
+      return { ok: false, status: 400, error: "Emissão de NFS-e indisponível no momento. Procure a clínica." };
+    }
+  }
   const ref = `nfse-pat-${opts.clinicId.slice(0, 8)}-${sourceShortId}`;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   var refOut = ref; // captured by onSuccessTag closure above
