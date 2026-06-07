@@ -78,11 +78,11 @@ export default function PatientNotificacoesPage() {
 
   const grouped = useMemo(() => {
     const map = new Map<string, Notif[]>();
-    const sorted = [...notifs].sort((a, b) => {
-      const da = new Date(a.sentAt || a.createdAt || 0).getTime();
-      const db = new Date(b.sentAt || b.createdAt || 0).getTime();
-      return db - da;
-    });
+    const safeTime = (n: Notif) => {
+      const t = Date.parse(n.sentAt || n.createdAt || "");
+      return Number.isNaN(t) ? 0 : t;
+    };
+    const sorted = [...notifs].sort((a, b) => safeTime(b) - safeTime(a));
     for (const n of sorted) {
       const d = new Date(n.sentAt || n.createdAt || Date.now());
       const key = dayBucket(d);

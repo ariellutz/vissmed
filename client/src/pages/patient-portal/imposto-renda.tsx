@@ -12,6 +12,7 @@ import {
   FileCheck,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { fmtBRL } from "@/lib/utils";
 import PatientLayout from "./layout";
 import HeaderLine from "./header-line";
 import { Lion } from "@/components/icons/lion";
@@ -50,9 +51,6 @@ function methodLabel(m?: string | null) {
   return METHOD_LABEL[m] || m;
 }
 
-function fmtBRL(n: number): string {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 function fmtDateBr(iso?: string): string {
   if (!iso) return "";

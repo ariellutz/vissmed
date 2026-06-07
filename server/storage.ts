@@ -435,6 +435,31 @@ export interface IStorage {
   // Patient Credits methods
   getPatientCredits(clientId: string, clinicId?: string): Promise<PatientCredit[]>;
   getPatientCreditBalance(clientId: string, clinicId?: string): Promise<number>;
+  addPatientCreditAtomic(input: {
+    clinicId: string;
+    clientId: string;
+    type: string;
+    amount: string;
+    description: string;
+    appointmentId?: string | null;
+    refundType?: string | null;
+    paymentMethod?: string | null;
+    dedupeDescription?: string;
+    requireSufficientBalance?: boolean;
+    skipIfAppointmentCredit?: {
+      type?: string;
+      descriptionIncludes?: string;
+      descriptionNotIncludes?: string;
+    };
+  }): Promise<{ created: boolean; credit?: PatientCredit; reason?: 'duplicate' | 'insufficient'; balance?: number }>;
+  addPatientRefundAtomic(input: {
+    clinicId: string;
+    clientId: string;
+    refundAmount: number;
+    description?: string | null;
+    refundType?: string | null;
+    installments?: number | null;
+  }): Promise<{ ok: boolean; reason?: 'insufficient'; credits: PatientCredit[]; balance: number }>;
   createPatientCredit(credit: InsertPatientCredit): Promise<PatientCredit>;
   getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]>;
 }
@@ -3037,6 +3062,170 @@ export class DatabaseStorage implements IStorage {
   async createPatientCredit(credit: InsertPatientCredit): Promise<PatientCredit> {
     const result = await db.insert(patientCredits).values(credit).returning();
     return result[0];
+  }
+
+  // Atomically appends a patient-credit ledger row, computing the new running
+  // balance from the latest row. Serialized per-client with a transaction-scoped
+  // PostgreSQL advisory lock so concurrent refunds/top-ups can never read a stale
+  // balance — this holds regardless of whether Redis is configured. The optional
+  // dedupeDescription makes the operation idempotent (used by the Stripe webhook).
+  async addPatientCreditAtomic(input: {
+    clinicId: string;
+    clientId: string;
+    type: string;
+    amount: string;
+    description: string;
+    appointmentId?: string | null;
+    refundType?: string | null;
+    paymentMethod?: string | null;
+    dedupeDescription?: string;
+    requireSufficientBalance?: boolean;
+    skipIfAppointmentCredit?: {
+      type?: string;
+      descriptionIncludes?: string;
+      descriptionNotIncludes?: string;
+    };
+  }): Promise<{ created: boolean; credit?: PatientCredit; reason?: 'duplicate' | 'insufficient'; balance?: number }> {
+    return db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`patient_credit:${input.clientId}`}))`);
+
+      if (input.dedupeDescription) {
+        const existing = await tx
+          .select({ id: patientCredits.id })
+          .from(patientCredits)
+          .where(and(eq(patientCredits.clientId, input.clientId), eq(patientCredits.description, input.dedupeDescription)))
+          .limit(1);
+        if (existing[0]) return { created: false, reason: 'duplicate' };
+      }
+
+      if (input.skipIfAppointmentCredit && input.appointmentId) {
+        const rows = await tx
+          .select()
+          .from(patientCredits)
+          .where(eq(patientCredits.appointmentId, input.appointmentId));
+        const pred = input.skipIfAppointmentCredit;
+        const match = rows.some((c) => {
+          if (pred.type && c.type !== pred.type) return false;
+          const d = c.description || '';
+          if (pred.descriptionIncludes && !d.includes(pred.descriptionIncludes)) return false;
+          if (pred.descriptionNotIncludes && d.includes(pred.descriptionNotIncludes)) return false;
+          return true;
+        });
+        if (match) return { created: false, reason: 'duplicate' };
+      }
+
+      const latest = await tx
+        .select({ balance: patientCredits.balance })
+        .from(patientCredits)
+        .where(and(eq(patientCredits.clientId, input.clientId), eq(patientCredits.clinicId, input.clinicId)))
+        .orderBy(desc(patientCredits.createdAt))
+        .limit(1);
+      const current = latest[0] ? parseFloat(String(latest[0].balance)) || 0 : 0;
+      const delta = parseFloat(input.amount) || 0;
+
+      if (input.requireSufficientBalance && current + delta < -0.005) {
+        return { created: false, reason: 'insufficient', balance: current };
+      }
+
+      const newBalance = (current + delta).toFixed(2);
+
+      const result = await tx
+        .insert(patientCredits)
+        .values({
+          clinicId: input.clinicId,
+          clientId: input.clientId,
+          appointmentId: input.appointmentId ?? null,
+          type: input.type,
+          amount: input.amount,
+          balance: newBalance,
+          description: input.description,
+          refundType: input.refundType ?? null,
+          paymentMethod: input.paymentMethod ?? null,
+        } as any)
+        .returning();
+      return { created: true, credit: result[0], balance: parseFloat(newBalance) };
+    });
+  }
+
+  // Atomically processes a manual refund (single or installment) against the
+  // patient credit ledger. The balance check and every ledger row are written
+  // inside one transaction-scoped advisory lock so the refund can never exceed
+  // the live balance under concurrency, and installment running balances stay
+  // consistent. Returns reason='insufficient' when the refund exceeds balance.
+  async addPatientRefundAtomic(input: {
+    clinicId: string;
+    clientId: string;
+    refundAmount: number;
+    description?: string | null;
+    refundType?: string | null;
+    installments?: number | null;
+  }): Promise<{ ok: boolean; reason?: 'insufficient'; credits: PatientCredit[]; balance: number }> {
+    return db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`patient_credit:${input.clientId}`}))`);
+
+      const latest = await tx
+        .select({ balance: patientCredits.balance })
+        .from(patientCredits)
+        .where(and(eq(patientCredits.clientId, input.clientId), eq(patientCredits.clinicId, input.clinicId)))
+        .orderBy(desc(patientCredits.createdAt))
+        .limit(1);
+      const currentBalance = latest[0] ? parseFloat(String(latest[0].balance)) || 0 : 0;
+
+      if (input.refundAmount > currentBalance + 0.005) {
+        return { ok: false, reason: 'insufficient', credits: [], balance: currentBalance };
+      }
+
+      const createdCredits: PatientCredit[] = [];
+      const installments = input.refundType === 'installment' && input.installments && input.installments > 1
+        ? input.installments
+        : 0;
+
+      if (installments) {
+        const installmentAmount = Math.round((input.refundAmount / installments) * 100) / 100;
+        let remaining = input.refundAmount;
+        let runningBalance = currentBalance;
+        for (let i = 1; i <= installments; i++) {
+          const thisAmount = i === installments ? remaining : installmentAmount;
+          remaining -= thisAmount;
+          runningBalance -= thisAmount;
+          const r = await tx
+            .insert(patientCredits)
+            .values({
+              clinicId: input.clinicId,
+              clientId: input.clientId,
+              type: 'refund',
+              amount: String(-thisAmount),
+              balance: String(Math.round(runningBalance * 100) / 100),
+              description: input.description || `Devolução parcelada ${i}/${installments}`,
+              refundType: 'installment',
+              refundInstallments: installments,
+              refundInstallmentNumber: i,
+            } as any)
+            .returning();
+          createdCredits.push(r[0]);
+        }
+      } else {
+        const newBalance = currentBalance - input.refundAmount;
+        const r = await tx
+          .insert(patientCredits)
+          .values({
+            clinicId: input.clinicId,
+            clientId: input.clientId,
+            type: 'refund',
+            amount: String(-input.refundAmount),
+            balance: String(Math.round(newBalance * 100) / 100),
+            description: input.description || (input.refundType === 'total' ? 'Devolução total' : 'Devolução parcial'),
+            refundType: input.refundType ?? null,
+          } as any)
+          .returning();
+        createdCredits.push(r[0]);
+      }
+
+      const finalBalance = createdCredits.length
+        ? parseFloat(String(createdCredits[createdCredits.length - 1].balance)) || 0
+        : currentBalance;
+      return { ok: true, credits: createdCredits, balance: finalBalance };
+    });
   }
 
   async getPatientCreditsByAppointment(appointmentId: string): Promise<PatientCredit[]> {

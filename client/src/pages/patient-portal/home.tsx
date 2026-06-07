@@ -84,7 +84,7 @@ export default function PatientHomePage() {
 
   const upcoming = appointments
     .filter((a) => a.status !== "cancelled" && a.status !== "completed" && a.status !== "no-show")
-    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+    .sort((a, b) => `${a.date ?? ""}${a.time ?? ""}`.localeCompare(`${b.date ?? ""}${b.time ?? ""}`))[0];
 
   const canConfirm = upcoming && ["scheduled"].includes(upcoming.status);
   const canCancel = upcoming && ["scheduled", "confirmed"].includes(upcoming.status);

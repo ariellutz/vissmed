@@ -119,7 +119,7 @@ export default function PatientConsultasPage() {
     () =>
       appointments
         .filter((a) => !["cancelled", "completed", "no-show"].includes(a.status))
-        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
+        .sort((a, b) => `${a.date ?? ""}${a.time ?? ""}`.localeCompare(`${b.date ?? ""}${b.time ?? ""}`)),
     [appointments],
   );
   const past = useMemo(

@@ -1,0 +1,2 @@
+- [Patient credit atomicity](patient-credit-atomicity.md) — all balance writes go through addPatientCreditAtomic/addPatientRefundAtomic (advisory lock); never read-then-write or withLock (Redis no-op without REDIS_URL).
+- [WhatsApp config fields](whatsapp-config-fields.md)

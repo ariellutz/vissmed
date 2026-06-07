@@ -37,6 +37,7 @@ export default function PatientPerfilPage() {
     onSuccess: () => {
       toast({ title: "Credenciais atualizadas" });
       setCreds({ currentPassword: "", newUsername: "", newPassword: "" });
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/me"] });
     },
     onError: (e: any) => toast({ variant: "destructive", title: "Erro", description: e.message }),
   });

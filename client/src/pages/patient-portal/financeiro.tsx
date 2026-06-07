@@ -75,7 +75,14 @@ export default function PatientFinanceiroPage() {
   const emitMut = useMutation({
     mutationFn: (id: string) => patientApi("POST", `/api/patient-portal/payments/${id}/nfse`),
     onSuccess: (data: any) => {
-      toast({ title: "NFS-e emitida", description: `Referência: ${data.ref}` });
+      if (data.tagged === false) {
+        toast({
+          title: "NFS-e emitida",
+          description: `Referência: ${data.ref}. O registro local não pôde ser atualizado — atualize a página em instantes.`,
+        });
+      } else {
+        toast({ title: "NFS-e emitida", description: `Referência: ${data.ref}` });
+      }
       queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/payments"] });
       setEmitting(null);
     },

@@ -4,6 +4,7 @@ import { Calendar, FileText, CreditCard, Wallet, Bell, Shield, Home, User, LogOu
 import { Lion } from "@/components/icons/lion";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { fmtBRL } from "@/lib/utils";
 import { usePatient } from "@/hooks/use-patient";
 
 const ITEMS = [
@@ -78,7 +79,7 @@ export default function PatientLayout({ children, fullBleed }: { children: React
           <div className="flex items-center justify-between px-3 py-2 text-sm" data-testid="text-saldo-credits">
             <span className="text-gray-700">Saldo</span>
             <span className="font-medium text-[#4a9f91]">
-              R$ {(credits?.balance ?? 0).toFixed(2).replace(".", ",")}
+              {fmtBRL(credits?.balance ?? 0)}
             </span>
           </div>
           <div className="border-t border-gray-300 my-1" />

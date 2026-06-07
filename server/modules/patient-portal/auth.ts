@@ -1,4 +1,5 @@
 import type { Express, Request } from "express";
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { eq, and, gt, sql, desc } from "drizzle-orm";
 import { db } from "../../db/drizzle";
@@ -36,7 +37,8 @@ const PENDING_TTL_MS = 15 * 60 * 1000; // 15 min after OTP verify
 const LGPD_VERSION = "v1.0";
 
 function generate6DigitCode(): string {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  // Cryptographically secure 6-digit code (100000–999999).
+  return String(crypto.randomInt(100000, 1000000));
 }
 
 async function patientAuditFor(req: Request, action: string, entity: string, entityId: string | null, metadata?: any) {
@@ -166,7 +168,9 @@ export function registerPatientPortalAuthRoutes(app: Express) {
       }
       const clinic = await getClinicByIdOrSlug(clinicIdInput);
       if (!clinic || !clinicIsActive(clinic)) {
-        return res.status(404).json({ error: "Clínica não encontrada" });
+        // Neutral response, consistent with the anti-enumeration posture of
+        // /otp/start (the public clinic-lookup endpoint already gates existence).
+        return res.json({ status: "not_found" });
       }
       const rows = await db
         .select()

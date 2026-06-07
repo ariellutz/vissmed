@@ -1,12 +1,24 @@
 import type { Express } from "express";
 import { and, eq, desc, inArray, sql } from "drizzle-orm";
 import { db } from "../../db/drizzle";
-import { appointments, appointmentRatings, clients, patientCredits, teamMembers } from "@shared/schema";
+import { appointments, appointmentRatings, clients, teamMembers } from "@shared/schema";
 import { audit, auditSuspiciousAccess } from "../../audit";
 import { requirePatientAuth } from "../../middleware/require-patient-auth";
 import { storage } from "../../storage";
 import { emitUpdate } from "../../index";
-import { withLock } from "../../utils/distributed-lock";
+
+// Converts a wall-clock time in a given IANA timezone to its UTC epoch ms.
+// Computes the zone offset dynamically (handles any future DST change) instead
+// of hardcoding UTC-3, so the cancellation cutoff stays correct.
+function zonedWallClockToUtcMs(
+  y: number, mo: number, d: number, h: number, mi: number,
+  timeZone = "America/Sao_Paulo",
+): number {
+  const utcGuess = Date.UTC(y, mo - 1, d, h, mi);
+  const asInZone = new Date(new Date(utcGuess).toLocaleString("en-US", { timeZone }));
+  const offset = utcGuess - asInZone.getTime();
+  return utcGuess + offset;
+}
 
 export function registerPatientPortalAppointmentsRoutes(app: Express) {
   // GET list of patient appointments — augmented with patient's own rating per appointment
@@ -179,11 +191,16 @@ export function registerPatientPortalAppointmentsRoutes(app: Express) {
     try {
       const [y, mo, d] = appt.date.split("-").map(Number);
       const [h, mi] = appt.time.split(":").map(Number);
-      const apptMs = Date.UTC(y, mo - 1, d, h - (-3), mi); // BRT is UTC-3 -> apptMs reflects UTC of appt
+      if ([y, mo, d, h, mi].some((n) => Number.isNaN(n))) {
+        throw new Error(`Invalid appointment datetime: ${appt.date} ${appt.time}`);
+      }
+      const apptMs = zonedWallClockToUtcMs(y, mo, d, h, mi);
       if (apptMs - Date.now() < 4 * 60 * 60 * 1000) {
         return res.status(400).json({ error: "Cancelamentos só podem ser feitos com mais de 4 horas de antecedência. Entre em contato com a clínica." });
       }
-    } catch {}
+    } catch (err) {
+      console.error("[patient-portal] cancel cutoff parse failed", { apptId: appt.id, date: appt.date, time: appt.time, err });
+    }
 
     await db.update(appointments).set({ status: "cancelled" } as any).where(eq(appointments.id, appt.id));
     audit(req, "UPDATE" as any, "appointments" as any, appt.id, {
@@ -200,18 +217,14 @@ export function registerPatientPortalAppointmentsRoutes(app: Express) {
     if (appt.paymentStatus === "paid" && appt.paymentAmount) {
       const amount = parseFloat(String(appt.paymentAmount));
       if (!isNaN(amount) && amount > 0) {
-        await withLock(`credit:lock:${p.clientId}`, 10, async () => {
-          const currentBalance = await storage.getPatientCreditBalance(p.clientId, p.clinicId);
-          await db.insert(patientCredits).values({
-            clinicId: p.clinicId,
-            clientId: p.clientId,
-            appointmentId: appt.id,
-            type: "refund",
-            amount: amount.toFixed(2),
-            balance: (currentBalance + amount).toFixed(2),
-            description: `Cancelamento de consulta de ${appt.date} ${appt.time} (via portal do paciente)`,
-            refundType: "total",
-          } as any);
+        await storage.addPatientCreditAtomic({
+          clinicId: p.clinicId,
+          clientId: p.clientId,
+          appointmentId: appt.id,
+          type: "refund",
+          amount: amount.toFixed(2),
+          description: `Cancelamento de consulta de ${appt.date} ${appt.time} (via portal do paciente)`,
+          refundType: "total",
         });
         audit(req, "CREATE" as any, "patient_credits" as any, appt.id, {
           clinicId: p.clinicId,

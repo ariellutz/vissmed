@@ -22,7 +22,7 @@ export async function emitNfseForPatient(opts: {
   clinicId: string;
   clientId: string;
   source: EmitSource;
-}): Promise<{ ok: boolean; status?: number; ref?: string; error?: string; data?: any }> {
+}): Promise<{ ok: boolean; status?: number; ref?: string; error?: string; tagged?: boolean; data?: any }> {
   let appt: any = null;
   let valor = 0;
   let existingTag: string | null = null;
@@ -138,8 +138,22 @@ export async function emitNfseForPatient(opts: {
   if (!response.ok) {
     return { ok: false, status: response.status, ref, error: result?.mensagem || result?.message || `Erro Focus NFe (${response.status})`, data: result };
   }
-  try { await onSuccessTag(); } catch {}
-  return { ok: true, ref, data: result };
+  // NFS-e was emitted successfully (deterministic `ref` makes Focus idempotent on
+  // retry). Persisting the local NFSe tag is the realistic failure point (transient
+  // DB error), so retry it a few times and, if it still fails, log loudly so the
+  // emission can be reconciled — never swallow it silently.
+  let tagged = false;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await onSuccessTag();
+      tagged = true;
+      break;
+    } catch (err) {
+      console.error(`[patient-portal] NFS-e tag persist failed (attempt ${attempt}/3) ref=${ref}`, err);
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 200 * attempt));
+    }
+  }
+  return { ok: true, ref, tagged, data: result };
 }
 
 // Backwards-compatible wrapper used elsewhere.
@@ -270,7 +284,7 @@ export function registerPatientPortalFinanceRoutes(app: Express) {
         userRole: "patient",
         metadata: { action: "nfse_emit", ref: result.ref },
       });
-      res.json({ ok: true, ref: result.ref, data: result.data });
+      res.json({ ok: true, ref: result.ref, tagged: result.tagged, data: result.data });
     } catch (e: any) {
       console.error("[patient-portal] nfse emit error:", e);
       res.status(500).json({ error: "Erro interno ao emitir NFS-e" });

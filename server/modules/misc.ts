@@ -394,52 +394,19 @@ export function registerMiscRoutes(app: Express) {
         return res.status(400).json({ error: "Valor de devolução inválido" });
       }
 
-      const currentBalance = await storage.getPatientCreditBalance(clientId, clinicId);
-      if (refundAmount > currentBalance) {
+      const result = await storage.addPatientRefundAtomic({
+        clinicId: clinicId!,
+        clientId,
+        refundAmount,
+        description,
+        refundType,
+        installments,
+      });
+      if (!result.ok) {
         return res.status(400).json({ error: "Valor de devolução excede o saldo disponível" });
       }
 
-      const createdCredits = [];
-
-      if (refundType === 'installment' && installments && installments > 1) {
-        const installmentAmount = Math.round((refundAmount / installments) * 100) / 100;
-        let remaining = refundAmount;
-        let runningBalance = currentBalance;
-
-        for (let i = 1; i <= installments; i++) {
-          const thisAmount = i === installments ? remaining : installmentAmount;
-          remaining -= thisAmount;
-          runningBalance -= thisAmount;
-
-          const credit = await storage.createPatientCredit({
-            clinicId: clinicId!,
-            clientId,
-            type: 'refund',
-            amount: String(-thisAmount),
-            balance: String(Math.round(runningBalance * 100) / 100),
-            description: description || `Devolução parcelada ${i}/${installments}`,
-            refundType: 'installment',
-            refundInstallments: installments,
-            refundInstallmentNumber: i,
-          });
-          createdCredits.push(credit);
-        }
-      } else {
-        const newBalance = currentBalance - refundAmount;
-        const credit = await storage.createPatientCredit({
-          clinicId: clinicId!,
-          clientId,
-          type: 'refund',
-          amount: String(-refundAmount),
-          balance: String(Math.round(newBalance * 100) / 100),
-          description: description || (refundType === 'total' ? 'Devolução total' : 'Devolução parcial'),
-          refundType,
-        });
-        createdCredits.push(credit);
-      }
-
-      const newBalance = await storage.getPatientCreditBalance(clientId, clinicId);
-      res.json({ credits: createdCredits, balance: newBalance });
+      res.json({ credits: result.credits, balance: result.balance });
     } catch (error) {
       console.error("Error processing refund:", error);
       res.status(500).json({ error: "Erro ao processar devolução" });

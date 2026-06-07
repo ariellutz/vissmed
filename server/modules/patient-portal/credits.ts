@@ -5,7 +5,6 @@ import { patientCredits } from "@shared/schema";
 import { storage } from "../../storage";
 import { audit } from "../../audit";
 import { requirePatientAuth } from "../../middleware/require-patient-auth";
-import { withLock } from "../../utils/distributed-lock";
 
 const MIN_TOPUP_BRL = 20;
 const MAX_TOPUP_BRL = 5000;
@@ -112,25 +111,16 @@ export async function applyPatientCreditTopup(opts: {
 }): Promise<void> {
   const amount = opts.amountCents / 100;
   if (amount <= 0) return;
-  await withLock(`credit:lock:${opts.clientId}`, 10, async () => {
-    // Idempotency: check if a credit row already exists for this session id
-    const existing = await db
-      .select({ id: patientCredits.id })
-      .from(patientCredits)
-      .where(and(eq(patientCredits.clientId, opts.clientId), eq(patientCredits.description, `Recarga online (Stripe ${opts.sessionId})`)))
-      .limit(1);
-    if (existing[0]) return;
-
-    const currentBalance = await storage.getPatientCreditBalance(opts.clientId, opts.clinicId);
-    const paymentMethod = opts.paymentMethodTypes?.includes("pix") ? "pix_online" : "credito_online";
-    await db.insert(patientCredits).values({
-      clinicId: opts.clinicId,
-      clientId: opts.clientId,
-      type: "payment",
-      amount: amount.toFixed(2),
-      balance: (currentBalance + amount).toFixed(2),
-      description: `Recarga online (Stripe ${opts.sessionId})`,
-      paymentMethod,
-    } as any);
+  const paymentMethod = opts.paymentMethodTypes?.includes("pix") ? "pix_online" : "credito_online";
+  const description = `Recarga online (Stripe ${opts.sessionId})`;
+  // Atomic + idempotent at the DB level (advisory lock + dedupe by description).
+  await storage.addPatientCreditAtomic({
+    clinicId: opts.clinicId,
+    clientId: opts.clientId,
+    type: "payment",
+    amount: amount.toFixed(2),
+    description,
+    paymentMethod,
+    dedupeDescription: description,
   });
 }

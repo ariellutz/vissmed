@@ -19,6 +19,7 @@ import {
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 import { patientApi } from "@/hooks/use-patient";
 import PatientLayout from "./layout";
 import HeaderLine from "./header-line";
@@ -69,6 +70,10 @@ export default function PatientCreditosPage() {
   useEffect(() => {
     if (location.includes("topup=success")) {
       toast({ title: "Pagamento confirmado", description: "Seus créditos serão atualizados em alguns instantes." });
+      // Webhook may take a moment; refetch the balance shortly after returning.
+      queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/credits"] });
+      const t = setTimeout(() => queryClient.invalidateQueries({ queryKey: ["/api/patient-portal/credits"] }), 3000);
+      return () => clearTimeout(t);
     } else if (location.includes("topup=cancel")) {
       toast({ title: "Pagamento cancelado" });
     }
