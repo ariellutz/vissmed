@@ -115,6 +115,29 @@ const MIGRATIONS: Migration[] = [
         ON sent_confirmations (appointment_id);
     `,
   },
+  {
+    name: "0011_whatsapp_telemedicine_templates",
+    sql: `
+      -- Colunas de configuração dos templates Meta de TELEMEDICINA.
+      -- Apenas estrutura (config no painel). A lógica de envio/cron usa as
+      -- mesmas funções dos lembretes presenciais e será ligada após a
+      -- aprovação dos templates pela Meta. Aditivo e idempotente.
+      ALTER TABLE whatsapp_api_config
+        ADD COLUMN IF NOT EXISTS telemed_confirmation_api_url text,
+        ADD COLUMN IF NOT EXISTS telemed_confirmation_template_id text,
+        ADD COLUMN IF NOT EXISTS telemed_confirmation_template_components text DEFAULT '[]',
+        ADD COLUMN IF NOT EXISTS telemed_confirmation_is_active boolean DEFAULT false,
+        ADD COLUMN IF NOT EXISTS telemed_reminder_api_url text,
+        ADD COLUMN IF NOT EXISTS telemed_reminder_template_id text,
+        ADD COLUMN IF NOT EXISTS telemed_reminder_template_components text DEFAULT '[]',
+        ADD COLUMN IF NOT EXISTS telemed_reminder_is_active boolean DEFAULT false,
+        ADD COLUMN IF NOT EXISTS telemed_precall_api_url text,
+        ADD COLUMN IF NOT EXISTS telemed_precall_template_id text,
+        ADD COLUMN IF NOT EXISTS telemed_precall_template_components text DEFAULT '[]',
+        ADD COLUMN IF NOT EXISTS telemed_precall_is_active boolean DEFAULT false,
+        ADD COLUMN IF NOT EXISTS telemed_precall_minutes_before integer DEFAULT 10;
+    `,
+  },
 ];
 
 export async function runAppMigrations(): Promise<void> {

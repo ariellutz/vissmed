@@ -662,6 +662,22 @@ export const whatsappApiConfig = pgTable("whatsapp_api_config", {
   reminderTemplateComponents: text("reminder_template_components").default('[]'),
   reminderIsActive: boolean("reminder_is_active").default(false),
   reminderHoursBefore: integer("reminder_hours_before").default(5),
+  // Telemedicina — confirmação no 1º agendamento (inclui link da consulta)
+  telemedConfirmationApiUrl: text("telemed_confirmation_api_url"),
+  telemedConfirmationTemplateId: text("telemed_confirmation_template_id"),
+  telemedConfirmationTemplateComponents: text("telemed_confirmation_template_components").default('[]'),
+  telemedConfirmationIsActive: boolean("telemed_confirmation_is_active").default(false),
+  // Telemedicina — lembretes (mesmo cronograma dos lembretes presenciais)
+  telemedReminderApiUrl: text("telemed_reminder_api_url"),
+  telemedReminderTemplateId: text("telemed_reminder_template_id"),
+  telemedReminderTemplateComponents: text("telemed_reminder_template_components").default('[]'),
+  telemedReminderIsActive: boolean("telemed_reminder_is_active").default(false),
+  // Telemedicina — pré-consulta (X min antes: dicas + botão de entrar na sala)
+  telemedPreCallApiUrl: text("telemed_precall_api_url"),
+  telemedPreCallTemplateId: text("telemed_precall_template_id"),
+  telemedPreCallTemplateComponents: text("telemed_precall_template_components").default('[]'),
+  telemedPreCallIsActive: boolean("telemed_precall_is_active").default(false),
+  telemedPreCallMinutesBefore: integer("telemed_precall_minutes_before").default(10),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

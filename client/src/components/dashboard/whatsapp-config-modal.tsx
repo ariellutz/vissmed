@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, CheckCheck, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw, ChevronRight, XCircle, Ban } from "lucide-react";
+import { Eye, EyeOff, Wifi, WifiOff, Send, Loader2, Check, CheckCheck, Clock, Trash2, Plus, Bell, CalendarPlus, CalendarCheck, ListTodo, Code, Copy, Key, RefreshCw, ChevronRight, XCircle, Ban, Video } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface WhatsappConfig {
@@ -33,6 +33,19 @@ interface WhatsappConfig {
   reminderTemplateComponents: string;
   reminderIsActive: boolean;
   reminderHoursBefore: number;
+  telemedConfirmationApiUrl: string;
+  telemedConfirmationTemplateId: string;
+  telemedConfirmationTemplateComponents: string;
+  telemedConfirmationIsActive: boolean;
+  telemedReminderApiUrl: string;
+  telemedReminderTemplateId: string;
+  telemedReminderTemplateComponents: string;
+  telemedReminderIsActive: boolean;
+  telemedPreCallApiUrl: string;
+  telemedPreCallTemplateId: string;
+  telemedPreCallTemplateComponents: string;
+  telemedPreCallIsActive: boolean;
+  telemedPreCallMinutesBefore: number;
 }
 
 interface WhatsappMessage {
@@ -81,6 +94,19 @@ const defaultConfig: WhatsappConfig = {
   reminderTemplateComponents: "[]",
   reminderIsActive: false,
   reminderHoursBefore: 5,
+  telemedConfirmationApiUrl: DEFAULT_API_URL,
+  telemedConfirmationTemplateId: "",
+  telemedConfirmationTemplateComponents: "[]",
+  telemedConfirmationIsActive: false,
+  telemedReminderApiUrl: DEFAULT_API_URL,
+  telemedReminderTemplateId: "",
+  telemedReminderTemplateComponents: "[]",
+  telemedReminderIsActive: false,
+  telemedPreCallApiUrl: DEFAULT_API_URL,
+  telemedPreCallTemplateId: "",
+  telemedPreCallTemplateComponents: "[]",
+  telemedPreCallIsActive: false,
+  telemedPreCallMinutesBefore: 10,
 };
 
 export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps) {
@@ -195,6 +221,19 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
             reminderTemplateComponents: data.reminderTemplateComponents || "[]",
             reminderIsActive: data.reminderIsActive ?? false,
             reminderHoursBefore: data.reminderHoursBefore ?? 5,
+            telemedConfirmationApiUrl: data.telemedConfirmationApiUrl || DEFAULT_API_URL,
+            telemedConfirmationTemplateId: data.telemedConfirmationTemplateId || "",
+            telemedConfirmationTemplateComponents: data.telemedConfirmationTemplateComponents || "[]",
+            telemedConfirmationIsActive: data.telemedConfirmationIsActive ?? false,
+            telemedReminderApiUrl: data.telemedReminderApiUrl || DEFAULT_API_URL,
+            telemedReminderTemplateId: data.telemedReminderTemplateId || "",
+            telemedReminderTemplateComponents: data.telemedReminderTemplateComponents || "[]",
+            telemedReminderIsActive: data.telemedReminderIsActive ?? false,
+            telemedPreCallApiUrl: data.telemedPreCallApiUrl || DEFAULT_API_URL,
+            telemedPreCallTemplateId: data.telemedPreCallTemplateId || "",
+            telemedPreCallTemplateComponents: data.telemedPreCallTemplateComponents || "[]",
+            telemedPreCallIsActive: data.telemedPreCallIsActive ?? false,
+            telemedPreCallMinutesBefore: data.telemedPreCallMinutesBefore ?? 10,
           });
           if (loadedToken.startsWith("••••••")) {
             setAccessTokenChanged(false);
@@ -357,6 +396,19 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
         reminderTemplateComponents: config.reminderTemplateComponents,
         reminderIsActive: config.reminderIsActive,
         reminderHoursBefore: config.reminderHoursBefore,
+        telemedConfirmationApiUrl: config.telemedConfirmationApiUrl,
+        telemedConfirmationTemplateId: config.telemedConfirmationTemplateId,
+        telemedConfirmationTemplateComponents: config.telemedConfirmationTemplateComponents,
+        telemedConfirmationIsActive: config.telemedConfirmationIsActive,
+        telemedReminderApiUrl: config.telemedReminderApiUrl,
+        telemedReminderTemplateId: config.telemedReminderTemplateId,
+        telemedReminderTemplateComponents: config.telemedReminderTemplateComponents,
+        telemedReminderIsActive: config.telemedReminderIsActive,
+        telemedPreCallApiUrl: config.telemedPreCallApiUrl,
+        telemedPreCallTemplateId: config.telemedPreCallTemplateId,
+        telemedPreCallTemplateComponents: config.telemedPreCallTemplateComponents,
+        telemedPreCallIsActive: config.telemedPreCallIsActive,
+        telemedPreCallMinutesBefore: config.telemedPreCallMinutesBefore,
       };
       const res = await fetch("/api/whatsapp/config", {
         method: "PUT",
@@ -414,6 +466,7 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
       "new-appointment": "Novo Agendamento",
       confirmation: "Confirmação",
       reminder: "Lembrete",
+      telemedicine: "Telemedicina",
     };
     return labels[activeSubTab] || activeSubTab;
   };
@@ -663,6 +716,10 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                     <Bell className="w-3.5 h-3.5" />
                     Lembrete
                   </TabsTrigger>
+                  <TabsTrigger value="telemedicine" data-testid="subtab-telemedicine" className="flex-1 text-xs gap-1 px-2 py-1.5 rounded-full">
+                    <Video className="w-3.5 h-3.5" />
+                    Telemedicina
+                  </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="waitlist" className="mt-3" data-testid="subtab-content-waitlist">
@@ -811,6 +868,58 @@ export function WhatsappConfigModal({ open, onClose }: WhatsappConfigModalProps)
                       </div>
                     </>
                   )}
+                </TabsContent>
+
+                <TabsContent value="telemedicine" className="mt-3 space-y-4" data-testid="subtab-content-telemedicine">
+                  <p className="text-xs text-muted-foreground">
+                    Templates exclusivos para consultas de telemedicina. Use a variável <span className="font-mono">{"{link_consulta}"}</span> para inserir o link da sala de vídeo. Os disparos serão ativados após a aprovação dos templates pela Meta.
+                  </p>
+
+                  <div className="border rounded-lg p-3">
+                    <Label className="text-sm font-semibold flex items-center gap-2 mb-3">
+                      <CalendarCheck className="w-4 h-4 text-[#4a9f91]" />
+                      Confirmação de teleconsulta
+                    </Label>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Enviada no primeiro agendamento, já com o link da consulta.
+                    </p>
+                    {renderSubTabFields("telemedConfirmationApiUrl", "telemedConfirmationTemplateId", "telemedConfirmationTemplateComponents", "telemedConfirmationIsActive", "telemed-confirmation")}
+                  </div>
+
+                  <div className="border rounded-lg p-3">
+                    <Label className="text-sm font-semibold flex items-center gap-2 mb-3">
+                      <Bell className="w-4 h-4 text-[#4a9f91]" />
+                      Lembretes de teleconsulta
+                    </Label>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Usam o mesmo cronograma dos lembretes presenciais — apenas o template muda quando a consulta é de telemedicina.
+                    </p>
+                    {renderSubTabFields("telemedReminderApiUrl", "telemedReminderTemplateId", "telemedReminderTemplateComponents", "telemedReminderIsActive", "telemed-reminder")}
+                  </div>
+
+                  <div className="border rounded-lg p-3">
+                    <Label className="text-sm font-semibold flex items-center gap-2 mb-3">
+                      <Video className="w-4 h-4 text-[#4a9f91]" />
+                      Pré-consulta
+                    </Label>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Enviada poucos minutos antes da consulta, com dicas (conexão de internet, ambiente bem iluminado) e o botão para entrar na sala.
+                    </p>
+                    {renderSubTabFields("telemedPreCallApiUrl", "telemedPreCallTemplateId", "telemedPreCallTemplateComponents", "telemedPreCallIsActive", "telemed-precall",
+                      <div>
+                        <Label htmlFor="telemedPreCallMinutesBefore">Minutos antes da consulta</Label>
+                        <Input
+                          id="telemedPreCallMinutesBefore"
+                          data-testid="input-telemed-precall-minutes-before"
+                          type="number"
+                          min={1}
+                          value={config.telemedPreCallMinutesBefore}
+                          onChange={(e) => updateField("telemedPreCallMinutesBefore", Number(e.target.value))}
+                          className="w-32"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </TabsContent>
               </Tabs>
             </div>

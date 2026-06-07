@@ -49,6 +49,9 @@ export function registerWhatsappRoutes(app: Express) {
         reminderTemplateId, reminderApiUrl, reminderTemplateComponents, reminderIsActive, reminderHoursBefore,
         newAppointmentApiUrl, newAppointmentTemplateId, newAppointmentTemplateComponents, newAppointmentIsActive,
         confirmationApiUrl, confirmationTemplateId, confirmationTemplateComponents, confirmationIsActive, confirmationDaysBefore,
+        telemedConfirmationApiUrl, telemedConfirmationTemplateId, telemedConfirmationTemplateComponents, telemedConfirmationIsActive,
+        telemedReminderApiUrl, telemedReminderTemplateId, telemedReminderTemplateComponents, telemedReminderIsActive,
+        telemedPreCallApiUrl, telemedPreCallTemplateId, telemedPreCallTemplateComponents, telemedPreCallIsActive, telemedPreCallMinutesBefore,
         clinicName, clinicAddress,
       } = req.body;
       
@@ -100,6 +103,19 @@ export function registerWhatsappRoutes(app: Express) {
         confirmationTemplateComponents: confirmationTemplateComponents || '[]',
         confirmationIsActive: confirmationIsActive ?? false,
         confirmationDaysBefore: confirmationDaysBefore ?? 1,
+        telemedConfirmationApiUrl: telemedConfirmationApiUrl || null,
+        telemedConfirmationTemplateId: telemedConfirmationTemplateId || null,
+        telemedConfirmationTemplateComponents: telemedConfirmationTemplateComponents || '[]',
+        telemedConfirmationIsActive: telemedConfirmationIsActive ?? false,
+        telemedReminderApiUrl: telemedReminderApiUrl || null,
+        telemedReminderTemplateId: telemedReminderTemplateId || null,
+        telemedReminderTemplateComponents: telemedReminderTemplateComponents || '[]',
+        telemedReminderIsActive: telemedReminderIsActive ?? false,
+        telemedPreCallApiUrl: telemedPreCallApiUrl || null,
+        telemedPreCallTemplateId: telemedPreCallTemplateId || null,
+        telemedPreCallTemplateComponents: telemedPreCallTemplateComponents || '[]',
+        telemedPreCallIsActive: telemedPreCallIsActive ?? false,
+        telemedPreCallMinutesBefore: telemedPreCallMinutesBefore ?? 10,
         clinicName: clinicName || null,
         clinicAddress: clinicAddress || null,
       };
@@ -187,6 +203,11 @@ export function registerWhatsappRoutes(app: Express) {
           templateId = config.reminderTemplateId || '';
           apiUrl = config.reminderApiUrl || config.apiUrl;
           rawComponents = config.reminderTemplateComponents || '[]';
+          break;
+        case 'telemedicine':
+          templateId = config.telemedConfirmationTemplateId || '';
+          apiUrl = config.telemedConfirmationApiUrl || config.apiUrl;
+          rawComponents = config.telemedConfirmationTemplateComponents || '[]';
           break;
         default:
           templateId = config.templateId;
