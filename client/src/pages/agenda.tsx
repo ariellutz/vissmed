@@ -4856,8 +4856,8 @@ _Clínica Vissmed_`;
                              className={cn(
                                "h-8 w-8 rounded-full shrink-0 transition-all",
                                showCurrentTimeLine 
-                                 ? "border-blue-400 bg-blue-50 text-blue-600 ring-2 ring-blue-200 ring-offset-1" 
-                                 : "border-blue-200 text-blue-600 hover:bg-blue-50"
+                                 ? "border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200 ring-offset-1" 
+                                 : "border-slate-200"
                              )}
                              onClick={() => {
                                if (showCurrentTimeLine) {
@@ -4872,8 +4872,8 @@ _Clínica Vissmed_`;
                              data-testid="button-now"
                            >
                                <div className="flex items-center">
-                                 <div className="w-2 h-2 rounded-full bg-blue-500" />
-                                 <div className="w-3 h-0.5 bg-blue-500" />
+                                 <div className="w-2 h-2 rounded-full bg-red-500" />
+                                 <div className="w-3 h-0.5 bg-red-500" />
                                </div>
                            </Button>
                            {user?.role !== 'doctor' && (
@@ -5094,8 +5094,8 @@ _Clínica Vissmed_`;
                              className={cn(
                                "h-8 w-8 rounded-full transition-all",
                                showCurrentTimeLine 
-                                 ? "border-blue-400 bg-blue-50 text-blue-600 ring-2 ring-blue-200 ring-offset-1" 
-                                 : "border-blue-200 text-blue-600 hover:bg-blue-50"
+                                 ? "border-red-400 bg-red-50 text-red-600 ring-2 ring-red-200 ring-offset-1" 
+                                 : "border-slate-200"
                              )}
                              onClick={() => {
                                if (showCurrentTimeLine) {
@@ -5110,8 +5110,8 @@ _Clínica Vissmed_`;
                              data-testid="button-now-mobile"
                            >
                                <div className="flex items-center">
-                                 <div className="w-2 h-2 rounded-full bg-blue-500" />
-                                 <div className="w-3 h-0.5 bg-blue-500" />
+                                 <div className="w-2 h-2 rounded-full bg-red-500" />
+                                 <div className="w-3 h-0.5 bg-red-500" />
                                </div>
                            </Button>
                            {user?.role !== 'doctor' && (
